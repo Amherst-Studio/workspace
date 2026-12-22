@@ -1,0 +1,44 @@
+{
+  "name": "amherst-drive",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --serve",
+    "check:properties": "bash scripts/field/east/properties.sh",
+    "check:park": "bash scripts/park/check.sh",
+    "check:strong": "bash scripts/field/strong/check.sh",
+    "check:brook": "bash scripts/field/brook/check.sh",
+    "check:brook:timing": "python3 -IB scripts/field/brook/timing.py --side",
+    "check:brook:garden": "node scripts/field/linden/check-bed.mjs output/brookside-release LindenBrookside",
+    "check:brook:posture": "node scripts/field/brook/posture.mjs output/brookside-release-stairs LindenBrookside",
+    "check:linden": "bash scripts/field/linden/check.sh",
+    "check:linden:visual": "node scripts/field/linden/check-bed.mjs output/linden-release",
+    "check:linden:timing": "python3 -IB scripts/field/linden/timing.py",
+    "check:hawthorn": "bash scripts/field/hawthorn/check.sh",
+    "check:gables": "bash scripts/field/gables/check.sh",
+    "check:bend": "bash scripts/field/bend/check.sh",
+    "check:stroll": "bash scripts/field/stroll/check.sh",
+    "check:porchlight": "bash scripts/field/porch/check.sh",
+    "check:east": "bash scripts/field/east/check.sh",
+    "check:ridge": "bash scripts/field/ridge/check.sh",
+    "check:hearth": "bash scripts/field/hearth/check.sh",
+    "check:lookout": "bash scripts/field/junction/lookout.sh",
+    "check:junction": "bash scripts/field/junction/check.sh",
+    "check:whitney": "bash scripts/field/whitney/check.sh",
+    "check:streets": "node scripts/check-cherry-throat.mjs && node scripts/pavement/check-verges.mjs && node scripts/pavement/grade-check.mjs",
+    "check:map": "node scripts/check-valley.mjs && node scripts/check-public-walks.mjs && node scripts/check-wayside.mjs && node scripts/check-houseline.mjs && node scripts/storefront-shells.mjs --verify && node scripts/check-data.mjs && node scripts/check-streets.mjs && node scripts/name-posts.mjs --verify && node scripts/check-triangle.mjs && node scripts/check-grades.mjs && node scripts/check-overpasses.mjs && node scripts/check-scenery.mjs && node scripts/check-cherry-width.mjs && node scripts/check-pavement.mjs && node scripts/check-road-continuity.mjs && node scripts/check-pavement-edges.mjs && node scripts/check-ride.mjs && node scripts/check-roofs.mjs && node scripts/check-schools.mjs && node scripts/check-fields.mjs && node scripts/check-hillside.mjs && node scripts/check-woodland.mjs && node scripts/check-hadley.mjs && node scripts/check-curbside.mjs && node scripts/check-mill-river.mjs && node scripts/check-pond.mjs && node scripts/check-loop.mjs && node scripts/loop-packets.mjs --verify && node scripts/check-orchard.mjs && node scripts/check-north.mjs && node scripts/check-college.mjs && node scripts/check-avenues.mjs && node scripts/check-common.mjs && node scripts/belfry.mjs --verify && node scripts/transit.mjs --verify && node scripts/check-approach-paint.mjs && node scripts/check-district.mjs && node scripts/check-market.mjs && node scripts/check-main.mjs && node scripts/shop-horizon.mjs --verify && node scripts/check-walk-signals.mjs --verify && node scripts/check-asphalt.mjs && node scripts/check-registration.mjs && node scripts/check-pleasant.mjs && node scripts/check-grantwood.mjs && node scripts/check-chestnut.mjs && node scripts/check-pine.mjs && node scripts/check-gables.mjs && node scripts/check-rail.mjs && node scripts/check-porches.mjs && node scripts/check-village.mjs && node scripts/check-cushman.mjs",
+    "bake:unity": "node scripts/native-data.mjs && node scripts/stage-unity.mjs && node scripts/road-grades.mjs && node scripts/bake-bridges.mjs && node scripts/walk-finish.mjs && node scripts/civic-materials.mjs && node scripts/district-atlas.mjs && node scripts/architecture.mjs && node scripts/transit.mjs && node scripts/shop-horizon.mjs && node scripts/public-walks.mjs && node scripts/shoulder-field.mjs && node scripts/atlas.mjs && node scripts/horizon.mjs && node scripts/skyline.mjs && node scripts/foliage.mjs && node scripts/tree-line.mjs && node scripts/understory.mjs && node scripts/facades.mjs && node scripts/sashes.mjs && node scripts/signs.mjs && node scripts/roads.mjs && node scripts/garage.mjs && node scripts/cherry.mjs && node scripts/loop-packets.mjs && node scripts/fields.mjs && node scripts/traveler.mjs && node scripts/campuses.mjs && node scripts/bake-fleet.mjs && node scripts/mill-river.mjs && node scripts/pond.mjs && node scripts/college.mjs && node scripts/north.mjs && node scripts/walk-signals.mjs && node scripts/signal-workshop.mjs && node scripts/asphalt-atlas.mjs && node scripts/asphalt.mjs && node scripts/aprons.mjs && node scripts/apron-gardens.mjs && node scripts/sill-fit.mjs && node scripts/name-posts.mjs && node scripts/wayside.mjs && node scripts/houseline-sites.mjs && node scripts/storefront-shells.mjs && node scripts/houseline-kit.mjs && node scripts/houseline-streets.mjs && node scripts/app-icon.mjs && node scripts/valley-forest.mjs && npm run check:map"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/yellowtail": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}

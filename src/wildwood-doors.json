@@ -1,0 +1,30 @@
+{
+  "scope": "Wildwood front classroom doors before redevelopment. Local coordinates identify existing model leaves in metres. They are not independent survey measurements.",
+  "orientation": "Facing the school from the drive, the view points along +V. Screen right is decreasing U. The front bay frame rotates by pi so index zero is on the viewer's left. The recessed main entry at U -42.6 is to the right of the final green door.",
+  "sources": {
+    "snow": {
+      "credit": "Toni Cunningham, Amherst Indy",
+      "url": "https://www.amherstindy.org/wp-content/uploads/2021/02/Wildwood-Toni-1024x768.jpg",
+      "observation": "Yellow door, six windows, blue door, brick wall and a green door at the next opening."
+    },
+    "wide": {
+      "credit": "Toni Cunningham, Amherst Indy",
+      "url": "https://www.amherstindy.org/wp-content/uploads/2022/04/IMG_3533-1024x768.jpg",
+      "observation": "The green door and three windows lead to the multicolor main entry. An additional six-window bay farther left appears to have green and red ends."
+    }
+  },
+  "limits": "Visual references only. No photograph or texture copied. Confidence describes hue and bay assignment. The paint values are artistic estimates under varying light and snow. The outer leaf at U 14.92125 is obscured and retains its previous finish. Rear and vestibule colors remain unchanged.",
+  "colors": {
+    "yellow": "#f5ca19",
+    "blue": "#165fae",
+    "green": "#419a67",
+    "red": "#a53939"
+  },
+  "leaves": [
+    {"u": 5.406875, "bayV": 0.13, "hue": "green", "confidence": "moderate, partly screened by a pole", "sources": ["wide"]},
+    {"u": -5.276875, "bayV": 0.13, "hue": "red", "confidence": "moderate, recessed in shade", "sources": ["wide"]},
+    {"u": -14.53375, "bayV": 0.13, "hue": "yellow", "confidence": "high", "sources": ["snow", "wide"]},
+    {"u": -25.50625, "bayV": 0.13, "hue": "blue", "confidence": "high", "sources": ["snow", "wide"]},
+    {"u": -34.68375, "bayV": -0.082, "hue": "green", "confidence": "high", "sources": ["snow", "wide"]}
+  ]
+}

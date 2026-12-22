@@ -1,0 +1,139 @@
+{
+ "summary": {
+  "entry": {
+   "n": 35,
+   "nAbove27": 0,
+   "maxHeight": 2.597
+  },
+  "flank": {
+   "n": 44,
+   "nAbove27": 13,
+   "maxHeight": 3.907
+  }
+ },
+ "rows": [
+  {
+   "name": "entry1",
+   "edge": 0.48,
+   "v": [
+    -10.92,
+    -6.26
+   ],
+   "n": 13,
+   "nAbove27": 0,
+   "maxHeight": 2.557,
+   "medianSetback": 0.373
+  },
+  {
+   "name": "entry2",
+   "edge": 4.24,
+   "v": [
+    -1.24,
+    3.45
+   ],
+   "n": 10,
+   "nAbove27": 0,
+   "maxHeight": 2.477,
+   "medianSetback": 0.354
+  },
+  {
+   "name": "entry3",
+   "edge": 4.24,
+   "v": [
+    8.55,
+    13.21
+   ],
+   "n": 12,
+   "nAbove27": 0,
+   "maxHeight": 2.597,
+   "medianSetback": 0.289
+  },
+  {
+   "name": "flank1",
+   "edge": -0.59,
+   "v": [
+    -13.51,
+    -10.93
+   ],
+   "n": 7,
+   "nAbove27": 3,
+   "maxHeight": 3.857,
+   "medianSetback": 0.457
+  },
+  {
+   "name": "flank2",
+   "edge": -0.59,
+   "v": [
+    -6.25,
+    -3.8
+   ],
+   "n": 7,
+   "nAbove27": 2,
+   "maxHeight": 3.907,
+   "medianSetback": 0.341
+  },
+  {
+   "name": "flank3",
+   "edge": 3.08,
+   "v": [
+    -3.76,
+    -1.24
+   ],
+   "n": 8,
+   "nAbove27": 3,
+   "maxHeight": 3.217,
+   "medianSetback": 0.335
+  },
+  {
+   "name": "flank4",
+   "edge": 3.08,
+   "v": [
+    3.46,
+    8.55
+   ],
+   "n": 13,
+   "nAbove27": 4,
+   "maxHeight": 3.217,
+   "medianSetback": 0.283
+  },
+  {
+   "name": "flank5",
+   "edge": 3.08,
+   "v": [
+    13.22,
+    15.89
+   ],
+   "n": 9,
+   "nAbove27": 1,
+   "maxHeight": 2.807,
+   "medianSetback": 0.236
+  }
+ ],
+ "decks": [
+  {
+   "fid": 3861,
+   "n": 2,
+   "lowAt010to055": 0,
+   "highAt095to145": 1
+  },
+  {
+   "fid": 3859,
+   "n": 42,
+   "lowAt010to055": 14,
+   "highAt095to145": 7
+  },
+  {
+   "fid": 3857,
+   "n": 11,
+   "lowAt010to055": 6,
+   "highAt095to145": 5
+  },
+  {
+   "fid": 3853,
+   "n": 15,
+   "lowAt010to055": 4,
+   "highAt095to145": 1
+  }
+ ],
+ "note": "2015 returns, metres relative to game base. nAbove27 is the number above 2.7 m amongst heights under 5 m. Selection encompasses potential walls and some ground. Low counts or no upper returns alone do not identify an opening or a rail."
+}

@@ -1,0 +1,6 @@
+[submodule "Unity"]
+	path = Unity
+	url = ../game.git
+[submodule "scripts"]
+	path = scripts
+	url = ../tools.git

@@ -1,0 +1,546 @@
+{
+ "source": "https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0",
+ "units": "m",
+ "records": {
+  "9226081": {
+   "number": "N190190V2DOTNBI",
+   "carries": "ST 10 NEW SOUTH ST",
+   "crosses": "HWY   CLARK AVE",
+   "spans": 1,
+   "length": 13.2,
+   "carriageway": 12.2,
+   "width": 16.9,
+   "clearance": 3.43,
+   "left": 1.9,
+   "right": 1.9,
+   "skew": 24,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6334439996249,
+    42.3151359999387
+   ]
+  },
+  "29028941": {
+   "number": "N1906510BDOTNBI",
+   "carries": "I  91 SB",
+   "crosses": "COMB  I 91 RAMP & GWRR",
+   "spans": 4,
+   "length": 107.2,
+   "carriageway": 12.6,
+   "width": 13.6,
+   "clearance": 5.16,
+   "left": 0,
+   "right": 0,
+   "skew": 67,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6379310000275,
+    42.3399640000294
+   ]
+  },
+  "29028956": {
+   "number": "N1906510ADOTNBI",
+   "carries": "I  91 NB",
+   "crosses": "COMB  I 91 RAMP & GWRR",
+   "spans": 4,
+   "length": 122.8,
+   "carriageway": 12.6,
+   "width": 13.6,
+   "clearance": 4.47,
+   "left": 0,
+   "right": 0,
+   "skew": 67,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6382309996031,
+    42.3404610001187
+   ]
+  },
+  "29029016": {
+   "number": "N1906410DDOTNBI",
+   "carries": "I  91 SB",
+   "crosses": "HWY   DAMON RD",
+   "spans": 3,
+   "length": 46.4,
+   "carriageway": 11.6,
+   "width": 13.5,
+   "clearance": 4.39,
+   "left": 0.5,
+   "right": 0.5,
+   "skew": 46,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6340219999333,
+    42.3386030003117
+   ]
+  },
+  "29029019": {
+   "number": "N1906410CDOTNBI",
+   "carries": "I  91 NB",
+   "crosses": "HWY   DAMON RD",
+   "spans": 3,
+   "length": 46.4,
+   "carriageway": 11.6,
+   "width": 13.5,
+   "clearance": 4.39,
+   "left": 0,
+   "right": 0,
+   "skew": 46,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6335530003032,
+    42.3387310002517
+   ]
+  },
+  "29029075": {
+   "number": "N19062106DOTNBI",
+   "carries": "I  91 NB",
+   "crosses": "ST  9 BRIDGE ST",
+   "spans": 4,
+   "length": 49.3,
+   "carriageway": 11.6,
+   "width": 13.5,
+   "clearance": 4.39,
+   "left": 0.5,
+   "right": 0.5,
+   "skew": 18,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.621189000161,
+    42.3331889998274
+   ]
+  },
+  "29029080": {
+   "number": "N19062107DOTNBI",
+   "carries": "I  91 SB",
+   "crosses": "ST  9 BRIDGE ST",
+   "spans": 4,
+   "length": 49.3,
+   "carriageway": 11.6,
+   "width": 13.5,
+   "clearance": 4.34,
+   "left": 0.5,
+   "right": 0.5,
+   "skew": 18,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6213919996523,
+    42.3329640000136
+   ]
+  },
+  "29029161": {
+   "number": "N19060BM4DOTNBI",
+   "carries": "I  91 NB",
+   "crosses": "HWY   HOCKANUM RD",
+   "spans": 1,
+   "length": 26.9,
+   "carriageway": 12.8,
+   "width": 13.9,
+   "clearance": 5.58,
+   "left": 0,
+   "right": 0,
+   "skew": 15,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6194309998449,
+    42.3116579997681
+   ]
+  },
+  "29029165": {
+   "number": "N19060BM5DOTNBI",
+   "carries": "I  91 SB",
+   "crosses": "HWY   HOCKANUM RD",
+   "spans": 1,
+   "length": 26.9,
+   "carriageway": 12.8,
+   "width": 13.9,
+   "clearance": 4.47,
+   "left": 0,
+   "right": 0,
+   "skew": 15,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6196690003946,
+    42.3118639998453
+   ]
+  },
+  "29029192": {
+   "number": "N19059BM3DOTNBI",
+   "carries": "I  91 NB",
+   "crosses": "COMB  US  5 & GWRR",
+   "spans": 6,
+   "length": 133,
+   "carriageway": 14.6,
+   "width": 15.8,
+   "clearance": 6.45,
+   "left": 0,
+   "right": 0,
+   "skew": 43,
+   "material": "4",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6229170003398,
+    42.3079079998829
+   ]
+  },
+  "29029201": {
+   "number": "N19059BM2DOTNBI",
+   "carries": "I  91 SB",
+   "crosses": "COMB  US  5 & GWRR",
+   "spans": 6,
+   "length": 135.7,
+   "carriageway": 14.6,
+   "width": 15.8,
+   "clearance": 6.57,
+   "left": 0,
+   "right": 0,
+   "skew": 45,
+   "material": "4",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6229530003248,
+    42.3083389999458
+   ]
+  },
+  "29080668": {
+   "number": "H1102612UDOTNBI",
+   "carries": "HWY   ELM ST",
+   "crosses": "I  91",
+   "spans": 5,
+   "length": 85,
+   "carriageway": 11.7,
+   "width": 14.3,
+   "clearance": 5.1,
+   "left": 0.2,
+   "right": 1.5,
+   "skew": 0,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6367329995781,
+    42.3605579999204
+   ]
+  },
+  "33761143": {
+   "number": "H0101513ADOTNBI",
+   "carries": "HWY   RCKY HILL RD",
+   "crosses": "ST116",
+   "spans": 4,
+   "length": 65.2,
+   "carriageway": 9.8,
+   "width": 12.4,
+   "clearance": 4.47,
+   "left": 1.5,
+   "right": 0.5,
+   "skew": 10,
+   "material": "5",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.542208000182,
+    42.3735560000204
+   ]
+  },
+  "33761252": {
+   "number": "H0101713BDOTNBI",
+   "carries": "HWY   N HADLEY RD",
+   "crosses": "ST116",
+   "spans": 4,
+   "length": 65.3,
+   "carriageway": 12.2,
+   "width": 14.9,
+   "clearance": 4.52,
+   "left": 0.5,
+   "right": 1.5,
+   "skew": 0,
+   "material": "5",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.5408609997697,
+    42.3842919997713
+   ]
+  },
+  "96189670": {
+   "number": "N190560YYDOTNBI",
+   "carries": "I  91 NB",
+   "crosses": "HWY   ISLAND RD",
+   "spans": 1,
+   "length": 18.6,
+   "carriageway": 11.6,
+   "width": 13.5,
+   "clearance": 4.64,
+   "left": 0.5,
+   "right": 0.5,
+   "skew": 17,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6278309996413,
+    42.2920580002807
+   ]
+  },
+  "96189791": {
+   "number": "N190560YXDOTNBI",
+   "carries": "I  91 SB",
+   "crosses": "HWY   ISLAND RD",
+   "spans": 1,
+   "length": 18.6,
+   "carriageway": 11.6,
+   "width": 13.5,
+   "clearance": 4.57,
+   "left": 0.5,
+   "right": 0.5,
+   "skew": 17,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6280969997801,
+    42.2918669997847
+   ]
+  },
+  "102808174": {
+   "number": "N19061105DOTNBI",
+   "carries": "I  91 SB",
+   "crosses": "HWY   OLD FERRY RD",
+   "spans": 1,
+   "length": 26.8,
+   "carriageway": 11.6,
+   "width": 13.5,
+   "clearance": 4.39,
+   "left": 0.5,
+   "right": 0.5,
+   "skew": 32,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6170919997458,
+    42.327724999859
+   ]
+  },
+  "102808180": {
+   "number": "N19061104DOTNBI",
+   "carries": "I  91 NB",
+   "crosses": "HWY   OLD FERRY RD",
+   "spans": 1,
+   "length": 26.8,
+   "carriageway": 11.6,
+   "width": 13.5,
+   "clearance": 4.47,
+   "left": 0.5,
+   "right": 0.5,
+   "skew": 32,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6166969997356,
+    42.3276750002015
+   ]
+  },
+  "175366719": {
+   "number": "W330190UADOTNBI",
+   "carries": "US  5 /ST10/STATE",
+   "crosses": "I  91",
+   "spans": 5,
+   "length": 125.1,
+   "carriageway": 9.8,
+   "width": 12.4,
+   "clearance": 5.18,
+   "left": 1.5,
+   "right": 0.5,
+   "skew": 50,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6220250002121,
+    42.4322529999282
+   ]
+  },
+  "175366725": {
+   "number": "H110300U7DOTNBI",
+   "carries": "US  5 /ST10/WEST",
+   "crosses": "I  91",
+   "spans": 5,
+   "length": 110.7,
+   "carriageway": 12.2,
+   "width": 14.8,
+   "clearance": 4.92,
+   "left": 0.5,
+   "right": 1.5,
+   "skew": 45,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.628325000284,
+    42.3983610001575
+   ]
+  },
+  "244567571": {
+   "number": "H210400YTDOTNBI",
+   "carries": "I  91 SB",
+   "crosses": "HWY   COUNTRY CLUB RD",
+   "spans": 3,
+   "length": 33.3,
+   "carriageway": 12.5,
+   "width": 13.5,
+   "clearance": 4.62,
+   "left": 0,
+   "right": 0,
+   "skew": 0,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6058809998471,
+    42.2739060000111
+   ]
+  },
+  "244567572": {
+   "number": "H210400YUDOTNBI",
+   "carries": "I  91 NB",
+   "crosses": "HWY   COUNTRY CLUB RD",
+   "spans": 3,
+   "length": 33.3,
+   "carriageway": 12.5,
+   "width": 13.5,
+   "clearance": 4.57,
+   "left": 0,
+   "right": 0,
+   "skew": 0,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6055419999134,
+    42.2738780003005
+   ]
+  },
+  "285904313": {
+   "number": "W3301712XDOTNBI",
+   "carries": "HWY   CHRISTIAN LN",
+   "crosses": "I  91",
+   "spans": 5,
+   "length": 80.5,
+   "carriageway": 9.8,
+   "width": 12.4,
+   "clearance": 4.95,
+   "left": 1.5,
+   "right": 0.5,
+   "skew": 14,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6196419997321,
+    42.4452139999229
+   ]
+  },
+  "292333780": {
+   "number": "H1102813DDOTNBI",
+   "carries": "HWY   CHESTNUT ST",
+   "crosses": "I  91",
+   "spans": 5,
+   "length": 77.9,
+   "carriageway": 9.8,
+   "width": 12.5,
+   "clearance": 5.05,
+   "left": 0.5,
+   "right": 1.5,
+   "skew": 0,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6313890001063,
+    42.3817440000415
+   ]
+  },
+  "293902410": {
+   "number": "H1102313CDOTNBI",
+   "carries": "HWY   MOUNTAIN DR",
+   "crosses": "I  91",
+   "spans": 5,
+   "length": 77.6,
+   "carriageway": 9.8,
+   "width": 12.4,
+   "clearance": 5,
+   "left": 1.5,
+   "right": 0.5,
+   "skew": 9,
+   "material": "3",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6259469998269,
+    42.4111640002203
+   ]
+  },
+  "301707836": {
+   "number": "E05024B2ADOTNBI",
+   "carries": "I  91 SB",
+   "crosses": "HWY   EAST ST",
+   "spans": 3,
+   "length": 85.8,
+   "carriageway": 11.6,
+   "width": 12.7,
+   "clearance": 6.07,
+   "left": 0,
+   "right": 0,
+   "skew": 58,
+   "material": "4",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6201060002376,
+    42.2861940000007
+   ]
+  },
+  "301707839": {
+   "number": "E05024B2BDOTNBI",
+   "carries": "I  91 NB",
+   "crosses": "HWY   EAST ST",
+   "spans": 3,
+   "length": 76.1,
+   "carriageway": 11.6,
+   "width": 12.7,
+   "clearance": 4.9,
+   "left": 0,
+   "right": 0,
+   "skew": 58,
+   "material": "4",
+   "kind": "02",
+   "year": "2025",
+   "point": [
+    -72.6193170000421,
+    42.2861859999357
+   ]
+  }
+ }
+}

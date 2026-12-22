@@ -1,0 +1,20 @@
+{
+ "source": "© OpenStreetMap contributors · ODbL 1.0",
+ "ways": {
+  "354595962": {
+   "tunnel": "yes"
+  },
+  "1423136661": {
+   "tunnel": "yes",
+   "layer": "-1"
+  },
+  "1503488784": {
+   "tunnel": "yes",
+   "layer": "-1"
+  },
+  "1503488785": {
+   "tunnel": "yes",
+   "layer": "-2"
+  }
+ }
+}

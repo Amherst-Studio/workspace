@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Amherst • The Long Way Home</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172335">
+<link rel="icon" href="data:,">
+<style>/*styles*/</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D driving game in Amherst, Massachusetts"></canvas>
+<div id="shade"></div>
+<div id="hud">
+  <header>
+    <div id="logo">
+      <svg viewBox="0 0 82 80" width="80" height="78" fill="none" aria-hidden="true">
+       <defs>
+        <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffdf83"/><stop offset=".58" stop-color="#ff9453"/><stop offset="1" stop-color="#ff6675"/></linearGradient>
+        <clipPath id="disc"><circle cx="41" cy="40" r="37"/></clipPath>
+       </defs>
+       <g clip-path="url(#disc)">
+        <path fill="url(#gold)" d="M0 0h82v29H0zm0 31h82v6H0zm0 8h82v5H0zm0 8h82v4H0zm0 7h82v4H0zm0 7h82v4H0zm0 7h82v4H0z"/>
+        <path fill="#462b48" d="M0 62l25-15 10 7 14-13 26 13 7-3v35H0z"/>
+        <path fill="#192238" d="M0 51l37 12 45-14v32H0z"/>
+       </g>
+       <path fill="#192238" d="M14 23l-6 16h3L5 49h4L2 60h11v9h3v-9h10l-7-11h4l-6-10h3zM26 37l-4 10h2l-5 8h3l-5 9h18l-5-9h3l-5-8h2z"/>
+      </svg>
+      <div><strong>Amherst</strong><span>MASSACHUSETTS</span></div>
+    </div>
+    <nav>
+      <button id="sound" aria-label="Sound and radio" title="Sound and radio (V)"><svg><use href="#muteIcon"/></svg></button>
+      <button id="photo" aria-label="Photo mode" title="Photo mode (P)"><svg><use href="#cameraIcon"/></svg></button>
+      <button id="openmap" aria-label="Open map" title="Open map (M)"><svg><use href="#mapIcon"/></svg></button>
+      <button id="pause" aria-label="Pause and controls" title="Pause and controls (Esc)"><svg><use href="#pauseIcon"/></svg></button>
+    </nav>
+  </header>
+  <button id="destination" title="Change destination (M)">
+    <div id="direction"><svg><use href="#arrowIcon"/></svg></div>
+    <div><small id="remaining"></small><b id="target"></b></div>
+  </button>
+  <div id="location">
+    <button id="radar" aria-label="Open town map"><canvas id="mini" width="408" height="408"></canvas></button>
+    <div id="address"><b id="street"></b><small id="district"></small></div>
+  </div>
+  <div id="hints"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</span><span><kbd>F</kbd> <i id="foot">Get out</i></span><span><kbd>M</kbd> Map</span><span><kbd>G</kbd> <i id="rideLabel">Ride along</i></span></div>
+  <div id="speed">
+   <svg viewBox="0 0 178 160" id="dial"><path d="M23 132 A78 78 0 1 1 155 132" fill="none" stroke="#ffffff42" stroke-width="5" stroke-linecap="round"/>
+    <path id="needle" d="M23 132 A78 78 0 1 1 155 132" fill="none" stroke="#ffb76b" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+    <g id="ticks"></g>
+   </svg>
+   <strong id="number">0</strong><small>MPH</small><b id="gear">N</b>
+  </div>
+  <div id="touch">
+    <div><button data-key="KeyA" aria-label="Left">◀</button><button data-key="KeyD" aria-label="Right">▶</button></div>
+    <div><button id="toggleWalk" aria-label="Get out of the car">Walk</button><button data-key="KeyS" aria-label="Reverse">▼</button><button data-key="KeyW" aria-label="Forward">▲</button></div>
+  </div>
+</div>
+<div id="message" role="status"></div>
+<section id="menu" hidden class="overlay">
+ <div class="sheet">
+  <small>THE LONG WAY HOME</small><h1>Take a breather</h1>
+  <div id="controls"></div>
+  <div class="toolbar"><button id="recover">Back to road</button><button id="light">Midday light</button><button id="resume" class="primary">Resume</button></div>
+  <p>Scenery is imagined. Street geometry and building locations use <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · ODbL. U.S. terrain courtesy of the U.S. Geological Survey via <a href="https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer" target="_blank" rel="noopener">3DEP</a>. For play only.</p>
+ </div>
+</section>
+<section id="atlas" class="overlay" hidden>
+ <canvas id="chart" aria-label="Town map. Drag to pan, scroll to zoom, or click a road to choose a destination."></canvas>
+ <aside>
+   <small>THE LONG WAY HOME</small>
+   <h1>Places</h1><span id="collected"></span>
+   <label><svg><use href="#searchIcon"/></svg><input id="search" aria-label="Find a place or street" placeholder="Find a place or street" autocomplete="off"></label>
+   <div id="places"></div>
+ </aside>
+ <div id="zoom"><button id="closemap" aria-label="Close map">×</button><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="locate" title="Your location" aria-label="Your location"><svg><use href="#arrowIcon"/></svg></button></div>
+ <div id="trip">
+   <div><small id="tripArea"></small><h2 id="tripName"></h2><p id="tripNote"></p></div>
+   <div class="toolbar"><button id="clearRoute">Clear</button><button id="jump">Fast travel</button><button id="ride">Ride along</button><button id="go" class="primary">Set route</button></div>
+ </div>
+ <a id="credits" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+</section>
+<section id="framing" hidden>
+ <div id="focus"></div>
+ <div class="toolbar"><button id="closePhoto">Exit</button><b>Drag to look around · Scroll to zoom</b><button id="save" class="primary">Save postcard</button></div>
+</section>
+<div id="loading"><div><strong>Amherst</strong><small id="progress">LOADING YOUR NEIGHBORHOOD</small></div></div>
+<svg id="icons" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="muteIcon" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/></symbol>
+ <symbol id="audioIcon" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM15 9q3 3 0 6m3-10q7 7 0 14"/></symbol>
+ <symbol id="musicIcon" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></symbol>
+ <symbol id="cameraIcon" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4q1 0 1 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 1-2z"/><circle cx="12" cy="13" r="4"/></symbol>
+ <symbol id="mapIcon" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zm7-3v17m6-14v17"/></symbol>
+ <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+ <symbol id="arrowIcon" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7" stroke-width="2.8"/></symbol>
+ <symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+</svg>
+<script id="data" type="application/octet-stream">/*world*/</script>
+<script>/*js*/</script>
+</body></html>

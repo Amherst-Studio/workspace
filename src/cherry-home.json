@@ -1,0 +1,58 @@
+{
+  "source": "© OpenStreetMap contributors · ODbL 1.0",
+  "way": 217240410,
+  "corners": [
+    [
+      663.47,
+      -1008.23
+    ],
+    [
+      664.26,
+      -1010.87
+    ],
+    [
+      649.5,
+      -1015.31
+    ],
+    [
+      652.75,
+      -1026.11
+    ],
+    [
+      670.11,
+      -1020.89
+    ],
+    [
+      668.47,
+      -1015.42
+    ],
+    [
+      673.66,
+      -1013.86
+    ],
+    [
+      671.26,
+      -1005.89
+    ]
+  ],
+  "garageFit": {
+    "record": "117100_905895",
+    "structure": 4572,
+    "driveway": 1077,
+    "survey": "TOA09 STRUCTURES 4572 and DRIVEWAY 1077 with USGS MA QL1 2015 last returns",
+    "anchor": [
+      662,
+      -1016,
+      -2.851
+    ],
+    "wallU": -13.06,
+    "faceV": 0.39,
+    "doorU": -9.92,
+    "doorEvidence": "Inferred from driveway centroid. Panel layout and 4.99 m clear width are artistic.",
+    "apronEnd": [
+      -7.133,
+      0.343
+    ],
+    "rearSillClearance": 0.05
+  }
+}

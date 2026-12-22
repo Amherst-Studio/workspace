@@ -1,0 +1,10 @@
+{
+  "road": 2277,
+  "scope": "Three isolated degree-two vertices at the Wildwood school parking loop west bend. Coordinates in project east and south metres. Only the native registered network changes. Keep raw OSM and shared nodes intact.",
+  "basis": "Modelled aisle between Town of Amherst TOA09 PARKING 999 west curb and PAVE_MARK 19588-19601, registered +0.7124,-0.5714 m in Wildwood local UV against visible spring 2025 striping. This alignment estimates the travel path. It is not surveyed lane paint. Retain full historic parking stripe lengths for conservative clearance.",
+  "steps": [
+    [91.4,248.2,91.22,247.95],
+    [85.4,256.7,85.00,256.60],
+    [83.3,269.7,82.30,269.70]
+  ]
+}

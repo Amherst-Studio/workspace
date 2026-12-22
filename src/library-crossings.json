@@ -1,0 +1,6 @@
+[
+  {"node":8454278772,"road":"Montague Road","anchor":[-1301.4,-2307.8],"across":[0.90779,0.41943],
+   "half":5.9,"width":2.96,"bars":12,"rib":0.35,"rail":0.16,"aprons":[2.01,1.59]},
+  {"node":8454278780,"road":"Sunderland Road","anchor":[-1335.8,-2305.0],"across":[0.98284,-0.18446],
+   "half":3.9624,"width":1.91,"bars":7,"rib":0.29,"rail":0.145,"aprons":[1.82,1.94]}
+]

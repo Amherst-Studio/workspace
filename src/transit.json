@@ -1,0 +1,968 @@
+{
+ "source": "© OpenStreetMap contributors, ODbL 1.0",
+ "bounds": [
+  [
+   "campus",
+   -72.542,
+   42.385,
+   -72.522,
+   42.401
+  ],
+  [
+   "downtown",
+   -72.527,
+   42.365,
+   -72.507,
+   42.385
+  ],
+  [
+   "east",
+   -72.522,
+   42.385,
+   -72.507,
+   42.401
+  ],
+  [
+   "west",
+   -72.542,
+   42.365,
+   -72.527,
+   42.385
+  ]
+ ],
+ "stops": [
+  {
+   "id": 1408381864,
+   "x": -80.39,
+   "z": -928.668,
+   "stop": "0040",
+   "name": "Tilson Farm (Out)",
+   "routes": [],
+   "shelter": "no",
+   "bench": "no"
+  },
+  {
+   "id": 1408381862,
+   "x": -98.878,
+   "z": -934.422,
+   "stop": "0041",
+   "name": "Tilson Farm (In)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408377582,
+   "x": -1083.537,
+   "z": -917.692,
+   "stop": "0042",
+   "name": "Fairfield Street",
+   "routes": [
+    "30",
+    "31",
+    "33",
+    "46"
+   ],
+   "shelter": "no",
+   "bench": "no"
+  },
+  {
+   "id": 1408381416,
+   "x": -1067.758,
+   "z": -856.415,
+   "stop": "0043",
+   "name": "College of Education",
+   "routes": [
+    "30",
+    "31",
+    "46"
+   ],
+   "shelter": "no",
+   "bench": "no"
+  },
+  {
+   "id": 1408381785,
+   "x": -550.131,
+   "z": -799.715,
+   "stop": "0044",
+   "name": "Sylvan (In)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408381786,
+   "x": -538.981,
+   "z": -788.961,
+   "stop": "0045",
+   "name": "Sylvan (Out)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408381904,
+   "x": -855.04,
+   "z": -638.101,
+   "stop": "0046",
+   "name": "Totman Gym (In)",
+   "routes": [],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408381905,
+   "x": -846.887,
+   "z": -630.547,
+   "stop": "0047",
+   "name": "Totman Gym (Out)",
+   "routes": [],
+   "shelter": "no",
+   "bench": "no"
+  },
+  {
+   "id": 1408377647,
+   "x": 310.55,
+   "z": -620.493,
+   "stop": "0048",
+   "name": "Olympia Drive",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408376662,
+   "x": -1440.631,
+   "z": -610.551,
+   "stop": "0049",
+   "name": "CmpSci (Lot 26)",
+   "routes": [],
+   "shelter": "yes",
+   "bench": null
+  },
+  {
+   "id": 1408376674,
+   "x": -1437.419,
+   "z": -599.553,
+   "stop": "0050",
+   "name": "CmpSci (Lot 45)",
+   "routes": [],
+   "shelter": "yes",
+   "bench": null
+  },
+  {
+   "id": 1408378681,
+   "x": 143.767,
+   "z": -587.844,
+   "stop": "0051",
+   "name": "Yellow Lot 13",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408370552,
+   "x": 319.436,
+   "z": -536.742,
+   "stop": "0052",
+   "name": "Mather Drive",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408382033,
+   "x": -68.548,
+   "z": -504.604,
+   "stop": "0053",
+   "name": "Village Park (S)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408382024,
+   "x": -41.941,
+   "z": -548.596,
+   "stop": "0054",
+   "name": "Village Park (N)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408370605,
+   "x": -910.247,
+   "z": -425.552,
+   "stop": "0056",
+   "name": "Arnold House",
+   "routes": [
+    "30",
+    "31",
+    "33",
+    "34",
+    "46"
+   ],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408377744,
+   "x": -909.029,
+   "z": -377.65,
+   "stop": "0058",
+   "name": "Physical Sciences Building/GRC",
+   "routes": [
+    "30",
+    "31",
+    "33",
+    "35",
+    "36",
+    "45"
+   ],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408377894,
+   "x": -351.799,
+   "z": -298.021,
+   "stop": "0059",
+   "name": "Grayson Dorm",
+   "routes": [],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408378682,
+   "x": -1584.496,
+   "z": -280.947,
+   "stop": "0060",
+   "name": "Lot 25",
+   "routes": [],
+   "shelter": "yes",
+   "bench": "no"
+  },
+  {
+   "id": 1408383365,
+   "x": -1739.067,
+   "z": -265.172,
+   "stop": "0061",
+   "name": "Yellow Lot 12",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 12882693641,
+   "x": -410.474,
+   "z": -202.106,
+   "stop": "0062",
+   "name": "Orchard Hill Residential/Dickinson Hall",
+   "routes": [],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408379535,
+   "x": -843.923,
+   "z": -172.634,
+   "stop": "0063",
+   "name": "Morrill Science Center",
+   "routes": [
+    "30",
+    "31",
+    "33",
+    "34",
+    "46"
+   ],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408378105,
+   "x": -853.582,
+   "z": -102.136,
+   "stop": "0064",
+   "name": "Integrative Learning Center",
+   "routes": [
+    "30",
+    "31",
+    "33",
+    "35",
+    "36",
+    "45"
+   ],
+   "shelter": "no",
+   "bench": "yes"
+  },
+  {
+   "id": 1408376340,
+   "x": -309.463,
+   "z": 88.594,
+   "stop": "0065",
+   "name": "Chadbourne Hall (N)",
+   "routes": [],
+   "shelter": "no",
+   "bench": null
+  },
+  {
+   "id": 1408376343,
+   "x": -327.069,
+   "z": 63.499,
+   "stop": "0066",
+   "name": "Chadbourne Hall (S)",
+   "routes": [],
+   "shelter": "no",
+   "bench": null
+  },
+  {
+   "id": 1408379582,
+   "x": -1438.737,
+   "z": 91.983,
+   "stop": "0067",
+   "name": "Mullins Center (S)",
+   "routes": [],
+   "shelter": "no",
+   "bench": null
+  },
+  {
+   "id": 1408374152,
+   "x": -220.69,
+   "z": 117.644,
+   "stop": "0068",
+   "name": "Butterfield Dorm (W)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408374138,
+   "x": -206.484,
+   "z": 134.73,
+   "stop": "0069",
+   "name": "Butterfield Dorm (E)",
+   "routes": [],
+   "shelter": "no",
+   "bench": null
+  },
+  {
+   "id": 1408379578,
+   "x": -1424.902,
+   "z": 91.649,
+   "stop": "0070",
+   "name": "Mullins Center (N)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408377606,
+   "x": -744.518,
+   "z": 232.156,
+   "stop": "0071",
+   "name": "Fine Arts Center",
+   "routes": [
+    "30",
+    "31",
+    "33",
+    "35",
+    "36",
+    "45"
+   ],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408381704,
+   "x": -691.814,
+   "z": 260.617,
+   "stop": "0072",
+   "name": "Studio Arts Building",
+   "routes": [
+    "30",
+    "31",
+    "33",
+    "34",
+    "46"
+   ],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 494263263,
+   "x": -944.431,
+   "z": 311.374,
+   "stop": "0073",
+   "name": "Haigis Mall",
+   "routes": [],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408373924,
+   "x": -1336.293,
+   "z": 419.143,
+   "stop": "0074",
+   "name": "Boyden (S)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408382111,
+   "x": -795.312,
+   "z": 504.704,
+   "stop": "0075",
+   "name": "Visitors Center",
+   "routes": [],
+   "shelter": "no",
+   "bench": "no"
+  },
+  {
+   "id": 1408373922,
+   "x": -1329.376,
+   "z": 409.478,
+   "stop": "0076",
+   "name": "Boyden (N)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408382856,
+   "x": -1099.702,
+   "z": 557.961,
+   "stop": "0077",
+   "name": "Southwest Residential/Massachusetts Av",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408381502,
+   "x": -1095.543,
+   "z": 594.854,
+   "stop": "0078",
+   "name": "Southwest Residential/Massachusetts Av",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408376470,
+   "x": -280.682,
+   "z": 703.566,
+   "stop": "0079",
+   "name": "Chestnut Street (N)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408376481,
+   "x": -314.997,
+   "z": 730.161,
+   "stop": "0080",
+   "name": "Chestnut Street (S)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408377598,
+   "x": -449.112,
+   "z": 772.798,
+   "stop": "0081",
+   "name": "Fearing Street (In)",
+   "routes": [
+    "R29",
+    "30",
+    "31",
+    "33",
+    "34",
+    "38",
+    "B43",
+    "45"
+   ],
+   "shelter": "no",
+   "bench": "yes"
+  },
+  {
+   "id": 1408377599,
+   "x": -457.026,
+   "z": 796.549,
+   "stop": "0082",
+   "name": "Fearing Street (Out)",
+   "routes": [
+    "R29",
+    "30",
+    "31",
+    "33",
+    "35",
+    "36",
+    "38",
+    "B43",
+    "45"
+   ],
+   "shelter": "no",
+   "bench": "no"
+  },
+  {
+   "id": 1408378684,
+   "x": -1424.013,
+   "z": 850.872,
+   "stop": "0083",
+   "name": "Lot 33 (W)",
+   "routes": [],
+   "shelter": "no",
+   "bench": null
+  },
+  {
+   "id": 1408378683,
+   "x": -1413.011,
+   "z": 858.104,
+   "stop": "0084",
+   "name": "Lot 33 (E)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408381920,
+   "x": -354.492,
+   "z": 892.819,
+   "stop": "0085",
+   "name": "Triangle Street (N)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408381504,
+   "x": -1388.792,
+   "z": 885.854,
+   "stop": "0086",
+   "name": "Southwest/University Drive (S)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408381503,
+   "x": -1378.679,
+   "z": 808.724,
+   "stop": "0087",
+   "name": "Southwest/University Drive (N)",
+   "routes": [],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408381919,
+   "x": -335.708,
+   "z": 864.38,
+   "stop": "0088",
+   "name": "Triangle Street (In)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408377325,
+   "x": -1559.404,
+   "z": 938.177,
+   "stop": "0089",
+   "name": "Day School (S)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408377324,
+   "x": -1549.3,
+   "z": 946.509,
+   "stop": "0090",
+   "name": "Day School (N)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408381569,
+   "x": -1561.372,
+   "z": 1117.81,
+   "stop": "0091",
+   "name": "McGuirk Stadium/Yellow Lot 11 (N)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408381570,
+   "x": -1572.951,
+   "z": 1124.342,
+   "stop": "0092",
+   "name": "McGuirk Stadium/Yellow Lot 11 (S)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408380643,
+   "x": -392.11,
+   "z": 1164.012,
+   "stop": "0093",
+   "name": "Pray Street (Out)",
+   "routes": [
+    "R29",
+    "30",
+    "31",
+    "33",
+    "36",
+    "38",
+    "B43",
+    "45"
+   ],
+   "shelter": "yes",
+   "bench": "no"
+  },
+  {
+   "id": 1408380633,
+   "x": -371.234,
+   "z": 1138.784,
+   "stop": "0094",
+   "name": "Pray Street (In)",
+   "routes": [
+    "R29",
+    "30",
+    "31",
+    "33",
+    "36",
+    "38",
+    "B43",
+    "45"
+   ],
+   "shelter": "yes",
+   "bench": "no"
+  },
+  {
+   "id": 1408376990,
+   "x": -412.079,
+   "z": 1346.855,
+   "stop": "0095",
+   "name": "Cowles Lane",
+   "routes": [
+    "R29",
+    "30",
+    "31",
+    "33",
+    "36",
+    "38",
+    "B43",
+    "45"
+   ],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408370585,
+   "x": -398.245,
+   "z": 1355.742,
+   "stop": "0096",
+   "name": "Amherst Post Office",
+   "routes": [
+    "R29",
+    "30",
+    "31",
+    "33",
+    "36",
+    "38",
+    "B43",
+    "45"
+   ],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408377318,
+   "x": -1560.845,
+   "z": 1377.094,
+   "stop": "0097",
+   "name": "Dallas Mall (W)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408377317,
+   "x": -1448.553,
+   "z": 1385.837,
+   "stop": "0098",
+   "name": "Dallas Mall (E)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408378378,
+   "x": -513.864,
+   "z": 1571.479,
+   "stop": "0103",
+   "name": "Jones Library (Out)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408377888,
+   "x": 309.183,
+   "z": 1562.936,
+   "stop": "0104",
+   "name": "Gray Street (In)",
+   "routes": [
+    "30",
+    "45"
+   ],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408376601,
+   "x": -128.137,
+   "z": 1568.924,
+   "stop": "0105",
+   "name": "Churchill Street",
+   "routes": [
+    "30",
+    "45"
+   ],
+   "shelter": "no",
+   "bench": "no"
+  },
+  {
+   "id": 1408377891,
+   "x": 253.226,
+   "z": 1575.256,
+   "stop": "0106",
+   "name": "Gray Street (Out)",
+   "routes": [
+    "30",
+    "45"
+   ],
+   "shelter": "no",
+   "bench": "no"
+  },
+  {
+   "id": 1408378533,
+   "x": -733.804,
+   "z": 1585.621,
+   "stop": "0107",
+   "name": "Lincoln Avenue (Out)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408370581,
+   "x": 651.553,
+   "z": 1581.144,
+   "stop": "0108",
+   "name": "Aspen Chase Apts (In)",
+   "routes": [
+    "30",
+    "45"
+   ],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408370582,
+   "x": 625.778,
+   "z": 1588.809,
+   "stop": "0109",
+   "name": "Aspen Chase Apts (Out)",
+   "routes": [
+    "30",
+    "45"
+   ],
+   "shelter": "no",
+   "bench": "no"
+  },
+  {
+   "id": 1408370586,
+   "x": -357.481,
+   "z": 1599.363,
+   "stop": "0110",
+   "name": "Amherst Town Hall",
+   "routes": [
+    "30",
+    "45"
+   ],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408370578,
+   "x": -391.986,
+   "z": 1714.23,
+   "stop": "0112",
+   "name": "Amherst Common (N)",
+   "routes": [
+    "R29",
+    "31",
+    "36",
+    "38",
+    "B43"
+   ],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408370579,
+   "x": -403.268,
+   "z": 1723.561,
+   "stop": "0113",
+   "name": "Amherst Common (S)",
+   "routes": [
+    "R29",
+    "31",
+    "36",
+    "38",
+    "B43"
+   ],
+   "shelter": "yes",
+   "bench": "yes"
+  },
+  {
+   "id": 1408370588,
+   "x": -1363.304,
+   "z": 1775.218,
+   "stop": "0114",
+   "name": "Amity Place (Out)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408370577,
+   "x": -310.015,
+   "z": 1880.809,
+   "stop": "0116",
+   "name": "Amherst College",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408370580,
+   "x": -1528.037,
+   "z": 2374.327,
+   "stop": "0123",
+   "name": "Amherst Community Health Ctr (Out)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 494577838,
+   "x": -1506.964,
+   "z": 2363.518,
+   "stop": "0124",
+   "name": "Amherst Community Health Ctr (In)",
+   "routes": [],
+   "shelter": "no",
+   "bench": "yes"
+  },
+  {
+   "id": 1408373600,
+   "x": -1631.666,
+   "z": 2481.217,
+   "stop": "0125",
+   "name": "Big Y",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408381644,
+   "x": -1934.649,
+   "z": 2693.955,
+   "stop": "0127",
+   "name": "Stop & Shop",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 494576665,
+   "x": -1684.395,
+   "z": 2736.569,
+   "stop": "0128",
+   "name": "Greenleaves Drive",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 2296737871,
+   "x": -1447.268,
+   "z": 1678.47,
+   "stop": "6187",
+   "name": "University/Amity",
+   "routes": [],
+   "shelter": "no",
+   "bench": "no"
+  },
+  {
+   "id": 2296737872,
+   "x": -1461.869,
+   "z": 1677.181,
+   "stop": "6188",
+   "name": "University/Amity",
+   "routes": [],
+   "shelter": "no",
+   "bench": "no"
+  },
+  {
+   "id": 1408381935,
+   "x": -1483.288,
+   "z": -416.921,
+   "stop": "8001",
+   "name": "UMass Bus Garage",
+   "routes": [],
+   "shelter": "no",
+   "bench": "yes"
+  },
+  {
+   "id": 1408370587,
+   "x": -1372.775,
+   "z": 1782.439,
+   "stop": "9050",
+   "name": "Amity Place (In)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408378532,
+   "x": -708.301,
+   "z": 1595.786,
+   "stop": "9051",
+   "name": "Lincoln Avenue (In)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  },
+  {
+   "id": 1408378377,
+   "x": -558.498,
+   "z": 1580.7,
+   "stop": "9052",
+   "name": "Jones Library (In)",
+   "routes": [],
+   "shelter": null,
+   "bench": null
+  }
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "sites": [
+  {
+   "name": "Cushman Market & Café",
+   "osm": 217240580,
+   "structure": 5425,
+   "x": 580.9,
+   "z": -2529.6,
+   "road": "Pine Street",
+   "way": 3906
+  },
+  {
+   "name": "Pleasant loop",
+   "osm": 217245330,
+   "structure": 5182,
+   "x": -1275,
+   "z": -2171.5,
+   "road": "North Pleasant Street",
+   "way": 2123
+  },
+  {
+   "name": "East court",
+   "osm": 217241334,
+   "structure": 3530,
+   "x": 170.7,
+   "z": -483.6,
+   "road": "497 East Pleasant Street",
+   "way": 3438
+  },
+  {
+   "name": "Pleasant porch",
+   "osm": 217242904,
+   "structure": 10211,
+   "x": -457.1,
+   "z": 923.1,
+   "road": "North Pleasant Street",
+   "way": 2880
+  },
+  {
+   "name": "West court",
+   "osm": 217241392,
+   "structure": 3532,
+   "x": 146.3,
+   "z": -489.2,
+   "road": "497 East Pleasant Street",
+   "way": 3438
+  },
+  {
+   "name": "McClellan corner",
+   "osm": 217242886,
+   "structure": 10100,
+   "x": -453,
+   "z": 1073.2,
+   "road": "McClellan Street",
+   "way": 2670
+  },
+  {
+   "name": "Bus loop",
+   "osm": 217240570,
+   "structure": 4563,
+   "x": 579,
+   "z": -912.5,
+   "road": "Cherry Lane",
+   "way": 4018
+  },
+  {
+   "name": "Pleasant gable",
+   "osm": 217243096,
+   "structure": 10403,
+   "x": -515.1,
+   "z": 708.1,
+   "road": "North Pleasant Street",
+   "way": 2891
+  },
+  {
+   "name": "Summer Street",
+   "osm": 217243060,
+   "structure": 5621,
+   "x": -509.6,
+   "z": -2829.3,
+   "road": "Summer Street",
+   "way": 3242
+  },
+  {
+   "name": "Montague Road",
+   "osm": 217244625,
+   "structure": 5813,
+   "x": -1013,
+   "z": -3341.5,
+   "road": "Montague Road",
+   "way": 4631
+  },
+  {
+   "name": "Eames Place",
+   "osm": 217241333,
+   "structure": 10502,
+   "x": 184.3,
+   "z": 540.4,
+   "road": "Eames Place",
+   "way": 977
+  },
+  {
+   "name": "North loop",
+   "osm": 1087787320,
+   "structure": null,
+   "x": -1052.9,
+   "z": -1399.1,
+   "road": "North Pleasant Street",
+   "way": 3319
+  }
+ ],
+ "original": {
+  "count": 939,
+  "compact": 22,
+  "publicGap": 0.5572823752612788,
+  "issues": [
+   {
+    "id": 63,
+    "x": 580.9,
+    "z": -2529.6,
+    "gap": -2.84,
+    "base": -2.84,
+    "street": "",
+    "kind": 0
+   },
+   {
+    "id": 63,
+    "x": -1275,
+    "z": -2171.5,
+    "gap": -1.68,
+    "base": -0.99,
+    "street": "",
+    "kind": 0
+   },
+   {
+    "id": 56,
+    "x": 170.7,
+    "z": -483.6,
+    "gap": -1.41,
+    "base": -0.94,
+    "street": "",
+    "kind": 0
+   },
+   {
+    "id": 54,
+    "x": -457.1,
+    "z": 923.1,
+    "gap": -1.03,
+    "base": -0.48,
+    "street": "",
+    "kind": 0
+   },
+   {
+    "id": 59,
+    "x": 146.3,
+    "z": -489.2,
+    "gap": -0.86,
+    "base": -0.34,
+    "street": "",
+    "kind": 0
+   },
+   {
+    "id": 54,
+    "x": -453,
+    "z": 1073.2,
+    "gap": -0.67,
+    "base": 0.1,
+    "street": "",
+    "kind": 0
+   },
+   {
+    "id": 60,
+    "x": 579,
+    "z": -912.5,
+    "gap": -0.64,
+    "base": -0.25,
+    "street": "",
+    "kind": 0
+   },
+   {
+    "id": 55,
+    "x": -515.1,
+    "z": 708.1,
+    "gap": -0.37,
+    "base": 0.2,
+    "street": "",
+    "kind": 0
+   },
+   {
+    "id": 55,
+    "x": -509.6,
+    "z": -2829.3,
+    "gap": -0.28,
+    "base": 0.32,
+    "street": "",
+    "kind": 0
+   },
+   {
+    "id": 34,
+    "x": -1013,
+    "z": -3341.5,
+    "gap": -0.09,
+    "base": 1.75,
+    "street": "",
+    "kind": 0
+   },
+   {
+    "id": 50,
+    "x": 184.3,
+    "z": 540.4,
+    "gap": -0.03,
+    "base": 0.52,
+    "street": "",
+    "kind": 0
+   },
+   {
+    "id": 50,
+    "x": -1052.9,
+    "z": -1399.1,
+    "gap": 0.11,
+    "base": 0.74,
+    "street": "",
+    "kind": 0
+   }
+  ]
+ }
+}

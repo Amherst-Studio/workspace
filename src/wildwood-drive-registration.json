@@ -1,0 +1,18 @@
+{
+  "road": 808,
+  "way": 9058435,
+  "scope": "Wildwood west driveway, east and south in metres. Register three native through points at the measured approach. Preserve road 809 and lot 2277 at the north junction and 2808 at the other end. The side drive starts at the same third station.",
+  "sources": [
+    {"reference": "scripts/field/crossing/target.json", "use": "Spring 2025 MassGIS rail pair and seven bars, centerline direction normal to the ladder. 2011 MassDOT 606229 sheets 9, 12 and 18 specify 15 ft west and 13 ft east of the station baseline."},
+    {"reference": "https://www.arcgis.com/home/item.html?id=8ac63f8b93674729b2c7c0a3bb53ac39", "use": "TOA09 ROAD 5 edge measurements for the approach outside the 2011 redesign. Town of Amherst, University of Massachusetts Amherst and Infotech Enterprises Ltd., CC BY 4.0. Local registration to game metres."},
+    {"reference": "https://www.openstreetmap.org/way/9058435", "use": "Original way and connections. © OpenStreetMap contributors, ODbL 1.0. Native station adjustment only."}
+  ],
+  "basis": "The 2011 reference station lies 1 ft east of the middle bar. Fit the game road and vehicle guide to the center of the symmetric 8.5344 m opening at the 2025 middle bar. The two other stations interpolate the driveway through the north flare and south turn. They are estimates. Neither design grade, current striping nor survey precision follows from this fit.",
+  "fullWidthM": [9.144,9.144,8.5344,9.144,6,5.7],
+  "tie": {"index":5599,"type":-1,"station":3},
+  "steps": [
+    [43.2,292.4,42.65,292.4],
+    [43,307.9,41.041,307.587],
+    [42.7,322.9,40.2,322.9]
+  ]
+}
