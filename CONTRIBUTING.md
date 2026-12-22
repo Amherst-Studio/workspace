@@ -1,6 +1,6 @@
 # Working together on Amherst
 
-Start with the **workspace** repo. Every release of the workspace pairs a specific game commit and tools commit with checksummed binary inputs.
+Start with the [workspace](https://github.com/Amherst-Studio/workspace) repo. Every release of the workspace pairs a specific game commit and tools commit with checksummed binary inputs.
 
 | Repository | Local path | What belongs here |
 | --- | --- | --- |
@@ -10,10 +10,10 @@ Start with the **workspace** repo. Every release of the workspace pairs a specif
 
 ## First checkout
 
-Install Git, GitHub CLI, Python 3.11 or newer and Node.js 22. Sign in to GitHub CLI with an account that has access to all three repos. In GitHub, copy the workspace clone URL from **Code**.
+Install Git, GitHub CLI, Python 3.11 or newer and Node.js 22. Sign in to GitHub CLI with an account that has access to all three repos. For HTTPS, make sure Git can use your GitHub credentials.
 
 ```sh
-git clone --recurse-submodules <workspace-clone-url> amherst
+git clone --recurse-submodules https://github.com/Amherst-Studio/workspace.git amherst
 cd amherst
 python3 assets.py
 npm ci
@@ -22,7 +22,7 @@ npm run build
 
 For only the browser companion, use `python3 assets.py --web` instead of the full download. Run `npm run dev` and open http://127.0.0.1:5188. For Unity, restore the full set **before** opening the project in Unity 6000.7.0f1. Open `Unity/Assets/Amherst.unity` and press Play.
 
-The workspace release `assets-brookside-1` holds three ZIPs. To use copies you already downloaded, run `python3 assets.py --from-dir /path/to/zips`. Run `python3 assets.py --verify` to check local inputs without writing. A local mismatch stops restoration. Preserve edits before switching versions. Historical app links, raw source caches, screenshots and the external drive archive stay on their original machines. Always build into a new local path.
+The workspace release [assets-brookside-1](https://github.com/Amherst-Studio/workspace/releases/tag/assets-brookside-1) holds three ZIPs. To use copies you already downloaded, run `python3 assets.py --from-dir /path/to/zips`. Run `python3 assets.py --verify` to check local inputs without writing. A local mismatch stops restoration. Preserve edits before switching versions. Historical app links, raw source caches, screenshots and the external drive archive stay on their original machines. Always build into a new local path.
 
 ## Change a component
 

@@ -4,7 +4,13 @@ An original driving and walking game set in western Massachusetts. Start on Cher
 
 ## Start here
 
-Clone **workspace** with submodules to get the matching **game** (Unity) and **tools** (scripts) repositories. [Follow the setup and contribution guide](CONTRIBUTING.md) for the asset download, browser build and Unity scene.
+Clone [workspace](https://github.com/Amherst-Studio/workspace) with submodules to get the matching [game](https://github.com/Amherst-Studio/game) (Unity) and [tools](https://github.com/Amherst-Studio/tools) (scripts) repositories. [Follow the setup and contribution guide](CONTRIBUTING.md) for the asset download, browser build and Unity scene.
+
+```sh
+git clone --recurse-submodules https://github.com/Amherst-Studio/workspace.git amherst
+cd amherst
+python3 assets.py
+```
 
 The release notes below refer to local Mac apps and captures. These links require the original archive. [Game and data credits](CREDITS.md) · [Architecture notes](ARCHITECTURE.md)
 
