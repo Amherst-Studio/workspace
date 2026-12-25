@@ -429,3 +429,41 @@ def lancet(f,o,color,dark,rise=.95,w=.09,d=.05,n=7):
         while L<3 and S.contains(shp.Point(c+dx*(L+.05),z+.001+dz*(L+.05))):L+=.05
         if L>.15:f.poly([(c+dx*.1+dz*.018,-d-.02,z+dz*.1-dx*.018),(c+dx*L+dz*.036,-d-.02,z+dz*L-dx*.036),(c+dx*L-dz*.036,-d-.02,z+dz*L+dx*.036),(c+dx*.1-dz*.018,-d-.02,z+dz*.1+dx*.018)],'wood',color)
     bx(f,a-.06,b+.06,0,d+.09,o['z1']+.0,z,color,'wood','b')
+
+def oriel(m,side_,c,w,d,wall,z0,z1,slot,color,trim,win,lod=0,splay=.7,roof='#5e6468',foot=.45,bars_=(1,1)):
+    """Bay window that hangs on an upper storey: three faces, each with one window (win = (z0,z1)), a hipped lid and a tapered foot."""
+    P=list(poly_bay(side_,c,w,d,wall,splay));P=P if Polygon(P).exterior.is_ccw else P[::-1]
+    dist=lambda p:abs((p[1] if side_ in 'NS' else p[0])-wall)<.03
+    k=next(i for i in range(len(P)) if dist(P[i]) and not dist(P[(i+1)%len(P)]));Q=[P[(k+i)%len(P)] for i in range(len(P))]
+    in_=lambda p,t:((p[0]-(c if side_ in 'NS' else wall))*t+(c if side_ in 'NS' else wall),(p[1]-(wall if side_ in 'NS' else c))*t+(wall if side_ in 'NS' else c))
+    out=1 if side_ in 'NE' else -1;ov=lambda p,e:(p[0]+(0 if side_ in 'NS' else out*e if not dist(p) else 0),p[1]+(out*e if side_ in 'NS' and not dist(p) else 0))
+    for a,b in zip(Q,Q[1:]):
+        if dist(a) and dist(b):continue
+        def fn(f,L):
+            x,wd=L/2,min(L-.36,1.25);o=(x-wd/2,x+wd/2,*win)
+            for s in ((0,o[0],z0,z1),(o[1],L,z0,z1),(o[0],o[1],z0,o[2]),(o[0],o[1],o[3],z1)):f.poly([(s[0],0,s[2]),(s[1],0,s[2]),(s[1],0,s[3]),(s[0],0,s[3])],slot,color)
+            f.poly([(o[0],.07,o[2]),(o[1],.07,o[2]),(o[1],.07,o[3]),(o[0],.07,o[3])],'glass','#26313a')
+            for s in (((o[0],o[2]),(o[1],o[2])),((o[1],o[2]),(o[1],o[3])),((o[1],o[3]),(o[0],o[3])),((o[0],o[3]),(o[0],o[2]))):(p,q_),(r,t)=s;f.poly([(p,0,q_),(p,.07,q_),(r,.07,t),(r,0,t)],'wood',trim)
+            if lod:return
+            n=bars_[0] if L>1.3 else max(1,bars_[0]-1)
+            for i in range(n):y=o[0]+(o[1]-o[0])*(i+1)/(n+1);bx(f,y-.018,y+.018,-.068,-.03,o[2],o[3],trim,'wood','bdu')
+            bx(f,o[0],o[1],-.068,-.025,(win[0]+win[1])/2-.025,(win[0]+win[1])/2+.025,trim,'wood','blr')
+            for s in ((o[0]-.09,o[0]),(o[1],o[1]+.09)):bx(f,*s,0,.03,o[2],o[3],trim,'wood','bdu')
+            bx(f,o[0]-.09,o[1]+.09,0,.035,o[3],o[3]+.1,trim,'wood','b');bx(f,o[0]-.12,o[1]+.12,0,.06,o[2]-.08,o[2]-.004,trim,'wood','b')
+            bx(f,0.012,L-.012,0,.05,z0,z0+.16,trim,'wood','bd');bx(f,.012,L-.012,0,.05,z1-.2,z1,trim,'wood','bu')
+        face(m,a,b,fn)
+    T=[ov(p,.16) for p in Q];top=[in_(p,.35) for p in Q];ft=[in_(p,.55) for p in Q]
+    for i in range(len(Q)-1):
+        a,b=T[i],T[i+1]
+        if dist(Q[i]) and dist(Q[i+1]):continue
+        m.poly([(*a,z1+.08),(*b,z1+.08),(*top[i+1],z1+.55),(*top[i],z1+.55)],'roof_slate',roof);m.poly([(*a,z1),(*b,z1),(*b,z1+.08),(*a,z1+.08)],'wood',trim)
+        m.poly([(*ft[i],z0-foot),(*ft[i+1],z0-foot),(*Q[i+1],z0),(*Q[i],z0)],'wood',trim)
+    m.poly([(*p,z1+.55) for p in top],'roof_slate',roof);m.poly([(*p,z1) for p in T[::-1]],'wood',trim);m.poly([(*p,z0-foot) for p in ft[::-1]],'wood',trim)
+
+def returns(f,color,h=.42,d=.34,w=.62,z=None,roof='#57554f'):
+    """Greek Revival gable: the eaves turn the corner for a short way (box, moulding and a small sloping lid) at both feet of the gable."""
+    a,b=f.ends
+    for x0,s in ((a,1),(b,-1)):
+        zz=(at(f.top,x0+s*.02,s>0) if z is None else z)-.16;p,q_=sorted((x0,x0+s*w));bx(f,p,q_,0,d,zz-h,zz-.06,color,'wood','');p2,q2=sorted((x0,x0+s*(w+.07)));bx(f,p2,q2,0,d+.07,zz-.058,zz,color,'wood','')
+        f.poly([(p2,-d-.07,zz+.002),(q2,-d-.07,zz+.002),(q2,0,zz+.2),(p2,0,zz+.2)],'metal',roof)
+        e=x0+s*(w+.07);T=[(e,-d-.07,zz+.002),(e,0,zz+.002),(e,0,zz+.2)];f.poly(T if s>0 else T[::-1],'metal',roof)
