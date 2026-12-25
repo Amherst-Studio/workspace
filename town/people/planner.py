@@ -32,7 +32,7 @@ def plan(s,k=W):
     cr=r['cross'][act]|(r['kerb'][act]<5);ds=y.Ds.ravel()[ci].reshape(n,C,T);J+=(k['street']*((ds<.55)&~cr[:,None,None])*np.where(np.abs(r['lat'][act])>2.2,.01,.12)[:,None,None]*tw).sum(2)
     pt=k['prog']*(1+np.minimum(s.stuck[act],6)*.8)
     # the own lane, progress along the way, comfort
-    q=np.minimum(s.sp[act][:,None]+w0[:,None]*TT,(s.rn[act]-1)[:,None]);ii=np.repeat(act,T);p,dd,hw,_=s.on_way(ii,q.ravel());o=s.lane(ii,hw)*np.clip((s.rn[ii]-1-q.ravel())/2.5,0,1);G=np.stack([p[:,0]-dd[:,1]*o,p[:,1]+dd[:,0]*o],1).reshape(n,T,2);dd=dd.reshape(n,T,2)
+    q=np.minimum(s.sp[act][:,None]+w0[:,None]*TT,(s.rn[act]-1)[:,None]);ii=np.repeat(act,T);p,dd,hw,_=s.on_way(ii,q.ravel());o=s.lane(ii,hw)*np.clip((s.rn[ii]-1-q.ravel())/1.6,0,1);G=np.stack([p[:,0]-dd[:,1]*o,p[:,1]+dd[:,0]*o],1).reshape(n,T,2);dd=dd.reshape(n,T,2)
     ex=X-G[:,None];along=(ex*dd[:,None]).sum(3);lat=-ex[...,0]*dd[:,None,:,1]+ex[...,1]*dd[:,None,:,0]
     J+=k['lane']*(np.minimum(lat*lat,4)*tw).sum(2)*.5+pt[:,None]*np.clip(-along[:,:,3]/np.maximum(w0,.5)[:,None],-.03,2.)+pt[:,None]*.5*np.clip(-along[:,:,5]/np.maximum(w0,.5)[:,None],-.03,3.)
     turn=2.6*a;J+=.9*(u<.1)*np.minimum(s.stuck[act]+.5,3)[:,None]+k['turn']*(1-np.cos(a))+k['dspeed']*np.abs(u-v[:,None])/np.maximum(w0,.7)[:,None]+k['right']*(a<-.05)+k['swing']*np.minimum(np.abs(turn-s.turn[act][:,None])/3,1.)**2

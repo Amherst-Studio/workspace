@@ -34,7 +34,7 @@ for each party (1 to 3 people):
 - **Next place**: weight = likes(kind, type) x need x pull(type, hour) x sqrt(size + 20) x exp(-distance / far) x 0.04 if among the last 7. Need rises from 0.08 to 1.6 as time passes since the last visit to that group of places. Draw one by weight. A fifth of the trips get a stop near the middle of the way. Joggers and dog walkers go round through far points.
 - **Way**: A* over link length x cost x (1 + 0.45 x random per person, trip and link) + 7 for a crossing; links of the last trip count 1.7 times. This is why nobody walks the same way twice. Then cut small loops, round the corners (not on crossings), and resample to one metre: `Town.route`, `Town.smooth`.
 - **Random numbers**: `rnd(seed, person, trip, purpose)` is a small integer hash. Same seed, same day; there is no state to save.
-- **Bodies**: at most 96. Give a body to parties that come out of a door, or that walk in from more than 90 m away; never let one appear in view. Take it back beyond 127 m. Friends step out of a door one after another, when 0.95 m are free.
+- **Bodies**: at most 96. Give a body to parties that come out of a door, or that walk in from more than 90 m away; never let one appear in view. Take it back beyond 127 m. Friends step out of a door one after another, when 0.95 m are free and no stranger is within 1.7 m; the same 1.7 m go for anyone coming out.
 - Bus stops and benches keep their people in sight (`facing` gives the seat's direction); all other places take them in.
 
 ## The step (10 times a second, all bodies at once)
@@ -59,7 +59,7 @@ Draw between the last two steps, so the picture is 0.1 s behind and always smoot
 
 Input `(1, 76, 1, 96)`, output `(1, 3, 1, 96)`. Four 1x1 convolutions with ReLU between them, none after the last:
 76 -> 128 -> 128 -> 64 -> 3, 34,819 weights. In `mind.npz`: `w0`..`w3` (in x out), `b0`..`b3`, `sizes`, `input_names` (order),
-`input_scale` (what a metre, m/s or radian is divided by), `output_names`, `output_scale`, `step_seconds`, and `test_in` (20, 76, 1, 96), `test_out` (20, 3, 1, 96).
+`input_scale` (what a metre, m/s or radian is divided by), `input_is_one_minus` (these are 1 - value / scale), `output_names`, `output_scale`, `step_seconds`, and `test_in` (20, 76, 1, 96), `test_out` (20, 3, 1, 96).
 For a Core ML or MPSGraph convolution, transpose each `w` to (out, in, 1, 1). Inputs are clipped to -3..3.
 
 Column order of the inputs. "Forward" and "right" are in the frame of the body's own heading.

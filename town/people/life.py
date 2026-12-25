@@ -109,7 +109,7 @@ class Party:
 class Life:
     IN,WALK,STAY=0,1,2
     def __init__(s,town,seed,hour,count):
-        s.t=town;s.seed=seed;s.now=hour*60.;s.P=[];mx=MIX['umass' if town.area.startswith('umass') else 'downtown'];names=list(mx);cum=np.cumsum([mx[k] for k in names]);s.finished=0;s.routes=0
+        s.t=town;s.seed=seed;s.now=hour*60.;s.P=[];mx=MIX['umass' if town.area.startswith('umass') else 'downtown'];names=list(mx);cum=np.cumsum([mx[k] for k in names]);s.finished=0;s.routes=0;s.taken={}
         for i in range(count):
             p=Party();p.id=i;p.kind=names[min(int(np.searchsorted(cum,rnd(seed,i,1)*cum[-1])),len(names)-1)];w=WHO[p.kind];p.n=1 if p.kind!='friends' else 2+(rnd(seed,i,2)<.3)
             p.pace=w['pace'][0]+w['pace'][1]*(rnd(seed,i,3)+rnd(seed,i,4)+rnd(seed,i,5)-1.5)*2;p.grass=w['grass'];p.last={};p.seen=[];p.trip=0;p.then=None;p.links=set();p.slots=None;p.route=None;p.s=0.;p.note='';p.chat=-99.;p.walked=0.;p.key=mix(seed,i);p.pause=-1.;p.ver=0
@@ -129,6 +129,9 @@ class Life:
         if only:A=A*np.array([q in only for q in t.T])
         W=A[t.ti]*np.sqrt(t.size+20)
         for q in p.seen[-7:]:W[q]*=.04
+        for q,o in list(s.taken.items()):                            # a bench belongs to whoever sits on it or is on the way to it
+            if o is not p and (o.state==s.STAY and o.place==q or o.route is not None and o.route.to==q):W[q]=0
+            elif o is not p:del s.taken[q]
         W[p.home]*=6
         if p.kind=='worker':W[p.work]*=8
         if not start:
@@ -154,7 +157,11 @@ class Life:
             if via:
                 for k,_ in w:f[k]*=3
         if not legs:return False
-        s.routes+=1;p.links=set(k for k,_ in legs);p.route=t.route(a,legs,to);p.s=0.;p.state=s.WALK;return True
+        s.routes+=1;p.links=set(k for k,_ in legs);p.route=t.route(a,legs,to);p.s=0.;p.state=s.WALK;ty=t.type[to]
+        if ty=='bench':s.taken[to]=p
+        if ty=='bus' and p.route.n>6:                               # everyone their own spot along the kerb
+            g=t.face[to];o=(rnd(p.key,p.trip,81)-.5)*5;e=np.array([-math.sin(g),math.cos(g)])*o;p.route.p[-4:]+=(e*np.array([[.25],[.5],[.8],[1.]])).astype(np.float32)
+        return True
     def leave(s,p):
         """Choose a trip and set out; False if they stay a little longer."""
         t=s.t;to=p.then if p.then is not None and p.then!=p.place else s.pick(p);p.then=None;a=t.node[p.place];via=None

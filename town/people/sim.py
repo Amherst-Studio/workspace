@@ -103,7 +103,7 @@ class Sim:
                 if d<s.R and (start or d>s.R-25 or p in born or p.state==L.WALK and p.s<3):C.append((d if start else 0 if p in born else d,p.id))
         for d,i in sorted(C):
             p=L.P[i];q=p.route.p[int(p.s)] if p.state==L.WALK else L.t.xy[p.place];k=slice(b*N,b*N+N)
-            if (np.hypot(s.x[k]-q[0],s.yy[k]-q[1])[s.on[k]]<.9).any():
+            if (np.hypot(s.x[k]-q[0],s.yy[k]-q[1])[s.on[k]]<(1.7 if s.tick else .9)).any():
                 if p.state==L.WALK and p in born:p.s=0
                 continue
             s.put(b,p,start or p.s>3)
@@ -126,7 +126,7 @@ class Sim:
         lat=(s.x-p0[:,0])*-d0[:,1]+(s.yy-p0[:,1])*d0[:,0];ln=s.lane(al,hw)
         c,sn=np.cos(s.h),np.sin(s.h);loc=lambda dx,dy,c=c,sn=sn:(dx*c+dy*sn,-dx*sn+dy*c)
         def aim(ahead):
-            q=s.sp+ahead;p,d,w,_=s.on_way(al,q);o=s.lane(al,np.minimum(w,hw+.3))*np.clip((s.rn-1-q)/2.5,0,1);return loc(p[:,0]-d[:,1]*o-s.x,p[:,1]+d[:,0]*o-s.yy)
+            q=s.sp+ahead;p,d,w,_=s.on_way(al,q);o=s.lane(al,np.minimum(w,hw+.3))*np.maximum(np.clip((s.rn-1-q)/1.6,0,1),np.where(s.size>1,.8,.25));return loc(p[:,0]-d[:,1]*o-s.x,p[:,1]+d[:,0]*o-s.yy)
         nx,ny=aim(1.5+.8*s.v);fx,fy=aim(5+1.5*s.v)
         # wished speed: own pace, keep level with friends, slow into sharp bends and the last metres, nothing while standing about
         w=s.pace.copy();g=s.size>1
@@ -170,7 +170,7 @@ class Sim:
         if len(b):f=(D[b,i,j]-.36)/2/np.maximum(D[b,i,j],.05);k=b*N+i;mv=m[k];np.add.at(s.x,k,(dx[b,i,j]*f*mv).astype(np.float32));np.add.at(s.yy,k,(dy[b,i,j]*f*mv).astype(np.float32))
         for i in np.nonzero(s.pend)[0]:                                                      # the next friend steps out when the door is free
             b=i//N;k=slice(b*N,b*N+N);p=s.party[i]
-            if not (np.hypot(s.x[k]-s.x[i],s.yy[k]-s.yy[i])[s.on[k]]<.95).any():s.on[i]=True;s.pend[i]=False;s.v[i]=.6;s.born[i]=s.tick
+            if not (np.hypot(s.x[k]-s.x[i],s.yy[k]-s.yy[i])[s.on[k]&(s.gid[k]!=p.id)]<1.7).any() and not (np.hypot(s.x[k]-s.x[i],s.yy[k]-s.yy[i])[s.on[k]]<.95).any():s.on[i]=True;s.pend[i]=False;s.v[i]=.6;s.born[i]=s.tick
             elif not any(s.on[j] for j in p.slots if s.party[j] is p):s.on[i]=True;s.pend[i]=False
         s.stuck=np.where(m&(s.v<.25)&(s.pau<=0)&~((s.raw['kerb']<2.6)&(s.danger<5)),s.stuck+DT,np.maximum(s.stuck-3*DT,0)).astype(np.float32)
         s.drive();s.tick+=1;s.arrive()
@@ -185,7 +185,7 @@ class Sim:
         s.carpos()
     def arrive(s):
         e=s.RP[np.arange(s.M),s.rn-1];d=np.hypot(e[:,0]-s.x,e[:,1]-s.yy);left=s.rn-1-s.sp
-        for i in np.nonzero(s.move&(left<2.2)&((d<.8)|(left<.7)&(d<1.6)))[0]:
+        for i in np.nonzero(s.move&(left<2.4)&((d<1.05)|(left<.9)&(d<1.8)))[0]:
             p=s.party[i]
             if p is None or s.stand[i] or not s.on[i]:continue
             L=s.L[s.w[i]];ty=L.t.type[p.route.to]
@@ -228,7 +228,7 @@ class Sim:
             s.enter(b,born=born)
 M_=0xffffffff
 
-RULE=dict(need=1.28,look=2.82,bend=1.6,creep=.2,gapk=.99,tau=.23,gain=2.85,wall=2.48,wallk=.56,slow=.33,right=.11,brake=.16,gap=2.18)
+RULE=dict(need=.74,look=3.3,bend=4.88,creep=.03,gapk=.74,tau=.11,gain=.92,wall=3.37,wallk=.74,slow=.18,right=.02,brake=.3,gap=.36)      # found by search over 8 worlds (seeds 501-504)
 def rules(s,k=RULE):
     """Graph with simple avoidance: walk to the point ahead; if someone will be too near within 3 s, bend past them (to the right when
     in doubt) and ease off; keep a distance behind slower people; bend away from walls; wait at the kerb for cars."""
