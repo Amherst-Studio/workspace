@@ -22,6 +22,7 @@ scene = bpy.context.scene
 if EEVEE:
     scene.render.engine = 'BLENDER_EEVEE'; scene.eevee.taa_render_samples = int(os.environ.get('FLORA_SAMPLES', 24))
     scene.eevee.use_shadows = True; scene.eevee.shadow_ray_count = 2
+    scene.eevee.shadow_resolution_scale = float(os.environ.get('FLORA_SHADOW', 1))        # below 1 for close views: without a graphics card the fine shadow map takes minutes
 else:
     scene.render.engine = 'CYCLES'; c = scene.cycles; c.device = 'CPU'; c.samples = int(os.environ.get('FLORA_SAMPLES', 32)); c.use_denoising = False
     c.use_adaptive_sampling = False; c.max_bounces = 0; c.transparent_max_bounces = 256
