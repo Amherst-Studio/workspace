@@ -52,3 +52,20 @@ def baserow(ops,X,g,z1,w=.95,h=.62,frame=FRAME,glass='#2f3f47'):
     """Cellar windows under the first floor wherever the ground leaves room."""
     for x in X:
         if z1-h>g(x)+.15:ops.append(W(x,w,z1-h,z1,bars=(1,0),head=None,sill=False,frame=frame,glass=glass,depth=.16))
+
+def tileribs(m,P,zf,axis,color,step=.42,r=.055,slot='roof_slate'):
+    """Raised rows of roof tiles on a plane zf(u,v) over the polygon P, running up the slope along axis 'u' or 'v'."""
+    g=S.geometry.polygon.orient(Polygon(P));x0,y0,x1,y1=g.bounds;a,b,lo,hi=(x0,x1,y0,y1) if axis=='v' else (y0,y1,x0,x1)
+    n=max(1,int((b-a)/step));o=(b-a-(n-1)*step)/2 if n>1 else (b-a)/2
+    for i in range(n):
+        t=a+o+i*step;ln=S.LineString([(t,lo-1),(t,hi+1)] if axis=='v' else [(lo-1,t),(hi+1,t)]).intersection(g)
+        for s in getattr(ln,'geoms',[ln]):
+            if s.is_empty or s.length<.25:continue
+            c0,c1=s.coords[0],s.coords[-1];e=(r,0) if axis=='v' else (0,r);A,B=[(*c,zf(*c)) for c in (c0,c1)]
+            L=lambda p,k:(p[0]-e[0]*k,p[1]-e[1]*k,p[2]);T=lambda p:(p[0],p[1],p[2]+r*1.1)
+            for q_ in ([L(A,1),L(B,1),T(B),T(A)],[T(A),T(B),L(B,-1),L(A,-1)]):
+                (x,y,z),(x2,y2,z2),(x3,y3,z3)=q_[0],q_[1],q_[2];N=(x2-x)*(y3-y)-(y2-y)*(x3-x);m.poly(q_ if N>0 else q_[::-1],slot,color)
+
+def caps(m,a,b,color,r=.13,slot='roof_slate'):
+    """Round ridge or hip tiles between two points."""
+    m.tube(a,b,r,n=6,slot=slot,color=color,caps=True)
