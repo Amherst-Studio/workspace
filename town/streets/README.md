@@ -15,6 +15,7 @@ The whole is over 20 MB, so the rows are in `out/squares/<i>_<j>.json`, one file
 | flat `apron` | the part of a drive in the street land |
 | flat `berm` | a lip of asphalt instead of a curb stone |
 | flat `rim` | the dark line of soil along an asphalt walk, 7 cm wide. It lies under the walk (`h` 0.01) |
+| flat `seam` | the tar joint where a drive meets the street, a strip 14 cm wide on the edge of the street. It covers the safe margin of 4.5 cm between the two. Draw it over both |
 
 ## How light each surface must be
 
@@ -30,12 +31,13 @@ A walk must stand out from the road. These are linear reflectances, also in `abo
 | `asphalt` | 0.08 | drives and lots, the same as the road |
 | `asphalt_patch`, `dirt` | 0.06 | aprons; the rim of asphalt walks |
 | `asphalt_new` | 0.05 | drives sealed lately |
+| `tar_seal` | 0.03 | the seams |
 
 - No walk has the material `asphalt`. In the table `streets` the word `asphalt` still says what a sidewalk is made of.
 - Most sidewalks outside the centre are asphalt on record (2009 survey), so they stay asphalt. Only their look has changed.
 - Give an asphalt walk a crisp edge: draw the `rim` first, then the walk over it.
 
-Things to do in the loader:
+## Things to do in the loader
 
 - `walks` take the place of the drives, private walks and sidewalks the game draws now. Paint `lawn` first: it is old paved ground that is grass now.
 - Curbs carry `street: true`. Leave them out where the game draws its own curb.
@@ -105,7 +107,7 @@ At 35 homes the walk goes to another entrance, because a deck, a neighbour's wal
 - No colour area of the grass (`zones`, `lawn`) on a street, in water, on a protected site or in the finished parts. They do run on under the houses, which keeps their outlines simple.
 - Each home is reached on foot: a body 50 cm wide walks from the front steps to the street over paved ground, with every hedge, wall, fence and other solid thing in its way.
 - **One exception**: a sidewalk that is on record goes on in front of a protected house, within 6 m of the street and more than 1 m from the walls. Without that the sidewalks would have holes.
-- The outline of the streets is built anew on each machine, and moves by up to 3 cm with the version of the geometry library. So paving and colour end 4.5 cm before the street, and `check.py` fails if any is nearer than 2.5 cm. Tested against outlines from shapely 2.0.6, 2.1.1 and 2.2.0, and from a shifted grid: 0 overlaps.
+- The outline of the streets is built anew on each machine, and moves by up to 3 cm with the version of the geometry library. So paving and colour end 4.5 cm before the street, and `check.py` fails if any is nearer than 2.5 cm. Only the curbs and the tar seams lie on the edge itself, on purpose. Tested against outlines from shapely 2.0.6, 2.1.1 and 2.2.0, and from a shifted grid: 0 overlaps.
 - Overlaps under 0.03 m2 are rounding to the centimetre and are not counted.
 
 The game's frame time was not measured here.

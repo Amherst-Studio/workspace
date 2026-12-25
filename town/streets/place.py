@@ -111,6 +111,13 @@ def layers(W):
         if cut: g = g.difference(unary_union(cut)); g = g.buffer(-.05).buffer(.05, join_style=2, mitre_limit=2).intersection(g)
         C.append((k, r, unary_union([p for p in parts(g) if p.area > (.4 if k == 'drive' else .15)])))
     return C
+def seam(g):
+    """The tar joint where a drive meets the street: a strip 14 cm wide along the edge of the street. It hides the safe margin."""
+    o = []
+    for l in lines(RD.union(g, 1).boundary.intersection(g.buffer(SLACK + .02, join_style=2))):
+        l = l.simplify(.02)
+        if l.length > .6: o.append(dict(m='tar_seal', h=.02, w=.14, p=flat2(l.coords), b='seam', seam=True))
+    return o
 def close_gaps(W, C):
     """Where cutting has parted the walk of a door from the street, a short piece joins them again."""
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
@@ -138,6 +145,7 @@ def ground_rows(W):
             walks += [dict(m=worn(v[1]), h=.03, edge='plain', use='walk', kind='sidewalk', src=v[2], p=f) for f in pieces(g)]
         elif kind == 'drive':
             m = surface(v, H[v[1]] if v[1] >= 0 else None); lot = v[3] == 'recorded lot'; walks += [dict(m=m, h=.015, edge='curb' if lot else 'soldier course' if m == 'brick' else 'plain', use='drive', kind='lot' if lot else 'drive', src=v[3].split()[0], p=f) for f in pieces(g)]
+            if RD.near(g, .2): flats += seam(g)
             if not lot and RD.near(g, 2):                                                                              # the apron: what the town paves, back to the line of the sidewalk
                 for p in parts(g.intersection(RD.union(g, 2).buffer(1.9))):
                     if 2 < p.area < 60: flats += [dict(m='asphalt' if m in ('gravel', 'asphalt_old') else 'concrete' if m in ('concrete', 'brick') else 'asphalt_patch', h=.018, p=f, b='apron', apron=True) for f in pieces(p)]
@@ -234,7 +242,7 @@ def write(path, J):
         f.write('{\n'); K = list(J)
         for k in K: v = J[k]; f.write(json.dumps(k) + ': '); f.write('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in v) + '\n]' if isinstance(v, list) and v else json.dumps(v, indent=0) if v else '[]' if isinstance(v, list) else json.dumps(v)); f.write(',\n' if k != K[-1] else '\n')
         f.write('}\n')
-ABOUT = dict(surfaces=dict(concrete=.33, concrete_curb=.33, granite=.35, asphalt_old=.18, asphalt=.08, asphalt_new=.05, asphalt_patch=.06, gravel=.27, brick=.10, dirt=.06), surfaces_note='how light each surface should look in the game: linear reflectance, 0 black to 1 white. The road is 0.08. Walks are never of the material asphalt: those of asphalt are asphalt_old, lighter and more worn than the road', format='as town/campus/out/campus.json; zones and streets are new, and so are the keys src, kind, apron and berm', units='metres; x grows east, y grows SOUTH, as in town/map/MAP.md', heading='compass degrees the front (-Y side) of a model faces', height='above the terrain at (x, y)', placement='[model, x, y, heading, height, scale, seed, flags]', flags='lie: tilt it with the terrain, everything else stands upright',
+ABOUT = dict(surfaces=dict(concrete=.33, concrete_curb=.33, granite=.35, asphalt_old=.18, asphalt=.08, asphalt_new=.05, asphalt_patch=.06, gravel=.27, brick=.10, dirt=.06, tar_seal=.03), surfaces_note='how light each surface should look in the game: linear reflectance, 0 black to 1 white. The road is 0.08. Walks are never of the material asphalt: those of asphalt are asphalt_old, lighter and more worn than the road', format='as town/campus/out/campus.json; zones and streets are new, and so are the keys src, kind, apron and berm', units='metres; x grows east, y grows SOUTH, as in town/map/MAP.md', heading='compass degrees the front (-Y side) of a model faces', height='above the terrain at (x, y)', placement='[model, x, y, heading, height, scale, seed, flags]', flags='lie: tilt it with the terrain, everything else stands upright',
     flat='{m: material, h: height above ground, w: strip width (missing for a filled polygon), p: [x, y, ...], wear, curb: a solid edge h high, street: the edge of a street (leave it out where the game has its own curb), berm: a rounded lip of asphalt, flush: let down at a drive or a walk, apron: the part of a drive that lies in the street land, bed: soil of a bed}; draped on the terrain, higher h on top',
     walks='{m: surface, h, edge, use: walk|drive, kind: sidewalk|drive|lot|front walk, src: recorded|inferred|invented, p: outline without holes, cut on a 48 m grid}; draped. They take the place of the drives, private walks and sidewalks the game has now', paths='{w: width, m: surface, c: sidewalk|front, p: centre line}: for people to walk along', lawn='old paved ground of the game that is grass now: paint before walks', zones='{m: mown|meadow|worn|shade, p: outline}: colour of the grass. Order: mown and meadow, then shade, then worn; under everything paved',
     trees='[name in town/flora/out3, x, y, heading, height in metres, seed]: scale the model to that height; where the game has a tree of its own nearer than 4 m, keep one of the two', shrubs='the same', streets='{name, type, side: seen along p, p: centre line, road_half, sidewalk: width in metres or 0, surface, strip: grass between curb and sidewalk, curb: granite|concrete|berm|null, homes_per_100m, sidewalk_from, curb_from}',
