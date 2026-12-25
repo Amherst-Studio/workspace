@@ -1,0 +1,44 @@
+{
+ "id": "toa-17021",
+ "name": "Inn of 1880, Northampton Road, Amherst",
+ "looked_up": "2026-12-25",
+ "old_model": "Blue-green clapboards with cream trim, plain gables, a slim chimney on the west roof, windows placed by guess.",
+ "new_model": "Cream boards and shingles with grey-taupe trim, toothed bands, red brackets in the gables, stick-work on the north gable, a broad brick chimney outside the west wall with an arched window, a small balcony beside it.",
+ "features": {
+  "outline, heights, roof slopes, dormers, places of the chimneys, ground": {
+   "basis": "measured",
+   "source": "laser scan 2015"
+  },
+  "colours, boards below and shingles above, toothed bands, red brackets, stick-work, three-pane window in the west gable, chimney outside the west wall, balcony, gabled porch, upper windows of the north side": {
+   "basis": "read",
+   "source": "visitor page picture, taken from the north-west"
+  },
+  "grey roof": {
+   "basis": "seen",
+   "source": "aerial 2025 and the same picture"
+  },
+  "bands, brackets and colours on the south and east sides": {
+   "basis": "inferred"
+  },
+  "wooden screen west of the house": {
+   "basis": "read",
+   "source": "visitor page picture",
+   "note": "left out: not visible in the aerial of 2025"
+  },
+  "lower window of the west side beside the chimney": {
+   "basis": "open",
+   "note": "hidden by plants on the picture; none made"
+  },
+  "windows and doors of the south and east sides, foundation, steps, meters": {
+   "basis": "guessed"
+  }
+ },
+ "sources": {
+  "visitor page": "https://visithampshirecounty.com/places/wilbur-homestead-bed-and-breakfast/ (one picture; looked at, not copied)",
+  "laser scan 2015": "town/geo/scan/toa-17021.npz",
+  "aerial": "MassGIS / USGS orthophoto 2025"
+ },
+ "for_the_owner": [
+  "Are the colours still the same? A picture of the road side and the east side would settle the rest."
+ ]
+}
