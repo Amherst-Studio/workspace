@@ -3,6 +3,7 @@ All on the game's own lattice: a vertex every 3 m, cells of 48 x 48, x and y who
 import json, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lk import *
+from places import APRON
 from scipy import ndimage as ND
 from scipy.spatial import cKDTree
 from scipy.sparse import coo_matrix
@@ -23,7 +24,9 @@ def paint(gs, w=NX, h=NY, x0=GX, y0=GY, s=3., v=1, im=None):
     """Polygons -> cells of size s; a cell counts when its middle (for the lattice: its vertex) lies inside."""
     im = im or Image.new('L', (w, h)); d = ImageDraw.Draw(im); q = lambda c: [((x - x0) / s, (y - y0) / s) for x, y in np.asarray(c)[:, :2]]
     for g in gs:
-        for p in polys(g): d.polygon(q(p.exterior.coords), fill=v); [d.polygon(q(r.coords), fill=0) for r in p.interiors]
+        for p in polys(g):
+            if not p.interiors: d.polygon(q(p.exterior.coords), fill=v); continue
+            t = Image.new('L', (w, h)); e = ImageDraw.Draw(t); e.polygon(q(p.exterior.coords), fill=255); [e.polygon(q(r.coords), fill=0) for r in p.interiors]; im.paste(v, (0, 0), t)       # a hole must not rub out what lies in it
     return im
 PARKPOND = [(6645.4, -12817), (6647, -12796), (6642.4, -12784), (6665, -12773.5), (6675.4, -12770.5), (6668, -12764.5), (6647, -12763), (6630.4, -12761.5), (6621.4, -12766), (6624.4, -12775), (6635, -12787), (6639.4, -12808)]   # traced on the 2025 picture
 # ---- water: whatever lies perfectly level in the elevation model
@@ -49,6 +52,10 @@ def roads():
     done = []
     for k in {(r['name'], r['w'], r['paved'], r['main']) for r in out}:
         m = unary_union([r['l'] for r in out if (r['name'], r['w'], r['paved'], r['main']) == k]); m = linemerge(m) if m.geom_type != 'LineString' else m; done += [dict(name=k[0], w=k[1], paved=k[2], main=k[3], l=smooth(l)) for l in lines(m)]
+    for r in done:                                                                                      # the public lines leave gaps of a few metres at some junctions
+        for e in (0, -1):
+            c = Point(r['l'].coords[e]); o = min((q['l'] for q in done if q is not r), key=lambda l: l.distance(c)); d = o.distance(c)
+            if .3 < d < 5: n = shapely.ops.nearest_points(o, c)[0].coords[0]; r['l'] = LineString([n, *r['l'].coords] if e == 0 else [*r['l'].coords, n])
     return sorted(done, key=lambda r: (not r['main'], not r['paved'], -r['l'].length))
 def smooth(l, s=5.):
     """Corners of the public line rounded; the ends stay where they are."""
@@ -78,12 +85,20 @@ def main():
     old = np.round(dem(XY[::2, ::2, 0], XY[::2, ::2, 1]) / .05) * .05; o = ND.zoom(old, 2, order=1, grid_mode=False)[:NY, :NX] if 0 else np.repeat(np.repeat(old, 2, 0), 2, 1)[:NY, :NX]
     o[1::2] = (o[:-1:2] + o[2::2]) / 2; o[:, 1::2] = (o[:, :-1:2] + o[:, 2::2]) / 2; edge = None
     if os.path.exists(D + '/edge/edge.npz'): edge = np.load(D + '/edge/edge.npz', allow_pickle=False); o = from_edge(edge, o)
-    for r in ROADS:                                                                                     # carve each road: level across, blending into the land beside it
-        P, z = profile(r); t = cKDTree(P); d, k = t.query(XY.reshape(-1, 2), distance_upper_bound=r['w'] / 2 + 8); d = d.reshape(H.shape); k = np.minimum(k, len(z) - 1).reshape(H.shape); f = r['w'] / 2 + (1.9 if r['paved'] else 1.2); w = np.clip(1 - (d - f) / 5.5, 0, 1); w = w * w * (3 - 2 * w); w[~np.isfinite(d)] = 0
+    PR = [profile(r) for r in ROADS]
+    for i, r in enumerate(ROADS):                                                                       # a road that ends on another one ends at its height
+        P, z = PR[i]; n = len(z); s = r['l'].length / max(1, n - 1); far_ = min(32., r['l'].length * .8); d0 = 0, 0
+        for e, k in ((0, 0), (1, n - 1)):
+            c = Point(P[k]); oth = min((q for q in range(len(ROADS)) if q != i and ROADS[q]['l'].distance(c) < 1.5 and (q < i or not any(Point(v).distance(c) < 1.5 for v in (ROADS[q]['l'].coords[0], ROADS[q]['l'].coords[-1])))), default=None)
+            if oth is not None: j = np.argmin(np.hypot(*(PR[oth][0] - P[k]).T)); t = np.clip(1 - np.maximum(np.abs(np.arange(n) - k) * s - ROADS[oth]['w'] / 2 - 1.5, 0) / far_, 0, 1); z = z + (PR[oth][1][j] - z[k]) * t * t * (3 - 2 * t)
+        PR[i] = P, z
+    for r, (P, z) in zip(ROADS, PR):                                                                    # carve each road: level across, blending into the land beside it
+        t = cKDTree(P); d, k = t.query(XY.reshape(-1, 2), distance_upper_bound=r['w'] / 2 + 8); d = d.reshape(H.shape); k = np.minimum(k, len(z) - 1).reshape(H.shape); f = r['w'] / 2 + (1.9 if r['paved'] else 1.2); w = np.clip(1 - (d - f) / 5.5, 0, 1); w = w * w * (3 - 2 * w); w[~np.isfinite(d)] = 0
         w *= 1 - taken * (0 if r['main'] else 1); T += w * z[k]; W += w; taken = np.maximum(taken, w)
     road = np.divide(T, W, out=H.copy(), where=W > 1e-6); G = H * (1 - taken) + road * taken
     lk_ = np.asarray(paint([LAKE])) > 0; out_d = ND.distance_transform_edt(~lk_) * 3; shore = (~lk_) & (out_d < 7); G[shore] = np.maximum(G[shore], LEVEL + .12 + .03 * out_d[shore]); island = np.asarray(paint([p.buffer(1.5) for p in ISLAND])) > 0; e = ND.distance_transform_edt(island) * 3; G[island] = LEVEL + .15 + np.minimum(1.1, .13 * e[island])
     bx, by, depth, inside = bed(); a, b = (by - GY) // 3, (bx - GX) // 3; sl = np.s_[a:a + depth.shape[0], b:b + depth.shape[1]]; Q = np.zeros(H.shape); Q[sl] = depth; Q[~lk_] = 0; G = np.where(lk_, LEVEL - Q, G)
+    a, b = np.array(APRON[0]), np.array(APRON[1]); u = (b - a) / np.hypot(*(b - a)); q = XY - a; d = np.abs(q[..., 0] * u[1] - q[..., 1] * u[0]); m = np.asarray(paint([Polygon(APRON).buffer(1.6)])) > 0; m &= ~lk_; G[m] = np.minimum(G[m], LEVEL - .5 - .12 * d[m])          # the spillway's slope
     ponds = []
     for p, z in PONDS:
         m = np.asarray(paint([p])) > 0; e = ND.distance_transform_edt(m) * 3; G[m] = np.minimum(G[m], z - np.minimum(.15 + .12 * e[m], 1.4)); r = (~m) & (ND.distance_transform_edt(~m) < 2); G[r] = np.maximum(G[r], z + .06); ponds.append(dict(level=round(z, 2), p=pack(p)))

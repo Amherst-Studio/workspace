@@ -3,9 +3,17 @@ import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + '/..')
 from cottage import House, bar, bx
 from roofs import roof
-FALL = .07
+import json
+_f = os.path.dirname(os.path.abspath(__file__)) + '/../out/friend_ground.json'; GROUND = json.load(open(_f)) if os.path.exists(_f) else {}
+def ground(name):
+    """Height of the real ground round a house of the stretch, from place.py (metre grid, x -12..12, y -16..20 of the model); a plain slope before there is one."""
+    G = GROUND.get(name)
+    if not G: return lambda x, y: min(0, (y - 6) * .07)
+    def g(x, y): x, y = min(max(x + 12, 0), 23.99), min(max(y + 16, 0), 35.99); i, j = int(x), int(y); u, v = x - i, y - j; return (G[j][i] * (1 - u) + G[j][i + 1] * u) * (1 - v) + (G[j + 1][i] * (1 - u) + G[j + 1][i + 1] * u) * v
+    return g
 class K(House):
-    def __init__(s, fall=FALL): s.E = [dict(yaw=0)]; s.g = lambda x, y: min(0, (y - 6) * fall)
+    def __init__(s, name): s.E = [dict(yaw=0)]; s.g = ground(name)
+    def low(s, *b): return min(s.g(x, y) for x in (b[0], 0, b[1]) for y in (b[2], (b[2] + b[3]) / 2, b[3])) - .35
 S = {'s': ((1, 0), (0, -1), 0), 'n': ((-1, 0), (0, 1), math.pi), 'e': ((0, 1), (1, 0), math.pi / 2), 'w': ((0, -1), (-1, 0), -math.pi / 2)}
 class Wall:
     """Side s n e w of a box; t metres from its middle, to the right as seen from outside for s... along the wall's own direction."""

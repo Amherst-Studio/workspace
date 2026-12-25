@@ -16,16 +16,18 @@ ROOFS = ['#4a4744', '#565250', '#3f4144', '#5d5146', '#6a5a4b', '#4c544c', '#574
 TRIM = dict(camp=['#4a5a45', '#e8e2d0', '#7a3329', '#3d3a33', '#d9d2bd'], cottage=['#f1efe8', '#f1efe8', '#e8e2d0', '#4d5c66'], chalet=['#3f4a3a', '#e3d9c0', '#4a3526', '#7a3329'], modern=['#2e3235', '#f0efea', '#3a3f42'], home=['#f1efe8', '#f3f2ec', '#e6e1d2'])
 WIN = dict(camp=[('win_dh_2x2', .86, 1.35), ('win_casement_pair', 1.2, 1.1), ('win_dh_6x1', .9, 1.35), ('win_slider', 1.4, 1.0)], cottage=[('win_dh_1x1', .92, 1.42), ('win_dh_6x6', .92, 1.42), ('win_dh_6x1', .9, 1.4), ('win_dh_pair', 1.8, 1.4), ('win_casement_pair', 1.3, 1.2)], chalet=[('win_casement_pair', 1.3, 1.25), ('win_dh_1x1', .92, 1.42), ('win_slider', 1.5, 1.05)], modern=[('win_tall_contemp', .9, 2.), ('win_slider', 1.6, 1.1), ('win_tall_contemp', 1.05, 1.9)], home=[('win_dh_1x1', .92, 1.42), ('win_dh_6x6', .92, 1.45), ('win_dh_pair', 1.85, 1.42), ('win_dh_6x1', .9, 1.45)])
 SCHEMES = json.load(open(G + '/lib/schemes.json')); far = lambda a, b: math.dist(*([int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in (a, b)))
+AGAIN = {'lw-121': 'd', 'lw-190': 'c'}                                                             # another throw of the dice where the first gave faces in one plane
 class House:
+    tight = False                                                                                       # a road runs close by: no deck, only a landing before the door
     def __init__(s, b, g, **force):
-        s.b = b; s.g = g; s.R = random.Random(zlib.crc32(b['id'].encode()) ^ 0x51ab); R = s.R; s.ring = [tuple(p) for p in b['ring']]; s.poly = Polygon(s.ring); s.n = len(s.ring); c = Polygon(s.ring).minimum_rotated_rectangle.exterior.coords; s.w = sorted((math.dist(c[0], c[1]), math.dist(c[1], c[2]))); s.area = b['area']
+        s.b = b; s.g = g; s.key = (b['id'] + AGAIN.get(b['id'], '')).encode(); s.R = random.Random(zlib.crc32(s.key) ^ 0x51ab); R = s.R; s.ring = [tuple(p) for p in b['ring']]; s.poly = Polygon(s.ring); s.n = len(s.ring); c = Polygon(s.ring).minimum_rotated_rectangle.exterior.coords; s.w = sorted((math.dist(c[0], c[1]), math.dist(c[1], c[2]))); s.area = b['area']
         lk = b.get('lake'); s.dl, brg = lk if lk else (999, None); s.lake = (math.sin(math.radians(brg)), math.cos(math.radians(brg))) if lk and s.dl < 75 else None
         s.low = min(g(*p) for p in s.rim()); r = b.get('roof'); ok = r and r['fit'] < .42 and r['kind'] != 'flat'; s.style = s.pick_style(r); st = s.style
         s.slot, s.wall = R.choice(WALLS[st]); s.trim = R.choice(TRIM[st]); s.door = R.choice(['#6d2f2b', '#2f4a5c', '#3d5243', '#e9e4d6', '#8a5a34', '#4b2f27', '#b8902e']); s.tin = R.random() < (.3 if st in ('camp', 'chalet') else .12); s.rslot, s.rcol = ('roof_seam', R.choice(METAL)) if s.tin else ('roof_asphalt', R.choice(ROOFS)); s.win = R.choice(WIN[st]) if s.area < 260 else ('win_dh_1x1', .92, 1.42); s.found = ('stone', '#8f8a80') if R.random() < .2 else ('block', R.choice(['#a5a198', '#8f8d86', '#b9b4a6'])); s.f0 = R.uniform(.22, .5) if st != 'modern' else .2
         e = (r['eave'] + b.get('z0', 0)) if ok else (s.f0 + R.choice([2.45, 2.5, 2.6]) + (2.5 if s.area > 150 and R.random() < .5 else 0)); lim = 2.3 if s.area < 40 else 2.38; s.eave = max(s.f0 + lim, min(e, s.f0 + 5.9)); h = s.eave - s.f0; s.floors = 2 if h > 4.35 else 1
         s.eave = max(s.eave, s.f0 + 2.42) if s.floors == 1 and s.area > 40 else s.eave
         if s.floors == 1 and h > 3.3: s.eave = s.f0 + min(h, 3.3)
-        s.kind = r['kind'] if ok else 'gable'; ax = r['axis'] if ok else s.long(); a, c_ = Polygon(s.ring).minimum_rotated_rectangle.exterior.coords[:2], None; s.axis = tuple(ax); across = s.span(ax); rise = r['rise'] if ok else across / 2 * math.tan(math.radians(R.uniform(22, 36)))
+        s.kind = 'hip' if b['id'] == 'lw-190' else r['kind'] if ok else 'gable'; ax = r['axis'] if ok else s.long(); a, c_ = Polygon(s.ring).minimum_rotated_rectangle.exterior.coords[:2], None; s.axis = tuple(ax); across = s.span(ax); rise = r['rise'] if ok else across / 2 * math.tan(math.radians(R.uniform(22, 36)))
         s.pitch = max(13, min(50, math.degrees(math.atan(rise / (across / 2))))) if s.kind != 'shed' else max(6, min(24, math.degrees(math.atan(rise / s.span((ax[1], -ax[0]))))));
         if st == 'chalet' and s.kind == 'gable': s.pitch = max(s.pitch, 36)
         s.over = R.uniform(.3, .55); s.drop = -s.low; s.E = [s.edge(i) for i in range(s.n)]; [setattr(s, k, v) for k, v in force.items()]; s.scheme = min(range(len(SCHEMES)), key=lambda i: far(SCHEMES[i]['trim'], s.trim) * 2 + far(SCHEMES[i]['door'], s.door)) if 'scheme' not in force else s.scheme; s.trim, s.door, s.sash = (SCHEMES[s.scheme][k] for k in ('trim', 'door', 'sash')); s.plan()
@@ -47,13 +49,15 @@ class House:
     def plan(s):
         R = s.R; W = [e for e in s.E if e['L'] > 1.5]; f0 = s.f0; big = max(W, key=lambda e: e['L']); s.deck = None; s.porch = None; s.stoops = []; s.cellar = False
         # which wall looks at the lake, which has the door
-        L = [e for e in W if e['lake'] > .55 and e['L'] > 2.4]; s.main = max(L, key=lambda e: e['L'] * e['lake']) if L else None; F = s.E[s.b['front']] if s.b.get('front') is not None and s.b['front'] < s.n else big
+        L = [e for e in W if e['lake'] > .55 and e['L'] > 2.4]; s.main = max(L, key=lambda e: e['L'] * e['lake']) if L and not s.tight else None; F = s.E[s.b['front']] if s.b.get('front') is not None and s.b['front'] < s.n else big
         if F is s.main or F['L'] < 1.6: F = max((e for e in W if e is not s.main), key=lambda e: e['L'] * (1.2 - e['lake'] if s.lake else 1))
+        dn = lambda e: s.f0 - s.g(*s.at(e, e['L'] / 2, 1.3))                                             # a door high above the ground moves to the uphill side
+        if dn(F) > 1.3: F = min((e for e in W if e is not s.main and e['L'] > 2), key=dn, default=F)
         s.front = F
         if s.main:
             e = s.main; down = -min(s.g(*s.at(e, t, .3)) for t in (0, e['L'] / 2, e['L'])); s.cellar = down > 1.75 and f0 + down > 2.15; depth = min(R.choice([2.4, 3., 3.6, 4.2] if down < 1.6 else [2.4, 2.8]), s.dl - 1.4); w = e['L'] if e['L'] < 5 or R.random() < .45 else R.uniform(.55, .85) * e['L']; t0 = R.choice([0, e['L'] - w, (e['L'] - w) / 2]); u = R.random()
             if s.clear(e, t0, t0 + w, depth) and depth > 1.3: (setattr(s, 'porch', (e, t0, t0 + w, min(depth, 3.0))) if u < (.38 if s.style == 'camp' else .14 if s.style == 'cottage' else 0) and s.eave - f0 > 2.3 else setattr(s, 'deck', (e, t0, t0 + w, depth)) if u < .94 else None)
-        elif R.random() < .3 and s.area > 70:
+        elif R.random() < .3 and s.area > 70 and not s.tight:
             e = max((e for e in W if e is not F), key=lambda e: e['L']); w = min(e['L'], R.uniform(3.2, 5)); t0 = R.uniform(0, e['L'] - w)
             if s.clear(e, t0, t0 + w, 3.): s.deck = (e, t0, t0 + w, R.choice([2.4, 3.]))
         # doors
@@ -91,7 +95,7 @@ class House:
                 s.put(e, p, t, ww, hh, z + sill, hh / h)
     # ---- drawing
     def draw(s, b, lod, m, pieces):
-        R = random.Random(s.R.random() if 0 else zlib.crc32(s.b['id'].encode())); far = lod == 1; roles = dict(trim=s.trim, sash=s.sash, door=s.door); zb = s.low - .35; fz = s.f0 - .16
+        R = random.Random(s.R.random() if 0 else zlib.crc32(s.key)); far = lod == 1; roles = dict(trim=s.trim, sash=s.sash, door=s.door); zb = s.low - .35; fz = s.f0 - .16
         info = roof(m, s.ring, s.kind, s.eave, s.pitch, s.over, s.rslot, s.rcol, s.slot, s.wall, axis=s.axis, trim=s.trim, lod=lod, max_rise=7, **(dict(back=(-s.axis[0], -s.axis[1])) if s.kind == 'shed' else {})); s.info = info; zt = info['z_at']
         q = lambda e, t0, t1, z0, z1, o=0.: [(*s.at(e, t0, o), z0), (*s.at(e, t1, o), z0), (*s.at(e, t1, o), z1), (*s.at(e, t0, o), z1)]
         for e in s.E:
@@ -135,7 +139,7 @@ class House:
         """What sits in the triangle under the ridge: a window, two, or a wall of glass when the gable looks at the lake."""
         T = np.linspace(.15, e['L'] - .15, 41); Z = np.array([zt(*s.at(e, t, -.03)) or 0 for t in T]); up = Z.max() - s.eave
         if up < 1.25 or e['L'] < 2.6 or s.kind in ('hip', 'shed') and up < 1.5: return
-        t = float(T[Z.argmax()]); R = random.Random(e['i'] * 77 + zlib.crc32(s.b['id'].encode())); lake = e['lake'] > .5; roofat = lambda x: float(np.interp(x, T, Z)) - .3
+        t = float(T[Z.argmax()]); R = random.Random(e['i'] * 77 + zlib.crc32(s.key)); lake = e['lake'] > .5; roofat = lambda x: float(np.interp(x, T, Z)) - .3
         if lake and s.style in ('chalet', 'modern') and up > 1.7:                                       # glass follows the roof
             w = min(e['L'] * .36, 3.); z0 = s.eave + .12; n = 4; X = [t - w + 2 * w * k / n for k in range(n + 1)]; fr = '#2e2a26' if s.style == 'modern' else s.trim
             for a, b in zip(X, X[1:]):
@@ -153,7 +157,7 @@ class House:
             if far: m.poly(q(e, t + d - w / 2, t + d + w / 2, z, z + h, .012), 'glass', '#26323a')
             else: pieces.append((pc, *s.at(e, t + d), z, e['yaw'], w / w0, h / h0))
     def chimney(s, m, zt, pieces, far):
-        R = random.Random(zlib.crc32(s.b['id'].encode()) ^ 9); u = R.random()
+        R = random.Random(zlib.crc32(s.key) ^ 9); u = R.random()
         if s.area < 38 or not zt: return
         if u < .42:                                                                                     # masonry stack on a side wall
             E = [e for e in s.E if e is not s.main and e['L'] > 2.5 and not (s.deck and s.deck[0] is e)]
@@ -181,7 +185,9 @@ class House:
             for i in range(k): t0, t1 = i * L / k + .08, (i + 1) * L / k - .08; f = [P(t0, .08), P(t1, .08), P(t1, .86), P(t0, .86)]; m.poly(f, 'glass', '#9fb4b8'); m.poly(f[::-1], 'glass', '#9fb4b8')
         else:
             bar(m, P(0, .1), P(L, .1), .04, .07, col); c = int(L / .15)
-            for i in range(1, c): t = i * L / c; bar(m, P(t, .1), P(t, .92), .035, .035, col, ends=False, up=u)
+            for i in range(1, c):
+                t = i * L / c
+                if abs((t * k / L + .5) % 1 - .5) * L / k > .07: bar(m, P(t, .1), P(t, .92), .035, .035, col, ends=False, up=u)
     def stair(s, m, x, y, d, z, w, col, rail=True):
         """Wooden flight from (x, y, z) down along d to the ground. w wide, x, y the middle of its top edge."""
         n_ = 1; g = s.g(x + d[0], y + d[1])
@@ -193,7 +199,7 @@ class House:
         for o in (-w / 2 - .03, w / 2 + .03): bar(m, P(o, -.02, z - .16), P(o, e + .1, h1 - .16), .045, .24, col)
         if rail and n_ > 4: [s.rail(m, P(o, 0, z), P(o, e, h1), 0, 'boards' if 0 else 'plain', col) for o in (-w / 2 - .03, w / 2 + .03)]
     def do_deck(s, m, e, t0, t1, d, far):
-        R = random.Random(zlib.crc32(s.b['id'].encode()) ^ 31); z = s.f0 - .05; col = R.choice(['#8b7b66', '#9a8a72', '#7b5f48', '#8d8a84', '#6f3a2e', '#a08c6c']); rc = R.choice([col, col, s.trim, '#efece2', '#4a3b30']); kind = R.choice(['bal', 'bal', 'boards', 'wire' if s.style == 'modern' else 'bal', 'glass' if s.style == 'modern' else 'boards']); kind = 'boards' if kind == 'bal' and t1 - t0 + 2 * d > 17 else kind; A, B, C, E_ = s.at(e, t0, .02), s.at(e, t0, d), s.at(e, t1, d), s.at(e, t1, .02)
+        R = random.Random(zlib.crc32(s.key) ^ 31); z = s.f0 - .05; col = R.choice(['#8b7b66', '#9a8a72', '#7b5f48', '#8d8a84', '#6f3a2e', '#a08c6c']); rc = R.choice([col, col, s.trim, '#efece2', '#4a3b30']); kind = R.choice(['bal', 'bal', 'boards', 'wire' if s.style == 'modern' else 'bal', 'glass' if s.style == 'modern' else 'boards']); kind = 'boards' if kind == 'bal' and t1 - t0 + 2 * d > 17 else kind; A, B, C, E_ = s.at(e, t0, .02), s.at(e, t0, d), s.at(e, t1, d), s.at(e, t1, .02)
         bx(m, [A, B, C, E_], z - .05, z, 'wood', col, True)
         if far: [m.poly(f, 'wood', rc) for p, q_ in ((A, B), (B, C), (C, E_)) for f in ([(*p, z + .86), (*q_, z + .86), (*q_, z + .96), (*p, z + .96)], [(*q_, z + .86), (*p, z + .86), (*p, z + .96), (*q_, z + .96)])]; m.poly([(*B, z - .3), (*C, z - .3), (*C, z - .05), (*B, z - .05)], 'wood', col); return
         for p, q_ in ((A, B), (B, C), (C, E_)): bar(m, (*p, z - .17), (*q_, z - .17), .05, .23, col)
@@ -224,9 +230,9 @@ class House:
         o = .28; a, b, c, f = s.at(e, t0 - .2, .02), s.at(e, t0 - .2, d + o), s.at(e, t1 + .2, d + o), s.at(e, t1 + .2, .02); sl = .3 / d; zt = [top + .06, lo - o * sl + .02, lo - o * sl + .02, top + .06]; Q = [(*p, h) for p, h in zip((a, b, c, f), zt)]; m.poly(Q, s.rslot, s.rcol); m.poly([(x, y, h - .1) for x, y, h in Q][::-1], 'wood', '#6b5d4a')
         for i in range(3): p, q_ = Q[i], Q[i + 1]; m.poly([(p[0], p[1], p[2] - .1), (q_[0], q_[1], q_[2] - .1), q_, p], 'paint', s.trim)
         if s.style == 'camp' and not far: [s.post(m, *s.at(e, t0 + .15 + i * (t1 - t0 - .3) / 2, d - .15), s.g(*s.at(e, t0 + .15 + i * (t1 - t0 - .3) / 2, d - .15)) - .3, z - .2, .22, 'block', '#97948c') for i in range(3)]
-        if not far and z - s.g(*s.at(e, t0 + .8, d + .4)) > .16: s.stair(m, *s.at(e, t0 + .8, d + .05), e['n'], z, .95, '#8b7b66')
+        if not far and .16 < z - s.g(*s.at(e, t0 + .8, d + .4)) < 1.9: s.stair(m, *s.at(e, t0 + .8, d + .05), e['n'], z, .95, '#8b7b66')
     def stoop(s, m, e, t, far, pieces):
-        z = s.f0 - .03; g = s.g(*s.at(e, t, 1.3)); h = z - g; R = random.Random(zlib.crc32(s.b['id'].encode()) ^ 5); w = R.choice([1.3, 1.6, 2.2]); col = R.choice(['#8b7b66', '#9a8a72', '#7b5f48'])
+        z = s.f0 - .03; g = s.g(*s.at(e, t, 1.3)); h = z - g; R = random.Random(zlib.crc32(s.key) ^ 5); w = R.choice([1.3, 1.6, 2.2]); col = R.choice(['#8b7b66', '#9a8a72', '#7b5f48'])
         if t - w / 2 < .05 or t + w / 2 > e['L'] - .05: w = 1.2
         if s.deck and s.deck[0] is e or s.porch and s.porch[0] is e: return
         if h < .1: return
@@ -235,7 +241,7 @@ class House:
             bx(m, [s.at(e, t - w / 2, .02), s.at(e, t - w / 2, 1.2), s.at(e, t + w / 2, 1.2), s.at(e, t + w / 2, .02)], z - .16, z, 'wood', col, True)
             if far: return
             for k in (-1, 1): x, y = s.at(e, t + k * (w / 2 - .08), 1.12); s.post(m, x, y, s.g(x, y) - .3, z - .16, .11, 'wood', col); (s.rail(m, s.at(e, t + k * (w / 2 - .05), .03), s.at(e, t + k * (w / 2 - .05), 1.15), z, 'plain', col) if h > .6 else None)
-            s.stair(m, *s.at(e, t, 1.22), e['n'], z, min(w, 1.2) - .1, col, h > .8)
+            s.stair(m, *s.at(e, t, 1.22), e['n'], z, min(w, 1.2) - .1, col, h > .8) if not s.tight else s.stair(m, *s.at(e, t + w / 2 + .02, .65), e['u'], z, 1., col, h > .8)
         if R.random() < .5 and s.eave - s.f0 > 2.45 and not far:                                          # a small roof over the door
             z1 = min(s.f0 + 2.75, s.eave - .02 if s.floors == 1 else s.f0 + 2.55); a, b, c, d = s.at(e, t - w / 2 - .1, .02), s.at(e, t - w / 2 - .1, 1.05), s.at(e, t + w / 2 + .1, 1.05), s.at(e, t + w / 2 + .1, .02); Q = [(*a, z1), (*b, z1 - .3), (*c, z1 - .3), (*d, z1)]
             if s.free(e, t, w + .2, z1 - .35, z1 + .02): m.poly(Q, s.rslot, s.rcol); m.poly([(x, y, h_ - .09) for x, y, h_ in Q][::-1], 'wood', '#6b5d4a'); [m.poly([(p[0], p[1], p[2] - .09), (q[0], q[1], q[2] - .09), q, p], 'paint', s.trim) for p, q in zip(Q, Q[1:])]; [bar(m, (*s.at(e, t + k * w / 2, .03), z1 - .95), (*s.at(e, t + k * w / 2, .85), z1 - .36), .06, .08, s.trim, 'paint') for k in (-1, 1)]

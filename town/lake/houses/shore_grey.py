@@ -5,13 +5,14 @@ from _shore import *
 NAME = 'shore_grey'; SCHEME = 3; W, L = 3.9, 11.6; RING = [(-4.6, -4.8), (4.6, -4.8), (4.6, 0), (W, 0), (W, L), (-W, L), (-W, 0), (-4.6, 0)]
 GREY, RED, WHITE, TILE, BLOCK, WOOD = '#c4c8c6', '#6b2623', '#f2f0e8', '#55504c', '#a7a49b', '#8f7d68'; F0, F1, EAVE, LOW = .62, 3.3, 5.75, 3.02
 def build(b, lod, m, P):
-    k = K(); near = lod == 0
+    k = K(NAME); near = lod == 0
     main = [(-W, 0), (W, 0), (W, L), (-W, L)]; front = [(-4.6, -4.8), (4.6, -4.8), (4.6, -.01), (-4.6, -.01)]
     r = roof(m, main, 'gable', EAVE, 40, .38, 'roof_asphalt', TILE, 'clapboard', GREY, axis=(0, 1), trim=WHITE, lod=lod); f = roof(m, front, 'gable', LOW, 24, .42, 'roof_asphalt', TILE, 'clapboard', GREY, axis=(0, 1), trim=WHITE, lod=lod); rz = r['ridge_z']
     s, e, w, n = Wall('s', 0, 0), Wall('e', W, L / 2), Wall('w', -W, L / 2), Wall('n', 0, L); fs, fe, fw = Wall('s', 0, -4.8), Wall('e', 4.6, -2.4), Wall('w', -4.6, -2.4)
     s.quad(m, -W, W, LOW - .4, EAVE, 'clapboard', GREY); [q.quad(m, -h, h, F0 - .16, z, 'clapboard', GREY) for q, h, z in ((e, L / 2, EAVE), (w, L / 2, EAVE), (n, W, EAVE), (fs, 4.6, LOW), (fe, 2.4, LOW), (fw, 2.4, LOW))]
-    [q.quad(m, -h, h, -1.7, F0 - .16, 'block', BLOCK) for q, h in ((e, L / 2), (w, L / 2), (n, W), (fs, 4.6), (fe, 2.4), (fw, 2.4))]
-    for q in (Wall('n', -4.25, 0), Wall('n', 4.25, 0)): q.quad(m, -.35, .35, F0 - .16, LOW + .3, 'clapboard', GREY); q.quad(m, -.35, .35, -1.7, F0 - .16, 'block', BLOCK)
+    BOT = k.low(-W, W, -6, L)
+    [q.quad(m, -h, h, BOT, F0 - .16, 'block', BLOCK) for q, h in ((e, L / 2), (w, L / 2), (n, W), (fs, 4.6), (fe, 2.4), (fw, 2.4))]
+    for q in (Wall('n', -4.25, 0), Wall('n', 4.25, 0)): q.quad(m, -.35, .35, F0 - .16, LOW + .3, 'clapboard', GREY); q.quad(m, -.35, .35, BOT, F0 - .16, 'block', BLOCK)
     if near:
         for q, h, z in ((e, L / 2, EAVE), (w, L / 2, EAVE), (n, W, EAVE), (fs, 4.6, LOW)):
             trim_board(m, q, -h, h, F0 - .18, F0, WHITE, .03); [trim_board(m, q, a, a + .12, F0, z - .02, WHITE) for a in (-h, h - .12)]

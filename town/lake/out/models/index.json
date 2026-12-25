@@ -1,4 +1,30 @@
 {
+"bank_stone": {
+"kind": "large",
+"size": [
+2.026,
+0.73,
+1.318
+],
+"lo": [
+-1.007,
+-0.401,
+-1.2
+],
+"hi": [
+1.019,
+0.329,
+0.118
+],
+"solid": [],
+"skirt": 1.2,
+"lie": false,
+"what": "Two metres of a bank faced with field stones: front to the water, the lawn behind level with its top; z = 0 is that lawn. Joins end to end.",
+"tris": [
+112,
+16
+]
+},
 "board_paddle": {
 "kind": "prop",
 "size": [
@@ -682,6 +708,39 @@
 180
 ]
 },
+"mailbox": {
+"kind": "prop",
+"size": [
+0.183,
+0.515,
+1.515
+],
+"lo": [
+-0.085,
+-0.285,
+-0.3
+],
+"hi": [
+0.098,
+0.23,
+1.215
+],
+"solid": [
+[
+-0.1,
+0.1,
+-0.1,
+0.1
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Rural mailbox on a wooden post, its flag down; the door faces the road.",
+"tris": [
+88,
+40
+]
+},
 "pole_mooring": {
 "kind": "prop",
 "size": [
@@ -1022,6 +1081,39 @@
 "tris": [
 344,
 40
+]
+},
+"wall_field": {
+"kind": "large",
+"size": [
+3.081,
+0.866,
+0.902
+],
+"lo": [
+-1.542,
+-0.434,
+-0.25
+],
+"hi": [
+1.539,
+0.432,
+0.652
+],
+"solid": [
+[
+-1.5,
+1.5,
+-0.3,
+0.3
+]
+],
+"skirt": 0.25,
+"lie": true,
+"what": "Three metres of an old field wall of loose stones, as they run through every wood here; joins end to end.",
+"tris": [
+340,
+30
 ]
 }
 }

@@ -21,7 +21,8 @@ def drive():
     a = Point(south.coords[-1]); first = south.intersection(box(0, -20000, 20000, EDGE_ROAD)); return LineString([*first.coords, *list(run(cut(w, a, fork), a).coords)[1:]]), l, run(v, Point(l.coords[-1]))
 def near(margin=120):
     """Cells to add in full: the drive beyond the old map and the lake, each with a margin of wood."""
-    return cells(unary_union(drive()).buffer(margin)) | cells(lake().buffer(margin))
+    return core(margin) | cells(street('WENDELL ROAD').intersection(box(7300, -13000, 7700, -12050)).buffer(30)) | {(52, -70)}      # and the old road east of the lake, so that no lane is cut off
+def core(margin=120): return cells(unary_union(drive()).buffer(margin)) | cells(lake().buffer(margin))
 _land = {}
 def height(x, y, what='height'):
     """Ground of the strip (or 'old': the map as it was) at any point, as the game interpolates it: two triangles a square, split from north-east to south-west."""

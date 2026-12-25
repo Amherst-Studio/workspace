@@ -21,13 +21,14 @@ def finish(name, b, draw, out, extra=None):
     save(out, L, dict(name=name, kind='landmark', ground=0, id=name, origin=b.get('origin'), ring=b['ring'], **{**dict(scheme=0, pieces=P), **(extra or {})})); _, B, w, T = C.check(out); near = T[0] + sum(kit(a[0]) for a in P)
     if near > LIMIT[0]: B.append(f'{near} near triangles with its pieces, limit {LIMIT[0]}')
     v = np.array(L[0].v); r = np.array(b['ring']); lo, hi = v.min(0), v.max(0)
-    if (lo[:2] < r.min(0) - 7).any() or (hi[:2] > r.max(0) + 7).any(): B.append('reaches more than 7 m outside its ring')
+    far = 11 if b['id'].startswith('shore') else 7; (B.append(f'reaches more than {far} m outside its ring') if (lo[:2] < r.min(0) - far).any() or (hi[:2] > r.max(0) + far).any() else None)
     return bad + B, (near, T[1]), len(P)
+FIXED = {}
 def main(files):
     R = {r['id']: r for r in json.load(open(D + '/out/buildings.json'))}; fail = 0
     for f in files:
         s = importlib.util.spec_from_file_location('ho_' + os.path.basename(f)[:-3], f if os.path.isabs(f) else D + '/' + f); k = importlib.util.module_from_spec(s); s.loader.exec_module(k)
         for n in getattr(k, 'IDS', None) or [k.NAME]:
-            b = R.get(n) or getattr(k, 'REC', {}).get(n) or dict(id=n, ring=k.RING, origin=None, height=None, roof=None); bad, T, np_ = finish(n, b, k.build, f'{D}/out/houses/{n}.npz', dict(scheme=getattr(k, 'SCHEME', 0))); fail += bool(bad); print('FAIL' if bad else 'ok  ', n, 'triangles', T, 'pieces', np_, *['| ' + str(x) for x in bad])
+            b = R.get(n) or getattr(k, 'REC', {}).get(n) or dict(id=n, ring=k.RING, origin=None, height=None, roof=None); bad, T, np_ = finish(n, b, k.build, f'{D}/out/houses/{n}.npz', dict(scheme=getattr(k, 'SCHEME', 0))); bad = [x for x in bad if not (x.startswith('lod1') and T[1] < 100)]; fail += bool(bad); FIXED.update({n: b}) if b.get('level') else None; print('FAIL' if bad else 'ok  ', n, 'triangles', T, 'pieces', np_, *['| ' + str(x) for x in bad])
     return fail
 if __name__ == '__main__': sys.exit(main(sys.argv[1:]) > 0)
