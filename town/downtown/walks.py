@@ -80,6 +80,112 @@ def drives(P):
                         CUTS.append(((q0[0] + r0_[0]) / 2, (q0[1] + r0_[1]) / 2, .9)); CUTS.append(((q1[0] + r1_[0]) / 2, (q1[1] + r1_[1]) / 2, .9))
                 i = j
     return out
+def entrance(P, i, p, q, w):
+    h = heading(*p, *q); L = math.dist(p, q); g = [turn(*p, h, u, v) for u, v in ((-w / 2, -2.2), (w / 2, -2.2), (w / 2, L + 1.2), (-w / 2, L + 1.2))]
+    open_mouth(g); P.mouths.append([[round(a, 2) for a in c] for c in g]); P.gates.append((p, w, h)); core_ = Polygon([turn(*p, h, u, v) for u, v in ((-w / 2, -.4), (w / 2, -.4), (w / 2, L + .3), (-w / 2, L + .3))]); P.poly('asphalt', list(core_.exterior.coords)[:-1], .002)
+    for a in np.arange(.2, L, .8): s_ = turn(*p, h, 0, a); CUTS.append((*s_, w / 2 + .1))
+    P.keep(Polygon([turn(*p, h, u, v) for u, v in ((-w / 2, -5.5), (w / 2, -5.5), (w / 2, L + .3), (-w / 2, L + .3))]), 'a lot entrance')
+    for wk in region(KIND[r0:r1, c0:c1] == WALK, r0, c0, .3, .3):
+        t = wk.intersection(core_)
+        for u in (t.geoms if hasattr(t, 'geoms') else [t]):
+            if u.geom_type == 'Polygon' and u.area > 1.5: P.poly('concrete', list(u.exterior.coords)[:-1], .005, apron=True)
+    for sd in (-1, 1): P.curb([turn(*p, h, sd * (w / 2 + .05), .3), turn(*p, h, sd * (w / 2 + .05), L - .1)], .015, .15)
+    return 1
+def mouths(P):
+    """Lots that the map shows cut off by a walk or a verge get an entrance at the narrowest place."""
+    P.gates = []; dr = DRV[r0:r1, c0:c1]; lots, n = ND.label(ND.binary_opening(KIND[r0:r1, c0:c1] == PAVED, np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.2)); size = ND.sum_labels(np.ones_like(lots), lots, range(n + 1)) / 4; made = 0; from scipy.spatial import cKDTree
+    pt = lambda q: (X0 + (c0 + q[1] + .5) / 2, Y0 + (r0 + q[0] + .5) / 2); tried = set()
+    for p, q, w in (((-487.4, 1588.0), (-487.4, 1580.2), 6.0),): made += entrance(P, i := None, p, q, w)
+    while True:
+        dr = DRV[r0:r1, c0:c1]; ok = np.isin(dr, (STREET, PAVED)); lb, k = ND.label(ND.distance_transform_edt(ok) > 2.3); live = np.isin(lb, np.unique(lb[(dr == STREET) & (lb > 0)])) & (lb > 0); have = set(np.unique(lots[live])); todo = [i for i in range(1, n + 1) if size[i] > 58 and i not in have and i not in tried]
+        if not todo: return made
+        T = np.argwhere(live); tree = cKDTree(T); best = None
+        for i in todo:
+            e = np.argwhere((lots == i) & ~ND.binary_erosion(lots == i)); d, j = tree.query(e); o = np.argsort(d)[:260:3]
+            for a in o:
+                L = d[a] / 2
+                if L > 17: break
+                p, q = pt(e[a]), pt(T[j[a]]); h = heading(*p, *q)
+                for w in (5.6, 4.6, 3.4):
+                    g = [turn(*p, h, u, v) for u, v in ((-w / 2, -2.2), (w / 2, -2.2), (w / 2, L + 1.2), (-w / 2, L + 1.2))]; G_ = Polygon(g); b = G_.bounds; u, v = np.meshgrid(np.arange(b[0], b[2], .4), np.arange(b[1], b[3], .4)); m = shapely.contains_xy(G_.buffer(.3), u, v)
+                    if (kind(u, v)[m] == BUILDING).any(): continue
+                    c = L - 1.6 * w
+                    if best is None or c < best[0]: best = (c, i, p, q, h, w, L, g)
+                    break
+        if best is None: return made
+        _, i, p, q, h, w, L, g = best; tried.add(i); made += entrance(P, i, p, q, w)
+def lanes(P):
+    """Marked parking along the curb of the main streets, with meters, away from corners, crossings and entrances."""
+    lines = [(n, t, LineString(p)) for n, t, p in NAMED]; stop = [Point(c[0], c[1]) for c in P.CW]; gates = [Point(d[0]) for d in P.DRIVES] + [Point(*g[0]).buffer(6) for g in P.gates]; n = 0; done = Grid()
+    for name, t, p in NAMED:
+        if t < 2: continue
+        st = stations(p, .5); half = HALF[t]
+        for side in (1, -1):
+            run = []
+            for x, y, h in st + [(None, 0, 0)]:
+                good = False
+                if x is not None and CORE[0] < x < CORE[2] and CORE[1] < y < CORE[3]:
+                    d = np.arange(half - 1, half + 4.5, .25); u, v = turn(x, y, h, side * d, 0); k = kind(u, v); a = np.flatnonzero(k == PAVED); c = turn(x, y, h, side * (half + 1.1), 0); q = Point(*c)
+                    if len(a) and len(a) * .25 >= 2.0 and d[a[0]] < half + 1.2 and not (k == BUILDING).any(): good = not any(q.distance(s) < 9 + half * .5 for s in stop) and not any(q.distance(s) < 5 for s in gates) and not any(nn != name and l.distance(q) < HALF[tt] + 6 for nn, tt, l in lines); e = d[a[0]]
+                if good: run.append((x, y, h, max(e, half) + 1.15)); continue
+                i = 0
+                while i + 13 < len(run):
+                    x_, y_, h_, o = run[i + 6]; c = turn(x_, y_, h_, side * o, 0); hd = (h_ + (0 if side > 0 else 180)) % 360; g = Polygon([turn(*c, hd, a * 1.1, b * 3.2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+                    if done.hit(g) or P.zone.hit(g): i += 2; continue
+                    done.add(g); P.bay(*c, hd, 6.4, 2.2, 'parallel', car=P.R.random() < .72, lot='street'); n += 1; wr = round(P.R.uniform(.25, .6), 2)
+                    for s in (-3.2, 3.2): P.strip('paint_white', [turn(*c, hd, -1.1, s), turn(*c, hd, 1.1, s)], .1, .004, wear=wr); P.strip('paint_white', [turn(*c, hd, -1.1, s - .4), turn(*c, hd, -1.1, s + .4)], .1, .0043, wear=wr)
+                    P.put('game/meter', *turn(*c, hd, 1.1 + .62, 2.5), hd - 90, front=True) or P.put('game/meter', *turn(*c, hd, 1.1 + 1.0, 2.5), hd - 90, front=True); i += 13
+                run = []
+    return n
+def furniture(P):
+    """What stands between curb and walk: trees, lamps, benches, bins, hydrants, racks by the shops; trees, hydrants and pole lines in the side streets."""
+    R = P.R; n = 0; spans = 0; near = Grid(); hyd = []; n0 = len(P.lost); BU = shapely.union_all([B.poly for B in LOCAL]); shapely.prepare(BU)
+    for name, t, p in NAMED:
+        l = LineString(p)
+        if l.length < 18: continue
+        st = stations(p, 1.); poleside = R.choice((1, -1)); last = None; since = R.uniform(0, 20)
+        if t < 4:                                                                  # the line of poles first
+            for x, y, h in st:
+                since += 1
+                if since < 36 or not (CORE[0] < x < CORE[2] and CORE[1] < y < CORE[3]) or SHOPS.contains(Point(x, y)): continue
+                for o in (.75, 1.3, 2.2, 3.4, 4.6):
+                    c = turn(x, y, h, poleside * (HALF[t] + o), 0)
+                    if int(kind(*c)) != OPEN: continue
+                    A = P.pole(*c, h if poleside > 0 else h + 180, 'pole_utility' if R.random() < .4 else 'pole_plain')
+                    if A:
+                        near.add(Point(*c).buffer(.3)); n += 1
+                        if last and math.dist(last[0][:2], A[0][:2]) < 62 and not BU.intersects(LineString([last[1][:2], A[1][:2]]).buffer(1.2)): P.span(last, A, R.uniform(.6, 1.1)); spans += 1
+                        last = A; since = 0; R.random() < .3 and P.put('poster_wrap', *c, h + R.choice((90, 270)), scale=1.9, clear=False, tight=-.9); break
+        for side in (1, -1):
+            s = R.uniform(3, 9); bag = []
+            for x, y, h in st:
+                s -= 1
+                if s > 0 or not (CORE[0] < x < CORE[2] and CORE[1] < y < CORE[3]): continue
+                S = side_scan(x, y, h, side, HALF[t])
+                if not S: continue
+                shop = SHOPS.contains(Point(x, y)); verge = S[1] - S[0]; face = h + 90 * side + 180                                     # face: towards the street
+                off = S[0] + verge / 2 if verge > 1.1 else S[1] + .55; room = S[2] - S[1] - (0 if verge > 1.1 else .95); c = turn(x, y, h, side * off, 0)
+                if room < 1.9: s = 2; continue
+                if not bag: bag = ['tree', 'lamp', 'tree', 'bench', 'bin', 'tree', 'rack', 'planter', 'lamp', 'news', 'tree', 'rack', 'bench', 'letter', 'tree', 'lamp', 'bin', 'planter'] if shop else ['tree', 'tree', 'lamp', 'tree', 'bin', 'tree', 'bench', 'tree']; R.shuffle(bag)
+                if near.hit(Point(*c).buffer(.3), 3.4): s = 2; continue
+                if all(math.dist(c, q) > 85 for q in hyd): w = 'hydrant'
+                else: w = bag.pop()
+                j = R.uniform(-3, 3); ok = False
+                if w == 'hydrant': ok = P.put('game/hydrant', *c, face, front=True); ok and hyd.append(c)
+                elif w == 'tree':
+                    if verge > 1.1: ok = P.put('young_tree', *c, R.uniform(0, 360), scale=R.uniform(.82, 1.15), tree=True)
+                    elif S[2] - S[1] > 3.4:
+                        d = turn(x, y, h, side * (S[1] + .95), 0); ok = P.put('young_tree', *d, R.uniform(0, 360), scale=R.uniform(.82, 1.1), tree=True) and P.put('tree_grate', *d, h, clear=False, tight=-.95)
+                    if not ok and shop: ok = P.put('game/planter', *c, face, front=True)
+                elif w == 'lamp': ok = P.put('lamp_path', *c, face)
+                elif w == 'bench': ok = P.put('game/bench', *c, face + (180 if verge < 1.1 else 0), front=True)
+                elif w == 'news': ok = P.put('game/news_boxes', *c, face + 180, front=True, turn_=3)
+                elif w == 'letter': ok = P.put('game/collection_box', *c, face + 180, front=True) and P.put('game/news_boxes', *turn(*c, h, 0, 1.6), face + 180, front=True)
+                else: ok = P.put({'bin': 'game/litter_bin', 'rack': 'game/bike_rack', 'planter': 'game/planter'}[w], *c, face, front=True)
+                if ok and w == 'rack' and R.random() < .7: P.put('bicycle', *turn(*c, face, 0, -.56), face + R.choice((2, 182)), front=True, tight=0, accent=R.choice(('#b23a2f', '#2f6f8f', '#3b5b3f', '#222222', '#c9a227')))
+                if ok: n += 1; near.add(Point(*c).buffer(.3))
+                s = R.uniform(5.5, 9.5) if ok else 1.5
+    del P.lost[n0:]; return n, spans
 def pieces(line, ok, step=.5):
     """The parts of a line where ok(x, y, dx, dy) holds."""
     n = max(1, int(line.length / step)); cur = []; out = []; P_ = [line.interpolate(i * line.length / n) for i in range(n + 1)]
@@ -208,5 +314,5 @@ def covers(P, walk):
             k += R.randrange(38, 60)
     return n
 def run(P):
-    P.begin('sidewalks'); P.PLAZA = []; CUTS.clear(); cw = crossings(P); dr = drives(P); walk, plaza, nj = joints(P); paving(P, plaza); nb = band(P); L = curbs(P); nc = covers(P, walk); P.CW, P.DRIVES, P.WALKS = cw, dr, walk
-    print(f'walks: {len(cw)} crosswalks, {len(dr)} drive mouths, {nj} joints, {L:.0f} m of raised curb, {nb} m of brick band, {len(P.PLAZA)} paved places, {nc} covers and repairs')
+    P.begin('sidewalks'); P.PLAZA = []; CUTS.clear(); cw = crossings(P); dr = drives(P); mo = mouths(P); P.CW, P.DRIVES = cw, dr; nl = lanes(P); nf = furniture(P); walk, plaza, nj = joints(P); paving(P, plaza); nb = band(P); L = curbs(P); nc = covers(P, walk); P.CW, P.DRIVES, P.WALKS = cw, dr, walk
+    print(f'walks: {len(cw)} crosswalks, {len(dr)} drive mouths, {mo} entrances added across walks and verges, {nl} places along the curb, {nf[0]} pieces of street furniture, {nf[1]} pole spans, {nj} joints, {L:.0f} m of raised curb, {nb} m of brick band, {len(P.PLAZA)} paved places, {nc} covers and repairs')

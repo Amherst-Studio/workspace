@@ -7,7 +7,7 @@ from scipy import ndimage as ND
 from PIL import Image, ImageDraw
 sys.path.insert(0, G + '/lib'); from mesh import Mesh, load
 VIEWS = json.load(open(D + '/views.json'))
-MAT = dict(paint_white='#d9d8d0', paint_yellow='#cfa133', paint_blue='#2d5c9c', paint_green='#3f8757', paint_red='#8f3a2e', asphalt_new='#393a3c', asphalt_old='#6d6c69', asphalt_patch='#434446', tar_seal='#232325', concrete='#a8a49a', concrete_new='#bdb9ae', concrete_old='#8f8b82', joint='#6a675f',
+MAT = dict(paint_white='#d9d8d0', paint_yellow='#cfa133', paint_blue='#2d5c9c', paint_green='#3f8757', paint_red='#8f3a2e', asphalt='#565759', asphalt_new='#393a3c', asphalt_old='#6d6c69', asphalt_patch='#434446', tar_seal='#232325', concrete='#a8a49a', concrete_new='#bdb9ae', concrete_old='#8f8b82', joint='#6a675f',
            brick='#8a4b3a', brick_dark='#6f3d31', brick_joint='#5a3a30', granite='#a39f99', concrete_curb='#a7a399', stain_oil='#2a2826', stain_grease='#1f1a14', stain_rust='#7a5136', stain_light='#8f8d88', puddle='#3f474d', gravel='#8d8578', mulch='#4a3527', dirt='#5c574f', grass_worn='#7d7850', leaves='#a4632c', grass='#5f7040', gum='#4b4a47')
 ALPHA = dict(stain_oil=.55, stain_grease=.7, stain_rust=.4, stain_light=.35, puddle=.75, dirt=.35, leaves=.5, gravel=.85, asphalt_old=.6, concrete_old=.7, grass_worn=.7)
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255

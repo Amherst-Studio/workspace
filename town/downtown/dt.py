@@ -18,6 +18,11 @@ def ground(x, y):
     return (HGT[j, i] * (1 - a) + HGT[j, i + 1] * a) * (1 - b) + (HGT[j + 1, i] * (1 - a) + HGT[j + 1, i + 1] * a) * b
 def cell(x, y): return np.clip(((np.asarray(y, float) - Y0) * 2).astype(int), 0, KIND.shape[0] - 1), np.clip(((np.asarray(x, float) - X0) * 2).astype(int), 0, KIND.shape[1] - 1)
 def kind(x, y): return KIND[cell(x, y)]
+DRV = KIND.copy()                                                                 # the same map with the entrances added that cross a walk or a verge
+def dkind(x, y): return DRV[cell(x, y)]
+def open_mouth(p):
+    """Makes the ground under an entrance drivable. p: its outline."""
+    g = Polygon(p); b = g.bounds; u, v = np.meshgrid(np.arange(b[0], b[2] + .25, .25), np.arange(b[1], b[3] + .25, .25)); m = shapely.contains_xy(g.buffer(.1), u, v); j, i = cell(u[m], v[m]); q = np.isin(DRV[j, i], (OPEN, WALK)); DRV[j[q], i[q]] = PAVED
 def vec(h): a = math.radians(h); return math.sin(a), -math.cos(a)                 # heading -> (dx, dy) on the map
 def turn(x, y, h, u, v):
     """A point u to the right and v ahead of (x, y) for someone looking along heading h."""
@@ -95,6 +100,11 @@ class Grid:
         i = len(s.items); s.items.append((g, tag)); b = g.bounds
         for u in range(int(b[0] // 8), int(b[2] // 8) + 1):
             for v in range(int(b[1] // 8), int(b[3] // 8) + 1): s.c.setdefault((u, v), []).append(i)
+    def trunc(s, n):
+        for k in s.c: s.c[k] = [i for i in s.c[k] if i < n]
+        del s.items[n:]
+    def near(s, g):
+        b = g.bounds; return [s.items[i][0] for i in {i for u in range(int(b[0] // 8), int(b[2] // 8) + 1) for v in range(int(b[1] // 8), int(b[3] // 8) + 1) for i in s.c.get((u, v), ())} if s.items[i][0].intersects(g)]
     def hit(s, g, d=0., skip=None):
         b = g.bounds; seen = set()
         for u in range(int((b[0] - d) // 8), int((b[2] + d) // 8) + 1):
@@ -104,11 +114,70 @@ class Grid:
             if (o.distance(g) < d if d > 0 else o.intersection(g).area > .002) and not (skip and skip(t)): return t if t is not None else 'something'
         return None
 
+def bare_spots(items, flats, bays, least=25):
+    """Paved ground more than 4.2 m from anything placed, drawn or parked: [(m2, x, y)]. Cracks, weeds and the plain sidewalk pattern do not count."""
+    r0, c0 = int((CORE[1] - Y0) * 2), int((CORE[0] - X0) * 2); r1, c1 = int((CORE[3] - Y0) * 2), int((CORE[2] - X0) * 2); k = KIND[r0:r1, c0:c1]
+    lots = ND.binary_opening(k == PAVED, np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.2) | ND.binary_opening(k == WALK, np.hypot(*np.mgrid[-5:6, -5:6]) <= 5.2); used = np.zeros_like(lots)
+    def mark(x, y):
+        a, b = int((y - CORE[1]) * 2), int((x - CORE[0]) * 2)
+        if 0 <= a < used.shape[0] and 0 <= b < used.shape[1]: used[a, b] = True
+    for i in items:
+        if i[7].get('block') != 'wear' and i[0] != 'valve_box': mark(i[1], i[2])
+    for f in flats:
+        if f.get('b') == 'wear' or f['m'] in ('joint', 'brick_joint', 'gum') or f.get('curb') or f.get('b') == 'sidewalks' and not (f.get('crosswalk') or f.get('band') or f.get('apron')): continue
+        p = f['p']; [mark(p[a] + (p[a + 2] - p[a]) * t, p[a + 1] + (p[a + 3] - p[a + 1]) * t) for a in range(0, len(p) - 2, 2) for t in (0, .5, 1)]
+    for b in bays: [mark(*turn(b['x'], b['y'], b['heading'], u, v)) for u in (-1, 0, 1) for v in (-2.4, -1.2, 0, 1.2, 2.4)]
+    d = ND.distance_transform_edt(~used) / 2; e = lots & (d > 4.2); l, n = ND.label(e); L = []
+    for i, s in enumerate(ND.find_objects(l), 1):
+        q = l[s] == i; a = q.sum() / 4
+        if a > least: g = (d[s] * q).argmax(); j, h = np.unravel_index(g, q.shape); L.append((a, CORE[0] + (s[1].start + h + .5) / 2, CORE[1] + (s[0].start + j + .5) / 2))
+    return L
+def bare_backs(items, bays, doors_):
+    """Buildings whose back (over 6 m, not facing the street) has little within 4.5 m of it: [(building, metres, share dressed, first bare point)]."""
+    pts = np.array([(i[1], i[2]) for i in items if i[7].get('block') not in ('wear', 'sidewalks')] + [(b['x'], b['y']) for b in bays] + [(d['x'], d['y']) for d in doors_]); out = []
+    for B in LOCAL:
+        if not (CORE[0] < B.x < CORE[2] and CORE[1] < B.y < CORE[3]) or B.poly.area < 45: continue
+        (ax, ay), (bx, by) = B.front; L = math.hypot(bx - ax, by - ay); n0 = np.array([-(by - ay) / L, (bx - ax) / L]); mx, my = (ax + bx) / 2, (ay + by) / 2
+        if B.poly.contains(Point(mx + n0[0] * .3, my + n0[1] * .3)): n0 = -n0
+        ring = list(B.poly.exterior.coords); far = []
+        for (ax, ay), (bx, by) in zip(ring, ring[1:]):
+            q = math.hypot(bx - ax, by - ay)
+            if q < 1: continue
+            n1 = np.array([-(by - ay) / q, (bx - ax) / q])
+            if B.poly.contains(Point((ax + bx) / 2 + n1[0] * .2, (ay + by) / 2 + n1[1] * .2)): n1 = -n1
+            if n1 @ n0 < -.7: far += [(ax + (bx - ax) * t / q + n1[0] * 1.5, ay + (by - ay) * t / q + n1[1] * 1.5) for t in np.arange(.5, q, 1)]
+        far = [p for p in far if not any(LOCAL[q].poly.contains(Point(p)) for q in BTREE.query(Point(p)))]
+        if len(far) < 6: continue
+        dd = np.sqrt(((np.array(far)[:, None] - pts[None]) ** 2).sum(2)).min(1); k = (dd < 4.5).mean()
+        if k < .4: out.append((B, len(far), k, [p for p, d in zip(far, dd) if d >= 4.5]))
+    return out
 class Plan:
     def __init__(s, seed=1824):
-        s.seed = seed; s.items = []; s.flats = []; s.bays = []; s.doors = []; s.areas = []; s.wires = []; s.lost = []; s.block = ''; s.lib = 'invented'
+        s.seed = seed; s.items = []; s.flats = []; s.bays = []; s.doors = []; s.areas = []; s.wires = []; s.mouths = []; s.lost = []; s.block = ''; s.lib = 'invented'
         s.solid = Grid(); s.zone = Grid(); s.bayg = Grid(); s.R = random.Random(seed)
     def begin(s, name): s.block = name; s.R = random.Random(zlib.crc32(name.encode()) ^ s.seed)
+    def here(s): return [len(q) for q in (s.items, s.flats, s.bays, s.doors, s.wires, s.lost, s.solid.items, s.zone.items, s.bayg.items)]
+    def back_to(s, n):
+        for q, k in zip((s.items, s.flats, s.bays, s.doors, s.wires, s.lost), n): del q[k:]
+        for q, k in zip((s.solid, s.zone, s.bayg), n[6:]): q.trunc(k)
+    def cuts(s, P):
+        """Would these shapes leave less than 1.5 m of walk, or less than 2.7 m of drive, where there was more?"""
+        for g in P:
+            c = g.centroid; b = g.bounds; u, v = np.meshgrid(np.arange(b[0], b[2] + .2, .2), np.arange(b[1], b[3] + .2, .2)); k = dkind(u, v); rd = max(b[2] - b[0], b[3] - b[1]) / 2
+            for kinds, need, R in (((WALK,), .78, 6.4), ((PAVED, STREET), 1.36, 9.6)):
+                if not np.isin(k, kinds).any(): continue
+                R += rd / 2; h = .1 if R < 9 else .2; n = int(2 * R / h); x0, y0 = c.x - R, c.y - R; X, Y = np.meshgrid(x0 + (np.arange(n) + .5) * h, y0 + (np.arange(n) + .5) * h); W = np.isin(KIND[cell(X, Y)] if kinds == (WALK,) else dkind(X, Y), kinds); W = ND.binary_closing(np.pad(W, 8, 'edge'), iterations=2)[8:-8, 8:-8]
+                near = s.solid.near(box(x0, y0, x0 + n * h, y0 + n * h)); e = lambda m: ND.distance_transform_edt(np.pad(m, 1, 'edge'))[1:-1, 1:-1] * h > need; O = np.zeros_like(W); new = np.zeros_like(W)
+                for q, M in [(q, O) for q in near] + [(g, new)]:
+                    b = q.buffer(h * .5).bounds; w = np.s_[max(0, int((b[1] - y0) / h)):int((b[3] - y0) / h) + 1, max(0, int((b[0] - x0) / h)):int((b[2] - x0) / h) + 1]
+                    if M[w].size: M[w] |= shapely.contains_xy(q.buffer(h * .5), X[w], Y[w])
+                lb, nb = ND.label(e(W) if kinds == (WALK,) else e(W & ~O)); la, _ = ND.label(e(W & ~O & ~new)); edge = np.zeros_like(W); edge[:3] = edge[-3:] = True; edge[:, :3] = edge[:, -3:] = True; close = ND.binary_dilation(new, iterations=int((need + .3) / h))
+                for i in range(1, nb + 1):
+                    m = lb == i
+                    if not (m & close).any(): continue
+                    got = [j for j in np.unique(la[m & (la > 0)]) if (la == j).sum() * h * h > 3 and ((la == j) & edge).sum() > 8]
+                    if len(got) > 1 or not got and (m & edge).sum() > 20 or kinds != (WALK,) and (m & (la == 0) & ~close).sum() * h * h > 6: return 'cuts a walk' if kinds == (WALK,) else 'cuts a drive'
+        return None
     # ---- things
     def why(s, m, x, y, h, scale=1., front=False, onwall=None, tight=.02, clear=True):
         """Reason why this may not stand here, or None."""
@@ -132,6 +201,9 @@ class Plan:
                 if t: return 'blocks ' + str(t)
                 t = s.bayg.hit(g)
                 if t: return 'in a parking bay'
+        if clear and P and M['hi'][2] > .1:
+            t = s.cuts(P)
+            if t: return t
         if M['kind'] != 'wall' and not (onwall and M['kind'] == 'wall'):
             lo, hi = base(m, x, y, h, scale); sk = M['skirt'] * scale + (.04 if not M['lie'] else .05)
             if lo < -sk: return f'floats {-lo:.2f} m'
@@ -255,7 +327,7 @@ class Plan:
         for m in used: k = meta(m); M[m] = dict(file=None if m[:5] == 'game/' else ('town/geo/out/kit/' + m[4:] if m[:4] == 'kit/' else 'town/downtown/out/models/' + m) + '.npz', size=[round(v, 2) for v in k['size']], tris=k['tris'], solid=k['solid'], skirt=k['skirt'], lie=k['lie'], kind=k['kind'])
         J = dict(about=dict(units='metres; x grows east, y grows SOUTH, as in town/map/MAP.md', heading='compass degrees the front (-Y side) of a model faces; for a bay, where the nose of the car points', height='above the terrain at (x, y)', placement='[model, x, y, heading, height, scale, seed, flags]',
                  flags='front: stands before a shop, drop it where the game places its own; wall: record id of the building it hangs on; lie: tilt it with the terrain, everything else stands upright; accent: colour for the role accent; tree: may be swapped for one of the game\'s trees; block: which block it belongs to',
-                 flat='{m: material, h: height above ground, w: strip width (missing for a filled polygon), p: [x, y, x, y, ...], wear: share of the paint worn away, curb: a solid edge h high (h1: its height at the far end), raised: planted bed}; draped on the terrain, higher h on top', wires='[x, y, h, x, y, h, sag, radius]', seed=s.seed), models=M, placements=s.items, flats=s.flats, bays=s.bays, doors=s.doors, areas=s.areas, wires=s.wires)
+                 flat='{m: material, h: height above ground, w: strip width (missing for a filled polygon), p: [x, y, x, y, ...], wear: share of the paint worn away, curb: a solid edge h high (h1: its height at the far end), raised: planted bed}; draped on the terrain, higher h on top', wires='[x, y, h, x, y, h, sag, radius]', mouths='outlines of lot entrances that cross a walk or verge of the map: drivable, and the game\'s own curb is to be left out there', seed=s.seed), models=M, placements=s.items, flats=s.flats, bays=s.bays, doors=s.doors, areas=s.areas, mouths=s.mouths, wires=s.wires)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w') as f:
             f.write('{\n'); K = list(J)

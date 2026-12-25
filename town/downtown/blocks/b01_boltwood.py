@@ -44,7 +44,7 @@ def build(P):
     p('drain', -349.7, 1551.4, 5, clear=False); P.blot('puddle', -349.5, 1550.5, 1.2, .55, h=.0055); P.blot('puddle', -350.6, 1546.4, .5, .6, h=.0055); P.patch(-350.4, 1543.4, 4, 2.2, 3.6); P.crack([(-352, 1539.4), (-350.8, 1545), (-349.2, 1549.4), (-347.6, 1553)], .06); P.crack([(-350.8, 1545), (-347.9, 1546.2)], .04); P.words('KEEP CLEAR', -350.4, 1540.6, 180, .5, 'paint_yellow', .5); p('sign_deliveries', -353.9, 1536.9, 0) or p('sign_deliveries', -346.9, 1539.4, 0, tight=0);
     P.keep([(-352, 1538), (-349, 1538), (-345, 1533.6), (-338.4, 1533.4), (-338.4, 1532.4), (-347, 1532)], 'the way in to the court')
     # --- notch with bikes
-    P.area('Stair notch', 'plaza'); p('game/bike_rack', -363.3, 1545.9, 0); p('bicycle', -363.8, 1546.0, 4, accent='#d8d8d2', tight=-.4); p('bike_wreck', -363.1, 1543.6, 95); p('leaves', -363.4, 1546.6, 0)
+    P.area('Stair notch', 'plaza'); p('game/bike_rack', -363.3, 1545.9, 0); p('bike_wreck', -363.1, 1543.6, 95); p('leaves', -363.4, 1546.6, 0)
     # --- brick plaza
     P.area('Boltwood plaza', 'plaza')
     for x, y in ((-331.5, 1536.4), (-323.2, 1536.2), (-315.0, 1536.0)): p('tree_grate', x, y, 0, clear=False); p('young_tree', x, y, x * 37 % 360, scale=.95 + (x * 7 % 5) * .03, tree=True, clear=False)
@@ -53,7 +53,7 @@ def build(P):
     # cafe court
     P.area('Cafe court', 'cafe'); P.door(-331.9, 1557.05, 0, 'cafe', b='toa-9583')
     for x, y, c in ((-335.0, 1544.2, '#7b2f2a'), (-331.2, 1543.6, '#7b2f2a'), (-335.2 + 1.3, 1555.0 - 1.4 + .2, '#c9b48a')): p('cafe_umbrella', x, y, 0, accent=c) and p('game/cafe_set', x + 1.25, y + .15, 20, tight=0)
-    P.line('cafe_rail', -336.4, 1541.6, -329.2, 1540.3, step=1.8, skip=(2,), accent='#7b2f2a'); p('game/planter', -328.9, 1547.6, 0); p('weeds', -331.0, 1548.0, 0)
+    P.line('cafe_rail', -336.4, 1541.6, -329.2, 1540.3, step=1.8, skip=(2,), accent='#7b2f2a'); p('game/planter', -333.4, 1547.4, 0); p('weeds', -331.0, 1548.0, 0)
     # --- lane down to Main Street
     P.area('Lane to Main Street', 'alley'); P.door(-301.8, 1557.4, 256, 'kitchen', b='toa-9568'); P.door(-307.6, 1553.8, 80, 'stair', b='toa-9583')
     for i, y in enumerate((1548.4, 1549.3, 1550.2)): p('game/wheeled_bin', -305.6 + i * .2, y, 256, turn_=3)
@@ -65,9 +65,9 @@ def build(P):
     P.area('Loading strip', 'loading'); P.curbside(-291.2, 1538.3, -281.4, 1549.7, 2, park=.35, special={0: 'loading'}, wear=.3); p('sign_deliveries', -292.6, 1539.2, 50); P.words('LOADING', -288.6, 1541.6, 139, .42, 'paint_yellow', .4)
     # --- lot behind the community centre
     P.area('Community centre lot', 'parking'); p('corral_block', -291.4, 1487.0, 180); p('dumpster', -291.5, 1487.0, 180, accent='#3f4d57', tight=0); P.blot('stain_rust', -291, 1489.4, 1.0, .6)
-    P.row(-296.0, 1523.0, -296.0, 1491.6, special={0: 'none'}, lot='centre', wear=.3, park=.7); P.row(-277.7, 1494.4, -277.7, 1528.6, special={0: 'accessible', 1: 'aisle', 2: 'accessible', 12: 'none'}, lot='centre', wear=.3, park=.65); [p('sign_access', -277.15, y, 270) for y in (1495.7, 1500.9)]
+    P.row(-296.0, 1523.0, -296.0, 1491.6, special={0: 'none'}, lot='centre', wear=.3, park=.7); P.row(-277.7, 1494.4, -277.7, 1528.6, special={0: 'accessible', 1: 'aisle', 2: 'accessible', 12: 'none'}, lot='centre', wear=.3, park=.65); [p('sign_access', -277.45, y, 270) for y in (1495.7, 1500.9)]
     P.hatch([(-296, 1523), (-290.8, 1523), (-290.8, 1520.4), (-296, 1520.4)]); P.hatch([(-277.8, 1525.7), (-282.9, 1525.7), (-282.9, 1528.3), (-277.8, 1528.3)]); P.symbol('arrow', -285.0, 1512, 0, 1.2); P.symbol('arrow', -288.8, 1506, 180, 1.2); P.symbol('stop_bar', -289.0, 1522.4, 180, 3.0); P.words('STOP', -289.0, 1520.4, 180, .7)
-    P.door(-283.75, 1489.1, 270, 'garage', 2.6, 3.0, b='toa-12298'); p('salt_bin', -286.2, 1486.4, 180); p('snow_stake', -285.2, 1485.6, 0); p('sign_stop', -296.9, 1523.6, 180); p('sign_lot', -298.6, 1523.2, 180); p('pay_station', -276.75, 1512.0, 270); p('lamp_lot', -297.2, 1514.2, 90); p('lamp_lot', -297.2, 1499.0, 90); [p('young_tree', -298.7, y, y * 9 % 360, scale=s, tree=True) for y, s in ((1494.6, 1.0), (1506.8, .9), (1518.4, 1.08))]
+    P.door(-283.75, 1489.1, 270, 'garage', 2.6, 3.0, b='toa-12298'); p('salt_bin', -286.2, 1486.4, 180); p('snow_stake', -285.2, 1485.6, 0); p('sign_stop', -296.9, 1523.6, 180); p('sign_lot', -298.6, 1523.2, 180); p('pay_station', -297.0, 1508.6, 90); p('lamp_lot', -297.2, 1514.2, 90); p('lamp_lot', -297.2, 1499.0, 90); [p('young_tree', -298.7, y, y * 9 % 360, scale=s, tree=True) for y, s in ((1494.6, 1.0), (1506.8, .9), (1518.4, 1.08))]
     # --- the line of poles
     a = P.pole(-348.1, 1518.6, 270); b = P.pole(-351.0, 1489.6, 270, 'pole_plain') or P.pole(-352.6, 1490.1, 270, 'pole_plain'); c = P.pole(-298.6, 1488.0, 90); d = P.pole(-299.4, 1521.6, 90, 'pole_plain'); e = P.pole(-313.2, 1461.9, 90, 'pole_plain'); p('poster_wrap', -348.1, 1518.6, 0, scale=1.9)
     P.span(a, b); P.span(b, e, .9); P.span(e, c, .6); P.span(c, d); P.span(d, a, 1.1, (3, 4)); p('guy_wire', -348.1, 1522.1, 180)

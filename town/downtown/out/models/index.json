@@ -2782,19 +2782,19 @@
 "young_tree": {
 "kind": "large",
 "size": [
-3.773,
-3.799,
-6.17
+4.651,
+3.657,
+5.695
 ],
 "lo": [
--1.906,
--1.869,
+-2.343,
+-1.801,
 -0.1
 ],
 "hi": [
-1.868,
-1.93,
-6.07
+2.308,
+1.857,
+5.595
 ],
 "solid": [
 [
@@ -2808,8 +2808,8 @@
 "lie": false,
 "what": "Young street maple in October colour, 6 m, staked: stands in tree pits and lot islands until the game's own trees are used.",
 "tris": [
-2070,
-244
+2298,
+232
 ]
 }
 }
