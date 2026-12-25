@@ -1,0 +1,2815 @@
+{
+"ac_bracket": {
+"kind": "wall",
+"size": [
+0.94,
+0.46,
+1.66
+],
+"lo": [
+-0.42,
+-0.46,
+-0.36
+],
+"hi": [
+0.52,
+0.0,
+1.3
+],
+"solid": [],
+"skirt": 0.0,
+"lie": false,
+"what": "Split air-conditioner outdoor unit on wall brackets with its line cover; wall at y=0, z=0 the underside of the bracket.",
+"tris": [
+150,
+34
+]
+},
+"air_pump": {
+"kind": "prop",
+"size": [
+0.9,
+0.85,
+1.67
+],
+"lo": [
+-0.45,
+-0.45,
+-0.15
+],
+"hi": [
+0.45,
+0.4,
+1.52
+],
+"solid": [
+[
+-0.45,
+0.45,
+-0.45,
+0.4
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "Coin air and vacuum machine with its hose on a hook.",
+"tris": [
+206,
+42
+]
+},
+"barricade": {
+"kind": "prop",
+"size": [
+1.4,
+0.658,
+1.128
+],
+"lo": [
+-0.7,
+-0.329,
+-0.008
+],
+"hi": [
+0.7,
+0.329,
+1.12
+],
+"solid": [
+[
+-0.7,
+0.7,
+-0.329,
+0.329
+]
+],
+"skirt": 0.008,
+"lie": true,
+"what": "Striped sawhorse barricade left by the works department.",
+"tris": [
+84,
+48
+]
+},
+"bicycle": {
+"kind": "prop",
+"size": [
+1.69,
+0.54,
+1.003
+],
+"lo": [
+-0.855,
+-0.27,
+0.008
+],
+"hi": [
+0.835,
+0.27,
+1.011
+],
+"solid": [
+[
+-0.855,
+0.835,
+-0.27,
+0.27
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "A parked bicycle, wheels along X, leaning a little; role 'accent' is the frame colour.",
+"tris": [
+371,
+58
+]
+},
+"bike_wreck": {
+"kind": "prop",
+"size": [
+1.369,
+0.54,
+1.011
+],
+"lo": [
+-0.855,
+-0.27,
+0.0
+],
+"hi": [
+0.514,
+0.27,
+1.011
+],
+"solid": [
+[
+-0.855,
+0.514,
+-0.27,
+0.27
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "A stripped bicycle frame still locked to a ring in the ground, front wheel gone.",
+"tris": [
+289,
+56
+]
+},
+"bollard_pipe": {
+"kind": "prop",
+"size": [
+0.17,
+0.173,
+1.23
+],
+"lo": [
+-0.085,
+-0.088,
+-0.15
+],
+"hi": [
+0.085,
+0.085,
+1.08
+],
+"solid": [
+[
+-0.085,
+0.085,
+-0.088,
+0.085
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "Concrete-filled steel pipe, yellow, scraped at bumper height: guards meters, tanks and corners.",
+"tris": [
+110,
+16
+]
+},
+"bread_trays": {
+"kind": "prop",
+"size": [
+0.72,
+0.66,
+1.175
+],
+"lo": [
+-0.36,
+-0.33,
+0.0
+],
+"hi": [
+0.36,
+0.33,
+1.175
+],
+"solid": [
+[
+-0.36,
+0.36,
+-0.33,
+0.33
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Bakery trays stacked on a wheeled dolly, left out for the morning driver.",
+"tris": [
+278,
+20
+]
+},
+"bus_shelter": {
+"kind": "large",
+"size": [
+3.9,
+1.556,
+2.65
+],
+"lo": [
+-1.95,
+-0.756,
+-0.15
+],
+"hi": [
+1.95,
+0.8,
+2.5
+],
+"solid": [
+[
+-1.8,
+1.8,
+0.62,
+0.75
+],
+[
+-1.8,
+-1.7,
+-0.2,
+0.75
+],
+[
+1.7,
+1.8,
+-0.2,
+0.75
+],
+[
+-1.2,
+1.2,
+0.25,
+0.62
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "Glass bus shelter, 3.6 x 1.5 m, bench inside, timetable and stickers on the end panel.",
+"tris": [
+275,
+160
+]
+},
+"bus_stop": {
+"kind": "prop",
+"size": [
+0.46,
+0.098,
+3.1
+],
+"lo": [
+-0.23,
+-0.068,
+-0.2
+],
+"hi": [
+0.23,
+0.03,
+2.9
+],
+"solid": [
+[
+-0.05,
+0.05,
+-0.05,
+0.05
+]
+],
+"skirt": 0.2,
+"lie": false,
+"what": "Bus stop flag and timetable case on a round post.",
+"tris": [
+209,
+34
+]
+},
+"cafe_rail": {
+"kind": "prop",
+"size": [
+1.86,
+0.4,
+0.95
+],
+"lo": [
+-0.93,
+-0.2,
+0.0
+],
+"hi": [
+0.93,
+0.2,
+0.95
+],
+"solid": [
+[
+-0.92,
+0.92,
+-0.05,
+0.05
+]
+],
+"skirt": 0.03,
+"lie": false,
+"what": "Steel barrier of a pavement cafe, 1.8 m, flat feet, a canvas panel in role 'accent' between the bars.",
+"tris": [
+90,
+32
+]
+},
+"cafe_umbrella": {
+"kind": "prop",
+"size": [
+2.6,
+2.6,
+2.62
+],
+"lo": [
+-1.3,
+-1.3,
+0.0
+],
+"hi": [
+1.3,
+1.3,
+2.62
+],
+"solid": [
+[
+-0.24,
+0.24,
+-0.24,
+0.24
+]
+],
+"skirt": 0.02,
+"lie": false,
+"what": "Cafe umbrella, folded and strapped for the night... open here: 2.6 m, role 'accent' canvas, iron base.",
+"tris": [
+172,
+22
+]
+},
+"cardboard": {
+"kind": "prop",
+"size": [
+1.79,
+0.944,
+1.023
+],
+"lo": [
+-0.75,
+-0.424,
+0.0
+],
+"hi": [
+1.04,
+0.52,
+1.023
+],
+"solid": [
+[
+-0.75,
+1.04,
+-0.424,
+0.52
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Flattened boxes tied in a bale beside two that nobody folded, one gone soft in the rain.",
+"tris": [
+128,
+30
+]
+},
+"chairs_stacked": {
+"kind": "prop",
+"size": [
+1.01,
+0.54,
+1.203
+],
+"lo": [
+-0.505,
+-0.258,
+-0.001
+],
+"hi": [
+0.505,
+0.282,
+1.202
+],
+"solid": [
+[
+-0.505,
+0.505,
+-0.258,
+0.282
+]
+],
+"skirt": 0.001,
+"lie": true,
+"what": "Two stacks of metal cafe chairs under a chained bar, out of season.",
+"tris": [
+424,
+52
+]
+},
+"condensers": {
+"kind": "prop",
+"size": [
+3.2,
+1.05,
+1.25
+],
+"lo": [
+-1.6,
+-0.5,
+-0.25
+],
+"hi": [
+1.6,
+0.55,
+1.0
+],
+"solid": [
+[
+-1.6,
+1.6,
+-0.5,
+0.55
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "Three air-conditioning condensers in a row on one slab, lines run in a grey cover.",
+"tris": [
+484,
+40
+]
+},
+"conduit_run": {
+"kind": "wall",
+"size": [
+1.018,
+0.14,
+3.7
+],
+"lo": [
+-0.28,
+-0.14,
+-0.1
+],
+"hi": [
+0.738,
+0.0,
+3.6
+],
+"solid": [],
+"skirt": 0.1,
+"lie": false,
+"what": "Bundle of three conduits with a junction box and an old cable loop, 3 m up a back wall (y=0).",
+"tris": [
+182,
+28
+]
+},
+"cone": {
+"kind": "prop",
+"size": [
+0.36,
+0.36,
+0.7
+],
+"lo": [
+-0.18,
+-0.18,
+0.0
+],
+"hi": [
+0.18,
+0.18,
+0.7
+],
+"solid": [
+[
+-0.18,
+0.18,
+-0.18,
+0.18
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Traffic cone, sun-bleached.",
+"tris": [
+94,
+20
+]
+},
+"corral_block": {
+"kind": "large",
+"size": [
+4.648,
+4.558,
+2.17
+],
+"lo": [
+-2.324,
+-3.108,
+-0.3
+],
+"hi": [
+2.324,
+1.45,
+1.87
+],
+"solid": [
+[
+-1.95,
+-1.7,
+-1.45,
+1.45
+],
+[
+1.7,
+1.95,
+-1.45,
+1.45
+],
+[
+-1.95,
+1.95,
+1.22,
+1.47
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Dumpster enclosure of painted concrete block with a coping and steel gates standing open, 3.7 x 2.9 m.",
+"tris": [
+398,
+74
+]
+},
+"corral_board": {
+"kind": "large",
+"size": [
+4.038,
+4.238,
+2.25
+],
+"lo": [
+-1.74,
+-2.868,
+-0.3
+],
+"hi": [
+2.298,
+1.37,
+1.95
+],
+"solid": [
+[
+-1.8,
+-1.62,
+-1.4,
+1.4
+],
+[
+1.62,
+1.8,
+-1.4,
+1.4
+],
+[
+-1.8,
+1.8,
+1.24,
+1.42
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Dumpster enclosure of upright boards on posts, 3.5 x 2.7 m, one gate leaf swung open; front = the gates.",
+"tris": [
+763,
+54
+]
+},
+"drain": {
+"kind": "prop",
+"size": [
+0.74,
+0.74,
+0.017
+],
+"lo": [
+-0.37,
+-0.37,
+0.0
+],
+"hi": [
+0.37,
+0.37,
+0.017
+],
+"solid": [],
+"skirt": 0.05,
+"lie": true,
+"what": "Catch basin at the curb: a square cast-iron grate in its frame, black behind the bars.",
+"tris": [
+96,
+18
+]
+},
+"dumpster": {
+"kind": "prop",
+"size": [
+2.16,
+1.763,
+1.603
+],
+"lo": [
+-1.08,
+-0.908,
+0.0
+],
+"hi": [
+1.08,
+0.855,
+1.603
+],
+"solid": [
+[
+-1.08,
+1.08,
+-0.908,
+0.855
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Front-load dumpster, 6 cubic yards, lids shut: the steel is role 'accent' (tint it per place).",
+"tris": [
+266,
+46
+]
+},
+"dumpster_open": {
+"kind": "prop",
+"size": [
+2.16,
+1.873,
+1.737
+],
+"lo": [
+-1.08,
+-0.908,
+0.0
+],
+"hi": [
+1.08,
+0.965,
+1.737
+],
+"solid": [
+[
+-1.08,
+1.08,
+-0.908,
+0.965
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "The same dumpster with one lid thrown back and full of bags and boxes.",
+"tris": [
+350,
+36
+]
+},
+"dumpster_small": {
+"kind": "prop",
+"size": [
+1.88,
+1.248,
+1.287
+],
+"lo": [
+-0.94,
+-0.708,
+0.0
+],
+"hi": [
+0.94,
+0.54,
+1.287
+],
+"solid": [
+[
+-0.94,
+0.94,
+-0.708,
+0.54
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Rear-load container, 2 cubic yards, on casters, with a sloped plastic lid: small shops and houses let to students.",
+"tris": [
+228,
+24
+]
+},
+"ev_charger": {
+"kind": "prop",
+"size": [
+0.6,
+0.6,
+1.85
+],
+"lo": [
+-0.3,
+-0.3,
+-0.15
+],
+"hi": [
+0.3,
+0.3,
+1.7
+],
+"solid": [
+[
+-0.25,
+0.25,
+-0.25,
+0.25
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "Electric car charger with two cables looped on its sides.",
+"tris": [
+244,
+38
+]
+},
+"exhaust_duct": {
+"kind": "wall",
+"size": [
+0.84,
+0.72,
+5.75
+],
+"lo": [
+-0.36,
+-0.64,
+1.2
+],
+"hi": [
+0.48,
+0.08,
+6.95
+],
+"solid": [],
+"skirt": 0.0,
+"lie": false,
+"what": "Kitchen exhaust duct: grease-stained box duct from a wall fan up past the eaves, 6.5 m, strapped to the wall (y=0).",
+"tris": [
+218,
+36
+]
+},
+"fence_board": {
+"kind": "prop",
+"size": [
+2.5,
+0.102,
+2.114
+],
+"lo": [
+-1.25,
+-0.012,
+-0.3
+],
+"hi": [
+1.25,
+0.09,
+1.814
+],
+"solid": [
+[
+-1.22,
+1.22,
+-0.07,
+0.07
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Stockade board fence, 2.4 m panel, 1.8 m high, pointed boards gone grey; seen from both sides.",
+"tris": [
+206,
+34
+]
+},
+"fence_board_worn": {
+"kind": "prop",
+"size": [
+2.5,
+0.102,
+2.094
+],
+"lo": [
+-1.25,
+-0.012,
+-0.3
+],
+"hi": [
+1.25,
+0.09,
+1.794
+],
+"solid": [
+[
+-1.22,
+1.22,
+-0.07,
+0.07
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "The same fence later in life: two boards missing, a newer one let in.",
+"tris": [
+186,
+34
+]
+},
+"fence_link": {
+"kind": "prop",
+"size": [
+2.46,
+0.062,
+2.16
+],
+"lo": [
+-1.23,
+-0.032,
+-0.3
+],
+"hi": [
+1.23,
+0.03,
+1.86
+],
+"solid": [
+[
+-1.22,
+1.22,
+-0.05,
+0.05
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Chain-link panel 2.4 m wide, 1.8 m high, posts at both ends (panels share posts). The mesh is thin strips: swap in an alpha texture if the game has one.",
+"tris": [
+234,
+60
+]
+},
+"fence_link_low": {
+"kind": "prop",
+"size": [
+2.46,
+0.062,
+1.41
+],
+"lo": [
+-1.23,
+-0.032,
+-0.3
+],
+"hi": [
+1.23,
+0.03,
+1.11
+],
+"solid": [
+[
+-1.22,
+1.22,
+-0.05,
+0.05
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Chain-link panel 2.4 m wide, 1.05 m high.",
+"tris": [
+226,
+52
+]
+},
+"fence_picket": {
+"kind": "prop",
+"size": [
+2.48,
+0.069,
+1.26
+],
+"lo": [
+-1.24,
+-0.035,
+-0.2
+],
+"hi": [
+1.24,
+0.035,
+1.06
+],
+"solid": [
+[
+-1.22,
+1.22,
+-0.04,
+0.04
+]
+],
+"skirt": 0.2,
+"lie": false,
+"what": "Low black steel fence panel, 2.4 x 0.9 m: tree lawns, churchyards, cafe edges.",
+"tris": [
+252,
+60
+]
+},
+"fence_slat": {
+"kind": "prop",
+"size": [
+2.46,
+0.062,
+2.16
+],
+"lo": [
+-1.23,
+-0.032,
+-0.3
+],
+"hi": [
+1.23,
+0.03,
+1.86
+],
+"solid": [
+[
+-1.22,
+1.22,
+-0.05,
+0.05
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Chain-link panel with green privacy slats, 2.4 x 1.8 m: hides bins from neighbours.",
+"tris": [
+248,
+38
+]
+},
+"fire_escape": {
+"kind": "large",
+"size": [
+3.45,
+1.1,
+4.925
+],
+"lo": [
+-1.725,
+-1.1,
+1.9
+],
+"hi": [
+1.725,
+0.0,
+6.825
+],
+"solid": [],
+"skirt": 0.0,
+"lie": false,
+"what": "Iron fire escape for a two or three storey back wall: two landings at 3.0 and 5.8 m, stair between, drop ladder; wall at y=0.",
+"tris": [
+870,
+228
+]
+},
+"gas_rack": {
+"kind": "prop",
+"size": [
+1.5,
+0.29,
+1.13
+],
+"lo": [
+-0.77,
+-0.15,
+-0.1
+],
+"hi": [
+0.73,
+0.14,
+1.03
+],
+"solid": [
+[
+-0.75,
+0.75,
+-0.25,
+0.25
+]
+],
+"skirt": 0.1,
+"lie": false,
+"what": "Gas service of a commercial kitchen: riser, regulator with vent, two meters and yellow pipe on low stands.",
+"tris": [
+222,
+48
+]
+},
+"gate_arm": {
+"kind": "prop",
+"size": [
+1.243,
+0.6,
+3.912
+],
+"lo": [
+-0.3,
+-0.3,
+-0.15
+],
+"hi": [
+0.943,
+0.3,
+3.762
+],
+"solid": [
+[
+-0.25,
+0.25,
+-0.25,
+0.25
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "Car-park barrier: yellow cabinet with its arm raised.",
+"tris": [
+106,
+32
+]
+},
+"gate_link": {
+"kind": "prop",
+"size": [
+3.69,
+1.481,
+2.25
+],
+"lo": [
+-1.845,
+-0.052,
+-0.3
+],
+"hi": [
+1.845,
+1.429,
+1.95
+],
+"solid": [
+[
+-1.85,
+-1.75,
+-0.05,
+0.05
+],
+[
+1.75,
+1.85,
+-0.05,
+0.05
+],
+[
+-1.8,
+0.0,
+-0.05,
+0.05
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Chain-link double gate 3.6 m wide, one leaf half open, padlock chain hanging.",
+"tris": [
+406,
+46
+]
+},
+"grease_bin": {
+"kind": "prop",
+"size": [
+1.4,
+0.92,
+1.181
+],
+"lo": [
+-0.7,
+-0.46,
+0.0
+],
+"hi": [
+0.7,
+0.46,
+1.181
+],
+"solid": [
+[
+-0.7,
+0.7,
+-0.46,
+0.46
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Used cooking oil bin of a restaurant: squat steel tank with a hinged chute, streaked down the front.",
+"tris": [
+186,
+18
+]
+},
+"grease_drum": {
+"kind": "prop",
+"size": [
+1.36,
+0.76,
+1.25
+],
+"lo": [
+-0.68,
+-0.38,
+0.0
+],
+"hi": [
+0.68,
+0.38,
+1.25
+],
+"solid": [
+[
+-0.68,
+0.68,
+-0.38,
+0.38
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Two 55 gallon drums with a funnel lid on a spill pallet, for fryer oil at the small kitchens.",
+"tris": [
+418,
+42
+]
+},
+"guardrail": {
+"kind": "prop",
+"size": [
+2.5,
+0.21,
+1.1
+],
+"lo": [
+-1.25,
+-0.07,
+-0.35
+],
+"hi": [
+1.25,
+0.14,
+0.75
+],
+"solid": [
+[
+-1.22,
+1.22,
+-0.1,
+0.16
+]
+],
+"skirt": 0.35,
+"lie": false,
+"what": "Highway-type steel guard rail on posts, 2.4 m: the low side of a sloping lot. Dented.",
+"tris": [
+132,
+36
+]
+},
+"guy_wire": {
+"kind": "prop",
+"size": [
+0.058,
+3.313,
+8.305
+],
+"lo": [
+-0.029,
+-0.007,
+-0.103
+],
+"hi": [
+0.029,
+3.307,
+8.203
+],
+"solid": [
+[
+-0.08,
+0.08,
+-0.1,
+0.5
+]
+],
+"skirt": 0.1,
+"lie": false,
+"what": "Anchor wire of a utility pole: yellow guard on the last 2.4 m, runs up and back to a pole 3.4 m behind.",
+"tris": [
+32,
+16
+]
+},
+"hand_truck": {
+"kind": "prop",
+"size": [
+0.54,
+0.475,
+1.264
+],
+"lo": [
+-0.27,
+-0.27,
+0.0
+],
+"hi": [
+0.27,
+0.205,
+1.264
+],
+"solid": [
+[
+-0.27,
+0.27,
+-0.27,
+0.205
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Hand truck parked by a delivery door.",
+"tris": [
+186,
+46
+]
+},
+"handhole": {
+"kind": "prop",
+"size": [
+0.84,
+0.6,
+0.015
+],
+"lo": [
+-0.42,
+-0.3,
+0.0
+],
+"hi": [
+0.42,
+0.3,
+0.015
+],
+"solid": [],
+"skirt": 0.05,
+"lie": true,
+"what": "Rectangular utility cover set flush in the walk: ribbed composite lid in a concrete collar.",
+"tris": [
+56,
+20
+]
+},
+"hvac_pad": {
+"kind": "prop",
+"size": [
+2.6,
+1.6,
+1.71
+],
+"lo": [
+-1.3,
+-0.8,
+-0.25
+],
+"hi": [
+1.3,
+0.8,
+1.46
+],
+"solid": [
+[
+-1.3,
+1.3,
+-0.8,
+0.8
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "Packaged rooftop-size heating and cooling unit standing on the ground on a pad, ducts boxed in behind.",
+"tris": [
+404,
+52
+]
+},
+"kegs": {
+"kind": "prop",
+"size": [
+1.272,
+0.816,
+1.165
+],
+"lo": [
+-0.632,
+-0.398,
+0.0
+],
+"hi": [
+0.64,
+0.418,
+1.165
+],
+"solid": [
+[
+-0.632,
+0.64,
+-0.398,
+0.418
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Six empty steel beer kegs waiting for the distributor, two of them stacked.",
+"tris": [
+450,
+50
+]
+},
+"kiosk": {
+"kind": "large",
+"size": [
+1.44,
+1.44,
+2.82
+],
+"lo": [
+-0.72,
+-0.72,
+-0.2
+],
+"hi": [
+0.72,
+0.72,
+2.62
+],
+"solid": [
+[
+-0.55,
+0.55,
+-0.55,
+0.55
+]
+],
+"skirt": 0.2,
+"lie": false,
+"what": "Four-sided notice kiosk with a small hipped roof, thick with overlapping posters: concerts, rooms to let, lost cats.",
+"tris": [
+214,
+110
+]
+},
+"ladder_flat": {
+"kind": "prop",
+"size": [
+4.9,
+0.28,
+0.56
+],
+"lo": [
+-2.4,
+-0.12,
+0.0
+],
+"hi": [
+2.5,
+0.16,
+0.56
+],
+"solid": [
+[
+-2.4,
+2.5,
+-0.12,
+0.16
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Aluminium extension ladder lying on its side on two hooks or blocks, chained.",
+"tris": [
+218,
+40
+]
+},
+"lamp_lot": {
+"kind": "prop",
+"size": [
+0.566,
+1.276,
+6.9
+],
+"lo": [
+-0.283,
+-1.0,
+-0.3
+],
+"hi": [
+0.283,
+0.276,
+6.6
+],
+"solid": [
+[
+-0.28,
+0.28,
+-0.28,
+0.28
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Parking-lot light: 6.5 m square steel pole on a concrete base with one flat lamp head.",
+"tris": [
+152,
+35
+]
+},
+"lamp_lot_twin": {
+"kind": "prop",
+"size": [
+0.566,
+2.0,
+6.9
+],
+"lo": [
+-0.283,
+-1.0,
+-0.3
+],
+"hi": [
+0.283,
+1.0,
+6.6
+],
+"solid": [
+[
+-0.28,
+0.28,
+-0.28,
+0.28
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "The same lot light with two heads, for the middle of a double row.",
+"tris": [
+176,
+47
+]
+},
+"lamp_path": {
+"kind": "prop",
+"size": [
+0.36,
+0.342,
+4.0
+],
+"lo": [
+-0.18,
+-0.171,
+-0.2
+],
+"hi": [
+0.18,
+0.171,
+3.8
+],
+"solid": [
+[
+-0.18,
+0.18,
+-0.18,
+0.18
+]
+],
+"skirt": 0.2,
+"lie": false,
+"what": "Pedestrian lamp 3.6 m: fluted black post with an acorn globe, used on walks and in the little parks.",
+"tris": [
+290,
+34
+]
+},
+"leaves": {
+"kind": "prop",
+"size": [
+1.697,
+0.552,
+0.065
+],
+"lo": [
+-0.857,
+-0.497,
+0.004
+],
+"hi": [
+0.84,
+0.054,
+0.069
+],
+"solid": [],
+"skirt": 0.02,
+"lie": true,
+"what": "Drift of fallen maple leaves 1.6 m long, blown against an edge.",
+"tris": [
+420,
+56
+]
+},
+"manhole": {
+"kind": "prop",
+"size": [
+0.84,
+0.84,
+0.012
+],
+"lo": [
+-0.42,
+-0.42,
+0.002
+],
+"hi": [
+0.42,
+0.42,
+0.014
+],
+"solid": [],
+"skirt": 0.05,
+"lie": true,
+"what": "Cast-iron manhole cover, 0.66 m, ring and raised lugs, sits 8 mm proud.",
+"tris": [
+198,
+10
+]
+},
+"meter_rack": {
+"kind": "prop",
+"size": [
+1.9,
+0.32,
+2.2
+],
+"lo": [
+-0.95,
+-0.24,
+-0.2
+],
+"hi": [
+0.95,
+0.08,
+2.0
+],
+"solid": [
+[
+-1.0,
+1.0,
+-0.25,
+0.2
+]
+],
+"skirt": 0.2,
+"lie": false,
+"what": "Free-standing bank of six electric meters on a steel frame, with main switch and conduits into the ground.",
+"tris": [
+372,
+56
+]
+},
+"milk_crates": {
+"kind": "prop",
+"size": [
+1.124,
+0.494,
+0.82
+],
+"lo": [
+-0.535,
+-0.269,
+0.0
+],
+"hi": [
+0.589,
+0.225,
+0.82
+],
+"solid": [
+[
+-0.535,
+0.589,
+-0.269,
+0.225
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Plastic milk crates: two short stacks and one lying on its side, used as seats by the kitchen crew.",
+"tris": [
+120,
+30
+]
+},
+"mop_bucket": {
+"kind": "prop",
+"size": [
+0.48,
+0.626,
+1.416
+],
+"lo": [
+-0.2,
+-0.426,
+0.005
+],
+"hi": [
+0.28,
+0.2,
+1.422
+],
+"solid": [
+[
+-0.2,
+0.28,
+-0.426,
+0.2
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Yellow mop bucket with the mop stood in it to dry.",
+"tris": [
+134,
+28
+]
+},
+"oddments": {
+"kind": "prop",
+"size": [
+1.651,
+0.728,
+0.954
+],
+"lo": [
+-0.701,
+-0.408,
+0.0
+],
+"hi": [
+0.95,
+0.32,
+0.954
+],
+"solid": [
+[
+-0.701,
+0.95,
+-0.408,
+0.32
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "What gathers behind a shop: cinder blocks, a broken-down shelf, a paint pail and a length of pipe.",
+"tris": [
+147,
+32
+]
+},
+"pallets": {
+"kind": "prop",
+"size": [
+1.28,
+1.08,
+0.65
+],
+"lo": [
+-0.63,
+-0.55,
+0.02
+],
+"hi": [
+0.65,
+0.53,
+0.67
+],
+"solid": [
+[
+-0.63,
+0.65,
+-0.55,
+0.53
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "A leaning stack of five wooden pallets.",
+"tris": [
+432,
+50
+]
+},
+"pallets_lean": {
+"kind": "prop",
+"size": [
+1.75,
+0.558,
+1.001
+],
+"lo": [
+-0.6,
+-0.319,
+-0.006
+],
+"hi": [
+1.15,
+0.239,
+0.995
+],
+"solid": [
+[
+-0.6,
+1.15,
+-0.319,
+0.239
+]
+],
+"skirt": 0.006,
+"lie": true,
+"what": "Two pallets stood on edge against something behind them (needs a fence or wall 0.35 m behind its middle).",
+"tris": [
+216,
+24
+]
+},
+"pay_station": {
+"kind": "prop",
+"size": [
+0.7,
+0.7,
+2.372
+],
+"lo": [
+-0.35,
+-0.35,
+-0.15
+],
+"hi": [
+0.35,
+0.35,
+2.222
+],
+"solid": [
+[
+-0.35,
+0.35,
+-0.35,
+0.35
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "Pay-by-plate station: steel cabinet with solar panel and screen, on a small slab.",
+"tris": [
+148,
+52
+]
+},
+"pedestal": {
+"kind": "prop",
+"size": [
+0.53,
+0.23,
+1.15
+],
+"lo": [
+-0.255,
+-0.115,
+-0.15
+],
+"hi": [
+0.275,
+0.115,
+1.0
+],
+"solid": [
+[
+-0.255,
+0.275,
+-0.115,
+0.115
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "Telephone and cable pedestals: a tall grey-green one and a short one, knocked off plumb.",
+"tris": [
+92,
+23
+]
+},
+"picnic_table": {
+"kind": "prop",
+"size": [
+1.8,
+1.6,
+0.783
+],
+"lo": [
+-0.9,
+-0.8,
+-0.023
+],
+"hi": [
+0.9,
+0.8,
+0.76
+],
+"solid": [
+[
+-0.9,
+0.9,
+-0.8,
+0.8
+]
+],
+"skirt": 0.023,
+"lie": true,
+"what": "Wooden picnic table with carved initials, behind the ice cream and pizza places.",
+"tris": [
+200,
+40
+]
+},
+"planter_long": {
+"kind": "prop",
+"size": [
+1.929,
+0.542,
+1.216
+],
+"lo": [
+-0.93,
+-0.272,
+-0.05
+],
+"hi": [
+0.999,
+0.27,
+1.166
+],
+"solid": [
+[
+-0.93,
+0.999,
+-0.272,
+0.27
+]
+],
+"skirt": 0.05,
+"lie": false,
+"what": "Long timber planter with autumn mums and grass, used to close a gap or edge a cafe.",
+"tris": [
+382,
+40
+]
+},
+"pole_plain": {
+"kind": "prop",
+"size": [
+2.4,
+0.464,
+11.43
+],
+"lo": [
+-1.2,
+-0.24,
+-0.3
+],
+"hi": [
+1.2,
+0.224,
+11.13
+],
+"solid": [
+[
+-0.17,
+0.17,
+-0.17,
+0.17
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Wooden pole 11 m without a transformer: carries the line on, or drops service to a building.",
+"tris": [
+305,
+21
+]
+},
+"pole_utility": {
+"kind": "large",
+"size": [
+2.4,
+0.913,
+11.43
+],
+"lo": [
+-1.2,
+-0.689,
+-0.3
+],
+"hi": [
+1.2,
+0.224,
+11.13
+],
+"solid": [
+[
+-0.17,
+0.17,
+-0.17,
+0.17
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Wooden utility pole 11 m with cross-arm, pole-top transformer, street-side riser and stapled notices. Wires hang from the points in WIRES.",
+"tris": [
+499,
+37
+]
+},
+"poster_wrap": {
+"kind": "prop",
+"size": [
+0.182,
+0.184,
+0.883
+],
+"lo": [
+-0.093,
+-0.093,
+1.116
+],
+"hi": [
+0.089,
+0.092,
+1.999
+],
+"solid": [],
+"skirt": 0.0,
+"lie": false,
+"what": "Layers of stapled flyers round a lamp or pole of up to 0.16 m radius, chest to eye height.",
+"tris": [
+72,
+24
+]
+},
+"propane_cage": {
+"kind": "large",
+"size": [
+2.0,
+0.86,
+1.9
+],
+"lo": [
+-1.0,
+-0.43,
+-0.1
+],
+"hi": [
+1.0,
+0.43,
+1.8
+],
+"solid": [
+[
+-1.0,
+1.0,
+-0.43,
+0.43
+]
+],
+"skirt": 0.1,
+"lie": false,
+"what": "Locked cage of grill gas bottles outside a filling station.",
+"tris": [
+846,
+56
+]
+},
+"rail_timber": {
+"kind": "prop",
+"size": [
+2.4,
+0.245,
+0.845
+],
+"lo": [
+-1.2,
+-0.125,
+-0.3
+],
+"hi": [
+1.2,
+0.12,
+0.545
+],
+"solid": [
+[
+-1.22,
+1.22,
+-0.12,
+0.12
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Heavy timber rail on short posts, 2.4 m, scraped by bumpers.",
+"tris": [
+50,
+18
+]
+},
+"salt_bin": {
+"kind": "prop",
+"size": [
+1.32,
+0.854,
+0.868
+],
+"lo": [
+-0.66,
+-0.444,
+0.0
+],
+"hi": [
+0.66,
+0.41,
+0.868
+],
+"solid": [
+[
+-0.66,
+0.66,
+-0.444,
+0.41
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Yellow grit bin with a sloped lid; the town leaves them out from October.",
+"tris": [
+95,
+24
+]
+},
+"sign_access": {
+"kind": "prop",
+"size": [
+0.32,
+0.045,
+2.37
+],
+"lo": [
+-0.16,
+-0.027,
+-0.25
+],
+"hi": [
+0.16,
+0.018,
+2.12
+],
+"solid": [
+[
+-0.05,
+0.05,
+-0.05,
+0.05
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "Accessible parking sign on a steel channel post, with the van plate below.",
+"tris": [
+102,
+36
+]
+},
+"sign_deliveries": {
+"kind": "prop",
+"size": [
+0.36,
+0.042,
+2.3
+],
+"lo": [
+-0.18,
+-0.024,
+-0.25
+],
+"hi": [
+0.18,
+0.018,
+2.05
+],
+"solid": [
+[
+-0.05,
+0.05,
+-0.05,
+0.05
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "LOADING ONLY sign on a post by a service yard.",
+"tris": [
+182,
+24
+]
+},
+"sign_lot": {
+"kind": "prop",
+"size": [
+0.96,
+0.11,
+2.9
+],
+"lo": [
+-0.48,
+-0.06,
+-0.3
+],
+"hi": [
+0.48,
+0.05,
+2.6
+],
+"solid": [
+[
+-0.42,
+0.42,
+-0.05,
+0.05
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Parking-lot information sign: a white P on blue over the hours board, two posts.",
+"tris": [
+441,
+44
+]
+},
+"sign_oneway": {
+"kind": "prop",
+"size": [
+0.75,
+0.046,
+2.55
+],
+"lo": [
+-0.375,
+-0.028,
+-0.25
+],
+"hi": [
+0.375,
+0.018,
+2.3
+],
+"solid": [
+[
+-0.05,
+0.05,
+-0.05,
+0.05
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "ONE WAY arrow on a post (points to its right hand, seen from the front).",
+"tris": [
+91,
+27
+]
+},
+"sign_permit": {
+"kind": "prop",
+"size": [
+0.34,
+0.042,
+2.3
+],
+"lo": [
+-0.17,
+-0.024,
+-0.25
+],
+"hi": [
+0.17,
+0.018,
+2.05
+],
+"solid": [
+[
+-0.05,
+0.05,
+-0.05,
+0.05
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "Small sign on a channel post: PERMIT ONLY, for reserved rows behind shops.",
+"tris": [
+203,
+24
+]
+},
+"sign_stop": {
+"kind": "prop",
+"size": [
+0.61,
+0.045,
+2.95
+],
+"lo": [
+-0.305,
+-0.027,
+-0.25
+],
+"hi": [
+0.305,
+0.018,
+2.7
+],
+"solid": [
+[
+-0.05,
+0.05,
+-0.05,
+0.05
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "Stop sign where a lot or alley meets the street.",
+"tris": [
+86,
+30
+]
+},
+"sign_tow": {
+"kind": "prop",
+"size": [
+0.32,
+0.045,
+2.35
+],
+"lo": [
+-0.16,
+-0.027,
+-0.25
+],
+"hi": [
+0.16,
+0.018,
+2.1
+],
+"solid": [
+[
+-0.05,
+0.05,
+-0.05,
+0.05
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "NO PARKING - TOW ZONE sign on a post, rusted at the bolts.",
+"tris": [
+220,
+24
+]
+},
+"smoke_corner": {
+"kind": "prop",
+"size": [
+1.012,
+0.664,
+0.861
+],
+"lo": [
+-0.562,
+-0.391,
+-0.001
+],
+"hi": [
+0.45,
+0.273,
+0.86
+],
+"solid": [
+[
+-0.562,
+0.45,
+-0.391,
+0.273
+]
+],
+"skirt": 0.001,
+"lie": true,
+"what": "Where the kitchen crew takes a break: a bent chair, an upturned bucket and a coffee can of butts.",
+"tris": [
+146,
+42
+]
+},
+"snow_stake": {
+"kind": "prop",
+"size": [
+0.026,
+0.023,
+1.3
+],
+"lo": [
+-0.013,
+-0.011,
+-0.1
+],
+"hi": [
+0.013,
+0.011,
+1.2
+],
+"solid": [],
+"skirt": 0.1,
+"lie": false,
+"what": "Orange reflective stake that shows the plough driver where the kerb is.",
+"tris": [
+28,
+7
+]
+},
+"steps_metal": {
+"kind": "wall",
+"size": [
+2.018,
+1.1,
+1.818
+],
+"lo": [
+-0.65,
+-1.1,
+-0.3
+],
+"hi": [
+1.368,
+0.0,
+1.518
+],
+"solid": [
+[
+-0.65,
+1.6,
+-1.15,
+0.0
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Steel landing and three steps with pipe rail at a raised back door; wall at y=0, door in the middle.",
+"tris": [
+186,
+44
+]
+},
+"tactile": {
+"kind": "prop",
+"size": [
+1.2,
+0.6,
+0.015
+],
+"lo": [
+-0.6,
+-0.3,
+0.0
+],
+"hi": [
+0.6,
+0.3,
+0.015
+],
+"solid": [],
+"skirt": 0.05,
+"lie": true,
+"what": "Detectable warning plate 1.2 x 0.6 m with raised domes, brick-red, set into a curb ramp (long side along the curb).",
+"tris": [
+430,
+10
+]
+},
+"tarp_heap": {
+"kind": "prop",
+"size": [
+2.438,
+1.155,
+0.745
+],
+"lo": [
+-1.221,
+-0.577,
+0.005
+],
+"hi": [
+1.217,
+0.578,
+0.75
+],
+"solid": [
+[
+-1.221,
+1.217,
+-0.577,
+0.578
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Folded patio umbrellas and boards under a blue tarp held down with a tyre.",
+"tris": [
+216,
+34
+]
+},
+"transformer_pad": {
+"kind": "prop",
+"size": [
+1.9,
+1.8,
+1.6
+],
+"lo": [
+-0.95,
+-0.95,
+-0.25
+],
+"hi": [
+0.95,
+0.85,
+1.35
+],
+"solid": [
+[
+-0.95,
+0.95,
+-0.95,
+0.85
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "Green pad-mounted transformer on its concrete pad, with warning label.",
+"tris": [
+182,
+20
+]
+},
+"trash_bags": {
+"kind": "prop",
+"size": [
+1.629,
+0.949,
+0.76
+],
+"lo": [
+-0.744,
+-0.479,
+0.0
+],
+"hi": [
+0.885,
+0.469,
+0.76
+],
+"solid": [
+[
+-0.744,
+0.885,
+-0.479,
+0.469
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Five tied bags in a heap, collected twice a week.",
+"tris": [
+240,
+54
+]
+},
+"tree_grate": {
+"kind": "prop",
+"size": [
+1.5,
+1.5,
+0.02
+],
+"lo": [
+-0.75,
+-0.75,
+0.0
+],
+"hi": [
+0.75,
+0.75,
+0.02
+],
+"solid": [],
+"skirt": 0.05,
+"lie": true,
+"what": "Cast-iron tree grate 1.5 m square with slots around a round opening.",
+"tris": [
+214,
+16
+]
+},
+"tyres": {
+"kind": "prop",
+"size": [
+1.47,
+0.71,
+1.0
+],
+"lo": [
+-0.75,
+-0.36,
+0.0
+],
+"hi": [
+0.72,
+0.35,
+1.0
+],
+"solid": [
+[
+-0.75,
+0.72,
+-0.36,
+0.35
+]
+],
+"skirt": 0.0,
+"lie": true,
+"what": "Worn tyres stacked behind a garage: a pile of five, one of three and one leaning.",
+"tris": [
+567,
+38
+]
+},
+"valve_box": {
+"kind": "prop",
+"size": [
+0.24,
+0.234,
+0.01
+],
+"lo": [
+-0.12,
+-0.117,
+0.001
+],
+"hi": [
+0.12,
+0.117,
+0.011
+],
+"solid": [],
+"skirt": 0.05,
+"lie": true,
+"what": "Round water-valve cover, 0.18 m, with its painted ring from the last survey.",
+"tris": [
+106,
+6
+]
+},
+"wall_lamp": {
+"kind": "wall",
+"size": [
+0.2,
+0.24,
+1.22
+],
+"lo": [
+-0.1,
+-0.24,
+-0.12
+],
+"hi": [
+0.1,
+0.0,
+1.1
+],
+"solid": [],
+"skirt": 0.0,
+"lie": false,
+"what": "Caged bulkhead lamp and conduit over a back door; wall at y=0, z=0 at its centre.",
+"tris": [
+128,
+20
+]
+},
+"weeds": {
+"kind": "prop",
+"size": [
+1.351,
+0.58,
+0.688
+],
+"lo": [
+-0.647,
+-0.282,
+-0.02
+],
+"hi": [
+0.704,
+0.298,
+0.668
+],
+"solid": [],
+"skirt": 0.04,
+"lie": true,
+"what": "Dry autumn weeds 1.2 m along the foot of a wall, fence or kerb.",
+"tris": [
+304,
+56
+]
+},
+"weeds_tall": {
+"kind": "prop",
+"size": [
+1.153,
+1.012,
+1.058
+],
+"lo": [
+-0.579,
+-0.527,
+-0.021
+],
+"hi": [
+0.573,
+0.485,
+1.037
+],
+"solid": [],
+"skirt": 0.04,
+"lie": true,
+"what": "Goldenrod and bramble in a neglected corner, about a metre across.",
+"tris": [
+464,
+56
+]
+},
+"wheel_stop": {
+"kind": "prop",
+"size": [
+1.8,
+0.15,
+0.164
+],
+"lo": [
+-0.9,
+-0.075,
+-0.05
+],
+"hi": [
+0.9,
+0.075,
+0.114
+],
+"solid": [
+[
+-0.9,
+0.9,
+-0.075,
+0.075
+]
+],
+"skirt": 0.05,
+"lie": true,
+"what": "Precast concrete wheel stop 1.8 m, pinned with two bars, tyre-blackened.",
+"tris": [
+32,
+12
+]
+},
+"young_tree": {
+"kind": "large",
+"size": [
+4.651,
+3.657,
+5.695
+],
+"lo": [
+-2.343,
+-1.801,
+-0.1
+],
+"hi": [
+2.308,
+1.857,
+5.595
+],
+"solid": [
+[
+-0.09,
+0.09,
+-0.09,
+0.09
+]
+],
+"skirt": 0.1,
+"lie": false,
+"what": "Young street maple in October colour, 6 m, staked: stands in tree pits and lot islands until the game's own trees are used.",
+"tris": [
+2298,
+232
+]
+}
+}

@@ -1,6 +1,6 @@
 # Street maps cut from the game
 
-`<area>.npz` (areas: `downtown`, `umass-core`), with a picture beside it. Made by `town/geo/cloud/export_map.py` on the build Mac; do not run that here.
+`<area>.npz` (areas: `downtown`, `umass-core`, `malls`), with a picture beside it. Made by `town/geo/cloud/export_map.py` on the build Mac; do not run that here.
 
 - Coordinates are game map metres: x grows east, **y grows south**. `x0, y0` is the north-west corner.
 - `kind`, 0.5 m cells, `[row, column]`, row 0 at the north edge: 0 open ground, 1 building, 2 street, 3 other asphalt (parking, drives, alleys), 4 sidewalk or walk.
