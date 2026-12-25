@@ -123,8 +123,11 @@ def ztop(z,p):
 def zones(ring,specs,rest):
     """tile() of cloud_common, where a deck may also be a plane (u,v)->height. o: top, topz, chunk, cope, eave."""
     out=tile(ring,[(n,s,0,o) for n,s,d,o in specs],(rest[0],0,rest[2]));D={n:d for n,_,d,_ in specs};D[rest[0]]=rest[1]
-    for z in out:z['deck']=D[z['name']]
-    return out
+    cl=[]
+    for z in out:                                         # drop hair-thin spikes left by the cutting
+        for p in parts(z['poly'].buffer(-.02,join_style=2).buffer(.02,join_style=2)):
+            cl.append(dict(z,poly=S.geometry.polygon.orient(p.simplify(.012)),deck=D[z['name']]))
+    return cl
 
 def pieces_of(z,nb,p0,p1):
     """Split a run where the two roofs cross, and a long run under a sloping roof into shorter ones."""
@@ -228,3 +231,29 @@ def vent(m,x,y,z,r=.2,h=.6):
     m.tube((x,y,z-.05),(x,y,z+h),r,n=7,slot='metal',color=METAL)
 def hatch(m,x,y,z):
     m.box(x-.6,x+.6,y-.5,y+.5,z,z+.45,'metal_panel','#8c9190','d')
+
+def dorm(z,nb,L,p0,p1,low,g,FL,lod,br,br2,base,trim='#b9b3a4',unit=3.35,w=1.55,doors=(),strips=(),panel=ZINC,cap=ZINC,ext=(),top_=None,topc=None,alt=True):
+    """One wall of a Honors College hall: storeys at the heights FL, a darker base up to `base`, paired windows with a zinc
+    panel. doors [(x, sill, width)], strips [(x, width, z0, z1)] of curtain wall, top_: height where the material changes to topc."""
+    out=nb is None;ga=along(g,p0,p1);top=min(ztop(z,p0),ztop(z,p1));fl=[f for f in FL if f+2.9<top and f>low-.1];ex=list(ext)
+    o=[O(x,a,z0,z0+2.4,'door') for x,z0,a in doors]
+    o+=[O(x,a,z0,z1,'cw',mul=1.15,zs=[f+2.5 for f in FL],span=[(f-.35,f+.12) for f in FL if z0+.5<f<z1-.5]) for x,a,z0,z1 in strips]
+    skip=[(x-a/2-.8,x+a/2+.8,-9,z0+3.0) for x,z0,a in doors]+[(x-a/2-.3,x+a/2+.3,z0-.5,z1+.5) for x,a,z0,z1 in strips]
+    wn=grid(L,[(f+.75,f+2.6) for f in fl],unit=unit,w=w,skip=skip,nv=1,blind=True)
+    if panel and not lod and L>5:
+        for k in list(wn):
+            e=round(k['z0']/3.3)%2 if alt else 1;x=k['x1']+.02 if e else k['x0']-.62
+            if .1<x<L-.7 and not any(x<d['x1']+.05 and x+.6>d['x0']-.05 and k['z0']<d['z1']+.1 and k['z1']>d['z0']-.1 for d in o):k['pan']=x
+    o+=wn
+    if out:o=clear(o,p0,p1,g,.35)
+    pn=[(k['pan'],k['z0'],k['z1']) for k in o if 'pan' in k]
+    ex.append(lambda f,L:[q(f,x,x+.6,a,b_,.015,panel,'metal_panel') for x,a,b_ in pn])
+    for x,z0,a in doors:ex.append(lambda f,L,x=x,z0=z0,a=a:entry(f,x,a,z0,ga(x),lod,2.4,2.7,cap,a>1.8))
+    if out and L>1 and not lod and top>base+1:ex.append(lambda f,L:band(f,base-.08,base+.1,.05,trim,'concrete',o))
+    if out and not lod and L>16:ex.append(lambda f,L:[downpipe(f,x,top-.6) for x in (.35,L-.35)])
+    layers=[(base,br2,'brick'),(top_ or 99,br,'brick')]+([(99,topc,'metal_panel')] if top_ else [])
+    return dict(layers=layers,ops=o,extra=lambda f,L:[e(f,L) for e in ex])
+
+def hi(ga,x0,x1):
+    """Highest ground along part of a wall."""
+    return max(ga(x0+(x1-x0)*i/6) for i in range(7))
