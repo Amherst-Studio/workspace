@@ -57,3 +57,5 @@ def run(P):
             b += 1; del P.lost[n0:]
     print(f'finish: {t} bare spots and {b} bare backs filled')
     signs(P)
+    for i in list(P.items):                                                         # what is wheeled out every week wears the grass down to gravel
+        if i[0] in ('dumpster', 'dumpster_small', 'dumpster_open', 'grease_bin', 'pallets', 'kegs') and int(kind(i[1], i[2])) == OPEN and not any(f['m'] == 'gravel' and Polygon(list(zip(f['p'][::2], f['p'][1::2]))).contains(Point(i[1], i[2])) for f in P.flats): P.blot('gravel', *turn(i[1], i[2], i[3], 0, .3), 1.7, .8, i[3] + 90, h=.001)

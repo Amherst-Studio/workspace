@@ -324,17 +324,17 @@ class Along:
 def trade(B):
     u = B.use.lower(); n = (B.name or '').lower()
     if 'eating' in u or 'restaurant' in n: return 'kitchen'
-    if 'discount' in u or 'retail' in u or 'comm bldg' in u: return 'shop'
+    if 'discount' in u or 'retail' in u or 'commercial' in u or 'comm bldg' in u: return 'shop'
     if 'bank' in u or 'office' in u or 'funeral' in u: return 'office'
     if 'auto' in u or 'tanks' in u: return 'garage'
     if 'church' in u or 'municp' in u or 'schl' in u or 'us govt' in u or 'municipal' in u or 'char c' in u: return 'civic'
     if 'hotel' in u or 'four to eight' in u or 'more than eight' in u or 'condominium' in u or 'hsg' in u or 'multiple' in u or 'three' in u or 'char r' in u: return 'flats'
     if 'family' in u: return 'house'
-    return 'house' if B.poly.area < 260 else 'civic'
+    return 'house' if B.poly.area < 260 else 'office'
 SETS = dict(
     kitchen=(('grease_bin', 'milk_crates', 'mop_bucket'), ('kegs', 'bread_trays', 'smoke_corner'), ('dumpster_small', 'trash_bags', 'grease_drum'), ('condensers',), ('chairs_stacked', 'pallets')),
     shop=(('cardboard', 'hand_truck'), ('pallets', 'game/crate', 'game/crate'), ('dumpster_small', 'game/wheeled_bin'), ('condensers',), ('smoke_corner', 'pallets_lean'), ('oddments', 'bollard_pipe')),
-    office=(('game/wheeled_bin', 'game/wheeled_bin', 'game/wheeled_bin'), ('hvac_pad', 'bollard_pipe'), ('smoke_corner', 'game/planter'), ('salt_bin', 'pedestal')),
+    office=(('game/wheeled_bin', 'game/wheeled_bin', 'game/wheeled_bin'), ('hvac_pad', 'bollard_pipe'), ('smoke_corner', 'bollard_pipe'), ('salt_bin', 'pedestal')),
     garage=(('tyres', 'tyres', 'oddments'), ('propane_cage', 'bollard_pipe'), ('grease_drum', 'pallets'), ('dumpster_small', 'cardboard'), ('bollard_pipe', 'game/crate')),
     civic=(('hvac_pad', 'bollard_pipe', 'bollard_pipe'), ('salt_bin', 'game/wheeled_bin', 'game/wheeled_bin'), ('game/bench', 'game/planter'), ('transformer_pad',), ('game/bike_rack', 'smoke_corner'), ('planter_long', 'planter_long')),
     flats=(('game/wheeled_bin', 'game/wheeled_bin', 'game/wheeled_bin', 'game/wheeled_bin'), ('game/bike_rack', 'bike_wreck'), ('meter_rack', 'gas_rack'), ('trash_bags', 'cardboard'), ('condensers',), ('chairs_stacked', 'kegs'), ('oddments', 'ladder_flat')),
@@ -389,7 +389,7 @@ def drive(P, x, y, name='drive', cars=2, clip=None):
     for e in E:
         L = e[6]
         for i in range(int(L / 9) + 1):
-            f = (i + R.uniform(.3, .7)) / (int(L / 9) + 1); q = R.choice(('game/wheeled_bin', 'bollard_pipe', 'snow_stake', 'weeds_tall', 'game/planter', 'young_tree', 'oddments', 'kit/woodpile', 'game/wheeled_bin')); n += bool(P.put(q, *turn(e[0] + (e[2] - e[0]) * f, e[1] + (e[3] - e[1]) * f, e[4], 0, .75), e[4] + 180, turn_=8))
+            f = (i + R.uniform(.3, .7)) / (int(L / 9) + 1); q = R.choice(('game/wheeled_bin', 'bollard_pipe', 'snow_stake', 'weeds_tall', 'bollard_pipe', 'young_tree', 'oddments', 'pallets_lean', 'game/wheeled_bin')); n += bool(P.put(q, *turn(e[0] + (e[2] - e[0]) * f, e[1] + (e[3] - e[1]) * f, e[4], 0, .75), e[4] + 180, turn_=8))
     c = np.argwhere(ND.binary_erosion(m, iterations=2)); 
     if len(c):
         for _ in range(1 + len(c) // 260): j, i = c[R.randrange(len(c))]; P.patch(X0 + (c0 + i) / 2, Y0 + (r0 + j) / 2, F.th if F else 0, R.uniform(1, 1.8), R.uniform(1.4, 3))
