@@ -77,7 +77,7 @@ ppl = standing((hi[0] + .55, .15 if small else S[1] * .22), 90)
 for q in opt['views'].split(','):
     ppl.hide_render = False; ppl.location = (0, 0, 0); rid = []; mid = np.array([.25, 0, min(S[2] * .5, 1.5) if not small else .88])
     if q == 'front': look((-R * .72 - .3, R * 1.12 + .6, 1.55), mid if not small else mid - [0, 0, .12], 40 if not small else 56)
-    elif q == 'back': look((-R * .72 - .3, -R * 1.12 - .6, 1.6), mid if not small else mid - [0, 0, .12], 40 if not small else 56)
+    elif q == 'back': look((-R * .72 - .3, -R * 1.12 - .6, 1.6), mid if not small else mid - [0, 0, .12], (46 if S[1] > 9 else 40) if not small else 56)
     elif q == 'side': ppl.location = (lo[0] - hi[0] - 1.1 - (.6 if small else 0), S[1] * .1 if small else 0, 0); look((R * 1.42 + S[0], 0, 1.0), (0, 0, max(.86, S[2] * .48)), 46 if not small else 52)
     elif q == 'seat':
         ppl.hide_render = True

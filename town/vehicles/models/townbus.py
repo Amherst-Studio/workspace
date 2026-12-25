@@ -18,7 +18,7 @@ def build(K, lod):
     if lod == 2: S.body.panel(b, ws, *FARG, 2, gap=0, edge=0); S.body.panel(b, bw, *FARG, 2, gap=0, edge=0)
     for g in wr + wl: K.pane(lod, g, split=2.22 if g not in (wl[0],) else None)
     if lod < 2: K.pane(lod, ws); K.pane(lod, bw)
-    K.sign(lod, sg, '7 AMHERST CENTER', .17); K.sign(lod, sd, '7 CAMPUS', .11)
+    K.sign(lod, sg, '7 AMHERST CENTER', .14); K.sign(lod, sd, '7 CAMPUS', .11)
     if lod == 0: S.body.panel(b, shapely.box(-.012, 1.02, .012, 2.50), 'rubber', SEAL, 0, gap=0, edge=.02, off=.002, inner=(.02, 'rubber', SEAL))
     # doors: two leaves each, turning inwards
     if lod == 2: S.body.panel(b, unary_union([K.rect(a, c, .33, 1.32, 0) for _, a, c in doors]), *FARG, 2, gap=0, edge=0, off=.01)

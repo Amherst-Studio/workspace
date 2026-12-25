@@ -3,7 +3,7 @@
   "what": "Ambulance: the high-roof van with a stretcher, a bench, cabinets and lights all round. Invented livery; only the town's name is real.",
   "kind": "car",
   "tris": [
-   34668,
+   34652,
    4646,
    575
   ],
@@ -213,7 +213,7 @@
   "what": "Taxi: the sedan in yellow with a checker band, a lit sign on the roof and a meter. The company is invented.",
   "kind": "car",
   "tris": [
-   34960,
+   34792,
    4457,
    487
   ],

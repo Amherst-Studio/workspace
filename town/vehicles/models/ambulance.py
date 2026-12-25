@@ -8,7 +8,7 @@ def spec():
     C['seats'] = C['seats'] + [('medic', .60, -1.42, 1.02, .46, 'single', 6)]; C['door_of'] = C['door_of'] + [('medic', 'door_sr')]; C['posts'] = []; return C
 def extra(K, lod):
     van.outside(K, lod); van.hold(K, lod, '#d9dbd8'); S = K.S; ua = S.ua; b = K.m('body', lod); L = S.L
-    band(K, lod, S.wrap(ua(2.0), ua(-3.02), .86, 1.10), 'carpaint', 'trim'); lightbar(K, lod, .78, .70, kinds=('red', 'white', 'red', 'red', 'white', 'red'), d=.15, h=.12)
+    band(K, lod, S.wrap(ua(2.0), ua(-2.70), .86, 1.10), 'carpaint', 'trim'); lightbar(K, lod, .78, .70, kinds=('red', 'white', 'red', 'red', 'white', 'red'), d=.15, h=.12)
     zt = float(S.roof.P(0, -2.6)[0, 2]); lightbar(K, lod, -2.66, .66, kinds=('red', 'turn', 'red'), d=.07, h=.10)
     if lod == 2: return
     # lamps high on the sides
@@ -32,7 +32,7 @@ def extra(K, lod):
     for sx in (1, -1): face(b, [v(sx * a, y, 2.385) for a, y in ((.30, -2.8), (.42, -2.8), (.42, -.4), (.30, -.4))], -Z, 'lamp', '#eef0ea')
     b.box(.48, .88, -2.9, -1.85, zf, zf + .42, 'plastic', wh, 'dr'); rbox(b, .48, .88, -2.9, -1.85, zf + .42, zf + .50, .03, 'fabric', bl, along='y')
     # words
-    words(K, 'AMBULANCE', -1.92, 1.93, .22, 'trim', cab=True, slot='carpaint'); words(K, 'AMHERST FIRE DEPARTMENT', -1.92, 1.55, .085, '#24345c', cab=True); words(K, 'A2', 2.0 - .85, 1.21, .11, '#24345c', 'door_f')
+    words(K, 'AMBULANCE', -1.79, 1.93, .22, 'trim', cab=True, slot='carpaint'); words(K, 'AMHERST FIRE DEPARTMENT', -1.79, 1.55, .085, '#24345c', cab=True); words(K, 'A2', 2.0 - .85, 1.21, .11, '#24345c', 'door_f')
     p, n = S.deck.P(0, 2.40)[0], S.deck.N(0, 2.40)[0]; u = unit(np.cross(n, X)); u = u if u[2] > 0 else -u; o = p + n * .012 - u * .05
     import letters
     W, pos, _ = letters._layout('AMBULANCE', 'sans'); h = .125

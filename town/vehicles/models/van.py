@@ -53,5 +53,5 @@ def extra(K, lod):
         hold(K, lod); q = S.side_poly([(-.74, 1.36), (-.96, 1.70), (-2.74, 1.70), (-2.74, 1.36)]); G.panel(b, q, 'carpaint', 'trim', lod, gap=0, edge=0, off=(.004, .02)[lod], step=(.14, .12) if lod == 0 else None, mirror=True)
         if lod == 0:
             [shelves(b, sx, -2.75, -.75, None) for sx in (1, -1)]
-            for sx in (1, -1): p = S.cab.P(*S.ab(-1.95, 1.93)[0])[0] * [sx, 1, 1]; n = S.cab.N(*S.ab(-1.95, 1.93)[0])[0] * [sx, 1, 1]; r = v(0, sx, 0); label(b, 'QUABBIN PARCEL', p + n * .012, r, np.cross(n, r), .17, 'trim', 'carpaint')
+            for sx in (1, -1): p = S.cab.P(*S.ab(-1.81, 1.93)[0])[0] * [sx, 1, 1]; n = S.cab.N(*S.ab(-1.81, 1.93)[0])[0] * [sx, 1, 1]; r = v(0, sx, 0); label(b, 'QUABBIN PARCEL', p + n * .012, r, np.cross(n, r), .17, 'trim', 'carpaint')
 def vehicle(): return assemble(NAME, __doc__.strip(), spec(), steel, '#8d9194', .208, extra, cap='#54585a', deep=.02)

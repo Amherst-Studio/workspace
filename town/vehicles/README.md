@@ -27,9 +27,9 @@ Width includes mirrors or bars. The last column gives usual figures for the kind
 | `scooter` | 14,435 / 2,055 / 298 | 1.92, 0.76, 1.25 | usual small scooters: 1.75 to 1.90 m long, 0.68 to 0.74 m wide, seat 0.76 to 0.79 m high, 1.25 to 1.33 m wheelbase |
 | `townbus` | 32,959 / 4,112 / 639 | 12.51, 3.07, 3.36 | usual 40-foot low-floor buses: 12.2 to 12.5 m long, 2.59 m wide without mirrors, 3.1 to 3.3 m high, 7.1 to 7.2 m wheelbase |
 | `police` | 34,916 / 4,677 / 531 | 4.94, 2.00, 1.54 | usual police sedans: 4.8 to 5.1 m long, 1.83 to 1.93 m wide without mirrors, 1.45 m high plus 0.1 m of light bar |
-| `ambulance` | 34,668 / 4,646 / 575 | 5.95, 2.38, 2.67 | usual high-roof van ambulances: 5.9 to 6.0 m long, 2.02 to 2.06 m wide without mirrors, 2.65 to 2.85 m high with lights, 3.66 to 3.75 m wheelbase |
+| `ambulance` | 34,652 / 4,646 / 575 | 5.95, 2.38, 2.67 | usual high-roof van ambulances: 5.9 to 6.0 m long, 2.02 to 2.06 m wide without mirrors, 2.65 to 2.85 m high with lights, 3.66 to 3.75 m wheelbase |
 | `fireengine` | 38,635 / 6,863 / 749 | 9.88, 3.01, 3.15 | usual pumpers: 9.1 to 10.1 m long, 2.49 to 2.54 m wide without mirrors, 3.0 to 3.3 m high, 4.7 to 5.3 m wheelbase |
-| `taxi` | 34,960 / 4,457 / 487 | 4.85, 2.00, 1.58 | usual mid-size sedans: 4.8 to 4.9 m long, 1.83 to 1.86 m wide without mirrors, 1.45 m high plus the roof sign |
+| `taxi` | 34,792 / 4,457 / 487 | 4.85, 2.00, 1.58 | usual mid-size sedans: 4.8 to 4.9 m long, 1.83 to 1.86 m wide without mirrors, 1.45 m high plus the roof sign |
 | `wagon` | 34,314 / 4,585 / 467 | 4.84, 2.00, 1.48 | usual mid-size wagons: 4.7 to 4.85 m long, 1.76 to 1.85 m wide without mirrors, 1.47 to 1.53 m high with rails, 2.65 to 2.8 m wheelbase |
 | `muscle` | 33,384 / 4,898 / 587 | 4.98, 1.92, 1.32 | usual big coupes of 1968 to 1973: 4.75 to 5.05 m long, 1.88 to 1.95 m wide without mirrors, 1.29 to 1.35 m high, 2.74 to 2.92 m wheelbase |
 | `dirtbike` | 16,782 / 2,419 / 298 | 2.23, 0.86, 1.42 | usual 250 enduro machines: 2.1 to 2.2 m long, 0.80 to 0.84 m wide, 1.2 to 1.28 m high at the bars (mirrors stand 0.15 to 0.2 m higher), seat 0.89 to 0.95 m, 1.42 to 1.48 m wheelbase |

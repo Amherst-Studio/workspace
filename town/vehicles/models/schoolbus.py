@@ -38,7 +38,7 @@ def build(K, lod):
             if lod == 0: K.lamps.append(dict(kind=k, point=[round(float(c), 3) for c in p + nn * .03], dir=[0, sg, 0], part='body', flash=int(i > 0)))
     if lod == 0:
         for a in (0, L): K.number(b, 'SCHOOL BUS', S.body, a, 2.80, .125, 'trim')
-        for s in (1, -1): K.number(b, 'AMHERST PELHAM REGIONAL', S.body, s * ua(-1.9), 1.535, .13, 'trim'); K.number(b, '42', S.body, s * ua(1.28), 1.19, .13, 'trim'); K.number(b, '42', S.body, L + .88 * s, 1.85 - .75, .10, 'trim') if s > 0 else None
+        for s in (1, -1): K.number(b, 'AMHERST PELHAM REGIONAL', S.body, s * ua(-1.9), 1.535, .13, 'trim'); K.number(b, '42', S.body, s * ua(1.28), 1.19, .13, 'trim'); K.number(b, '42', S.body, L + .88 * s, 1.85 - .83, .10, 'trim') if s > 0 else None
         for y in (1.2, -1.0, -6.0): 
             for s in (1, -1): p = S.body.P(ua(y), 2.70)[0] * [s, 1, 1]; b.box(*sorted((p[0] - s * .006, p[0] + s * .014)), y - .06, y + .06, 2.68, 2.72, 'lamp', LAMP['side'] if y > -5 else LAMP['tail'], 'l' if s > 0 else 'r')
         for x in (-.5, .5): rbox(b, x - .32, x + .32, -2.2, -1.6, 3.155, 3.20, .03, *PNT, along='z', k=1) if x > 0 else rbox(b, -.32, .32, .4, 1.0, 3.155, 3.20, .03, *PNT, along='z', k=1)
