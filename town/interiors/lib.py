@@ -196,7 +196,7 @@ class Room:
         from shapely.geometry.polygon import orient
         s.name=name;ROOM[0]=name;s.poly=orient(Polygon(outline));s.P=[tuple(p) for p in s.poly.exterior.coords[:-1]];s.h=height;s.m=Mesh();s.put_=[];s.lights=[];s.spots=[];s.acts=[];s.views=[];s.stories=[];s.rng=random.Random(seed);s.stories=[]
         s.info=dict(title=title,record=record,place=dict(x=origin[0],y=origin[1],heading=heading,floor=floor),**info);n=len(s.P);s.walls=[Wall(s,i,s.P[i],s.P[(i+1)%n]) for i in range(n)];s.boxes=[]
-        s.info['door']={};s.sheets=['print','decal']
+        s.info['door']={};s.sheets=['print','decal'];s.parts=[];s.floor_='';s.turn=False
     def wall(s,x,y):
         """The wall nearest to a point."""
         def d(w):u=np.clip(w.u(x,y),0,w.L);return float(np.hypot(*(w.at(u)-np.array([x,y]))))
@@ -243,7 +243,7 @@ class Room:
         w.add(m)
     def shell(s,wall=('plaster','#d8cfb8'),floor=('boards','#8a6a48'),ceiling=('plaster','#e4dfd2'),skirt=('#e8e2d2',.16),dado=None,crown=None,cell=.5,turn=False,floor_uv=1,looks={}):
         """Walls with their holes, floor, ceiling, skirting. floor with two colours: chequered in `cell`s. dado: (slot, colour, height, cap colour). looks: wall index -> dict of the same keys."""
-        from shapely.geometry import box
+        from shapely.geometry import box;s.floor_=floor[0];s.turn=turn
         for w in s.walls:
             L=looks.get(w.i,{});wl=L.get('wall',wall);dd=L.get('dado',dado);sk=L.get('skirt',skirt);cr=L.get('crown',crown)
             if L.get('none'):continue
@@ -276,7 +276,7 @@ class Room:
         Returns both faces as walls; make windows and doors in the first one before shell2()."""
         a,b=np.array([x0,y0],float),np.array([x1,y1],float);d=(b-a)/np.hypot(*(b-a));n=np.array([-d[1],d[0]])*t;f=Wall(s,-1,b,a);g=Wall(s,-1,a+n,b+n);f.back=g;f.t_=t;f.look=dict(wall=wall,skirt=skirt,dado=dado,top=top or s.h);g.look=dict(wall=back or wall,skirt=skirt,dado=dado if not back else None,top=top or s.h);return f
     def shell2(s,f):
-        g=f.back;g.holes=[(f.L-h[1],f.L-h[0],h[2],h[3]) for h in f.holes]
+        s.parts+=[f,f.back];g=f.back;g.holes=[(f.L-h[1],f.L-h[0],h[2],h[3]) for h in f.holes]
         for w in(f,g):
             L=w.look;m=Mesh();dd=L['dado'];z=L['top']
             for z0,z1,(sl,co) in([(0,dd[2],dd[:2]),(dd[2],z,L['wall'])] if dd else [(0,z,L['wall'])]):pierced(m,0,w.L,z0,z1,w.holes,sl,co)
@@ -315,6 +315,46 @@ class Room:
         """Soft contact shades under everything that stands on the floor."""
         for b in s.boxes:
             if b['z0']<.02 and b['of']!='wall':m=Mesh();X,Y=b['hx']+grow,b['hy']+grow;m.flat(-X,X,-Y,Y,.0025,'decal','#ffffff',Sheet('decal')['shadow']);s.m.add(m,(b['x'],b['y'],0),b['yaw'])
+    def wear(s,k=1.0):
+        """The second layer: wear where feet, hands and chair backs go. Called by save(), when everything stands; info['wear']=0 switches it off, 2 doubles it. Own random numbers, so that nothing else moves."""
+        g=random.Random(s.name+'wear');S=Sheet('decal');bare='worn' if s.floor_=='boards' else 'dirt';from shapely.geometry import box,Point;seen=[]
+        def lay(n,x,y,w,d,turn=0,z=.0032):
+            c,e=abs(math.cos(math.radians(turn))),abs(math.sin(math.radians(turn)));hx,hy=(w*c+d*e)/2,(w*e+d*c)/2;x0,y0,x1,y1=s.poly.bounds
+            x,y=min(max(x,x0+hx+.03),x1-hx-.03),min(max(y,y0+hy+.03),y1-hy-.03)
+            if s.poly.contains(box(x-hx,y-hy,x+hx,y+hy)):s.decal(n,x,y,w,d,turn,z=z);return True
+        t=90 if s.turn else 0;D=s.info['door'];lay('prints',.05,D.get('wall',.2)+1.75,1.15,2.3,180,.0049);lay(bare,0,D.get('wall',.2)+1.0,2.3*k**.5,1.5*k**.5,t)
+        for q in [q for q in s.spots if q['kind']=='stand']+s.acts:
+            if all(math.hypot(q['x']-a,q['y']-b)>.85 for a,b in seen):seen.append((q['x'],q['y']));w=g.uniform(1.1,1.7)*k**.5;lay(bare,q['x'],q['y'],w,w*.66,t+g.uniform(-4,4),.0032+.0001*(len(seen)%5))
+        for i,q in enumerate(q for q in s.spots if q['kind']=='sit' and q['z']<.9):
+            a=math.radians(q['yaw']);x,y=q['x']+.3*math.sin(a),q['y']-.3*math.cos(a);lay('scuff',x,y,.75,.75,g.uniform(0,360),.0056)
+            if i%4==1:lay('crumbs',x,y,.5,.5,g.uniform(0,360),.006)
+        for b in s.boxes:                                                    # cup rings and scratches on worktops
+            if b['z0']<.02 and .4<b['z1']<1.12 and b['of'].split('~')[0] in('table','round_table','counter','diner_counter','long_table'):
+                c,e=math.cos(math.radians(b['yaw'])),math.sin(math.radians(b['yaw']))
+                for i in range(1+round(k*4*min(1.5,b['hx']*b['hy']*4))):
+                    n=('ring','ring','crumbs','scuff')[i%4];w=dict(ring=.085,crumbs=.22,scuff=.42)[n];X,Y=b['hx']-w/2-.03,b['hy']-w/2-.03
+                    if X>0 and Y>0:X,Y=g.uniform(-X,X),g.uniform(-Y,Y);s.decal(n,b['x']+X*c-Y*e,b['y']+X*e+Y*c,w,w,b['yaw'] if n=='scuff' else 0,z=b['z1']+.0012+.0004*(i%4))
+        def on(w,n,u,z,wd,h,y):m=Mesh();m.quad(u-wd/2,u+wd/2,z,z+h,y,'decal','#ffffff',S[n]);w.add(m)
+        for w in s.walls+s.parts:
+            for a,b in gaps(0,w.L,[(h[0]-.13,h[1]+.13) for h in w.holes if h[2]<.5]):
+                u=a
+                while b-u>.35:
+                    l=min(b-u,g.uniform(.9,2.0)*(1.6 if b-a>6 else 1));on(w,'grime',u+l/2,.165,l,g.uniform(.12,.34),-.0042);on(w,'grime',u+l/2,.0,l,.13,-.0212)
+                    if g.random()<.6*k and l>.6:on(w,'chips',u+g.uniform(.26,l-.26),.012,.5,.13,-.0216)
+                    if g.random()<.4*k and l>.7:on(w,'chips',u+g.uniform(.3,l-.3),.17,.56,g.uniform(.12,.3),-.0046)
+                    u+=l
+            for h in w.holes:
+                if h[2]<=0:
+                    for e,q in((h[0],-1),(h[1],1)):
+                        u=e+q*.24
+                        if .16<u<w.L-.16 and g.random()<.85:on(w,'hands',u,g.uniform(.98,1.12),.27,.34,-.0048)
+                        if .1<e+q*.05<w.L-.1:on(w,'hands',e+q*.05,1.0,.1,.3,-.0252);on(w,'chips',e+q*.05,.02,.1,.4,-.0254)
+                elif h[2]>.3:
+                    for e in(h[0]+.12,h[1]-.12):
+                        if g.random()<.6*k and h[2]>.5:on(w,'drip',e,h[2]-.42,.16,.29,-.0046)
+        for i,q in enumerate(q for q in s.spots if q['kind']=='sit' and q['z']<.6):            # chair backs along the wall
+            w=min(s.walls,key=lambda w:abs((np.array([q['x'],q['y']])-w.a)@w.out));o=-(np.array([q['x'],q['y']])-w.a)@w.out;u=w.u(q['x'],q['y'])
+            if o<.75 and .5<u<w.L-.5 and not any(h[0]-.55<u<h[1]+.55 for h in w.holes if h[2]<.95):on(w,'rub',u,g.uniform(.66,.76),.9,.13,-.0047)
     def walk(s,radius=.25):
         """Where the middle of a person may be: outline and boxes kept `radius` away, the piece that holds the spawn point."""
         from shapely.geometry import box,Point;from shapely.affinity import rotate,translate;from shapely.ops import unary_union
@@ -323,6 +363,8 @@ class Room:
         r=lambda c:[[round(x,3),round(y,3)] for x,y in list(c)[:-1]];return dict(radius=radius,outer=r(g.exterior.coords),holes=[r(h.coords) for h in g.interiors if abs(Polygon_(h).area)>.01])
     # ---- out
     def save(s):
+        k=s.info.pop('wear',1.0)
+        if k:s.wear(k)
         os.makedirs(OUT+'/models',exist_ok=True);n={}
         for p in s.put_:n[p['md']['id']]=n.get(p['md']['id'],0)+1
         inst=[];M={}

@@ -61,7 +61,7 @@ def build():
     r.hang('plates',N,N.u(6.9),2.75,n=36,cols=12,step=.255);r.hang('paper',N,N.u(5.15),2.05,name='draw',sheet='sign',w=.42,tilt=2);r.story('Paper plates drawn on by customers, 36 of them; one is a proposal, to a pizza.',-.6,6.9,2.5)
     r.story("One slice in the case carries a flag: reserved, do not ask. Behind the counter nobody will say for whom.",1.7,1.85,1.0)
     r.put('neon',1.82,.42,0,2.2,text='SLICES',h=.3,solid=False);r.hang('paper',S,S.u(5.35),1.95,name='poster_owls',w=.3,tilt=2);r.hang('paper',p,x(.98),2.0,name='poster_kazoo',w=.26,tilt=-2)
-    r.hang('clock',S,S.u(1.0),2.5,r=.16);r.hang('paper',p,x(2.1),2.24,name='staff',sheet='sign',w=.42);r.put('bin_',.95,.55,0,color='#4a4a48',h=.75)
+    r.hang('clock',S,S.u(1.0),2.5,r=.16,t=(12, 47));r.hang('paper',p,x(2.1),2.24,name='staff',sheet='sign',w=.42);r.put('bin_',.95,.55,0,color='#4a4a48',h=.75)
     r.put('mat',.08,.82,0,w=1.0,d=.7,color='#33302c')
     # ---- back room
     r.put('mixer',2.65,12.75,0) ;r.put('dough_rack',2.75,11.3,-90);r.put('table',.9,12.95,0,w=1.8,d=.72,h=.9,top='#d9c9a4',leg='#8a8d8d');r.put('sink',-.36,11.7,90,w=.8,d=.52)

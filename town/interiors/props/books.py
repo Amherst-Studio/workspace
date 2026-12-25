@@ -1,7 +1,7 @@
 """Things of the bookshop and the library."""
 import math,random
 from lib import prop,Mesh,Sheet,shade,mix,shelf_z,PROPS
-from core import P,bend,shelf,books,book_stack,open_book
+from core import P,bend,shelf,books,book_stack,open_book,hands
 @prop()
 def bookcase(m,w=1.0,h=2.1,d=.28,n=6,wood='#6b4526',seed=1,full=(1,1,1,1,1,1),step=1.5,sign=None,top=False):
     """A bookcase with its books, one model. sign: name in the room's sheet, over the top."""
@@ -150,9 +150,10 @@ def gap_shelf(m,w=.8,wood='#5a3620'):
     for a,b,sd in((-w/2+.035,-.02,5),(.04,w/2-.035,8)):q=Mesh();books(q,b-a,.29,.2,sd,1,False);m.add(q,((a+b)/2,0,.901))
     m.quad(-.016,.036,.93,1.04,.02,'sign','#ffffff',Sheet('sign')['gap']);k=.3;m.quad(-k/2,k/2,.62,.62+k/Sheet('sign').ratio('held'),-.1455,'sign','#ffffff',Sheet('sign')['held'])
 @prop(solid=[(-.24,.24,-.15,.15,0,2.1)])
-def tall_clock(m,wood='#4a2a18'):
+def tall_clock(m,wood='#4a2a18',t=(4,41)):
     m.box(-.24,.24,-.14,.14,0,.45,'grain',wood,'',.01);m.box(-.17,.17,-.1,.12,.45,1.55,'grain',wood,'du');m.box(-.23,.23,-.14,.14,1.55,2.05,'grain',wood,'',.01);m.run([(-.16,2.05),(.15,2.05),(.15,2.09),(-.16,2.09)],-.26,.26,'grain',shade(wood,1.1));m.box(-.1,.1,-.115,-.1,.6,1.42,'paint','#1c1512','b');m.tube((0,-.12,.8),(0,-.128,.8),.055,.055,14,'metal','#c9a24a');m.box(-.004,.004,-.124,-.118,.85,1.38,'metal','#c9a24a')
     n=20;u=P()['clock'];Q=[(math.cos(2*math.pi*i/n),math.sin(2*math.pi*i/n)) for i in range(n)];m.poly([(.17*a,-.1455,1.8+.17*b) for a,b in Q],'print','#ffffff',False,[(u[0]+(u[2]-u[0])*(.5+a*.49),u[1]+(u[3]-u[1])*(.5+b*.49)) for a,b in Q])
+    hands(m,.17,-.148,t,1.8)
 @prop(solid=())
 def beam(m,L=6,w=.28,h=.24,wood='#5a3620'):
     """Ceiling beam, top at z=0."""

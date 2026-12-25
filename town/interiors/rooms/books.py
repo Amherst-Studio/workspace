@@ -50,7 +50,7 @@ def build():
     r.story('A bucket under a drip; a whole set of novels dries on a washing line. Damp books are 40 percent off.',-.3,10.2,2)
     for x,y,k,s in((2.55,9.4,8,3),(2.6,11.0,6,8),(-3.3,3.72,9,5),(1.35,6.2,5,6),(4.2,6.75,7,7),(-3.05,11.9,8,2),(7.3,6.8,9,4),(-1.1,6.3,4,9),(-.95,6.05,6,11)):r.put('book_stack',x,y,r.rng.uniform(0,180),n=k,seed=s);r.block(x-.13,x+.13,y-.1,y+.1,0,.03*k,'pile')
     r.put('mat',0,.75,0,w=1.0,d=.6);r.put('coat_rack',-1.25,1.25,0) ;r.put('plant',-1.1,11.85,0,h=1.1,seed=8,pot='#3f6f73')
-    r.hang('picture',W,W.u(2.5),2.75,name='map',w=.8) ;r.hang('clock',J,J.u(5.55),3.0,.0)
+    r.hang('picture',W,W.u(2.5),2.75,name='map',w=.8) ;r.hang('clock',J,J.u(5.55),3.0,.0,t=(3, 33))
     for q,X,Y,w in(('path',0,1.6,1.4),('path',1.0,3.5,1.6),('path',-1.5,5.4,1.5),('path',-1.6,8.0,1.5),('scuff',.3,1.4,1.3),('scuff',-1.4,4.0,1.2),('scuff',4.0,3.9,1.2)):r.decal(q,X,Y,w,w*(1.4 if q=='path' else 1),z=.004+.0015*(q!='path'))
     r.smear(W,W.u(1.0),.18,1.1,.5);r.shadows()
     # ---- light
