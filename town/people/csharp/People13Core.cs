@@ -633,10 +633,17 @@ namespace Amherst
         public void See()
         {
             for (int i = 0; i < N; i++) { cosH[i] = Cos(world.now[i].heading); sinH[i] = Sin(world.now[i].heading); halt[i] = reason[i] = crossing[i] = false; danger[i] = 6; }
+            for (int k = World13.People; k < World13.All; k++) { ref var o = ref world.now[k]; float a = o.here ? Clamp((o.speed - before[k]) / DT, 0, 2.5f) : 0; gains[k] = o.here ? gains[k] + (a - gains[k]) * .5f : 0; before[k] = o.speed; }
             if (useNetwork) Array.Clear(input, 0, input.Length);
             for (int i = 0; i < N; i++) if (Moves(i)) See(i);
             for (int i = 0; i < N; i++) { aside[i] = Math.Max(aside[i] - DT, 0); pau[i] = Math.Max(pau[i] - DT, 0); }
         }
+        /// Seconds until car k has driven d metres. Everybody sees when one speeds up, because it has just set off or comes out of a turn.
+        float Until(float d, float v, int k)
+        {
+            if (d <= 0) return 0; v = Math.Max(v, .5f); float a = careless ? 0 : gains[k]; if (a < .3f || d > 20) return d / v; return (-v + (float)Math.Sqrt(v * v + 2 * a * d)) / a;
+        }
+        readonly float[] before = new float[World13.All], gains = new float[World13.All];      // speed of each car a tick ago, and how fast it gains speed
         void See(int i)
         {
             ref var b = ref world.now[i]; int p = bodyOf[i], n = party[p].n; float v = b.speed, c = cosH[i], sn = sinH[i]; var g = area;
@@ -688,10 +695,10 @@ namespace Amherst
                             {
                                 // a car that stands across my line: which lines are shut (3.1 m each way of its middle)
                                 if (cv < .3f && blocks < 8 && m > -1.5f && m < el + 1.5f && m - me < 3.6f && u < 14) { float p1 = line + (u - nose - .9f) * det, p2 = line + (u + nose + .9f) * det; lo[blocks] = Math.Min(p1, p2); hi[blocks++] = Math.Max(p1, p2); if (m - me > 0) space = Math.Min(space, m - me); }
-                                tta = cv < .6f && u > nose ? o.intent == Intent13.MyTurn && !cross && u < nose + 7 ? 1 : 25 : Math.Max(u - nose, 0) / Math.Max(cv, .5f);
+                                tta = cv < .6f && u > nose ? o.intent == Intent13.MyTurn && !cross && u < nose + 7 ? 1 : 25 : Until(u - nose, cv, k);
                                 if (m > -1.5f && m < el + 1.5f && u > .1f - tail) { hit = true; gap = Clamp(tta - Math.Max(m - me - 1.2f, 0) / walk, -6, 6); bad = gap > -1.3f && tta < 14; }
                                 // on the way back to my line after going round a car: the whole strip between here and there counts
-                                float u1 = u, u2 = u, back = cross && round[i] == 0 && !careless ? lane - latNow : 0; if (Math.Abs(back) > .5f) { float e = u - Clamp(back, -3, 3) / det; u1 = Math.Min(u, e); u2 = Math.Max(u, e); if (u1 < nose && u2 > -tail || cv >= .6f) tta = Math.Max(u1 - nose, 0) / Math.Max(cv, .5f); }
+                                float u1 = u, u2 = u, back = cross && round[i] == 0 && !careless ? lane - latNow : 0; if (Math.Abs(back) > .5f) { float e = u - Clamp(back, -3, 3) / det; u1 = Math.Min(u, e); u2 = Math.Max(u, e); if (u1 < nose && u2 > -tail || cv >= .6f) tta = Until(u1 - nose, cv, k); }
                                 float wide = 1.5f + Clamp(.15f * u, 0, 5);
                                 if (m > -wide && m < el + wide && u2 > -tail && tta < 14 && !((o.intent == Intent13.Yield || o.intent == Intent13.MyTurn && cross) && u1 > nose))
                                 {

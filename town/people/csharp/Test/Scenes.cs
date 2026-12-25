@@ -86,6 +86,7 @@ namespace Amherst
                     bool st = onStreet[i], zb = st && Zebra(z, w[i].x, w[i].y); r.touches.Add(new Touch { where = zb ? "on a crossing" : st ? "on the street elsewhere" : "beside the street", kind = o.curving ? o.turnKind == 1 ? "turning left" : o.turnKind == 2 ? "turning right" : "through a junction" : "straight on", carSpeed = o.speed, personSpeed = w[i].speed, onStreet = st ? (t - entered[i]) * .1f : -1, side = a < o.half - .7f, service = o.service, halted = c.halt[i], last = car < 0 && person < 0 ? "nobody within 8 s" : person >= 0 && (car < 0 || person < car) ? "the person" : "the driver", seed = seed, tick = t, x = w[i].x, y = w[i].y });
                 }
             }
+            if (Watch.Length == 2) { if (r.bytes > 0) Console.WriteLine($"M {seed} memory {r.bytes}"); foreach (var o in seen) if (red.TryGetValue(o.uid, out float q) && q > 60) Console.WriteLine($"E {seed} car {o.uid} slot {o.slot} at {o.x:0.0} {o.y:0.0} {o.why} stands {q:0}"); }
             r.trips = c.trips - trips0; r.cleared = cars.cleared; return r;
         }
         /// Two boxes, each 15 cm smaller all round, on the same spot.

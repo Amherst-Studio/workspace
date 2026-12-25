@@ -218,9 +218,11 @@ namespace Amherst
         /// Somebody at the wheel waits for people at crossing c: that counts for the turns there, and people can see it.
         void Asks(int c, int i, float far) { if (far < 3 && v[i] < .5f) crossBusy[c] = true; if (far < v[i] * 1.5f + 4) sees[i] = true; }
         /// Does car j have the right of way over car i? Both want the same junction. In every pair exactly one has it.
+        /// The law speaks of pairs, and three pairs can make a ring (A is right of B, B of C, and C turns left before A). So once two cars have stood for 6 s one single order holds,
+        /// who stands longer, then the lower number: whatever ring there is, everybody in it stands, and an order has no rings.
         bool Outranks(int j, int i, int cj, int ci)
         {
-            if (level[j] != level[i]) return level[j] < level[i]; int ej = roads.a[roads.a[cj]], ei = roads.a[roads.a[ci]]; int lj = roads.a[cj], li = roads.a[ci], fj = roads.first[lj] + roads.count[lj] - 1, fi = roads.first[li] + roads.count[li] - 1;
+            if (level[j] != level[i]) return level[j] < level[i]; if (still[j] > 6 && still[i] > 6) return Math.Abs(still[j] - still[i]) > .05f ? still[j] > still[i] : id[j] < id[i]; int ej = roads.a[roads.a[cj]], ei = roads.a[roads.a[ci]]; int lj = roads.a[cj], li = roads.a[ci], fj = roads.first[lj] + roads.count[lj] - 1, fi = roads.first[li] + roads.count[li] - 1;
             float ax = roads.px[fj] - roads.px[fj - 1], ay = roads.py[fj] - roads.py[fj - 1], bx = roads.px[fi] - roads.px[fi - 1], by = roads.py[fi] - roads.py[fi - 1], dot = (ax * bx + ay * by) / (float)Math.Sqrt((ax * ax + ay * ay) * (bx * bx + by * by) + 1e-9f), cr = bx * ay - by * ax;
             if (dot < -.6f) { bool tj = roads.kind[cj] == Roads13.Left || roads.kind[cj] == Roads13.Round, ti = roads.kind[ci] == Roads13.Left || roads.kind[ci] == Roads13.Round; if (tj != ti) return ti; }      // c. 89 s. 8: a left turn yields to who comes towards it
             // both had to stop: in the order they stopped (manual, four-way stop); no sign at all: who comes from the right goes first (c. 89 s. 8), unless one has waited
@@ -346,8 +348,8 @@ namespace Amherst
             {
                 float f = crossFar[q]; int c = crossOf[q]; float line = f - Roads13.Reach; if (f < -L - .5f) continue; bool can = line > V * V / (2 * 5.5f) - .3f;
                 float end = Math.Min(stop, behind); if (can && end < f + Roads13.Broad + L + .2f && end > f - Roads13.Broad - .4f) { if (behind < stop && last >= 0) blame[i] = last; stop = Less(stop, line, 9, ref because); }
-                if (f < 1f) { if (f > -1.5f && Before(i)) { stop = Math.Min(stop, .1f); who[i] = 2000 + c; } continue; } bool stands = V < .3f && line < 1.5f;
-                if (line < V * V / (2 * car.dec) + V * 1f + 5 && People(i, c, crossAt[q], crossLit[q], stands, Time(f + 1 + L, V, Math.Max(top, 3), car.acc))) { if (line > V * V / (2 * 6.5f) - .4f) { if (Math.Max(line, 0) < stop) who[i] = 1000 + c; stop = Less(stop, Math.Max(line, 0), 6, ref because); people = true; if (line > -.6f) yields[i] = true; if (V < .5f && line < 3) crossBusy[c] = true; } }
+                if (f < 1f) { if (f > -1.5f && Before(i)) { stop = Math.Min(stop, .1f); who[i] = 2000 + c; } continue; } bool stands = V < .3f && line < 1.5f, tail = false; for (int p = 0; p < q; p++) if (crossFar[p] < f - .5f && crossFar[p] > line - L - Roads13.Broad && crossOf[p] != c) tail = true;      // waiting here I would stand on the crossing behind me: only for people who are in the street
+                if (line < V * V / (2 * car.dec) + V * 1f + 5 && People(i, c, crossAt[q], crossLit[q] || tail, stands && !tail, Time(f + 1 + L, V, Math.Max(top, 3), car.acc))) { if (line > V * V / (2 * 6.5f) - .4f) { if (Math.Max(line, 0) < stop) who[i] = 1000 + c; stop = Less(stop, Math.Max(line, 0), 6, ref because); people = true; if (line > -.6f) yields[i] = true; if (V < .5f && line < 3) crossBusy[c] = true; } }
                 if (line < 4 && line > -Roads13.Reach && crossTurn[c] > 0) turn = true;
             }
             if (people) { if (V < .5f) peopleWait[i] += Dt; yieldFor[i] = .4f; } else { yieldFor[i] -= Dt; if (yieldFor[i] > 0 && V < .5f) stop = Math.Min(stop, .05f); else peopleWait[i] = Math.Max(0, peopleWait[i] - 3 * Dt); }
