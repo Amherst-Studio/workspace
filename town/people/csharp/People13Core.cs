@@ -440,11 +440,24 @@ namespace Amherst
             for (int k = 0; k < n; k++) { int w = wayPool.At(i, k); wx[w] = (float)rx[k]; wy[w] = (float)ry[k]; wh[w] = (float)rh[k]; wk[w] = rk[k]; }
             Crossings(i, n); return true;
         }
-        /// For every point the first and last point of the present or next crossing, -1 if none follows.
+        /// For every point the first and last point of the present or next crossing, -1 if none follows. A run of crossing points that bends
+        /// (two streets at a corner, there and back) is cut into straight pieces, for cars are judged along the line from first to last.
         public void Crossings(int i, int n)
         {
             int cs = -1, ce = -1;
-            for (int k = n - 1; k >= 0; k--) { int w = wayPool.At(i, k); if (wk[w] == Area13.Cross) { if (k == n - 1 || wk[wayPool.At(i, k + 1)] != Area13.Cross) { ce = k; cs = k; while (cs > 0 && wk[wayPool.At(i, cs - 1)] == Area13.Cross) cs--; } } wcs[w] = (short)cs; wce[w] = (short)ce; }
+            for (int k = 0; k < n;)
+            {
+                if (wk[wayPool.At(i, k)] != Area13.Cross) { k++; continue; }
+                int e = k; while (e + 1 < n && wk[wayPool.At(i, e + 1)] == Area13.Cross && Straight(i, k, e + 1)) e++;
+                for (int q = k; q <= e; q++) { int w = wayPool.At(i, q); wcs[w] = (short)k; wce[w] = (short)e; } k = e + 1;
+            }
+            if (careless) { for (int k = n - 1; k >= 0; k--) { int w = wayPool.At(i, k); if (wk[w] == Area13.Cross) { if (k == n - 1 || wk[wayPool.At(i, k + 1)] != Area13.Cross) { ce = k; cs = k; while (cs > 0 && wk[wayPool.At(i, cs - 1)] == Area13.Cross) cs--; } } wcs[w] = (short)cs; wce[w] = (short)ce; } return; }
+            for (int k = n - 1; k >= 0; k--) { int w = wayPool.At(i, k); if (wk[w] == Area13.Cross) { cs = wcs[w]; ce = wce[w]; } else { wcs[w] = (short)cs; wce[w] = (short)ce; } }
+        }
+        bool Straight(int i, int a, int b)
+        {
+            int A = wayPool.At(i, a), B = wayPool.At(i, b); float ex = wx[B] - wx[A], ey = wy[B] - wy[A], l = (float)Math.Sqrt(ex * ex + ey * ey); if (b - a > 1 && l < .8f * (b - a)) return false;
+            for (int k = a + 1; k < b; k++) { int w = wayPool.At(i, k); if (Math.Abs((wx[w] - wx[A]) * ey - (wy[w] - wy[A]) * ex) > .6f * l) return false; } return true;
         }
 
         // ---- heap of (felt metres, node)
@@ -539,7 +552,7 @@ namespace Amherst
         }
 
         // ---- bodies
-        public readonly int[] bodyOf = new int[N], member = new int[N]; public readonly float[] s = new float[N], habit = new float[N], pau = new float[N], aside = new float[N], stuck = new float[N], acc = new float[N], turn = new float[N], pace = new float[N];
+        public readonly int[] bodyOf = new int[N], member = new int[N]; public readonly float[] s = new float[N], habit = new float[N], pau = new float[N], aside = new float[N], stuck = new float[N], acc = new float[N], turn = new float[N], pace = new float[N], round = new float[N], room = new float[N];
         public readonly bool[] stand = new bool[N], pend = new bool[N], sit = new bool[N], halt = new bool[N], reason = new bool[N], waits = new bool[N], crossing = new bool[N]; bool startAgain = true; float lastX = 1e9f, lastY; int secondTick;
         public Pose13 Pose(int i)
         {
@@ -608,10 +621,11 @@ namespace Amherst
 
         void Aim(int i, float ahead, out float fore, out float side)
         {
-            int p = bodyOf[i], n = party[p].rn; float q = s[i] + ahead; OnWay(p, q, out var x, out var y, out var dx, out var dy, out var w, out _); float o = Lane(i, Math.Min(w, halfNow + .3f)) * Math.Max(Clamp((n - 1 - q) / 1.6f, 0, 1), party[p].n > 1 ? .8f : .25f);
+            int p = bodyOf[i], n = party[p].rn; float q = s[i] + ahead; OnWay(p, q, out var x, out var y, out var dx, out var dy, out var w, out _); if (!careless && Math.Abs(round[i]) > .01f && Math.Abs(latNow - Lane(i, halfNow) - round[i]) > .5f) { q = s[i] + Clamp(room[i] - 1.75f, -1, .3f); OnWay(p, q, out x, out y, out dx, out dy, out w, out _); }      // first sideways, then on
+            float o = (Lane(i, Math.Min(w, halfNow + .3f)) + round[i]) * Math.Max(Clamp((n - 1 - q) / 1.6f, 0, 1), party[p].n > 1 ? .8f : .25f);
             x = x - dy * o - world.now[i].x; y = y + dx * o - world.now[i].y; fore = x * cosH[i] + y * sinH[i]; side = -x * sinH[i] + y * cosH[i];
         }
-        float halfNow;
+        float halfNow, latNow; readonly float[] lo = new float[8], hi = new float[8];
         public void See()
         {
             for (int i = 0; i < N; i++) { cosH[i] = Cos(world.now[i].heading); sinH[i] = Sin(world.now[i].heading); halt[i] = reason[i] = crossing[i] = false; danger[i] = 6; }
@@ -623,7 +637,7 @@ namespace Amherst
         {
             ref var b = ref world.now[i]; int p = bodyOf[i], n = party[p].n; float v = b.speed, c = cosH[i], sn = sinH[i]; var g = area;
             OnWay(p, s[i], out var ox, out var oy, out var dx, out var dy, out var half, out var ia); int iw = wayPool.At(p, ia), cs = wcs[iw], ce = wce[iw]; bool cross = wk[iw] == Area13.Cross; float dk = cs < 0 ? 99 : Math.Max(cs - ia, 0); left[i] = party[p].rn - 1 - s[i]; halfNow = half; crossing[i] = cross;
-            float off = (b.x - ox) * -dy + (b.y - oy) * dx - Lane(i, half); Aim(i, 1.5f + .8f * v, out nearX[i], out nearY[i]);
+            float off = (b.x - ox) * -dy + (b.y - oy) * dx - Lane(i, half) - round[i]; latNow = off + Lane(i, half) + round[i]; Aim(i, 1.5f + .8f * v, out nearX[i], out nearY[i]);
             // wished speed: own pace, level with friends, slower at the very end, nothing while standing about
             float w = pace[i];
             if (n > 1)
@@ -632,7 +646,8 @@ namespace Amherst
                 for (int j = 0; j < n; j++) { int k = Slot(ref party[p], j); if (bodyOf[k] != p || !Moves(k)) continue; float q = Math.Min(Math.Max(s[k], 0), party[p].rn - 1), h = wh[wayPool.At(p, Math.Min((int)q, Math.Max(party[p].rn - 2, 0)))]; q = s[k] + (h <= .7f + .36f * (n - 1) ? member[k] * .95f : 0); mean += q; m++; if (k == i) own = q; }
                 w *= Clamp(1 + .45f * (mean / m - own), .45f, 1.28f);
             }
-            w *= Clamp(.45f + left[i] / 3, .4f, 1); if (pau[i] > 0) w = Math.Abs(off) > .3f && pau[i] > 2 ? .5f * pace[i] : 0; wish[i] = w;
+            w *= Clamp(.45f + left[i] / 3, .4f, 1); if (pau[i] > 0) w = Math.Abs(off) > .3f && pau[i] > 2 ? .5f * pace[i] : 0; if (!careless && round[i] != 0 && Math.Abs(off) > .5f) { float f = c * dx + sn * dy; if (f > .2f) w = Math.Min(w, .25f + (float)Math.Sqrt(5 * Math.Max(room[i] - 1.7f, 0)) / f); }      // not into the car I walk round
+            wish[i] = w;
             // free way in 12 directions: walls, and streets for those who are not crossing
             for (int k = 0; k < 12; k++)
             {
@@ -649,10 +664,12 @@ namespace Amherst
                 float ux = world.now[k].speed * cosH[k] - v * c, uy = world.now[k].speed * sinH[k] - v * sn; at += o6; pkey[at] = key; pd[at] = d; ppx[at] = x * c + y * sn; ppy[at] = -x * sn + y * c; pux[at] = ux * c + uy * sn; puy[at] = -ux * sn + uy * c; pfr[at] = bodyOf[k] == p; if (found < 6) found++;
             }
             // cars
-            float key1 = 1e6f, key2 = 1e6f, gap1 = 6, gap2 = 6; int car1 = -1, car2 = -1; bool bad1 = false, bad2 = false, inside = false, stop = false, near = ce >= 0 && dk < 9;
+            int blocks = 0; float space = 9, lane = Lane(i, half), line = cross && round[i] == 0 ? latNow : lane + round[i];      // the line I really walk, metres right of the middle
+            if (careless) line = 0;
+            float key1 = 1e6f, key2 = 1e6f, gap1 = 6, gap2 = 6; int car1 = -1, car2 = -1; bool bad1 = false, bad2 = false, inside = false, pinned = false, stop = false, near = ce >= 0 && dk < 9;
             if (near || useNetwork)
             {
-                float ex = 0, ey = 0, el = 1, ax = 0, ay = 0, me = 0; if (near) { int A = wayPool.At(p, cs), B = wayPool.At(p, ce); ax = wx[A]; ay = wy[A]; ex = wx[B] - ax; ey = wy[B] - ay; el = Math.Max((float)Math.Sqrt(ex * ex + ey * ey), .5f); ex /= el; ey /= el; me = cross ? s[i] - cs : -dk; }
+                float ex = 0, ey = 0, el = 1, ax = 0, ay = 0, me = 0; if (near) { int A = wayPool.At(p, cs), B = wayPool.At(p, ce); ax = wx[A]; ay = wy[A]; ex = wx[B] - ax; ey = wy[B] - ay; el = Math.Max((float)Math.Sqrt(ex * ex + ey * ey), .5f); ex /= el; ey /= el; me = !cross ? -dk : careless ? s[i] - cs : (b.x - ax) * ex + (b.y - ay) * ey; ax -= ey * line; ay += ex * line; }
                 float walk = Math.Max(pace[i], .8f), brake = v * v / 7;
                 for (int k = World13.People; k < World13.All; k++)
                 {
@@ -663,15 +680,19 @@ namespace Amherst
                         if (Math.Abs(det) >= .25f)
                         {
                             float qx = ax - o.x, qy = ay - o.y, u = (qx * ey - qy * ex) / det, m = (qx * cn - qy * cc) / det, cv = o.speed;        // u: metres of the car to my line; m: where on it
-                            if (u < 80 && m - me > -1.2f)
+                            if (u < 80 && m - me > -1.2f && u > -14)
                             {
+                                // a car that stands across my line: which lines are shut (3.1 m each way of its middle)
+                                if (cv < .3f && blocks < 8 && m > -1.5f && m < el + 1.5f && m - me < 3.6f && m - me > -1.4f && Math.Abs(u) < 14) { float p1 = line + (u - 3.1f) * det, p2 = line + (u + 3.1f) * det; lo[blocks] = Math.Min(p1, p2); hi[blocks++] = Math.Max(p1, p2); if (m - me > 0) space = Math.Min(space, m - me); }
                                 tta = cv < .6f && u > 2.2f ? 25 : Math.Max(u - 2.2f, 0) / Math.Max(cv, .5f);
                                 if (m > -1.5f && m < el + 1.5f && u > -2.5f) { hit = true; gap = Clamp(tta - Math.Max(m - me - 1.2f, 0) / walk, -6, 6); bad = gap > -1.3f && tta < 14; }
+                                // on the way back to my line after going round a car: the whole strip between here and there counts
+                                float u1 = u, u2 = u, back = cross && round[i] == 0 && !careless ? lane - latNow : 0; if (Math.Abs(back) > .5f) { float e = u - Clamp(back, -3, 3) / det; u1 = Math.Min(u, e); u2 = Math.Max(u, e); if (u1 < 2.2f && u2 > -2.6f || cv >= .6f) tta = Math.Max(u1 - 2.2f, 0) / Math.Max(cv, .5f); }
                                 float wide = 1.5f + Clamp(.15f * u, 0, 5);
-                                if (m > -wide && m < el + wide && u > -2.6f && tta < 14 && !(o.intent == Intent13.Yield && u > 2.2f))
+                                if (m > -wide && m < el + wide && u2 > -2.6f && tta < 14 && !(o.intent == Intent13.Yield && u1 > 2.2f))
                                 {
-                                    float din = m - me - 1.2f, tin = Math.Max(din, 0) / walk, tout = (m - me + 1.2f) / walk, rear = (u + 2.6f) / Math.Max(cv, .5f);
-                                    if (tta < tout + habits.late && rear > tin - habits.early) { if (din <= 0) inside = true; if (din < habits.line + brake || !cross && dk < habits.kerb + brake) stop = true; }
+                                    float din = m - me - 1.2f, tin = Math.Max(din, 0) / walk, tout = (m - me + 1.2f) / walk, rear = (u2 + 2.6f) / Math.Max(cv, .5f);
+                                    if (tta < tout + habits.late && rear > tin - habits.early) { bool beside = u1 < 2.9f && m - me > .9f; if (din <= 0 && !beside) inside = true; if (beside) pinned = true; if (din < habits.line + brake || !cross && dk < habits.kerb + brake) stop = true; }
                                 }
                             }
                         }
@@ -682,7 +703,13 @@ namespace Amherst
                     if (key < key1) { key2 = key1; car2 = car1; gap2 = gap1; bad2 = bad1; key1 = key; car1 = k; gap1 = bad ? gap : 6; bad1 = bad; } else if (key < key2) { key2 = key; car2 = k; gap2 = bad ? gap : 6; bad2 = bad; }
                 }
             }
-            kerb[i] = cross || ce < 0 ? 9 : dk; halt[i] = careless ? kerb[i] < 1.4f && danger[i] < .36f : stop && !inside; reason[i] = halt[i] || kerb[i] < 2.6f && danger[i] < 5;
+            float goal = 0; room[i] = space;
+            if (blocks > 0 && !careless && (cross || dk < 2.6f))
+            {
+                float least = 1e9f; for (int k = -1; k < 2 * blocks; k++) { float to = k < 0 ? lane : (k & 1) == 0 ? lo[k >> 1] : hi[k >> 1]; bool shut = Math.Abs(to) > 5.5f; for (int j = 0; j < blocks && !shut; j++) shut = to > lo[j] + .01f && to < hi[j] - .01f; float d = Math.Abs(to - latNow) + .3f * Math.Abs(to); if (!shut && d < least) { least = d; goal = to - lane; } }
+            }
+            round[i] = goal;
+            kerb[i] = cross || ce < 0 ? 9 : dk; halt[i] = careless ? kerb[i] < 1.4f && danger[i] < .36f : stop && (pinned || !inside); reason[i] = halt[i] || kerb[i] < 2.6f && danger[i] < 5;
             if (!useNetwork) return;
             Aim(i, 5 + 1.5f * v, out var fx, out var fy); int z = i * Inputs; var I = input;
             I[z] = 1; I[z + 1] = nearX[i] / 3; I[z + 2] = nearY[i] / 3; I[z + 3] = fx / 8; I[z + 4] = fy / 8; I[z + 5] = v / 2; I[z + 6] = w / 2; I[z + 7] = Clamp(off / 2, -1.5f, 1.5f); I[z + 8] = Math.Min(half, 4) / 4; I[z + 9] = acc[i] / 3; I[z + 10] = turn[i] / 3; I[z + 11] = Clamp(1 - kerb[i] / 6, 0, 1); I[z + 12] = cross ? 1 : 0; I[z + 13] = cross ? Clamp((ce - s[i]) / 14, 0, 1) : 0; I[z + 14] = Clamp(1 - left[i] / 6, 0, 1); I[z + 15] = Math.Min(stuck[i] / 4, 1);
@@ -737,6 +764,11 @@ namespace Amherst
                 acc[i] = a; turn[i] = w; b.heading = Wrap(b.heading + w * DT); waits[i] = goStand[i]; b.x += b.speed * Cos(b.heading) * DT; b.y += b.speed * Sin(b.heading) * DT;
                 float d = g.Soft(g.wallField, b.x, b.y) - .25f; touch[i] = d < .2f;
                 if (d < .18f) { float x = g.Soft(g.wallField, b.x + .3f, b.y) - g.Soft(g.wallField, b.x - .3f, b.y), y = g.Soft(g.wallField, b.x, b.y + .3f) - g.Soft(g.wallField, b.x, b.y - .3f), l = Math.Max((float)Math.Sqrt(x * x + y * y), .05f), k = Math.Min(.18f - d, .15f); b.x += x / l * k; b.y += y / l * k; }
+                if (!careless && (crossing[i] || kerb[i] < 2)) for (int k = World13.People; k < World13.All; k++)      // a standing car is a wall
+                {
+                    ref var o = ref world.now[k]; if (!o.here || o.speed > .3f) continue; float x = b.x - o.x, y = b.y - o.y; if (x * x + y * y > 12) continue; float c = Cos(o.heading), e = Sin(o.heading), u = x * c + y * e, l = y * c - x * e, p = o.length / 2 + .2f - Math.Abs(u), q = o.width / 2 + .2f - Math.Abs(l); if (p <= 0 || q <= 0) continue;
+                    if (q < p) { q = Math.Min(q, .15f) * Math.Sign(l); b.x -= e * q; b.y += c * q; } else { p = Math.Min(p, .15f) * Math.Sign(u); b.x += c * p; b.y += e * p; }
+                }
                 stuck[i] = b.speed < .25f && pau[i] <= 0 && !reason[i] ? stuck[i] + DT : Math.Max(stuck[i] - 3 * DT, 0);
                 b.intent = goStand[i] ? Intent13.Wait : crossing[i] ? Intent13.Cross : kerb[i] < 2 ? Intent13.StepOut : Intent13.Go;
             }
@@ -840,7 +872,7 @@ namespace Amherst
             for (int j = 0; j < q.n; j++)
             {
                 i++; while (bodyOf[i] >= 0) i++; if (j == 0) q.b0 = i; else if (j == 1) q.b1 = i; else q.b2 = i; bool walk = q.state == State13.Walk, late = j > 0 && !snap && walk; ref var b = ref world.now[i];
-                bodyOf[i] = p; member[i] = j; b.id = p * 4 + j; b.here = !late; pend[i] = late; pace[i] = (float)q.pace; habit[i] = (float)(.45 + .55 * Dice13.Rnd80(q.key)); stand[i] = !walk; sit[i] = false; acc[i] = turn[i] = stuck[i] = pau[i] = aside[i] = 0; waits[i] = false; b.speed = 0; b.intent = Intent13.Go;
+                bodyOf[i] = p; member[i] = j; b.id = p * 4 + j; b.here = !late; pend[i] = late; pace[i] = (float)q.pace; habit[i] = (float)(.45 + .55 * Dice13.Rnd80(q.key)); stand[i] = !walk; sit[i] = false; acc[i] = turn[i] = stuck[i] = pau[i] = aside[i] = round[i] = 0; room[i] = 9; waits[i] = false; b.speed = 0; b.intent = Intent13.Go;
                 if (walk)
                 {
                     float at = 0; if (snap) { at = q.s - (wh[wayPool.At(p, (int)q.s)] <= .7f + .36f * (q.n - 1) ? .95f * j : 0); at = Math.Min(Math.Max(at, 0), q.rn - 1.01f); }

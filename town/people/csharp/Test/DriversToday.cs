@@ -487,7 +487,7 @@ namespace Amherst
         readonly List<Vector2> clusterDir = new List<Vector2>(), clusterAt = new List<Vector2>();
         public int Light(int cluster, Vector2 dir, float time) { float t = (time + cluster * 17) % 64; if (Mathf.Abs(Vector2.Dot(dir, clusterDir[cluster])) < .7f) t = (t + 32) % 64; return t < 26 ? 0 : t < 30 ? 1 : 2; }
 
-        public float x0, y0, x1, y1; public float[] posts, zebra; readonly Random dice; int nextId = 1; float focusX, focusY; readonly int most; public int removed;
+        public bool clear = true; public int cleared; public float x0, y0, x1, y1; public float[] posts, zebra; readonly Random dice; int nextId = 1; float focusX, focusY; readonly int most; public int removed;
         public DriversToday(string file, Area13 area, int seed, int most = 52)
         {
             this.most = most; dice = new Random(seed); x0 = area.x0 - 200; y0 = area.y0 - 200; x1 = area.x0 + area.w * .5f + 200; y1 = area.y0 + area.h * .5f + 200;
@@ -515,9 +515,13 @@ namespace Amherst
             }
         }
         float Weight(Road q, int k, float near, float far) { var m = (q.points[k] + q.points[k + 1]) * .5f - new Vector2(focusX, focusY); float d = m.magnitude; return d < near || d > far ? 0 : ClassWeight(q.type) * Vector2.Distance(q.points[k], q.points[k + 1]); }
+        bool NearPerson(Neighbor c) { for (int i = 0; i < Valley.WalkerCount; i++) if (Valley.Walkers[i].crossing) { var r = Valley.Walkers[i].map - c.lane; if (r.sqrMagnitude < 14 * 14 && Vector2.Dot(r, c.forward) > 0) return true; } return false; }
         public void Step(World13 world, Area13 area, float dt)
         {
             for (int i = 0; i < 96; i++) { ref var m = ref world.now[i]; Valley.Walkers[i].map = new Vector2(m.x, m.y); Valley.Walkers[i].crossing = m.here && area.KindAt(m.x, m.y) == Area13.Street; } Valley.WalkerCount = 96; trafficClock += dt; town.RoadTime += dt;
+            // Two cars that met inside a junction never let go of each other in the code above. Whether the game takes such cars away is not in the
+            // reference; here one that has stood 20 s without a signal or a person as the reason goes (clear = false leaves them).
+            if (clear) for (int i = traffic.Count - 1; i >= 0; i--) { var c = traffic[i]; if (c.stuck > 20 && c.dbg != "signal" && !NearPerson(c)) { bool head = c.dbg != "following" || c.curving; if (head || c.stuck > 60) { traffic.RemoveAt(i); cleared++; } } }
             for (int i = traffic.Count - 1; i >= 0; i--) if (traffic[i].gone || (traffic[i].lane - new Vector2(focusX, focusY)).sqrMagnitude > 300 * 300) { traffic.RemoveAt(i); removed++; } if (traffic.Count < most) Appear(140, 260);
             for (int i = 0; i < traffic.Count; i++) { if (!traffic[i].planned && !traffic[i].curving) PlanWay(traffic[i]); TracePath(traffic[i], i); } for (int i = 0; i < traffic.Count; i++) DriveCar(traffic[i], i, dt);
         }
