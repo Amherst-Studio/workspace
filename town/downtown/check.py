@@ -97,25 +97,35 @@ def bays():
             for k, w in r: shut.append(k); fail('a car cannot reach a bay', f'({BY[k]["x"]}, {BY[k]["y"]}) {BY[k]["lot"]} [{BY[k]["block"]}]: {w}')
 def lost_ground(name=False):
     """Everything a van could drive to before must still be reachable, except where the thing itself stands. {place: the things whose going would open the way again}"""
-    s = .25; x0, y0, x1, y1 = CORE; X, Y = np.meshgrid(np.arange(x0 + s / 2, x1, s), np.arange(y0 + s / 2, y1, s)); k = dkind(X, Y); ok = np.isin(k, (STREET, PAVED)); O = raster(x0, y0, x1, y1, s, [g for a, g in SOL if IT[a][0] not in LOW]); e = lambda m: ND.distance_transform_edt(m) * s > 1.2
-    def reach(m): l, n = ND.label(e(m)); q = np.unique(l[(k == STREET) & (l > 0)]); return np.isin(l, q)
+    s = .25; x0, y0, x1, y1 = CORE; X, Y = np.meshgrid(np.arange(x0 + s / 2, x1, s), np.arange(y0 + s / 2, y1, s)); ground_ = dkind(X, Y); ok = np.isin(ground_, (STREET, PAVED)); O = raster(x0, y0, x1, y1, s, [g for a, g in SOL if IT[a][0] not in LOW]); e = lambda m: ND.distance_transform_edt(m) * s > 1.2
+    def reach(m): l, n = ND.label(e(m)); q = np.unique(l[(ground_ == STREET) & (l > 0)]); return np.isin(l, q)
     A = reach(ok)
     def gone(o): m = ND.binary_opening(A & ~reach(ok & ~o) & ~ND.binary_dilation(O, iterations=6), iterations=2); l, n = ND.label(m); return [(m_ := l[q] == i, q, m_.sum() * s * s) for i, q in enumerate(ND.find_objects(l), 1) if (l[q] == i).sum() * s * s > 14]
     out = {}
     for m, q, a in gone(O):
         cx, cy = x0 + (q[1].start + q[1].stop) / 2 * s, y0 + (q[0].start + q[0].stop) / 2 * s; w = f'{a:.0f} m2 around ({cx:.0f}, {cy:.0f}) can no longer be reached'; out[w] = set()
         if name: continue
-        z = box(x0 + q[1].start * s, y0 + q[0].start * s, x0 + q[1].stop * s, y0 + q[0].stop * s).buffer(3.5); best = (a - 5, None)
+        z = box(x0 + q[1].start * s, y0 + q[0].start * s, x0 + q[1].stop * s, y0 + q[0].stop * s).buffer(10); best = (a - 5, None)
         for k in {k for k, g in SOL if IT[k][0] not in LOW and g.intersects(z)}:
             o = O & ~raster(x0, y0, x1, y1, s, [g.buffer(.3) for c, g in SOL if c == k]); n = sum(v for m_, p, v in gone(o) if abs(x0 + (p[1].start + p[1].stop) / 2 * s - cx) < 25 and abs(y0 + (p[0].start + p[0].stop) / 2 * s - cy) < 25)
             if n < best[0]: best = (n, k)
-        out[w] |= {best[1]} if best[1] is not None else {k for k, g in SOL if IT[k][0] not in LOW and g.intersects(z) and IT[k][0] != 'pole_utility'}          # no single thing does it: clear the lot
+        if best[1] is not None: out[w] |= {best[1]}; continue
+        away = [k for k in {k for k, g in SOL if IT[k][0] not in LOW and g.intersects(z)} if IT[k][0] != 'pole_utility']; left = lambda ks: sum(v for m_, p, v in gone(O & ~raster(x0, y0, x1, y1, s, [g.buffer(.3) for c, g in SOL if c in ks])) if abs(x0 + (p[1].start + p[1].stop) / 2 * s - cx) < 25 and abs(y0 + (p[0].start + p[0].stop) / 2 * s - cy) < 25)
+        away.sort(key=lambda k: min(g.distance(Point(cx, cy)) for c, g in SOL if c == k)); n = left(set(away)); step = max(1, len(away) // 2)          # no single thing does it: the smallest set that opens the way
+        while step and n < a / 2:
+            i = 0
+            while i < len(away):
+                t = away[:i] + away[i + step:]
+                if left(set(t)) < a / 2: away = t
+                else: i += step
+            step //= 2
+        out[w] |= set(away)
     return out
 def drives(): [fail('blocks a drive', w) for w in lost_ground(True)]
 def triangles():
     worst = (0, 0, 0); X = np.array([[i[1], i[2], J['models'][i[0]]['tris'][0]] for i in IT])
-    for x in range(-820, 80, 25):
-        for y in range(1040, 2080, 25):
+    for x in range(int(CORE[0]) - 200, int(CORE[2]) + 200, 25):
+        for y in range(int(CORE[1]) - 240, int(CORE[3]) + 250, 25):
             t = X[(X[:, 0] >= x) & (X[:, 0] < x + 100) & (X[:, 1] >= y) & (X[:, 1] < y + 100), 2].sum(); worst = max(worst, (int(t), x, y))
             if t > 150000: fail('too many triangles', f'{int(t)} in the 100 m square at ({x}, {y})')
     note['most near triangles in a 100 m square'] = [f'{worst[0]} at ({worst[1]}, {worst[2]})']
@@ -144,7 +154,7 @@ def edges():
             if len(c) < 4: continue
             t = E.turns(np.vstack([c, c[:1]]), True); d = np.hypot(*(np.roll(c, -1, 0) - c).T); m = len(c)
             for k in np.flatnonzero(np.abs(t) > 15):
-                side = lambda e: next((sum(t[j] for j in J) for J in [[j % m for j, w in zip(range(k + e, k + 6 * e, e), np.cumsum([d[(k + (i if e > 0 else -1 - i)) % m] for i in range(5)])) if w < .3]]), 0)
+                side = lambda e: next((sum(t[j] for j in J) for J in [[j % m for j, w in zip(range(k + e, k + 6 * e, e), np.cumsum([d[(k + (i if e > 0 else -1 - i)) % m] for i in range(5)])) if w < .7]]), 0)
                 if abs(t[k]) < 25 and min(side(-1) * np.sign(t[k]), side(1) * np.sign(t[k])) > 3 or abs(t[k]) < 20 and max(side(-1) * np.sign(t[k]), side(1) * np.sign(t[k])) > 8: continue          # one point, or the first, of a round corner: the edge goes on turning the same way
                 p = Point(c[k]); n += 1
                 if wl.distance(p) < .13 or bb.distance(p) < .06 or sum(near(q, p, .6) for q in T) > 2: continue          # at a wall, at the box, or where three surfaces meet: a real corner
@@ -178,7 +188,7 @@ def edges():
     ch = ND.binary_opening((Q != R), np.hypot(*np.mgrid[-2:3, -2:3]) <= 2.2); la, k = ND.label(ch); note['places where the ground changed kind over more than 1 m from the surveyed edge'] = [f'{k} places, {ch.sum() / 4:.0f} m2 (mended breaks, paved gaps, lot entrances, corner radii)']
     note['clean edges'] = [f'{len(J["walks"])} polygons, {sum(l.length for u in U.values() for l in E.lines_of(u)) / 1000:.1f} km of edge, {n} true corners']
 if __name__ == '__main__':
-    load(json.load(open(D + '/out/downtown.json')))
+    load(json.load(open(f'{dt.HERE}/out/{dt.SITE}.json')))
     for f in (files, buildings, mouths, overlaps, seats, doors, walks, drives, triangles, empty, edges, bays):
         t = time.time(); f(); '--time' in sys.argv and print(f'  {f.__name__} {time.time() - t:.1f} s')
     full = '--list' in sys.argv

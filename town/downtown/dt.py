@@ -327,7 +327,11 @@ class Plan:
             a, b = [A[i] for i in which], [B[i] for i in which]
             if 0 in which and 2 in which and math.dist(a[0][:2], b[0][:2]) + math.dist(a[2][:2], b[2][:2]) > math.dist(a[0][:2], b[2][:2]) + math.dist(a[2][:2], b[0][:2]): b[0], b[2] = b[2], b[0]
             for i, (p, q) in enumerate(zip(a, b)): s.wire(p, q, sag * (1 + .15 * i), .008 if i < 3 else .02)
-    def data(s): return dict(placements=s.items, flats=s.flats, bays=s.bays, doors=s.doors, mouths=s.mouths, models={i[0]: dict(tris=meta(i[0])['tris']) for i in s.items})
+    def data(s):
+        for k, m in enumerate(s.mouths):                                        # an entrance ends at the wall
+            g = Polygon(m); near = [LOCAL[q].poly for q in BTREE.query(g) if LOCAL[q].poly.intersection(g).area > .005]
+            if near: g = max(getattr(q := g.difference(shapely.union_all(near).buffer(.03)), 'geoms', [q]), key=lambda t: t.area); s.mouths[k] = [[round(a, 2) for a in c] for c in list(g.exterior.coords)[:-1]]
+        return dict(placements=s.items, flats=s.flats, bays=s.bays, doors=s.doors, mouths=s.mouths, models={i[0]: dict(tris=meta(i[0])['tris']) for i in s.items})
     def save(s, path):
         used = sorted({i[0] for i in s.items}); M = {}
         for m in used: k = meta(m); M[m] = dict(file=None if m[:5] == 'game/' else ('town/geo/out/kit/' + m[4:] if m[:4] == 'kit/' else f'town/{OWN.get(m, "downtown")}/out/models/' + m) + '.npz', size=[round(v, 2) for v in k['size']], tris=k['tris'], solid=k['solid'], skirt=k['skirt'], lie=k['lie'], kind=k['kind'])

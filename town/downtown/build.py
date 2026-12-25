@@ -1,11 +1,11 @@
 """Builds the makers in models/ -> out/models/<name>.npz and out/models/index.json, and checks them.
-   town/geo/run.sh py ../downtown/build.py [name ...]
+   [SITE=malls] town/geo/run.sh py ../downtown/build.py [name ...]
 A maker has NAME, KIND ('prop' 600/60 triangles, 'large' 2500/250, 'wall' 600/60 and hangs on the plane y=0), lod0(m), lod1(m) and may have
 SOLID: list of (x0,x1,y0,y1) the parts a person bumps into ([] = nothing); default: the whole outline
 SKIRT: how far it reaches below z=0, so it may stand on that much of a slope; LIE: True when it lies on the slope instead of standing upright."""
 import sys, os, glob, json, importlib.util
 from concurrent.futures import ProcessPoolExecutor
-D = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [D + '/../geo/lib', D + '/models']
+D0 = os.path.dirname(os.path.abspath(__file__)); D = os.path.abspath(f'{D0}/../{os.environ.get("SITE", "downtown")}'); sys.path[:0] = [D0 + '/../geo/lib', D0 + '/models']           # SITE=malls builds town/malls/models with the same parts
 import numpy as np, check as C
 from mesh import Mesh, save, load
 BUDGET = dict(prop=(600, 60), large=(2500, 250), wall=(600, 60)); C.BUDGET.update(BUDGET)

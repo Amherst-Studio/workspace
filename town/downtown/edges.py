@@ -444,6 +444,32 @@ def joined(A, B, ST, tol=.012):
     for f in F:
         c = f.representative_point(); k = next((k for k in ('B', 'S', WALK, PAVED, LAWN) for i in T[k][0].query(c, 'within')), LAWN); C.setdefault(k, []).append(f)
     K = [k for k in C if k in A]; q = shapely.coverage_simplify(np.array([only(shapely.union_all(C[k], grid_size=.002)) for k in K]), tol, simplify_boundary=False); return dict(zip(K, eased([only(shapely.make_valid(g)) if not g.is_valid else g for g in q])))
+def weld(G, hid, near=.03):
+    """Corner points closer together than this become one, the same one in every area; a point on a wall or curb line stays."""
+    key = lambda c: (round(c[0], 4), round(c[1], 4)); E = lines_of(hid); T = shapely.STRtree(E); to = {}; held = {}
+    def fixed(k):
+        if k not in held: held[k] = len(T.query(Point(k), 'dwithin', distance=.004)) > 0
+        return held[k]
+    def root(k):
+        while k in to: k = to[k]
+        return k
+    for g in G:
+        for l in lines_of(g):
+            c = np.array(l.coords); d = np.hypot(*(c[1:] - c[:-1]).T)
+            for i in np.flatnonzero(d < near):
+                a, b = root(key(c[i])), root(key(c[i + 1]))
+                if a == b or math.dist(a, b) > near * 1.5 or fixed(a) and fixed(b) and math.dist(a, b) > .02: continue
+                if fixed(a): a, b = b, a
+                to[a] = b
+    ring = lambda r: [root(key(c)) for c in r.coords]
+    def clean(r): q = [c for i, c in enumerate(r) if i == 0 or c != r[i - 1]]; return q if len(q) > 3 else None
+    out = []
+    for g in G:
+        L = []
+        for p in polys(g):
+            e = clean(ring(p.exterior)); e and L.append(only(shapely.make_valid(Polygon(e, [q for i in p.interiors if (q := clean(ring(i)))]))))
+        out.append(only(shapely.union_all(L)))
+    return out
 def eased(G, lo=14, hi=48, cut=.09, skip=None):
     """A last blunt corner in a curve is cut into two halves, or dropped beside a very short side, the same way in every area that has it."""
     key = lambda c: (round(c[0], 4), round(c[1], 4))
@@ -528,3 +554,24 @@ def parts(g, least=.004):
         cut = lambda q: LineString([(c.x, b[1]), (c.x, b[3])] if q is f else [(b[0], c.y), (b[2], c.y)]).intersection(p).length
         for q in min((f, h), key=cut): st += polys(p.intersection(q))
     return out
+def unhook(G, hid, near=.06, limit=12):
+    """Tiny steps left where two outlines were cut on each other: of a knot of points closer than `near`, only the one that bends the line least stays, in every area alike."""
+    key = lambda c: (round(c[0], 3), round(c[1], 3)); T = shapely.STRtree(lines_of(hid)); gone = set(); kept = set()
+    bend = lambda a, b, c: abs((math.degrees(math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0])) + 180) % 360 - 180)
+    for g in G:
+        for l in lines_of(g):
+            c = np.array(l.coords)[:-1]; n = len(c)
+            if n < 8: continue
+            d = np.hypot(*(np.roll(c, -1, 0) - c).T); i = 0
+            while i < n:
+                if d[i] >= near or d[i - 1] < near: i += 1; continue
+                j = i
+                while d[j % n] < near and j - i < 6: j += 1
+                K = [tuple(c[q % n]) for q in range(i, j + 1)]; a, b = c[(i - 1) % n], c[(j + 1) % n]
+                if max(bend(c[(q - 1) % n], c[q % n], c[(q + 1) % n]) for q in range(i, j + 1)) > limit and not any(key(k) in gone | kept or len(T.query(Point(k), 'dwithin', distance=.02)) for k in K):
+                    m = min(K, key=lambda k: bend(a, k, b))
+                    if bend(a, m, b) < limit: kept.add(key(m)); gone |= {key(k) for k in K if k != m}
+                i = j + 1
+    def ring(r):
+        c = [p for p in r.coords[:-1] if key(p) not in gone]; return c if len(c) > 2 else list(r.coords)
+    print('hooks taken out', len(gone)); return [only(shapely.make_valid(shapely.union_all([Polygon(ring(p.exterior), [ring(h) for h in p.interiors]).buffer(0) for p in polys(g)]))) for g in G]
