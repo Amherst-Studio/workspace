@@ -58,13 +58,13 @@ def mesh(name,g,mats,slots):
 def look(eye,aim):return Matrix.Translation(eye)@(Vector(aim)-Vector(eye)).to_track_quat('-Z','Y').to_matrix().to_4x4()
 def valley(m,R,z):
     """What one sees from high up, for the pictures only: fields, woods and the hills to the west. In the game the real map stands there."""
-    F=['#8a8a5a','#a39a62','#75804e','#b0a070','#6f7a48'];S=240
+    F=['#5a5c34','#6e6a3c','#4c5630','#7a7046','#48502c'];S=240
     for i in range(-14,14):
         for j in range(-26,1):
             k=min(1,-j*S/6500);m.poly([(i*S,j*S-S,z),(i*S+S,j*S-S,z),(i*S+S,j*S,z),(i*S,j*S,z)],'paint',lib.mix(R.choice(F),'#a9b8c4',k))
     for i in range(5200):
-        y=-60-3600*R.random()**1.7;x=R.uniform(-1,1)*(80-y*.8);r=R.uniform(4,9)*(1-y/2600);h=r*R.uniform(1.0,1.7);c=lib.mix(R.choice(['#a85a28','#b8792a','#8a3f22','#6b6a34','#5a6a3a']),'#a9b8c4',min(.8,-y/4200));P=[(x+r*math.cos(a+x),y+r*math.sin(a+x),z+h*.45) for a in(0,1.26,2.51,3.77,5.03)]
-        for a,b in zip(P,P[1:]+P[:1]):m.poly([a,b,(x,y,z+h)],'paint',c);m.poly([b,a,(x,y,z)],'paint',lib.shade(c,.6))
+        y=-60-3600*R.random()**1.7;x=R.uniform(-1,1)*(80-y*.8);r=R.uniform(4,9)*(1-y/2600);h=r*R.uniform(1.2,1.9);c=lib.mix(lib.shade(R.choice(['#a85a28','#b8792a','#8a3f22','#6b6a34','#4a5a30','#4a5a30']),R.uniform(.5,.75)),'#7f93a6',min(.75,-y/4600));N=[(q,h*g,r*w) for q,(g,w) in enumerate(((.12,.55),(.4,1),(.72,.78)))];P=[[(x+w*math.cos(a*1.047+x+q),y+w*math.sin(a*1.047+x+q),z+g) for a in range(7)] for q,g,w in N]
+        for a in range(6):[m.poly([P[q][a],P[q][a+1],P[q+1][a+1],P[q+1][a]],'paint',lib.shade(c,(.6,.95)[q]),True) for q in(0,1)];m.poly([P[2][a],P[2][a+1],(x,y,z+h)],'paint',lib.shade(c,1.12),True)
     for d,h0,c in((-6300,230,'#8d9db0'),(-5000,130,'#7f8f98')):                 # two lines of hills
         n=70;H=[h0*(.55+.3*math.sin(i*.31+d)+.18*math.sin(i*.83+d*.7)+.06*R.random()) for i in range(n+1)]
         for i in range(n):x0,x1=(-1+2*i/n)*5600,(-1+2*(i+1)/n)*5600;m.poly([(x1,d,z),(x0,d,z),(x0,d,z+H[i]+40),(x1,d,z+H[i+1]+40)],'glow' if 0 else 'paint',c)
@@ -88,7 +88,9 @@ def scene(room,when,own):
         return {a:(v if a=='colors' else v[k]) for a,v in g.items()}
     class M(dict):
         def __missing__(s,k):return gm
-    high=pl['floor']>20;fh=-pl['floor']-.02;blk={}
+    high=pl['floor']>20
+    if high:gn.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=0
+    fh=-pl['floor']-.02;blk={}
     for b in B:
         o=b['origin'];dx,dy=o[0]-pl['x'],-(o[1]-pl['y'])
         if math.hypot(dx,dy)>(1600 if high else 75) or (b['id']==d['record'] and not own):continue

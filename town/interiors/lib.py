@@ -204,7 +204,7 @@ class Room:
     # ---- openings
     def window(s,w,u,wd,z0,z1,depth=.18,bars=(1,1),frame='#e8e2d2',sill=True,case=.09,stool=.14):
         w.holes.append((u-wd/2,u+wd/2,z0,z1));m=Mesh();a,b=u-wd/2,u+wd/2;f=frame;d=depth
-        for q in([(a,0,z0),(a,0,z1),(a,d,z1),(a,d,z0)],[(b,d,z0),(b,d,z1),(b,0,z1),(b,0,z0)],[(a,0,z1),(b,0,z1),(b,d,z1),(a,d,z1)],[(a,d,z0),(b,d,z0),(b,0,z0),(a,0,z0)]):m.poly(q,'paint',shade(f,.95))
+        for q in([(a,0,z0),(a,0,z1),(a,d,z1),(a,d,z0)],[(b,d,z0),(b,d,z1),(b,0,z1),(b,0,z0)],[(a,0,z1),(b,0,z1),(b,d,z1),(a,d,z1)],*([] if sill else [[(a,d,z0),(b,d,z0),(b,0,z0),(a,0,z0)]])):m.poly(q,'paint',shade(f,.95))
         e=.05
         for x0,x1,zz0,zz1 in((a,a+e,z0,z1),(b-e,b,z0,z1),(a+e,b-e,z0,z0+e*1.3),(a+e,b-e,z1-e,z1)):m.box(x0,x1,d-.05,d,zz0,zz1,'paint',f,'b')
         nx,nz=bars

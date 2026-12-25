@@ -73,8 +73,8 @@
   ]
  ],
  "budget": {
-  "triangles": 30643,
-  "of_the_room": 18679,
+  "triangles": 31051,
+  "of_the_room": 19087,
   "models": {
    "counter~1.5~b9bcbc~0.5~0.92~True~c9cccc": 208,
    "mug_row~6": 768,
@@ -4695,7 +4695,7 @@
     0.639
    ],
    "kelvin": 2700,
-   "lumen": 2700,
+   "lumen": 2300,
    "size": 0.45,
    "range": 9,
    "shadow": true,
@@ -4713,7 +4713,7 @@
     0.639
    ],
    "kelvin": 2700,
-   "lumen": 2300,
+   "lumen": 1900,
    "size": 0.45,
    "range": 9,
    "shadow": false,
@@ -4731,7 +4731,7 @@
     0.639
    ],
    "kelvin": 2700,
-   "lumen": 2500,
+   "lumen": 2100,
    "size": 0.45,
    "range": 9,
    "shadow": false,
@@ -4749,7 +4749,7 @@
     0.639
    ],
    "kelvin": 2700,
-   "lumen": 2500,
+   "lumen": 2100,
    "size": 0.45,
    "range": 9,
    "shadow": true,
@@ -4767,7 +4767,7 @@
     0.639
    ],
    "kelvin": 2700,
-   "lumen": 2300,
+   "lumen": 1900,
    "size": 0.45,
    "range": 9,
    "shadow": false,
@@ -4785,7 +4785,7 @@
     0.639
    ],
    "kelvin": 2700,
-   "lumen": 2600,
+   "lumen": 2100,
    "size": 0.45,
    "range": 9,
    "shadow": false,

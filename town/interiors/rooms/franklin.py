@@ -19,7 +19,7 @@ def build():
     p=r.partition(-14.4,12.05,7.7,12.05,.14,('tile','#e6dcc2'),('paint','#d8d4c4'),('#4a3428',.14),None);q=lambda X:p.u(X,12.05)
     r.door(p,q(5.6),.95,2.1,'solid',.14,'#7a5230',RED,floor='#77716a');r.shell2(p)
     # ---- the line: three counters, boards over them, trays at its start
-    for i,x in enumerate((-7.6,-3.4,.8)):r.put('serving',x,10.1,0,L=3.2,seed=1+i%3,body=RED);r.hang('menu_board',p,q(x),2.05,name=f'line_{i}',w=1.75,frame='#7a5230')
+    for i,x in enumerate((-7.6,-3.4,.8)):r.put('serving',x,10.1,0,L=3.2,seed=1+i%3,body=RED);r.hang('menu_board',p,q(x),1.66,name=f'line_{i}',w=1.75,frame='#7a5230')
     r.put('tray_cart',-10.2,10.0,0);r.put('tray_cart',-10.85,10.0,0);r.hang('paper',p,q(-10.5),1.75,name='trays',sheet='sign',w=.7);r.hang('picture',p,q(-3.4),2.76,name='name',sheet='sign',w=3.0,f=.03,frame='#7a5230')
     r.put('drinks',3.6,11.62,0,w=1.5);
     for x in(-9.45,-5.5,-1.3):r.put('counter',x,11.72,0,L=1.5,d=.5,h=.92,body='#b9bcbc',top='#c9cccc',stone=True);r.put('mug_row',x-.2,11.7,0,.92,n=6)
@@ -52,7 +52,9 @@ def build():
     for x,k in((-11.35,'#7a2a26'),(-5.55,'#3f5a4f'),(-.0,'#c08a2a')):r.put('banner',x,6.8,0,3.1,w=.95,h=1.0,color=k)
     for i,(y,k,w_) in enumerate(((3.4,'hill_0',1.5),(5.7,'light_2',1.15),(7.9,'hill_2',1.5),(10.1,'map',1.2))):r.hang('picture',L,L.u(y),1.5,name=k,w=w_,f=.05,frame='#7a5230')
     for i,(y,k,w_) in enumerate(((3.2,'poster_owls',.5),(3.95,'poster_dance',.5),(4.7,'poster_kazoo',.5),(5.45,'poster_tuba',.5))):r.hang('paper',R,R.u(y),1.85,name=k,w=w_,tilt=(-1)**i)
-    r.hang('picture',R,R.u(8.9),1.7,name='cap',sheet='sign',w=1.3,f=.03,frame='#7a5230');r.hang('clock',p,q(-5.5),2.25,r=.2,t=(12,34));r.put('coat_rack',-13.95,11.3,30);r.put('coat_rack',7.2,11.4,-20);r.put('plant',-13.85,2.2,0,h=1.35,seed=2);r.put('plant',7.15,2.2,0,h=1.25,seed=5);r.put('bin_',-12.1,11.6,0,color='#4a4a48',h=.85,r=.24);r.put('bin_',-12.7,11.6,0,color='#3f5a4f',h=.85,r=.24);
+    r.hang('picture',R,R.u(8.9),1.7,name='cap',sheet='sign',w=1.3,f=.03,frame='#7a5230')
+    for y in(2.95,5.95,8.75):r.put('beam',-3.35,y,0,3.25,L=22.0)
+    r.hang('clock',p,q(-5.5),2.25,r=.2,t=(12,34));r.put('coat_rack',-13.95,11.3,30);r.put('coat_rack',7.2,11.4,-20);r.put('plant',-13.85,2.2,0,h=1.35,seed=2);r.put('plant',7.15,2.2,0,h=1.25,seed=5);r.put('bin_',-12.1,11.6,0,color='#4a4a48',h=.85,r=.24);r.put('bin_',-12.7,11.6,0,color='#3f5a4f',h=.85,r=.24);
     r.put('mat',0,1.35,0,w=2.6,d=1.7,color='#3a3632');r.put('plant',-2.85,2.25,0,h=1.1,seed=7);r.put('plant',2.85,2.25,0,h=1.0,seed=9)
     for n_,x,y,w in(('path',-.2,3.4,2.0),('path',-.2,6.6,2.0),('path',-5.5,9.5,2.2),('scuff',-1.1,9.4,1.6),('path',-9.2,9.5,2.2),('scuff',-.4,5.2,1.6),('stain',-3.0,9.2,.5),('dirt',-10.5,9.5,1.6)):r.decal(n_,x,y,w,w*(1.4 if n_=='path' else 1),z=.004+.0012*(n_!='path'))
     r.shadows()
@@ -61,7 +63,7 @@ def build():
         for y in(4.45,7.45):r.put('pendant',x,y,0,3.25,drop=.85,shade_=RED,r=.3)
     for y in(4.0,7.6):r.put('pendant',0,y,0,3.25,drop=.7,shade_='#c08a2a',r=.3)
     for y in(4.7,8.9):r.put('pendant',5.5,y,0,3.25,drop=.85,shade_=RED,r=.3)
-    for i,(x,y,l) in enumerate(((-11.35,4.45,2700),(-11.35,7.45,2300),(-5.55,4.45,2500),(-5.55,7.45,2500),(0,5.8,2300),(5.5,6.4,2600))):r.light(x,y,2.15,2700,l,.45,9,i in(0,3),of='two lamps over the tables')
+    for i,(x,y,l) in enumerate(((-11.35,4.45,2300),(-11.35,7.45,1900),(-5.55,4.45,2100),(-5.55,7.45,2100),(0,5.8,1900),(5.5,6.4,2100))):r.light(x,y,2.15,2700,l,.45,9,i in(0,3),of='two lamps over the tables')
     r.light(-5.4,10.7,2.6,2900,1700,.5,8,of='lamps of the counters');r.light(.9,10.7,2.6,2900,1500,.5,8,of='lamps of the counters')
     r.info['spawn']=dict(x=0,y=2.0,yaw=180);r.spot('stand',-7.6,11.0,0,'staff',does='till');r.spot('stand',-3.4,11.0,0,'staff',does='serve');r.spot('stand',.8,11.0,0,'staff',does='serve');r.spot('stand',-7.6,9.25,180,does='order')
     r.act('buy',-7.6,9.25,180,'a tray of something hot',goods=[['burger',6],['stew',5],['squash',3]]);r.act('take',-10.2,9.35,180,'a tray',item='tray');r.act('look',-8.3,5.65,-90,'the tower of bowls, without breathing');r.act('read',-9.9,4.45,0,'the note on the birthday table');r.act('talk',-2.75,5.65,90,'whoever eats here');r.act('pour',3.6,10.95,180,'something to drink')

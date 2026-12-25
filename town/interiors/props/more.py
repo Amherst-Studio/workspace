@@ -174,7 +174,7 @@ FOOD=[('#c9742a',.03),('#8a9a3a',.02),('#e4d8a0',.03),('#a8442c',.02),('#6a3a1c'
 @prop()
 def serving(m,L=3.2,d=.85,seed=1,body='#7a2a26'):
     """Hot counter: pans under glass, warm lamps above, a rail for the trays at -Y."""
-    r=random.Random(seed);m.box(-L/2,L/2,-d/2+.22,d/2,.0,.88,'paint',body,'du');m.box(-L/2,L/2,-d/2+.2,d/2,.86,.9,'metal',ST,'d');[m.tube((-L/2,-d/2+y,.84),(L/2,-d/2+y,.84),.012,.012,6,'chrome','#c9cccc') for y in(.03,.09,.15)]
+    r=random.Random(seed);m.box(-L/2,L/2,-d/2+.22,d/2,.0,.88,'paint',body,'du');m.box(-L/2,L/2,-d/2+.2,d/2,.86,.9,'metal',ST,'d');[m.box(x-.035,x+.035,-d/2+.205,-d/2+.22,.1,.78,'grain','#8a5a34','bud') for x in np.linspace(-L/2+.08,L/2-.08,int(L/.16))];[m.tube((-L/2,-d/2+y,.84),(L/2,-d/2+y,.84),.012,.012,6,'chrome','#c9cccc') for y in(.03,.09,.15)]
     for i in range(3):x=-L/2+.15+(L-.3)*i/2;m.box(x-.015,x+.015,-d/2+.02,-d/2+.22,.8,.83,'metal',ST)
     n=int(L/.4)
     for i in range(n):
@@ -236,10 +236,10 @@ def laptop(m,color='#a9abab'):
     m.box(-.155,.155,-.11,.11,0,.014,'metal',color,'d',.004);m.box(-.135,.135,-.03,.09,.014,.0155,'paint','#23211f','d');q=Mesh();q.box(-.155,.155,0,.008,0,.21,'metal',color);q.quad(-.145,.145,.012,.2,-.0015,'glow','#a8b8c0');m.add(q,(0,.11,.012),0,1,-14)
 @prop(solid=())
 def sleeping_bag(m,color='#3f5a6a'):
-    soft(m,-.36,.36,-.95,.95,.0,.15,.07,color,'weave',puff=.05);soft(m,-.25,.25,.62,1.0,.12,.25,.06,'#d8d0bc','weave',puff=.03,dent=.02);soft(m,-.37,.37,-.1,.3,.13,.2,.03,shade(color,1.35),'weave',puff=.02)
+    soft(m,-.36,.36,-.95,.95,.0,.2,.09,color,'weave',puff=.05);soft(m,-.25,.25,.62,1.0,.16,.3,.06,'#d8d0bc','weave',puff=.03,dent=.02);soft(m,-.38,.38,-.15,.4,.17,.27,.045,shade(color,1.35),'weave',puff=.02)
 @prop(solid=())
 def paper_chain(m,L=3.0,n=44,sag=.35):
-    C=['#b5382a','#e4d8b0','#3f6f73','#d9a03a','#6a4a7a'];k=6
+    C=['#f4efe0','#ece2c8','#f4efe0','#e0b050','#f0e8d4'];k=6
     for i in range(n):
         t=(i+.5)/n;x=-L/2+L*t;z=-4*sag*t*(1-t);r=L/n*.72
         for j in range(k):

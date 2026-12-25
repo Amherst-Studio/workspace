@@ -15,7 +15,7 @@ def build():
         access=dict(way='lift',why='The room lies high in the tower: fade at the street door, a ride, and the lift doors open here.',measured='street doors, window places and window heights are measured on the model of this repository; the game has a hand-made original here, so compare on the build machine'),sun=235)
     r.info['entry']=[out(16.4,18.5,-2.0,163.6,'north'),out(106.4,-15.7,1.53,253.6,'east')];X=(-6.7,-3.35,0,3.35);r.info['outer_windows']=[dict(x=x,width=1.1,z0=.75,z1=2.65,glass=.5) for x in X]
     r.info['door']=dict(width=1.1,height=2.1,wall=0,at=[2.35,9.8,-1]);F=r.wall(0,.9);B=r.wall(-2,9.8);L=r.wall(-8.3,5);R=r.wall(5.1,5)
-    for x in X:r.window(F,F.u(x),1.12,.78,2.62,.38,(1,0),'#4a4d4c',case=0,stool=.12)
+    for x in X:r.window(F,F.u(x),1.12,.78,2.62,.38,(1,0),'#7a7a70',case=0,stool=.12)
     r.shell(('plaster',CREAM),('weave','#5d625a','#565b55'),('plaster','#e6e0d0'),('#3a3a38',.12),None,None,cell=.6)
     # ---- the lifts
     for x in(2.35,4.05):r.hang('lift_door',B,B.u(x),0,name='floor')
@@ -40,6 +40,7 @@ def build():
     r.story('Carrel 12 is lived in: a sleeping bag, a lamp, a plant, five cups and a door mat.',-5.4,1.6,1.0)
     # ---- by the windows
     r.hang('paper',F,F.u(.26),1.55,-.355,name='house',sheet='sign',w=.3,tilt=-4);r.story('A note on the glass points at one of the lights in the valley: my house. The light is on. Who is in it?',.26,.6,1.55);r.put('armchair',3.75,1.95,148,cloth='#8a4a2a');r.put('round_table',4.7,1.5,0,r=.24,h=.5,top='#6b3f22');r.put('cup',4.68,1.45,0,.5);r.put('plant',4.7,2.75,0,h=1.2,seed=8,pot='#8a6a34')
+    r.put('rug',-1.85,5.15,0,w=2.3,d=1.7,color='#7a3a2a');r.put('armchair',-2.45,5.75,18,cloth='#4c6152');r.put('armchair',-1.25,5.75,-16,cloth='#7a5a34');r.put('round_table',-1.85,4.95,0,r=.3,h=.46,top='#6b3f22');r.put('book_stack',-1.95,5.02,30,.46,n=4,seed=12);r.put('cup',-1.7,4.88,0,.46,color='#a8442c')
     # ---- the long table
     r.put('reading_table',1.35,5.3,0,L=2.5,wood=OAK)
     for i in range(3):
@@ -48,12 +49,12 @@ def build():
     r.put('open_book',.55,5.02,180,.766);r.put('laptop',2.2,5.58,0,.766);r.put('book_stack',1.0,5.6,15,.766,n=6,seed=7);r.put('book_stack',2.35,5.0,60,.766,n=4,seed=9);r.put('flat_paper',1.4,5.05,170,.766,name='mag_1',w=.18);r.put('cup',1.72,5.0,30,.766,saucer=False)
     r.hang('picture',R,R.u(6.0),1.35,name='thesis',sheet='sign',w=1.7,f=.03,frame='#8f9290');r.story('On the board: thesis 97 percent, and it has been 97 since May. Still to do: the end.',5.0,6.0,1.7)
     r.hang('picture',R,R.u(3.9),1.4,name='hill_2',w=1.1,f=.04,frame='#6a5a44');r.hang('picture',R,R.u(7.9),1.45,name='map',w=.95,f=.03,frame='#6a5a44');r.put('bin_',4.8,8.9,0,color='#4a4a48');r.put('coat_rack',4.7,4.75,60);
-    for q,x,y,w in(('path',2.3,8.4,1.5),('path',-.6,7.3,1.6),('path',-.6,3.6,1.6),('path',-5.45,6.4,1.0),('scuff',1.35,4.2,1.2)):r.decal(q,x,y,w,w*(1.4 if q=='path' else 1),z=.004+.0015*(q!='path'))
+    for q,x,y,w in(('scuff',1.35,4.2,1.2),('stain',-.4,7.9,.35),('stain',-3.4,3.3,.25)):r.decal(q,x,y,w,w*(1.4 if q=='path' else 1),z=.004+.0015*(q!='path'))
     r.shadows()
     # ---- light
-    for i,(x,y) in enumerate(((-5.45,6.6),(-1.5,7.3),(2.4,7.6),(-1.6,3.1))):r.put('tube_light',x,y,90 if i!=0 else 0,2.95,L=1.5,color='#ffeccc');r.light(x,y,2.78,3100,(900,900,900,620)[i],.4,7,i in(1,),of='tube light')
+    for i,(x,y) in enumerate(((-5.45,6.6),(-1.5,7.3),(2.4,7.6),(-1.6,3.1))):r.put('tube_light',x,y,90 if i!=0 else 0,2.95,L=1.5,color='#ffeccc');r.light(x,y,2.78,3100,(1150,1150,1150,800)[i],.4,7,i in(1,),of='tube light')
     r.light(1.35,5.3,1.5,2600,700,.35,5,True,of='the lamps of the long table');r.light(-5.02,1.75,1.3,2600,330,.25,3.5,of='carrel lamps');r.light(1.67,1.75,1.3,2600,330,.25,3.5,of='carrel lamps');r.light(-6.72,1.45,.75,2400,230,.07,3.5,of='lamp on the crate')
-    r.info['spawn']=dict(x=2.35,y=8.9,yaw=0);r.spot('stand',-5.45,5.6,-90,does='browse');r.spot('stand',-3.0,6.2,90,does='browse');r.spot('stand',-7.3,6.6,90,does='browse');r.spot('stand',0,1.75,0,does='look out')
-    r.act('look',0,1.7,0,'the valley, all the way to the hills');r.act('read',4.2,6.35,-90,'the board with the thesis');r.act('sit',-1.15,2.05,0,'an hour of quiet study; time passes');r.act('talk',-5.02,2.6,0,'whoever lives in carrel 12');r.act('ride',2.35,9.2,180,'the lift down to the street');r.act('take',-3.0,5.2,90,'a book on knots',item='book')
+    r.info['spawn']=dict(x=2.35,y=8.9,yaw=0);r.spot('stand',-5.45,5.6,-90,does='browse');r.spot('stand',-3.35,5.3,90,does='browse');r.spot('stand',-7.3,6.6,90,does='browse');r.spot('stand',0,1.75,0,does='look out')
+    r.act('look',0,1.7,0,'the valley, all the way to the hills');r.act('read',4.2,6.35,-90,'the board with the thesis');r.act('sit',-1.15,2.05,0,'an hour of quiet study; time passes');r.act('talk',-5.02,2.6,0,'whoever lives in carrel 12');r.act('ride',2.35,9.2,180,'the lift down to the street');r.act('take',-3.3,6.4,90,'a book on knots',item='book')
     r.view('lift',(2.9,9.0,1.64),(-1.6,2.2,1.1),82);r.view('window',(.75,3.1,1.6),(-.55,.4,1.35),66);r.view('carrel',(-2.6,3.9,1.6),(-6.6,1.2,.8),74);r.view('stacks',(3.9,3.4,1.62),(-4.6,6.6,1.2),74);return r
 if __name__=='__main__':build().save()
