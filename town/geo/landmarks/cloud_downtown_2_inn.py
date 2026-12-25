@@ -116,7 +116,7 @@ def draw(m,b,lod,pieces):
     P=[(-2.0,10.02),(-2.0,n1),(-.75,n1),(1.35,n1),(2.58,n1)];Q=[(4.15,n2),(5.7,n2),(7.12,n2),(7.12,9.05)]
     posts(m,P+Q,F0,3.55,.1,TR)
     for a,c in (((-2.0,9.86),(-2.0,n1)),((-2.0,n1),(2.58,n1)),((2.58,n1),(2.58,n2)),((2.58,n2),(7.12,n2)),((7.12,n2),(7.12,8.9))):
-        f=Mesh();L=math.dist(a,c);k=.08 if abs(c[0]-a[0])<.1 else -.08;bx(f,k,L-k,-.08,.08,3.3,3.55,TR,'wood');m.add(f,at=(a[0],a[1],0),yaw=math.atan2(c[1]-a[1],c[0]-a[0]))
+        f=Mesh();L=math.dist(a,c);k=.08 if abs(c[0]-a[0])<.1 else -.08;bx(f,k,L-k,-.08,.08,3.3,3.55,TR,'wood','');m.add(f,at=(a[0],a[1],0),yaw=math.atan2(c[1]-a[1],c[0]-a[0]))
     for a,c in ((P[0],P[1]),(P[1],P[2]),(P[3],P[4]),((2.58,n2),Q[0]),*zip(Q,Q[1:])):balustrade(m,a,c,F0,.86,TR,.16)
     # little gable over the entry
     m.poly([(2.6,11.6,3.5),(-2.0,11.6,3.5),(.32,11.6,4.79)],'wall_shingle',SH)

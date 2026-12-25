@@ -89,14 +89,29 @@ def roof(m,bodies,lod,soffit=True):
         if b.thick<=0:continue
         g=shp.geometry.polygon.orient(g);edge=b.poly.exterior
         for r in (g.exterior,*g.interiors):
-            C=list(r.coords)
-            for a,c in zip(C,C[1:]):
+            C=[]
+            for a,c in zip(r.coords,list(r.coords)[1:]):                   # cut where another roof begins or ends beside this edge
+                L=math.dist(a,c);t={0.,1.}
+                if L>.06:
+                    ln=LineString([(a[0]+(c[1]-a[1])/L*.05,a[1]-(c[0]-a[0])/L*.05),(c[0]+(c[1]-a[1])/L*.05,c[1]-(c[0]-a[0])/L*.05)])
+                    for e_ in [o.poly.exterior for o in bodies if o is not b]+([x.exterior for x in parts(b.own.buffer(-.02))] if b.own is not None else []):
+                        k=e_.intersection(ln);t|={ln.project(Point(q_))/ln.length for g_ in getattr(k,'geoms',[k]) for q_ in getattr(g_,'coords',[])}
+                t=sorted(t);t=[x for i,x in enumerate(t) if i==0 or x-t[i-1]>.03/max(L,.03)];t[-1]=1.
+                C+=[((a[0]+(c[0]-a[0])*x,a[1]+(c[1]-a[1])*x),(a[0]+(c[0]-a[0])*y,a[1]+(c[1]-a[1])*y)) for x,y in zip(t,t[1:])]
+            for a,c in C:
                 L=math.dist(a,c)
                 if L<.03 or edge.distance(Point((a[0]+c[0])/2,(a[1]+c[1])/2))>.004:continue
                 x,y=(a[0]+c[0])/2+(c[1]-a[1])/L*.05,(a[1]+c[1])/2-(c[0]-a[0])/L*.05
                 if b.poly.contains(Point(x,y)):continue
-                if any(o is not b and o.poly.contains(Point(x,y)) and o.z(x,y)>z(x,y)-.02 for o in bodies):continue
-                if b.own is not None and b.own.buffer(-.02).contains(Point(x,y)):continue
+                if any(o is not b and o.poly.contains(Point(x,y)) and z(x,y)-.02<o.z(x,y)<z(x,y)+.6 for o in bodies):continue
+                if b.own is not None and b.own.buffer(-.02).contains(Point(x,y)):   # ends inside the house, above a lower roof: close the gap
+                    ot=[o for o in bodies if o is not b and o.poly.buffer(-.01).contains(Point(x,y))]
+                    if ot:
+                        n_=((c[1]-a[1])/L*.05,-(c[0]-a[0])/L*.05);sl,co=getattr(b,'cheek',None) or ('wood',b.trim)
+                        lo_=profile(ot,(a[0]+n_[0],a[1]+n_[1]),(c[0]+n_[0],c[1]+n_[1]),-.08);hi_=[[(0.,z(*a)-.002),(L,z(*c)-.002)]]
+                        lo_=[[(p_[0],p_[1] if p_[1]>-90 else at(hi_,min(p_[0],L-1e-4))) for p_ in q_] for q_ in lo_]
+                        face(m,a[:2],c[:2],lambda f,L_:upwall(f,lo_,hi_,co,[],1,sl))
+                        continue
                 m.poly([(*a,z(*a)-b.thick),(*c,z(*c)-b.thick),(*c,z(*c)),(*a,z(*a))],'wood',b.trim)
         if soffit and b.own is not None and (not lod or b.own.area<.1):
             s_=g.difference(b.own.buffer(-.01))
@@ -118,14 +133,14 @@ def profile(bodies,p0,p1,off=0.):
             for c in getattr(g,'coords',[]):
                 x=(c[0]-p0[0])*ux+(c[1]-p0[1])*uy
                 if .01<x<L-.01:t.add(x)
-    def h(x):
-        u,v=p0[0]+ux*x-uy*.03,p0[1]+uy*x+ux*.03;pt=Point(u,v)       # a hair inside the wall
+    def h(x,xm):
+        u,v=p0[0]+ux*xm-uy*.03,p0[1]+uy*xm+ux*.03;pt=Point(u,v)     # a hair inside the wall; which roofs cover a piece is asked at its middle
         z=[min(k*x+c for k,c in [(p[0]*ux+p[1]*uy,p[0]*p0[0]+p[1]*p0[1]+p[2]) for p in b.planes]) for b in bodies if b.poly.buffer(.04).contains(pt)]
         return max(z)+off if z else None
     t=sorted(t);O=[]
     for a,b in zip(t,t[1:]):
         if b-a<.004:continue
-        e=min(.002,(b-a)/4);za,zb=h(a+e),h(b-e)
+        e=min(.002,(b-a)/4);za,zb=h(a+e,(a+b)/2),h(b-e,(a+b)/2)
         if za is None or zb is None:za=zb=-99.
         k=(zb-za)/(b-a-2*e);O+=[(a,za-k*e),(b,zb+k*e)]
     R=[]                                                              # merge straight neighbours

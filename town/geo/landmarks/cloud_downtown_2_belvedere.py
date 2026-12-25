@@ -33,6 +33,7 @@ def draw(m,b,lod,pieces):
     cx,cy=9.45,-3.72;oct_=Polygon([(cx+3.1/math.cos(math.pi/8)*math.cos(math.pi/8+k*math.pi/4),cy+3.1/math.cos(math.pi/8)*math.sin(math.pi/8+k*math.pi/4)) for k in range(8)])
     por=Body(out(Polygon([(-11.5,-6.65),(10.5,-6.65),(10.5,3.0),(7.9,3.0),(7.9,-2.4),(-11.5,-2.3)])),[S_(-6.3,3.42,.235),E_(10.17,3.48,.34)],**{**H,'thick':.16})
     pav=Body(out(oct_),[(-.75*math.cos(k*math.pi/4),-.75*math.sin(k*math.pi/4),5.55+.75*(math.cos(k*math.pi/4)*cx+math.sin(k*math.pi/4)*cy)) for k in range(8)],**{**H,'thick':.16})
+    for x in (e,w,cen,wg):x.cheek=('clapboard',CO)
     hb=[e,w,cen,wg]
     Z=tile(R,[('cup',(-1.05,2.55,.85,3.85),0,dict(bodies=[cup])),('ne',(7.93,10.3,3.0,5.95),0,dict(bodies=[ne])),('back',(7.93,10.3,5.95,8),0,dict(void=True)),
               ('w',[(-11.3,-2.35),(-5.5,-2.35),(-5.5,8),(-11.3,8)],0,dict(bodies=hb)),('e',[(-5.5,-2.60),(-2.05,-2.60),(-2.05,-3.05),(3.62,-3.05),(3.62,-2.60),(7.93,-2.60),(7.93,8),(-5.5,8)],0,dict(bodies=hb))],
@@ -106,7 +107,7 @@ def draw(m,b,lod,pieces):
         balustrade(m,a,c,F0,.86,TR,.17)
     for u,v in P:                                                          # small brackets
         for t in (-1,1):
-            if abs(v+6.1)<.1 and -11.1<u+t*.4<10.8:m.poly([(u+t*.09,v-.025,3.0),(u+t*.42,v-.025,3.0),(u+t*.09,v-.025,2.62)][::t],'wood',TR);m.poly([(u+t*.09,v+.025,3.0),(u+t*.42,v+.025,3.0),(u+t*.09,v+.025,2.62)][::-t],'wood',TR)
+            if abs(v+6.1)<.1 and -11.1<u+t*.4<10.8:m.poly([(u+t*.09,v-.025,3.0),(u+t*.42,v-.025,3.0),(u+t*.09,v-.025,2.62)][::-t],'wood',TR);m.poly([(u+t*.09,v+.025,3.0),(u+t*.42,v+.025,3.0),(u+t*.09,v+.025,2.62)][::t],'wood',TR)
     flight(m,(-.55,-6.34),(2.2,-6.34),F0,min(g(0,-7),g(2,-7)),rail=None)
     flight(m,(10.2,-.6),(10.2,1.3),F0,g(10.4,.5),rail=None)
     # the back porch of two floors on the west side
