@@ -66,7 +66,7 @@ def beam(m,a,b,z0,z1,w=.3,color=WHITE):
 
 def surround(f,x,w,z0,h,color=WHITE,kind='pediment',lights=False):
     """Door frame that stands out from the wall: pilasters, a lintel, and a triangular, broken-scroll or flat top."""
-    r=w/2+(.62 if lights else .16);z1=z0+h+.12
+    r=w/2+(.16 if not lights else .62 if lights is True else lights);z1=z0+h+.12
     for s_ in (-1,1):bx(f,min(x+s_*r,x+s_*(r+.26)),max(x+s_*r,x+s_*(r+.26)),0,.13,z0,z1,color,'wood');bx(f,min(x+s_*(r-.03),x+s_*(r+.29)),max(x+s_*(r-.03),x+s_*(r+.29)),0,.17,z1-.16,z1-.004,color,'wood','')
     bx(f,x-r-.3,x+r+.3,0,.17,z1,z1+.32,color,'wood');bx(f,x-r-.4,x+r+.4,0,.28,z1+.32,z1+.42,color,'wood','')
     if kind=='pediment':pediment(f,x,2*r+.8,z1+.424,.62,color,.26)
