@@ -17,6 +17,8 @@ namespace Amherst
         {
             var d = new DirectoryInfo(AppContext.BaseDirectory); while (d != null && !File.Exists(d.FullName + "/PEOPLE.md")) d = d.Parent; Root = d == null ? "town/people" : d.FullName; habits = Habits();
             if (args.Length > 0 && args[0] == "cars") return Cars(args);
+            if (args.Length > 0 && args[0] == "drive") return Drive(args);
+            if (args.Length > 0 && args[0] == "junction") return Junction(args);
             Case(); Slices(); Scenes(args.Length > 0 ? int.Parse(args[0]) : 1); Console.WriteLine(ok ? "all passed" : "SOME FAILED"); return ok ? 0 : 1;
         }
 
@@ -54,7 +56,7 @@ namespace Amherst
             }
             Test("the day: 40 parties, their goals and ways", bad == 0 && far < .01, $"{bad} differ, middle of the ways within {far:0.0000} m {first}");
 
-            core = new People13Core(area, habits, 1, 11.8, 128) { useNetwork = true }; Array.Clear(core.world.now, 0, core.world.now.Length); int i = 0; for (int k = 0; k < 128; k++) core.party[k].body = false; for (int k = 0; k < 96; k++) core.bodyOf[k] = -1;
+            core = new People13Core(area, habits, 1, 11.8, 128) { useNetwork = true }; Array.Clear(core.world.now, 0, core.world.now.Length); for (int k = 96; k < 160; k++) { core.world.now[k].length = 4.8f; core.world.now[k].width = 1.8f; } int i = 0; for (int k = 0; k < 128; k++) core.party[k].body = false; for (int k = 0; k < 96; k++) core.bodyOf[k] = -1;
             var slotParty = new int[96]; var ways = c.GetProperty("ways"); foreach (var b in c.GetProperty("bodies").EnumerateArray())
             {
                 ref var m = ref core.world.now[i]; m.here = b.GetProperty("here").GetBoolean(); m.x = F(b, "x"); m.y = F(b, "y"); m.heading = F(b, "heading"); m.speed = F(b, "speed"); int mem = I(b, "member"), size = I(b, "size"), id = I(b, "party"); core.stand[i] = !b.GetProperty("walking").GetBoolean(); core.pend[i] = false;
@@ -64,7 +66,7 @@ namespace Amherst
                 i++;
             }
             i = 0; foreach (var b in c.GetProperty("cars").EnumerateArray()) { if (b.GetProperty("here").GetBoolean()) core.world.Car(i, F(b, "x"), F(b, "y"), F(b, "heading"), F(b, "speed")); i++; }
-            core.StepParts(1); core.See(); double[] big = new double[5]; string where = ""; var want = c.GetProperty("expect");
+                        core.StepParts(1); core.See(); double[] big = new double[5]; string where = ""; var want = c.GetProperty("expect");
             void Near(int k, int body, int j, double a, double b) { double v = Math.Abs(a - b); if (v > 5e-3 && where == "") where = $"body {body} part {k} number {j}: {a:0.0000}, expected {b:0.0000}"; big[k] = Math.Max(big[k], v); }
             foreach (var e in want.EnumerateArray()) { int b = I(e, "body"); Near(0, b, 0, core.s[b], F(e, "s")); Near(0, b, 1, core.round[b], F(e, "round")); for (int k = 0; k < 76; k++) Near(1, b, k, core.input[b * 76 + k], e.GetProperty("inputs")[k].GetSingle()); }
             core.useNetwork = false; core.Steer(); foreach (var e in want.EnumerateArray()) { int b = I(e, "body"); var v = e.GetProperty("rules"); Near(2, b, 0, core.goAcc[b], v[0].GetSingle()); Near(2, b, 1, core.goTurn[b], v[1].GetSingle()); Near(2, b, 2, core.goStand[b] ? 1 : 0, v[2].GetSingle()); }

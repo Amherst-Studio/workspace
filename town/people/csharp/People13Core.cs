@@ -11,7 +11,7 @@ namespace Amherst
 {
     internal enum Role13 : byte { Walker, Driver }
     /// What somebody is about to do, for the others to read.
-    internal enum Intent13 : byte { Go, Wait, StepOut, Cross, Yield, TurnLeft, TurnRight, Stop, Park }
+    internal enum Intent13 : byte { Go, Wait, StepOut, Cross, Yield, TurnLeft, TurnRight, Stop, Park, MyTurn }
     internal enum Pose13 : byte { Walk, Jog, Wait, Chat, Sit, Phone }
 
     /// One person or one car. Both kinds share this record.
@@ -680,20 +680,20 @@ namespace Amherst
                         float cc = Cos(o.heading), cn = Sin(o.heading), det = cc * ey - cn * ex;
                         if (Math.Abs(det) >= .25f)
                         {
-                            float qx = ax - o.x, qy = ay - o.y, u = (qx * ey - qy * ex) / det, m = (qx * cn - qy * cc) / det, cv = o.speed;        // u: metres of the car to my line; m: where on it
-                            if (u < 80 && m - me > -1.2f && u > -14)
+                            float qx = ax - o.x, qy = ay - o.y, u = (qx * ey - qy * ex) / det, m = (qx * cn - qy * cc) / det, cv = o.speed, nose = (float)(o.length * .5 - .2), tail = nose + .4f;        // u: metres of the car to my line; m: where on it
+                            if (u < 80 && m - me > -1.2f && u > -nose - 11.8f)
                             {
                                 // a car that stands across my line: which lines are shut (3.1 m each way of its middle)
-                                if (cv < .3f && blocks < 8 && m > -1.5f && m < el + 1.5f && m - me < 3.6f && u < 14) { float p1 = line + (u - 3.1f) * det, p2 = line + (u + 3.1f) * det; lo[blocks] = Math.Min(p1, p2); hi[blocks++] = Math.Max(p1, p2); if (m - me > 0) space = Math.Min(space, m - me); }
-                                tta = cv < .6f && u > 2.2f ? 25 : Math.Max(u - 2.2f, 0) / Math.Max(cv, .5f);
-                                if (m > -1.5f && m < el + 1.5f && u > -2.5f) { hit = true; gap = Clamp(tta - Math.Max(m - me - 1.2f, 0) / walk, -6, 6); bad = gap > -1.3f && tta < 14; }
+                                if (cv < .3f && blocks < 8 && m > -1.5f && m < el + 1.5f && m - me < 3.6f && u < 14) { float p1 = line + (u - nose - .9f) * det, p2 = line + (u + nose + .9f) * det; lo[blocks] = Math.Min(p1, p2); hi[blocks++] = Math.Max(p1, p2); if (m - me > 0) space = Math.Min(space, m - me); }
+                                tta = cv < .6f && u > nose ? o.intent == Intent13.MyTurn && !cross && u < nose + 7 ? 1 : 25 : Math.Max(u - nose, 0) / Math.Max(cv, .5f);
+                                if (m > -1.5f && m < el + 1.5f && u > .1f - tail) { hit = true; gap = Clamp(tta - Math.Max(m - me - 1.2f, 0) / walk, -6, 6); bad = gap > -1.3f && tta < 14; }
                                 // on the way back to my line after going round a car: the whole strip between here and there counts
-                                float u1 = u, u2 = u, back = cross && round[i] == 0 && !careless ? lane - latNow : 0; if (Math.Abs(back) > .5f) { float e = u - Clamp(back, -3, 3) / det; u1 = Math.Min(u, e); u2 = Math.Max(u, e); if (u1 < 2.2f && u2 > -2.6f || cv >= .6f) tta = Math.Max(u1 - 2.2f, 0) / Math.Max(cv, .5f); }
+                                float u1 = u, u2 = u, back = cross && round[i] == 0 && !careless ? lane - latNow : 0; if (Math.Abs(back) > .5f) { float e = u - Clamp(back, -3, 3) / det; u1 = Math.Min(u, e); u2 = Math.Max(u, e); if (u1 < nose && u2 > -tail || cv >= .6f) tta = Math.Max(u1 - nose, 0) / Math.Max(cv, .5f); }
                                 float wide = 1.5f + Clamp(.15f * u, 0, 5);
-                                if (m > -wide && m < el + wide && u2 > -2.6f && tta < 14 && !(o.intent == Intent13.Yield && u1 > 2.2f))
+                                if (m > -wide && m < el + wide && u2 > -tail && tta < 14 && !((o.intent == Intent13.Yield || o.intent == Intent13.MyTurn && cross) && u1 > nose))
                                 {
-                                    float din = m - me - 1.2f, tin = Math.Max(din, 0) / walk, tout = (m - me + 1.2f) / walk, rear = (u2 + 2.6f) / Math.Max(cv, .5f);
-                                    if (tta < tout + habits.late && rear > tin - habits.early) { bool beside = u1 < 2.9f && m - me > .9f; if (din <= 0 && !beside) inside = true; if (beside) pinned = true; if (din < habits.line + brake || !cross && dk < habits.kerb + brake) stop = true; }
+                                    float din = m - me - 1.2f, tin = Math.Max(din, 0) / walk, tout = (m - me + 1.2f) / walk, rear = (u2 + tail) / Math.Max(cv, .5f);
+                                    if (tta < tout + habits.late && rear > tin - habits.early) { bool beside = u1 < nose + .7f && m - me > .9f; if (din <= 0 && !beside) inside = true; if (beside) pinned = true; if (din < habits.line + brake || !cross && dk < habits.kerb + brake) stop = true; }
                                 }
                             }
                         }
@@ -771,7 +771,7 @@ namespace Amherst
                     if (q < p) { q = Math.Min(q, .15f) * Math.Sign(l); b.x -= e * q; b.y += c * q; } else { p = Math.Min(p, .15f) * Math.Sign(u); b.x += c * p; b.y += e * p; }
                 }
                 stuck[i] = b.speed < .25f && pau[i] <= 0 && !reason[i] ? stuck[i] + DT : Math.Max(stuck[i] - 3 * DT, 0);
-                b.intent = goStand[i] ? Intent13.Wait : crossing[i] ? Intent13.Cross : kerb[i] < 2 ? Intent13.StepOut : Intent13.Go;
+                b.intent = crossing[i] ? Intent13.Cross : goStand[i] ? Intent13.Wait : kerb[i] < 2 ? Intent13.StepOut : Intent13.Go;
             }
             for (int i = 0; i < N; i++) if (world.now[i].here) for (int j = i + 1; j < N; j++)
             {
