@@ -44,7 +44,7 @@ if __name__=='__main__':
             BX[at:at+k]=x;BZ[at:at+k]=z;at+=k;fill=max(fill,at)
         for _ in range(20):
             j=rg.integers(0,fill,2048);x=BX[j].astype(np.float32);z=BZ[j].astype(np.float32);w=.6+1.2*(x[:,32]>.45)+1.0*(np.abs(z[:,1])>.12)+.6*(x[:,11]>.3);l,g=net.grad(x,lambda y:lesson(y,z,w.astype(np.float32)));L.append(l);it+=1
-            f=(time.time()-t0)/T;lr=1.2e-3*(1-f)**1.2*min(1,it/300)+1.5e-5;gn=np.sqrt(sum(float((a*a).sum()) for a in g));c=min(1,1/(gn+1e-9))
+            f=(time.time()-t0)/T;lr=1.2e-3*max(0.,1-f)**1.2*min(1,it/300)+1.5e-5;gn=np.sqrt(sum(float((a*a).sum()) for a in g));c=min(1,1/(gn+1e-9))
             for i,(p,a) in enumerate(zip(net.W+net.b,g)):M1[i]+=.1*(a*c-M1[i]);M2[i]+=.001*(a*a*c*c-M2[i]);p-=lr*(M1[i]/(1-.9**min(it,1000)))/(np.sqrt(M2[i]/(1-.999**min(it,20000)))+1e-8)
         avg+=.004*20/4*(net.flat()-avg) if it>2000 else net.flat()-avg
         if time.time()-last>10:

@@ -64,7 +64,7 @@ class Sim:
         for b in range(B):s.enter(b,True)
         s.cl=np.zeros((B,NC),np.int32);s.cs,s.cv,s.cm=(np.zeros((B,NC),np.float32) for _ in range(3));s.pol=np.zeros((B,NC),bool);s.cw=[]
         for b in range(B):
-            d=np.hypot(yard.LP[...,0]-s.F[b,0],yard.LP[...,1]-s.F[b,1]);near=(d<radius+30)&(np.arange(d.shape[1])<yard.LL[:,None]);s.cw.append((yard.flow*near.sum(1),near))
+            d=np.hypot(yard.LP[...,0]-s.F[b,0],yard.LP[...,1]-s.F[b,1]);ok=np.arange(d.shape[1])<yard.LL[:,None];near=(d<max(radius,90)+30)&ok;near=near if near.any() else ok;s.cw.append((yard.flow*near.sum(1),near))
             for c in range(NC):s.car(b,c,True)
         s.carpos();s.events=[]
     def busy(s,l):
@@ -90,7 +90,7 @@ class Sim:
         if t.type[q]=='bus' and s.y.soft(s.y.Dw,*e)<.6:e=t.xy[q]
         s.x[i],s.yy[i]=e;s.h[i]=f;s.sit[i]=t.type[q]=='bench'
     def load(s,i,p):
-        r=p.route;n=min(r.n,LEN);s.RP[i,:n]=r.p[:n];s.RP[i,n:min(n+16,LEN)]=r.p[n-1];s.RH[i,:n]=r.half[:n];s.RK[i,:n]=r.kind[:n];s.RD[i,:n]=r.dk[:n];s.RS[i,:n]=r.cs[:n];s.RE[i,:n]=r.ce[:n];s.rn[i]=n;s.ver[i]=p.ver
+        r=p.route;n=min(r.n,LEN);s.RP[i,:n]=r.p[:n];s.RP[i,n:min(n+16,LEN)]=r.p[n-1];s.RH[i,:n]=r.half[:n];s.RK[i,:n]=r.kind[:n];s.RD[i,:n]=r.dk[:n];s.RS[i,:n]=np.minimum(r.cs[:n],n-1);s.RE[i,:n]=np.minimum(r.ce[:n],n-1);s.rn[i]=n;s.ver[i]=p.ver
     def drop(s,p):
         for i in p.slots:s.on[i]=s.pend[i]=False;s.party[i]=None;s.gid[i]=-1;s.ver[i]=-1;s.stand[i]=False
         p.slots=None

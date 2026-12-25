@@ -165,7 +165,9 @@ class Life:
         elif rnd(p.key,p.trip,66)<.22:                              # something on the way
             m=(t.xy[p.place]+t.xy[to])/2;v=s.pick(p,near=m,only=('bench','cafe','shop','bus') if p.kind!='worker' else ('cafe','shop','bank'))
             if v!=to and np.hypot(*(t.xy[v]-m))<60 and v!=p.place:p.then=to;to=v
-        if not s.go(p,a,to,via=via):p.until=s.now+2;p.then=None;return False
+        ok=s.go(p,a,to,via=via)
+        if ok and p.route.n>2200:ok=s.go(p,a,to) and p.route.n<2300                              # too long a round: straight there
+        if not ok:p.state=s.IN if s.t.type[p.place] not in('bench','bus') else s.STAY;p.route=None;p.until=s.now+2;p.then=None;return False
         return True
     def arrive(s,p):
         q=p.route.to;p.place=q;p.seen.append(q);del p.seen[:-8];ty=s.t.type[q];p.last[GROUP[ty]]=s.now;s.finished+=1;p.walked+=p.route.n;p.route=None

@@ -1,6 +1,6 @@
 """Where people go. Used by build.py. What a building is comes from its public record; doors, opening hours, pull, bus stops,
 benches and parking spots are invented (see INTEGRATE.md)."""
-import json,math,collections,zlib
+import json,math,collections,zlib,struct
 import numpy as np
 from ground import *
 from build import Web,LINK,ways
@@ -136,6 +136,9 @@ def write(area):
             k=max(W.L[k]['half']*(1.5 if W.L[k]['kind']==0 else .5) for k in W.A[n].values());big=min((np.hypot(*(p-W.P[n]).T).min()+30*(t<2) for _,t,p in g.roads))
             if any(np.hypot(*(np.array(W.P[n])-x))<14 for x in ed):continue
             ed.append(np.array(W.P[n]));cx,cy=(g.x0+g.x1)/2,(g.y0+g.y1)/2;out.append(['edge',np.array(W.P[n]),n,math.atan2(cy-W.P[n][1],cx-W.P[n][0]),(300 if big<16 else 60)*k,None,None])
+    for k in list(W.L):                                             # the rounded coordinates decide: nothing through a wall, no street outside a crossing
+        l=W.L[k];q=np.round(l['pts'],2);m=np.concatenate([g.line(u,v) for u,v in zip(q,q[1:])])
+        if (m==BUILDING).any() or l['kind']!=3 and (m==STREET).sum()>3:W.cut(k)
     c=W.comps();main=collections.Counter(c.values()).most_common(1)[0][0];out=[z for z in out if c.get(z[2])==main]
     # write, with the nodes renumbered
     keep=sorted(n for n in c if c[n]==main);new={n:i for i,n in enumerate(keep)};f=lambda v:round(float(v),2)
@@ -143,4 +146,6 @@ def write(area):
     dump=lambda o,p:open(p,'w').write(json.dumps(o,separators=(',',':')))
     dump(dict(area=area,kinds=list(LINK),cost=__import__('build').COST,nodes=[[f(v) for v in W.P[n]] for n in keep],links=links),f'{HERE}/out/ways-{area}.json')
     dump(dict(area=area,types=TYPES,columns=['type','x','y','node','facing','size','building'],places=[[z[0],f(z[1][0]),f(z[1][1]),new[z[2]],round(z[3],2),round(z[4]),z[5]] for z in out]),f'{HERE}/out/places-{area}.json')
+    walk,_=surfaces(g);z=zlib.compressobj(9,zlib.DEFLATED,-15);raw=(g.kind|(walk.astype(np.uint8)<<3)).tobytes()      # the half-metre ground for the game
+    open(f'{HERE}/out/ground-{area}.bin','wb').write(struct.pack('<4siifff',b'GRN1',g.w,g.h,g.x0,g.y0,STEP)+z.compress(raw)+z.flush())
     print(area,'places',dict(collections.Counter(z[0] for z in out)),'buildings without a door',miss,'nodes',len(keep),'links',len(links))
