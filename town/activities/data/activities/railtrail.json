@@ -1,7 +1,7 @@
 {
  "id": "railtrail", "rank": 5, "kind": "race", "title": "The Commodore's Egg Timer",
  "blurb": "The rail trail from Snell Street to Hadley against an egg timer from 1983.",
- "giver": "rufus", "hours": [7, 18], "hour": 9, "again": 4, "cash": 30, "unlock": ["bell_brass"],
+ "giver": "rufus", "hours": [7, 17], "hour": 9, "again": 4, "cash": 30, "unlock": ["bell_brass"],
  "needs": ["bicycle"],
  "offer": {"by": "person", "at": "trail_flag", "message": "Ahoy! Commodore Thistledown, master of this trail. The timer is wound. Do you have legs?", "yes": "Two of them.", "no": "They're resting."},
  "actors": [{"id": "rufus", "person": "rufus", "at": "trail_flag"}, {"id": "bike", "vehicle": "bicycle", "at": "trail_start"}],

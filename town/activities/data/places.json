@@ -72,8 +72,8 @@
  "bus_yard": {"label": "the bus on Commonwealth Avenue", "kind": "road", "x": -1393.1, "y": 230.9, "heading": 163.5},
  "stop_southwest": {"label": "the Southwest stop", "kind": "road", "x": -1099.8, "y": 589.9, "heading": 85.2},
  "stop_hall": {"label": "the Town Hall stop", "kind": "road", "x": -402.7, "y": 1640.0, "heading": 179.7},
- "stop_college": {"label": "the College Street stop", "kind": "road", "x": 299.4, "y": 1886.1, "heading": 91.4},
- "stop_olympia": {"label": "the Olympia Drive stop", "kind": "road", "x": 230.6, "y": -574.8, "heading": 78.7},
+ "stop_college": {"label": "the College Street stop", "kind": "road", "x": 79.3, "y": 1878.0, "heading": 91.6},
+ "stop_pleasant": {"label": "the East Pleasant Street stop", "kind": "road", "x": -236.4, "y": 591.2, "heading": 14.5},
  "bus_home": {"label": "the bus garage", "kind": "road", "x": -1577.4, "y": -400.4, "heading": 351.2},
  "village": {"label": "the South Amherst common", "kind": "road", "x": 964.0, "y": 5574.6, "heading": 340.6},
  "bram_stop": {"label": "a drive off Russell Street in Hadley", "kind": "road", "x": -2011.8, "y": 2786.6, "heading": 82.6},
@@ -85,8 +85,8 @@
  "lantern_2": {"label": "the lantern in the middle", "kind": "foot", "x": -366, "y": 1722, "heading": 0},
  "lantern_3": {"label": "the lantern at the south end", "kind": "foot", "x": -360, "y": 1745, "heading": 0},
  "table_road": {"label": "the long table", "kind": "road", "x": -402.6, "y": 1692.0, "heading": 180.3},
- "goose_1": {"label": "the grass by the stop", "kind": "foot", "x": 246, "y": -556, "heading": 0},
- "goose_2": {"label": "the hedge", "kind": "foot", "x": 223.4, "y": -550.5, "heading": 0},
+ "goose_1": {"label": "the grass by the stop", "kind": "foot", "x": -219, "y": 590, "heading": 0},
+ "goose_2": {"label": "the hedge", "kind": "foot", "x": -217, "y": 572, "heading": 0},
  "sight_table": {"label": "the long table", "kind": "sight", "x": -362, "y": 1690, "heading": 340.0, "at": [-360.6, 1693.8], "room": 30},
  "table": {"label": "the long table", "kind": "foot", "x": -360.6, "y": 1693.8, "heading": 0}
 }

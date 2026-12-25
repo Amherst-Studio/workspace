@@ -1,7 +1,7 @@
 {
  "id": "hunt", "rank": 15, "kind": "mission", "title": "Three Campuses, One Spoon",
  "blurb": "Cosmo Dandelion's annual scavenger hunt. Forty clues over the years, no winners, one small prize.",
- "giver": "cosmo", "hours": [8, 17], "hour": 15.5, "weather": "fair", "cash": 100, "unlock": ["spoon_golden"],
+ "giver": "cosmo", "hours": [15, 16], "hour": 15.5, "day": 0.15, "weather": "fair", "cash": 100, "unlock": ["spoon_golden"],
  "offer": {"by": "phone", "count": 4, "message": "Greetings, seeker! Cosmo Dandelion's 26th Annual Hunt begins today at Old Chapel. Previous winners: none. Previous players: my cousin. Bring a camera, a car and a doubtful mind.", "yes": "I doubt it. I'm in.", "no": "I seek other things."},
  "actors": [{"id": "cosmo", "person": "cosmo", "at": "chapel"}, {"id": "box", "thing": "tin_box", "at": "octagon", "gone": true}, {"id": "spoon", "thing": "golden_spoon", "at": "kern", "gone": true}],
  "barks": {

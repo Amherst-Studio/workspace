@@ -1,7 +1,7 @@
 {
  "id": "couch", "rank": 2, "kind": "favour", "title": "The Lease Ends at Noon",
  "blurb": "One couch, one borrowed pickup, one lease that ends today. Several doors.",
- "giver": "marnie", "hours": [8, 12], "hour": 10.5, "cash": 40, "tip": 40, "unlock": ["couch"],
+ "giver": "marnie", "hours": [9, 10.5], "hour": 10, "cash": 40, "tip": 40, "unlock": ["couch"],
  "needs": ["pickup"],
  "offer": {"by": "phone", "after": ["overdue"], "message": "hi its marnie from hobart lane. do you know how to lift. my lease ends at NOON and the couch does not know yet", "yes": "I can lift.", "no": "Not today."},
  "actors": [{"id": "marnie", "person": "marnie", "at": "hobart_walk"}, {"id": "truck", "vehicle": "pickup", "at": "hobart"}, {"id": "couch", "thing": "couch", "at": "hobart_couch"}, {"id": "roomie", "person": "roomie", "at": "lincoln_walk"}],

@@ -30,6 +30,8 @@ namespace Amherst.Activities {
         // what to draw
         public State State{get;private set;}public Activity Now{get;private set;}public int StepIndex{get;private set;}=-1;
         public string GoalText{get;private set;}="";public string Why{get;private set;}="";public bool Resumed{get;private set;}
+        /// <summary>How fast the game's day should go now, 1 = as always. A day lasts 48 minutes, so without this a night bus would come home at noon.</summary>
+        public float DayPace=>State==State.Idle?1:State==State.Stopped?0:Now.DayPace;
         public float TimeLeft{get;private set;}=-1;public float Cargo{get;private set;}=-1;public string CargoName=>State!=State.Idle&&Now.Cargo!=null?texts[Now.Cargo.Name]:"";
         public int Count{get;private set;}public int Of{get;private set;}public float Holding{get;private set;}public float Warn{get;private set;}public string WarnText{get;private set;}="";
         /// <summary>The first thing that is not as the step needs it: In, Drive or Foot as a number of Is, or -1.</summary>
@@ -132,6 +134,7 @@ namespace Amherst.Activities {
             quiet-=dt;second-=dt;if(second>0)return;second=1;Reach=-1;float near=float.MaxValue;int ask=-1;
             for(int i=0;i<Open.Length;i++){
                 var a=Book.Activities[i];Open[i]=CanStart(i);Here[i]=Open[i]&&(a.From<0||HourIn(Hour,a.From,a.To))&&(a.OfferWeather>>In.Weather&1)!=0;
+                if(Open[i]&&!Here[i]&&quiet<-240&&a.OfferPlace<0&&!Offered[i]&&ask<0)ask=i;                 // four quiet minutes: ask even if it is not the hour; Start moves the clock
                 if(!Here[i])continue;
                 if(a.OfferPlace>=0){float d=Far(Book.Places[a.OfferPlace].X,Book.Places[a.OfferPlace].Y);if(d<(In.Vehicle<0?4:10)&&In.Speed<1.5f&&d<near){near=d;Reach=i;}}
                 else if(!Offered[i]&&ask<0)ask=i;

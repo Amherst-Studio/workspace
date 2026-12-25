@@ -32,7 +32,7 @@ namespace Amherst.Activities {
     public sealed class Pick{public string Id;public int First;public int[] From;public int Count;}
     public sealed class Activity{
         public string Id,Kind,By;public int Index,Title,Blurb,Giver,OfferPlace=-1,Message=-1,Yes=-1,No=-1,TimerText=-1,HurtText=-1,WreckText=-1;
-        public float From=-1,To=-1,StartHour=-1,Again=-1;public int OfferWeather=0xF,StartWeather=-1,AfterCount;public int[] After;
+        public float From=-1,To=-1,StartHour=-1,Again=-1,DayPace=.25f;public int OfferWeather=0xF,StartWeather=-1,AfterCount;public int[] After;
         public string[] Needs;public ActorDef[] Actors;public CargoDef Cargo;public Step[] Steps;public Condition[] Always;public Line[][] Barks;
         public Bonus[] Bonus;public Pick[] Picks;public int PickCount;public int Cash,Tip;public string[] Unlock;public string[] Texts;
         public Line[] Ending;
@@ -97,9 +97,9 @@ namespace Amherst.Activities {
                 int i=book.FindPlace(name);if(i<0)throw Bad(at,"unknown place \""+name+"\"");return i;
             }
             int Actor(Json at,string name){if(!actorAt.TryGetValue(name,out int i))throw Bad(at,"unknown actor \""+name+"\"");return i;}
-            int Person(Json at,string name){if(!book.personAt.TryGetValue(name,out int i))throw Bad(at,"unknown person \""+name+"\"");return i;}
-            int After(Json at,string id){int i=book.Find(id);if(i<0)throw Bad(at,"unknown activity \""+id+"\"");return i;}
-            int Sky(Json at,string name){int i=Array.IndexOf(Skies,name);if(i<0)throw Bad(at,"unknown weather \""+name+"\"");return i;}
+            int Person(Json at,string name){if(name==null||!book.personAt.TryGetValue(name,out int i))throw Bad(at,"unknown person \""+name+"\"");return i;}
+            int After(Json at,string id){int i=book.Find(id??"");if(i<0)throw Bad(at,"unknown activity \""+id+"\"");return i;}
+            int Sky(Json at,string name){int i=name==null?-1:Array.IndexOf(Skies,name);if(i<0)throw Bad(at,"unknown weather \""+name+"\"");return i;}
             Line[] Lines(List<Json> l){if(l==null)throw new BookError(where+": expected a list of lines");
                 var o=new Line[l.Count];
                 for(int i=0;i<o.Length;i++){                                                   // ["marnie", "words"], or with the earliest second as third, or an activity that must have been done as fourth
@@ -171,12 +171,12 @@ namespace Amherst.Activities {
                 return c;
             }
             public Activity Activity(int index){
-                Known(root,"id rank title kind blurb giver offer hours hour weather needs actors cargo pick steps always barks bonus cash tip unlock again ending hurt wreck timer notes");
+                Known(root,"id rank title kind blurb giver offer hours hour weather needs actors cargo pick steps always barks bonus cash tip unlock again ending hurt wreck timer notes day");
                 A.Id=Name(root,"id");A.Index=index;A.Title=Words(root,"title",true);A.Blurb=Words(root,"blurb",true);A.Kind=Name(root,"kind")??"";
                 if(A.Kind!="favour"&&A.Kind!="job"&&A.Kind!="race"&&A.Kind!="mission")throw Bad(root,"\"kind\" is favour, job, race or mission");
                 A.Giver=Person(root,Name(root,"giver")??"");A.TimerText=Words(root,"timer",false);A.HurtText=Words(root,"hurt",false);A.WreckText=Words(root,"wreck",false);
                 if(A.TimerText<0)A.TimerText=Words(book.TimerText);if(A.HurtText<0)A.HurtText=Words(book.HurtText);if(A.WreckText<0)A.WreckText=Words(book.WreckText);
-                A.Again=F(root,"again",-1);A.StartHour=F(root,"hour",-1);if(root["weather"]!=null)A.StartWeather=Sky(root,Name(root,"weather"));
+                A.Again=F(root,"again",-1);A.DayPace=F(root,"day",.25f);if(!(A.DayPace>=0&&A.DayPace<=1))throw Bad(root,"\"day\" is 0 to 1");A.StartHour=F(root,"hour",-1);if(root["weather"]!=null)A.StartWeather=Sky(root,Name(root,"weather"));
                 var h=L(root,"hours");if(h.Count!=0){if(h.Count!=2||!h[0].IsNumber||!h[1].IsNumber)throw Bad(root,"\"hours\" is [from, to]");A.From=(float)h[0].Number;A.To=(float)h[1].Number;if(A.StartHour<0||!Engine.HourIn(A.StartHour,A.From,A.To))throw Bad(root,"with \"hours\" there must be an \"hour\" inside them to start at");}
                 else if(A.StartHour>=0)throw Bad(root,"\"hour\" needs \"hours\"");
                 var needs=L(root,"needs");A.Needs=new string[needs.Count];for(int i=0;i<needs.Count;i++)A.Needs[i]=needs[i].Text;

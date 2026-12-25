@@ -66,9 +66,9 @@ sealed class Style{public string Name;public float Limit,Side,Speedup,Brake,Walk
     public static readonly Style Careful=new Style{Name="careful",Limit=.92f,Side=.22f,Speedup=2,Brake=2.5f,Walk=3,Bike=6.2f,Lights=true},Hurried=new Style{Name="hurried",Limit=1.3f,Side=.5f,Speedup=3.2f,Brake=5,Walk=4.2f,Bike=8,HitEvery=110,Lights=false};}
 /// <summary>A point that moves along a line with speed limits, bends and red lights.</summary>
 sealed class Trip {
-    readonly float[] x,y,at,top,bend;readonly int[] light;readonly Style style;int i;public float S,V,X,Y,Heading,Lean;readonly bool wheels;public bool Done=>S>=at[^1]-.05f;
-    public Trip(Roads r,List<Pt> way,Style st,bool wheels,float pace=1){
-        style=st;this.wheels=wheels;int n=way.Count;x=new float[n];y=new float[n];at=new float[n];top=new float[n];bend=new float[n];light=new int[n];int last=-1;
+    readonly float[] x,y,at,top,bend;readonly int[] light;readonly Style style;int i;public float S,V,X,Y,Heading,Lean;readonly bool wheels;readonly float pull;public bool Done=>S>=at[^1]-.05f;
+    public Trip(Roads r,List<Pt> way,Style st,bool wheels,float pace=1,float pull=99){
+        style=st;this.wheels=wheels;this.pull=MathF.Min(pull,st.Speedup);int n=way.Count;x=new float[n];y=new float[n];at=new float[n];top=new float[n];bend=new float[n];light=new int[n];int last=-1;
         for(int k=0;k<n;k++){x[k]=way[k].X;y[k]=way[k].Y;light[k]=-1;if(k>0)at[k]=at[k-1]+Roads.Far(x[k-1],y[k-1],x[k],y[k]);top[k]=way[k].Mph*.447f*st.Limit*pace;bend[k]=99;if(wheels&&r.Signal(x[k],y[k],out int l)&&l!=last){light[k]=l;last=l;}}
         for(int k=1;k<n-1;k++){
             float a=MathF.Atan2(x[k]-x[k-1],y[k-1]-y[k]),b=MathF.Atan2(x[k+1]-x[k],y[k]-y[k+1]),t=MathF.Abs(MathF.IEEERemainder(b-a,2*MathF.PI));if(t<.02f)continue;
@@ -83,7 +83,7 @@ sealed class Trip {
         if(!wheels)V=cap;else{
             float want=MathF.Min(cap,top[i+1]);want=MathF.Min(want,MathF.Sqrt(bend[i+1]*bend[i+1]+2*style.Brake*MathF.Max(0,at[i+1]-S)));
             if(style.Lights)for(int k=i+1;k<x.Length&&at[k]-S<60;k++)if(light[k]>=0&&((int)((clock+light[k]*17)/28)&1)==0&&at[k]-S>4)want=MathF.Min(want,MathF.Sqrt(2*style.Brake*MathF.Max(0,at[k]-S-6)));
-            V=V<want?MathF.Min(want,V+style.Speedup*dt):MathF.Max(want,V-1.6f*style.Brake*dt);if(V<.25f&&at[^1]-S<8)V=.8f;
+            V=V<want?MathF.Min(want,V+pull*dt):MathF.Max(want,V-1.6f*style.Brake*dt);if(V<.25f&&at[^1]-S<8)V=.8f;
         }
         S=MathF.Min(at[^1],S+V*dt);while(i<x.Length-2&&S>=at[i+1])i++;float d=at[i+1]-at[i],t=d<=0?1:(S-at[i])/d;X=x[i]+(x[i+1]-x[i])*t;Y=y[i]+(y[i+1]-y[i])*t;if(d>.01f)Heading=Deg(i);
         Lean=wheels&&bend[i+1]<40&&at[i+1]-S<6?MathF.Min(style.Side,V*V/MathF.Max(1,bend[i+1]*bend[i+1])*style.Side):0;

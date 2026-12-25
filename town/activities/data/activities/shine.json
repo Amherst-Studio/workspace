@@ -1,7 +1,7 @@
 {
  "id": "shine", "rank": 8, "kind": "favour", "title": "Slow Is a Speed",
  "blurb": "The kazoo band washes your car. Then you show it to the whole town, at the speed of a compliment.",
- "giver": "nell", "hours": [10, 17], "hour": 13, "weather": "fair", "cash": 20, "tip": 40, "unlock": ["horn_kazoo"],
+ "giver": "nell", "hours": [10, 16], "hour": 13, "weather": "fair", "cash": 20, "tip": 40, "unlock": ["horn_kazoo"],
  "offer": {"by": "phone", "count": 2, "weather": ["fair", "overcast"], "message": "Nell Snickerby, kazoo band, nineteen strong. We are washing cars at the high school drive to buy a twentieth kazoo. Yours has been seen. Please come.", "yes": "It has been a long autumn.", "no": "The dirt is structural."},
  "actors": [{"id": "nell", "person": "nell", "at": "school_walk"}],
  "cargo": {"id": "shine", "name": "Shine", "bump": [1.5, 0.12], "lean": [0.6, 0.05]},

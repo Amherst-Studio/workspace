@@ -12,20 +12,23 @@ sealed class Game {
     public Game(Engine e,Roads r,Style s){E=e;R=r;Style=s;for(int i=0;i<Actors.Length;i++)Actors[i]=new Body2();}
     public int Alive{get{int n=0;foreach(var a in Actors)if(a.Here)n++;return n;}}
     public void Step(float dt){
-        Time+=dt;Clock+=dt/120;Weather=E.Sky>=0?E.Sky:0;
+        Time+=dt;Clock+=dt/120*E.DayPace;Weather=E.Sky>=0?E.Sky:0;
         if(E.State!=State.Idle)People(dt);
         var w=E.In;w.X=X;w.Y=Y;w.Heading=Heading;w.Speed=Speed;w.Lean=Lean;w.Hit=Hit;w.Clock=Clock;w.Weather=Weather;w.Vehicle=Vehicle;w.Car=Car;w.Driving=Vehicle>=0;w.Talk=Talk;w.Answer=Answer;w.Shot=Shot;w.ShotHeading=ShotHeading;
         for(int k=0;k<E.CastCount;k++){var a=Actors[k];w.Actors[k]=new Seen{Here=a.Here,Aboard=a.Aboard,Arrived=a.Arrived,Down=a.Down,X=a.X,Y=a.Y,Heading=a.Heading};}
         Fake?.Invoke(this);E.Step(dt);Talk=Answer=-1;Shot=false;Hit=0;Drain();
     }
+    /// <summary>INTEGRATE.md, "The player's own car": nobody walks two miles back to it because a story gave them a truck.</summary>
+    void Bring(float far){if(Roads.Far(OwnX,OwnY,X,Y)<=far)return;var p=R.Route(X,Y,660,-1045,0)[0];OwnX=p.X;OwnY=p.Y;}
     public void Drain(){
         while(E.Take(out var e)){
             if(Keep)Log.Add(e);
             switch(e.Kind){
                 case EventKind.Clock:Clock=e.Clock;break;
-                case EventKind.PutPlayer:X=e.X;Y=e.Y;Heading=e.Heading;Vehicle=e.A;Car=e.B;Speed=0;trail.Clear();if(Vehicle>=0&&Car<0){OwnX=X;OwnY=Y;}else if(Roads.Far(OwnX,OwnY,X,Y)>60){var p=R.Route(X,Y,660,-1045,0)[0];OwnX=p.X;OwnY=p.Y;}break;
+                case EventKind.PutPlayer:X=e.X;Y=e.Y;Heading=e.Heading;Vehicle=e.A;Car=e.B;Speed=0;trail.Clear();if(Vehicle>=0&&Car<0){OwnX=X;OwnY=Y;}else Bring(60);break;
                 case EventKind.PutActor:{var a=Actors[e.A];a.Here=true;a.Aboard=e.B==1;a.X=e.X;a.Y=e.Y;a.Heading=e.Heading;a.Down=a.Arrived=false;a.Serial=E.Cast[e.A].Serial;a.Trip=null;a.WayAt=0;a.V=0;break;}
-                case EventKind.Release:Actors[e.A].Here=false;Actors[e.A].Aboard=false;if(Car==e.A){Vehicle=-1;Car=-1;OwnX=X;OwnY=Y;}break;
+                case EventKind.Release:Actors[e.A].Here=false;Actors[e.A].Aboard=false;if(Car==e.A){Vehicle=-1;Car=-1;}break;
+                case EventKind.Done:case EventKind.Quit:Bring(200);break;
             }
         }
     }
@@ -67,7 +70,7 @@ sealed class Bot {
             float d=Roads.Far(G.X,G.Y,x,y);var way=new List<Pt>{new Pt(G.X,G.Y,20)};
             if(d>(wheels&&!bike?18:40)){way.AddRange(R.Route(G.X,G.Y,x,y,wheels&&!bike?0:1));if(!wheels||bike||onto||Roads.Far(way[^1].X,way[^1].Y,x,y)<30)way.Add(new Pt(x,y,20));}else way.Add(new Pt(x,y,20));
             for(int i=way.Count-1;i>0;i--)if(Roads.Far(way[i].X,way[i].Y,way[i-1].X,way[i-1].Y)<.05f)way.RemoveAt(i);if(way.Count<2){G.Speed=0;return;}
-            float v=trip!=null&&wheels?G.Speed:0;trip=new Trip(R,way,S,wheels&&!bike){V=v};goalX=x;goalY=y;tripWheels=wheels;
+            float v=trip!=null&&wheels?G.Speed:0;trip=new Trip(R,way,S,wheels&&!bike,1,wheels&&Book.Vehicles[G.Vehicle]=="bus"?.83f:99)/* the bus of vehicles/physics: 16 s to 30 mph */{V=v};goalX=x;goalY=y;tripWheels=wheels;
         }
         float px=G.X,py=G.Y;trip.Step(dt,bike?S.Bike:wheels?cap:S.Walk,G.Time);G.X=trip.X;G.Y=trip.Y;G.Heading=trip.Heading;G.Speed=trip.V;G.Lean=trip.Lean;if(trip.Done)G.Speed=0;
         float m=Roads.Far(px,py,G.X,G.Y);if(wheels)G.Driven+=m;else G.Walked+=m;

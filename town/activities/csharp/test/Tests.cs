@@ -12,7 +12,7 @@ using Activity=Amherst.Activities.Activity;
 static partial class Program {
     static int bad;static readonly List<string> notes=new List<string>();static readonly System.Collections.Concurrent.ConcurrentDictionary<string,(float,float)> stands=new System.Collections.Concurrent.ConcurrentDictionary<string,(float,float)>();
     static bool Check(bool ok,string what){if(!ok){Interlocked.Increment(ref bad);lock(notes)if(notes.Count<60){notes.Add(what);Console.WriteLine("FAILED "+what);}}return ok;}
-    sealed class Row{public Activity A;public float[] Time=new float[2],Way=new float[2],Wheel=new float[2],Foot=new float[2],Low=new float[2],High=new float[2];public int[] Stars=new int[2],Retries=new int[2];public float Need=0;public string NeedAt="";public int Fails,FailsOk,Quits,Saves;public List<string> Not=new List<string>();}
+    sealed class Row{public Activity A;public float[] Time=new float[2],Way=new float[2],Wheel=new float[2],Foot=new float[2],Low=new float[2],High=new float[2];public int[] Stars=new int[2],Retries=new int[2];public string Hours;public float Need=0;public string NeedAt="";public int Fails,FailsOk,Quits,Saves;public List<string> Not=new List<string>();}
 
     /// <summary>Plays on until the step is reached (or the end, step = -1). Failures on the way are retried, by a player who has learned.</summary>
     static bool Until(Game g,Bot b,int step,float limit=2700){
@@ -30,20 +30,20 @@ static partial class Program {
         for(int k=0;k<Book.MaxActors;k++)if(e.Cast[k].Order!=Order.Gone)return "an order";if(g.Car!=-1)return "the player sits in a loaned car";return null;
     }
     static void Clean(Game g,string where){string d=Dirt(g);Check(d==null,where+": not clean: "+d);}
-    static Game Begin(int i,Style s,uint seed,out Bot b){var g=Fresh(i,s,seed);b=new Bot(g);if(!g.E.Start(i))throw new Exception("cannot start "+book.Activities[i].Id);g.Drain();return g;}
+    static Game Begin(int i,Style s,uint seed,out Bot b){var g=Fresh(i,s,seed);b=new Bot(g);g.Step(Dt);g.Drain();if(!g.E.Start(i))throw new Exception("cannot start "+book.Activities[i].Id);g.Drain();return g;}
 
     static Row Success(Activity a){
         var r=new Row{A=a};
         for(int s=0;s<2;s++){
             int runs=a.PickCount>0?12:1;var times=new List<float>();
             for(uint seed=1;seed<=runs;seed++){
-                var g=Begin(a.Index,s==0?Style.Careful:Style.Hurried,seed,out var b);string at=a.Id+" "+g.Style.Name+" "+seed;float way=0,limit=0;int step=0;
+                var g=Begin(a.Index,s==0?Style.Careful:Style.Hurried,seed,out var b);string at=a.Id+" "+g.Style.Name+" "+seed;float way=0,limit=0;int step=0;double first=g.Clock,over=0;
                 while(g.E.State!=State.Idle&&g.Time<3000){
                     for(int k=0;k<g.E.CastCount;k++)if(g.E.Cast[k].Order==Order.Stand)stands[$"{a.Id} {a.Actors[k].Id} {g.E.Cast[k].X:0.0} {g.E.Cast[k].Y:0.0}"]=(g.E.Cast[k].X,g.E.Cast[k].Y);
                     if(step!=g.E.StepIndex){if(step==0&&way==0)way=g.Time;step=g.E.StepIndex;if(a.Steps[step].Timer>0)limit=a.Steps[step].Timer;}
                     if(s==0&&g.E.State==State.Running&&g.E.TimeLeft>=0&&limit>0){float used=1-g.E.TimeLeft/limit;if(used>r.Need){r.Need=used;r.NeedAt=a.Steps[step].Id;}}
                     if(g.E.State==State.Stopped){r.Retries[s]++;Check(s==1,at+": the careful player failed at "+a.Steps[step].Id+": "+g.E.Why);if(g.E.Fails>4)break;g.E.Retry();g.Drain();b.Learn();}
-                    b.Act(Dt);g.Step(Dt);
+                    b.Act(Dt);g.Step(Dt);over=g.Clock;
                 }
                 if(!Check(g.E.State==State.Idle&&g.E.Times[a.Index]==1,at+$": did not reach the end, at step {(g.E.StepIndex>=0?a.Steps[g.E.StepIndex].Id:"-")}"))continue;
                 Clean(g,at);var last=g.E.Last;Check(last.Activity==a.Index&&last.Stars>=1&&last.Stars<=3&&g.E.Cash==last.Cash&&last.Cash>=a.Cash&&last.Cash<=a.Cash+a.Tip,at+": the result does not add up");
@@ -51,7 +51,7 @@ static partial class Program {
                 Check(g.E.EventsLost==0&&g.E.LinesDropped==0,at+": events or lines lost");
                 for(int k=0;k<1200;k++)g.Step(Dt);foreach(var l in a.Ending)Check(g.Log.Any(e=>e.Kind==EventKind.Say&&e.Text==a.Texts[l.Text]),at+": the ending was not spoken");
                 Check(!g.Log.Any(e=>e.Text!=null&&e.Text.Contains('{')),at+": an unfilled { } in a text");
-                times.Add(last.Seconds);r.Way[s]+=way/runs;r.Wheel[s]+=g.Driven/runs;r.Foot[s]+=g.Walked/runs;r.Stars[s]=Math.Max(r.Stars[s],last.Stars);
+                if(s==0&&seed==1)r.Hours=$"{Of(first)} to {Of(over)}";times.Add(last.Seconds);r.Way[s]+=way/runs;r.Wheel[s]+=g.Driven/runs;r.Foot[s]+=g.Walked/runs;r.Stars[s]=Math.Max(r.Stars[s],last.Stars);
             }
             if(times.Count>0){r.Time[s]=times.Average();r.Low[s]=times.Min();r.High[s]=times.Max();}
         }
@@ -202,9 +202,16 @@ static partial class Program {
         }
         Check(refused>n/2,"the loader refused only "+refused);return n;
     }
+    /// <summary>The example of INTEGRATE.md, on a town that only answers: Hattie's message must come, and her story must start and quit.</summary>
+    sealed class Paper:ITown{public string Key="";public readonly List<EventKind> Got=new List<EventKind>();public int Carried;public float X=>427;public float Y=>-1391;public float HeadingDegrees=>0;public float Speed=>0;public double Clock=>10;public int Weather=>0;public int VehicleKind=>0;public int LoanedCar=>-1;public float HitThisFrame=>0;public float SideG=>0;public Seen Actor(int k)=>new Seen{Here=true,Aboard=true,X=427,Y=-1391};public void Carry(int k,ActorDef who,in Told order)=>Carried++;public void Event(in Event e)=>Got.Add(e.Kind);public void Draw(Engine e){}public bool Pressed(string key)=>key==Key;}
+    static void Example(){
+        var t=new Paper();var x=new Errands(book,t,"");for(int k=0;k<3000;k++)x.Tick(1/60f);Check(t.Got.Contains(EventKind.Message),"example: no message");
+        Check(x.E.Start(book.Find("overdue")),"example: no start");for(int k=0;k<120;k++)x.Tick(1/60f);Check(x.E.StepIndex==2&&t.Carried>=1&&t.Got.Contains(EventKind.Checkpoint),"example: the story does not move, step "+x.E.StepIndex);var y=new Errands(book,t,x.E.Save());Check(y.E.State==State.Stopped,"example: not loaded");t.Key="quit";y.Tick(1/60f);Check(y.E.State==State.Idle&&t.Got.Contains(EventKind.Quit),"example: no quitting");
+    }
+    static string Of(double clock){int m=(int)Math.Round(clock*60);return $"{m/60%24}:{m%60:00}";}
     static string Min(float s)=>(s/60).ToString("0.0");
     static int All(string[] args){
-        var watch=Stopwatch.StartNew();int refused=Refuses();var cost=Cost();
+        var watch=Stopwatch.StartNew();int refused=Refuses();Example();var cost=Cost();
         Check(cost.bytes==0,"the engine used "+cost.bytes+" bytes in its steps");
         var rows=new Row[book.Activities.Length];var jobs=new List<Action>();foreach(var a in book.Activities)rows[a.Index]=Success(a);
         foreach(var a in book.Activities){var r=rows[a.Index];jobs.Add(()=>Failures(a,r));jobs.Add(()=>Quits(a,r));jobs.Add(()=>Saves(a,r));}
@@ -212,9 +219,9 @@ static partial class Program {
         Parallel.ForEach(jobs,new ParallelOptions{MaxDegreeOfParallelism=Math.Max(1,Environment.ProcessorCount-1)},j=>{try{j();}catch(Exception e){Check(false,"a test threw "+e);}});
         var o=new StringBuilder();o.Append("# Results of the simulated player\n\nWritten by `csharp/test`; do not edit. Every activity was played by a program on the real roads of the map, not by a person and not in Unity.\n\n");
         o.Append("**Careful** keeps to 92 percent of the speed limit, brakes softly and waits at red lights. **Hurried** drives at 130 percent, corners hard, hits something every 110 s and learns from failing. *Way there* is the time from the start to the end of the first step, from Cherry Lane or from the giver; *length* is everything after it. Activities with drawn places: mean of 12 draws, shortest to longest in brackets.\n\n");
-        o.Append("| activity | kind | steps | way there, min | length careful, min | length hurried, min | by wheel, km | on foot, m | stars careful / hurried | retries hurried | tightest timer, careful |\n|---|---|--:|--:|--:|--:|--:|--:|--:|--:|---|\n");
+        o.Append("| activity | kind | steps | way there, min | length careful, min | length hurried, min | by wheel, km | on foot, m | stars careful / hurried | retries hurried | tightest timer, careful | hour of the game, careful |\n|---|---|--:|--:|--:|--:|--:|--:|--:|--:|---|---|\n");
         string Span(Row r,int s)=>Min(r.Time[s])+(r.A.PickCount>0?$" ({Min(r.Low[s])}–{Min(r.High[s])})":"");
-        foreach(var r in rows)o.Append($"| {r.A.Texts[r.A.Title]} (`{r.A.Id}`) | {r.A.Kind} | {r.A.Steps.Length} | {Min(r.Way[0])} | {Span(r,0)} | {Span(r,1)} | {r.Wheel[0]/1000:0.0} | {r.Foot[0]:0} | {r.Stars[0]} / {r.Stars[1]} | {r.Retries[1]} | {(r.Need>0?$"{r.Need*100:0} % used, `{r.NeedAt}`":"no timer")} |\n");
+        foreach(var r in rows)o.Append($"| {r.A.Texts[r.A.Title]} (`{r.A.Id}`) | {r.A.Kind} | {r.A.Steps.Length} | {Min(r.Way[0])} | {Span(r,0)} | {Span(r,1)} | {r.Wheel[0]/1000:0.0} | {r.Foot[0]:0} | {r.Stars[0]} / {r.Stars[1]} | {r.Retries[1]} | {(r.Need>0?$"{r.Need*100:0} % used, `{r.NeedAt}`":"no timer")} | {r.Hours} |\n");
         o.Append("\n## Failing, quitting, saving\n\n*Ways to fail*: every condition of every step, the clock, everybody who can be hurt and every vehicle that can be wrecked, each brought about once; then retry from the checkpoint and on to the end. *Quits*: at each step on arrival, after three seconds, after a failure and after a retry. *Saves*: at each step into a new engine, then on to the end.\n\n| activity | ways to fail | failed, retried, finished | quits, all clean | saves, all finished |\n|---|--:|--:|--:|--:|\n");
         foreach(var r in rows)o.Append($"| `{r.A.Id}` | {r.Fails} | {r.FailsOk} | {r.Quits} | {r.Saves} |\n");o.Append($"| all | {rows.Sum(r=>r.Fails)} | {rows.Sum(r=>r.FailsOk)} | {rows.Sum(r=>r.Quits)} | {rows.Sum(r=>r.Saves)} |\n");
         var not=rows.Where(r=>r.Not.Count>0).ToList();if(not.Count>0){o.Append("\nCould not be brought about, because the step was over first:\n\n");foreach(var r in not)foreach(var s in r.Not)o.Append($"- `{r.A.Id}` {s}\n");}

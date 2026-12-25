@@ -1,7 +1,7 @@
 {
  "id": "gourd", "rank": 14, "kind": "mission", "title": "The Duchess Is Missing",
  "blurb": "Nine hundred pounds of pumpkin have left the farm stand. The weigh-in is this afternoon. So is the soup.",
- "giver": "posy", "hours": [9, 15], "hour": 12, "weather": "overcast", "cash": 150, "tip": 100, "unlock": ["pumpkin_roof"],
+ "giver": "posy", "hours": [10, 13], "hour": 12, "weather": "overcast", "cash": 150, "tip": 100, "unlock": ["pumpkin_roof"],
  "needs": ["pickup"],
  "offer": {"by": "phone", "after": ["squash"], "message": "It's Posy. The Duchess is gone. Nine hundred pounds, orange, answers to nothing. She was going to the weigh-in on the common today. Take my truck. Take my hat. Come quickly.", "yes": "We'll find her.", "no": "Is she maybe just behind something?"},
  "actors": [{"id": "posy", "person": "posy", "at": "farm_walk"}, {"id": "truck", "vehicle": "pickup", "at": "farm"}, {"id": "agnes", "person": "agnes", "at": "village"}, {"id": "bram", "person": "bram", "at": "bram_stop"}, {"id": "duchess", "thing": "giant_pumpkin", "at": "bram_stop"}, {"id": "judge", "person": "judge", "at": "weigh_walk", "gone": true}],

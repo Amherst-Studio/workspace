@@ -39,11 +39,11 @@ longtable nell 182.3 1129.5
 longtable posy -360.6 1689.6
 longtable table -360.6 1693.8
 nightbus bus -1393.1 230.9
-nightbus bus 299.4 1886.1
+nightbus bus 79.3 1878.0
 nightbus choir -405.9 1640.0
-nightbus goose 223.4 -550.5
-nightbus goose 246.0 -556.0
-nightbus goose 299.3 1889.3
+nightbus goose -217.0 572.0
+nightbus goose -219.0 590.0
+nightbus goose 79.2 1881.2
 nightbus gourd -1099.5 593.1
 overdue hattie -487.2 1567.8
 overdue hattie 428.8 -1393.3

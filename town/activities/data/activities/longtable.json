@@ -1,8 +1,8 @@
 {
  "id": "longtable", "rank": 16, "kind": "mission", "title": "The Long Table",
  "blurb": "Everybody you helped this autumn is bringing a dish to the common tonight. Hattie is in charge. You are in charge of Hattie.",
- "giver": "hattie", "hours": [15, 19], "hour": 16.5, "weather": "fair", "cash": 200, "unlock": ["table_photo", "lights_lantern"],
- "offer": {"by": "phone", "count": 6, "message": "Hattie here. I have an idea, and I have already told everyone it is yours. A long table on the common. Tonight. Come and get me, I have a list.", "yes": "What's on the list?", "no": "Tomorrow, Hattie."},
+ "giver": "hattie", "hours": [16, 17], "hour": 16.5, "day": 0.4, "weather": "fair", "cash": 200, "unlock": ["table_photo", "lights_lantern"],
+ "offer": {"by": "phone", "count": 12, "message": "Hattie here. I have an idea, and I have already told everyone it is yours. A long table on the common. Tonight. Come and get me, I have a list.", "yes": "What's on the list?", "no": "Tomorrow, Hattie."},
  "actors": [
   {"id": "hattie", "person": "hattie", "at": "cherry_bend"}, {"id": "dob", "person": "dob", "at": "pies_walk"}, {"id": "nell", "person": "nell", "at": "school_walk"}, {"id": "table", "thing": "long_table", "at": "table"},
   {"id": "lamp1", "thing": "lantern_lit", "at": "lantern_1", "gone": true}, {"id": "lamp2", "thing": "lantern_lit", "at": "lantern_2", "gone": true}, {"id": "lamp3", "thing": "lantern_lit", "at": "lantern_3", "gone": true},
@@ -46,7 +46,7 @@
    "fail": [{"is": "cargo", "below": 0.1, "text": "So close. The pies got out first."}]},
   {"id": "lanterns", "goal": "Set out the three lanterns", "checkpoint": true, "timer": 0, "cargo": "unload", "set": {"hattie": "stand:table"},
    "say": [["hattie", "I'll do the plates. You do the lanterns. The maple, the middle and the south end."]],
-   "need": [{"is": "foot"}, {"is": "collect", "places": ["lantern_1", "lantern_2", "lantern_3"], "radius": 3.5, "hold": 1.5, "keep": true}],
+   "need": [{"is": "foot"}, {"is": "collect", "places": ["lantern_1", "lantern_2", "lantern_3"], "radius": 3.5, "hold": 3, "keep": true}],
    "fail": [{"is": "away", "place": "table", "radius": 200, "hold": 12, "warn": "The table is the other way", "text": "You wandered off with the lanterns. It's dark on the common, and rather bright wherever you are."}]},
   {"id": "guests", "goal": "Go to the table", "checkpoint": true,
    "set": {"lamp1": "stand", "lamp2": "stand", "lamp3": "stand", "dob": "stand:table", "nell": "stand:table", "marnie": "stand", "posy": "stand", "gil": "stand", "goose": "stand", "cosmo": "stand"},
@@ -55,8 +55,8 @@
     ["cosmo", "There is a spoon missing. I'm so proud.", 17, "hunt"], ["goose", "Honk.", 21, "nightbus"], ["nell", "And a one, and a two, and a bzzzz!", 25]],
    "need": [{"is": "foot"}, {"is": "near", "actor": "hattie", "max": 7}, {"is": "heard"}]},
   {"id": "photo", "goal": "Take a picture of the long table", "checkpoint": true,
-   "say": [["hattie", "Somebody take a picture! No, you. You're the only one we all know."]],
-   "need": [{"is": "foot"}, {"is": "photo", "place": "sight_table"}]},
+   "say": [["hattie", "Somebody take a picture! No, you. You're the only one we all know."], ["nell", "Everyone! Chins up! Kazoos down! Say \"October\"!"]],
+   "need": [{"is": "foot"}, {"is": "heard"}, {"is": "photo", "place": "sight_table"}]},
   {"id": "sit", "goal": "Sit down with Hattie", "checkpoint": true, "need": [{"is": "foot"}, {"is": "talk", "actor": "hattie"}]}
  ],
  "ending": [["hattie", "Look at them. I stopped traffic for forty years so people could get to the other side. I never saw them get there."], ["hattie", "Eat something. And put your phone away. Everybody is here."]],

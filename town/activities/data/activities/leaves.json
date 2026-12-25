@@ -1,7 +1,7 @@
 {
  "id": "leaves", "rank": 4, "kind": "job", "title": "October Is Mine",
  "blurb": "The Puddifoots' wall calendar needs an October. Three views, one old camera, two opinions.",
- "giver": "wilma", "hours": [8, 17], "hour": 14, "weather": "fair", "cash": 50, "tip": 30, "unlock": ["old_camera"],
+ "giver": "wilma", "hours": [8, 14], "hour": 14, "weather": "fair", "cash": 50, "tip": 30, "unlock": ["old_camera"],
  "offer": {"by": "phone", "after": ["overdue"], "weather": ["fair", "overcast"], "message": "Wilhelmina Puddifoot here, of the Puddifoot Calendar. My knees are out and the leaves are in. Would you photograph October for us? My brother will tell you it is his. It is not.", "yes": "I'll find you an October.", "no": "Maybe November."},
  "actors": [{"id": "wilma", "person": "wilma", "at": "common_walk"}, {"id": "ambrose", "person": "ambrose", "at": "common_walk"}],
  "cargo": {"id": "camera", "name": "Grandfather's camera", "bump": [3, 0.07], "lean": [0.7, 0.1]},
