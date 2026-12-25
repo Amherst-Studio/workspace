@@ -271,7 +271,7 @@ def stuff(m,u,v,s,g,k,deep):
     elif r<.62:table(m,u,v-s*.1,z,col);w=v+s*.62;chair(m,u+.1,w,g(u,w),(0 if s>0 else math.pi)+.3*(k-.57)*10,col)
     elif r<.70:                                                            # ride-on toy
         m.box(u-.3,u+.3,v-.14,v+.14,z+.16,z+.34,'paint',('#7d5750','#5c676e','#8d8060')[int(k*389)%3],'');[m.tube((u+a,v+b,z+.12),(u+a,v+b+.05,z+.12),.12,n=7,slot='paint',color='#2e3032') for a in (-.22,.22) for b in (-.2,.15)];m.box(u+.1,u+.14,v-.16,v+.16,z+.55,z+.59,'metal','#2e3032','');m.box(u+.1,u+.14,v-.02,v+.02,z+.34,z+.55,'metal','#2e3032','du')
-    elif r<.80:m.box(u-.32,u+.32,v-.3,v+.3,z,z+.95,'paint',('#3b5a44','#38506b','#4a4d4e')[int(k*61)%3],'d');m.box(u-.35,u+.35,v-.34,v+.34,z+.95,z+1.02,'paint','#2f3234','')
+    elif r<.80:m.box(u-.32,u+.32,v-.3,v+.3,z,z+.95,'paint',('#46564b','#48535d','#4a4d4e')[int(k*61)%3],'d');m.box(u-.35,u+.35,v-.34,v+.34,z+.95,z+1.02,'paint','#2f3234','')
 
 def tidy(m,u,v,sv,look,g):
     """Lamp beside a door."""
@@ -300,7 +300,7 @@ def row(m,lod,c,look,seed,g,n=5,wings=False):
                 if lod:continue
                 tidy(m,d+sg*(.62 if i==0 else -.62),sv*V,sv,look,g)
                 if i and (colors(i)!=colors(i-1)):m.box(sg*i*U-.07,sg*i*U+.07,*sorted((sv*V,sv*(V+.045))),FL-.06,ze,'paint',TR,'du'+('f' if sv>0 else 'b'))
-                x=far if sv>0 else (d+sg*(-1.45 if i==0 else 1.45));t=R(sg,i,sv,7)
+                x=sg*((1.35,7.17,11.4,15.7,19.8) if sv>0 else (1.7,6.75,10.95,15.25,19.5))[i];t=R(sg,i,sv,7)
                 if t<.8:stuff(m,x,sv*(7.0 if sv>0 else 7.35),sv,g,t,0)
             if not lod:pump(m,sg*PUMP[i],-V,-1,g)
         # porch roofs, stoops
