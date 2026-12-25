@@ -1,0 +1,63 @@
+#!/bin/sh
+# Blocks any commit whose message does not say which agent and model wrote it.
+# The format is documented in AGENTS.md.
+
+agents='Claude-Code|Codex|Grok-Build|Antigravity'
+
+# Drop comment lines and the diff that `git commit -v` appends.
+body=$(sed -e '/^# -* >8 -*/,$d' -e '/^#/d' -e 's/\r$//' "$1")
+header=$(printf '%s\n' "$body" | sed '/^[[:space:]]*$/d' | head -n 1)
+
+trailer() {
+  printf '%s\n' "$body" | sed -n "s/^$1:[[:space:]]*//p" | sed 's/[[:space:]]*$//' | tail -n 1
+}
+agent=$(trailer Agent)
+model=$(trailer Model)
+
+problems=''
+add() {
+  problems="$problems  - $1
+"
+}
+
+if printf '%s\n' "$header" | grep -Eq "^\[($agents)/[^]]+\] [^[:space:]]"; then
+  tag=${header#\[}
+  tag=${tag%%\]*}
+  [ -n "$agent" ] && [ "$agent" != "${tag%%/*}" ] &&
+    add "Agent trailer '$agent' does not match '${tag%%/*}' in the header."
+  [ -n "$model" ] && [ "$model" != "${tag#*/}" ] &&
+    add "Model trailer '$model' does not match '${tag#*/}' in the header."
+else
+  add "The first line must start with [<Agent>/<Model>] and a space, then a summary."
+fi
+[ -n "$agent" ] || add "The 'Agent:' trailer is missing."
+[ -n "$model" ] || add "The 'Model:' trailer is missing."
+
+[ -z "$problems" ] && exit 0
+
+cat >&2 <<MSG
+
+COMMIT BLOCKED: model attribution is missing or wrong.
+$problems
+Required format:
+
+  [<Agent>/<Model>] <imperative summary>
+
+  <optional details>
+
+  Agent: <Claude-Code|Codex|Grok-Build|Antigravity>
+  Model: <exact-model-name>
+
+Example:
+
+  [Claude-Code/claude-opus-5-6] Smooth the kerb step on Main Street
+
+  Agent: Claude-Code
+  Model: claude-opus-5-6
+
+Your first line was:
+
+  ${header:-(empty)}
+
+MSG
+exit 1
