@@ -101,7 +101,10 @@ namespace Amherst
                 {
                     int t = way[b + k]; if (front - L >= roads.len[t]) break; int e = used++; if (trackHead[t] < 0) touched[touchedCount++] = t; trackNext[e] = trackHead[t]; trackHead[t] = e; trackCar[e] = i; trackFront[e] = front; trackRear[e] = front - L; if (front - L >= 0 || k == 0) break; front += roads.len[way[b + k - 1]];
                 }
-                // the next junction without a claim
+            }
+            for (int i = 0; i < N; i++)
+            {
+                if (!here[i] || foreign[i]) continue; int b = i * Way;       // the next junction without a claim
                 float d = -s[i]; wantWay[i] = -1; for (int k = at[i]; k + 1 < n[i] && d < 95; k++) { int t = way[b + k]; d += roads.len[t]; int c = way[b + k + 1]; if (roads.kind[c] != Roads13.Lane && k + 1 >= claimTo[i] && Real(c)) { wantFar[i] = d; if (Leads(i, k) && !Red(i, c)) wantWay[i] = c; break; } }
             }
             for (int i = 0; i < N; i++) if (wantWay[i] >= 0) { wantNext[i] = wantHead[wantWay[i]]; wantHead[wantWay[i]] = i; }
@@ -117,6 +120,8 @@ namespace Amherst
         void Behind(int i, int t) { for (int j = 0; j < N; j++) if (j != i && here[j] && !foreign[j]) for (int k = at[j]; k < claimTo[j]; k++) if (way[j * Way + k] == t && (k > at[j] || s[j] < s[i])) { int u = way[j * Way + at[j]]; Drop(j, roads.kind[u] == Roads13.Lane && roads.bar[u] - s[j] > v[j] * v[j] / 8 ? at[j] : k); break; } }
         /// Somebody has claimed a way on from lane t: nobody may come before that car now.
         bool Promised(int i, int t) { for (int j = 0; j < N; j++) if (j != i && here[j] && !foreign[j]) for (int k = at[j]; k + 1 < claimTo[j]; k++) if (way[j * Way + k] == t) return true; return false; }
+        /// For the test: a claim nobody holds.
+        public string Lost() { for (int c = 0; c < claimHead.Length; c++) for (int e = claimHead[c]; e >= 0; e = claimNext[e]) { int i = claimCar[e], k = claimAt[e]; if (!here[i] || way[i * Way + k] != c || claim[i * Way + k] == 0 || k >= claimTo[i] && k >= at[i]) return $"way {c} slot {i} at {at[i]} claimAt {k} claimTo {claimTo[i]} number {claim[i * Way + k]} here {here[i]} way there {way[i * Way + k]}"; } return null; }
         void Drop(int i, int k) { int b = i * Way; for (int m = k + 1; m < claimTo[i]; m++) if (claim[b + m] > 0) Unclaim(i, m); if (claimTo[i] > k + 1) claimTo[i] = k + 1; }
         /// Its rank in the order of c. 89 s. 8 and 9, and whether a light stops it: then it takes no part in who goes first.
         bool Red(int i, int c)
