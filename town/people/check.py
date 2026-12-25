@@ -8,8 +8,11 @@ import sys,time,math,json,hashlib,multiprocessing as mp
 import numpy as np
 from sim import *;from net import *;from walk0 import Wander,wander
 MIN=10;WAYS=dict(random=(Wander,lambda:wander),rules=(Sim,lambda:rules),network=(Sim,lambda:mover(read())),network16=(Sim,lambda:mover(read(),True)))
-ROWS=[('km','km walked','.1f'),('contacts_km','person-person contacts / km','.2f'),('walls_km','wall contacts / km','.2f'),('idle_s_per_h','standing without a reason, s / person-hour','.1f'),('car_wait_s_per_h','waiting for a car at the kerb, s / person-hour','.0f'),('trips','trips finished','.0f'),
- ('on_walks','on walks, paths and crossings, %','.0f'),('street_km','street entered away from a crossing / km','.2f'),('cars','touched by a moving car','.0f'),('turn999','sharpest turns in half a second (99.9 %), degrees','.0f'),('turning','turning, degrees / m','.1f'),('speed','speed, m/s','.2f'),('long','people followed for 30 s or more','.0f'),('repeat','of these, people who go over their own steps','.0f')]
+ROWS=[('km','km walked','.1f'),('contacts_km','person-person contacts / km','.2f'),('bumps_h','bumps / person-hour','.2f'),('near_h','near misses with strangers (under 0.6 m) / person-hour','.2f'),('walls_km','wall contacts / km','.2f'),('cars','touched by a moving car','.0f'),('street_km','street entered away from a crossing / km','.2f'),
+ ('idle_s_per_h','standing without a reason, s / person-hour','.1f'),('stuck','people stuck for more than 8 s','.0f'),('bunch_h','bunching at a door or stop, s / person-hour','.2f'),('car_wait_s_per_h','waiting for a car at the kerb, s / person-hour','.0f'),('detour','walked further than the own way, %','.1f'),('trips','trips finished','.0f'),
+ ('on_walks','on walks, paths and crossings, %','.0f'),('turn999','sharpest turns in half a second (99.9 %), degrees','.0f'),('turning','turning, degrees / m','.1f'),('pace','changes of pace, m/s per metre','.3f'),('speed','speed, m/s','.2f'),('long','people followed for 30 s or more','.0f'),('repeat','of these, people who go over their own steps','.0f')]
+# measures that decide; fixed before the test scenes were looked at
+MAIN=['contacts_km','near_h','walls_km','cars','street_km','idle_s_per_h','stuck'];LOOK=['bunch_h','trips','on_walks','turn999','turning','pace'];MORE={'trips','on_walks'}
 def job(z):
     kind,area,what,seed=z;t=time.time()
     if kind=='sim':
@@ -35,7 +38,7 @@ def job(z):
         return z,dict(nodes=len(T.N),links=len(T.links),crossings=len(T.zebra),places=len(T.type),through_buildings=wall,along_streets=street,reached=len(seen),s=time.time()-t)
 def add(R):
     """Mean over seeds; counts are summed."""
-    return {k:(sum if k in('km','trips','cars','long','repeat') else np.mean)([r[k] for r in R]) for k in R[0] if k!='sum'}
+    return {k:(sum if k in('km','trips','cars','long','repeat','stuck') else np.mean)([r[k] for r in R]) for k in R[0] if k!='sum'}
 if __name__=='__main__':
     t0=time.time();n=int(sys.argv[1]) if len(sys.argv)>1 else 1;J=[('sim',a,w,s) for s in range(1,n+1) for a in AREAS for w in('random','rules','network')]+[('sim',a,'network16',1) for a in AREAS]+[('day',a,'',1) for a in AREAS]+[('map',a,'',0) for a in AREAS];ok=True
     J.sort(key=lambda j:dict(sim=0,day=1,map=2)[j[0]]+(j[2]=='network16'))
@@ -47,12 +50,16 @@ if __name__=='__main__':
         test('no link through a building',r['through_buildings']==0,r['through_buildings']);test('no link along or over a street except crossings',r['along_streets']==0,r['along_streets']);test('every place can be reached',r['reached']==r['nodes']);test('a 14-hour day: nobody walks a loop',d['repeat']<=.02*d['people'] and d['most']<=2,f"{d['trips']} trips by {d['people']} parties; {d['repeat']} took the very same way twice, nobody more than {d['most']} times")
     net=read();z=np.load(HERE+'/out/mind.npz');test('network size',net.count()<=60000,f'{net.count()} weights')
     e=np.abs(net(z['test_in'][0,:,0].T)-z['test_out'][0,:,0].T).max();e16=np.abs(net.half(z['test_in'][0,:,0].T)-z['test_out'][0,:,0].T).max();test('20 test pairs',e<1e-4,f'largest difference {e:.1e}; with 16-bit floats {e16:.1e}');test('16-bit floats',e16<.03)
+    import port;test('the plain port gives the same numbers (test/port-case.json)',port.check())
     size=sum(os.path.getsize(f'{HERE}/out/{f}') for f in os.listdir(HERE+'/out'));test('runtime data under 3 MB',size<3e6,f'{size/1e6:.2f} MB')
     for a in AREAS:
         C=[add([R['sim',a,w,s] for s in range(1,n+1)]) for w in('random','rules','network')]+[R['sim',a,'network16',1]];print(f"\n{a}, {n} x {MIN} minutes".ljust(56)+'random walk  simple rules       network   16 bit, 3 min')
-        for k,name,f in ROWS:print(name.ljust(54),*[format(c[k],f).rjust(13) for c in C])
-    # who wins: each measure where less is better, rules against network, both areas together
-    A=lambda w,k:np.mean([R['sim',a,w,s][k] for a in AREAS for s in range(1,n+1)]);print('\nnetwork against simple rules, both areas');win=0;K=[('contacts_km',-1),('walls_km',-1),('idle_s_per_h',-1),('trips',1),('on_walks',1),('street_km',-1),('cars',-1),('turn999',-1),('turning',-1)]
-    for k,sg in K:
-        a,b=A('rules',k),A('network',k);v='same' if abs(a-b)<=.02*max(abs(a),abs(b)) else 'network' if (b-a)*sg>0 else 'rules';win+=(v=='network')-(v=='rules');print('  ',dict((q[0],q[1]) for q in ROWS)[k].ljust(52),f'{a:9.2f} {b:9.2f}  {v}')
-    print('\nresult:','the network beats the simple rules' if win>0 and A('network','contacts_km')<=A('rules','contacts_km') else 'the network does NOT beat the simple rules: use the rules');print('all file checks passed' if ok else 'SOME CHECKS FAILED',f'  {time.time()-t0:.0f} s');sys.exit(not ok)
+        for k,name,f in ROWS:print(name.ljust(54),*[('-' if c[k]!=c[k] or q==0 and k in('bunch_h','trips') else format(c[k],f)).rjust(13) for q,c in enumerate(C)])
+    print('\nnetwork against simple rules, scene by scene (t = mean difference / its standard error; clear beyond 2.1)');win=[];loss=[];name={q[0]:q[1] for q in ROWS}
+    for k in MAIN+LOOK:
+        a,b=(np.array([R['sim',x,w,s][k] for x in AREAS for s in range(1,n+1)]) for w in('rules','network'));d=(b-a)*(1 if k in MORE else -1);t=d.mean()/max(d.std(ddof=1)/math.sqrt(len(d)),1e-9) if d.any() else 0.;v='too few scenes' if n<4 else 'network' if t>2.1 else 'rules' if t<-2.1 else 'no clear difference'
+        if k in MAIN and n>=4:win+=[k]*int(t>2.1);loss+=[k]*int(t<-2.1)
+        print('  ',name[k].ljust(56),f'{a.mean():8.2f} {b.mean():8.2f}  t {t:5.1f}  {v}')
+    if n<4:print('\nOne scene per area is too few to choose between the two. The full comparison, 10 scenes per area, is in review/comparison.txt.')
+    else:print('\nresult:','clear win: the network is the default' if win and not loss else 'no clear win: the simple rules are the default, the network is an option','| network clearly better:',', '.join(win) or 'nothing','| clearly worse:',', '.join(loss) or 'nothing')
+    print('all file checks passed' if ok else 'SOME CHECKS FAILED',f'  {time.time()-t0:.0f} s');sys.exit(not ok)

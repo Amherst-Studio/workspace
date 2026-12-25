@@ -146,7 +146,7 @@ class Sim:
         ax=a[:,0,None]-s.x[:,None]-cx;ay=a[:,1,None]-s.yy[:,None]-cy;det=cc*e[:,1,None]-cn*e[:,0,None];det=np.where(np.abs(det)<.25,1e9,det);u=(ax*e[:,1,None]-ay*e[:,0,None])/det;m=(ax*cn-ay*cc)/det
         hit=use[:,None]&co&(np.abs(det)<9)&(m>-1.5)&(m<el[:,None]+1.5)&(u>-2.5)&(u<80);me=np.where(cross,s.sp-cs,-dk)[:,None];hit&=m-me>-1.2
         tta=np.where((cv<.6)&(u>2.2),25.,np.maximum(u-2.2,0)/np.maximum(cv,.5));tp=np.maximum(m-me-1.2,0)/np.maximum(s.pace,.8)[:,None];gap=np.where(hit,np.clip(tta-tp,-6,6),6.);bad=hit&(gap>-1.3)&(tta<14)
-        sc=np.where(co,np.where(bad,gap,np.where(hit,20+tta,60+cd)),1e6);o2=np.argpartition(sc,CARS,1)[:,:CARS];o2=np.take_along_axis(o2,np.argsort(np.take_along_axis(sc,o2,1),1),1);t2=lambda a:np.take_along_axis(a,o2,1)
+        sc=np.where(co,np.where(bad,gap,np.where(hit,20+tta,60+cd))+cd*.001,1e6);o2=np.argpartition(sc,CARS,1)[:,:CARS];o2=np.take_along_axis(o2,np.argsort(np.take_along_axis(sc,o2,1),1),1);t2=lambda a:np.take_along_axis(a,o2,1)
         kx,ky=loc(t2(cx),t2(cy),c[:,None],sn[:,None]);qx,qy=loc(t2(cv*cc),t2(cv*cn),c[:,None],sn[:,None]);kd=t2(cd);ks=(kd<45)&t2(co);kg=np.where(t2(bad),t2(gap),6.)
         s.danger=np.where(bad,gap,6.).min(1)
         xl=np.where(cross,ce-s.sp,0);kerb=np.where(cross|(ce<0),9.,dk)
@@ -244,13 +244,17 @@ def rules(s,k=RULE):
 class Meter:
     """The measures of check.py for one simulator (first world only is fine for B=1)."""
     def __init__(s,sim):
-        s.s=sim;M=sim.M;s.km=0.;s.on=0.;s.pp=s.wall=s.street=s.car=0;s.idle=0.;s.time=0.;s.was=np.zeros((sim.B,N,N),bool);s.wt=np.zeros(M,bool);s.st=np.zeros(M,bool);s.ct=np.zeros(M,bool);s.hist=[];s.turns=[];s.trail={};s.jerk=0.;s.n=0;s.ev0=len(sim.events);s.slot=0;s.waits=0.
+        s.s=sim;M=sim.M;s.km=0.;s.on=0.;s.pp=s.wall=s.street=s.car=0;s.idle=0.;s.time=0.;s.was=np.zeros((sim.B,N,N),bool);s.wt=np.zeros(M,bool);s.st=np.zeros(M,bool);s.ct=np.zeros(M,bool);s.hist=[];s.turns=[];s.trail={};s.jerk=0.;s.n=0;s.near=0;s.nw=np.zeros((sim.B,N,N),bool);s.lost=set();s.way=s.gone=0.;s.sp0=sim.sp.copy();s.v0=sim.ver.copy();s.s0=sim.serial.copy();s.bunch=0.;s.dv=0.;s.ev0=len(sim.events);s.slot=0;s.waits=0.
     def tick(s):
         q=s.s;m=q.move&q.on;ds=q.v*DT*m;s.km+=ds.sum()/1000;g=q.y.g;r,c=g.cell(q.x,q.yy);k=g.kind[r,c];z=q.y.zeb[r,c];s.on+=(ds*(q.y.walk[r,c]|(k==STREET)&z)).sum()/1000
         A=(q.D2<.42)&(np.arange(N)[:,None]<np.arange(N));s.pp+=int((A&~s.was).sum());s.was=(q.D2<.5)&(np.arange(N)[:,None]<np.arange(N))&(A|s.was)
         s.wall+=int((q.touch&~s.wt).sum());s.wt=q.touch;st=m&(k==STREET)&~z&(q.v>.1);s.street+=int((st&~s.st).sum());s.st=st|s.st&m&(k==STREET)
         reason=(q.pau>0)|(q.aside>0);cw=(q.raw['kerb']<2.6)&(q.danger<5);mv=m&~reason;s.idle+=float((mv&~cw&(q.v<.15)).sum()*DT);s.waits+=float((mv&cw&(q.v<.15)).sum()*DT);s.time+=m.sum()*DT;s.slot+=q.on.sum()/q.B;s.n+=1
         X=q.x.reshape(q.B,N,1)-q.cp[:,None,:,0];Y=q.yy.reshape(q.B,N,1)-q.cp[:,None,:,1];a=X*q.cd[:,None,:,0]+Y*q.cd[:,None,:,1];l=np.abs(-X*q.cd[:,None,:,1]+Y*q.cd[:,None,:,0]);ch=((np.abs(a)<2.4)&(l<1.1)&(q.cv>.5)[:,None,:]&q.con[:,None,:]).any(2).ravel()&m;s.car+=int((ch&~s.ct).sum());s.ct=ch
+        up=np.arange(N)[:,None]<np.arange(N);G=q.gid.reshape(q.B,N);V=np.stack([q.v*np.cos(q.h),q.v*np.sin(q.h)],-1).reshape(q.B,N,2);rel=np.hypot(*np.moveaxis(V[:,:,None]-V[:,None],-1,0))
+        nm=(q.D2<.6)&up&(G[:,:,None]!=G[:,None,:])&(rel>.8);s.near+=int((nm&~s.nw).sum());s.nw=nm|s.nw&(q.D2<.9)                 # near miss: strangers within .6 m, passing at more than .8 m/s
+        s.lost|=set(q.serial[m&(q.stuck>8)].tolist());same=m&(q.serial==s.s0)&(q.ver==s.v0);g=np.clip(q.sp-s.sp0,-1,1);k=same&(q.rn>3);s.gone+=float(g[k].sum());s.way+=float(ds[k].sum());s.sp0=q.sp.copy();s.v0=q.ver.copy();s.s0=q.serial.copy()
+        door=m&((q.rn-1-q.sp<3)|(q.sp<3))&(q.rn>3);s.bunch+=float((door&(((q.D2<1.)&(G[:,:,None]!=G[:,None,:])).sum(2).ravel()>=2)).sum()*DT);s.dv+=float(np.abs(q.acc[m]).sum()*DT)
         s.jerk+=float((np.abs(q.turn)*(m&(q.v>.3))).sum()*DT);s.hist.append((q.h.copy(),m&(q.v>.3),q.serial.copy()))
         if len(s.hist)>5:h,o,sr=s.hist.pop(0);k=o&m&(q.v>.3)&(sr==q.serial);s.turns.append(np.degrees(np.abs(wrap(q.h-h)))[k])
         if s.n%5==0:
@@ -266,7 +270,7 @@ class Meter:
                 elif k not in seen:seen[k]=(n,n)
                 else:seen[k]=(seen[k][0],n)
             far+=len(a)>=60;again+=len(a)>=60 and back>.3*len(a)
-        K=max(s.km,1e-6);return dict(km=round(s.km,2),contacts_km=round(s.pp/K,2),walls_km=round(s.wall/K,2),idle_s_per_h=round(s.idle/s.time*3600,1),car_wait_s_per_h=round(s.waits/s.time*3600,1),trips=len(s.s.events)-s.ev0,on_walks=round(100*s.on/K,1),street_km=round(s.street/K,2),turn999=round(float(np.percentile(t,99.9)),1),over90_km=round(int((t>90).sum())/5/K,2),turning=round(math.degrees(s.jerk)/K/1000,2),cars=s.car,people=len(s.trail),long=int(far),repeat=int(again),bodies=round(s.slot/s.n,1),speed=round(K*1000/s.time,2))
+        K=max(s.km,1e-6);h=s.time/3600;return dict(km=round(s.km,2),bumps_h=round(s.pp/h,2),near_h=round(s.near/h,2),stuck=len(s.lost),detour=round(100*(s.way/s.gone-1),2) if s.gone>50 else float('nan'),bunch_h=round(s.bunch/h,2),pace=round(s.dv/K/1000,3),contacts_km=round(s.pp/K,2),walls_km=round(s.wall/K,2),idle_s_per_h=round(s.idle/s.time*3600,1),car_wait_s_per_h=round(s.waits/s.time*3600,1),trips=len(s.s.events)-s.ev0,on_walks=round(100*s.on/K,1),street_km=round(s.street/K,2),turn999=round(float(np.percentile(t,99.9)),1),over90_km=round(int((t>90).sum())/5/K,2),turning=round(math.degrees(s.jerk)/K/1000,2),cars=s.car,people=len(s.trail),long=int(far),repeat=int(again),bodies=round(s.slot/s.n,1),speed=round(K*1000/s.time,2))
 def run(sim,mover,ticks,meter=None,each=None):
     for _ in range(ticks):
         sim.wishes();a=mover(sim);sim.step(*a)

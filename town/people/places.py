@@ -146,6 +146,7 @@ def write(area):
     dump=lambda o,p:open(p,'w').write(json.dumps(o,separators=(',',':')))
     dump(dict(area=area,kinds=list(LINK),cost=__import__('build').COST,nodes=[[f(v) for v in W.P[n]] for n in keep],links=links),f'{HERE}/out/ways-{area}.json')
     dump(dict(area=area,types=TYPES,columns=['type','x','y','node','facing','size','building'],places=[[z[0],f(z[1][0]),f(z[1][1]),new[z[2]],round(z[3],2),round(z[4]),z[5]] for z in out]),f'{HERE}/out/places-{area}.json')
+    import life,re;src=open(HERE+'/sim.py').read();dump(dict(kinds=life.WHO,mix=life.MIX,group=life.GROUP,again=life.AGAIN,rules=eval(re.search(r'^RULE=(dict\(.*?\))',src,re.M).group(1))),f'{HERE}/out/life.json')      # habits and the numbers of the simple rules
     walk,_=surfaces(g);z=zlib.compressobj(9,zlib.DEFLATED,-15);raw=(g.kind|(walk.astype(np.uint8)<<3)).tobytes()      # the half-metre ground for the game
     open(f'{HERE}/out/ground-{area}.bin','wb').write(struct.pack('<4siifff',b'GRN1',g.w,g.h,g.x0,g.y0,STEP)+z.compress(raw)+z.flush())
     print(area,'places',dict(collections.Counter(z[0] for z in out)),'buildings without a door',miss,'nodes',len(keep),'links',len(links))

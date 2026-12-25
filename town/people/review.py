@@ -1,4 +1,5 @@
-"""python3 review.py  ->  review/<area>.gif (looping, random walk left, new people right) and review/<area>-trails.png (4 minutes of trails)."""
+"""python3 review.py  ->  review/<area>.gif (looping: random walk left, graph with simple rules right)
+and review/<area>-trails.png (4 minutes of trails: random walk, rules, network)."""
 import os
 os.environ.setdefault('OPENBLAS_NUM_THREADS','1')
 import sys,colorsys,multiprocessing as mp
@@ -35,12 +36,14 @@ def shoot(z):
         p=[v[:2] for v in q]
         if len(p)>1:d.line(p,fill=tuple(int(v*255) for v in colorsys.hsv_to_rgb(s*.618%1,.95,.5+.35*(s%2))),width=2)
     return F.tolist(),[B]
-def main(who='network'):
-    font=ImageFont.load_default(size=16);J=[(a,w,None,h,p,t0,fr,2400) for a in AREAS for w in('random',who) for h,p,t0,fr in((55,440,300,70),(90,900,0,0))]
+def main(who='rules'):
+    font=ImageFont.load_default(size=16);names=dict(random="today's random walk (copy)",rules='graph + simple rules (default)',network='graph + network (option)')
+    J=[(a,w,None,h,p,t0,fr,2400) for a in AREAS for w,h,p,t0,fr in(('random',55,440,300,70),(who,55,440,300,70),('random',90,700,0,0),('rules',90,700,0,0),('network',90,700,0,0))]
     with mp.Pool(4) as p:R=p.map(shoot,J,1)
+    def row(ims,labels,px):
+        im=Image.new('RGB',(px*len(ims)+8*(len(ims)-1),px+26),(250,250,248));d=ImageDraw.Draw(im)
+        for j,(q,l) in enumerate(zip(ims,labels)):d.text((j*(px+8)+6,4),names[l],fill=(20,20,20),font=font);im.paste(q,(j*(px+8),26))
+        return im
     for i,a in enumerate(AREAS):
-        r=R[i*4:i*4+4]
-        def pair(A,B,px):
-            im=Image.new('RGB',(px*2+8,px+26),(250,250,248));d=ImageDraw.Draw(im);d.text((6,4),"today's random walk (copy)",fill=(20,20,20),font=font);d.text((px+14,4),'new people',fill=(20,20,20),font=font);im.paste(A,(0,26));im.paste(B,(px+8,26));return im
-        fr=[pair(A,B,440).quantize(96,dither=0) for A,B in zip(r[0][1],r[2][1])];fr[0].save(f'{HERE}/review/{a}.gif',save_all=True,append_images=fr[1:],duration=130,loop=0,optimize=True);pair(r[1][1][0],r[3][1][0],900).save(f'{HERE}/review/{a}-trails.png',optimize=True);print(a,'done')
+        r=[q[1] for q in R[i*5:i*5+5]];fr=[row(z,('random',who),440).quantize(96,dither=0) for z in zip(r[0],r[1])];fr[0].save(f'{HERE}/review/{a}.gif',save_all=True,append_images=fr[1:],duration=130,loop=0,optimize=True);row([q[0] for q in r[2:]],('random','rules','network'),700).save(f'{HERE}/review/{a}-trails.png',optimize=True);print(a,'done')
 if __name__=='__main__':main(*sys.argv[1:])
