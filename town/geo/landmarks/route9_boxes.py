@@ -1,7 +1,6 @@
-"""Four big stores on Route 9 and University Drive.
+"""Three big stores on Route 9 and University Drive.
 
   ma-112366_900936  Lowe's, 282 Russell Street, Hadley
-  ma-113334_901587  The Home Depot, 350 Russell Street, Hadley
   ma-114506_902252  the Stop & Shop plaza, 440-456 Russell Street, Hadley
   toa-16870         the Big Y plaza, 175 University Drive, Amherst
 
@@ -29,7 +28,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import terrain
 
 NAME = 'route9_boxes'
-IDS = ['ma-112366_900936', 'ma-113334_901587', 'ma-114506_902252', 'toa-16870']
+IDS = ['ma-112366_900936', 'ma-114506_902252', 'toa-16870']
 Z0 = -1.2                 # foot of walls; build() lowers it for the plaza on the slope
 SEAT = {'ma-114506_902252': 0.0}
 GROUND = None             # game ground under the building being built, relative to its floor
@@ -551,9 +550,6 @@ HOME = {
     'ma-112366_900936': dict(name="LOWE'S", h=9.0, slot='stucco', tones=['#c1b8a4', '#bdb4a0', '#c4bca9'], accent='#23457a',
                              base=('block', '#7d776c'), cope='#2b4a7a', ink='#f4f4ee', garden=box(-200, -200, -31.5, -3),
                              main_x=-12.0, pro_x=64.0, pro='LUMBER', tag='HOME IMPROVEMENT', words=['APPLIANCES', 'PAINT', 'FLOORING', 'KITCHENS', 'TOOLS', 'MILLWORK']),
-    'ma-113334_901587': dict(name='THE HOME DEPOT', h=8.8, slot='block', tones=['#bfb6a3', '#bab19e', '#c3bbaa'], accent='#d8681f',
-                             base=('block', '#86807a'), cope='#c2601f', ink='#f6f1e6', garden=box(47.5, -200, 200, 8),
-                             main_x=24.0, pro_x=-58.0, pro='PRO ENTRANCE', tag=None, words=['RENTALS', 'LUMBER', 'HARDWARE', 'APPLIANCES', 'FLOORING', 'PAINT']),
 }
 
 
