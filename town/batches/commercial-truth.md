@@ -18,3 +18,17 @@ Respect each site's terms, get round no block or login, and use no personal data
 4. What has no source stays marked "guessed" and goes on a short list for the owner, never silently.
 
 Hand-made (protected) buildings are never replaced or covered. If one of them contradicts a source, write it down only.
+
+## Hadley first
+
+Hadley was treated worse than Amherst so far. Heights are known for 8,804 of 9,503 Amherst records but only **133 of 3,692 in Hadley**; own models stand for 36 Hadley buildings, and 70 of its 99 buildings over 1,000 m2 have none. Most of the big shops are in Hadley. So do Hadley before Amherst, in all steps.
+
+Where to look (found by search, contents not yet read; begin by finding out what each really gives):
+- Town of Hadley, assessors: the page "Assessors Online Database" at `hadleyma.org/board-assessors/pages/assessors-online-database`, which leads to an online map viewer (probably `axisgis.com/HadleyMA`). Use address, parcel, building type, storeys, materials, sketch and building photo; **never copy owner, price or mailing address**. If it shows a login or a bot check, stop there and note it.
+- Planning board minutes at `hadleyma.org/sites/g/files/vyhlif651/f/minutes/` (they name plans, dates, architects and engineers); town documents at `go.boarddocs.com/ma/hadleyma`; the master plan and the open space plan under `.../f/uploads/`.
+- Zoning bylaw at `ecode360.com` (Hadley: commercial site plan approval, section 8; village centre overlay): new shops must fit the historic, rural character of the town. That may be why some chain stores here do not look like the chain, the Home Depot among them. It is a hint to check a building, not a source for its look.
+- State environmental filings (MEPA, `eeaonline.eea.state.ma.us`) for the large projects on Route 9: Home Depot (about 2008), the malls, the Route 9 reconstruction, whose plans show kerbs, lanes, signals and driveways.
+- Local newspapers for openings, conversions and closures: which shop is in which building today.
+- Mind the name: **South Hadley is another town** with its own records. Check every hit.
+
+Extra step, before the rebuilding: **heights for all Hadley buildings** from the state's laser scan (ground against roof inside each outline: eaves and ridge), written as `town/geo/records/hadley-heights.json` by record id with the scan's year and a quality mark. Test the method on 100 Amherst buildings with a known height and give the error. This is public state data; fetch only the tiles that hold Hadley buildings and keep them out of git. A pull request of its own.
