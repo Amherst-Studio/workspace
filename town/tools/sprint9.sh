@@ -1,6 +1,6 @@
 #!/bin/bash
 # sprint9.sh <new lab>: combined Sprint 9 build, pictures, five walks and three probes with full detail on
-W=/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees; cd $W || exit 1; L=${1:?lab}; LOG=review/$L; mkdir -p $LOG
+. "$(dirname "$0")/places.sh"; cd $W || exit 1; L=${1:?lab}; LOG=review/$L; mkdir -p $LOG
 tools/sprint.sh $L $W/tools/${2:-sprint9-key.csv} s9 > $LOG/build.log 2>&1 || { tail -8 $LOG/build.log; exit 1; }
 grep "built\|pictures done\|FAILED" $LOG/build.log; echo "pictures $(ls labs/$L/out/s9/*.png | wc -l) exceptions $(grep -a -c Exception labs/$L/out/s9/game.log)"
 go() { local run=$1 sec=$2; shift 2; tools/lab.sh run $L $run $sec -offscreenTour -detail "$@" > $LOG/$run.log 2>&1; local r=$?; while [ $r = 75 ]; do tools/lab.sh wait $L >> $LOG/$run.log 2>&1; r=$?; done; }

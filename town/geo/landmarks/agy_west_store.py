@@ -1,63 +1,92 @@
-"""1979 roadside commercial store in Hadley (ma-111501_900033).
+"""Sam's Outdoor Outfitters on Russell Street (Route 9), Hadley (ma-111501_900033), built 1979.
 
-MEASURED  Footprint ring (17 corners, ~1,059 m2, year 1979, stories 1.5, Commercial) and front/street metadata
-          from records/buildings.json; spring 2024 USGS laser scan (scan/ma-111501_900033.npz) in building
-          coordinates (u along the street front at -43.71 deg, v toward the back):
-          - Front cross-gable across the street face (v = -13.75 to -5.7), ridge at v = -9.68, z = 9.05 m,
-            26.6 deg (0.50) slopes, eaves ~6.7-7.0 m; brick chimney rising on the ridge at (u=-5.9, v=-9.7) to 10.1 m.
-          - Front covered porch shed roof along the west front (u = -16.0 to +3.6, v = -16.65 to -13.75),
-            sloping from z = 4.53 m at the storefront wall down to z = 3.20 m at the porch fascia.
-          - Projecting entrance cross-gable on the east-center front (u = 1.9 to 11.5, v = -15.10 to -11.54),
-            ridge at u = 4.375, z = 8.12 m with an asymmetric east catslide slope down to z = 3.13 m at u = 11.5,
-            plus a low shed canopy (z = 3.15 to 3.45 m) over u = 11.5 to 14.9.
-          - West rear hall gable (u = -17.67 to +4.355, v = -5.7 to +16.95), ridge at u = -5.48, z = 6.51 m,
-            18.4 deg (0.33) slopes down to z = 2.56 m on the west eave and z = 3.25 m on the alley side;
-            rear skirt roof (v = -5.7 to -3.8, z = 4.45 down to 3.65 m) behind the front gable;
-            north projection over the alley junction (u = 3.8 to 5.4, v = -5.7 to -4.4, z = 7.05 to 6.40 m);
-            two rooftop vent hoods on the east slope near (1.8, 8.5) and (2.8, 10.5).
-          - Central flat-roofed breezeway/link (u = 4.355 to 6.583, v = -4.4 to +11.90) at z = 3.25 m.
-          - East wing (u = 6.583 to 23.66, clipped by the angled NE wall): connector gable (v = -5.7 to -2.2,
-            ridge at u = 11.73, z = 6.09 m) and wider rear gable (v = -2.2 to NE wall, ridge at u = 14.65, z = 7.06 m),
-            both with 18.4 deg (0.33) slopes; ground at z ~ 0 in front, sloping down to ~ -0.6 m at the back/east.
-INFERRED  Storefront wall set back at v = -13.75 behind the west front porch (edge 4 at v = -16.38 is the porch
-          deck edge) and flush at v = -14.07 along edge 6; porch posts along v = -16.15; main entrance under the
-          entrance gable at edge 6; enclosed utility wall at the north end of the flat 3.25 m breezeway link;
-          east-connector roof stepping up cleanly to the taller east rear gable at v = -2.2.
-MADE UP   No shop name or logo (unknown). Wall materials and colours (warm cream clapboard, muted board-and-batten
-          rear wings, weathered brick base with cast-stone water-table sill, off-white corner/rake trim, charcoal-brown
-          asphalt shingles, dark standing-seam porch/canopy metal, dark bronze commercial frames); exact window
-          and storefront bay counts, 2.1 m commercial and service doors, porch lights, benches, meters, louvers,
-          downpipes, and rooftop HVAC units, ductwork and roof hatch on the flat breezeway roof.
+MEASURED  Footprint ring (17 corners, ~1,059 m2, year 1979, stories 1.5, Commercial) from records/buildings.json;
+          spring 2024 USGS laser scan (scan/ma-111501_900033.npz) in building coordinates (u along -43.71 deg,
+          v toward NE):
+          - Front cross-gable across the south-west/front block (v = -13.75 to -5.70), ridge at v = -9.68, z = 9.05 m,
+            26.6 deg slopes; square false-front parapet on the WSW front (u = -15.99, scan ~7.7-8.2 m) with brick
+            chimney on the ridge at (-5.90, -9.68) rising to 10.1 m.
+          - Enclosed 1-story south shed wing along edge 4 (u = -15.99 to +3.59, v = -16.65 to -13.75), roof
+            sloping from z = 4.53 m down to 3.20 m.
+          - Projecting SE gable + catslide wing on edge 6 (u = 1.9 to 11.5, v = -15.10 to -11.54), ridge at u = 4.375,
+            z = 8.12 m sloping down to 3.13 m at u = 11.5, plus low shed canopy (u = 11.5 to 14.9, z = 3.13 to 3.44 m).
+          - West hall gable (u = -17.67 to +4.355, v = -5.70 to +16.95), ridge at u = -5.48, z = 6.51 m, 18.4 deg
+            slopes down to z = 2.56 m along the west porch eave (edge 1) and z = 3.25 m on the central breezeway;
+            skirt roof (v = -5.70 to -3.80); rear dormer hood (u = 3.8 to 5.4, v = -5.7 to -4.4) and two roof vents.
+          - Central flat-roofed breezeway (u = 4.355 to 6.583, v = -4.40 to +11.90) at z = 3.25 m.
+          - East wing (u = 6.583 to 23.66, angled NE wall): connector gable (ridge u = 11.73, z = 6.09 m) and rear
+            gable (ridge u = 14.65, z = 7.06 m); ground ~+0.20 m on parking-lot sides, sloping to -0.43 m at NE.
+FOUND     OSM way 213388925 (https://api.openstreetmap.org/api/0.6/way/213388925/full.json), Commons News
+          (https://www.commonsnews.org/issue/876/876Sams_TheEnd), WWLP 22News still
+          (https://img.youtube.com/vi/nhte7Rk6vQI/maxresdefault.jpg), and MLS #73505109 exterior photos
+          (https://photos.brivity.com/images/60/photo/7/3/5/0/5/1/0/9/0.jpg .. 7.jpg, 24.jpg):
+          - Business: Sam's Outdoor Outfitters (2011-June 2026); plain-letter sign "OUTDOOR / SAM'S / OUTFITTERS"
+            (dark charcoal outer boards, maroon center panel, white letters) lit by 4 black gooseneck lamps.
+          - Real front orientation: main storefront is edge 3 (WSW, u = -15.99), NOT edge 6 or edge 4. Edge 3 has
+            the 2-story square false-front parapet (~7.9 m wide) with shallow central gable peak, 4 pairs of white
+            corbel brackets, gable louver, paired 6-over-6 upper window under a red-and-white striped dome awning,
+            full-width red-and-white striped bullnose storefront awning, dark-framed glazed double entrance doors,
+            two multi-pane storefront windows over low fieldstone planter knee-walls, wooden bench, lamp posts, bikes.
+          - Covered porch is on edge 1 (NW, 19.06 m): 5-bay porch under the west roof eave (dark charcoal asphalt
+            shingles, NOT standing-seam metal), 6 slender white square posts on a raised deck, wall set back ~2.2 m
+            with beverage vending machine, bench, two tall 2x2 windows, one shorter window, white arched-glass door,
+            and second bench.
+          - Wall materials & colours: light cool-grey horizontal vinyl/clapboard siding with white corner boards, rakes,
+            fascia, and concrete foundation everywhere (NO red brick base); dark charcoal asphalt shingles on all
+            sloped roofs; weathered grey-brown vertical board-and-batten wood siding ONLY on the north gable (edge 0).
+          - Sides & back: edge 4 has an enclosed 1-story light-grey wall under the shed roof (fenced kayak rack outside
+            SW corner) and 2 upper 1-over-1 windows; edge 5 has 3 electric meter/disconnect boxes and conduit;
+            edge 6 has a white flush service door under the low catslide and 2 upper single-hung windows; edge 9 has
+            a paired 2nd-floor window and gable vent; edge 0 has 2 single flush service doors, 2 round ground AC
+            condensers with piping, gas meter, gable louver, and picnic table; breezeway north wall has 1 grey door,
+            wall-pack lamp, and 2 upper vents above; edge 12 has 3 small square upper windows and gable louver.
+          - Post-2024 change omitted: 2026 photos show a small white flat-roofed Sprinkler Riser Room garage added in
+            the SE notch outside edge 9; spring 2024 lidar and ESRI aerial imagery
+            (https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-72.5748,42.3452,-72.5733,42.3463&bboxSR=4326&size=800,800&f=image)
+            confirm open asphalt there in 2024, so the model keeps the 2024 scan footprint and massing.
+INFERRED  Porch wall setback at u = -15.45 (~2.2 m behind posts at u = -17.52); exact window/door coordinates scaled
+          from the photographs; rooftop condenser/duct placement on the flat central breezeway roof (hidden from ground).
+MADE UP   Exact HVAC units/duct run on the enclosed breezeway roof and unseen east-connector details (edge 10).
 """
-import math, os, sys
+import math
+import os
+import sys
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from old_campus_common import *
+from letters import sign
 
 NAME = 'agy_west_store'
 ID = 'ma-111501_900033'
 IDS = [ID]
 A = -43.71109433811737
 
-# Materials & colours
-CLAP = '#d7cfbc'
-CLAP2 = '#cbc2ae'
-BATT = '#c2b9a5'
-BRICK = '#894b3c'
-BRICK_DK = '#753f32'
-STONE_SILL = '#cdc5b3'
-TRIM = '#ece8dc'
-TRIM2 = '#ddd8ca'
-ASH = '#4e4944'
-ASH2 = '#58524c'
-SEAM = '#434a4c'
-MEMB = '#484a4c'
-FRAME_DK = '#323538'
-GLASS_C = '#2a3836'
-DOOR_STL = '#8c908b'
-UNIT_C = '#a5a8a3'
+# Materials & colours observed on the real building
+CLAP = '#b3b7bb'       # light cool-grey horizontal vinyl/clapboard siding
+CLAP2 = '#a4a8ad'
+BATT = '#6f6860'       # weathered grey-brown vertical board-and-batten (edge 0)
+TRIM = '#ecebe5'       # white corner boards, rakes, fascia, porch posts, window trim
+TRIM2 = '#dad8d0'
+ASH = '#47494d'        # dark charcoal asphalt shingles
+ASH2 = '#505256'
+MEMB = '#484a4c'       # flat breezeway membrane
+CONC = '#96948d'       # concrete foundation, walks, pads, aprons
+DECK_W = '#7b7368'     # porch deck boards
+STONE_K = '#7c7469'    # fieldstone planter knee-wall under storefront windows
+STONE_C = '#bab6ac'    # stone planter cap
+FRAME_DK = '#27292c'   # dark bronze/charcoal storefront doors & gooseneck lamps
+GLASS_C = '#283636'    # dark tinted glass
+DOOR_WHT = '#e4e3dc'   # white flush/glazed service doors
+DOOR_STL = '#8e928f'   # grey steel breezeway door
+SIGN_BG = '#222426'    # dark charcoal sign backing
+SIGN_RED = '#7d2428'   # maroon center panel
+AWN_RED = '#8d292d'    # red awning stripe
+AWN_WHT = '#eae7de'    # off-white awning stripe
+BRICK = '#894b3c'      # rooftop brick chimney only
+UNIT_C = '#8a8d87'
 COPP = '#626866'
-CONC = '#9b9890'
 FOOT = -1.60
+
 
 # Exact roof plane functions in building (u, v) coordinates
 def z_west_w(u, v): return 0.3243 * u + 8.2875
@@ -84,71 +113,84 @@ def z_skirt(u, v): return 4.45 - 0.42 * (v + 5.7)
 def v_e12(u): return 11.904 - 0.5078 * (u - 10.672)
 
 
-def shop_win(x, w, z0, z1, nv=2, nh=1, depth=0.22):
-    return W(x, w, z0, z1, bars=(nv - 1, nh), head=None, sill=False, frame=FRAME_DK, glass=GLASS_C, depth=depth)
+def win_trim(x, w, z0, z1, nv=2, nh=1, frame=TRIM, depth=0.18):
+    return W(x, w, z0, z1, bars=(nv - 1, nh), head=None, sill=False, frame=frame, glass=GLASS_C, depth=depth)
 
 
-def comm_door(f, x, w=1.85, z0=0.08, h=2.10, trans=0.45, depth=0.52):
-    """Recessed glazed commercial double door (2.10 m leaf height) with transom and aluminum frame."""
+def comm_door(f, x, w=1.88, z0=0.22, h=2.10, depth=0.35):
+    """Recessed glazed commercial double door (2.10 m leaf height) in dark aluminum frame."""
     zt = z0 + h
-    z1 = zt + trans
     x0, x1 = x - w / 2, x + w / 2
-    f.poly([(x0, depth, z1), (x1, depth, z1), (x1, 0, z1), (x0, 0, z1)], 'paint', TRIM2)
+    f.poly([(x0, depth, zt), (x1, depth, zt), (x1, 0, zt), (x0, 0, zt)], 'paint', TRIM2)
     f.poly([(x0, 0, z0), (x1, 0, z0), (x1, depth, z0), (x0, depth, z0)], 'concrete', CONC)
-    f.poly([(x0, depth, z0), (x0, depth, z1), (x0, 0, z1), (x0, 0, z0)], 'paint', TRIM2)
-    f.poly([(x1, 0, z0), (x1, 0, z1), (x1, depth, z1), (x1, depth, z0)], 'paint', TRIM2)
-    f.poly([(x0, depth, z0), (x1, depth, z0), (x1, depth, z1), (x0, depth, z1)], 'glass', GLASS_C)
+    f.poly([(x0, depth, z0), (x0, depth, zt), (x0, 0, zt), (x0, 0, z0)], 'paint', TRIM2)
+    f.poly([(x1, 0, z0), (x1, 0, zt), (x1, depth, zt), (x1, depth, z0)], 'paint', TRIM2)
+    f.poly([(x0, depth, z0), (x1, depth, z0), (x1, depth, zt), (x0, depth, zt)], 'glass', GLASS_C)
     d = depth - 0.04
-    ix0, ix1, iz0, iz1 = x0 + 0.01, x1 - 0.01, z0 + 0.01, z1 - 0.01
+    ix0, ix1, iz0, iz1 = x0 + 0.01, x1 - 0.01, z0 + 0.01, zt - 0.01
     bx(f, ix0, ix0 + 0.06, d - 0.04, d + 0.02, iz0, iz1, FRAME_DK, 'metal', 'b')
     bx(f, ix1 - 0.06, ix1, d - 0.04, d + 0.02, iz0, iz1, FRAME_DK, 'metal', 'b')
     bx(f, ix0 + 0.06, ix1 - 0.06, d - 0.04, d + 0.02, iz1 - 0.06, iz1, FRAME_DK, 'metal', 'b')
-    bx(f, ix0 + 0.06, ix1 - 0.06, d - 0.04, d + 0.02, zt - 0.04, zt + 0.04, FRAME_DK, 'metal', 'b')
-    bx(f, x - 0.035, x + 0.035, d - 0.04, d + 0.02, iz0, zt - 0.04, FRAME_DK, 'metal', 'b')
+    bx(f, x - 0.035, x + 0.035, d - 0.04, d + 0.02, iz0, iz1 - 0.06, FRAME_DK, 'metal', 'b')
     lw = (w - 0.21) / 2
     for s in (-1, 1):
         cx = x + s * (0.035 + lw / 2)
         la, lb = cx - lw / 2, cx + lw / 2
-        bx(f, la, la + 0.065, d - 0.065, d - 0.04, iz0, zt - 0.04, FRAME_DK, 'metal', 'b')
-        bx(f, lb - 0.065, lb, d - 0.065, d - 0.04, iz0, zt - 0.04, FRAME_DK, 'metal', 'b')
-        bx(f, la + 0.065, lb - 0.065, d - 0.065, d - 0.04, iz0, z0 + 0.24, FRAME_DK, 'metal', 'b')
-        bx(f, la + 0.08, lb - 0.08, d - 0.095, d - 0.065, z0 + 0.98, z0 + 1.03, '#c4c7c4', 'metal', 'b')
+        bx(f, la, la + 0.06, d - 0.06, d - 0.04, iz0, iz1 - 0.06, FRAME_DK, 'metal', 'b')
+        bx(f, lb - 0.06, lb, d - 0.06, d - 0.04, iz0, iz1 - 0.06, FRAME_DK, 'metal', 'b')
+        bx(f, la + 0.06, lb - 0.06, d - 0.06, d - 0.04, iz0, z0 + 0.22, FRAME_DK, 'metal', 'b')
+        bx(f, la + 0.08, lb - 0.08, d - 0.09, d - 0.06, z0 + 0.98, z0 + 1.03, '#c4c7c4', 'metal', 'b')
 
 
-def service_door(f, x, z0, w=1.05, h=2.10, double=False):
-    """Steel back/side service door (2.10 m high) with frame, handle, kickplate and overhead lamp."""
-    tw = w * 1.85 if double else w
-    bx(f, x - tw / 2 - 0.06, x + tw / 2 + 0.06, 0, 0.06, z0, z0 + h + 0.06, FRAME_DK, 'metal', 'bd')
-    n = 2 if double else 1
-    lw = tw / n
-    for i in range(n):
-        cx = x - tw / 2 + lw * (i + 0.5)
-        q(f, cx - lw / 2 + 0.03, cx + lw / 2 - 0.03, z0 + 0.02, z0 + h, 0.07, DOOR_STL, 'metal_panel')
-        bx(f, cx - lw / 2 + 0.06, cx + lw / 2 - 0.06, 0.06, 0.08, z0 + 0.02, z0 + 0.24, '#6b6f6c', 'metal', 'bd')
-        hx = cx + (lw * 0.35 if i == 0 and n == 1 else (0.12 - lw / 2 if i == 1 else lw / 2 - 0.16))
-        bx(f, hx - 0.02, hx + 0.02, 0.07, 0.13, z0 + 0.92, z0 + 1.08, '#c5c7c2', 'metal', 'b')
-    lamp(f, x, z0 + h + 0.32)
+def porch_door(f, x, z0=0.25, w=1.05, h=2.10):
+    """White glazed retail entrance door with arched multi-pane upper light on the west porch."""
+    bx(f, x - w / 2 - 0.08, x + w / 2 + 0.08, 0, 0.06, z0, z0 + h + 0.08, TRIM, 'wood', 'bd')
+    q(f, x - w / 2 + 0.03, x + w / 2 - 0.03, z0 + 0.02, z0 + h, 0.07, DOOR_WHT, 'paint')
+    q(f, x - w * 0.30, x + w * 0.30, z0 + 1.05, z0 + h - 0.14, 0.08, GLASS_C, 'glass')
+    bx(f, x - 0.02, x + 0.02, 0.07, 0.10, z0 + 1.05, z0 + h - 0.14, TRIM, 'wood', 'b')
+    bx(f, x - w * 0.30, x + w * 0.30, 0.07, 0.10, z0 + 1.48, z0 + 1.52, TRIM, 'wood', 'b')
+    hx = x + w * 0.36
+    bx(f, hx - 0.02, hx + 0.02, 0.07, 0.13, z0 + 0.92, z0 + 1.06, '#55585a', 'metal', 'b')
+
+
+def service_door(f, x, z0, w=0.98, h=2.10, leaf_col=DOOR_WHT, lamp_light=True):
+    """Single flush service door (2.10 m high) with frame, handle and optional wall-pack light."""
+    bx(f, x - w / 2 - 0.05, x + w / 2 + 0.05, 0, 0.05, z0, z0 + h + 0.05, TRIM if leaf_col == DOOR_WHT else FRAME_DK, 'wood', 'bd')
+    q(f, x - w / 2 + 0.02, x + w / 2 - 0.02, z0 + 0.02, z0 + h, 0.06, leaf_col, 'paint' if leaf_col == DOOR_WHT else 'metal_panel')
+    hx = x + w * 0.35
+    bx(f, hx - 0.02, hx + 0.02, 0.06, 0.12, z0 + 0.92, z0 + 1.06, '#6e7270', 'metal', 'b')
+    if lamp_light:
+        bx(f, x - 0.12, x + 0.12, 0, 0.12, z0 + h + 0.18, z0 + h + 0.36, FRAME_DK, 'metal', 'b')
+        bx(f, x - 0.09, x + 0.09, 0.03, 0.11, z0 + h + 0.16, z0 + h + 0.20, '#efe2b0', 'lit_glass', 'u')
 
 
 def meters(f, x, z0):
-    """Electrical meter bank, disconnect box and vertical conduit pipes on service wall."""
-    bx(f, x - 0.55, x + 0.55, 0, 0.14, z0 + 0.95, z0 + 1.65, '#9ea3a0', 'metal', 'b')
-    for dx in (-0.28, 0.28):
-        f.tube((x + dx, -0.15, z0 + 1.32), (x + dx, -0.22, z0 + 1.32), 0.13, n=10, slot='metal', color='#cfd2cd')
-    bx(f, x + 0.72, x + 1.08, 0, 0.16, z0 + 1.05, z0 + 1.60, '#787d7a', 'metal', 'b')
-    for dx in (-0.28, 0.28, 0.90):
-        f.tube((x + dx, -0.05, z0 - 0.2), (x + dx, -0.05, z0 + 2.85), 0.025, n=6, slot='metal', color='#666a68', caps=False)
+    """Three white/grey electrical meter and disconnect boxes with curved conduit (edge 5)."""
+    for i, dx in enumerate((-0.52, -0.04, 0.56)):
+        w = 0.44 if i < 2 else 0.38
+        bx(f, x + dx - w / 2, x + dx + w / 2, 0, 0.16, z0 + 0.88, z0 + 1.48, '#d4d6d1', 'metal', 'b')
+        f.tube((x + dx, -0.06, z0 + 1.48), (x + dx, -0.06, z0 + 2.45), 0.028, n=6, slot='metal', color='#7d817e', caps=False)
+    f.tube((x - 0.55, -0.07, z0 + 2.45), (x + 0.58, -0.07, z0 + 2.45), 0.030, n=6, slot='metal', color='#7d817e', caps=False)
 
 
-def stoop(f, x, w, z_top=0.04, z_bot=-0.75):
-    """Concrete service landing and steps reaching down to sloped ground."""
-    d = 1.00
-    bx(f, x - w / 2 - 0.25, x + w / 2 + 0.25, 0, d, z_bot, z_top, CONC, 'concrete', 'bd')
-    steps_h = z_top - z_bot
-    n = max(2, round(steps_h / 0.18))
-    h = steps_h / n
-    for i in range(n):
-        bx(f, x - w / 2 - 0.2, x + w / 2 + 0.2, d + i * 0.30, d + (i + 1) * 0.30, z_bot, z_top - (i + 1) * h, CONC, 'concrete', 'bd')
+def ac_condenser_round(m, u, v, z0):
+    """Round ground AC condenser unit on concrete pad (edge 0 back wall)."""
+    m.box(u - 0.45, u + 0.45, v - 0.45, v + 0.45, z0 - 0.25, z0 + 0.05, 'concrete', CONC, 'd')
+    m.tube((u, v, z0 + 0.05), (u, v, z0 + 0.88), 0.36, n=12, slot='metal_panel', color='#5c5e5a')
+    m.tube((u, v, z0 + 0.88), (u, v, z0 + 0.91), 0.37, n=12, slot='metal', color='#3b3d3c')
+
+
+def picnic_table(m, u, v, z0):
+    """Weathered wooden picnic table near the north-west back corner."""
+    m.box(u - 0.85, u + 0.85, v - 0.38, v + 0.38, z0 + 0.72, z0 + 0.78, 'wood', '#8d7a64', '')
+    for s in (-1, 1):
+        m.box(u - 0.85, u + 0.85, v + s * 0.55 - 0.14, v + s * 0.55 + 0.14, z0 + 0.43, z0 + 0.48, 'wood', '#8d7a64', '')
+        m.box(u + s * 0.55 - 0.03, u + s * 0.55 + 0.03, v - 0.55, v + 0.55, z0, z0 + 0.72, 'metal', FRAME_DK, 'du')
+
+
+def stoop(f, x, w, z_top=0.15, z_bot=-0.50):
+    """Concrete apron/landing reaching down to ground."""
+    bx(f, x - w / 2 - 0.25, x + w / 2 + 0.25, 0, 1.10, z_bot, z_top, CONC, 'concrete', 'bd')
 
 
 def corner_boards(f, L, z0, z1, left=True, right=True):
@@ -156,6 +198,50 @@ def corner_boards(f, L, z0, z1, left=True, right=True):
         bx(f, 0.0, 0.14, 0, 0.032, z0, z1, TRIM, 'wood', 'bd')
     if right:
         bx(f, L - 0.14, L, 0, 0.032, z0, z1, TRIM, 'wood', 'bd')
+
+
+def lamp_post(m, u, v, z0=0.20, h=2.55):
+    """Black decorative street/walk lantern post."""
+    m.tube((u, v, z0), (u, v, z0 + h), 0.045, 0.035, 8, 'metal', FRAME_DK, False)
+    m.box(u - 0.12, u + 0.12, v - 0.12, v + 0.12, z0 + h, z0 + h + 0.34, 'lit_glass', '#efe2b0', '')
+    m.box(u - 0.15, u + 0.15, v - 0.15, v + 0.15, z0 + h + 0.34, z0 + h + 0.40, 'metal', FRAME_DK, '')
+
+
+def gooseneck_lamp(m, u_wall, v, z):
+    """Black gooseneck sign lamp projecting -u from edge 3."""
+    m.tube((u_wall, v, z), (u_wall - 0.48, v, z + 0.16), 0.020, n=6, slot='metal', color=FRAME_DK, caps=False)
+    m.tube((u_wall - 0.48, v, z + 0.16), (u_wall - 0.56, v, z - 0.06), 0.020, 0.14, 8, 'metal', FRAME_DK)
+
+
+def bullnose_awning(m, u_wall, v0, v1, z0, z1, proj, lod=0, stripe_w=0.16):
+    """Red-and-white vertical-striped bullnose awning projecting -u from u_wall."""
+    prof = [(0.0, z1), (proj * 0.55, z1 - 0.03), (proj * 0.88, z1 - 0.18), (proj, z0 + 0.28), (proj, z0)]
+    if lod:
+        for i in range(len(prof) - 1):
+            o0, za = prof[i]
+            o1, zb = prof[i + 1]
+            m.poly([(u_wall - o0, v1, za), (u_wall - o1, v1, zb), (u_wall - o1, v0, zb), (u_wall - o0, v0, za)], 'paint', AWN_RED)
+        return
+    n = max(4, round(abs(v1 - v0) / stripe_w))
+    va, vb = min(v0, v1), max(v0, v1)
+    dv = (vb - va) / n
+    for k in range(n):
+        s0, s1 = va + k * dv, va + (k + 1) * dv
+        col = AWN_RED if k % 2 == 0 else AWN_WHT
+        for i in range(len(prof) - 1):
+            o0, za = prof[i]
+            o1, zb = prof[i + 1]
+            m.poly([(u_wall - o0, s1, za), (u_wall - o1, s1, zb), (u_wall - o1, s0, zb), (u_wall - o0, s0, za)], 'paint', col)
+    for v_end, flip in ((va, True), (vb, False)):
+        pts = [(u_wall, v_end, z0)] + [(u_wall - o, v_end, z) for o, z in reversed(prof)]
+        if flip:
+            pts.reverse()
+        m.poly(pts, 'paint', AWN_RED)
+
+
+def dome_awning(m, u_wall, vc, w, z0, z1, proj, lod=0):
+    """Upper window striped dome awning centered at vc on edge 3."""
+    bullnose_awning(m, u_wall, vc - w / 2, vc + w / 2, z0, z1, proj, lod=lod, stripe_w=0.16)
 
 
 def cut_wall_band(f, L, z0, z1, color, cuts, slot):
@@ -182,46 +268,47 @@ def cut_wall_band(f, L, z0, z1, color, cuts, slot):
             q(f, a, b, s0, s1, 0, color, slot)
 
 
-def sloped_wall(m, p0, p1, z_bot, z_pts, color, slot, lod, ops=(), brick_top=0.68, sill=True, doors=(), extra=None):
-    """Wall along p0->p1 from z_bot up to piecewise-linear top z_pts=[(s,z)...], with brick base and openings."""
+def sloped_wall(m, p0, p1, z_bot, z_pts, color, slot, lod, ops=(), base_top=0.28, doors=(), extra=None):
+    """Wall along p0->p1 from z_bot up to piecewise-linear top z_pts=[(s,z)...], with concrete base & openings."""
     def fn(f, L):
         z_min_top = min(z for _, z in z_pts)
         O = [o for o in ops if o['z1'] < z_min_top - 0.05]
         door_cuts = []
         for d in doors:
-            tw = d['w'] * 1.85 if d.get('double') else d['w']
-            door_cuts.append(dict(x0=d['x'] - tw / 2, x1=d['x'] + tw / 2, z0=d['z0'], z1=d['z0'] + d['h'] + d.get('trans', 0)))
+            tw = d['w']
+            door_cuts.append(dict(x0=d['x'] - tw / 2, x1=d['x'] + tw / 2, z0=d['z0'], z1=d['z0'] + d['h']))
         cuts_ops = list(O) + door_cuts
         if lod:
             pts = [(0, 0, z_bot), (L, 0, z_bot)] + [(s, 0, z) for s, z in reversed(z_pts)]
             f.poly(pts, slot, color)
-            if brick_top > z_bot:
-                q(f, 0, L, z_bot, min(brick_top, z_min_top), 0.008, BRICK, 'brick')
+            if base_top > z_bot:
+                q(f, 0, L, z_bot, min(base_top, z_min_top), 0.008, CONC, 'concrete')
             for o in cuts_ops:
-                q(f, o['x0'], o['x1'], o['z0'], o['z1'], 0.025, GLASS_C if o in O or any(d.get('comm') for d in doors) else DOOR_STL, 'glass' if o in O else 'metal')
+                q(f, o['x0'], o['x1'], o['z0'], o['z1'], 0.025,
+                  GLASS_C if o in O else (FRAME_DK if any(d.get('comm') for d in doors) else DOOR_WHT),
+                  'glass' if o in O else 'paint')
             return
         hole_cuts = list(O) + [dc for d, dc in zip(doors, door_cuts) if d.get('comm')]
         cut_wall_band(f, L, z_bot, z_min_top, color, hole_cuts, slot)
         for o in O:
             opening(f, o, color, slot)
-        if brick_top > z_bot:
+            bx(f, o['x0'] - 0.07, o['x1'] + 0.07, 0, 0.04, o['z0'] - 0.08, o['z0'], TRIM, 'wood', 'b')
+            bx(f, o['x0'] - 0.07, o['x1'] + 0.07, 0, 0.04, o['z1'], o['z1'] + 0.08, TRIM, 'wood', 'b')
+        if base_top > z_bot:
             t = 0.0
-            gaps = sorted((o['x0'], o['x1']) for o in cuts_ops if o['z0'] < brick_top + 0.05)
+            gaps = sorted((o['x0'], o['x1']) for o in cuts_ops if o['z0'] < base_top + 0.05)
             for a, b in [*gaps, (L, L)]:
                 if a - t > 0.04:
-                    bx(f, t, a, 0, 0.038, z_bot, brick_top - 0.08 if sill else brick_top, BRICK, 'brick', 'bdu' if sill else 'bd')
-                    if sill:
-                        bx(f, t, a, 0, 0.065, brick_top - 0.08, brick_top, STONE_SILL, 'stone', 'bd')
+                    bx(f, t, a, 0, 0.022, z_bot, min(base_top, z_min_top), CONC, 'concrete', 'bd')
                 t = max(t, b)
-        for o in O:
-            if o['z0'] > brick_top + 0.02:
-                bx(f, o['x0'] - 0.08, o['x1'] + 0.08, 0, 0.08, o['z0'] - 0.10, o['z0'], STONE_SILL, 'stone', 'b')
-            bx(f, o['x0'] - 0.06, o['x1'] + 0.06, 0, 0.04, o['z1'], o['z1'] + 0.10, TRIM, 'wood', 'b')
         for d in doors:
             if d.get('comm'):
-                comm_door(f, d['x'], d['w'], d['z0'], d['h'], d.get('trans', 0.45), d.get('depth', 0.52))
+                comm_door(f, d['x'], d['w'], d['z0'], d['h'], d.get('depth', 0.35))
+            elif d.get('porch_door'):
+                porch_door(f, d['x'], d['z0'], d['w'], d['h'])
             else:
-                service_door(f, d['x'], d['z0'], d['w'], d['h'], d.get('double', False))
+                service_door(f, d['x'], d['z0'], d['w'], d['h'],
+                             leaf_col=d.get('leaf', DOOR_WHT), lamp_light=d.get('lamp', True))
         if max(z for _, z in z_pts) > z_min_top + 0.02:
             poly_pts = [(0, 0, z_min_top), (L, 0, z_min_top)] + [(s, 0, z) for s, z in reversed(z_pts)]
             f.poly(poly_pts, slot, color)
@@ -247,45 +334,145 @@ def roof_slab(m, poly_uv, zfn, slot, color, thick=0.18, lod=0, fascia_edges=None
         m.poly([(a[0], a[1], za - thick), (b[0], b[1], zb - thick), (b[0], b[1], zb), (a[0], a[1], za)], 'wood', fascia_col)
 
 
-def build_walls(m, lod):
-    # --- 1. West Front Storefront (set back at v=-13.75 under covered porch, u = -15.99 .. +3.59) ---
-    p_w = (-15.99, -13.75)
-    p_e = (3.59, -13.75)
+def build_west_porch_and_front(m, lod):
+    # --- 1. Edge 1: West Covered Porch (NW face, v = +16.95 down to -2.12, wall set back at u = -15.45) ---
+    p_n = (-15.45, 16.95)
+    p_s = (-15.45, -2.12)
+    z_wall_top = z_west_w(-15.45, 0)  # 3.277 m
     porch_ops = [
-        shop_win(2.1, 2.8, 0.78, 2.58, nv=3, nh=1),
-        shop_win(5.5, 2.8, 0.78, 2.58, nv=3, nh=1),
-        shop_win(12.2, 2.8, 0.78, 2.58, nv=3, nh=1),
-        shop_win(15.6, 2.8, 0.78, 2.58, nv=3, nh=1),
-        shop_win(18.2, 1.5, 0.78, 2.58, nv=2, nh=1),
+        win_trim(5.6, 1.65, 0.72, 2.48, nv=2, nh=1),   # Bay 2 tall window
+        win_trim(9.4, 1.65, 0.72, 2.48, nv=2, nh=1),   # Bay 3 tall window
+        win_trim(13.2, 1.65, 1.15, 2.28, nv=2, nh=0),  # Bay 4 shorter window
     ]
-    porch_doors = [dict(x=8.85, w=1.80, z0=0.08, h=2.10, trans=0.40, depth=0.45, comm=True)]
-    def porch_wall_extra(f, L):
-        # Blank framed fascia sign panel centered over the porch (NO text/logo)
-        bx(f, 3.2, L - 3.2, 0, 0.06, 4.95, 6.35, TRIM, 'wood', 'b')
-        bx(f, 3.4, L - 3.4, 0.06, 0.09, 5.08, 6.22, CLAP2, 'paint', 'b')
-        corner_boards(f, L, 0.68, 6.95, left=True, right=False)
-        for lx in (7.5, 10.2, 16.9):
-            lamp(f, lx, 2.40)
-    sloped_wall(m, p_w, p_e, FOOT, [(0, 7.02), (19.58, 7.02)], CLAP, 'clapboard', lod,
-                ops=porch_ops, brick_top=0.68, doors=porch_doors, extra=porch_wall_extra)
+    porch_doors = [dict(x=15.65, w=1.05, z0=0.24, h=2.10, porch_door=True)]
+    def porch_extra(f, L):
+        corner_boards(f, L, 0.28, z_wall_top, left=True, right=True)
+        bench(f, 3.0, 0.35, 0.24)
+        bench(f, 17.5, 0.35, 0.24)
+        bx(f, 0.45, 1.40, 0.03, 0.88, 0.24, 2.08, '#232629', 'metal_panel', 'd')
+        bx(f, 0.52, 1.33, 0.88, 0.90, 0.45, 1.98, '#8d292d', 'paint', 'b')
+    sloped_wall(m, p_n, p_s, FOOT, [(0, z_wall_top), (19.07, z_wall_top)], CLAP, 'clapboard', lod,
+                ops=porch_ops, base_top=0.24, doors=porch_doors, extra=porch_extra)
 
-    # Porch concrete deck (v = -16.38 .. -13.75, u = -15.98 .. +3.58)
-    m.box(-15.98, 3.58, -16.38, -13.75, FOOT, 0.08, 'concrete', CONC, 'b')
+    # Return step from (-15.45, -2.12) to (-15.99, -2.12) facing +v
+    m.box(-15.99, -15.45, -2.15, -2.12, FOOT, z_wall_top, 'clapboard', CLAP, 'bl')
+
+    # Raised porch deck (u = -17.67 .. -15.48, v = -2.10 .. +16.93) & concrete sidewalk out front
+    m.box(-17.67, -15.48, -2.10, 16.93, FOOT, 0.24, 'wood', DECK_W, 'r')
+    m.box(-19.15, -17.67, -2.10, 17.20, FOOT, 0.16, 'concrete', CONC, 'r')
     if not lod:
-        m.box(-15.98, 3.58, -16.41, -16.38, FOOT, 0.04, 'brick', BRICK_DK, 'bd')
-        for pu in (-15.3, -10.8, -6.3, -1.8, 2.7):
-            zv = z_porch(pu, -16.15) - 0.16
-            m.box(pu - 0.17, pu + 0.17, -16.32, -15.98, 0.081, 0.72, 'brick', BRICK, 'd')
-            m.box(pu - 0.20, pu + 0.20, -16.35, -16.0, 0.72, 0.80, 'stone', STONE_SILL, 'd')
-            m.box(pu - 0.10, pu + 0.10, -16.25, -16.05, 0.80, zv, 'wood', TRIM, 'du')
-        for lu in (-13.0, -8.5, -4.0, 0.5):
-            m.box(lu - 0.16, lu + 0.16, -15.2, -14.88, 3.28, 3.32, 'lit_glass', '#efe2b0', 'u')
-        def bench_cb(f, L):
-            bench(f, 3.8, 0.35, 0.08)
-            bench(f, 13.8, 0.35, 0.08)
-        face(m, p_w, p_e, bench_cb)
+        for pv in (-2.00, 1.75, 5.55, 9.35, 13.15, 16.75):
+            m.box(-17.62, -17.42, pv - 0.10, pv + 0.10, 0.241, 0.40, 'wood', TRIM, 'd')
+            m.box(-17.59, -17.45, pv - 0.07, pv + 0.07, 0.40, z_west_w(-17.52, 0) - 0.08, 'wood', TRIM, 'du')
+        m.box(-18.12, -17.98, -2.12, 17.30, z_west_w(-18.02, 0) - 0.14, z_west_w(-18.02, 0), 'metal', TRIM, '')
+        m.tube((-17.96, 6.2, 0.16), (-17.96, 6.2, z_west_w(-17.96, 0) - 0.14), 0.05, n=6, slot='metal', color=TRIM, caps=False)
+        m.tube((-17.96, -2.05, 0.16), (-17.96, -2.05, z_west_w(-17.96, 0) - 0.14), 0.05, n=6, slot='metal', color=TRIM, caps=False)
+        lamp_post(m, -18.15, 0.65, 0.16, 2.50)
+        def porch_bikes(f, L):
+            bikes(f, L - 1.5, 2, 1.2, 0.16)
+        face(m, (-17.67, 16.95), (-17.67, -2.12), porch_bikes)
 
-    # --- 2. East-Center Front Entrance Wall (Edge 6: u = +3.59 .. +14.90, v = -14.07) ---
+    # --- 2. Edge 3: Main Storefront ("Sam's Outdoor Outfitters", u = -15.99, v = -2.12 .. -16.38) ---
+    e3_zpts = [
+        (0.0, 3.10),
+        (1.68, 3.65),
+        (3.62, 4.45),
+        (3.63, 8.40),
+        (5.96, 8.40),
+        (7.56, 9.20),
+        (9.16, 8.40),
+        (11.53, 8.40),
+        (11.54, 4.53),
+        (14.26, 3.33),
+    ]
+    e3_ops = [
+        win_trim(3.40, 2.30, 0.62, 2.32, nv=3, nh=1, frame=TRIM),   # Left display window (v ~ -5.52)
+        win_trim(12.20, 2.30, 0.62, 2.24, nv=3, nh=1, frame=TRIM),  # Right display window (v ~ -14.32)
+    ]
+    e3_doors = [dict(x=7.56, w=1.88, z0=0.22, h=2.10, depth=0.35, comm=True)]
+    def e3_extra(f, L):
+        bx(f, 0.04, L + 0.5, 0.03, 2.20, FOOT, 0.21, CONC, 'concrete', 'bd')
+        for kx0, kx1 in ((2.15, 4.65), (10.95, 13.45)):
+            bx(f, kx0, kx1, 0.025, 0.36, 0.21, 0.55, STONE_K, 'stone', 'bd')
+            bx(f, kx0 - 0.04, kx1 + 0.04, 0.025, 0.40, 0.55, 0.60, STONE_C, 'stone', 'bd')
+        # Paired upper 6-over-6 window (centered at s=7.56, z=4.95..6.42, proud of parapet wall)
+        wx0, wx1, wz0, wz1 = 6.68, 8.44, 4.95, 6.42
+        q(f, wx0, wx1, wz0, wz1, 0.03, GLASS_C, 'glass')
+        bx(f, wx0 - 0.06, wx1 + 0.06, 0.01, 0.08, wz0 - 0.07, wz0, TRIM, 'wood', 'b')
+        bx(f, wx0 - 0.06, wx1 + 0.06, 0.01, 0.08, wz1, wz1 + 0.07, TRIM, 'wood', 'b')
+        bx(f, wx0 - 0.06, wx0, 0.01, 0.08, wz0, wz1, TRIM, 'wood', 'b')
+        bx(f, wx1, wx1 + 0.06, 0.01, 0.08, wz0, wz1, TRIM, 'wood', 'b')
+        bx(f, 7.53, 7.59, 0.01, 0.08, wz0, wz1, TRIM, 'wood', 'b')
+        for dx in (-0.44, 0.44):
+            bx(f, 7.56 + dx - 0.015, 7.56 + dx + 0.015, 0.032, 0.065, wz0, wz1, TRIM, 'wood', 'b')
+        bx(f, wx0, wx1, 0.032, 0.065, 5.67, 5.71, TRIM, 'wood', 'b')
+        for px in (3.68, 11.42):
+            bx(f, px - 0.08, px + 0.08, 0.01, 0.08, 3.35, 8.27, TRIM, 'wood', 'b')
+        for cx in (3.92, 5.84, 9.28, 11.20):
+            bx(f, cx - 0.10, cx + 0.10, 0.01, 0.14, 7.82, 8.27, TRIM, 'wood', 'b')
+        bx(f, 3.55, 6.02, 0.01, 0.24, 8.28, 8.46, TRIM, 'wood', 'b')
+        bx(f, 9.10, 11.62, 0.01, 0.24, 8.28, 8.46, TRIM, 'wood', 'b')
+        louvre(f, 7.56, 0.42, 8.52, 8.92)
+        bench(f, 5.45, 0.32, 0.22)
+    sloped_wall(m, (-15.99, -2.12), (-15.99, -16.38), FOOT, e3_zpts, CLAP, 'clapboard', lod,
+                ops=e3_ops, base_top=0.22, doors=e3_doors, extra=e3_extra)
+
+    if not lod:
+        m.box(-15.99, -15.73, -13.77, -5.75, 4.50, 8.40, 'clapboard', CLAP, 'ld')
+        m.poly([(-15.73, -11.28, 8.40), (-15.73, -8.08, 8.40), (-15.73, -9.68, 9.20)], 'clapboard', CLAP)
+        m.poly([(-15.99, -11.28, 8.40), (-15.73, -11.28, 8.40), (-15.73, -9.68, 9.20), (-15.99, -9.68, 9.20)], 'wood', TRIM)
+        m.poly([(-15.99, -9.68, 9.20), (-15.73, -9.68, 9.20), (-15.73, -8.08, 8.40), (-15.99, -8.08, 8.40)], 'wood', TRIM)
+        m.poly([(-16.23, -11.35, 8.42), (-15.99, -11.35, 8.42), (-15.99, -9.68, 9.26), (-16.23, -9.68, 9.26)], 'wood', TRIM)
+        m.poly([(-16.23, -9.68, 9.26), (-15.99, -9.68, 9.26), (-15.99, -8.01, 8.42), (-16.23, -8.01, 8.42)], 'wood', TRIM)
+        lamp_post(m, -17.35, -3.55, 0.22, 2.50)
+        lamp_post(m, -17.35, -12.75, 0.22, 2.50)
+        for lv in (-11.75, -10.55, -8.80, -7.60):
+            gooseneck_lamp(m, -15.99, lv, 4.58)
+
+    # Storefront sign ("OUTDOOR  SAM'S  OUTFITTERS") + striped bullnose & dome awnings
+    m.box(-16.05, -15.99, -13.02, -6.34, 3.66, 4.38, 'wood', TRIM, 'b')
+    m.box(-16.07, -16.04, -12.96, -6.40, 3.71, 4.33, 'paint', SIGN_BG, 'b')
+    m.box(-16.09, -16.06, -10.55, -8.81, 3.64, 4.40, 'paint', SIGN_RED, 'b')
+    sign(m, 'OUTDOOR', -16.07, -7.60, 3.88, 0.25, yaw=-math.pi / 2, depth=0.03, slot='paint', color=AWN_WHT, style='serif', lod=lod)
+    sign(m, "SAM'S", -16.09, -9.68, 3.83, 0.38, yaw=-math.pi / 2, depth=0.03, slot='paint', color=AWN_WHT, style='serif', lod=lod)
+    sign(m, 'OUTFITTERS', -16.07, -11.76, 3.89, 0.22, yaw=-math.pi / 2, depth=0.03, slot='paint', color=AWN_WHT, style='serif', lod=lod)
+
+    bullnose_awning(m, -15.99, -13.00, -3.55, 2.42, 3.30, 0.96, lod=lod)
+    bullnose_awning(m, -15.99, -15.70, -13.00, 2.24, 3.12, 1.02, lod=lod)
+    dome_awning(m, -15.99, -9.68, 2.25, 6.52, 7.26, 0.80, lod=lod)
+
+
+def build_south_and_east(m, lod):
+    # --- 3. Edge 4: South Enclosed 1-story Shed Wall (v = -16.38, u = -15.99 .. +3.59) ---
+    sloped_wall(m, (-15.99, -16.38), (3.59, -16.38), FOOT, [(0, 3.33), (19.58, 3.33)], CLAP, 'clapboard', lod,
+                base_top=0.22,
+                extra=lambda f, L: corner_boards(f, L, 0.22, 3.30))
+
+    if not lod:
+        for ku in (-15.6, -13.0, -10.4, -7.8):
+            m.tube((ku, -18.35, 0.0), (ku, -18.35, 2.08), 0.03, n=6, slot='metal', color=FRAME_DK, caps=False)
+        for ku in (-15.6, -7.8):
+            m.tube((ku, -16.48, 0.0), (ku, -16.48, 2.08), 0.03, n=6, slot='metal', color=FRAME_DK, caps=False)
+        m.box(-15.62, -7.78, -18.38, -18.32, 2.08, 2.15, 'metal', FRAME_DK, '')
+        m.box(-15.62, -7.78, -18.38, -18.32, 0.08, 0.14, 'metal', FRAME_DK, '')
+        for ku in (-15.6, -7.8):
+            m.box(ku - 0.03, ku + 0.03, -18.32, -16.45, 2.08, 2.15, 'metal', FRAME_DK, '')
+        kayak_cols = ('#d44a2a', '#e09a26', '#2b7ea1', '#3b8c52', '#c73a32', '#d97324', '#2e689c', '#d8a62a')
+        for idx, ku in enumerate((-15.0, -14.1, -13.2, -12.3, -11.4, -10.5, -9.6, -8.7)):
+            m.tube((ku, -17.95, 0.10), (ku, -17.85, 2.55), 0.24, 0.10, 8, 'paint', kayak_cols[idx % len(kayak_cols)])
+
+    sloped_wall(m, (-15.99, -13.75), (3.59, -13.75), 4.40, [(0, 7.02), (19.58, 7.02)], CLAP, 'clapboard', lod,
+                ops=[win_trim(9.7, 0.90, 5.05, 6.45, nv=1, nh=1), win_trim(16.4, 0.90, 5.05, 6.45, nv=1, nh=1)],
+                base_top=0,
+                extra=lambda f, L: corner_boards(f, L, 4.40, 6.95, left=True, right=False))
+
+    # --- 4. Edge 5: Step wall at u = +3.59 (v = -16.38 .. -14.07) with electric meters ---
+    sloped_wall(m, (3.59, -16.38), (3.59, -14.07), FOOT, [(0, 3.33), (2.31, 4.39)], CLAP, 'clapboard', lod,
+                base_top=0.22,
+                extra=lambda f, L: (meters(f, 1.15, 0.20), corner_boards(f, L, 0.22, 3.33, left=True, right=False)))
+    m.box(3.59, 3.63, -14.07, -13.75, 4.35, 7.02, 'clapboard', CLAP, 'fl')
+
+    # --- 5. Edge 6: SE Catslide & Service Wall (v = -14.07, u = +3.59 .. +14.90) ---
     def z_edge6(u):
         if u <= 6.24:
             return max(z_fg_s(u, -14.07), z_fe_w(u, -14.07) if u < U_FE_R else z_fe_e(u, -14.07))
@@ -297,114 +484,105 @@ def build_walls(m, lod):
         (11.31, z_edge6(14.90)),
     ]
     e6_ops = [
-        shop_win(5.85, 2.35, 0.78, 2.58, nv=2, nh=1),
-        shop_win(9.15, 2.55, 0.78, 2.58, nv=3, nh=1),
+        win_trim(6.05, 0.92, 5.05, 6.48, nv=1, nh=1),
+        win_trim(9.55, 0.92, 5.05, 6.48, nv=1, nh=1),
     ]
-    e6_doors = [dict(x=2.40, w=2.05, z0=0.04, h=2.10, trans=0.45, depth=0.58, comm=True)]
-    def e6_extra(f, L):
-        for sx in (1.05, 3.75):
-            bx(f, sx - 0.35, sx + 0.35, 0, 0.05, 0.04, 2.59, FRAME_DK, 'metal', 'b')
-            q(f, sx - 0.28, sx + 0.28, 0.74, 2.52, 0.06, GLASS_C, 'glass')
-        for lx in (0.55, 4.25):
-            lamp(f, lx, 2.35)
-        bx(f, 0.3, 4.6, 0, 1.15, FOOT, 0.04, CONC, 'concrete', 'bd')
-        corner_boards(f, L, 0.68, 6.75, left=True, right=True)
+    e6_doors = [dict(x=8.45, w=0.98, z0=0.18, h=2.10, leaf=DOOR_WHT, lamp=False)]
     sloped_wall(m, (3.59, -14.07), (14.90, -14.07), FOOT, e6_zpts, CLAP, 'clapboard', lod,
-                ops=e6_ops, brick_top=0.68, doors=e6_doors, extra=e6_extra)
+                ops=e6_ops, base_top=0.20, doors=e6_doors,
+                extra=lambda f, L: (stoop(f, 8.45, 1.2, 0.18, -0.40),
+                                    corner_boards(f, L, 0.20, 6.75, left=True, right=True),
+                                    downpipe(f, L - 0.16, 3.40)))
 
-    # Edge 5 return wall between v=-14.07 and v=-13.75 (skip 'f' face so it doesn't overlap Edge 6 at v=-14.07)
-    m.box(3.59, 3.63, -14.07, -13.75, FOOT, 7.02, 'clapboard', CLAP, 'fl')
-
-    # Edge 7 & Edge 8 (east return of front gable)
+    # --- 6. Edge 7 & Edge 8 (SE return of front gable) ---
     sloped_wall(m, (14.90, -14.07), (14.91, -11.78), FOOT, [(0, 6.86), (2.29, 8.00)], CLAP, 'clapboard', lod,
-                extra=lambda f, L: (corner_boards(f, L, 0.68, 6.86), downpipe(f, 0.18, 6.70)))
+                base_top=0.20,
+                extra=lambda f, L: (corner_boards(f, L, 0.20, 6.86), downpipe(f, 0.18, 6.70)))
     sloped_wall(m, (14.91, -11.78), (18.10, -11.77), FOOT, [(0, 8.00), (3.19, 8.00)], CLAP, 'clapboard', lod,
-                ops=[shop_win(1.6, 1.55, 0.78, 2.58, nv=2, nh=1)],
-                extra=lambda f, L: corner_boards(f, L, 0.68, 7.90))
+                base_top=0.20,
+                extra=lambda f, L: corner_boards(f, L, 0.20, 7.90))
 
-    # --- 3. Front Gable End Walls (West Edge 3 & East Edge 9) ---
-    sloped_wall(m, (-15.99, -2.11), (-15.99, -13.75), FOOT,
-                [(0.0, 3.10), (3.59, 3.70), (3.60, 7.05), (7.57, 9.05), (11.64, 7.02)],
-                CLAP, 'clapboard', lod,
-                ops=[shop_win(5.8, 1.35, 0.78, 2.25, nv=2, nh=1), shop_win(9.4, 1.35, 0.78, 2.25, nv=2, nh=1)],
-                extra=lambda f, L: (bx(f, 7.1, 8.05, 0, 0.05, 6.9, 8.0, TRIM, 'wood', 'b'),
-                                    q(f, 7.18, 7.97, 6.98, 7.92, 0.06, GLASS_C, 'glass'),
-                                    corner_boards(f, L, 0.68, 6.95, left=False, right=True),
-                                    downpipe(f, 0.15, 3.10)))
-
+    # --- 7. Edge 9: East Gable End of Front Cross-Gable (u = 18.10, v = -11.77 .. -1.85) ---
     sloped_wall(m, (18.10, -11.77), (18.10, -1.85), FOOT,
                 [(0.0, 8.00), (2.09, 9.05), (6.07, 7.05), (6.08, 3.96), (9.92, 3.96)],
                 CLAP, 'clapboard', lod,
-                ops=[shop_win(2.1, 1.35, 0.78, 2.25, nv=2, nh=1), shop_win(7.9, 1.35, 0.78, 2.25, nv=2, nh=1)],
-                extra=lambda f, L: (bx(f, 1.6, 2.55, 0, 0.05, 6.9, 8.0, TRIM, 'wood', 'b'),
-                                    q(f, 1.68, 2.47, 6.98, 7.92, 0.06, GLASS_C, 'glass'),
-                                    corner_boards(f, L, 0.68, 7.90, left=True, right=False),
+                ops=[win_trim(1.65, 0.80, 5.20, 6.45, nv=2, nh=1), win_trim(2.53, 0.80, 5.20, 6.45, nv=2, nh=1)],
+                base_top=0.22,
+                extra=lambda f, L: (louvre(f, 2.09, 0.45, 7.65, 8.25),
+                                    corner_boards(f, L, 0.22, 7.90, left=True, right=False),
                                     downpipe(f, 9.75, 3.96)))
 
-    # --- 4. West Rear Hall Walls (Edges 0, 1, 2) ---
-    sloped_wall(m, (-17.67, -2.11), (-15.99, -2.11), FOOT, [(0, 2.56), (1.68, 3.10)], BATT, 'board_batten', lod)
-    sloped_wall(m, (-17.67, 16.95), (-17.67, -2.11), FOOT, [(0, 2.56), (19.06, 2.56)], BATT, 'board_batten', lod,
-                ops=[shop_win(x, 1.25, 0.78, 2.10, nv=2, nh=1) for x in (6.8, 10.6, 14.4)],
-                doors=[dict(x=3.2, w=1.0, z0=0.04, h=2.10)],
-                extra=lambda f, L: (stoop(f, 3.2, 1.0, 0.04, -0.45), corner_boards(f, L, 0.68, 2.50),
-                                    downpipe(f, 0.22, 2.56), downpipe(f, L - 0.22, 2.56)))
-    sloped_wall(m, (4.355, 16.95), (-17.67, 16.95), FOOT, [(0, 3.24), (9.836, 6.51), (22.025, 2.56)],
+
+def build_back_and_east_wing(m, lod):
+    # --- 8. Edge 0: North Weathered Board-and-Batten Gable (v = +16.95, u = +4.355 .. -15.45) ---
+    sloped_wall(m, (4.355, 16.95), (-15.45, 16.95), FOOT, [(0, 3.24), (9.836, 6.51), (19.805, 3.28)],
                 BATT, 'board_batten', lod,
-                doors=[dict(x=4.5, w=1.05, z0=0.04, h=2.10, double=True), dict(x=13.5, w=1.0, z0=0.04, h=2.10)],
+                base_top=0.20,
+                doors=[dict(x=4.65, w=0.98, z0=0.08, h=2.10, leaf=DOOR_WHT, lamp=False),
+                       dict(x=15.80, w=0.98, z0=0.16, h=2.10, leaf=DOOR_WHT, lamp=True)],
                 extra=lambda f, L: (
-                    stoop(f, 4.5, 1.95, 0.04, -0.75), stoop(f, 13.5, 1.0, 0.04, -0.75),
-                    louvre(f, 8.5, 1.1, 1.6, 2.45), louvre(f, 9.84, 1.2, 4.3, 5.15),
-                    meters(f, 16.5, 0.04), corner_boards(f, L, 0.68, 2.50),
-                    downpipe(f, 0.22, 3.24), downpipe(f, L - 0.22, 2.56)
+                    stoop(f, 4.65, 1.1, 0.08, -0.40), stoop(f, 15.80, 1.1, 0.16, -0.40),
+                    louvre(f, 9.84, 0.55, 4.85, 5.65),
+                    bx(f, 7.0, 16.0, 0.0, 0.06, 2.38, 2.44, '#5a5650', 'metal', 'b'),
+                    bx(f, 13.8, 14.3, 0.0, 0.18, 0.65, 1.25, '#8b8e8b', 'metal', 'b'),
+                    corner_boards(f, L, 0.20, 3.20),
+                    downpipe(f, 0.20, 3.24)
                 ))
+    if not lod:
+        ac_condenser_round(m, -3.2, 17.55, 0.05)
+        ac_condenser_round(m, -7.8, 17.55, 0.10)
+        picnic_table(m, -14.2, 18.2, 0.16)
 
-    # --- 5. Central Breezeway North Wall (u = 4.355 .. 6.583, v = 11.90) ---
-    sloped_wall(m, (6.583, 11.90), (4.355, 11.90), FOOT, [(0, 3.25), (2.23, 3.25)], BATT, 'board_batten', lod,
-                doors=[dict(x=1.11, w=1.05, z0=0.04, h=2.10)],
-                extra=lambda f, L: (stoop(f, 1.11, 1.05, 0.04, -0.75), louvre(f, 1.11, 0.9, 2.30, 2.78)))
+    # --- 9. Central Breezeway North Wall (u = 4.355 .. 6.583, v = 11.90) ---
+    sloped_wall(m, (6.583, 11.90), (4.355, 11.90), FOOT, [(0, 3.25), (2.23, 3.25)], CLAP, 'clapboard', lod,
+                base_top=0.15,
+                doors=[dict(x=1.11, w=0.98, z0=0.04, h=2.10, leaf=DOOR_STL, lamp=True)],
+                extra=lambda f, L: stoop(f, 1.11, 1.05, 0.04, -0.50))
 
-
-def build_rear_steps_and_east(m, lod):
-    # Clean rear vertical wall of Front Cross-Gable at v = -5.70 (facing +v)
-    m.poly([(18.10, -5.70, 3.96), (11.73, -5.70, 6.09), (6.583, -5.70, 4.38), (6.583, -5.70, 7.06), (18.10, -5.70, 7.06)], 'board_batten', BATT)
-    m.poly([(6.583, -5.70, 3.25), (4.355, -5.70, 3.25), (4.355, -5.70, 7.06), (6.583, -5.70, 7.06)], 'board_batten', BATT)
+    # --- 10. Rear wall of Front Cross-Gable above west/east wings (v = -5.70, facing +v) ---
+    m.poly([(18.10, -5.70, 3.96), (11.73, -5.70, 6.09), (6.583, -5.70, 4.38), (6.583, -5.70, 7.06), (18.10, -5.70, 7.06)], 'clapboard', CLAP)
+    m.poly([(6.583, -5.70, 3.25), (4.355, -5.70, 3.25), (4.355, -5.70, 7.06), (6.583, -5.70, 7.06)], 'clapboard', CLAP)
     m.poly([(4.355, -5.70, 3.25), (0.72, -5.70, 4.45), (-5.48, -5.70, 6.51), (-11.83, -5.70, 4.45), (-15.99, -5.70, 3.70),
-            (-15.99, -5.70, 7.06), (4.355, -5.70, 7.06)], 'board_batten', BATT)
+            (-15.99, -5.70, 7.06), (4.355, -5.70, 7.06)], 'clapboard', CLAP)
+    if not lod:
+        for lu in (4.95, 5.95):
+            m.box(lu - 0.32, lu + 0.32, -5.70, -5.64, 5.10, 5.75, 'paint', TRIM, 'b')
 
     # Alley rear dormer hood on Front Gable north slope (u = 3.8..5.4, v = -5.7..-4.4)
-    sloped_wall(m, (5.40, -4.40), (3.80, -4.40), 3.25, [(0, 6.25), (1.60, 6.25)], BATT, 'board_batten', lod,
-                brick_top=0, sill=False,
-                extra=lambda f, L: (louvre(f, 0.80, 0.90, 5.15, 5.85), corner_boards(f, L, 3.25, 6.20)))
-    m.poly([(3.8, -5.7, 3.43), (3.8, -4.4, 3.43), (3.8, -4.4, 6.25), (3.8, -5.7, 6.88)], 'board_batten', BATT)
-    m.poly([(5.4, -4.4, 3.25), (5.4, -5.7, 3.25), (5.4, -5.7, 6.88), (5.4, -4.4, 6.25)], 'board_batten', BATT)
+    sloped_wall(m, (5.40, -4.40), (3.80, -4.40), 3.25, [(0, 6.25), (1.60, 6.25)], CLAP, 'clapboard', lod,
+                base_top=0,
+                extra=lambda f, L: (louvre(f, 0.80, 0.85, 5.15, 5.85), corner_boards(f, L, 3.25, 6.20)))
+    m.poly([(3.8, -5.7, 3.43), (3.8, -4.4, 3.43), (3.8, -4.4, 6.25), (3.8, -5.7, 6.88)], 'clapboard', CLAP)
+    m.poly([(5.4, -4.4, 3.25), (5.4, -5.7, 3.25), (5.4, -5.7, 6.88), (5.4, -4.4, 6.25)], 'clapboard', CLAP)
 
-    # East Wing Walls:
-    sloped_wall(m, (6.583, 11.90), (6.583, -2.62), 3.25, [(0, 4.38), (14.51, 4.38)], BATT, 'board_batten', lod, brick_top=0, sill=False)
+    # --- 11. East Wing Walls ---
+    sloped_wall(m, (6.583, 11.90), (6.583, -2.62), 3.25, [(0, 4.38), (14.51, 4.38)], CLAP, 'clapboard', lod, base_top=0)
     sloped_wall(m, (10.672, 11.904), (6.583, 11.897), FOOT, [(0, z_east_w(10.672, 11.90)), (4.09, z_east_w(6.583, 11.90))],
-                BATT, 'board_batten', lod, extra=lambda f, L: downpipe(f, 3.90, 4.38))
+                CLAP, 'clapboard', lod, base_top=0.10, extra=lambda f, L: downpipe(f, 3.90, 4.38))
     L12 = math.dist((23.658, 5.310), (10.672, 11.904))
     sr12 = L12 * (23.658 - U_EAST_R) / (23.658 - 10.672)
     sloped_wall(m, (23.658, 5.310), (10.672, 11.904), FOOT,
                 [(0, z_east_e(23.658, 5.31)), (sr12, z_east_e(U_EAST_R, 0)), (L12, z_east_w(10.672, 11.90))],
-                BATT, 'board_batten', lod,
-                ops=[shop_win(2.8, 1.25, 0.78, 2.10, nv=2, nh=1), shop_win(11.8, 1.25, 0.78, 2.10, nv=2, nh=1)],
-                doors=[dict(x=6.8, w=1.05, z0=0.04, h=2.10)],
-                extra=lambda f, L: (stoop(f, 6.8, 1.05, 0.04, -0.75), louvre(f, 9.2, 1.0, 1.7, 2.5),
-                                    corner_boards(f, L, 0.68, 4.00), downpipe(f, 0.25, 4.07)))
-    sloped_wall(m, (23.659, -1.855), (23.658, 5.310), FOOT, [(0, 4.07), (7.165, 4.07)], BATT, 'board_batten', lod,
-                ops=[shop_win(2.2, 1.25, 0.78, 2.10, nv=2, nh=1), shop_win(5.0, 1.25, 0.78, 2.10, nv=2, nh=1)],
-                extra=lambda f, L: (corner_boards(f, L, 0.68, 4.00), downpipe(f, 0.22, 4.07)))
-    sloped_wall(m, (18.107, -1.850), (23.659, -1.855), FOOT, [(0, 5.88), (5.552, 4.07)], BATT, 'board_batten', lod,
-                ops=[shop_win(2.8, 1.25, 0.78, 2.10, nv=2, nh=1)])
-    # Step-up gable cheek at v = -2.20 facing -v (south, CCW seen from -v!)
-    m.poly([(11.727, -2.20, 6.091), (14.645, -2.20, 7.060), (14.645, -2.20, 5.115)], 'board_batten', BATT)
-    m.poly([(14.645, -2.20, 5.115), (14.645, -2.20, 7.060), (18.105, -2.20, 5.913), (18.105, -2.20, 3.959)], 'board_batten', BATT)
+                CLAP, 'clapboard', lod,
+                ops=[win_trim(x, 0.85, 2.25, 3.05, nv=2, nh=1) for x in (3.3, 6.6, 9.9)],
+                base_top=0.05,
+                extra=lambda f, L: (louvre(f, sr12, 0.48, 5.80, 6.45),
+                                    corner_boards(f, L, 0.05, 4.00), downpipe(f, 0.25, 4.07)))
+    sloped_wall(m, (23.659, -1.855), (23.658, 5.310), FOOT, [(0, 4.07), (7.165, 4.07)], CLAP, 'clapboard', lod,
+                base_top=0.05,
+                extra=lambda f, L: (corner_boards(f, L, 0.05, 4.00), downpipe(f, 0.22, 4.07)))
+    sloped_wall(m, (18.107, -1.850), (23.659, -1.855), FOOT, [(0, 5.88), (5.552, 4.07)], CLAP, 'clapboard', lod,
+                base_top=0.10)
+    m.poly([(11.727, -2.20, 6.091), (14.645, -2.20, 7.060), (14.645, -2.20, 5.115)], 'clapboard', CLAP)
+    m.poly([(14.645, -2.20, 5.115), (14.645, -2.20, 7.060), (18.105, -2.20, 5.913), (18.105, -2.20, 3.959)], 'clapboard', CLAP)
 
 
 def build_roofs(m, lod):
-    # 1. West Rear Hall Gable (u = -18.02 .. +4.355, v = -5.70 .. +17.30)
-    roof_slab(m, [(-18.02, -5.70), (U_WEST_R, -5.70), (U_WEST_R, 17.30), (-18.02, 17.30)],
-              z_west_w, 'roof_asphalt', ASH2, 0.16, lod, fascia_edges=(2, 3))
+    # 1. West Rear Hall & Porch Gable (porch overhang u = -18.02 stops at v = -2.12; -16.15 for v = -5.70..-2.12)
+    roof_slab(m, [(-18.02, -2.12), (U_WEST_R, -2.12), (U_WEST_R, 17.30), (-18.02, 17.30)],
+              z_west_w, 'roof_asphalt', ASH2, 0.16, lod, fascia_edges=(0, 2, 3))
+    roof_slab(m, [(-16.15, -5.70), (U_WEST_R, -5.70), (U_WEST_R, -2.12), (-16.15, -2.12)],
+              z_west_w, 'roof_asphalt', ASH2, 0.16, lod, fascia_edges=(3,))
     roof_slab(m, [(U_WEST_R, -5.70), (4.355, -5.70), (4.355, 17.30), (U_WEST_R, 17.30)],
               z_west_e, 'roof_asphalt', ASH2, 0.16, lod, fascia_edges=(2,))
     roof_slab(m, [(-16.15, -5.70), (-11.83, -5.70), (-14.30, -3.80), (-16.15, -3.80)],
@@ -430,59 +608,43 @@ def build_roofs(m, lod):
     roof_slab(m, [(U_CE_R, -5.70), (18.42, -5.70), (18.42, -2.20), (U_CE_R, -2.20)],
               z_ce_e, 'roof_asphalt', ASH2, 0.16, lod, fascia_edges=(1,))
 
-    # 4. Front Cross-Gable (u = -16.30 .. +18.42, v = -14.42 .. -5.70 with 0.35m eave overhang past Edge 6)
+    # 4. Front Cross-Gable (stopped at u = -15.75 behind the WSW false-front parapet)
     V_EAVE = -14.42
-    roof_slab(m, [(-16.30, V_FG_R), (18.42, V_FG_R), (18.42, -5.70), (-16.30, -5.70)],
-              z_fg_n, 'roof_asphalt', ASH, 0.18, lod, fascia_edges=(1, 3))
+    roof_slab(m, [(-15.75, V_FG_R), (18.42, V_FG_R), (18.42, -5.70), (-15.75, -5.70)],
+              z_fg_n, 'roof_asphalt', ASH, 0.18, lod, fascia_edges=(1,))
     roof_slab(m, [(3.80, -5.70), (5.40, -5.70), (5.40, -4.40), (3.80, -4.40)],
               z_fg_n, 'roof_asphalt', ASH, 0.16, lod, fascia_edges=(2,))
-    # Valley intersections at V_EAVE = -14.42 (z_fg_s = 6.68 m)
-    U_VL = 1.893   # z_fe_w(1.893) = 6.68
-    U_VR = 6.432   # z_fe_e(6.432) = 6.68
+    U_VL = 1.893
+    U_VR = 6.432
     V_APEX = -11.540
-    roof_slab(m, [(-16.30, V_EAVE), (U_VL, V_EAVE), (U_FE_R, V_APEX), (U_FE_R, V_FG_R), (-16.30, V_FG_R)],
-              z_fg_s, 'roof_asphalt', ASH, 0.18, lod, fascia_edges=(0, 4))
+    roof_slab(m, [(-15.75, V_EAVE), (U_VL, V_EAVE), (U_FE_R, V_APEX), (U_FE_R, V_FG_R), (-15.75, V_FG_R)],
+              z_fg_s, 'roof_asphalt', ASH, 0.18, lod, fascia_edges=(0,))
     roof_slab(m, [(U_VR, V_EAVE), (18.42, V_EAVE), (18.42, V_FG_R), (U_FE_R, V_FG_R), (U_FE_R, V_APEX)],
               z_fg_s, 'roof_asphalt', ASH, 0.18, lod, fascia_edges=(0, 1))
 
-    # 5. Front Entrance Cross-Gable Canopy (u = 1.50 .. 11.50, projecting forward to v = -15.10)
+    # 5. SE Projecting Gable + Catslide Roof (asphalt shingles)
     roof_slab(m, [(1.50, -15.10), (U_FE_R, -15.10), (U_FE_R, V_APEX), (U_VL, V_EAVE)],
               z_fe_w, 'roof_asphalt', ASH, 0.16, lod, fascia_edges=(0, 3))
     roof_slab(m, [(U_FE_R, -15.10), (11.50, -15.10), (11.50, -14.07), (U_VR, V_EAVE), (U_FE_R, V_APEX)],
               z_fe_e, 'roof_asphalt', ASH, 0.16, lod, fascia_edges=(0, 1))
-    # Enclosed upper pediment triangle at v = -15.02 (z >= 6.68) with clean soffit box back to wall v=-14.07
     m.poly([(U_VL, -15.02, 6.68), (U_VR, -15.02, 6.68), (U_FE_R, -15.02, 8.12)], 'clapboard', CLAP)
     if not lod:
-        # Horizontal soffit closing the underside of the projecting pediment back to v=-14.07
         m.poly([(U_VL, -14.07, 6.68), (U_VR, -14.07, 6.68), (U_VR, -15.02, 6.68), (U_VL, -15.02, 6.68)], 'wood', TRIM)
-        # Angled painted timber support brackets under the projecting entrance gable & catslide canopy along Edge 6
-        for bu in (3.85, 6.20, 8.60, 11.10):
-            zt = (z_fe_w(bu, 0) if bu < U_FE_R else z_fe_e(bu, 0)) - 0.18
-            m.box(bu - 0.08, bu + 0.08, -14.95, -14.07, zt - 0.55, zt, 'wood', TRIM, 'b')
 
-    # 6. Front Porch Shed Roof (u = -16.15 .. +3.59, v = -16.65 .. -13.75)
-    roof_slab(m, [(-16.15, -16.65), (3.59, -16.65), (3.59, -13.75), (-16.15, -13.75)],
-              z_porch, 'roof_seam', SEAM, 0.16, lod, fascia_edges=(0, 1, 3))
+    # 6. South 1-Story Shed Roof along Edge 4 (asphalt shingles)
+    roof_slab(m, [(-16.15, -16.65), (3.65, -16.65), (3.65, -13.75), (-16.15, -13.75)],
+              z_porch, 'roof_asphalt', ASH, 0.16, lod, fascia_edges=(0, 1, 3))
 
-    # 7. Low Entrance Canopy over East Half of Edge 6 (u = 11.50 .. 14.90, v = -15.10 .. -14.07)
+    # 7. Low Shed Roof over SE Catslide End (asphalt shingles)
     roof_slab(m, [(11.50, -15.10), (14.90, -15.10), (14.90, -14.07), (11.50, -14.07)],
-              lambda u, v: 3.13 + 0.30 * (v + 15.10), 'roof_seam', SEAM, 0.14, lod, fascia_edges=(0, 1, 3))
-    if not lod:
-        for ru in (12.0, 14.4):
-            m.tube((ru, -15.00, 3.16), (ru, -14.07, 4.10), 0.025, n=6, slot='metal', color=FRAME_DK)
-        m.box(13.0, 13.4, -14.65, -14.40, 3.06, 3.10, 'lit_glass', '#efe2b0', 'u')
-        for u in [x * 0.65 for x in range(-24, 6)]:
-            if -16.0 < u < 3.45:
-                m.poly([(u - 0.02, -16.62, z_porch(u, -16.62) + 0.02), (u + 0.02, -16.62, z_porch(u, -16.62) + 0.02),
-                        (u + 0.02, -13.78, z_porch(u, -13.78) + 0.02), (u - 0.02, -13.78, z_porch(u, -13.78) + 0.02)],
-                       'metal', shade(SEAM, 1.15))
+              lambda u, v: 3.13 + 0.30 * (v + 15.10), 'roof_asphalt', ASH, 0.14, lod, fascia_edges=(0, 1, 3))
 
 
 def build_roofscape(m, lod):
     # Brick chimney on Front Cross-Gable ridge at (u = -5.90, v = -9.68), rising to z = 10.10 m
     m.box(-6.35, -5.45, -10.10, -9.26, 8.75, 10.10, 'brick', BRICK, 'd')
     if not lod:
-        m.box(-6.43, -5.37, -10.18, -9.18, 9.78, 9.96, 'stone', STONE_SILL, '')
+        m.box(-6.43, -5.37, -10.18, -9.18, 9.78, 9.96, 'stone', STONE_C, '')
         for dx in (-0.20, 0.20):
             m.tube((-5.90 + dx, -9.68, 10.10), (-5.90 + dx, -9.68, 10.35), 0.11, 0.09, 8, 'brick', '#9a5a46')
 
@@ -503,7 +665,6 @@ def build_roofscape(m, lod):
             m.tube((u, v + 0.25, z0 + h), (u, v + 0.25, z0 + h + 0.10), 0.34, n=10, slot='metal', color='#4f5452')
             m.box(u - du * 0.35, u + du * 0.35, v - dv / 2 - 0.025, v - dv / 2, z0 + 0.22, z0 + h - 0.15, 'metal', '#6e7370', 'b')
     if not lod:
-        # Sheet-metal duct connecting the HVAC units along the flat roof + roof access hatch
         m.box(5.28, 5.66, 2.55, 6.85, 3.35, 3.68, 'metal', '#b4b8b4', '')
         m.box(5.05, 5.90, 9.55, 10.45, 3.25, 3.60, 'metal', '#7e8380', 'd')
         m.box(4.98, 5.97, 9.48, 10.52, 3.60, 3.68, 'metal', '#9ea29e', 'd')
@@ -513,8 +674,9 @@ def build_roofscape(m, lod):
 
 
 def draw(m, b, lod, pieces):
-    build_walls(m, lod)
-    build_rear_steps_and_east(m, lod)
+    build_west_porch_and_front(m, lod)
+    build_south_and_east(m, lod)
+    build_back_and_east_wing(m, lod)
     build_roofs(m, lod)
     build_roofscape(m, lod)
 

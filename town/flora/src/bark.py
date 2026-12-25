@@ -1,12 +1,14 @@
 """1k tiling bark sets (albedo, OpenGL normal). One tile = 1 m round by 1 m up.
 usage: geo/run.sh py flora/src/bark.py OUTDIR"""
-import sys
+import os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
 
 OUT = sys.argv[1]
-PH = '/Volumes/2TB_SFP/Amherst-Studio/Model-Sources/PolyHaven'
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../geo/lib'))
+import places
+PH = places.MODELS + '/PolyHaven'
 N = 1024
 rng = np.random.default_rng(3)
 

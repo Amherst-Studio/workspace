@@ -1,5 +1,5 @@
 # Sprint 10 builders: shared rules
-W = /Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees. Read W/tools/sprint9-brief.md first: all its rules hold (own lab only, everything through lab.sh, no git, no downloads, off switch per feature, no per-frame allocation, probe with PASS/FAIL numbers, look at your own pictures). Changes for this sprint:
+W = the folder that holds tools/ and geo/. Read W/tools/sprint9-brief.md first: all its rules hold (own lab only, everything through lab.sh, no git, no downloads, off switch per feature, no per-frame allocation, probe with PASS/FAIL numbers, look at your own pictures). Changes for this sprint:
 - Base: `lab.sh new <lab>` now copies Sprint 9b (new people, grass, no crash pause). Your lab is a clone; W/detail-pass stays untouched.
 - One Unity build and one test game run at a time for the whole machine, shared with the other builders. So think and read first, batch your changes, compile-check often (`lab.sh check`, 25 s), build rarely (aim for at most 8 builds). Memory is tight: never start anything outside lab.sh.
 - The game pauses tests only while the owner is really playing.

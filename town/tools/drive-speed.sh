@@ -1,6 +1,6 @@
 #!/bin/bash
 # drive-speed.sh <run flag> <lab> [lab ...]: the scripted Eastbank drive in a focused full-size window, paced like real play.
-W=/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees; flag=$1; shift; n=0
+. "$(dirname "$0")/places.sh"; flag=$1; shift; n=0
 for l in "$@"; do
   n=$((n+1)); out=$W/labs/$l/out/drive-$n; mkdir -p "$out"; rm -f "$out"/*
   if ps -Axo comm= | grep '/Contents/MacOS/Amherst$' | grep -qv '/_worktrees/labs/'; then echo "owner is playing, stopped"; exit 75; fi

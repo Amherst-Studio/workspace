@@ -1,8 +1,9 @@
 # Which matches the 2015 laser scan better: the original model or the replacement? Roof heights on a 0.5 m grid.
+import os,sys;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../geo/lib'));import places
 import json,struct,os,sys,zlib,math,time,numpy as np,shapely as s
 from PIL import Image,ImageDraw
-W='/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/';G=W+'geo';Q=W+'detail-pass/Assets/Resources/';D=W+'detail-pass/Assets/StreamingAssets/Amherst/'
-sys.path.insert(0,G+'/out/tmp/lidar');sys.argv=sys.argv[:1]
+W=places.TOWN+'/';G=W+'geo';Q=places.GAME+'/Assets/Resources/';D=places.GAME+'/Assets/StreamingAssets/Amherst/'
+sys.path.insert(0,places.TOWN+'/tools/lidar');sys.argv=sys.argv[:1]
 from fit import nodes_for;from common import EXT,bbox3857
 R={r['id']:r for r in json.load(open(G+'/records/buildings.json'))}
 M=sorted(f[:-4] for f in os.listdir(G+'/out/landmarks') if f.endswith('.npz'))

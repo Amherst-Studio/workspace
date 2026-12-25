@@ -16,13 +16,14 @@ No owner names, addresses or sale data are read into the cache.
 import sys, os, json, struct, zlib, pickle, time, math
 import numpy as np
 import shapely as s
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../lib'))
+import places
 
-R = '/Users/adityapatel/Documents/GitHub/gta-amherst/'
 G = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS = os.environ.get('GTA_ASSETS', R + '_worktrees/detail-pass/Assets').rstrip('/') + '/'   # cloud: cloud/houses_setup.sh
+ASSETS = places.ASSETS + '/'   # GTA_ASSETS in the cloud: cloud/houses_setup.sh
 STREAM = ASSETS + 'StreamingAssets/Amherst/'
-PUBLIC = '/Volumes/2TB_SFP/Amherst-Studio/Geographic-Data/Public-Records-20261223'
-GDB = '/vsizip/{' + R + '.cache/alignment/Amherst_MA_Basemap_2009.lpk}/data/TOA_2009_Landbase.gdb'
+PUBLIC = places.RECORDS
+GDB = '/vsizip/{' + places.SURVEY + '}/data/TOA_2009_Landbase.gdb'
 TMP = G + '/out/tmp/ground'
 CACHE = TMP + '/cache.pkl'
 
@@ -251,7 +252,7 @@ def prepare():
     sport, spt = _survey('TOA09_SPORT', f)
     hydro, ht = _survey('TOA09_HYDRO', f)
     hline, hlt = _survey('TOA09_HYDRO_LINES', f)
-    gm = json.load(open(R + '.source-versions/linden-brook-02/src/map.json'))
+    gm = json.load(open(places.SOURCE + '/src/map.json'))
     rules = json.load(open(ASSETS + 'Resources/RoadRules.json'))
 
     # MassGIS parcels: town coverage and land use only

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Pack the town with the one-off buildings, put it in the s10town player, take the pictures.  tools/town10.sh [nopack]
-W=/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees; cd $W; mkdir -p review/s10town
+. "$(dirname "$0")/places.sh"; cd $W; mkdir -p review/s10town
 while pgrep -f "engine/pack.py" >/dev/null; do sleep 2; done
 T=labs/s10town/proj/Assets/StreamingAssets/Amherst/fabrictall.txt
 [ "${1:-}" = nopack ] && [ -f $T ] || (cd geo; SHELLS=$W/geo/out/shells7 ./run.sh py engine/pack.py --out $W/labs/s10town/proj/Assets < /dev/null 2>&1 | tail -4 | cut -c1-500)

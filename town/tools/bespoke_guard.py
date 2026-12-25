@@ -1,8 +1,9 @@
 """Fails when the packed town covers a hand-made building.  usage: geo/run.sh py tools/bespoke_guard.py <folder with fabric.bin> [...]
 Two tests: no protected record may be packed unless pack.py lists it in BETTER with a reason; and no packed building may stand
 on detailed geometry of the separate hand-made files (schools, campus), whatever the records say about protection."""
+import os,sys;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../geo/lib'));import places
 import sys,json,struct,zlib,re,os,numpy as np,shapely as s
-W='/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/';G=W+'geo';Q=W+'detail-pass/Assets/Resources/'
+W=places.TOWN+'/';G=W+'geo';Q=places.GAME+'/Assets/Resources/'
 better=set(re.findall(r"^    '((?:toa|ma)-[^']+)': '",open(G+'/engine/pack.py').read(),re.M))
 R=json.load(open(G+'/records/buildings.json'));P=[r for r in R if r['protected']]
 poly=lambda r:s.Polygon([(r['origin'][0]+a,r['origin'][1]-b) for a,b in r['ring']]).buffer(0)

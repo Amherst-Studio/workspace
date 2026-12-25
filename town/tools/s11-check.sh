@@ -1,5 +1,5 @@
 #!/bin/bash
-W=/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees; cd $W; trap 'rm -f labs/.first' EXIT
+. "$(dirname "$0")/places.sh"; cd $W; trap 'rm -f labs/.first' EXIT
 again() { local lab=$1 run=$2; shift 2; echo $lab > labs/.first; "$@" > review/s11/$run.log 2>&1; local r=$?; while [ $r = 75 ]; do tools/lab.sh wait $lab >> review/s11/$run.log 2>&1; r=$?; done; echo "== $run exit $r"; }
 again s11 swap2 tools/swap.sh s11; tail -1 review/s11/swap2.log
 again s11 slides tools/lab.sh run s11 slides 500 -detail -solidProbe -solidSlides

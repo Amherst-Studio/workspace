@@ -1,9 +1,10 @@
 # Camera in front of each restored downtown building, on the nearest open street side.
+import os,sys;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../geo/lib'));import places
 import json,math,shapely as s,numpy as np,shapely.ops
-G='/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/geo'
+G=places.GEO
 R=json.load(open(G+'/records/buildings.json'));ids='9349 9438 9503 9568 9583 9591 9611 9643 9647 9659 9683 9689'.split()
 P=[s.Polygon([(r['origin'][0]+a,r['origin'][1]-b) for a,b in r['ring']]).buffer(0) for r in R if abs(r['origin'][0]+360)<260 and abs(r['origin'][1]-1580)<260]
-T=s.STRtree(P);rt=json.load(open('/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/detail-pass/Assets/StreamingAssets/Amherst/routes.bin'))
+T=s.STRtree(P);rt=json.load(open(places.GAME+'/Assets/StreamingAssets/Amherst/routes.bin'))
 L=[]
 for r in rt['roads']:
     p=np.array(r[2],float).reshape(-1,2)
