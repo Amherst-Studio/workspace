@@ -25,7 +25,7 @@ def main():
             got = []
             for x, y, h, w, z in sorted(L, key=lambda d: -d[3]):
                 q = turn(x, y, h, 0, 1.2)
-                if w > 14 or any(math.hypot(x - a, y - b) < (3.5 if k == 'door' else 3) for a, b in got) or any(b.poly.contains(Point(q)) for b in cm.ALL): continue
+                if w > (26 if k == 'door' else 14) or any(math.hypot(x - a, y - b) < (3.5 if k == 'door' else 3) for a, b in got) or any(b.poly.contains(Point(q)) for b in cm.ALL): continue
                 got.append((x, y)); out.append(dict(b=i, kind=k, x=round(x, 2), y=round(y, 2), h=round(h % 360, 1), w=round(min(w, 6), 2), src='model'))
     from mesh import load; held = []
     for B in cm.ALL:

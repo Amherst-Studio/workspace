@@ -8,7 +8,7 @@ def runs(g, th, v, u0, u1, cx, cy, need=17.):
     d = np.flatnonzero(np.diff(np.concatenate([[0], ok.astype(np.int8), [0]]))); return [(U[a], U[b - 1]) for a, b in zip(d[::2], d[1::2]) if U[b - 1] - U[a] > need]
 def big(P, name, full=.9, reserve=(), carts=True, letter='A'):
     L = LOTS[name]; g = L['g']; th = L['rows']; P.begin(name); R = P.R; c = g.centroid; cx, cy = c.x, c.y; P.area(name, 'parking'); D_ = [d for s in L['stores'] for d in DOORS if d['b'] == s and d['kind'] == 'door']
-    rim = g.exterior if g.geom_type == 'Polygon' else shapely.union_all([p.exterior for p in polys(g)]); curbed = rim.difference(STB.buffer(.35)); openly = rim.intersection(STB.buffer(.35)); ok = g.difference(curbed.buffer(6.8)).difference(openly.buffer(1.1)).difference(shapely.union_all([r.buffer(6.5) for r in reserve]) if reserve else Polygon())
+    rim = g.exterior if g.geom_type == 'Polygon' else shapely.union_all([p.exterior for p in polys(g)]); curbed = rim.difference(STB.buffer(.35)); openly = rim.intersection(STB.buffer(.35)); shut = shapely.union(shapely.union_all([LOCAL[q].poly for q in BTREE.query(g)]) , WLK.intersection(g.buffer(-.5))); ok = g.difference(shut.buffer(6.9)).difference(curbed.buffer(6.8)).difference(openly.buffer(1.1)).difference(shapely.union_all([r.buffer(6.5) for r in reserve]) if reserve else Polygon())
     shapely.prepare(ok); f, r = vec(th), vec(th + 90); q = np.array([c for p in polys(g) for c in p.exterior.coords]); U = (q[:, 0] - cx) * f[0] + (q[:, 1] - cy) * f[1]; V = (q[:, 0] - cx) * r[0] + (q[:, 1] - cy) * r[1]
     at = lambda u, v: (cx + f[0] * u + r[0] * v, cy + f[1] * u + r[1] * v); off = max(np.arange(0, MOD, .5), key=lambda o: sum(b - a for v in np.arange(V.min() + o, V.max(), MOD) for a, b in runs(ok, th, v, U.min(), U.max(), cx, cy)))
     ends = []; S = []
@@ -16,10 +16,11 @@ def big(P, name, full=.9, reserve=(), carts=True, letter='A'):
         for a, b in runs(ok, th, v, U.min(), U.max(), cx, cy): S.append((v, a, b))
     main = [d for d in D_ if any(math.dist((d['x'], d['y']), at(*e)) < 60 for v, a, b in S for e in ((a, v), (b, v)))] or D_
     T = {}                                                                          # rows that get the accessible bays: the two ends nearest to each door
-    for d in main:
-        for k in sorted([(math.dist((d['x'], d['y']), at((a if e else b), v)), n, e) for n, (v, a, b) in enumerate(S) for e in (0, 1)])[:2]:
-            if k[0] < 75 and len(T) < 12: T[k[1:]] = 1
-    dist = lambda x, y: min([math.dist((x, y), (d['x'], d['y'])) for d in D_] or [60]); reach_ = max([dist(*at((a + b) / 2, v)) for v, a, b in S] or [1]); count = 0
+    lim = max(2, round(sum(b - a for v, a, b in S) * 2 / BAY / 45 / 2.2))                  # about one bay in twenty-five
+    for d in [d for d in sorted(main, key=lambda d: -d['w'])]:
+        for k in sorted([(math.dist((d['x'], d['y']), at((a if e else b), v)), n, e) for n, (v, a, b) in enumerate(S) for e in (0, 1)])[:2 if d['w'] > 5 else 1]:
+            if k[0] < 75 and len(T) < lim: T[k[1:]] = 1
+    dist = lambda x, y: min([math.dist((x, y), (d['x'], d['y'])) - 2 * d['w'] for d in D_] or [60]); reach_ = max([dist(*at((a + b) / 2, v)) for v, a, b in S] or [1]); count = 0
     for n, (v, a, b) in enumerate(S):
         E = 2.5; k = int((b - a - 2 * E) / BAY); pad = (b - a - k * BAY) / 2; u0 = a + pad; mid = set()                 # islands at both ends, and one bay in every thirteen or so
         if k > 17: m = round(k / 13); mid = {round((i + 1) * k / (m + 1)) for i in range(m)}
@@ -39,7 +40,7 @@ def big(P, name, full=.9, reserve=(), carts=True, letter='A'):
                     if not P.put('cart_corral', *p, th + 90 * sd, clear=False): sp.pop(i)
             p0, p1 = at(u0, v + sd * SPINE / 2), at(u0 + k * BAY, v + sd * SPINE / 2); p0, p1 = (p0, p1) if sd > 0 else (p1, p0); m0 = len(P.bays); P.row(*p0, *p1, k, w=BAY, l=DEEP, special=sp, skip=skip, stops=False, wear=R.uniform(.25, .55), park=.5, lot=name)
             for q in P.bays[m0:]:
-                z = dist(q['x'], q['y']); p = full * max(.02, min(1, 1.18 - (z / 125) ** 1.25)); q['car'] = R.random() < (p if q['kind'] == 'car' else p * .4); count += 1
+                z = dist(q['x'], q['y']); p = full * max(.02, min(1, 1.18 - (z / 100) ** 1.3)); q['car'] = R.random() < (p if q['kind'] == 'car' else p * .4); count += 1
             for i, t in sp.items():
                 if t == 'accessible': P.put('sign_access', *at(u0 + ((i if sd > 0 else k - 1 - i) + .5) * BAY, v + sd * .06), th - 90 * sd + 180, clear=False, tight=-.3)
         m = max(1, round(k * BAY / 27)); used = [u0 + (i + .5) * BAY for i in mid]                                       # lamps on the spine
@@ -54,6 +55,10 @@ def big(P, name, full=.9, reserve=(), carts=True, letter='A'):
                 for u, h, s in ((b + 1.4, th, 1.75), (a - 1.4, th + 180, -1.75)):
                     p = at(u, w + s)
                     if STB.distance(Point(p)) < 3.5 and g.contains(Point(p)): P.symbol('stop_bar', *p, h, 3.0, wear=.35)
+    # what no bay or aisle wants becomes planted ground
+    gates = [LineString([turn(x, y, h, 0, 1), turn(x, y, h, 0, -11)]).buffer(4.6) for x, y, h, w in L['doors']]; rest = g.difference(shut.buffer(4)).difference(curbed.buffer(6.6)).difference(openly.buffer(6.2)).difference(shapely.union_all([Polygon([at(a - 1.2, v - HB), at(b + 1.2, v - HB), at(b + 1.2, v + HB), at(a - 1.2, v + HB)]).buffer(6.7) for v, a, b in S] + gates + [r.buffer(1) for r in reserve]))
+    L['rest'] = [q for q in polys(rest.buffer(-1.3).buffer(1.3)) if q.area > 14]
+    for q in L['rest']: garden(P, q.simplify(.15))
     print(f'{name}: {len(S)} double rows, {count} bays'); L['S'] = S; return S
 def isle(P, x, y, th, w, l, sign, tree):
     """End or middle island of a double row: w across, l along the row."""
@@ -63,11 +68,18 @@ def isle(P, x, y, th, w, l, sign, tree):
     for s in (-.42, -.13, .13, .42):
         if what == 'mulch' and R.random() < .55: P.shrub(R.choice(('shrub_evergreen_1', 'shrub_burning_bush_1')), *turn(x, y, th, s * w, R.uniform(-.3, .3)), None, R.uniform(.38, .55)) if False else P.items.append(['juniper', *[round(t, 3) for t in turn(x, y, th, s * w, R.uniform(-.25, .25))], round((th + 90 + R.uniform(-15, 15)) % 360, 1), .05, round(min(1, l / 1.75) * R.uniform(.8, 1.), 3), R.randrange(1 << 20), dict(lie=True, block=P.block)])
     if sign: P.put('sign_stop', *turn(x, y, th, w * .5 - .55, 0), th + 180, clear=False, tight=-.95)
-def lone(P, name, x, y, k):
-    """A tree that stands in an island."""
-    c = Point(x, y); 
-    if any(q.distance(c) < 4.5 for q, _ in P.trunk.items_near(c, 5)): return
-    P.trunk.add(c.buffer(.25, quad_segs=2), name); P.trees.append([name, round(x, 2), round(y, 2), round(P.R.uniform(0, 360), 1), round(FLORA[name]['height'] * k, 2), P.R.randrange(1 << 20)])
+def garden(P, q):
+    """A wide planted island of any shape: grass with a mulched middle, trees, shrubs, boulders, a lamp."""
+    R = P.R; pts = [c for c in q.exterior.coords][:-1]; P.bed(pts, 'grass'); inner = q.buffer(-1.3); n = 0; b = q.bounds
+    if inner.is_empty: return
+    for m in polys(q.buffer(-1.6).simplify(.2)):
+        if m.area > 6: P.poly('mulch', list(m.exterior.coords)[:-1], .06, raised=True)
+    c = inner.representative_point(); P.put('lamp_lot_twin', c.x, c.y, R.uniform(0, 360), clear=False, tight=-.95); P.trunk.add(c.buffer(.3), 'lamp')
+    for _ in range(int(q.area * 1.5)):
+        x, y = R.uniform(b[0], b[2]), R.uniform(b[1], b[3])
+        if not inner.contains(Point(x, y)): continue
+        if R.random() < .35: T, k = R.choice(TREES); lone(P, T, x, y, k * R.uniform(.9, 1.2)) if not any(o.distance(Point(x, y)) < 6.5 for o, _ in P.trunk.items_near(Point(x, y), 7)) else None
+        elif n < q.area / 7 and not any(o.distance(Point(x, y)) < 1.2 for o, _ in P.trunk.items_near(Point(x, y), 2)): n += 1; P.trunk.add(Point(x, y).buffer(.3), 'shrub'); P.shrubs.append([(k := R.choice(('shrub_burning_bush_1', 'shrub_evergreen_1', 'shrub_bare_1', 'shrub_hydrangea_1'))), round(x, 2), round(y, 2), round(R.uniform(0, 360), 1), round(FLORA[k]['height'] * R.uniform(.5, .8), 2), R.randrange(1 << 20)])
 def rim(P, name, lamps=True, hedge=.35, trees=9.5):
     """The planted strip between a lot and its drives: curb, trees, stretches of hedge or juniper, lamps that look into the lot, dirt and broken edges, grit where the snow was heaped."""
     L = LOTS[name]; P.begin(name + ' rim'); R = P.R

@@ -44,10 +44,10 @@ lot('Mountain Farms side lot', face(-3017.5, 3870).intersection(box(-3046, 3840,
 lot('Home Depot lot', face(-3047.5, 3436), [DEPOT], 'big', 4., 351, 24)
 lot('Supermarket lot', face(-3164, 3453), [901557], 'big', 3., 351, 24)
 lot('Hotel lot', face(-3205.5, 3495.5), [901435], 'small', 2.5, 351, 20)
-for n, x, y, s, v in (('Auto repair forecourt', -3179, 3542, 901370, 1.5), ('Auto repair yard', -3190, 3574, 901370, 2), ('Strip shops west lot', -3110.5, 3515.5, 901407, 2), ('Restaurant lot', -3192.5, 3637, 901252, 1.5), ('Discount stores west', -3087.5, 3718, 901203, 1.8),
-                      ('Discount stores east', -2980.5, 3639.5, 901267, 1.8), ('Bank lot', -3035.5, 3748, 901168, 1.5), ('Bank drive-through', -2996.5, 3766.5, 901168, 1.5), ('Corner lot north', -3039, 3791, 901109, 1.5), ('Corner lot south', -3050, 3805, 901109, 1.5),
-                      ('Restaurant lot west', -3424, 3846, 901100, 1.8), ('Warehouse lot', -2979.5, 4143.5, 900785, 2.5), ('Motel lot', -2438.5, 3339, 901591, 1.2), ('Motel row 1', -2441, 3249.5, 901591, .8), ('Motel row 2', -2419, 3250, 901591, .8), 
-                      ('Mall road lot', -2910.5, 3659.5, 901300, 1.5), ('Nursing home lot', -2556, 3241, 901746, 2.5)): lot(n, face(x, y), [s], 'small', v, None, 0)
+for n, x, y, s, v in (('Auto repair forecourt', -3179, 3542, 901370, 1.5), ('Auto repair yard', -3190, 3574, 901370, 2), ('Strip shops west lot', -3110.5, 3515.5, 901407, 2), ('Restaurant lot', -3192.5, 3637, 901252, 0), ('Discount stores west', -3087.5, 3718, 901203, 0),
+                      ('Discount stores east', -2980.5, 3639.5, 901267, 0), ('Bank lot', -3035.5, 3748, 901168, 0), ('Corner lot north', -3039, 3791, 901109, 0), ('Corner lot south', -3050, 3805, 901109, 0),
+                      ('Restaurant lot west', -3424, 3846, 901100, 1.8), ('Warehouse lot', -2979.5, 4143.5, 900785, 2.5), ('Motel lot', -2438.5, 3339, 901591, 1.2), ('Motel row 1', -2441, 3249.5, 901591, 0), ('Motel row 2', -2419, 3250, 901591, 0), 
+                      ('Mall road lot', -2910.5, 3659.5, 901300, 0), ('Nursing home lot', -2556, 3241, 901746, 2.5)): lot(n, face(x, y), [s], 'small', v, None, 0)
 E29, E36, E80, E6, E22, E34, E77, E14 = [face(*p) for p in ((-2888, 3582.5), (-2968, 3487.5), (-3186.5, 3777.5), (-2673, 3264.5), (-2891, 3407.5), (-2907.5, 3508.5), (-2986, 3829), (-2624, 4126))]
 lot('Grill lot', quad(-2684, 3444, A9, 38, 50).intersection(E29), [901441], 'small', 5., None, 0)
 lot('Bank and grill lot', quad(-2776, 3548, A9, 40, 34).intersection(E29), [901412], 'small', 4., None, 0)
@@ -97,10 +97,12 @@ def main():
                 if math.dist((a.x, a.y), (b.x, b.y)) < 8.4: continue
                 h = heading(a.x, a.y, b.x, b.y) + 90; h = h if not part.contains(Point(turn(p.x, p.y, h, 0, .5))) else h + 180; e = LineString([(p.x, p.y), turn(p.x, p.y, h, 0, 15)]).intersection(rd)
                 if e.is_empty: continue
-                q = nearest_points(p, e)[1]; d = p.distance(q); s = LineString([(p.x, p.y), (q.x, q.y)])
+                q = nearest_points(p, e)[1]; d = p.distance(q)
+                if d < 1.2: continue                                             # open to the lane there: no mouth needed
+                s = LineString([(p.x, p.y), (q.x, q.y)])
                 if s.buffer(3.4).intersects(BU) or MAINS.distance(q) < 9 and rd is not ST: continue
                 j = sum(1 for l, t in lines if t == 0 and l.distance(q) < 7.5); C.append((d + 3 * (j > 1) + abs(h - round(h)) * 0, (p.x, p.y), (q.x, q.y)))
-            if not C: print('   no way in:', L['name'], round(part.area)); continue
+            if not C: openly_ = part.exterior.intersection(ST.buffer(.6)).length > 6; openly_ or print('   no way in:', L['name'], round(part.area)); continue
             openly = part.exterior.intersection(ST.buffer(.3)).length > 7; want = 0 if openly and part.area < 3000 else max(1, round(part.exterior.length / L['step'])) if part.area > 1500 else 1; got = []
             for _ in range(want):
                 D_ = [(d - 1.2 * min([60] + [math.dist(p, o) for o in got]) * .5, d, p, q) for d, p, q in C if all(math.dist(p, o) > 34 for o in got)]

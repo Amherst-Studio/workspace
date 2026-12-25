@@ -899,5 +899,38 @@
 322,
 44
 ]
+},
+"trailer_pup": {
+"kind": "large",
+"size": [
+2.6,
+8.705,
+4.3
+],
+"lo": [
+-1.3,
+-4.385,
+-0.2
+],
+"hi": [
+1.3,
+4.32,
+4.1
+],
+"solid": [
+[
+-1.3,
+1.3,
+-4.36,
+4.3
+]
+],
+"skirt": 0.2,
+"lie": false,
+"what": "A short 8.6 m box semi-trailer standing on its landing legs, rear doors toward -Y.",
+"tris": [
+726,
+62
+]
 }
 }

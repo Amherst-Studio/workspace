@@ -98,7 +98,7 @@ def with_mouths(M):
     if M:
         B = shapely.union_all([b.poly for b in dt.near_buildings(WIN.bounds)], grid_size=.001); off = shapely.union(B, ST); m = shapely.union_all([Polygon(q) for q in M]).difference(off); near = m.buffer(3); road = shapely.union(A[PAVED], ST).intersection(near.buffer(4)).union(m)
         add = only(road.buffer(1.2).buffer(-1.2).intersection(near).union(m).difference(off, grid_size=.001)); A[PAVED] = only(A[PAVED].union(add, grid_size=.001)); A[WALK] = only(A[WALK].difference(add, grid_size=.001)); A[LAWN] = only(A[LAWN].difference(add, grid_size=.001)); far_, w = m.buffer(12), m.buffer(6); A0 = polish(slivers({k: only(g.intersection(far_)) for k, g in A.items()}), only(B.intersection(far_)), only(ST.intersection(far_))); A = {k: safe(shapely.union, safe(shapely.difference, A[k], w), safe(shapely.intersection, A0[k], w)) for k in A}
-        A = mend(swept(A), shapely.union(B, ST, grid_size=.001)); A = swept(dict(zip(A, eased(list(A.values()))))); K_ = list(A); q = eased(weld([*A.values(), ST], B), hi=62, cut=.3); ST = q[-1]; A = swept({k: safe(shapely.difference, g, ST) for k, g in zip(K_, q)}); *q, ST = unhook([*A.values(), ST], B); A = dict(zip(A, q))
+        A = mend(swept(A), shapely.union(B, ST, grid_size=.001)); A = swept(dict(zip(A, eased(list(A.values()))))); K_ = list(A); q = eased(weld([*A.values(), ST], B), hi=62, cut=.3); ST = q[-1]; A = swept({k: safe(shapely.difference, g, ST) for k, g in zip(K_, q)}); *q, ST = unhook([*A.values(), ST], B, [(-320.9, 1683.3)]); A = dict(zip(A, q))
     return A, ST
 def fields(P):
     """P.walks, P.lawn, P.fill for out/downtown.json."""

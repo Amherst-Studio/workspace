@@ -554,10 +554,10 @@ def parts(g, least=.004):
         cut = lambda q: LineString([(c.x, b[1]), (c.x, b[3])] if q is f else [(b[0], c.y), (b[2], c.y)]).intersection(p).length
         for q in min((f, h), key=cut): st += polys(p.intersection(q))
     return out
-def unhook(G, hid, near=.06, limit=12):
-    """Tiny steps left where two outlines were cut on each other: of a knot of points closer than `near`, only the one that bends the line least stays, in every area alike."""
+def unhook(G, hid, at, near=.06, limit=12):
+    """Tiny zigzags left where two outlines were cut on each other: of a knot of points closer than `near`, only the one that bends the line least stays, in every area alike. Done by hand: only within a metre of the points `at`."""
     key = lambda c: (round(c[0], 3), round(c[1], 3)); T = shapely.STRtree(lines_of(hid)); gone = set(); kept = set()
-    bend = lambda a, b, c: abs((math.degrees(math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0])) + 180) % 360 - 180)
+    signed = lambda a, b, c: (math.degrees(math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0])) + 180) % 360 - 180; bend = lambda a, b, c: abs(signed(a, b, c))
     for g in G:
         for l in lines_of(g):
             c = np.array(l.coords)[:-1]; n = len(c)
@@ -568,9 +568,10 @@ def unhook(G, hid, near=.06, limit=12):
                 j = i
                 while d[j % n] < near and j - i < 6: j += 1
                 K = [tuple(c[q % n]) for q in range(i, j + 1)]; a, b = c[(i - 1) % n], c[(j + 1) % n]
-                if max(bend(c[(q - 1) % n], c[q % n], c[(q + 1) % n]) for q in range(i, j + 1)) > limit and not any(key(k) in gone | kept or len(T.query(Point(k), 'dwithin', distance=.02)) for k in K):
+                Z = [signed(c[(q - 1) % n], c[q % n], c[(q + 1) % n]) for q in range(i, j + 1)]
+                if max(map(abs, Z)) > limit and min(math.dist(K[0], q) for q in at) < 1 and not any(key(k) in gone | kept or len(T.query(Point(k), 'dwithin', distance=.02)) for k in K):
                     m = min(K, key=lambda k: bend(a, k, b))
-                    if bend(a, m, b) < limit: kept.add(key(m)); gone |= {key(k) for k in K if k != m}
+                    if bend(a, m, b) < 15: kept.add(key(m)); gone |= {key(k) for k in K if k != m}
                 i = j + 1
     def ring(r):
         c = [p for p in r.coords[:-1] if key(p) not in gone]; return c if len(c) > 2 else list(r.coords)
