@@ -1,17 +1,12 @@
-"""Three big stores on Route 9 and University Drive.
+"""The Big Y plaza on University Drive. The big stores on Route 9 that stood here have scripts of their own now
+(cloud_home_depot.py, cloud_campus_plaza.py, cloud_lowes.py).
 
-  ma-112366_900936  Lowe's, 282 Russell Street, Hadley
-  ma-112366_900936  Lowe's, 282 Russell Street, Hadley
   toa-16870         the Big Y plaza, 175 University Drive, Amherst
 
 KNOWN   footprint rings, one storey, years (records); Big Y top height 10.4 m (record) and its west stair (record);
         which store stands on which ring (OpenStreetMap reverse lookup of each centre, read 24 Dec 2026).
         Big Y plaza holds smaller tenants (a thrift shop, a restaurant, hair and nail salons; sale report, snippet).
-        T.J.Maxx as a co-tenant of the Stop & Shop (a commercial property listing, snippet).
-INFERRED the car-park side as the shop front (ground pages: Lowe's, Depot and Stop & Shop face south, Big Y east);
-        the Stop & Shop anchor's place along its plaza (OpenStreetMap point); service backs opposite the fronts.
-SLOPE   the Stop & Shop plaza is seated at 0 and each unit, service door and dock stands on engine/terrain.py's
-        ground (it falls about 2.5 m from the east end to the west end).
+INFERRED the car-park side as the shop front (Big Y faces east); service backs opposite the front.
 INVENTED every height but Big Y's, all colours and materials, portals, windows, garden centres and which end they
         are on, lumber doors, small unit names and order, docks, carts, fences, roof plant. No photograph was seen.
 """
@@ -28,9 +23,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import terrain
 
 NAME = 'route9_boxes'
-IDS = ['ma-112366_900936', 'toa-16870']
+IDS = ['toa-16870']
 Z0 = -1.2                 # foot of walls; build() lowers it for the plaza on the slope
-SEAT = {'ma-114506_902252': 0.0}
+SEAT = {}
 GROUND = None             # game ground under the building being built, relative to its floor
 METAL = '#3b4043'
 
@@ -546,11 +541,6 @@ def garden(m, gpoly, ring, main, lod, h, cope, seed):
 
 
 # ------------------------------------------------------------------ the two home stores
-HOME = {
-    'ma-112366_900936': dict(name="LOWE'S", h=9.0, slot='stucco', tones=['#c1b8a4', '#bdb4a0', '#c4bca9'], accent='#23457a',
-                             base=('block', '#7d776c'), cope='#2b4a7a', ink='#f4f4ee', garden=box(-200, -200, -31.5, -3),
-                             main_x=-12.0, pro_x=64.0, pro='LUMBER', tag='HOME IMPROVEMENT', words=['APPLIANCES', 'PAINT', 'FLOORING', 'KITCHENS', 'TOOLS', 'MILLWORK']),
-}
 
 
 def home_store(b, lod, m, pieces, st):
@@ -1038,20 +1028,6 @@ def plaza(b, lod, m, pieces, st):
     roofscape(m, poly, roof, fronts[0].yaw, lod, sky=st['sky'], seed=len(ring), col=st.get('roofcol', '#77756f'))
 
 
-STOP = dict(axis=0, front=(.15, -.99), roof=6.0, backh=6.7, sky=False, endname='STOP & SHOP', endink='#4f2a66', endawn='#4f3656', units=[
-    unit('PIZZA', -138, -126, 7.0, ('brick', '#8f4f3d'), awn='#7a2a26'),
-    unit('NAILS', -126, -115.3, 6.7, ('stucco', '#cdbf9f'), awn='#35564a'),
-    unit('WIRELESS', -115.3, -99.9, 7.1, ('clapboard', '#c9c6b4'), awn='#2b4468'),
-    unit('LIQUORS', -99.9, -80, 6.9, ('stucco', '#b9936b'), awn='#4a2a1e'),
-    unit('PHARMACY', -80, -56, 7.4, ('brick', '#9b5a41'), awn='#5b2a55', gable=1.5),
-    unit('STOP & SHOP', -56, 2.0, 8.7, ('stucco', '#d8cdb2'), '#4f3656', '#5a2460', gable=3.0, portal_w=26.0, at=-28.0),
-    unit('CARDS & GIFTS', 2.0, 30.6, 7.0, ('brick', '#87463a'), awn='#2f4a3c', style='serif', gable=1.4),
-    unit('T.J.MAXX', 30.6, 75, 8.0, ('stucco', '#ddd6c4'), '#5a2a2a', '#8c2025', gable=1.6, portal_w=17.0, at=53.0),
-    unit('BANK', 75, 90, 7.1, ('brick', '#8f4f3d'), awn='#2b4468', style='serif'),
-    unit('HAIR SALON', 90, 108, 6.7, ('stucco', '#cdbf9f'), awn='#6e3b30', gable=1.2),
-    unit('DELI', 108, 148, 7.2, ('clapboard', '#c9c6b4'), awn='#35564a'),
-])
-
 BIGY = dict(axis=1, front=(1.0, -.08), roof=7.3, backh=8.0, sky=True, endname='BIG Y', endink='#8c2025', endawn='#33503f', roofcol='#8a877f', units=[
     unit('GOODWILL', -80, -55.5, 7.5, ('stucco', '#cdbf9f'), awn='#2b4468', gable=1.3),
     unit('RESTAURANT', -55.5, -40, 7.9, ('brick', '#8f4f3d'), awn='#7a2a26', style='serif'),
@@ -1063,20 +1039,13 @@ BIGY = dict(axis=1, front=(1.0, -.08), roof=7.3, backh=8.0, sky=True, endname='B
 
 
 def build(b, lod, m, pieces):
-    global GROUND, Z0
+    global GROUND
     i = b['id']
     g = terrain.around(b['origin'], b['ring']); up = SEAT.get(i, 0.0)
     GROUND = lambda x, y: g(x, y) - up
-    Z0 = -1.8 if i == 'ma-114506_902252' else -1.2
-    if i in HOME:
-        home_store(b, lod, m, pieces, HOME[i])
-        return
-    if i == 'toa-16870':
-        plaza(b, lod, m, pieces, BIGY)
-        if not lod:
-            west_stairs(b, m)
-        return
-    plaza(b, lod, m, pieces, STOP)
+    plaza(b, lod, m, pieces, BIGY)
+    if not lod:
+        west_stairs(b, m)
 
 
 def west_stairs(b, m):
