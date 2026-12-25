@@ -24,7 +24,7 @@ def extra(K, lod):
         if lod == 0: [rod(b, p - Z * .01, p + Z * .045, .013, 7, 'plastic', DARK) for p in P[1:5:3]]
     band(K, lod, S.wrap(S.ua(.98), S.ua(-.98), .50, .545), 'plastic', '#2b2d2f') if lod < 2 else None
     if lod == 2: return
-    K.plate(h, S.body.P(S.L, .77)[0] + v(0, -.004, 0), (0, -1, .08), lod, '55H 10'); K.plate(b, S.body.P(0, .47)[0] + v(0, .012, 0), (0, 1, 0), lod, '55H 10')
+    K.plate(h, S.body.P(S.L, .77)[0] + v(0, -.004, 0), (0, -1, .08), lod); K.plate(b, S.body.P(0, .47)[0] + v(0, .012, 0), (0, 1, 0), lod)
     if lod == 0:
         rod(b, (.55, -2.30, .255), (.55, -2.425, .245), .028, 12, 'metal', '#5d4c40', False); disc(b, (.55, -2.42, .245), .026, (0, -1, 0), 12, 'plastic', '#0a0a0b')
         w, z, y0, y1 = .50, .50, -1.30, -2.30; cl = ('fabric', '#3a362f'); face(b, [v(-w - .2, y0, z), v(w + .2, y0, z), v(w + .2, y1, z), v(-w - .2, y1, z)], Z, *cl); face(b, [v(-.72, y0 + .04, .30), v(.72, y0 + .04, .30), v(.66, y0 - .06, .92), v(-.66, y0 - .06, .92)], -Y, *cl); face(b, [v(-w - .15, y1 + .02, z), v(w + .15, y1 + .02, z), v(w + .15, y1 + .02, .59), v(-w - .15, y1 + .02, .59)], Y, 'plastic', '#26282a')

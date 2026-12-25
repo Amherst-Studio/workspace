@@ -29,7 +29,7 @@ def build(K, lod):
     # bumper with its hose tray, bell
     fy = 4.98; rbox(b, -1.23, 1.23, 4.30, fy, .56, .90, .07, *P_, along='x', k=2 if lod == 0 else 1); rbox(b, -1.235, 1.235, 4.40, fy + .015, .665, .775, .03, *W_, along='x', k=1); b.box(-1.20, 1.20, 4.34, fy - .04, .895, .91, *ALU, 'd' if lod < 2 else 'dfb')
     if lod < 2:
-        K.plate(b, v(-.75, fy + .022, .72), (0, 1, 0), lod, 'MF 101'); b.box(-.44, .44, 4.55, 4.88, .905, .935, *DARK_, 'd')
+        K.plate(b, v(-.75, fy + .022, .72), (0, 1, 0), lod); b.box(-.44, .44, 4.55, 4.88, .905, .935, *DARK_, 'd')
         for i in range((5, 1)[lod]): pipe(b, [v(-.38, 4.60 + i * .062, .955), v(.38, 4.60 + i * .062, .955)], .026, (7, 4)[lod], 'fabric', '#c9b36a')
         turned(b, v(.86, 4.74, .92), [(0, .10), (.03, .092), (.10, .068), (.14, .05), (.155, 0)], (18, 8)[lod], 'chrome', '#c8a24a', axis=Z, inside=(.04, 0)); [rod(b, v(.86 + s * .12, 4.74, .90), v(.86 + s * .12, 4.74, 1.03), .012, 6, 'chrome', '#b9bdbf') for s in (1, -1)]
         for s in (1, -1): turned(b, v(s * .62, fy + .01, .60), [(-.02, .05), (.02, .055), (.05, .072)], (16, 7)[lod], 'chrome', '#b9bdbf', axis=Y, inside=(0, 0)); disc(b, v(s * .62, fy + .03, .60), .05, Y, (16, 7)[lod], *BLK)
@@ -88,7 +88,7 @@ def build(K, lod):
         if lod < 2: rod(b, v(s * 1.14, BY1 - .06, 1.2), v(s * 1.14, BY1 - .06, 2.1), .016, (8, 4)[lod], 'chrome', '#b9bdbf'); [rod(b, v(s * 1.14, BY1 + .02, z_), v(s * 1.14, BY1 - .06, z_), .012, 5, 'chrome', '#b9bdbf') for z_ in (1.24, 2.06)]
         b.box(s * 1.05 - .13, s * 1.05 + .13, BY1 + .12, BY1 + .30, BZ + .02, BZ + .20, 'lamp', LAMP['red'])
         if lod == 0: K.lamps.append(dict(kind='red', point=[s * 1.05, round(BY1 + .12, 3), round(BZ + .11, 3)], dir=[0, -1, 0], part='body', flash=int(s > 0)))
-    if lod < 2: K.plate(b, B.body.P(M - .80, 1.55)[0] - Y * .012, (0, -1, 0), lod, 'MF 101')
+    if lod < 2: K.plate(b, B.body.P(M - .80, 1.55)[0] - Y * .012, (0, -1, 0), lod)
     # hose bed, ladders, deck gun
     y0, y1 = BY1 + .10, BY0 - .62; zb = 1.86
     if lod < 2:

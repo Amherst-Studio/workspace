@@ -54,7 +54,7 @@ def build(K, lod):
     rbox(b, -1.20, 1.20, HY - .06, HY + .16, .50, .78, .05, *BLK, along='x', k=2 if lod == 0 else 1); rbox(b, -1.19, 1.19, Y1 - .16, Y1 + .02, .50, .76, .04, *BLK, along='x', k=2 if lod == 0 else 1)
     if lod < 2:
         gt = K.m(K.part('gate', (1.10, HY + .18, .64), -Z, None, lim=[0, 90]), lod); [pipe(gt, [v(1.10, HY + .185, z), v(-.96, HY + .185, z)], .014, (6, 4)[lod], 'plastic', YEL) for z in (.58, .70)]; rod(gt, v(1.10, HY + .185, .54), v(1.10, HY + .185, .74), .022, (8, 4)[lod], *BLK); rod(gt, v(-.96, HY + .185, .57), v(-.96, HY + .185, .71), .014, (6, 4)[lod], 'plastic', YEL)
-        K.plate(b, v(-.95, HY + .20, .64) if 0 else v(0, HY + .215, .64), (0, 1, 0), lod, 'S 4207'); K.plate(b, v(-.80, Y1 - .165, .63), (0, -1, 0), lod, 'S 4207')
+        K.plate(b, v(-.95, HY + .20, .64) if 0 else v(0, HY + .215, .64), (0, 1, 0), lod); K.plate(b, v(-.80, Y1 - .165, .63), (0, -1, 0), lod)
     # stop sign on the left
     y, z = 1.95, 1.40; x = -(H + .055); st = K.m(K.part('stop_sign', (-(H + .03), y + .26, z), -Z, None, lim=[0, 90]), lod); T = np.radians(np.arange(22.5, 360, 45)); oc = lambda r, xx: [v(xx, y + r * math.cos(t), z + r * math.sin(t)) for t in T]
     for s in (1, -1): face(st, oc(.23, x - s * .008), -X * s, 'paint', '#e9e9e4'); face(st, oc(.215, x - s * .0095), -X * s, 'paint', '#a81c1c')

@@ -8,7 +8,45 @@ town/geo/run.sh py ../vehicles/check.py [name ...]        # check only
 town/geo/run.sh blender ../vehicles/render.py van --color 1 --age 3 --lod 0 --turn door_fl=60,back_l=100 --views front,back,side,seat
 ```
 
-Pictures of all: `review/<name>.jpg` (front, back, side, seat, beside a person of 1.8 m).
+Pictures of all: `town/review/vehicles/<name>.jpg` (front, back, side, seat, beside a person of 1.8 m).
+
+## The nineteen
+Width includes mirrors or bars. The last column gives usual figures for the kind, from general knowledge; it cites no source and should be checked before anyone quotes it. The scooter is about 2 cm longer than its range, the dirt bike 3 cm longer and 2 cm wider, the wagon as tall as the low end; the check allows for this.
+
+| Vehicle | Triangles near / middle / far | Length, width, height (m) | The real kind |
+|---|---|---|---|
+| `bike_town` | 8,948 / 1,418 / 196 | 1.82, 0.61, 1.04 | ISO 4210 city bicycles; 700C x 40 tyre |
+| `bike_road` | 8,989 / 1,260 / 190 | 1.66, 0.45, 0.98 | UCI rules: 1.85 m at most; usual 56 cm frames; 700C x 25 tyre |
+| `bike_mountain` | 8,841 / 1,140 / 182 | 1.92, 0.76, 1.02 | usual size L hardtails; 29 x 2.25 tyre |
+| `pickup` | 30,085 / 3,889 / 454 | 5.68, 2.21, 1.86 | usual full-size regular cab long bed trucks of the 1990s and 2000s: 5.6 to 5.9 m long, 2.0 m wide without mirrors, 1.85 to 1.92 m high, 3.4 to 3.6 m wheelbase |
+| `van` | 31,066 / 3,860 / 487 | 5.95, 2.38, 2.54 | usual full-size high-roof vans: 5.9 to 6.0 m long, 2.02 to 2.06 m wide without mirrors, 2.5 to 2.7 m high, 3.66 to 3.75 m wheelbase |
+| `sedan` | 34,678 / 4,667 / 469 | 4.85, 2.00, 1.44 | usual mid-size sedans: 4.8 to 4.9 m long, 1.83 to 1.86 m wide without mirrors, 1.45 m high, 2.78 to 2.83 m wheelbase |
+| `hatchback` | 31,932 / 4,240 / 451 | 4.04, 1.82, 1.39 | usual compacts of the period: 3.9 to 4.1 m long, 1.66 to 1.70 m wide without mirrors, 1.40 m high, 2.45 to 2.50 m wheelbase |
+| `suv` | 34,747 / 4,663 / 463 | 4.70, 2.06, 1.69 | usual compact and mid-size crossovers: 4.6 to 4.8 m long, 1.83 to 1.88 m wide without mirrors, 1.68 to 1.75 m high, 2.66 to 2.75 m wheelbase |
+| `motorcycle` | 17,963 / 2,688 / 286 | 2.08, 0.82, 1.28 | usual standards of the 1990s: 2.1 to 2.2 m long, 0.75 to 0.80 m wide, seat 0.78 to 0.80 m high, 1.43 to 1.47 m wheelbase |
+| `scooter` | 14,435 / 2,055 / 298 | 1.92, 0.76, 1.25 | usual small scooters: 1.75 to 1.90 m long, 0.68 to 0.74 m wide, seat 0.76 to 0.79 m high, 1.25 to 1.33 m wheelbase |
+| `townbus` | 32,959 / 4,112 / 639 | 12.51, 3.07, 3.36 | usual 40-foot low-floor buses: 12.2 to 12.5 m long, 2.59 m wide without mirrors, 3.1 to 3.3 m high, 7.1 to 7.2 m wheelbase |
+| `police` | 34,916 / 4,677 / 531 | 4.94, 2.00, 1.54 | usual police sedans: 4.8 to 5.1 m long, 1.83 to 1.93 m wide without mirrors, 1.45 m high plus 0.1 m of light bar |
+| `ambulance` | 34,668 / 4,646 / 575 | 5.95, 2.38, 2.67 | usual high-roof van ambulances: 5.9 to 6.0 m long, 2.02 to 2.06 m wide without mirrors, 2.65 to 2.85 m high with lights, 3.66 to 3.75 m wheelbase |
+| `fireengine` | 38,635 / 6,863 / 749 | 9.88, 3.01, 3.15 | usual pumpers: 9.1 to 10.1 m long, 2.49 to 2.54 m wide without mirrors, 3.0 to 3.3 m high, 4.7 to 5.3 m wheelbase |
+| `taxi` | 34,960 / 4,457 / 487 | 4.85, 2.00, 1.58 | usual mid-size sedans: 4.8 to 4.9 m long, 1.83 to 1.86 m wide without mirrors, 1.45 m high plus the roof sign |
+| `wagon` | 34,314 / 4,585 / 467 | 4.84, 2.00, 1.48 | usual mid-size wagons: 4.7 to 4.85 m long, 1.76 to 1.85 m wide without mirrors, 1.47 to 1.53 m high with rails, 2.65 to 2.8 m wheelbase |
+| `muscle` | 33,384 / 4,898 / 587 | 4.98, 1.92, 1.32 | usual big coupes of 1968 to 1973: 4.75 to 5.05 m long, 1.88 to 1.95 m wide without mirrors, 1.29 to 1.35 m high, 2.74 to 2.92 m wheelbase |
+| `dirtbike` | 16,782 / 2,419 / 298 | 2.23, 0.86, 1.42 | usual 250 enduro machines: 2.1 to 2.2 m long, 0.80 to 0.84 m wide, 1.2 to 1.28 m high at the bars (mirrors stand 0.15 to 0.2 m higher), seat 0.89 to 0.95 m, 1.42 to 1.48 m wheelbase |
+| `schoolbus` | 34,116 / 5,066 / 682 | 11.43, 2.99, 3.20 | usual full-size school buses with a hood: 10.8 to 11.8 m long, 2.44 m wide without mirrors, 3.0 to 3.3 m high, 6.4 to 7.0 m wheelbase |
+
+## What is invented
+- **Every shape.** Each vehicle follows the proportions of its kind, not one make or model. No maker's name, badge or model number is on any of them.
+- **Plates.** All read `00-` and a code of our own (`00-A01`, `00-E01` ...), in colours of no state, so that none can be somebody's real number.
+- **Firms and liveries.** Valley Bus, Valley Taxi and Quabbin Parcel, with their colours, stripes and fleet numbers; the names were not checked against real firms. The words Valley and Ridge on two bicycles.
+- **Town vehicles.** Only the names Amherst and Amherst Pelham Regional are real. The colours, stripes, lettering and numbers (Engine 1, A2, car 27, bus 42) are not those of the real departments or of the district. The bus shows a route 7 that is ours.
+- **Interiors, equipment, dirt, rust and the choice of colours.**
+- **Ratios and angles** in the metadata that are not sizes (steering ratio and lock, how far doors open, crumple depth) are plausible values, not measured ones.
+
+## Known limits
+- Rear twin wheels turn as one part. The springs do not move on cars; forks and swing arms do on the motorcycles.
+- On the buses the metadata names a door only for the driver; passengers use the parts `door_f1`, `door_f2` and, on the town bus, `door_m1`, `door_m2`.
+- Dirt and rust sit on the corners of the triangles, so they are soft-edged; there are no scratches or dents.
 
 ## Reading a file
 Metres; x right, y forward, z up; the origin lies on the ground midway between the axles. For each level i = 0 (near), 1 (middle), 2 (far), three corners make a triangle, there is no index list:
@@ -33,7 +71,7 @@ Faces are one-sided. Glass needs a see-through material; `lamp` faces glow when 
 **Rest.** `wheels`, `axles`, `steering` (ratio, lock), `lamps` (point, direction, kind, part; `flash` 0 or 1 is the phase of a flashing one), `plate`, `exhaust`, `collision` (at most six boxes), `crumple` (box, depth, parts that bend), `claim` (the real kind and the range its size must fall in), `water_gun` on the fire engine.
 
 ## What the check looks at
-Triangles per level; normals of length 1 that agree with their faces; pivots inside or beside their part; wheels touching the ground, centred on their pivot and as large as the metadata says, at every level; seats, holds, lamps inside the outline; collision boxes covering the vehicle; size within the range of the real kind; levels 1 and 2 keeping the outline.
+Every wheel and the steering a part of its own; a left and right hand point on the steering part and two foot points for the driver; every named door a part; `specs.json` equal to the model. Triangles per level; normals of length 1 that agree with their faces; pivots inside or beside their part; wheels touching the ground, centred on their pivot and as large as the metadata says, at every level; seats, holds, lamps inside the outline; collision boxes covering the vehicle; size within the range of the real kind; levels 1 and 2 keeping the outline.
 
 ## Shared code
-`_kit.py` shapes and the file format. `_skin.py` smooth surfaces and panels cut from them, with gaps and rims. `_car.py` cars and vans. `_big.py` buses and fire engine. `_moto.py`, `_bike.py` two wheels. `_age.py` dirt and rust. In `specs.json` these scripts write only the `shape` block of each vehicle.
+`_kit.py` shapes and the file format. `_skin.py` smooth surfaces and panels cut from them, with gaps and rims. `_car.py` cars and vans. `_big.py` buses and fire engine. `_moto.py`, `_bike.py` two wheels. `_age.py` dirt and rust. In `specs.json` these scripts write only the `shape` block of each vehicle: sizes, `parts` (every wheel, door, steering part with pivot, axis, limits), `seat_points`, `handholds`, `footpoints`, `doors`, `stand`; `seats` there is their number.

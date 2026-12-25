@@ -45,6 +45,17 @@ def vehicle(path):
         for e in m[k]:
             if not inside(e['point']): F(f'{k}: {e.get("name", e.get("kind"))} lies outside the vehicle')
             if e.get('part', 'body') not in N: F(f'{k}: part {e["part"]} unknown')
+    W = {w['part'] for w in m['wheels']}
+    if 'body' in W or len(W) != len(m['wheels']): F('two wheels share a part')
+    if m['steering'].get('part') in (None, 'body'): F('steering is not a part of its own')
+    d_ = [s['name'] for s in m['seats'] if s.get('driver')]; hold = lambda k: {h['name'].split('_')[-1] for h in m[k] if h.get('seat', 'rider') in d_ + ['rider', 'driver']}
+    for k in ('handholds', 'footpoints'):
+        if hold(k) != {'left', 'right'}: F(f'{k}: the driver needs a left and a right one')
+    if any(h.get('part') != m['steering']['part'] for h in m['handholds'] if h.get('seat', 'rider') in d_ + ['rider', 'driver']): F('the driver does not hold the steering part')
+    for q in m.get('doors', []):
+        if q['part'] not in N or q['part'] == 'body': F(f'door {q["part"]} is not a part of its own')
+    sp = D + '/specs.json'; e = json.load(open(sp)).get(m['name'], {}).get('shape', {}) if os.path.exists(sp) else {}
+    if e.get('seat_points') != m['seats'] or any(e.get(k) != m[k] for k in ('parts', 'handholds', 'footpoints')): F('specs.json does not match the model')
     if not any(s.get('driver') for s in m['seats']): F('nobody can drive it')
     if not 1 <= len(m['collision']) <= 6: F('collision boxes: 1 to 6')
     e_ = .32 if m['kind'] in ('bus', 'truck') else .21                                                                        # mirrors stick out

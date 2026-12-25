@@ -23,7 +23,7 @@ def prepare(S, C):
 def extra(K, lod):
     K.mirror(lod, .56, .905, size=(.075, .055), stalk=.055, color='#1b1c1e'); b = K.m('body', lod); S = K.S; h = K.m('hatch', lod)
     if lod == 2: return
-    K.plate(h, S.body.P(S.L, .70)[0] + v(0, -.004, 0), (0, -1, .08), lod, '2F 9136'); K.plate(b, S.body.P(0, .44)[0] + v(0, .01, 0), (0, 1, 0), lod, '2F 9136')
+    K.plate(h, S.body.P(S.L, .70)[0] + v(0, -.004, 0), (0, -1, .08), lod); K.plate(b, S.body.P(0, .44)[0] + v(0, .01, 0), (0, 1, 0), lod)
     B = S.body
     if lod == 0:
         B.panel(b, S.wrap(S.ua(1.24 - .37), S.ua(-1.24 + .37), .50, .535).difference(unary_union([S.wrap(S.ua(y) - .006, S.ua(y) + .006, .4, .6) for y in (.76, -.30)])).intersection(box(S.ua(.76) , 0, S.ua(-.86), 9)), 'plastic', '#26282a', 0, gap=.004, edge=.012, off=.011, mirror=True, twin=None) if 0 else None

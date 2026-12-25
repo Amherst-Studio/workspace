@@ -215,12 +215,14 @@ class Car:
             loft(m, [[o + v(a, yy, b) for a, b in (sh(t, f) for t in T)] for yy, f in ((-.03, 1), (.02, .98), (.06, .78), (.08, .4))], 'carpaint', color, caps=(False, True)); face(m, [o + v(a, -.022, b) for a, b in (sh(t, .93) for t in T)], -Y, 'chrome', '#cfd6da')
             if lod == 0: quads(m, [[o + v(a, -.03, b) for a, b in (sh(t, 1) for t in T)], [o + v(a, -.022, b) for a, b in (sh(t, .93) for t in T)]], 'plastic', BLACK, inside=o - Y * 1)
             loft(m, [[o + v(-sx * size[0] * .8, dy, dz - size[1] * .5) for dy, dz in ((.045, .0), (-.01, .0), (-.01, .03), (.045, .03))], [v(sx * (x - .012), y + dy + .02, z + dz) for dy, dz in ((.07, -.02), (-.04, -.02), (-.04, .04), (.07, .04))]], 'plastic', DARK, smooth=False)
-    def plate(s, m, c, out, lod, text='4KD 27'):
-        """Number plate (invented numbers), 0.305 x 0.152."""
+    def plate(s, m, c, out, lod, text=None):
+        """Number plate, 0.305 x 0.152. The numbers are fictional on sight: two zeros, a dash and a code of our own; colours of no state."""
+        text = text or PLATES[s.V.name]
         out = unit(out); r = unit(np.cross(Z, out)); u = np.cross(out, r); c = np.asarray(c, float); q = [c + r * a * .1525 + u * b * .076 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        if lod == 0: loft(m, [[p + out * .004 for p in q], [p - out * .006 for p in q]], 'paint', '#e8e8e2', smooth=False); label(m, text, c - u * .030 + out * .004, r, u, .062, '#23305c', gap=.0015); face(m, [c + r * a * .145 + u * b + out * .0055 for a, b in ((-1, .050), (1, .050), (1, .066), (-1, .066))], out, 'paint', '#8c2f2a')
+        if lod == 0: loft(m, [[p + out * .004 for p in q], [p - out * .006 for p in q]], 'paint', '#e8e8e2', smooth=False); label(m, text, c - u * .030 + out * .004, r, u, .062, '#2b2d2f', gap=.0015); face(m, [c + r * a * .145 + u * b + out * .0055 for a, b in ((-1, .054), (1, .054), (1, .062), (-1, .062))], out, 'paint', '#5d7466')
         elif lod == 1: face(m, [p + out * .004 for p in q], out, 'paint', '#e8e8e2')
         s.V.plate = getattr(s.V, 'plate', []) + ([dict(point=[round(float(a), 3) for a in c], dir=[round(float(a), 3) for a in out])] if lod == 0 else [])
+PLATES = dict(sedan='00-A01', police='00-P27', taxi='00-T14', wagon='00-A02', hatchback='00-A03', suv='00-A04', muscle='00-A05', pickup='00-C01', van='00-C02', ambulance='00-E02', fireengine='00-E01', townbus='00-B07', schoolbus='00-B42')
 def coarse(m, surf, A, B, pick, sides=(1, -1)):
     """Few big faces for the far level. pick(a, b) -> (slot, colour) or None."""
     for i in range(len(A) - 1):

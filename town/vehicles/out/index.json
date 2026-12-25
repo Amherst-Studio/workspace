@@ -3,7 +3,7 @@
   "what": "Ambulance: the high-roof van with a stretcher, a bench, cabinets and lights all round. Invented livery; only the town's name is real.",
   "kind": "car",
   "tris": [
-   34702,
+   34668,
    4646,
    575
   ],
@@ -59,7 +59,7 @@
   "what": "Dirt bike: tall, thin, long springs, knobbly tyres. Lives on the power-line trails and behind the farms.",
   "kind": "motorcycle",
   "tris": [
-   16769,
+   16782,
    2419,
    298
   ],
@@ -73,7 +73,7 @@
   "what": "Fire engine: a pumper with a four-door cab, pump panel, lockers on both sides, hose bed, ladders and a deck gun. Invented livery; only the town's name is real.",
   "kind": "truck",
   "tris": [
-   38595,
+   38635,
    6863,
    749
   ],
@@ -87,7 +87,7 @@
   "what": "Old hatchback: small, boxy, black bumpers, five doors. The car of students.",
   "kind": "car",
   "tris": [
-   31942,
+   31932,
    4240,
    451
   ],
@@ -101,7 +101,7 @@
   "what": "Street motorcycle: an upright twin of the 1990s with cast wheels, one round lamp and a long seat. Goes to work all year but January.",
   "kind": "motorcycle",
   "tris": [
-   17967,
+   17963,
    2688,
    286
   ],
@@ -115,7 +115,7 @@
   "what": "Muscle car of the early 1970s: long hood with a scoop, short tail, two doors, four round headlamps, chrome bumpers, stripes. Its shape is our own.",
   "kind": "car",
   "tris": [
-   33484,
+   33384,
    4898,
    587
   ],
@@ -129,7 +129,7 @@
   "what": "Work pickup: two doors, a bench for three, a long bed with a tailgate. Plain, a little tired, everywhere in the valley.",
   "kind": "car",
   "tris": [
-   30119,
+   30085,
    3889,
    454
   ],
@@ -143,7 +143,7 @@
   "what": "Police car: the sedan in dark blue with white doors, light bar, push bar, spotlight and a cage behind the front seats. The livery is invented; only the town's name is real.",
   "kind": "car",
   "tris": [
-   34902,
+   34916,
    4677,
    531
   ],
@@ -157,7 +157,7 @@
   "what": "School bus: long hood, yellow body, high green benches, a stop sign that swings out and a gate on the bumper. The district's name is real, the numbers are invented.",
   "kind": "bus",
   "tris": [
-   34090,
+   34116,
    5066,
    682
   ],
@@ -171,7 +171,7 @@
   "what": "Motor scooter: step-through, small wheels, soft round body in two colours. Parks at the racks where the bicycles stand.",
   "kind": "scooter",
   "tris": [
-   14423,
+   14435,
    2055,
    298
   ],
@@ -185,7 +185,7 @@
   "what": "Family sedan: four doors and a trunk, the most common car in town. Base of the taxi and the police car.",
   "kind": "car",
   "tris": [
-   34666,
+   34678,
    4667,
    469
   ],
@@ -199,7 +199,7 @@
   "what": "Sport utility: tall five-door with roof rails and grey plastic round the wheels. School runs, ski racks, muddy boots.",
   "kind": "car",
   "tris": [
-   34771,
+   34747,
    4663,
    463
   ],
@@ -227,7 +227,7 @@
   "what": "Town bus: twelve metres, low floor, two doors on the right. Runs between the campus, the town centre and the malls; free for students.",
   "kind": "bus",
   "tris": [
-   33075,
+   32959,
    4112,
    639
   ],
@@ -241,7 +241,7 @@
   "what": "Delivery van: high roof, sliding doors on both sides, barn doors at the back, racks and parcels inside. Invented courier livery.",
   "kind": "car",
   "tris": [
-   31088,
+   31066,
    3860,
    487
   ],
@@ -255,7 +255,7 @@
   "what": "Station wagon: long roof, five doors, roof rails, a dog or a kayak in the back. The professors' car.",
   "kind": "car",
   "tris": [
-   34300,
+   34314,
    4585,
    467
   ],

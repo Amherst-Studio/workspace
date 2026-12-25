@@ -51,7 +51,7 @@ def build(V, lod, B, P):
     if lod == 0: skin(b, [(-1.00, .655, .13, .07), (-1.035, .655, .125, .072), (-1.05, .655, .10, .05)], 'lamp', LAMP['tail'], 0, 14, 3.4, 1); V.lamps += [dict(kind=k_, point=[0, -1.05, .655], dir=[0, -1, 0], part='body') for k_ in ('tail', 'brake')]
     else: b.box(-.06, .06, -1.045, -1.0, .62, .69, 'lamp', LAMP['tail'], 'b' if lod == 1 else 'udlrb')
     if lod < 2:
-        L = [v(0, -.99, .56), v(0, -1.02, .47), v(0, -1.05, .36)]; loft(b, [[q + X * a + Y * h for a, h in ((-.07, 0), (.07, 0), (.06, .012), (-.06, .012))] for q in L], 'plastic', '#1b1c1e', smooth=False); plate(V, b, (0, -1.045, .455), (0, -.96, .22), lod, '3R 7')
+        L = [v(0, -.99, .56), v(0, -1.02, .47), v(0, -1.05, .36)]; loft(b, [[q + X * a + Y * h for a, h in ((-.07, 0), (.07, 0), (.06, .012), (-.06, .012))] for q in L], 'plastic', '#1b1c1e', smooth=False); plate(V, b, (0, -1.045, .455), (0, -.96, .22), lod, '00-M2')
     # engine and swing arm on the left, one shock
     if lod < 2:
         skin(w, [(-.24, .265, .16, .13), (-.34, .245, .20, .17), (-.42, .24, .17, .15)], 'metal', '#7f8386', lod, 14, 4, 1); skin(w, [(-.27, .255, .055, .15), (-.40, .25, .075, .19), (-.62, .235, .075, .17), (-.70, .23, .065, .13), (-.73, .23, .04, .08)], 'metal', '#8f9396', lod, 16, 3.4, 2, x=-.115); rod(w, R - X * .11, R + X * .075, .013, n, 'metal', STEEL)

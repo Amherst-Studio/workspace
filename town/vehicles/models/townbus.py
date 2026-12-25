@@ -18,7 +18,7 @@ def build(K, lod):
     if lod == 2: S.body.panel(b, ws, *FARG, 2, gap=0, edge=0); S.body.panel(b, bw, *FARG, 2, gap=0, edge=0)
     for g in wr + wl: K.pane(lod, g, split=2.22 if g not in (wl[0],) else None)
     if lod < 2: K.pane(lod, ws); K.pane(lod, bw)
-    K.sign(lod, sg, '31 AMHERST CENTER', .17); K.sign(lod, sd, '31 CAMPUS', .11)
+    K.sign(lod, sg, '7 AMHERST CENTER', .17); K.sign(lod, sd, '7 CAMPUS', .11)
     if lod == 0: S.body.panel(b, shapely.box(-.012, 1.02, .012, 2.50), 'rubber', SEAL, 0, gap=0, edge=.02, off=.002, inner=(.02, 'rubber', SEAL))
     # doors: two leaves each, turning inwards
     if lod == 2: S.body.panel(b, unary_union([K.rect(a, c, .33, 1.32, 0) for _, a, c in doors]), *FARG, 2, gap=0, edge=0, off=.01)
@@ -38,9 +38,9 @@ def build(K, lod):
         for z in (.72, .72): pass
         for y in (4.9, 2.2, -.9 - .9, -5.2):
             for sx in (1, -1): p = S.body.P(ua(y), .74)[0] * [sx, 1, 1]; b.box(*sorted((p[0], p[0] + sx * .008)), y - .06, y + .06, .72, .76, 'lamp', LAMP['side'], 'l' if sx > 0 else 'r')
-        for x, t in ((ua(-3.55) + 1.3, 1), (-(ua(-3.55) + 1.3), -1)): K.number(b, '3107', S.body, x, 2.80, .15, 'trim')
-        K.number(b, 'VALLEY BUS', S.body, ua(1.4), 2.80, .20, 'trim', slot='carpaint'); K.number(b, 'VALLEY BUS', S.body, -ua(1.4), 2.80, .20, 'trim', slot='carpaint'); K.number(b, '3107', S.body, 0, 1.0 - .04, .0001, 'trim') if 0 else None; K.number(b, '3107', S.body, L + .60, 2.80, .16, 'trim'); K.number(b, 'STOPS OFTEN', S.body, L, 1.50, .09, 'trim')
-    K.plate(b, S.body.P(0, .52)[0] + v(0, .012, 0), (0, 1, 0), lod, 'B 3107') if lod < 2 else None; K.plate(b, S.body.P(L, .52)[0] - v(0, .012, 0), (0, -1, 0), lod, 'B 3107') if lod < 2 else None
+        for x, t in ((ua(-3.55) + 1.3, 1), (-(ua(-3.55) + 1.3), -1)): K.number(b, '07', S.body, x, 2.80, .15, 'trim')
+        K.number(b, 'VALLEY BUS', S.body, ua(1.4), 2.80, .20, 'trim', slot='carpaint'); K.number(b, 'VALLEY BUS', S.body, -ua(1.4), 2.80, .20, 'trim', slot='carpaint'); K.number(b, '07', S.body, 0, 1.0 - .04, .0001, 'trim') if 0 else None; K.number(b, '07', S.body, L + .60, 2.80, .16, 'trim'); K.number(b, 'STOPS OFTEN', S.body, L, 1.50, .09, 'trim')
+    K.plate(b, S.body.P(0, .52)[0] + v(0, .012, 0), (0, 1, 0), lod) if lod < 2 else None; K.plate(b, S.body.P(L, .52)[0] - v(0, .012, 0), (0, -1, 0), lod) if lod < 2 else None
     # roof unit, hatches, wipers, mirrors, bicycle rack
     zt = 3.12; rbox(b, -.86, .86, -5.4, -2.9, zt + .02, zt + .24, .10, *P_, along='y', k=2 if lod == 0 else 1)
     if lod < 2: [rbox(b, -.36, .36, y - .36, y + .36, zt + .03, zt + .10, .03, 'plastic', '#d3d5d2', along='z', k=1) for y in (2.6, -1.2)]

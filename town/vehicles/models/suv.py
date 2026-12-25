@@ -27,7 +27,7 @@ def extra(K, lod):
         if lod < 2: pipe(b, [p + v(0, 0, l) for p, l in zip(P, lift)] if lod else curve([p + v(0, 0, l) for p, l in zip(P, lift)], 3), .013, (8, 4)[lod], 'metal', '#8f9396')
         if lod == 0: [rod(b, p + v(0, 0, -.01), p + v(0, 0, .05), .014, 8, 'plastic', DARK) for p in P[1:5:3]]
     if lod == 2: return
-    K.plate(h, S.body.P(S.L, .84)[0] + v(0, -.004, 0), (0, -1, .08), lod, '8LM 53'); K.plate(b, S.body.P(0, .58)[0] + v(0, .01, 0), (0, 1, 0), lod, '8LM 53')
+    K.plate(h, S.body.P(S.L, .84)[0] + v(0, -.004, 0), (0, -1, .08), lod); K.plate(b, S.body.P(0, .58)[0] + v(0, .01, 0), (0, 1, 0), lod)
     if lod == 0:
         rod(b, (.5, -2.2, .335), (.5, -2.33, .325), .03, 12, 'chrome', '#8a8e91', False); disc(b, (.5, -2.32, .326), .028, (0, -1, 0), 12, 'plastic', '#0a0a0b')
         w, z, y0, y1 = .52, .66, -1.36, -2.30; face(b, [v(-w - .22, y0, z), v(w + .22, y0, z), v(w + .22, y1, z), v(-w - .22, y1, z)], Z, 'fabric', '#2b2d30'); face(b, [v(-.76, y0 + .06, .42), v(.76, y0 + .06, .42), v(.68, y0 - .1, 1.12), v(-.68, y0 - .1, 1.12)], -Y, 'fabric', '#2b2d30')

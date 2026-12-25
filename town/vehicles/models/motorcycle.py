@@ -42,7 +42,7 @@ def build(V, lod, B, P):
     else: b.box(-.07, .07, -.93, -.89, .775, .825, 'lamp', LAMP['tail'], '' if lod == 1 else 'udlrf')
     G = [v(0, -.62, .70), v(0, -.80, .72), v(0, -.95, .66), v(0, -1.03, .55)]; G = curve(G, 3) if lod == 0 else G[1:]
     if lod < 2: loft(b, [[q + X * a + Z * h for a, h in ((-.075, -.02), (-.06, .0), (.06, .0), (.075, -.02), (.055, -.008), (-.055, -.008))] for q in G], 'plastic', '#17181a')
-    plate(V, b, (0, -1.012, .635), (0, -.88, .42), lod, '6K 41') if lod < 2 else None; signals(V, b, 'body', (.07, -.90, .755), (0, -1, 0), lod)
+    plate(V, b, (0, -1.012, .635), (0, -.88, .42), lod, '00-M1') if lod < 2 else None; signals(V, b, 'body', (.07, -.90, .755), (0, -1, 0), lod)
     # front mudguard, lamp, clocks, bars
     gc = F; k = (16, 6, 3)[lod]; r_ = B['rf'] + .022; pr = [(-.066, r_ - .035), (-.058, r_ - .006), (-.03, r_ + .004), (.03, r_ + .004), (.058, r_ - .006), (.066, r_ - .035)] if lod == 0 else [(-.062, r_ - .02), (0, r_ + .004), (.062, r_ - .02)]
     turned(f, gc, pr, k, *P_, inside=(0, 0), arc=(224, 352)); turned(f, gc, [(x, q - .003) for x, q in pr], k, 'plastic', DARK, inside=(0, 9), arc=(224, 352)) if lod < 2 else None

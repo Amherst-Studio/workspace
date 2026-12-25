@@ -36,14 +36,14 @@ def extra(K, lod):
     if lod == 2: return
     K.mirror(lod, .34, .885, size=(.068, .042), color='chrome' if 0 else 'accent', stalk=.055)
     face(hd, [v(x, y1 + .003, zz(y1) + z) for x, z in ((-.20, .004), (.20, .004), (.165, .052), (-.165, .052))], Y, 'plastic', '#0a0a0b')
-    K.plate(b, S.body.P(S.L, .70)[0] + v(0, -.012, 0), (0, -1, .05), lod, '70 GS 4'); K.plate(b, S.body.P(0, .36)[0] + v(0, .05, 0), (0, 1, 0), lod, '70 GS 4')
+    K.plate(b, S.body.P(S.L, .70)[0] + v(0, -.012, 0), (0, -1, .05), lod); K.plate(b, S.body.P(0, .36)[0] + v(0, .05, 0), (0, 1, 0), lod)
     if lod: return
     r = S.body.P(np.linspace(ua(.95), ua(-.95), 14), np.full(14, .335))
     for sx in (1, -1):
         pipe(b, r * [sx, 1, 1] + v(sx * .004, 0, 0), .012, 6, *CHR)
         x = sx * .52; rod(b, (x, -2.2, .262), (x, -2.44, .245), .036, 14, 'chrome', '#8a8e91', False); disc(b, (x, -2.42, .247), .034, -Y, 14, 'plastic', '#0a0a0b'); turned(b, (x, -2.44, .245), [(0, .036), (0, .030), (-.06, .030)], 14, 'metal', '#3c3f42', axis=-Y, inside=(-.03, 9))
         for y in (2.0, 1.92): rod(hd, S.deck.P(sx * .52, y)[0] - Z * .004, S.deck.P(sx * .52, y)[0] + Z * .012, .014, 10, *CHR) if y == 2.0 else None
-    turned(tr, S.body.P(L, .845)[0], [(-.01, .035), (.006, .034), (.01, .024), (.012, 0)], 16, *CHR, axis=-Y, inside=(-.02, 0)); words(K, '455', 1.08, .60, .055, '#c3c8cb', slot='chrome')
+    turned(tr, S.body.P(L, .845)[0], [(-.01, .035), (.006, .034), (.01, .024), (.012, 0)], 16, *CHR, axis=-Y, inside=(-.02, 0))
     # shelf, back wall and trunk
     fb = ('fabric', '#1f2022'); face(b, [v(-.62, -1.24, .84), v(.62, -1.24, .84), v(.56, -1.86, .89), v(-.56, -1.86, .89)], Z, *fb); face(b, [v(-.74, -1.18, .28), v(.74, -1.18, .28), v(.66, -1.30, .86), v(-.66, -1.30, .86)], Y, *fb)
     w, z, y0, y1 = .50, .42, -1.36, -2.32; face(b, [v(-w, y0, z), v(w, y0, z), v(w, y1, z), v(-w, y1, z)], Z, *fb); face(b, [v(-w, y0, z), v(w, y0, z), v(w, y0, .87), v(-w, y0, .87)], -Y, *fb); face(b, [v(-w - .14, y1, z), v(w + .14, y1, z), v(w + .14, y1, .79), v(-w - .14, y1, .79)], Y, *fb)

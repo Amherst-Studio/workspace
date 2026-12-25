@@ -39,7 +39,7 @@ def hold(K, lod, wall='#c4c6c4', back=.42, end=-3.02):
 def outside(K, lod):
     b = K.m('body', lod); S = K.S; K.mirror(lod, 1.50, 1.33, size=(.095, .16), stalk=.08, color='#1b1c1e')
     if lod == 2: return
-    pl = K.m('back_l', lod); K.plate(pl, S.body.P(S.L + .45, .80)[0] + v(0, -.004, 0), (0, -1, 0), lod, 'V26 814'); K.plate(b, S.body.P(0, .56)[0] + v(0, .012, 0), (0, 1, 0), lod, 'V26 814')
+    pl = K.m('back_l', lod); K.plate(pl, S.body.P(S.L + .45, .80)[0] + v(0, -.004, 0), (0, -1, 0), lod); K.plate(b, S.body.P(0, .56)[0] + v(0, .012, 0), (0, 1, 0), lod)
     if lod == 0:
         for sx in (1, -1): S.body.panel(b, S.wrap(S.ua(-.70), S.ua(-2.0 + .0) , 1.20, 1.235).intersection(box(S.ua(-.70), 0, S.ua(-2.02), 9)), 'metal', '#2a2c2e', 0, gap=0, edge=.02, off=.006, mirror=True) if sx > 0 else None
         for n, sx in (('back_r', 1), ('back_l', -1)): m = K.m(n, 0); rbox(m, *sorted((sx * .05, sx * .09)), -3.13, -3.10, 1.0, 1.18, .01, 'plastic', '#1b1c1e', along='z'); [b.box(*sorted((sx * .89, sx * .935)), -3.125, -3.06, z - .04, z + .04, 'metal', '#2a2c2e') for z in (.80, 1.18)]
