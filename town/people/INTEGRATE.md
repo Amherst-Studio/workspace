@@ -5,6 +5,10 @@ decides. Over 200 simulated minutes the network had nearly half the near misses 
 calmer turns, but bumps were not clearly fewer (0.26 against 0.39 per km, within the noise) and it left 8 people stuck for more than 8 seconds, the rules none.
 Full table: `review/comparison.txt`.
 
+**Known weak point: cars.** In 100 simulated minutes downtown with 96 people, moving cars touched people 108 times with the rules, 112 with the network and 71 with the
+random walk (campus: 27, 38, 4). The new people cross streets on their way, which the random walk seldom does, but the counts are not set against the number of
+crossings and the cause was not looked into. The cars and drivers are the simulator's own; watch this first with the game's traffic.
+
 Read `port.py` next to this page: it is the whole body step in plain loops, made to be carried over to C# line by line.
 `life.py` is the day and is mostly plain loops too. Where this page and the code differ, the code is right.
 
@@ -107,7 +111,7 @@ two parties with bodies within 3.2 m, both calm(), no joggers, no chat in the la
 - **pick (next place)**: weight = likes(kind, type) x clamp((now - last visit to the type's group) / again, 0.08, 1.6) x pull(type, hour, straight between the 3-hour values; 0 when closed) x sqrt(size + 20) x exp(-distance / far); x 0.04 if among the last 7 places; x 6 for the own home, x 8 for a worker's own work; 0 within 35 m and for a bench somebody else holds. Draw with rnd(key, trip, 31).
 - **stay**: min + (max - min) x rnd(key, trip, 40)^2 minutes; students stay in a hall until about ten to the hour.
 - **leave**: pick a place. 22 % (rnd(key, trip, 66)) first go to a bench, cafe, shop or stop near the middle, then on. Joggers go through two far points, dog walkers through one, before the goal.
-- **way**: A* over link length x cost x (1 + 0.45 x rnd(key, trip, 50, link)); + 7 per crossing; cost of grass from `life.json`; links of the last trip x 1.7; not straight back over the last link. The straight distance is the estimate. This is why nobody walks the same way twice.
+- **way**: A* over link length x cost x (1 + 0.45 x rnd(key, trip, 50, link)); + 7 per crossing; cost of grass from `life.json`; links of the last trip x 1.7; not straight back over the last link. The straight distance is the estimate. This is why the same way almost never comes twice: in a 14-hour day of 300 parties, one party per area did it once.
 - **smooth**: points every metre; cut loops (jump from i to the furthest j up to i + 12 whose straight distance is below 0.62 x (j - i), never over a crossing); round corners six times with (before + 2 x self + after) / 4, but not on or next to crossings nor at the ends; half width at most 2.6, the least of the neighbours, averaged eight times; points every metre again. See `Town.route`, `Town.smooth`.
 
 `Life.__init__` sets up the parties (kind, size, pace, home, work, first place, and 32 % already on the way). It takes 0.6 s in Python.
@@ -158,7 +162,7 @@ Input `(1, 76, 1, 96)`, output `(1, 3, 1, 96)`: acceleration / 3, turn / 3, and 
 76 -> 128 -> 128 -> 64 -> 3, 34,819 weights. In `mind.npz` (a zip of .npy files): `w0`..`w3` (in x out), `b0`..`b3`, `sizes`, `input_names` (order), `input_scale`,
 `input_is_one_minus` (these are 1 - value / scale), `output_names`, `output_scale`, `step_seconds`, `test_in` (20, 76, 1, 96), `test_out` (20, 3, 1, 96).
 For a Core ML or MPSGraph convolution, transpose each `w` to (out, in, 1, 1). Zero the inputs of columns without a walking body and ignore their outputs.
-It holds in 16-bit floats: largest output difference 0.009, and the same behaviour in closed loop.
+It holds in 16-bit floats: largest output difference 0.009, and similar results in one 3-minute closed-loop run per area. Not tried on a Neural Engine or in C#.
 
 ## Checking the port
 
