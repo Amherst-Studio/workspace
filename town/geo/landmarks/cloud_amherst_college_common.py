@@ -41,3 +41,10 @@ def clip(zones,bodies,over=.35):
 def between(L,n,margin,every=2):
     """x of every second pier between n equal bays, for downspouts that keep clear of the windows."""
     return [margin+(L-2*margin)*i/n for i in range(1,n,every)]
+
+def belt(f,ops,x0,x1,z0,z1,d,color,slot='stone'):
+    """Horizontal band that stops at openings which cross its height."""
+    x=x0
+    for a,b in sorted((o['x0'],o['x1']) for o in ops if o['z0']<z1+.05 and o['z1']>z0-.05)+[(x1,x1)]:
+        if a-x>.05:bx(f,x,a,0,d,z0,z1,color,slot)
+        x=max(x,b)
