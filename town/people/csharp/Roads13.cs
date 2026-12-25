@@ -23,7 +23,7 @@ namespace Amherst
         public int[] outFirst, outList, inFirst, inList;                       // the ways that leave a lane, and that come into it
         public int[] bendFirst; public float[] bendS, bendR;                   // where a track bends: metres along it, radius
         // ways that touch: pairs of way c are touchFirst[c] .. touchFirst[c + 1] - 1
-        public int[] touchFirst, touchWay; public float[] p0, p1, q0, q1; public bool[] merge;
+        public int[] touchFirst, touchWay; public float[] p0, p1, q0, q1; public bool[] merge, wide;      // wide: they only touch when one of the two is a long vehicle
         public int lamps; public float[] lampX, lampY;
         public int bays; public float[] bayX, bayY, bayH, bayS, baySide; public int[] bayLane;
         public int stops; public int[] stopLane; public float[] stopS; public int[] stopFirst;
@@ -64,11 +64,11 @@ namespace Amherst
             g.outFirst = new int[N + 1]; g.inFirst = new int[N + 1]; for (int i = 0; i < N; i++) if (g.kind[i] != Lane) { g.outFirst[g.a[i] + 1]++; g.inFirst[g.b[i] + 1]++; } for (int i = 0; i < N; i++) { g.outFirst[i + 1] += g.outFirst[i]; g.inFirst[i + 1] += g.inFirst[i]; }
             g.outList = new int[g.outFirst[N]]; g.inList = new int[g.inFirst[N]]; var o = new int[N]; var q = new int[N]; for (int i = 0; i < N; i++) if (g.kind[i] != Lane) { int A = g.a[i], B = g.b[i]; g.outList[g.outFirst[A] + o[A]++] = i; g.inList[g.inFirst[B] + q[B]++] = i; }
             int P = r.ReadInt32(); back = r.BaseStream.Position; g.touchFirst = new int[N + 1]; for (int i = 0; i < P; i++) { g.touchFirst[r.ReadInt32() + 1]++; g.touchFirst[r.ReadInt32() + 1]++; r.BaseStream.Position += 9; } for (int i = 0; i < N; i++) g.touchFirst[i + 1] += g.touchFirst[i];
-            r.BaseStream.Position = back; Array.Clear(o, 0, N); g.touchWay = new int[2 * P]; g.p0 = new float[2 * P]; g.p1 = new float[2 * P]; g.q0 = new float[2 * P]; g.q1 = new float[2 * P]; g.merge = new bool[2 * P];
+            r.BaseStream.Position = back; Array.Clear(o, 0, N); g.touchWay = new int[2 * P]; g.p0 = new float[2 * P]; g.p1 = new float[2 * P]; g.q0 = new float[2 * P]; g.q1 = new float[2 * P]; g.merge = new bool[2 * P]; g.wide = new bool[2 * P];
             for (int i = 0; i < P; i++)
             {
-                int c = r.ReadInt32(), d = r.ReadInt32(); float u0 = r.ReadUInt16() * .01f, u1 = r.ReadUInt16() * .01f, v0 = r.ReadUInt16() * .01f, v1 = r.ReadUInt16() * .01f; bool same = r.ReadByte() != 0;
-                int k = g.touchFirst[c] + o[c]++; g.touchWay[k] = d; g.p0[k] = u0; g.p1[k] = u1; g.q0[k] = v0; g.q1[k] = v1; g.merge[k] = same; k = g.touchFirst[d] + o[d]++; g.touchWay[k] = c; g.p0[k] = v0; g.p1[k] = v1; g.q0[k] = u0; g.q1[k] = u1; g.merge[k] = same;
+                int c = r.ReadInt32(), d = r.ReadInt32(); float u0 = r.ReadUInt16() * .01f, u1 = r.ReadUInt16() * .01f, v0 = r.ReadUInt16() * .01f, v1 = r.ReadUInt16() * .01f; byte how = r.ReadByte(); bool same = (how & 1) != 0, wide = (how & 2) != 0;
+                int k = g.touchFirst[c] + o[c]++; g.touchWay[k] = d; g.p0[k] = u0; g.p1[k] = u1; g.q0[k] = v0; g.q1[k] = v1; g.merge[k] = same; g.wide[k] = wide; k = g.touchFirst[d] + o[d]++; g.touchWay[k] = c; g.p0[k] = v0; g.p1[k] = v1; g.q0[k] = u0; g.q1[k] = u1; g.merge[k] = same; g.wide[k] = wide;
             }
             N = g.lamps = r.ReadInt32(); g.lampX = new float[N]; g.lampY = new float[N]; for (int i = 0; i < N; i++) { g.lampX[i] = r.ReadInt32() * .01f; g.lampY[i] = r.ReadInt32() * .01f; }
             N = g.bays = r.ReadInt32(); g.bayX = new float[N]; g.bayY = new float[N]; g.bayH = new float[N]; g.bayS = new float[N]; g.baySide = new float[N]; g.bayLane = new int[N];

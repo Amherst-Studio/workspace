@@ -4,7 +4,7 @@ Map metres, x east, y SOUTH; the right of a driver is (-dy, dx). What no source 
 import json,math,re,struct,sys,zlib,collections
 import numpy as np
 from ground import HERE
-T=HERE.rsplit('/',2)[0];VERSION=1;WIDE=3.3;CAR=2.35                             # lane width; two paths nearer than this touch
+T=HERE.rsplit('/',2)[0];VERSION=1;WIDE=3.3;CAR=2.35;BUS=3.7                             # lane width; two paths nearer than this touch
 RANK=dict(motorway=7,trunk=6,primary=5,secondary=4,tertiary=3,unclassified=2,residential=2,living_street=1,service=0)
 NONE,SIGNAL,STOP,ALLWAY,YIELD,DRIVE=range(6);AHEAD,LEFT,RIGHT,UTURN=range(4)
 C=collections.Counter()
@@ -235,10 +235,10 @@ def main():
         for x,i in enumerate(I):
             for j in I[x+1:]:
                 if tracks[i].a==tracks[j].a:continue                             # from the same lane: they follow each other
-                d=np.hypot(*(F[i][:,None]-F[j][None]).transpose(2,0,1))<CAR
+                far=np.hypot(*(F[i][:,None]-F[j][None]).transpose(2,0,1));wide=not (far<CAR).any();d=far<(BUS if wide else CAR)        # wide: only a bus or a lorry needs that much
                 if not d.any():continue
                 a=np.nonzero(d.any(1))[0];b=np.nonzero(d.any(0))[0];u=D[i][a].mean(0);v=D[j][b].mean(0);same_=tracks[i].b==tracks[j].b
-                pairs.append((i,j,SL[i][a[0]],SL[i][a[-1]],SL[j][b[0]],SL[j][b[-1]],int(same_)))
+                pairs.append((i,j,SL[i][a[0]],SL[i][a[-1]],SL[j][b[0]],SL[j][b[-1]],int(same_)+2*wide))
     # bays
     J=json.load(open(T+'/src/parking.json'))['spaces'];LS=[(t,i) for i,t in enumerate(tracks) if t.kind==0 and E[t.edge].w['h'] in('service','residential','unclassified','tertiary','living_street') and not E[t.edge].w['ring']]
     grid=collections.defaultdict(list)

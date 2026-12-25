@@ -707,7 +707,9 @@ namespace Amherst
             float goal = 0; room[i] = space;
             if (blocks > 0 && !careless && (cross || dk < 2.6f))
             {
-                float least = 1e9f; for (int k = -1; k < 2 * blocks; k++) { float to = k < 0 ? lane : (k & 1) == 0 ? lo[k >> 1] : hi[k >> 1]; bool shut = Math.Abs(to) > 5.5f; for (int j = 0; j < blocks && !shut; j++) shut = to > lo[j] + .01f && to < hi[j] - .01f; float d = Math.Abs(to - latNow) + .3f * Math.Abs(to); if (!shut && d < least) { least = d; goal = to - lane; } }
+                // my own line is free and nothing stands between here and there: back to it. Otherwise the nearest free line.
+                bool open = true; float from = Math.Min(latNow, lane), upto = Math.Max(latNow, lane); for (int j = 0; j < blocks && open; j++) open = hi[j] < from + .3f || lo[j] > upto - .3f || hi[j] <= lane && hi[j] < latNow + .5f || lo[j] >= lane && lo[j] > latNow - .5f; for (int j = 0; j < blocks && open; j++) open = !(lane > lo[j] + .01f && lane < hi[j] - .01f);
+                float least = 1e9f; if (!open) for (int k = -1; k < 2 * blocks; k++) { float to = k < 0 ? lane : (k & 1) == 0 ? lo[k >> 1] : hi[k >> 1]; bool shut = Math.Abs(to) > 5.5f; for (int j = 0; j < blocks && !shut; j++) shut = to > lo[j] + .01f && to < hi[j] - .01f; float d = Math.Abs(to - latNow) + .3f * Math.Abs(to); if (!shut && d < least) { least = d; goal = to - lane; } }
             }
             round[i] = goal;
             kerb[i] = cross || ce < 0 ? 9 : dk; halt[i] = careless ? kerb[i] < 1.4f && danger[i] < .36f : stop && (pinned || !inside); reason[i] = halt[i] || kerb[i] < 2.6f && danger[i] < 5;

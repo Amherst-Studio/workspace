@@ -31,8 +31,23 @@ namespace Amherst
         static Roads13 Streets(string name, Area13 area) { lock (streets) { if (!streets.TryGetValue(name, out var g)) { using (var f = System.IO.File.OpenRead(Root + "/out/roads.bin")) g = Roads13.Read(f); g.Crossings(area); g.Signposts(area); streets[name] = g; } return g; } }
         static void Look(DriversToday cars, Drivers13Core d, List<Seen> to)
         {
-            to.Clear(); if (d == null) { int k = 0; foreach (var o in cars.traffic) to.Add(new Seen { uid = o.uid, slot = k++, turnKind = o.turnKind, x = o.lane.x, y = o.lane.y, fx = o.forward.x, fy = o.forward.y, speed = o.speed, went = o.traveled, stuck = o.stuck, half = 2.4f, wide = 1.1f, curving = o.curving, service = o.road.service || o.exit != null && o.exit.service, light = o.why == "signal", why = o.why }); return; }
-            var g = d.roads; for (int i = 0; i < Drivers13Core.N; i++) if (d.here[i]) { ref var m = ref d.world.now[96 + i]; int t = d.WayAt(i, d.at[i]); to.Add(new Seen { uid = d.id[i], slot = i, kind = d.kindOf[i], turnKind = g.kind[t] == Roads13.Left ? 1 : g.kind[t] == Roads13.Right ? 2 : 0, x = m.x, y = m.y, fx = MathF.Cos(m.heading), fy = MathF.Sin(m.heading), speed = m.speed, went = d.went[i], stuck = d.still[i], half = m.length / 2, wide = m.width / 2 + .175f, curving = g.kind[t] != Roads13.Lane, service = g.service[g.a[g.LaneOf(t)]], light = d.why[i] == 2, why = d.Why[d.why[i]] }); }
+            to.Clear(); if (d == null) { int k = 0; foreach (var o in cars.traffic) to.Add(new Seen { uid = o.uid, slot = k++, turnKind = o.turnKind, x = o.lane.x, y = o.lane.y, fx = o.forward.x, fy = o.forward.y, speed = o.speed, went = o.traveled, stuck = o.stuck, half = 2.4f, wide = 1.1f, curving = o.curving, service = o.road.service || o.exit != null && o.exit.service, light = o.why == "signal", why = o.why }); Queue(to); return; }
+            FromDrivers(d, to);
+        }
+        /// Who stands right behind a car that a red light stops stands for the red light, too: the same rule for both kinds of drivers.
+        static void Queue(List<Seen> all)
+        {
+            for (int more = 1; more > 0;)
+            {
+                more = 0; for (int i = 0; i < all.Count; i++)
+                {
+                    var o = all[i]; if (o.light || o.speed > .3f) continue; foreach (var e in all) { if (!e.light || e.uid == o.uid || e.fx * o.fx + e.fy * o.fy < .7f) continue; float x = e.x - o.x, y = e.y - o.y, a = x * o.fx + y * o.fy, l = -x * o.fy + y * o.fx; if (a > 0 && a < o.half + e.half + 6 && Math.Abs(l) < 1.7f + a * .12f) { o.light = true; all[i] = o; more++; break; } }
+                }
+            }
+        }
+        static void FromDrivers(Drivers13Core d, List<Seen> to)
+        {
+            var g = d.roads; for (int i = 0; i < Drivers13Core.N; i++) if (d.here[i]) { ref var m = ref d.world.now[96 + i]; int t = d.WayAt(i, d.at[i]); to.Add(new Seen { uid = d.id[i], slot = i, kind = d.kindOf[i], turnKind = g.kind[t] == Roads13.Left ? 1 : g.kind[t] == Roads13.Right ? 2 : 0, x = m.x, y = m.y, fx = MathF.Cos(m.heading), fy = MathF.Sin(m.heading), speed = m.speed, went = d.went[i], stuck = d.still[i], half = m.length / 2, wide = m.width / 2 + .175f, curving = g.kind[t] != Roads13.Lane, service = g.service[g.a[g.LaneOf(t)]], light = d.why[i] == 2, why = d.Why[d.why[i]] }); } Queue(to);
         }
         static Result Scene(Area13 area, string name, int seed, bool network, bool careless, int ticks = 6000)
         {
