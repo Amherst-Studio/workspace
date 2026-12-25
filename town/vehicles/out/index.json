@@ -41,6 +41,20 @@
    1.041
   ]
  },
+ "dirtbike": {
+  "what": "Dirt bike: tall, thin, long springs, knobbly tyres. Lives on the power-line trails and behind the farms.",
+  "kind": "motorcycle",
+  "tris": [
+   16769,
+   2419,
+   298
+  ],
+  "size": [
+   0.859,
+   2.23,
+   1.42
+  ]
+ },
  "hatchback": {
   "what": "Old hatchback: small, boxy, black bumpers, five doors. The car of students.",
   "kind": "car",
@@ -55,6 +69,20 @@
    1.394
   ]
  },
+ "motorcycle": {
+  "what": "Street motorcycle: an upright twin of the 1990s with cast wheels, one round lamp and a long seat. Goes to work all year but January.",
+  "kind": "motorcycle",
+  "tris": [
+   17967,
+   2688,
+   286
+  ],
+  "size": [
+   0.82,
+   2.085,
+   1.278
+  ]
+ },
  "pickup": {
   "what": "Work pickup: two doors, a bench for three, a long bed with a tailgate. Plain, a little tired, everywhere in the valley.",
   "kind": "car",
@@ -67,6 +95,20 @@
    2.214,
    5.684,
    1.857
+  ]
+ },
+ "scooter": {
+  "what": "Motor scooter: step-through, small wheels, soft round body in two colours. Parks at the racks where the bicycles stand.",
+  "kind": "scooter",
+  "tris": [
+   14423,
+   2055,
+   298
+  ],
+  "size": [
+   0.76,
+   1.919,
+   1.253
   ]
  },
  "sedan": {

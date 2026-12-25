@@ -140,5 +140,65 @@
    "rear_axle_y": -1.83,
    "source": "usual full-size high-roof vans: 5.9 to 6.0 m long, 2.02 to 2.06 m wide without mirrors, 2.5 to 2.7 m high, 3.66 to 3.75 m wheelbase"
   }
+ },
+ "motorcycle": {
+  "shape": {
+   "length": 2.085,
+   "width": 0.82,
+   "height": 1.278,
+   "wheelbase": 1.45,
+   "track": 0,
+   "wheel_radius": 0.318,
+   "wheel_radius_front": 0.315,
+   "tyre_width": 0.145,
+   "tyre_width_front": 0.115,
+   "seats": 2,
+   "seat_height": 0.79,
+   "head_angle": 63.5,
+   "trail": 0.1068,
+   "fork_travel": 0.12,
+   "ground_clearance": 0.16,
+   "source": "usual standards of the 1990s: 2.1 to 2.2 m long, 0.75 to 0.80 m wide, seat 0.78 to 0.80 m high, 1.43 to 1.47 m wheelbase"
+  }
+ },
+ "scooter": {
+  "shape": {
+   "length": 1.919,
+   "width": 0.76,
+   "height": 1.253,
+   "wheelbase": 1.28,
+   "track": 0,
+   "wheel_radius": 0.222,
+   "wheel_radius_front": 0.222,
+   "tyre_width": 0.1,
+   "tyre_width_front": 0.095,
+   "seats": 2,
+   "seat_height": 0.775,
+   "head_angle": 63,
+   "trail": 0.0738,
+   "fork_travel": 0.07,
+   "ground_clearance": 0.13,
+   "source": "usual small scooters: 1.75 to 1.90 m long, 0.68 to 0.74 m wide, seat 0.76 to 0.79 m high, 1.25 to 1.33 m wheelbase"
+  }
+ },
+ "dirtbike": {
+  "shape": {
+   "length": 2.23,
+   "width": 0.859,
+   "height": 1.42,
+   "wheelbase": 1.46,
+   "track": 0,
+   "wheel_radius": 0.335,
+   "wheel_radius_front": 0.347,
+   "tyre_width": 0.12,
+   "tyre_width_front": 0.085,
+   "seats": 1,
+   "seat_height": 0.915,
+   "head_angle": 62.5,
+   "trail": 0.1355,
+   "fork_travel": 0.27,
+   "ground_clearance": 0.32,
+   "source": "usual 250 enduro machines: 2.1 to 2.2 m long, 0.80 to 0.84 m wide, 1.2 to 1.28 m high at the bars (mirrors stand 0.15 to 0.2 m higher), seat 0.89 to 0.95 m, 1.42 to 1.48 m wheelbase"
+  }
  }
 }
