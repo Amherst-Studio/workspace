@@ -74,13 +74,18 @@ def panels(f,o,x0,x1,z0,z1,colors,step=.6,slot='metal_panel',d=.05,gap=.012,join
     """Upright panels that stand d out from the wall and stop at the openings o; neighbours differ a little in colour.
     z0, z1: numbers or functions of x. joints: heights where every panel is cut."""
     n=max(1,round((x1-x0)/step));z0_=z0 if callable(z0) else lambda x:z0;z1_=z1 if callable(z1) else lambda x:z1
-    for i in range(n):
-        a,b=x0+(x1-x0)*i/n+gap,x0+(x1-x0)*(i+1)/n-gap;S_=[(max(z0_(a),z0_(b)),min(z1_(a),z1_(b)))]
+    X=[x0+(x1-x0)*i/n for i in range(n+1)];cut=[c for q_ in o for c in (q_['x0']-.03,q_['x1']+.03) if x0<c<x1]
+    X=sorted([x for x in X if all(abs(x-c)>.13 for c in cut) or x in (X[0],X[-1])]+cut)            # panels end at the openings
+    for i,(a,b) in enumerate(zip(X,X[1:])):
+        if b-a<.06:continue
+        a,b=a+(gap if a not in cut else 0),b-(gap if b not in cut else 0);S_=[(max(z0_(a),z0_(b)),min(z1_(a),z1_(b)))]
         for q_ in o:
-            if q_['x0']-.03<b and q_['x1']+.03>a:S_=[t for p,r in S_ for t in ((p,min(r,q_['z0']-.02)),(max(p,q_['z1']+.02),r))]
+            if q_['x0']<b and q_['x1']>a:S_=[t for p,r in S_ for t in ((p,min(r,q_['z0']-.02)),(max(p,q_['z1']+.02),r))]
         for j in joints:S_=[t for p,r in S_ for t in (((p,j-.01),(j+.01,r)) if p+.1<j<r-.1 else ((p,r),))]
         for k,(p,r) in enumerate(S_):
             if r-p>.06:f.box(a,b,-d,0,p,r,slot,colors[(i*7+k*3+seed+(i//4))%len(colors)],'bdu' if r-p>1 else 'b')
+        za,zb=z1_(a),z1_(b);top=min(za,zb)                             # a sloping top is closed with a wedge
+        if abs(za-zb)>.02 and S_ and S_[-1][1]>top-.01:f.poly([(a,-d,top),(b,-d,top),(b,-d,zb)] if zb>za else [(a,-d,top),(b,-d,top),(a,-d,za)],slot,colors[(i*7+(len(S_)-1)*3+seed+(i//4))%len(colors)])
 
 def canopy(f,x0,x1,d,z,color='#3b3f41',t=.22,slot='metal_panel',rods=False,post=None):
     f.box(x0,x1,-d,0,z,z+t,slot,color,'b')
