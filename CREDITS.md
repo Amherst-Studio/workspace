@@ -495,3 +495,7 @@ The [comparison sheet](output/gradecurve/crossings.jpg) uses aerial details from
 ## Isenberg Business Innovation Hub
 
 The outer walls of the [Hub model](town/geo/landmarks/cloud_extra_isenberg_hub.py) and its [outline](town/review/umass-south/extra-isenberg-hub-outline.json) are derived from [map.json](src/map.json), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Its court, bridges, fins, colors and small parts are original interpretations.
+
+## Amherst College Science Center and Student Center
+
+The outlines of the [Science Center](town/geo/landmarks/cloud_extra_science_center.py) and the [Student Center and Dining Commons](town/review/college-2/student-center-outline.json) are derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Heights, facades, roofs and small parts are original interpretations.

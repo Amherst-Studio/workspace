@@ -143,7 +143,7 @@ def main():
     import check
     B=json.load(open(G+'/records/buildings.json'));O=next(r for r in B if r['id']==AT)['origin'];out=[]
     for lod in (0,1):m=Mesh(NAME);build(dict(ring=RING),lod,m,[]);out.append(m)
-    f=f'{G}/out/landmarks/{NAME}.npz';save(f,out,dict(name=NAME,kind='landmark',style=NAME,ground=F1,id=NAME,origin=O,scheme=0,pieces=[],seat=UP,ring=RING))
+    f=f'{G}/out/landmarks/{NAME}.npz';save(f,out,dict(name=NAME,kind='landmark',style=NAME,ground=F1,id=NAME,origin=O,scheme=0,pieces=[],seat=round(UP+.23,2),ring=RING))
     _,bad,note,T=check.check(f);P=load(f)[1][0]['pos'];lo,hi=P.min(0),P.max(0)
     if T[0]>24000 or T[1]>2000:bad.append('too many triangles')
     print('FAIL' if bad else 'ok  ',NAME,'triangles',T,'size',*(f'{a:.1f}..{c:.1f}' for a,c in zip(lo,hi)),*['| '+s for s in bad],*['| note: '+s for s in note])
