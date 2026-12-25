@@ -1,4 +1,4 @@
-"""The Home Depot, 350 Russell Street, Hadley (ma-113334_901587), as it really is. Replaces home_store in route9_boxes.py.
+"""The Home Depot, Russell Street (Route 9), Hadley (ma-113334_901587), as it really is. Replaces home_store in route9_boxes.py.
 
 MEASURED  state laser scan of spring 2024 (USGS MA_Western_1_B24, tile 18TYM700692), heights above the front walk:
           wall tops 8.72, roof 7.58 at the ridge (v -4) falling to 6.7 north and 7.05 south; entrance gable 37 m wide,
