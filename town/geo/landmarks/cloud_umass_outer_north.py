@@ -189,9 +189,11 @@ def shape(m,b,K,lod):
         if not lod:m.box(u0-.1,u1+.1,v0-.1,v1+.1,TOP,TOP+.15,'metal',DARK,'d');m.tube(((u0+u1)/2,(v0+v1)/2,z),((u0+u1)/2,(v0+v1)/2,z+.2),min(u1-u0,v1-v0)*.33,n=10,slot='metal',color=METAL)
     # ---- step beside the entrance corner
     (a,c)=K['step'];d=abs(c[1]-a[1]);t=1 if c[1]<a[1] else -1
-    q_=[(a[0],a[1],EV),(a[0],c[1],EV),(a[0],c[1],15.0),(a[0],c[1]-t*2.32,TOP)]
-    if d>D-2.32:q_.append((a[0],a[1]-t*D,TOP));i=K['door'];nx=(q_[1][1]-q_[0][1])*(q_[2][2]-q_[1][2])     # faces away from the long wing
-    m.poly(q_ if (nx>0)==(R[(i+1)%n][0]>R[i][0]) else q_[::-1],'brick',BRICK)
+    zs=lambda x:EV+x*(TOP-EV)/D;i=K['door'];right=R[(i+1)%n][0]>R[i][0]                             # the open side faces away from the long wing
+    def cheek(p,flip):
+        p=[(a[0],a[1]-t*y,z) for y,z in p];nx=(p[1][1]-p[0][1])*(p[2][2]-p[1][2])-(p[1][2]-p[0][2])*(p[2][1]-p[1][1]);m.poly(p if (nx>0)==(right!=flip) else p[::-1],'brick',BRICK)
+    if zs(d)>15:cheek([(0,EV),(d,EV),(d,15.0),(d+2.32,TOP),(D,TOP)],False)
+    else:cheek([(0,EV),(d,EV),(d,zs(d))],False);cheek([(d,zs(d)),(d+2.32,zs(d+2.32)),(d+2.32,TOP),(d,15.0)],True)
     i=K['door'];(a0,a1),(b0,b1)=R[i],R[(i+1)%n];ux=1 if b0>a0 else -1;ny=-ux;L=abs(b0-a0)          # shoulder roof over the entrance
     X=lambda x,d,z:(a0+ux*x,a1-ny*d,z);e0,e1=0,L+.25
     m.poly([X(e0,-.3,14.5),X(e1,-.3,14.5),X(e1,2.32,18.95),X(e0,2.32,18.95)],'roof_asphalt',ROOF2)
