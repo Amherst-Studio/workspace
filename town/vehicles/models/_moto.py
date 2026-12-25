@@ -117,7 +117,7 @@ def signals(V, m, part, c, out, lod, stalk=.06, r=.026):
         if lod < 2: lamp(V, m, part, 'turn', p + v(e * .02, 0, 0) + v(*out) * .022, out, r, lod, depth=.04, ring='plastic', lens=False)
 def plate(V, m, c, out, lod, text, part='body'):
     o = unit(out); r = unit(np.cross(o, Z)) * -1; u = np.cross(r, o) * -1; u = u if u[2] > 0 else -u; r = np.cross(u, o); c = np.asarray(c, float); Q = [c + r * a * .089 + u * b * .051 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; face(m, Q, o, 'paint', '#dfe1de'); face(m, [q - o * .003 for q in Q], -o, 'metal', '#8a8d8f')
-    if lod == 0: label(m, text, c - u * .008, r, u, .050, '#2b2d2f'); face(m, [c + o * .001 + r * a * .085 + u * b for a, b in ((-1, .036), (1, .036), (1, .046), (-1, .046))], o, 'paint', '#5d7466')
+    if lod == 0: label(m, text, c - u * .008, r, u, .040, '#2b2d2f'); face(m, [c + o * .001 + r * a * .085 + u * b for a, b in ((-1, .036), (1, .036), (1, .046), (-1, .046))], o, 'paint', '#5d7466')
     if lod == 0: V.plate_ = dict(centre=[round(float(q), 3) for q in c], out=[round(float(q), 3) for q in o], size=[.178, .102], part=part, text=text)
 def fins(m, c, d, w, l, n, step, lod, color='#8f9396', core='#6f7375', s0=0., grow=0.):
     """Finned cylinder block: c the middle of its foot, d its direction; w wide (x), l long."""
