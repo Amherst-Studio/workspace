@@ -34,7 +34,7 @@ namespace Amherst.Activities {
         public int Count{get;private set;}public int Of{get;private set;}public float Holding{get;private set;}public float Warn{get;private set;}public string WarnText{get;private set;}="";
         /// <summary>The first thing that is not as the step needs it: In, Drive or Foot as a number of Is, or -1.</summary>
         public int Missing{get;private set;}=-1;
-        public int Sky{get;private set;}=-1;public int Hits{get;private set;}public int Fails{get;private set;}public float Seconds{get;private set;}
+        public int Sky{get;private set;}=-1;public int Hits{get;private set;}public int Fails{get;private set;}public float Seconds{get;private set;}   // the clock starts when the first step, the way there, is done
         public readonly Marker[] Markers=new Marker[Book.MaxPlaces+Book.MaxConditions];public int MarkerCount{get;private set;}
         public readonly Told[] Cast=new Told[Book.MaxActors];public int CastCount{get;private set;}
         public Condition Question{get;private set;}public string Option(int i)=>texts[Question.Options[i]];
@@ -77,7 +77,7 @@ namespace Amherst.Activities {
             return Times[i]==0||a.Again>=0&&(In.Clock-When[i]>=a.Again||In.Clock<When[i]);
         }
         public bool Start(int i){
-            if(!CanStart(i))return false;var a=Book.Activities[i];Now=a;State=State.Running;Resumed=false;Why="";Fails=Hits=0;Seconds=0;timer=TimeLeft=-1;cargo=1;loaded=false;Cargo=-1;Sky=a.StartWeather;late=false;hitRest=0;
+            if(!CanStart(i))return false;Mend();var a=Book.Activities[i];Now=a;State=State.Running;Resumed=false;Why="";Fails=Hits=0;Seconds=0;timer=TimeLeft=-1;cargo=1;loaded=false;Cargo=-1;Sky=a.StartWeather;late=false;hitRest=0;
             Offered[i]=true;Reach=-1;talkCount=0;talkLeft=0;Array.Clear(barkRest,0,6);Array.Clear(barkAt,0,6);Array.Clear(alwaysHold,0,alwaysHold.Length);
             uint r=seed^(uint)(i+1)*2654435761u^(uint)Times[i]*40503u;if(r==0)r=1;seed=Next(ref r);
             foreach(var p in a.Picks){                                                      // draw without putting back
@@ -95,10 +95,11 @@ namespace Amherst.Activities {
         /// <summary>From the last checkpoint, with everything as it was there.</summary>
         public bool Retry(){
             if(State!=State.Stopped)return false;State=State.Running;Why="";
-            StepIndex=snap.Step;stepTime=snap.StepTime;Seconds=snap.Seconds;timer=snap.Timer;cargo=snap.Cargo;loaded=snap.Loaded;got=snap.Got;gotCount=snap.GotCount;Hits=snap.Hits;Sky=snap.Sky;late=timer>=0&&timer<30;
+            StepIndex=snap.Step;stepTime=snap.StepTime;Seconds=snap.Seconds;timer=snap.Timer;loaded=snap.Loaded;cargo=loaded?MathF.Max(snap.Cargo,.5f):snap.Cargo;got=snap.Got;gotCount=snap.GotCount;Hits=snap.Hits;Sky=snap.Sky;late=timer>=0&&timer<30;
             ClearHolds();talkCount=0;talkLeft=0;hitRest=0;lineAt=0;var lines=Now.Steps[StepIndex].Lines;while(lineAt<lines.Length&&(lines[lineAt].After<0||lines[lineAt].After<stepTime))lineAt++;
             Put(new Event{Kind=EventKind.Clock,Clock=snap.Clock});In.Clock=snap.Clock;
             for(int k=0;k<CastCount;k++){
+                if(Cast[k].Order!=Order.Gone&&snap.Cast[k].Order==Order.Gone)Put(new Event{Kind=EventKind.Release,A=k,X=In.Actors[k].X,Y=In.Actors[k].Y});
                 Cast[k]=snap.Cast[k];Cast[k].Serial=++serial;var t=Cast[k];In.Actors[k]=new Seen{Here=false,Aboard=snap.Aboard[k],X=t.X,Y=t.Y,Heading=t.Heading};fresh[k]=true;
                 if(t.Order!=Order.Gone)Put(new Event{Kind=EventKind.PutActor,A=k,B=snap.Aboard[k]?1:0,X=t.X,Y=t.Y,Heading=t.Heading});
             }
@@ -109,17 +110,22 @@ namespace Amherst.Activities {
         /// <summary>Ends it from any state, without reward.</summary>
         public bool Quit(){if(State==State.Idle)return false;int i=Now.Index;Clean();Put(new Event{Kind=EventKind.Quit,A=i,Text=Book.Activities[i].Texts[Book.Activities[i].Title]});return true;}
         /// <summary>The game let time pass at once, for example by skipping a ride. Timers and food go on.</summary>
-        public void Skip(float seconds){if(State!=State.Running||!(seconds>0))return;seconds=MathF.Min(seconds,3600);Seconds+=seconds;stepTime+=seconds;if(timer>0)timer=MathF.Max(0,timer-seconds);if(loaded)cargo=MathF.Max(0,cargo-Now.Cargo.Cooling*seconds/60);}
+        public void Skip(float seconds){if(State!=State.Running||!(seconds>0))return;seconds=MathF.Min(seconds,3600);if(StepIndex>0)Seconds+=seconds;stepTime+=seconds;if(timer>0)timer=MathF.Max(0,timer-seconds);if(loaded)cargo=MathF.Max(0,cargo-Now.Cargo.Cooling*seconds/60);}
         public bool Take(out Event e){if(eventCount==0){e=default;return false;}e=events[eventAt];events[eventAt]=default;eventAt=(eventAt+1)%Queue;eventCount--;return true;}
         public int PlaceOf(int slot)=>picked[slot];
 
         // ---- each step ----
         public void Step(float dt){
             if(!(dt>0))dt=0;if(dt>.25f)dt=.25f;
-            if(Bad(In.X)||Bad(In.Y)){In.X=snap.X;In.Y=snap.Y;}if(Bad(In.Speed))In.Speed=0;if(Bad(In.Lean))In.Lean=0;if(Bad(In.Hit))In.Hit=0;In.Speed=MathF.Abs(In.Speed);
-            Talk(dt);
+            Mend();Talk(dt);
             if(State==State.Running)Run(dt);else if(State==State.Idle)Wait(dt);
             In.Used();
+        }
+        /// <summary>Whatever the game reports, nothing that is not a number gets any further.</summary>
+        void Mend(){
+            if(Bad(In.X)||Bad(In.Y)){In.X=snap.X;In.Y=snap.Y;}if(Bad(In.Heading))In.Heading=0;if(Bad(In.Speed))In.Speed=0;if(Bad(In.Lean))In.Lean=0;if(Bad(In.Hit))In.Hit=0;In.Speed=MathF.Abs(In.Speed);if(double.IsNaN(In.Clock)||double.IsInfinity(In.Clock))In.Clock=snap.Clock;
+            if(In.Vehicle<0||In.Vehicle>=Book.Vehicles.Length)In.Vehicle=-1;if(In.Vehicle<0||In.Car<0||In.Car>=CastCount)In.Car=-1;if(In.Weather<0||In.Weather>=Book.Skies.Length)In.Weather=0;
+            for(int k=0;k<CastCount;k++){ref var v=ref In.Actors[k];if(Bad(v.X)||Bad(v.Y)){v.X=Cast[k].X;v.Y=Cast[k].Y;}if(Bad(v.Heading))v.Heading=0;}
         }
         static bool Bad(float v)=>float.IsNaN(v)||float.IsInfinity(v);
         void Wait(float dt){
@@ -133,7 +139,7 @@ namespace Amherst.Activities {
             if(ask>=0&&quiet<=0){var a=Book.Activities[ask];Offered[ask]=true;quiet=150;Put(new Event{Kind=EventKind.Message,A=ask,Text=a.Texts[a.Message],Who=Book.People[a.Giver].Name});}
         }
         void Run(float dt){
-            var a=Now;var s=a.Steps[StepIndex];dtNow=dt;stepTime+=dt;Seconds+=dt;for(int i=0;i<6;i++)barkRest[i]=MathF.Max(0,barkRest[i]-dt);
+            var a=Now;var s=a.Steps[StepIndex];dtNow=dt;stepTime+=dt;if(StepIndex>0)Seconds+=dt;for(int i=0;i<6;i++)barkRest[i]=MathF.Max(0,barkRest[i]-dt);
             // the ride so far
             hitRest=MathF.Max(0,hitRest-dt);if(In.Hit>1.5f&&hitRest<=0){Hits++;hitRest=1;Speak(Bark.Hit);}
             if(loaded){
@@ -162,7 +168,7 @@ namespace Amherst.Activities {
         }
         bool Lost(Condition[] ways,float[] hold,float dt){
             for(int i=0;i<ways.Length;i++){
-                var c=ways[i];if(!(True(c)^c.Not)){hold[i]=MathF.Max(0,hold[i]-2*dt);continue;}
+                var c=ways[i];if(StepIndex<c.Since)continue;if(!(True(c)^c.Not)){hold[i]=MathF.Max(0,hold[i]-2*dt);continue;}
                 hold[i]+=dt;if(hold[i]>=c.Hold){Fail(texts[c.Text]);return true;}
                 if(c.Hold>0&&hold[i]/c.Hold>Warn){Warn=hold[i]/c.Hold;WarnText=c.Warn>=0?texts[c.Warn]:"";}
             }
@@ -170,7 +176,7 @@ namespace Amherst.Activities {
         }
         float Far(float x,float y){float dx=In.X-x,dy=In.Y-y;return MathF.Sqrt(dx*dx+dy*dy);}
         int Spot(int place)=>place>=0?place:place==int.MinValue?-1:picked[-1-place];
-        float ToActor(int k){if(Cast[k].Order==Order.Gone)return float.MaxValue;var v=In.Actors[k];if(!v.Here)return Far(Cast[k].X,Cast[k].Y);return v.Aboard?0:Far(v.X,v.Y);}
+        float ToActor(int k){if(Cast[k].Order==Order.Gone)return float.MaxValue;var v=In.Actors[k];if(!v.Here)return Far(Cast[k].X,Cast[k].Y);return v.Aboard&&In.Vehicle>=0?0:Far(v.X,v.Y);}
         bool True(Condition c){
             switch(c.Is){
                 case Is.At:{var p=Book.Places[Spot(c.Place)];return Far(p.StandX,p.StandY)<=c.Radius&&(!c.Stop||In.Speed<.6f);}
@@ -241,15 +247,25 @@ namespace Amherst.Activities {
             while(lineAt<s.Lines.Length&&s.Lines[lineAt].After<0)Enqueue(s.Lines[lineAt++]);
             if(s.Checkpoint){Remember(false);if(i>0)Put(new Event{Kind=EventKind.Checkpoint,A=i});}
         }
+        /// <summary>Vehicles stand on the place itself, people and things of a street on the kerb beside it; several at one place stand in a row.</summary>
+        void Settle(int k,int place,ref Told t){
+            var p=Book.Places[place];float a=p.Heading*(MathF.PI/180),x=p.X,y=p.Y;if(p.Kind=="road"&&Now.Actors[k].Is!=Stuff.Vehicle){x+=Kerb*MathF.Cos(a);y+=Kerb*MathF.Sin(a);}
+            for(int n=0;n<Book.MaxActors;n++){
+                float along=(n%2==0?-1:1)*((n+1)/2)*1.4f;t.X=x+along*MathF.Sin(a);t.Y=y-along*MathF.Cos(a);t.Heading=p.Heading;bool free=true;
+                for(int j=0;j<CastCount&&free;j++)if(j!=k&&(Cast[j].Order==Order.Stand)){float dx=Cast[j].X-t.X,dy=Cast[j].Y-t.Y;free=dx*dx+dy*dy>1;}
+                if(free)return;
+            }
+        }
+        public const float Kerb=3.2f;
         void Tell(int k,Command c){
             ref var t=ref Cast[k];bool born=t.Order==Order.Gone;int spot=Spot(c.Place);var v=In.Actors[k];
             if(c.Order==Order.Gone){if(!born)Put(new Event{Kind=EventKind.Release,A=k,X=v.Here?v.X:t.X,Y=v.Here?v.Y:t.Y});t=new Told{Order=Order.Gone,Place=-1,Way=-1,Pace=1,Serial=++serial};fresh[k]=false;return;}
             if(!born&&v.Here){t.X=v.X;t.Y=v.Y;t.Heading=v.Heading;}
             if(born){                                                                      // appears at the place of the order, the start of its way, or its own place
                 int at=c.Order==Order.Stand&&spot>=0?spot:Spot(Now.Actors[k].Place);
-                if(c.Order==Order.Walk&&c.Way>=0){t.X=Book.Ways[c.Way].Points[0];t.Y=Book.Ways[c.Way].Points[1];}else if(at>=0){var p=Book.Places[at];t.X=p.X;t.Y=p.Y;t.Heading=p.Heading;}else{t.X=In.X;t.Y=In.Y;}
+                if(c.Order==Order.Walk&&c.Way>=0){t.X=Book.Ways[c.Way].Points[0];t.Y=Book.Ways[c.Way].Points[1];}else if(at>=0)Settle(k,at,ref t);else{t.X=In.X;t.Y=In.Y;}
                 fresh[k]=true;In.Actors[k]=default;
-            }else if(c.Order==Order.Stand&&spot>=0){var p=Book.Places[spot];t.X=p.X;t.Y=p.Y;t.Heading=p.Heading;}
+            }else if(c.Order==Order.Stand&&spot>=0)Settle(k,spot,ref t);
             In.Actors[k].Arrived=false;t.Order=c.Order;t.Place=spot;t.Way=c.Way;t.Pace=c.Pace;t.Serial=++serial;
         }
         void Remember(bool midway){
@@ -257,7 +273,7 @@ namespace Amherst.Activities {
             snap.X=In.X;snap.Y=In.Y;snap.Heading=In.Heading;snap.Vehicle=In.Vehicle;snap.Car=In.Car;snap.Driving=In.Driving;
             for(int k=0;k<CastCount;k++){
                 var t=Cast[k];var v=In.Actors[k];snap.Aboard[k]=v.Here&&v.Aboard&&t.Order==Order.Ride;
-                if(!fresh[k]&&v.Here&&!(t.Order==Order.Stand&&t.Place>=0)){t.X=v.X;t.Y=v.Y;t.Heading=v.Heading;}snap.Cast[k]=t;
+                if(!fresh[k]&&v.Here&&(t.Order!=Order.Stand||t.Place<0||Now.Actors[k].Is==Stuff.Vehicle)){t.X=v.X;t.Y=v.Y;t.Heading=v.Heading;}snap.Cast[k]=t;
             }
             if(midway)Put(new Event{Kind=EventKind.Checkpoint,A=StepIndex});
         }

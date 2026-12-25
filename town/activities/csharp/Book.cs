@@ -18,7 +18,7 @@ namespace Amherst.Activities {
     public struct Command{public int Actor,Place,Way;public Order Order;public float Pace;}
     public sealed class Condition{
         public Is Is;public bool Not,Stop,Total,Ordered,Keep,Photo;
-        public int Place=int.MinValue,Actor=-1,Count,Right=-1,Text=-1,Warn=-1;
+        public int Place=int.MinValue,Actor=-1,Count,Right=-1,Text=-1,Warn=-1,Since;
         public float Radius,Hold,Min=float.NegativeInfinity,Max=float.PositiveInfinity,Hint=-1;
         public int[] Places,Options;public uint Types;public int Weather;          // Types and Weather are bit sets
         internal bool OneShot=>Is==Is.Talk||Is==Is.Photo||Is==Is.Answer||Is==Is.Collect||Is==Is.Search;
@@ -81,8 +81,8 @@ namespace Amherst.Activities {
             readonly Dictionary<string,int> actorAt=new Dictionary<string,int>(),pickAt=new Dictionary<string,int>();string where;
             public Reader(Book b,Json j,string f){book=b;root=j;file=f;where=f;}
             BookError Bad(Json j,string what)=>new BookError(where+(j!=null?" line "+j.Line:"")+": "+what);
-            void Known(Json j,string names){foreach(var k in j.Map.Keys)if((" "+names+" ").IndexOf(" "+k+" ",StringComparison.Ordinal)<0)throw Bad(j,"unknown field \""+k+"\"");}
-            int Words(string s){int i=texts.IndexOf(s);if(i<0){i=texts.Count;texts.Add(s);}return i;}
+            void Known(Json j,string names){if(j==null||j.Map==null)throw Bad(j,"expected { }");foreach(var k in j.Map.Keys)if((" "+names+" ").IndexOf(" "+k+" ",StringComparison.Ordinal)<0)throw Bad(j,"unknown field \""+k+"\"");}
+            int Words(string s){if(string.IsNullOrEmpty(s))throw new BookError(where+": a text is missing");int i=texts.IndexOf(s);if(i<0){i=texts.Count;texts.Add(s);}return i;}
             int Words(Json j,string key,bool must){var v=j[key];if(v==null){if(must)throw Bad(j,"\""+key+"\" is missing");return -1;}if(string.IsNullOrEmpty(v.Text))throw Bad(v,"\""+key+"\" is not a text");return Words(v.Text);}
             string Name(Json j,string key){var v=j[key];if(v==null)return null;if(string.IsNullOrEmpty(v.Text))throw Bad(v,"\""+key+"\" is not a text");return v.Text;}
             float F(Json j,string key,float otherwise){var v=j[key];if(v==null)return otherwise;if(!v.IsNumber)throw Bad(v,"\""+key+"\" is not a number");return (float)v.Number;}
@@ -100,7 +100,7 @@ namespace Amherst.Activities {
             int Person(Json at,string name){if(!book.personAt.TryGetValue(name,out int i))throw Bad(at,"unknown person \""+name+"\"");return i;}
             int After(Json at,string id){int i=book.Find(id);if(i<0)throw Bad(at,"unknown activity \""+id+"\"");return i;}
             int Sky(Json at,string name){int i=Array.IndexOf(Skies,name);if(i<0)throw Bad(at,"unknown weather \""+name+"\"");return i;}
-            Line[] Lines(List<Json> l){
+            Line[] Lines(List<Json> l){if(l==null)throw new BookError(where+": expected a list of lines");
                 var o=new Line[l.Count];
                 for(int i=0;i<o.Length;i++){                                                   // ["marnie", "words"], or with the earliest second as third, or an activity that must have been done as fourth
                     var j=l[i].List;if(j==null||j.Count<2||j.Count>4||j[0].Text==null||string.IsNullOrEmpty(j[1].Text))throw Bad(l[i],"a line is [who, words] or [who, words, seconds]");
@@ -111,12 +111,12 @@ namespace Amherst.Activities {
                 }
                 return o;
             }
-            Condition Cond(Json j,bool fail){
+            Condition Cond(Json j,bool fail,bool always=false){
                 if(j.Map==null)throw Bad(j,"a condition is { }");
                 string kind=Name(j,"is");Is what;
                 if(kind==null||!Enum.TryParse(kind.Length>0?char.ToUpperInvariant(kind[0])+kind.Substring(1):kind,out what)||char.IsUpper(kind[0])||char.IsDigit(kind[0]))throw Bad(j,"unknown condition \""+kind+"\"");
                 var c=new Condition{Is=what,Not=B(j,"not"),Hold=F(j,"hold",0)};if(c.Hold<0)throw Bad(j,"hold is below 0");
-                const string all="is not hold text warn ";
+                const string all="is not hold text warn since ";if(!always&&j["since"]!=null)throw Bad(j,"only conditions in \"always\" have \"since\"");
                 void Where(float r){string p=Name(j,"place");if(p==null)throw Bad(j,"\"place\" is missing");c.Place=Place(j,p);c.Radius=F(j,"radius",r);if(!(c.Radius>0))throw Bad(j,"radius must be above 0");}
                 void Who(){string a=Name(j,"actor");if(a==null)throw Bad(j,"\"actor\" is missing");c.Actor=Actor(j,a);}
                 void Range(float scale){c.Min=j["min"]!=null?F(j,"min",0)*scale:float.NegativeInfinity;c.Max=j["max"]!=null?F(j,"max",0)*scale:float.PositiveInfinity;if(j["min"]==null&&j["max"]==null)throw Bad(j,"needs \"min\" or \"max\"");if(c.Min>c.Max)throw Bad(j,"min is above max");}
@@ -156,7 +156,7 @@ namespace Amherst.Activities {
                 return c;
             }
             void Sight(Json j,int place){if(place>=0&&book.Places[place].Kind!="sight")throw Bad(j,"\""+book.Places[place].Id+"\" is not a sight");}
-            Condition[] Conds(Json j,string key,bool fail){var l=L(j,key);if(l.Count>MaxConditions)throw Bad(j,"at most "+MaxConditions+" conditions");var o=new Condition[l.Count];for(int i=0;i<o.Length;i++)o[i]=Cond(l[i],fail);return o;}
+            Condition[] Conds(Json j,string key,bool fail,bool always=false){var l=L(j,key);if(l.Count>MaxConditions)throw Bad(j,"at most "+MaxConditions+" conditions");var o=new Condition[l.Count];for(int i=0;i<o.Length;i++)o[i]=Cond(l[i],fail,always);return o;}
             Command Command(Json at,string actor,string words){                                 // "gone", "stand:place", "ride", "follow", "walk:way", "walk:@place", "drive:place", "drive:place:0.8"
                 var part=words.Split(':');var c=new Command{Actor=Actor(at,actor),Place=int.MinValue,Way=-1,Pace=1};var def=A.Actors[c.Actor];
                 switch(part[0]){
@@ -210,10 +210,10 @@ namespace Amherst.Activities {
                     if(A.Cargo.Id==null||bump.Count!=2||lean.Count!=2)throw Bad(j,"cargo needs id, bump [from, cost] and lean [from, cost]");
                     A.Cargo.BumpFrom=(float)bump[0].Number;A.Cargo.BumpCost=(float)bump[1].Number;A.Cargo.LeanFrom=(float)lean[0].Number;A.Cargo.LeanCost=(float)lean[1].Number;
                 }
-                A.Always=Conds(root,"always",true);
+                A.Always=Conds(root,"always",true,true);
                 A.Barks=new Line[6][];for(int i=0;i<6;i++)A.Barks[i]=new Line[0];
                 if(root["barks"]!=null)foreach(var kv in Object(root["barks"],where+" barks").Map){int i=Array.IndexOf(new[]{"hit","lean","late","again","wrong","found"},kv.Key);if(i<0)throw Bad(kv.Value,"unknown bark \""+kv.Key+"\"");A.Barks[i]=Lines(kv.Value.List);foreach(var l in A.Barks[i])if(l.After>=0)throw Bad(kv.Value,"barks have no seconds");}
-                var steps=L(root,"steps");if(steps.Count<1||steps.Count>MaxSteps)throw Bad(root,"1 to "+MaxSteps+" steps");A.Steps=new Step[steps.Count];
+                var steps=L(root,"steps");if(steps.Count<2||steps.Count>MaxSteps)throw Bad(root,"2 to "+MaxSteps+" steps");A.Steps=new Step[steps.Count];
                 bool timer=false,loaded=false,moving=false;var seen=new HashSet<string>();
                 for(int i=0;i<steps.Count;i++){
                     var j=steps[i];where=file+" step "+(i+1)+" ("+Name(j,"id")+")";Known(j,"id goal need fail say set cargo timer weather checkpoint");
@@ -235,6 +235,7 @@ namespace Amherst.Activities {
                 }
                 where=file;
                 foreach(var c in A.Always)if(c.Is==Is.Time&&!c.Total)throw Bad(root,"a time in \"always\" needs \"total\"");
+                for(int i=0;i<A.Always.Length;i++){var j=L(root,"always")[i];string since=Name(j,"since");if(since!=null&&(A.Always[i].Since=Array.FindIndex(A.Steps,s=>s.Id==since))<0)throw Bad(j,"unknown step \""+since+"\"");}
                 var bonus=L(root,"bonus");if(bonus.Count!=2)throw Bad(root,"exactly two \"bonus\" goals: they are the second and third star");A.Bonus=new Bonus[2];
                 for(int i=0;i<2;i++){var j=bonus[i];Known(j,"text seconds cargo hits fails");A.Bonus[i]=new Bonus{Text=Words(j,"text",true),Seconds=F(j,"seconds",-1),Cargo=F(j,"cargo",-1),Hits=(int)F(j,"hits",-1),Fails=(int)F(j,"fails",-1)};if(j.Map.Count!=2)throw Bad(j,"a bonus has a text and one measure");if(A.Bonus[i].Cargo>=0&&A.Cargo==null)throw Bad(j,"this activity has no cargo");}
                 A.Cash=(int)F(root,"cash",0);A.Tip=(int)F(root,"tip",0);if(A.Cash<0||A.Tip<0||A.Tip>0&&A.Cargo==null)throw Bad(root,"\"tip\" is paid by the state of the cargo, so it needs one");
