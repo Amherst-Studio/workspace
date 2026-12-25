@@ -32,7 +32,7 @@ One point is 12 float32: position x y z, normal x y z, uv, colour r g b (**linea
 Metres; x right, y forward, z up; origin on the ground midway between the axles. Points are **relative to the pivot of their part**; `parts[].pivot` is in car space, for child parts too (local place = own pivot minus the parent's pivot).
 
 For Unity take (x, z, y) for positions, normals, pivots and axes. That mirrors the space, so:
-- the triangles come out the right way round without touching the indices;
+- the corners of every triangle must be taken in the order 0, 2, 1 (the swap mirrors the space; in the old order every face looks inward and is lit from the wrong side);
 - **every angle changes its sign**: turn by minus `openAngle` about the swapped axis.
 
 ## Parts
