@@ -1,14 +1,15 @@
 """University Village, family housing of the University of Massachusetts Amherst (not a landmark itself): one generator for all blocks.
 Read: 15 buildings with 150 homes, made of modules (Signature Building Systems); two-bedroom homes of about 1,000 square feet, all-electric,
  playgrounds, community centre (RFS Engineering); the usual home is a townhouse on two floors, the homes for people with disabilities are on one
- floor in the manner of a ranch house (haiku look-up of the same pages).
+ floor in the manner of a ranch house (summary of the same pages).
 Measured in the public laser scan of 14 May 2024, all blocks laid on top of each other: ten homes of 4.25 m each in a row (150 homes in 15 blocks);
  walls 12.1 m apart, ridge 9.28 m, roof pitch 1 in 2, eaves 5.95 m; place, width and slope of every porch roof (2.8 to 3.0 m); stoops in front
  and behind, .35 m high with a step; boxes 1.65 m high on the back wall; low annexes with a lean-to roof at both ends; on four blocks the homes at
  the ends are on one floor (ridge 6.28 m) with a slab of 2.2 x 2.4 m before the door; nothing stands out of the roofs. So there are no vents here.
 Inferred: the boxes are heat pumps (all-electric); the annexes hold meters, plant and bicycles; doors stand at the porch roofs and back stoops,
  mirrored in pairs; storeys of 2.8 m; shingles, because of the pitch.
-Invented, because no page says it: siding and all colours, dirt, stains, worn places and patches, blinds, windows, trim, posts and brackets of the porches, rails, lamps, downspouts, doors of the
+Invented, because no page says it: siding and all colours, dirt, stains, worn places and patches, blinds, windows, trim, posts and brackets of the
+ porches, rails, lamps, downspouts, doors of the
  annexes, and all that people have put outside (drawn by lot, another lot for every block)."""
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cloud_newer_common import *
