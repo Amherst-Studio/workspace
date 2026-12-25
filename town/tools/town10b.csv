@@ -1,0 +1,10 @@
+name,eyeX,eyeZ,aimX,aimZ,eyeHeightAboveGround,fovDegrees,hour,weather,mode,settleSeconds
+dt-corner,-398,1585,-375,1560,1.8,75,11,0,free,9
+dt-main,-330,1592,-345,1572,1.8,75,11,0,free,5
+dt-asian,-402,1560,-386,1545,1.8,75,11,0,free,5
+dt-shops,-395,1520,-435,1530,1.8,75,11,0,free,5
+dt-inn,-330,1690,-300,1740,1.8,70,11,0,free,5
+dt-church,-300,1692,-285,1660,1.8,75,11,0,free,4
+mf-front,-3260,3950,-3265,3985,1.8,75,12,0,free,10
+hm-front,-2640,3890,-2660,3830,1.8,70,12,0,free,8
+um-union,-1000,-120,-1010,-180,1.8,70,11,0,free,10

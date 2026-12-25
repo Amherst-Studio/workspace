@@ -1,0 +1,56 @@
+{
+  "name": "Grace Episcopal Church",
+  "record_id": "toa-9413",
+  "position": [
+    -280,
+    1661
+  ],
+  "year": "Cornerstone 1865, consecrated 1866 (one source 1867); tower added 1868",
+  "architect": "Henry Dudley, New York",
+  "storeys": "Tall single-volume church with tower",
+  "height_m": 21.3,
+  "plan_shape": "Irregular cruciform plan about 76 by 38 m, long axis east to west.",
+  "structure": null,
+  "cladding": {
+    "materials": "Gneiss stone, quarried at Leverett (another account says Pelham)",
+    "colours": {
+      "primary": "grey",
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Gothic pointed windows",
+    "rhythm": "13th-century English style; round west window",
+    "proportion_glass": null
+  },
+  "ground_floor": "Stone walls, pointed doorway",
+  "entrances": null,
+  "roof": {
+    "type": "Steep gables (slate is a guess)",
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Grey rough stone",
+    "Bell tower",
+    "Round window in the west gable",
+    "Steep roof"
+  ],
+  "surroundings": "Faces Boltwood Avenue and the Common, south of Town Hall.",
+  "sources": [
+    "https://mass.historicbuildingsct.com/ (search summary)",
+    "https://victorianweb.org/victorian/art/stainedglass/clayton/58.html (search summary)",
+    ".cache/downtown.osm (OpenStreetMap names and positions, read)"
+  ],
+  "confidence": {
+    "position": "record (measured)",
+    "height_m": "record (measured)",
+    "name": "read",
+    "year": "search summaries",
+    "architect": "search summary",
+    "cladding": "search summary",
+    "roof": "guessed",
+    "plan_shape": "record ring"
+  },
+  "notes": "Tower position within the ring is not established by any source read."
+}

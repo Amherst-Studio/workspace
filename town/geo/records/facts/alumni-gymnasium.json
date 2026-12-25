@@ -1,0 +1,56 @@
+{
+  "name": "Alumni Gymnasium, Amherst College",
+  "position": [-301, 2388],
+  "year": "Fundraising 1934; construction began 1935; opened September 1936 (amherstiana.org). Athletics site: built 1935, renovated 1999.",
+  "architect": "Not found in sources read. Amherstiana names President Stanley King as 'architect of the campaign' (a fundraiser, not the designer). Contractor named as Charles T. Wills of New York.",
+  "storeys": "Not stated",
+  "height_m": null,
+  "plan_shape": "Not stated in sources read. Houses the indoor facilities including the Coolidge Cage (athletics site).",
+  "structure": "Not stated",
+  "cladding": {
+    "materials": "Not stated in sources read",
+    "colours": "Not stated"
+  },
+  "window_pattern": {
+    "type": "Not stated",
+    "rhythm": "Not stated",
+    "proportion_glass": "Not stated"
+  },
+  "ground_floor": "Not stated",
+  "entrances": "Not stated",
+  "roof": {
+    "type": "Not stated",
+    "colour": "Not stated",
+    "equipment": "Not stated"
+  },
+  "signature": [
+    "Not established from sources read; the sources give dates and uses only",
+    "Adjoins/houses Coolidge Cage (athletics site says it houses the Coolidge Cage; physical connection not described)",
+    "Built 1935-36 as the central indoor athletic building, still used for athletics and concerts",
+    "Modeller should use photographs of the exterior rather than these notes; no visual description was found"
+  ],
+  "surroundings": "Part of the athletic complex with the Davenport Squash Courts (1933-34) and Coolidge Cage, according to the athletics site; sits beside the Cage in a 1960s photo (amherstiana).",
+  "sources": [
+    "https://amherstiana.org/campus/alumni_gym.html",
+    "https://athletics.amherst.edu/facilities/alumni-gymnasium/8",
+    "https://athletics.amherst.edu/facilities/davenport-squash-courts/14 (search snippet only)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief; mapping of the two given positions to buildings is an assumption)",
+    "year": "read",
+    "architect": "not found (null)",
+    "storeys": "not found (null)",
+    "height_m": "not found (null)",
+    "plan_shape": "not found (null)",
+    "structure": "not found (null)",
+    "cladding": "not found (null)",
+    "window_pattern": "not found (null)",
+    "ground_floor": "not found (null)",
+    "entrances": "not found (null)",
+    "roof": "not found (null)",
+    "signature": "guessed in part (no visual description read)",
+    "surroundings": "read (partial)"
+  },
+  "unresolved": ["architect", "storeys", "height_m", "cladding materials and colours", "roof", "window pattern", "entrances"]
+}

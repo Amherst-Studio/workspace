@@ -1,0 +1,55 @@
+{
+  "name": "Bank of America building (Amherst Center)",
+  "record_id": "toa-9503",
+  "position": [
+    -423,
+    1603
+  ],
+  "year": "Record 1969",
+  "architect": null,
+  "storeys": "2",
+  "height_m": 8.5,
+  "plan_shape": "Stepped, notched plan with many short faces.",
+  "structure": null,
+  "cladding": {
+    "materials": "Brick with white precast or painted bands and columns",
+    "colours": {
+      "primary": "dark red and white (screenshots, read)",
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Tall narrow full-height window strips",
+    "rhythm": "Irregular, one strip per notch",
+    "proportion_glass": null
+  },
+  "ground_floor": "Glazed bank entrance behind tall square white columns",
+  "entrances": [
+    "Columned portico on the northeast corner"
+  ],
+  "roof": {
+    "type": "Flat, deep white parapet band",
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Deep white fascia",
+    "Square white columns with tall glass",
+    "Words: Bank of America in blue capitals on the white fascia"
+  ],
+  "surroundings": "Southwest corner of Amity and South Pleasant Streets, facing the Main Street junction.",
+  "sources": [
+    "scripts/district-plan.mjs and scripts/district.mjs (the game's current hand-made fronts, read; period blend, not a survey)",
+    ".cache/downtown.osm (OpenStreetMap names and positions, read)",
+    "sprint9 screenshots main-dusk.png, rain-main.png (read)"
+  ],
+  "confidence": {
+    "position": "record (measured)",
+    "height_m": "record (measured)",
+    "name": "read",
+    "year": "record",
+    "cladding": "screenshot of current game",
+    "window_pattern": "screenshot of current game"
+  },
+  "notes": "The current game model already reads well; keep its look and add depth."
+}

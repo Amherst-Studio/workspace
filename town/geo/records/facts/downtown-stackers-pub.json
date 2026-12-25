@@ -1,0 +1,53 @@
+{
+  "name": "Stackers Pub building",
+  "record_id": "toa-9659",
+  "position": [
+    -378,
+    1489
+  ],
+  "year": "1850",
+  "architect": null,
+  "storeys": "2",
+  "height_m": 8.2,
+  "plan_shape": "Small joined commercial building, west face on North Pleasant Street.",
+  "structure": null,
+  "cladding": {
+    "materials": "Brick",
+    "colours": {
+      "primary": "red (game data)",
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Sash over shop glazing",
+    "rhythm": "4 bays over 9.8 m on North Pleasant",
+    "proportion_glass": null
+  },
+  "ground_floor": "Bar front",
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Small two-storey block",
+    "Sign: Stackers Pub"
+  ],
+  "surroundings": "East side of North Pleasant Street between Main Street and Kellogg Avenue.",
+  "sources": [
+    "scripts/district-plan.mjs and scripts/district.mjs (the game's current hand-made fronts, read; period blend, not a survey)",
+    ".cache/downtown.osm (OpenStreetMap names and positions, read)"
+  ],
+  "confidence": {
+    "position": "record (measured)",
+    "height_m": "record (measured)",
+    "name": "read (OSM)",
+    "storeys": "record and game data",
+    "cladding": "game data, not surveyed",
+    "window_pattern": "game data",
+    "roof": "unknown",
+    "year": "record"
+  },
+  "notes": "Rectangular 21 by 9.3 m footprint."
+}

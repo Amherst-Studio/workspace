@@ -1,0 +1,54 @@
+{
+  "name": "Franklin Dining Commons, UMass Amherst (Central Residential Area)",
+  "position": [-620, 82],
+  "year": null,
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": {
+      "primary": null,
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": "Serves the Central area; kosher and vegan dining options and a convenience store (search snippet of a Wikipedia list mirror; not on the page fetched).",
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Not enough sourced detail to name recognisable features. Model as a generic campus dining block until a source is found."
+  ],
+  "surroundings": "Central Residential Area, across the street from Brett and Wheeler halls (search snippet only).",
+  "sources": [
+    "https://en.wikipedia.org/wiki/List_of_University_of_Massachusetts_Amherst_residence_halls"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (task input)",
+    "year": "unknown; no source found (the 1960s idea was not confirmed)",
+    "architect": "unknown",
+    "storeys": "unknown",
+    "height_m": "unknown",
+    "plan_shape": "unknown",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "search snippet only (kosher and vegan options, convenience store)",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "unknown",
+    "surroundings": "search snippet only"
+  },
+  "notes": "No building facts were read. The Wikipedia list page actually fetched does not mention Franklin or any dining commons; the Central-area and kosher/vegan facts come only from a search snippet of a Wikipedia mirror (not opened). A UMass search snippet says Franklin closes for the semester on Oct 10 when Worcester Commons opened. The source URL is listed for the search snippet only."
+}

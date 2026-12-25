@@ -1,0 +1,50 @@
+{
+  "name": "Totman Gymnasium (W.O.P.E. building), UMass Amherst",
+  "position": [-902, -685],
+  "year": 1959,
+  "architect": "not stated in any source read. Unresolved.",
+  "storeys": "not stated (guess: 2 storeys)",
+  "height_m": "not stated (guess: 10-14 m)",
+  "plan_shape": "guess: rectangular block with a two-court gym hall and a pool wing",
+  "structure": "not stated (guess: steel-framed with masonry walls)",
+  "cladding": {
+    "materials": "not stated (guess: brick with metal or glazed infill, 1950s style)",
+    "colours": "guess: #a0523f (brick) with #d8d4cc (light panel)"
+  },
+  "window_pattern": {
+    "type": "not stated (guess: ribbon or band windows at gym and pool level)",
+    "rhythm": "guess: horizontal bands",
+    "proportion_of_glass": "guess: 20-30 percent"
+  },
+  "ground_floor": "not stated (guess: entrance lobby and fitness area)",
+  "entrances": "not stated (guess: entrance from the campus walk)",
+  "roof": {
+    "type": "not stated (guess: flat roof with raised gym roof)",
+    "colour": "guess: #5a5f63",
+    "equipment": "guess: HVAC plant and skylights"
+  },
+  "signature": [
+    "Opened 1959 to replace the Drill Hall, which burned in 1958 (read)",
+    "Modern pool, fitness rooms and basketball courts that doubled as an auditorium with stage house (read)",
+    "Two-court gymnasium in later use (read)",
+    "Later converted to home of School of Public Health and Health Sciences with a Totman Kinesiology Lab (read)",
+    "Flat-roofed, horizontal 1950s massing (guess)"
+  ],
+  "surroundings": "Campus location near the former Drill Hall site and near Curry Hicks Pool (read in RecWell and search results; exact adjacency not verified).",
+  "sources": [
+    "https://www.umass.edu/recwell/about/recwell-through-years (read: 1959 opening, Drill Hall replacement, facilities, later closure)",
+    "https://www.umass.edu/humanities-arts/news/sturdy-workhorses-umass (search snippet only, not read)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (from game map reference)",
+    "year": "read (RecWell 1959)",
+    "architect": "unresolved",
+    "storeys": "guessed",
+    "height_m": "guessed",
+    "all geometry, cladding, roof, windows, entrances": "guessed",
+    "signature": "partly read, partly guessed",
+    "surroundings": "partly read"
+  },
+  "notes": "The only Totman dating found is the RecWell 1959 entry. The RecWell page names no architect. No MACRIS or permit record was retrieved. Visual details are guesses until verified against photos or the UMass Special Collections archive."
+}

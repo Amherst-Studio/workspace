@@ -1,0 +1,50 @@
+{
+  "name": "Boyden Gymnasium, UMass Amherst",
+  "position": [-1273, 402],
+  "year": 1964,
+  "architect": "not confirmed. A low-quality, uncited site (tdev.umb.edu, search snippet only, not read) names Perry Dean Rogers and Partners and a 1950 completion; this conflicts with the RecWell 1964 opening date. Unverified.",
+  "storeys": "not stated (guess: 2-3)",
+  "height_m": "not stated (guess: 12-16 m)",
+  "plan_shape": "guess: large rectangular block, with the main court hall as the dominant volume",
+  "structure": "not stated (guess: steel-framed long-span hall with masonry walls)",
+  "cladding": {
+    "materials": "not stated (guess: brick with stone or concrete base)",
+    "colours": "guess: #9a4a3a (brick) with #c9c2b4 (stone trim)"
+  },
+  "window_pattern": {
+    "type": "not stated (guess: regular punched windows on office and classroom floors, high clerestory over courts)",
+    "rhythm": "guess: regular vertical bays",
+    "proportion_of_glass": "guess: 15-25 percent"
+  },
+  "ground_floor": "not stated (guess: entrance lobby with glazed doors and locker or equipment rooms)",
+  "entrances": "not stated (guess: entrance from the main campus pedestrian route)",
+  "roof": {
+    "type": "not stated (guess: flat or low-pitched roof over offices, higher roof over the court hall)",
+    "colour": "guess: #5e6366",
+    "equipment": "guess: HVAC plant and roof vents"
+  },
+  "signature": [
+    "Primary men's facility opened 1964 (read: RecWell history)",
+    "Six basketball courts plus one auxiliary court (read)",
+    "Swimming pool, bowling alley, squash courts, mat room in one building (read)",
+    "Brick and steel long-span court hall (guess)",
+    "Neighbouring Boyden athletic fields with Musco lights installed 2006 (read, relates to fields not the gym)"
+  ],
+  "surroundings": "Campus athletic area on the UMass Amherst campus, beside the Boyden athletic fields (read from RecWell entry).",
+  "sources": [
+    "https://www.umass.edu/recwell/about/recwell-through-years (read: 1964 opening, facilities list, no architect)",
+    "https://tdev.umb.edu/umass-boyden-gym (search snippet only, not read: architect claim, unverified)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (from game map reference)",
+    "year": "read (RecWell 1964)",
+    "architect": "unresolved; the only architect claim is from an uncited snippet",
+    "storeys": "guessed",
+    "height_m": "guessed",
+    "all geometry, cladding, roof, windows": "guessed",
+    "signature": "partly read, partly guessed",
+    "surroundings": "partly read"
+  },
+  "notes": "No MACRIS or Amherst permit record was retrieved. Check UMass Special Collections and University Archives and UMass Planning, Design and Construction for architect and original plans before relying on the materials."
+}

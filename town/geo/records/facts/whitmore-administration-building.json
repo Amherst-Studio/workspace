@@ -1,0 +1,59 @@
+{
+  "name": "Whitmore Administration Building, UMass Amherst",
+  "position": [-963, 452],
+  "year": "1967 per UMass Brut campus architecture page (read). Perry Dean page describes it as a 1965 concrete structure (read). Sources disagree (1965 vs 1967).",
+  "architect": "Campbell & Aldrich per UMass Brut page and UMass tour material (read). One UMass source names Edward Durell Stone & Associates instead (read, conflicting). Unresolved.",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "Not described in any source read.",
+  "structure": "Concrete per Perry Dean page description of the structure (read, 1965 concrete structure). The Brutalist style is described generally as concrete and brick (general context, not building-specific).",
+  "cladding": {
+    "materials": "Not described for this building. Concrete is the probable finish from the structure statement (guessed for the finish).",
+    "colours": {
+      "primary": null,
+      "note": "No colour found in any public source read."
+    }
+  },
+  "window_pattern": {
+    "type": "Not described in any source read.",
+    "rhythm": "Not described.",
+    "proportion_of_glass": null
+  },
+  "ground_floor": "Not described.",
+  "entrances": [],
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null,
+    "note": "Not described in any source read."
+  },
+  "signature": [
+    "Main administration building on the southeast side of campus (read).",
+    "Brutalist-style concrete building of the 1965-1975 campus building wave (read, general context for the 27 Brutalist buildings).",
+    "Chancellor Suite interior renovation completed 2023 by Perry Dean Rogers Partners, 5,200 GSF, with new wood panelling and storefront glazing in interior corridors (read). Interior only; not an exterior feature."
+  ],
+  "surroundings": "Southeast side of the UMass Amherst campus (read). Near Herter Hall and Tobin Hall per UMass news listing (read).",
+  "sources": [
+    "https://www.sites.google.com/umass.edu/umassbrut/umass-architecture (read)",
+    "https://www.perrydean.com/whitmore-hall-chancellor-suite (read)",
+    "https://www.umass.edu/news/article/tour-and-exhibitions-highlight-brutalist-architecture-campus (search summary only)",
+    "https://www.amherstindy.org/2022/12/30/amherst-history-month-by-month-brutalist-buildings-in-amherst/ (read)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "given by task",
+    "year": "read, with conflict 1965 vs 1967",
+    "architect": "read, with conflict (Campbell & Aldrich vs Edward Durell Stone & Associates)",
+    "storeys": "not found",
+    "height_m": "not found",
+    "plan_shape": "not found",
+    "structure": "concrete read (Perry Dean); otherwise guessed",
+    "cladding": "finish guessed; colours not found",
+    "window_pattern": "not found",
+    "ground_floor": "not found",
+    "entrances": "not found",
+    "roof": "not found",
+    "signature": "read (general and interior facts only)",
+    "surroundings": "read"
+  }
+}

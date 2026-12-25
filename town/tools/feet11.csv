@@ -1,0 +1,5 @@
+name,eyeX,eyeZ,aimX,aimZ,eyeHeightAboveGround,fovDegrees,hour,weather,mode,settleSeconds
+warm,-3275,3950,-3267.2,3946.7,1.8,60,12,0,free,14
+feet-a,-3269.2,3947.5,-3267.2,3946.7,1.6,60,12,0,walk,6
+feet-b,-3268.2,3947.1,-3267.2,3946.7,1.6,60,12,0,walk,4
+feet-c,-3267.2,3946.7,-3262,3944.5,1.6,60,12,0,walk,4

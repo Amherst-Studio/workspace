@@ -1,0 +1,53 @@
+{
+  "name": "Bistro 63 and Moge Tee building",
+  "record_id": "toa-9689",
+  "position": [
+    -368,
+    1473
+  ],
+  "year": "1965",
+  "architect": null,
+  "storeys": "2",
+  "height_m": 9.4,
+  "plan_shape": "Small joined commercial building, west face on North Pleasant Street.",
+  "structure": null,
+  "cladding": {
+    "materials": "Brick and painted brick",
+    "colours": {
+      "primary": "dark red at Bistro 63, cream at Moge Tee (game data)",
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Sash over shop glazing",
+    "rhythm": "Moge Tee 3 bays over 8.7 m, Bistro 63 4 bays over 9.6 m",
+    "proportion_glass": null
+  },
+  "ground_floor": "Two separate restaurant fronts, a barber behind",
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Stepped, broken plan",
+    "Signs: Bistro 63, Moge Tee"
+  ],
+  "surroundings": "East side of North Pleasant Street between Main Street and Kellogg Avenue.",
+  "sources": [
+    "scripts/district-plan.mjs and scripts/district.mjs (the game's current hand-made fronts, read; period blend, not a survey)",
+    ".cache/downtown.osm (OpenStreetMap names and positions, read)"
+  ],
+  "confidence": {
+    "position": "record (measured)",
+    "height_m": "record (measured)",
+    "name": "read (OSM)",
+    "storeys": "record and game data",
+    "cladding": "game data, not surveyed",
+    "window_pattern": "game data",
+    "roof": "unknown",
+    "year": "record"
+  },
+  "notes": "Record year 1965."
+}

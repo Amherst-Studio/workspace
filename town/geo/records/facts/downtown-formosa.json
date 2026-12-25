@@ -1,0 +1,51 @@
+{
+  "name": "Main Street low restaurant building (Formosa, Balance)",
+  "record_id": "toa-9568",
+  "position": [
+    -292,
+    1558
+  ],
+  "year": "1850",
+  "architect": null,
+  "storeys": "1 to 2 (game draws one storey; record says 2.0, 8.8 m)",
+  "height_m": 8.8,
+  "plan_shape": "Irregular low building; south face on Main Street.",
+  "structure": null,
+  "cladding": {
+    "materials": "Unknown; game uses brown brick",
+    "colours": {
+      "primary": "brown (game data)",
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Shop glazing",
+    "rhythm": "Game: 4 bays over 15.7 m and 3 over 9.3 m on the south",
+    "proportion_glass": null
+  },
+  "ground_floor": "Restaurant front",
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Low break in the Main Street wall east of Lincoln Block",
+    "Signs: Formosa, Balance"
+  ],
+  "surroundings": "North side of Main Street, east of the corner blocks.",
+  "sources": [
+    "scripts/district-plan.mjs and scripts/district.mjs (the game's current hand-made fronts, read; period blend, not a survey)",
+    ".cache/downtown.osm (OpenStreetMap names and positions, read)"
+  ],
+  "confidence": {
+    "position": "record (measured)",
+    "height_m": "record (measured)",
+    "name": "read (OSM)",
+    "storeys": "conflict between sources",
+    "cladding": "guessed",
+    "roof": "unknown"
+  },
+  "notes": "Exterior not described by any source read."
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Hampden Dining Commons, UMass Amherst (Southwest; no longer operating as a dining hall per search snippet)",
+  "position": [-1211, 790],
+  "year": null,
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": {
+      "primary": null,
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Not enough sourced detail to name recognisable features. Model as a generic Southwest dining block until a source is found."
+  ],
+  "surroundings": "Within the Southwest Residential Area, next to Berkshire and Hampshire dining commons (search snippet only).",
+  "sources": [],
+  "confidence": {
+    "name": "read (search snippet only; not opened)",
+    "position": "read (task input)",
+    "year": "unknown; no source found",
+    "architect": "unknown; no source found",
+    "storeys": "unknown",
+    "height_m": "unknown",
+    "plan_shape": "unknown",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "unknown",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "unknown",
+    "surroundings": "search snippet only"
+  },
+  "notes": "A UMass search snippet says Hampden is no longer operating as a dining hall and that JCJ evaluated converting it into a student commons (JCJ project page, not opened). No year, architect or geometry was read. Opening the JCJ project page or UMass Planning, Design and Construction building book entry for Hampden is the next step."
+}

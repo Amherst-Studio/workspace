@@ -1,0 +1,44 @@
+{
+  "name": "Engineering Laboratory II (ELab II), UMass Amherst",
+  "position": [-1329, -486],
+  "year": 2004,
+  "architect": null,
+  "storeys": "ground through third level (read: multiple levels)",
+  "height_m": null,
+  "plan_shape": "57,000 gross sq ft (read); 190-seat lecture hall",
+  "structure": null,
+  "cladding": {
+    "materials": [],
+    "colours": {"value": null, "guess_hex": null, "note": "Materials not stated in the page read."}
+  },
+  "window_pattern": {"type": null, "rhythm": null, "glass_proportion": null},
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {"type": null, "colour": null, "equipment": []},
+  "signature": [
+    "Multi-level research laboratory block, ground to third level (read)",
+    "190-seat lecture hall (read)",
+    "Materials, bioengineering and environmental labs (read)"
+  ],
+  "surroundings": "Next to Marston Hall and Marcus Hall per the brief. Labs in materials, bioengineering and environmental engineering (read).",
+  "sources": [
+    "https://www.umass.edu/engineering/75th-Buildings"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (game map reference)",
+    "year": "read",
+    "architect": "unknown",
+    "storeys": "read (multiple levels, ground through third)",
+    "height_m": "unknown",
+    "plan_shape": "read (57,000 gross sq ft)",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "unknown",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "read"
+  },
+  "notes": "Architect and facade materials not found. The 1964 'ELab' is a separate building. Obtain drawings or a facade photo for the cladding."
+}

@@ -1,0 +1,57 @@
+{
+  "name": "UMass Amherst Recreation Center",
+  "position": [-1373, 129],
+  "year": 2009,
+  "architect": "Sasaki Associates (structural engineer: LeMessurier Consultants)",
+  "storeys": 3,
+  "height_m": null,
+  "plan_shape": "open plan interior, sits on a public concourse linking residential and academic areas (search snippet, not fetched)",
+  "structure": {
+    "type": "steel",
+    "roof": "three triangular steel tube trusses, each about 15 ft (4.6 m) deep, spanning 120 ft (36.6 m)"
+  },
+  "cladding": {
+    "materials": ["aluminium exterior solar shading devices", "fritted glazing"],
+    "colours": {"value": null, "guess_hex": null, "note": "Not stated in the UMass page read."}
+  },
+  "window_pattern": {
+    "type": "fritted glazing with exterior aluminium solar shading",
+    "rhythm": null,
+    "glass_proportion": null
+  },
+  "ground_floor": null,
+  "entrances": ["West Entrance and East Entrance (photo captions only; no detail)"],
+  "roof": {
+    "type": "trussed steel roof structure, covering type not stated",
+    "colour": null,
+    "equipment": ["241 kW rooftop photovoltaic array"]
+  },
+  "signature": [
+    "Three triangular steel truss roof bays, 15 ft deep, spanning 120 ft (read)",
+    "Exterior aluminium solar shading fins paired with fritted glass (read)",
+    "Rooftop photovoltaic array, 241 kW (read)",
+    "Three-storey volume with an open interior and visual connections through the building (search snippet)",
+    "Overlooks the athletic fields (search snippet)"
+  ],
+  "surroundings": "Next to the athletic fields and the residential and academic areas, on a public concourse. Game map reference [-1373, 129] is taken as the second Physical Plant and Recreation Center position; the brief does not say which building each pair belongs to, so this is an assumption.",
+  "sources": [
+    "https://www.umass.edu/planning-design-construction/book/recreation-center-2009"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "guessed (assignment of the second coordinate)",
+    "year": "read",
+    "architect": "read",
+    "storeys": "read",
+    "height_m": "unknown",
+    "plan_shape": "search snippet",
+    "structure": "read",
+    "cladding": "read (materials), colours unknown",
+    "window_pattern": "read (type), proportion unknown",
+    "ground_floor": "unknown",
+    "entrances": "read (captions only)",
+    "roof": "read",
+    "signature": "read"
+  },
+  "notes": "Search snippets (not fetched) put the building at about 120,000 sq ft and a cost of $38M to $50M; the sources disagree and are not recorded as facts here. Athletic Business (athleticbusiness.com) and nv5.com pages were only seen in search results."
+}

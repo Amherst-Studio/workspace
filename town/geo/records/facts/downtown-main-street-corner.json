@@ -1,0 +1,58 @@
+{
+  "name": "Main Street and North Pleasant Street corner blocks (Cook's Block, Holland, Marsh, Nash, Lincoln, Thompson fronts)",
+  "record_id": "toa-9583",
+  "position": [
+    -352,
+    1560
+  ],
+  "year": "Cook Block about 1840 (Digital Amherst, read), upper floors partly rebuilt after an 1881 fire (search summary). Lincoln Block finished 1910 (search summary). Record year 1850.",
+  "architect": null,
+  "storeys": "3 (record and game data)",
+  "height_m": 17.7,
+  "plan_shape": "One record holding several joined blocks: south fronts on Main Street, west fronts on North Pleasant, rear wings.",
+  "structure": null,
+  "cladding": {
+    "materials": "Brick",
+    "colours": {
+      "primary": "red at Cook's and Lincoln, cream at Holland and Nash, brown at Marsh, dark red at Thompson (game data)",
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Upper sash windows",
+    "rhythm": "Game bay counts, west to east on Main Street: Cook 10 over 26.6 m, Holland 3 over 6.9 m, Marsh 3 over 7.7 m, Nash 8 over 21.2 m, Lincoln 9 over 20.7 m. North Pleasant: Cook return 5 over 15.7 m, Thompson 11 over 27.4 m.",
+    "proportion_glass": null
+  },
+  "ground_floor": "Continuous shop fronts with fascia signs, striped awnings at several, book shelves seen through the Amherst Books glass (screenshots, read).",
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Tallest corner block with bracketed cornice and a raised centre gable on Cook's Block (game data)",
+    "Marsh front: dark middle bays between stone piers",
+    "Signs: Subway, Amherst Books, Russell's, Pasta e Basta, Insomnia Cookies, Clay's, Crazy Noodles, Amethyst Gems, LimeRed, The Taste, MoMo, Kwench, Asian Taste"
+  ],
+  "surroundings": "North side of Main Street facing Town Hall and the Common; east side of North Pleasant Street.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Amherst_Central_Business_District",
+    "https://digitalamherst.org/exhibits/show/physical_landscape/development",
+    "https://www.digitalamherst.org/items/show/407",
+    "scripts/district-plan.mjs and scripts/district.mjs (the game's current hand-made fronts, read; period blend, not a survey)",
+    ".cache/downtown.osm (OpenStreetMap names and positions, read)"
+  ],
+  "confidence": {
+    "position": "record (measured)",
+    "height_m": "record (measured)",
+    "name": "read (OSM shops, game data)",
+    "year": "read for Cook; others from search summaries or record",
+    "storeys": "record",
+    "window_pattern": "game data, not surveyed",
+    "cladding": "game data and screenshots, not surveyed",
+    "roof": "unknown",
+    "architect": "unknown"
+  },
+  "notes": "No laser roof. Block names Marsh, Holland, Nash, Thompson come from the game data."
+}

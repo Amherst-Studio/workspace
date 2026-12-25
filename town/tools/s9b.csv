@@ -1,0 +1,9 @@
+name,eyeX,eyeZ,aimX,aimZ,eyeHeightAboveGround,fovDegrees,hour,weather,mode,settleSeconds
+a_dusk,494.2,1003.5,489.4,1043.2,2,60,18.3,0,drive,5
+home-neighbors,655,-1075,630,-1050,1.7,65,13,0,free,5
+np-night,-389.5,1568.0,-392.0,1500.0,1.7,55,21,0,walk,5
+home-night,677.22,-1038.06,663.6,-1018.4,1.46,56,20,0,free,6
+farm-field,-4600.0,2752.0,-4545.0,2795.0,1.7,65,16,0,free,6
+front-lawn,-578,2262,-594,2270,1.5,60,13,0,walk,5
+cherry-home,670,-1030,662,-1016,1.6,60,13,0,walk,6
+s-night,-784.2,4053.8,-760.6,4052.7,1.7,65,21,0,free,6

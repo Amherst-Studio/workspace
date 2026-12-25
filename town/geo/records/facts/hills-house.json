@@ -1,0 +1,56 @@
+{
+  "name": "Henry F. Hills House North and South (Hills dormitories, Central Residential Area; demolished)",
+  "position": [-563, 263],
+  "year": "1960 (Gazette search snippet; the 'Hills Building' at 111 Thatcher Road was built 1960 as a dormitory)",
+  "architect": null,
+  "storeys": "Four (Gazette search snippet describes a four-storey building; not confirmed on a page read)",
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": {
+      "primary": null,
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Demolished building: the site is no longer a dormitory, so model it as the replacement use if one is confirmed, or as a 1960s four-storey dorm block only if the game needs a standing building.",
+    "Four-storey height (search snippet only) makes it lower than the Southwest towers.",
+    "Thatcher Road and North Pleasant Street frontage (search snippet only)."
+  ],
+  "surroundings": "Central Residential Area (search snippet only: Hills North and South are in Central, not Orchard Hill).",
+  "sources": [
+    "https://en.wikipedia.org/wiki/List_of_University_of_Massachusetts_Amherst_residence_halls"
+  ],
+  "confidence": {
+    "name": "read as a search snippet; the Wikipedia list fetched did NOT mention Hills House, so the name rests on search snippets only",
+    "position": "read (task input); the game coordinates may point to a site rather than a standing building",
+    "year": "1960 from a search snippet (Gazette, not opened: HTTP 403)",
+    "architect": "unknown",
+    "storeys": "four, from a search snippet only",
+    "height_m": "unknown",
+    "plan_shape": "unknown",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "unknown",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "guessed",
+    "surroundings": "search snippet only"
+  },
+  "notes": "Conflicting demolition dates: one search snippet (Wikipedia list mirror) says late 2017; a UMass news snippet says the site was razed 'earlier this year' with a parking area planned. Not resolved. The Wikipedia list page actually fetched did not mention Hills, so the demolition claim is unverified. Check the UMass news article or MACRIS before modelling a demolition."
+}

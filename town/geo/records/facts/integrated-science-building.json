@@ -1,0 +1,55 @@
+{
+  "name": "Integrated Science Building (ISB), UMass Amherst",
+  "position": [-811, -276],
+  "year": "2009 (opened for classes Feb 2009; dedicated 14 Sep 2009)",
+  "architect": "Payette Associates, Inc. (Boston); Robert J. Schaeffner principal-in-charge, Barry Shiel project manager",
+  "storeys": {"total": null, "atrium_south_wall": 4, "plans_shown": "Levels 1 to 4"},
+  "height_m": null,
+  "plan_shape": "Not stated. Terminates a new pedestrian spine and shapes a courtyard facing a new campus green.",
+  "structure": null,
+  "cladding": {
+    "materials": "steel, glass, aluminium, terracotta facade",
+    "colours": {
+      "atrium_terracotta_rods": "#8a8a85 (guessed mid grey; source says only 'gray')"
+    }
+  },
+  "window_pattern": {
+    "type": "glazed central atrium screened by terracotta rods; large glazed south wall",
+    "rhythm": "Gray terracotta rods run across the glazed atrium; exact spacing not stated",
+    "proportion_glass": null
+  },
+  "ground_floor": "Atrium is the main public space and the principal pedestrian route through the building (Payette).",
+  "entrances": "Not specifically described. Atrium acts as the main entry route.",
+  "roof": {"type": null, "colour": null, "equipment": null},
+  "signature": [
+    "Multistory central atrium (the 'interaction engine') open to a new campus green",
+    "Four-storey glazed south wall of the atrium, a large window onto the campus",
+    "Gray terracotta rods screening the atrium glass",
+    "Three bamboo 'treehouse' boxes inside the atrium for meeting and studying",
+    "Mixed steel, glass, aluminium and terracotta skin chosen to harmonise with neighbouring buildings"
+  ],
+  "surroundings": "Built beside a new pedestrian spine and campus green. Physically connected to Goessmann Laboratory by a second-floor walkway and tunnels, per a UMass news snippet.",
+  "sources": [
+    "https://www.payette.com/project/umassamherstisb/",
+    "https://www.archdaily.com/159944/umass-amherst-integrated-science-building-payette",
+    "https://www.umass.edu/planning-design-construction/book/export/html/99"
+  ],
+  "source_notes": "Payette project page read directly (architect, 2009, levels, materials, atrium, treehouse boxes, 162,675 GSF). ArchDaily gives about 173,000 ft2 and a 2009 completion year; its page has little descriptive text. UMass planning book page gave 2009 and Payette as architect; it was read only up to 100,000 chars and the ISB entry was in the first part. The UMass natural sciences building page and the UMass 2009 page returned HTTP 403 and were not read. The 'gray' colour value is a guess. Cost of $114.5 million (College of Natural Sciences) and 157,000 ft2 seen in search snippets only.",
+  "confidence": {
+    "name": "read",
+    "position": "read (brief)",
+    "year": "read",
+    "architect": "read",
+    "storeys": "read (atrium four storeys; total not stated)",
+    "height_m": "unknown",
+    "plan_shape": "read (partial)",
+    "structure": "unknown",
+    "cladding": "read (materials); colours guessed except 'gray' terracotta",
+    "window_pattern": "read (atrium and south wall)",
+    "ground_floor": "read (partial)",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "read (atrium, treehouses, terracotta rods, south wall)",
+    "surroundings": "read (partial) and snippet"
+  }
+}

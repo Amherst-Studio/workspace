@@ -1,0 +1,44 @@
+{
+  "name": "Marston Hall (Main Engineering Building), UMass Amherst",
+  "position": [-1185, -450],
+  "year": 1954,
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "built in two phases, leaving one wall exposed for four years (read)",
+  "structure": null,
+  "cladding": {
+    "materials": ["brick (1954 photo caption)"],
+    "colours": {"value": null, "guess_hex": null, "note": "No colour stated."}
+  },
+  "window_pattern": {"type": null, "rhythm": null, "glass_proportion": null},
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {"type": null, "colour": null, "equipment": []},
+  "signature": [
+    "Brick facade (read, 1954 caption)",
+    "Two-phase build with one exposed wall for four years (read)",
+    "Main Engineering Building for the College of Engineering (read)"
+  ],
+  "surroundings": "Houses the Dean of Engineering and parts of Civil and Environmental, Mechanical and Industrial, and Electrical and Computer Engineering (read, UMass Engineering page). Next to Marcus Hall and Engineering Laboratory II per the brief.",
+  "sources": [
+    "https://www.umass.edu/engineering/75th-Buildings"
+  ],
+  "confidence": {
+    "name": "read (dedication to George Marston in 1970 from search snippet only)",
+    "position": "read (game map reference)",
+    "year": "read (built 1950 to 1954, 60,000 sq ft, $1.35M)",
+    "architect": "unknown (page names none)",
+    "storeys": "unknown",
+    "height_m": "unknown",
+    "plan_shape": "read (two phases)",
+    "structure": "unknown",
+    "cladding": "read (brick), colours unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "unknown",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "read"
+  },
+  "notes": "Ask UMass Facilities or the Special Collections for the architect. The Iowa State and Brown Marston Halls in search results are different buildings and were excluded."
+}

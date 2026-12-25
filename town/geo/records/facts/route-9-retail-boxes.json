@@ -1,0 +1,62 @@
+{
+  "name": "Large single-tenant retail boxes on Route 9, Hadley (three positions; individual tenants not mapped to positions)",
+  "position": [-4013, 3996],
+  "positions_also": [[-3035, 3336], [-3059, 3929]],
+  "year": "Partly read: Walmart store opened Feb 2000 (Wikipedia mirror, read); Home Depot at Hadley Corner opened 2009 (archived Wikipedia infobox, read); Aldi at Hadley Corner opened 23 Jan 2011 (search snippet). Which box sits at which position is not established.",
+  "architect": null,
+  "storeys": "One storey (typical of big-box retail; not read for these specific buildings, so guessed)",
+  "height_m": null,
+  "plan_shape": "Large rectangular single-tenant boxes with parking fields in front (guessed from the typical form; not read)",
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": {
+      "primary": null,
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Few or no windows on the big-box sides (guessed)",
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": "Single-level sales floor with large entrance vestibules (guessed)",
+  "entrances": "Front entrance on the parking side (guessed)",
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Single-storey rectangular box set back behind a large surface car park on Route 9 (guessed from the big-box type; no plan read).",
+    "Walmart store attached to the east end of the Mountain Farms strip, opened Feb 2000 (Wikipedia mirror, read); model as part of the Mountain Farms strip if the position matches.",
+    "Home Depot at Hadley Corner, 350 Russell Street, opened 2009 (archived Wikipedia infobox, read; address from a Home Depot listing).",
+    "Aldi at Hadley Corner, opened Jan 2011 (search snippet, read; not opened on a page).",
+    "Route 9 corridor in Hadley shaped by a 2006 Town Meeting cap of 75,000 sq ft on retail building size (Gazette search snippet, read; the cap was under review in later Planning Board discussion)."
+  ],
+  "surroundings": "Route 9 corridor, Hadley; Russell Street frontage. Hadley site-plan review requires a Planning Board approval and waivers are possible (PVPC summary and Gazette snippets, read).",
+  "sources": [
+    "https://www.wikipedia.org/wiki/Mountain_Farms_Mall (mirror read via search snippet)",
+    "https://www.homedepot.com/l/Hadley/MA/Hadley/01035/8452 (store listing, search snippet only)",
+    "https://www.pvpc.org/sites/default/files/files/PVPC-Commercial%20Site%20Plan%20Review.pdf (search snippet only)",
+    "https://gazettenet.com/?p=438037 (Gazette search snippet on the HomeGoods and 75,000 sq ft cap; not opened)"
+  ],
+  "confidence": {
+    "name": "guessed (generic label for three positions; tenant identity per position not established)",
+    "position": "read (task input)",
+    "year": "partly read (Walmart 2000, Home Depot 2009, Aldi 2011 from snippets and mirrors; not opened on primary pages)",
+    "architect": "unknown",
+    "storeys": "guessed",
+    "height_m": "unknown",
+    "plan_shape": "guessed",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "guessed",
+    "ground_floor": "guessed",
+    "entrances": "guessed",
+    "roof": "unknown",
+    "signature": "mostly guessed; the store years are read from snippets",
+    "surroundings": "partly read"
+  },
+  "notes": "The brief names three positions without tenants, so the record covers them together. The map position of each tenant is unknown. The 75,000 sq ft cap is a planning rule, not a building measurement. No MACRIS form or Planning Board approval for a specific box was read. Confirm tenants per position from Google Maps or the Hadley Planning Board minutes before modelling."
+}

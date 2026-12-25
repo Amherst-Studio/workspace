@@ -1,0 +1,58 @@
+{
+  "name": "Orchard Hill residence halls (Dickinson, Webster, Grayson, Field), UMass Amherst",
+  "position": [-308, -217],
+  "year": "1964 (search snippet; area completed 1964 on the site of an old apple orchard)",
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": {
+      "primary": null,
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Four separate residence halls named for poets and writers (Emily Dickinson, Webster, David Grayson, Eugene Field) on one hillside site.",
+    "Former apple orchard setting (search snippet only), so the ground is an open lawn with trees rather than a paved plaza.",
+    "Pavilion (Spring 2025, about 1,600 sq ft, trellis-covered deck and stone patio) sits in the Orchard Hill area; a UMass page lists it, not part of the 1964 buildings.",
+    "Architect and storey counts not found; model as low-rise residence blocks until sourced."
+  ],
+  "surroundings": "Orchard Hill is a separate residential area from Southwest and Central. Pavilion (2025) is in the area (UMass planning page, read).",
+  "sources": [
+    "https://www.umass.edu/planning-design-construction/book/export/html/99",
+    "https://en.wikipedia.org/wiki/List_of_University_of_Massachusetts_Amherst_residence_halls"
+  ],
+  "confidence": {
+    "name": "read (Wikipedia list: four Orchard Hill buildings)",
+    "position": "read (task input)",
+    "year": "1964 from search snippet only",
+    "architect": "unknown (no source names it)",
+    "storeys": "unknown",
+    "height_m": "unknown",
+    "plan_shape": "unknown",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "unknown",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "mostly guessed; hall names read",
+    "surroundings": "read for Pavilion; orchard setting from search snippet"
+  },
+  "notes": "Hills House (the 'Hills' entry in this batch) is not in Orchard Hill; see hills-house.json. The 2025 Pavilion is not a dormitory."
+}

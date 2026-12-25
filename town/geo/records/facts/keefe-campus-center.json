@@ -1,0 +1,54 @@
+{
+  "name": "Harry Keefe Campus Center (Keefe Campus Center), Amherst College",
+  "position": [-71, 1902],
+  "year": "Decision letter 28 January 1985; finished fall 1987; dedicated to Harry Keefe '43 in 2000 (amherstiana)",
+  "architect": "Perry, Dean, Rogers and Partners (amherstiana)",
+  "storeys": "Not stated",
+  "height_m": null,
+  "plan_shape": "Free-standing building east of Mead Hall, close to Eden (read)",
+  "structure": "Not stated",
+  "cladding": {
+    "materials": "Not stated in sources read",
+    "colours": "Not stated. A 'yellow exterior' is mentioned on the page only as a feature borrowed from the Octagon, not as this building's colour"
+  },
+  "window_pattern": {
+    "type": "Not stated",
+    "rhythm": "Not stated",
+    "proportion_glass": "Not stated"
+  },
+  "ground_floor": "Rectilinear arcades at ground level (read from Amherst Student quote, May 1986, on amherstiana)",
+  "entrances": "Not stated",
+  "roof": {
+    "type": "Not stated",
+    "colour": "Not stated",
+    "equipment": "Not stated"
+  },
+  "signature": [
+    "Neo-classical exterior with rectilinear arcades to match Fayerweather's arches (read, quoting The Amherst Student 1986)",
+    "Incorporates design elements from several other campus buildings (read)",
+    "Free-standing, east of Mead Hall, close to Eden (read)",
+    "Ground-floor arcades are the most distinctive feature noted; roof and materials not described"
+  ],
+  "surroundings": "Free-standing on the campus core, east of Mead and close to Eden; near Valentine Hall (read).",
+  "sources": [
+    "https://www.amherstiana.org/campus/campus_center.html"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief; shared with Valentine Hall, assumption)",
+    "year": "read",
+    "architect": "read",
+    "storeys": "not found (null)",
+    "height_m": "not found (null)",
+    "plan_shape": "read (partial)",
+    "structure": "not found (null)",
+    "cladding": "not found (null)",
+    "window_pattern": "not found (null)",
+    "ground_floor": "read (arcades)",
+    "entrances": "not found (null)",
+    "roof": "not found (null)",
+    "signature": "read",
+    "surroundings": "read (partial)"
+  },
+  "unresolved": ["storeys", "height", "cladding materials and colours", "roof", "window pattern", "entrances"]
+}

@@ -1,0 +1,58 @@
+{
+  "name": "Bartlett Hall, UMass Amherst",
+  "position": [-1124, 232],
+  "year": "1959 (read, Lost UMass archive). Built on the site of the old Drill Hall (read).",
+  "architect": "Shepley & Bulfinch (read, one source only: Lost UMass archive; not corroborated and flagged for verification against an official UMass record).",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "Described as convoluted in layout (read). Massing not described.",
+  "structure": "Described as poorly constructed and needing added support braces to stand (read). Material not stated.",
+  "cladding": {
+    "materials": "Not explicitly stated (read: brick is described for other campus buildings, which only suggests Bartlett may differ; not confirmed).",
+    "colours": {
+      "primary": null,
+      "note": "Wall colour not stated. Windows in the Gender Studies wing are described as blue and clear (read, for that wing only)."
+    }
+  },
+  "window_pattern": {
+    "type": "Decorative blue and clear windows in the wing occupied by the Gender Studies Department (read, that wing only).",
+    "rhythm": "Not described.",
+    "proportion_of_glass": null
+  },
+  "ground_floor": "Not described.",
+  "entrances": [],
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null,
+    "note": "Not described in any source read."
+  },
+  "signature": [
+    "First modernist-style building on campus; described with a simple facade (read, Lost UMass archive).",
+    "Decorative blue and clear windows on the Gender Studies wing (read).",
+    "Stands on the former Drill Hall site, on the lawn across from the Old Chapel where Goodell's 1935 library faced (read)."
+  ],
+  "surroundings": "Across from the Old Chapel on Lincoln Avenue; the same lawn that held the 1935 Goodell Library's neighbour (read).",
+  "sources": [
+    "https://lostumass.omeka.net/items/show/4 (read)",
+    "https://lostumass.omeka.net/exhibits/show/goodell-library/goodell-serves-the-university-/construction (read, lawn context)",
+    "https://www.umass.edu/news/article/campus-walking-tour-traverse-brutalist-heritage-and-history-umass-amherst-oct-13 (search summary only)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "given by task",
+    "year": "read (one source)",
+    "architect": "read (one source only, unverified)",
+    "storeys": "not found",
+    "height_m": "not found",
+    "plan_shape": "partial, layout read; massing not found",
+    "structure": "partial, construction quality read; material not found",
+    "cladding": "materials not found; colours not found",
+    "window_pattern": "partial, blue and clear windows read for one wing only",
+    "ground_floor": "not found",
+    "entrances": "not found",
+    "roof": "not found",
+    "signature": "partly read",
+    "surroundings": "read"
+  }
+}

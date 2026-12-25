@@ -1,0 +1,50 @@
+{
+  "name": "Goessmann Laboratory, UMass Amherst",
+  "position": [-1029, -349],
+  "year": "Original building ready for use fall 1924 (plans from 1922, per a UMass history site seen in search snippets, not opened); rear north addition 1958/59 (75th Buildings page)",
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": null
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {"type": null, "colour": null, "equipment": null},
+  "signature": [
+    "Named for Charles Goessmann, Massachusetts agricultural and food chemist",
+    "Part of the Ellis Drive Historical Area, one of the university's earliest laboratory groups (Wikipedia)",
+    "Rear north elevation has a 1958/59 addition built for chemical engineering"
+  ],
+  "surroundings": "Ellis Drive Historical Area, among the earliest UMass laboratory buildings; still in research use (Wikipedia). Newer Physical Sciences Building connects to Goessmann by a second-floor walkway and tunnels (UMass news snippet).",
+  "sources": [
+    "https://www.umass.edu/engineering/75th-Buildings",
+    "https://en.wikipedia.org/wiki/Ellis_Drive_Historical_Area"
+  ],
+  "source_notes": "Neither page gives the architect, storeys, materials, colours or original-building date. The 1924 date is from a search snippet to a UMass history site I did not open. No MACRIS record was reached (mhc-macris.net not opened), so architect of record and inventory number are unknown. A 1898 date seen in one search result belonged to a different building.",
+  "confidence": {
+    "name": "read",
+    "position": "read (brief)",
+    "year": "snippet only (1924) and read (1958/59)",
+    "architect": "unknown",
+    "storeys": "unknown",
+    "height_m": "unknown",
+    "plan_shape": "unknown",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "unknown",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "read (name, Ellis Drive area, 1958/59 addition)",
+    "surroundings": "read"
+  }
+}

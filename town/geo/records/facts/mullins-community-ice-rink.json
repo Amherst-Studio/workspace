@@ -1,0 +1,48 @@
+{
+  "name": "Mullins Community Ice Rink (Mullins Community Ice Center), attached to Mullins Center, UMass Amherst",
+  "position": [-1563, -51],
+  "year": 1993,
+  "architect": "not separately confirmed; sources describe the complex as shared with Mullins Center (Cambridge Seven Associates per Wikipedia, conflicting Miller Dyer Spears per Acentech). Unresolved.",
+  "storeys": "not stated (guess: single storey rink hall)",
+  "height_m": "not stated (guess: 12-15 m)",
+  "plan_shape": "guess: rectangular rink hall attached to the north side of the Mullins Center bowl",
+  "structure": "not stated (guess: long-span steel or timber roof over the ice pad)",
+  "cladding": {
+    "materials": "not stated (guess: brick or metal panel to match the arena)",
+    "colours": "guess: #8c3b2e (brick) with #b8bcc0 (metal panel)"
+  },
+  "window_pattern": {
+    "type": "not stated (guess: few high clerestory openings)",
+    "rhythm": "guess: unequal, sparse",
+    "proportion_of_glass": "guess: 10-20 percent"
+  },
+  "ground_floor": "not stated (guess: skate entrance and lobby at ground level)",
+  "entrances": "not stated (guess: entrance from the shared Mullins Center plaza)",
+  "roof": {
+    "type": "not stated (guess: low-pitched gable or shallow vault)",
+    "colour": "guess: #6d7277",
+    "equipment": "guess: refrigeration plant on roof or in mechanical room"
+  },
+  "signature": [
+    "Attached to the north side of the Mullins Center arena (read)",
+    "Permanent ice surface used for recreational skating and intercollegiate hockey practice (read)",
+    "Lower, flatter silhouette than the main arena bowl (guess)",
+    "Shares the brick and metal palette of the arena (guess)"
+  ],
+  "surroundings": "Western edge of UMass Amherst campus, on Commonwealth Avenue, beside Mullins Center (read).",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Mullins_Center (read: complex context)",
+    "https://www.umass.edu/recwell/about/recwell-through-years (read: no rink entry)",
+    "https://arena-guide.com/arena/mullins-center-community-ice-rink/ (search snippet only, not read)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (from game map reference)",
+    "year": "guessed (taken from complex opening; not confirmed for the rink)",
+    "architect": "unresolved",
+    "all geometry, cladding, roof, windows": "guessed",
+    "signature": "partly read, partly guessed",
+    "surroundings": "read"
+  },
+  "notes": "No dedicated build record for the rink was found. Treat its year and architect as the complex's, pending verification."
+}

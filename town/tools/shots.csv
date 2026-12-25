@@ -1,0 +1,19 @@
+# Shot list for: Amherst -amherstTest -shotTour   (AMHERST_SHOTS=this file, AMHERST_OUTPUT=folder for the PNGs)
+# Map metres: x east, z south. weather: 0 fair, 1 overcast, 2 rain, 3 valley fog.
+# mode: drive = car on the lane ahead of the eye, chase camera. walk = traveler 3 m ahead of the eye, third person.
+#       free = fixed camera at the eye (height and fov apply), looking at the aim point. Height and fov are ignored otherwise.
+name,eyeX,eyeZ,aimX,aimZ,eyeHeightAboveGround,fovDegrees,hour,weather,mode,settleSeconds
+cherry-morning,697.0,-1041.8,670.6,-1040.0,1.7,55,9,0,drive,4
+cherry-dusk,646.3,-1072.6,656.8,-1048.3,1.7,55,18.5,0,drive,4
+cherry-night,697.0,-1041.8,670.6,-1040.0,1.7,55,22,0,drive,5
+cherry-rain,631.4,-1095.9,649.7,-1088.3,1.7,55,13,2,drive,6
+main-street-noon,-367.5,1601.6,-399.0,1585.0,1.7,55,12,0,walk,4
+north-pleasant-night,-389.5,1568.0,-392.0,1500.0,1.7,55,21,0,walk,5
+umass-pond-morning,-1021.0,113.0,-933.0,42.0,1.7,55,10,0,walk,4
+college-quad-afternoon,-201.0,2112.0,-230.0,2125.0,1.7,55,16,1,walk,4
+south-beach-mist,-174.6,-2900.0,-181.0,-2935.0,1.7,55,8,3,walk,5
+route9-signal-evening,-2747.0,3446.2,-2706.8,3419.5,1.7,55,17.5,0,drive,5
+eastman-signal-night,-50.6,-903.0,-54.0,-944.0,1.7,55,23,0,drive,5
+wildwood-school-run,78.1,297.7,113.0,269.2,1.7,55,8.25,0,drive,4
+kerb-closeup,-400.46,1416.5,-396.88,1420.65,1.2,50,15,0,free,3
+pine-street-woods,-566.0,-2319.0,-519.8,-2325.7,1.7,55,16,0,drive,4

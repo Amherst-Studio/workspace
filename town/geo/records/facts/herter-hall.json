@@ -1,0 +1,59 @@
+{
+  "name": "Herter Hall, UMass Amherst",
+  "position": [-1006, 283],
+  "year": "1969 per UMass Brut campus architecture page (read). 1968 per a UMass news item (read, search summary). Sources disagree by one year.",
+  "architect": "Coletti Brothers (read, both UMass Brut and UMass news item).",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "Not described in any source read.",
+  "structure": "Brutalist-style building (read, Amherst Indy and UMass sources). The concrete structure is implied by the style but not confirmed for this building (guessed).",
+  "cladding": {
+    "materials": "Not stated for this building. A student blog post describes its exterior as a rough, cement-like appearance (read, low-authority). Concrete finish is a guess.",
+    "colours": {
+      "primary": null,
+      "note": "No colour found in any public source read."
+    }
+  },
+  "window_pattern": {
+    "type": "Not described in any source read.",
+    "rhythm": "Not described.",
+    "proportion_of_glass": null
+  },
+  "ground_floor": "Not described.",
+  "entrances": [],
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null,
+    "note": "Not described in any source read."
+  },
+  "signature": [
+    "Brutalist-style building on campus (read).",
+    "Rough, cement-like exterior appearance (read, student blog only; treat as low confidence).",
+    "Described by a UMass tour guide as the unsung workhorse of campus (read, search summary). Not a physical feature; context only."
+  ],
+  "surroundings": "Near Whitmore Administration Building; listed together with Tobin Hall in UMass news material (read).",
+  "sources": [
+    "https://www.sites.google.com/umass.edu/umassbrut/umass-architecture (read)",
+    "https://www.umass.edu/news/article/tour-and-exhibitions-highlight-brutalist-architecture-campus (search summary only, Coletti 1968)",
+    "https://www.amherstindy.org/2022/12/30/amherst-history-month-by-month-brutalist-buildings-in-amherst/ (read)",
+    "https://www.concrete.org/portals/0/files/pdf/webinars/ws_F23_Shrank.pdf (search summary only; findings not read)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "given by task",
+    "year": "read, with conflict 1968 vs 1969",
+    "architect": "read",
+    "storeys": "not found",
+    "height_m": "not found",
+    "plan_shape": "not found",
+    "structure": "style read; structure guessed",
+    "cladding": "finish guessed; colours not found",
+    "window_pattern": "not found",
+    "ground_floor": "not found",
+    "entrances": "not found",
+    "roof": "not found",
+    "signature": "partly read (low-authority blog)",
+    "surroundings": "read"
+  }
+}

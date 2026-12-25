@@ -1,0 +1,60 @@
+{
+  "name": "Mountain Farms Mall (335 Russell Street, Hadley, MA; now a big-box strip)",
+  "position": [-3256, 4086],
+  "year": "1973 (first opened to the public 23 Nov 1973, Wikipedia, read). Converted to a big-box strip c.2000 to 2003 (DeadMalls, read; no exact dates).",
+  "architect": null,
+  "storeys": "One floor (Wikipedia infobox, read)",
+  "height_m": null,
+  "plan_shape": "Original was an enclosed indoor mall (DeadMalls, read). Today a linear strip of big-box stores along Route 9 frontage (DeadMalls, read). Rear structure and loading docks from the old mall remain (2023 comment, read; treat as anecdotal).",
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": {
+      "primary": null,
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": "Strip-mall ground floor with separate store entrances (inferred from the strip description; not seen in a plan). Original interior had a central indoor water feature with wooden bridges and a waterwheel; by 2001 the interior was bare concrete (DeadMalls, read; historic only).",
+  "entrances": "Separate store entrances along the strip (inferred). A natural food store sits at the far end of the property (DeadMalls, read).",
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Long single-storey strip of big-box stores in a row along Route 9 (DeadMalls, read), not a tower or enclosed mall any more.",
+    "Discount supercenter-type store attached at the east end of the strip, opened Feb 2000 (Wikipedia, read).",
+    "Rear loading docks and bare concrete service structure left from the 1973 enclosed mall, visible from behind (2023 comment, anecdotal).",
+    "Attached budget hotel built in front of the strip in 2003 (Wikipedia, read), a separate low block on the Route 9 frontage.",
+    "A fitness centre built at the rear of the mall and opened in 2008 (Wikipedia, read), adding a separate rear box."
+  ],
+  "surroundings": "Across Route 9 from Hampshire Mall (Wikipedia, read). Owners listed as S.R. Weiner and W/S Development (DeadMalls, read). Route 9 big-box context is covered in the Route 9 record.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Mountain_Farms_Mall",
+    "https://www.deadmalls.com/malls/mountain_farms_mall.html",
+    "https://amherststudent-archive.amherst.edu/current/arts/view.php%3Fyear=2004-2005&issue=05&section=arts&article=04.html (1972 article; read)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (task input)",
+    "year": "read (Wikipedia 1973-11-23; the DeadMalls page ties 1973 to a theatre, not the mall)",
+    "architect": "unknown (Wikipedia: not stated)",
+    "storeys": "read (Wikipedia infobox)",
+    "height_m": "unknown",
+    "plan_shape": "read (enclosed original; strip now), outline unknown",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "partly read; strip-entrance detail inferred",
+    "entrances": "partly read; separate store entrances inferred",
+    "roof": "unknown",
+    "signature": "mostly read; the rear-docks item is anecdotal and the store-entrance detail is inferred",
+    "surroundings": "read"
+  },
+  "notes": "Two sources disagree on the Wikipedia developer history: Wikipedia names The Pyramid Cos. as developer; DeadMalls names S.R. Weiner and W/S Development as current owners. The 2000 to 2008 store and hotel dates come from Wikipedia and were not checked against a permit record. No MACRIS form or Hadley Planning Board record for the mall was found; treat cladding and roof colours as unknown guesses for the modeller."
+}

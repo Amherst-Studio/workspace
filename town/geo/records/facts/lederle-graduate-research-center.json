@@ -1,0 +1,51 @@
+{
+  "name": "John W. Lederle Graduate Research Center (low-rise and tower), UMass Amherst",
+  "position": [-991, -480],
+  "position_note": "position is the low-rise reference point given in the brief; tower reference point is [-1043, -432]",
+  "tower_position": [-1043, -432],
+  "year": "1970s (Wikipedia says 1970s, no exact year given)",
+  "architect": null,
+  "storeys": {"tower": 16, "low_rise": null},
+  "height_m": {"tower": 64.0, "low_rise": null},
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": null
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {"type": null, "colour": null, "equipment": null},
+  "signature": [
+    "Tall slab tower of 16 floors, about 64 m to roof (210 ft), the tallest building in this cluster",
+    "Tower stands beside a lower, wider low-rise block that it is physically connected to",
+    "Houses the Science and Engineering Library in the low-rise"
+  ],
+  "surroundings": "Part of the UMass Amherst central science campus. Tower houses research laboratories, conference rooms and offices for the Departments of Astronomy, Chemistry, Mathematics, Physics and Biochemistry and Molecular Biology (Wikipedia). Also known as Lederle Tower or LGRT (search snippet).",
+  "sources": [
+    "https://en.wikipedia.org/wiki/John_W._Lederle_Graduate_Research_Center"
+  ],
+  "source_notes": "Height and 16-floor count come from search-result snippets citing Skyscraper Center (https://www.skyscrapercenter.com/building/lederle-graduate-research-tower/12260), not from a page I opened; the Wikipedia page gives 16 floors and 210 ft (64.01 m) and was read directly. Architect, date, plan, cladding and colours were not found in any page read.",
+  "confidence": {
+    "name": "read",
+    "position": "read (brief)",
+    "year": "read (vague: 1970s)",
+    "architect": "unknown",
+    "storeys": "read (tower only)",
+    "height_m": "read (tower only)",
+    "plan_shape": "unknown",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "unknown",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "guessed for the wording of the tower-and-low-rise pairing; storeys and height read",
+    "surroundings": "read"
+  }
+}

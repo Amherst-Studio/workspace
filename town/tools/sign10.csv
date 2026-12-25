@@ -1,0 +1,7 @@
+name,eyeX,eyeZ,aimX,aimZ,eyeHeightAboveGround,fovDegrees,hour,weather,mode,settleSeconds
+sign-bank,-385,1592,-414,1604,1.8,60,12,0,free,10
+sign-bank2,-392,1572,-420,1590,1.8,65,12,0,free,4
+sign-main,-330,1592,-345,1572,1.8,75,11,0,free,5
+sign-north,-400,1470,-378,1495,1.8,75,11,0,free,5
+sign-south,-384,1700,-424,1655,1.8,65,11,0,free,5
+sign-corner,-398,1585,-375,1560,1.8,75,11,0,free,5

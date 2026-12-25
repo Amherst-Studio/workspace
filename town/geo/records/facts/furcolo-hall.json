@@ -1,0 +1,62 @@
+{
+  "name": "Furcolo Hall (with former Marks Meadow Elementary teaching wing), UMass Amherst",
+  "position": [-956, -911],
+  "year": "Original building 1962 (per Acentech project page, seen in search summary only). Renovated 2016 (Spring 2016 completion; UMass Planning, Design & Construction).",
+  "architect": "Original 1962 architect: not found. Renovation 2016: Perkins+Will (designer/architect); Consigli Construction Co. (construction manager); Diversified Project Management oversaw the 2013 renovation notice.",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "Not described in any source read. Former Marks Meadow Elementary teaching wing is attached to the building (renovated together as 64,000 s/f of the total scope described in the 2013 notice; 100,000 GSF in the 2016 project).",
+  "structure": "Not stated in any source read. Concrete is a guess only for this era (see confidence).",
+  "cladding": {
+    "materials": "Not stated in any source read. Brick is a guess (guessed).",
+    "colours": {
+      "primary": null,
+      "note": "No colour found in any public source read. Do not use a colour from this record without a source."
+    }
+  },
+  "window_pattern": {
+    "type": "Not described in any source read.",
+    "rhythm": "Not described.",
+    "proportion_of_glass": null
+  },
+  "ground_floor": "Not described. The 2016 renovation page describes interior open learning areas; exterior ground floor not described.",
+  "entrances": [
+    "A UMass photo caption refers to an 'East Entry' and an 'Entry Lobby'. No text describes them (read from caption only)."
+  ],
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null,
+    "note": "Not described in any source read."
+  },
+  "signature": [
+    "Name honours John Foster Furcolo, who established the Massachusetts community college system (read).",
+    "Attached former Marks Meadow Elementary teaching wing, now part of the same building (read).",
+    "Auditorium in the former Marks Meadow space, funded by a Paul Carney gift; the one space not renovated in 2016 for lack of funds at that time (read from UMass news search summary).",
+    "Interior described by UMass as 'bright, open, and colorful' (read). This is the only colour reference found and is not an exterior colour."
+  ],
+  "surroundings": "On the UMass Amherst campus. Surroundings not described in any source read.",
+  "sources": [
+    "https://www.umass.edu/planning-design-construction/book/furcolo-hall-renovations-2016 (read)",
+    "https://www.umass.edu/planning-design-construction/book/export/html/285 (search summary only)",
+    "https://www.acentech.com/project/umass-amherst-furcolo-hall/ (search summary only, for 1962 date)",
+    "https://nerej.com/diversified-project-management-selected-by-university-of-massachusetts-building-authority-to-renovate-furcolo-hall-at-umass-amherst (search summary only, 2013 notice)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "given by task",
+    "year": "guessed for 1962 (search summary only); 2016 renovation read",
+    "architect": "renovation read; original architect not found",
+    "storeys": "not found",
+    "height_m": "not found",
+    "plan_shape": "not found",
+    "structure": "guessed",
+    "cladding": "materials guessed; colours not found",
+    "window_pattern": "not found",
+    "ground_floor": "not found",
+    "entrances": "read as captions only",
+    "roof": "not found",
+    "signature": "read (features from public text)",
+    "surroundings": "guessed"
+  }
+}

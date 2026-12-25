@@ -1,0 +1,63 @@
+{
+  "name": "Merrill House (Hampshire College)",
+  "position": [-1354, 7131],
+  "position_note": "brief gives one shared position for this pair; assigned here as best match and unverified",
+  "year": 1970,
+  "year_note": "Hampshire housing page: built 1970. Named 1970 (naming page).",
+  "architect": null,
+  "storeys": 4,
+  "storeys_note": "Each of three wings (A, B, C) has four main floors plus a basement (housing page)",
+  "height_m": null,
+  "plan_shape": "Three sections A, B and C, each with a long side and a short side forming separate halls; lounges on floors 2-4 have balconies (housing page)",
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": []
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": "Basement level below four main floors (housing page)",
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Three-wing residence (A, B, C) with four floors over a basement (housing page)",
+    "Balconies on the lounge floors 2-4 (housing page)",
+    "One of two traditional-style residence halls at Hampshire (housing page)",
+    "About 247 students in single and double rooms (housing page)",
+    "Named in 1970 for an unnamed early trustee or benefactor (naming page)"
+  ],
+  "surroundings": "Hampshire College residential quadrangle, Amherst MA (exact location not read).",
+  "sources": [
+    "https://www.hampshire.edu/housing/1014.htm",
+    "https://www.hampshire.edu/naming-buildings"
+  ],
+  "sources_not_read_only_in_search": [
+    "Hugh Stubbins and Associates 1970 plans for Hampshire College (campus chapter 3 credits 1970 plans; attribution to this hall not confirmed)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief, shared pair)",
+    "year": "read",
+    "architect": "unknown",
+    "storeys": "read (four main floors plus basement per wing)",
+    "height_m": "guessed (about 4 storeys, roughly 13-15 m)",
+    "plan_shape": "read",
+    "structure": "guessed",
+    "cladding": "guessed (brick is a guess)",
+    "window_pattern": "guessed",
+    "ground_floor": "read (basement)",
+    "entrances": "guessed",
+    "roof": "guessed",
+    "signature": "read (housing page) except material guesses",
+    "surroundings": "guessed"
+  },
+  "conflicts": [],
+  "gaps": "Housing page states no architect, exterior material, colour or façade description. The 1970 Stubbins plans are the lead; the MACRIS form would hold the real descriptors."
+}

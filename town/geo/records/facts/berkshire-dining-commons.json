@@ -1,0 +1,56 @@
+{
+  "name": "Berkshire Dining Commons, UMass Amherst (Southwest)",
+  "position": [-1230, 897],
+  "year": "Original dining facility built in the 1960s-1970s; renovation completed 08/2006 (schooldesigns.com). A search snippet gives a nine-month renovation reopening end of January 2007, which conflicts with the 2006 date.",
+  "architect": "Livermore Edwards & Associates (listed as the firm on schooldesigns.com; the original 1960s architect was not found)",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": {
+      "primary": null,
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": "Restaurant-style dining space with 850-seat capacity, 52,000 sq ft, 11 concepts (kitchens). Interior walls in warm yellows and reds (schooldesigns.com).",
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Interior-led dining hall: warm yellow and red walls with a restaurant feel, not a cafeteria (schooldesigns.com).",
+    "Eleven separate food concepts with their own kitchens visible from the servery.",
+    "Large 850-seat single room; model as a long, low, two-storey-or-less block (guessed)."
+  ],
+  "surroundings": "Within the Southwest Residential Area, beside Hampden and Hampshire dining commons (search snippet only).",
+  "sources": [
+    "https://schooldesigns.com/Projects/university-of-massachusetts-at-amherst-berkshire-dining-commons"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (task input)",
+    "year": "read for renovation (schooldesigns, 08/2006); original 1960s-70s read from same page; reopening Jan 2007 from a search snippet only (conflict noted)",
+    "architect": "read as listed firm (Livermore Edwards & Associates); not confirmed as original architect",
+    "storeys": "unknown",
+    "height_m": "unknown",
+    "plan_shape": "unknown",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "read (schooldesigns.com: 850 seats, 52,000 sq ft, 11 concepts, warm yellows and reds)",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "mostly guessed; interior facts read",
+    "surroundings": "search snippet only"
+  },
+  "notes": "Interior colours are for the dining room walls, not the exterior. No exterior colour or material was found; do not use the interior colours as cladding."
+}

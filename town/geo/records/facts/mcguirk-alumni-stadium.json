@@ -1,0 +1,54 @@
+{
+  "name": "Warren McGuirk Alumni Stadium",
+  "position": [-1788, 1406],
+  "year": 1965,
+  "architect": "Skidmore, Owings & Merrill (Gordon Bunshaft credited in a search snippet)",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "sweeping concrete bowl, raised design with lowest seats more than 12 ft (3.7 m) above ground",
+  "structure": {
+    "type": "concrete",
+    "note": "described as a sweeping concrete structure and the first major concrete stadium built in the Northeast since 1920"
+  },
+  "cladding": {
+    "materials": ["exposed concrete (structure)"],
+    "colours": {"value": null, "guess_hex": null, "note": "Stadium colours not stated in the Wikipedia article read."}
+  },
+  "window_pattern": {"type": null, "rhythm": null, "glass_proportion": null},
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": "no roof over the stands; a seasonal air-supported indoor structure was planned (2018 pledge, not built per the article)",
+    "colour": null,
+    "equipment": ["permanent lights (installed 2008)", "video scoreboard (2009)", "rebuilt two-level press box with TV and radio booths and suites"]
+  },
+  "signature": [
+    "Sweeping raised concrete bowl with the lowest seats over 12 ft above ground (read)",
+    "Two-level press box with suites on the stands (read)",
+    "Permanent light towers (read, installed 2008)",
+    "Football Performance Center at the north end, with locker rooms (read)",
+    "MinuteFan Park plaza on the east side (read)"
+  ],
+  "surroundings": "Football Performance Center at the north end, built 2014 by Perkins+Will as architect with Consigli as construction manager (read, from UMass planning page). MinuteFan Park plaza on the east side. Game map reference lists a second position [-1674, 1414]; the brief does not say whether that is part of the stadium, so it is not used.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Warren_McGuirk_Alumni_Stadium",
+    "https://www.umass.edu/planning-design-construction/book/export/html/99"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (game map reference, first pair only)",
+    "year": "read (opened 25 Sep 1965; groundbreaking 1964)",
+    "architect": "read (Wikipedia infobox)",
+    "storeys": "unknown",
+    "height_m": "unknown",
+    "plan_shape": "read",
+    "structure": "read",
+    "cladding": "read (concrete), colours unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "unknown",
+    "entrances": "unknown",
+    "roof": "read (no roof), equipment read",
+    "signature": "read"
+  },
+  "notes": "Capacity: 17,000, expandable to 21,430 (read, Wikipedia). The Wikipedia article is inconsistent on the playing surface (AstroTurf in the infobox, FieldTurf in the text). The Wikipedia article gives no colours. Perkins+Will is the Football Performance Center architect (2014), not necessarily the stadium architect."
+}

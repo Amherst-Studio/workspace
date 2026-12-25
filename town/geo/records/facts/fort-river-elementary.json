@@ -1,0 +1,65 @@
+{
+  "name": "Fort River Elementary School, Amherst MA (original 1970s building; site now occupied by the new net-zero Fort River school, opened Aug 2026)",
+  "position": [1343, 1624],
+  "year": 1973,
+  "architect": null,
+  "storeys": 1,
+  "height_m": null,
+  "plan_shape": "Original building: open-plan 1970s school, the same design as Wildwood Elementary (sources say the two are virtually identical inside and out). Layout is a wide, low, horizontal block with large undivided classrooms and windowless library and gym. Exact footprint not found in sources. Storey count is a guess. Replacement (2026): three-storey rectangular school of about 105,750 sq ft on the same site, south of the old building's footprint, with a canopy-covered parking area and playing fields.",
+  "structure": {
+    "original": "not found in sources (guessed: load-bearing masonry or steel frame with flat or low-pitch roof)",
+    "replacement": "steel frame (CTA Construction project page)"
+  },
+  "cladding": {
+    "original": "not found in sources. Guessed: brick or concrete-block lower walls with large panels of glazing and ribbon windows; colours guessed: #9c6b4e (brick), #d9d4c7 (trim)",
+    "replacement": "not described in sources beyond photovoltaic panels on the roof and the parking canopies. Colours not found."
+  },
+  "window_pattern": {
+    "type": "original: horizontal ribbon/band windows at classroom level, with windowless library and gym (Reminder article). Replacement: not described.",
+    "rhythm": "guessed: regular bays along a long facade",
+    "proportion_glass": "guessed: 0.35 for the original, low because library and gym are windowless"
+  },
+  "ground_floor": "Original: one level with classrooms opening onto corridors and courtyard areas, dark corridors per 2022 reports. Replacement: three-storey building with classrooms over an entrance level, with a net-zero geothermal and solar design.",
+  "entrances": "Original address 70 South East Street. Replacement entrance and parking canopy on the site's east side (not confirmed). Entrance geometry not found.",
+  "roof": {
+    "type": "Original: flat or low-slope roof, guessed. Replacement: roof-mounted photovoltaic panels, and the parking canopies also carry solar panels (CTA page and Webull press release).",
+    "colour": "guessed: #5c5f63 (membrane, dark grey)",
+    "equipment": "Replacement: photovoltaic panels, ground-source heat pump serviced by about 85 geothermal wells (CTA page and WAMC). Original roof equipment not described."
+  },
+  "signature": [
+    "Long, low, single-storey 1970s open-plan block (original) with very large undivided classrooms, as described in 2022 coverage",
+    "Replacement: three-storey box with flat roof and a field of solar panels, net-zero energy design",
+    "Solar-panel canopies over the parking lot in front of the new school",
+    "Wide ribbon windows at classroom height on the original (guessed)",
+    "Playing fields to the south of the building",
+    "Windowless library and gym in the original, which reads as a blank wall from the street (per 2022 coverage)"
+  ],
+  "surroundings": "South Amherst, Massachusetts, on South East Street. The original building is being demolished (CTA began demolition in Aug 2026 and was still wrapping up at the time of the press release). Playing fields and parking are being added on the site. Adjacent roads and vegetation not described in sources. Amherst Regional Middle School is the destination for the sixth graders from both Fort River and Wildwood.",
+  "sources": [
+    "https://www.ctaconstruction.com/project/fort-river-elementary-school/ (read: DiNisco Design architect, OPM Accenture, 105,750 sq ft, three storeys, steel frame, 575 K-5 capacity, 70 South East Street, net zero, 85 wells, 1970s vintage)",
+    "https://www.wamc.org/news/2025-05-22/99m-amherst-elementary-school-project-reaches-milestone-as-construction-continues (read: consolidates Fort River and Wildwood, three storeys, about 105,000 sq ft, nearly $100M, net zero, first net-zero municipal building, demolition of old Fort River and Wildwood late 2026, sixth grade moves to the regional middle school)",
+    "https://www.webull.com/news/16014888206754816 (read: press release mirror. Opened 26 Aug 2026, DiNisco Design, CTA general contractor, roof and canopy solar, demolition began Aug 2026. This release calls the school Amethyst Brook Elementary School, while WAMC calls it the new Fort River Elementary School. The name conflict is unresolved.)",
+    "https://massschoolbuildings.org/news_events/Board_8.31.22/SchematicDesignFRES (read: MSBA board vote 31 Aug 2022, Fort River and Wildwood consolidated on the existing Fort River site, district cited mechanical, electrical, plumbing and structural deficiencies)",
+    "https://archives.thereminder.com/localnews/amherst/amhersts-fort-river-project-enters-schematic-desig (read: the Fort River and Wildwood schools were both built in the 1970s by the same designer, virtually identical inside and out, very large undivided classrooms, windowless library and gym, asbestos in tiles; the designer is not named)",
+    "https://www.massschoolbuildings.org/sites/default/files/edit-contentfiles/About_Us/Board_Meetings/2022_Board/8.31.22/Amherst_Fort_River_ES_PS%20Memo_Final.pdf (search snippet only: MSBA memo lists Year Opened 1973. The PDF returned 404 when fetched, so the 1973 date is taken from the search snippet.)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "guessed (game reference coordinates, not verified against any source)",
+    "year": "read (1973 from MSBA memo search excerpt, not fetched directly)",
+    "architect": "guessed (no source names the 1970s designer; replacement architect DiNisco Design is read)",
+    "storeys": "guessed for the original (replacement three storeys read)",
+    "height_m": "guessed (null)",
+    "plan_shape": "read for the replacement footprint scale; guessed for the original layout",
+    "structure": "read for the replacement; guessed for the original",
+    "cladding": "guessed (no source gives cladding materials or colours for either building)",
+    "window_pattern": "guessed (only the windowless library and gym read)",
+    "ground_floor": "guessed for the original",
+    "entrances": "guessed",
+    "roof": "read for the replacement solar panels and canopies; guessed for the original roof and colour",
+    "signature": "mixed: read for replacement solar and canopies, read for windowless library and gym; rest guessed",
+    "surroundings": "read for demolition and fields; rest guessed",
+    "sources": "read"
+  },
+  "notes": "Game position (1343,1624) refers to the original 1970s building, which is being demolished. The building that now stands on that site is the new net-zero school (three storeys, opened Aug 2026). A model for the game should choose between the original 1970s block and the new building. Wildwood Elementary shares the same design per the 2022 coverage, so one design could serve both, with the Wildwood record. Do not treat colours in the cladding field as read: they are placeholders. Hadley: no Hadley building is in scope, and none was found in the sources."
+}

@@ -1,0 +1,57 @@
+{
+  "name": "Hampshire Dining Commons, UMass Amherst (Southwest)",
+  "position": [-1278, 683],
+  "year": "Original construction year not found. Partial interior renovation completed fall 2013.",
+  "architect": "Bergmeyer Associates, Inc. (renovation architect; original architect not found)",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": {
+      "primary": null,
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": "Renovated dining area with a 'contemporary New England style'; expanded seating for 650 around a central core (UMass Planning, Design and Construction page). Renovation was $15.5 million over 20,000 sq ft of interior work.",
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Central dining core with seating for 650 wrapped around it (UMass page).",
+    "Contemporary New England interior style after the 2013 renovation (UMass page).",
+    "LEED NC v2009 Gold certified interior (UMass page; the exterior was not part of the renovation).",
+    "Exterior form and cladding unknown; model as an original 1960s-style block with a renovated interior (guessed)."
+  ],
+  "surroundings": "Within the Southwest Residential Area, beside Hampden and Berkshire dining commons.",
+  "sources": [
+    "https://www.umass.edu/planning-design-construction/book/export/html/99"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (task input)",
+    "year": "read for 2013 renovation; original year unknown",
+    "architect": "read as renovation architect (Bergmeyer); original unknown",
+    "storeys": "unknown",
+    "height_m": "unknown",
+    "plan_shape": "unknown",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "read (UMass page; partial interior renovation scope)",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "interior facts read; exterior guessed",
+    "surroundings": "search snippet only"
+  },
+  "notes": "UMass page was partly truncated in the fetch; a second page (hampshire-dining-commons-renovation-2013) returned 403 and nv5.com returned 404, so no further facts were read."
+}

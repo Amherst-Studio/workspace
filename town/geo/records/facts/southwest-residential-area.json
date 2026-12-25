@@ -1,0 +1,60 @@
+{
+  "name": "Southwest Residential Area (five towers and eleven low-rise halls), UMass Amherst",
+  "position": [-1150, 800],
+  "year": "Construction started 1964; completed 1966 (UMass and Skyscraper Center give 1966; a UMass art-history event page gives built 1964-1968)",
+  "architect": "Hugh Stubbins and Associates (Stubbins Associates)",
+  "storeys": "Towers: 22 above ground. Low-rise halls: storey count not found.",
+  "height_m": 84.1,
+  "plan_shape": "Each tower is described as three vertically stacked houses (UMass thesis, search snippet only). Tower footprint not found. Low-rise halls: plan not found.",
+  "structure": "Not found in sources. Guessed: reinforced concrete frame.",
+  "cladding": {
+    "materials": "Not found in sources. Guessed: precast or board-formed concrete panels, typical of 1960s Brutalist campus towers.",
+    "colours": {
+      "primary": null,
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Not found in sources. Guessed: punched or ribbon windows set in concrete, one window per room.",
+    "rhythm": "Not found.",
+    "proportion_glass": "Not found"
+  },
+  "ground_floor": "Pedestrian core (five-acre concourse) bordered by the towers and dining halls. Concourse surface: IPE hardwood decking, salvaged granite and recycled stone bioswales, porous pavers (2011 landscape renovation by Stephen Stimson Associates, read from UMass page).",
+  "entrances": "Not found. Entrances are off the Southwest concourse (guessed).",
+  "roof": {
+    "type": "Not found. Guessed: flat roof on each tower with a plant or mechanical penthouse.",
+    "colour": null,
+    "equipment": "Not found"
+  },
+  "signature": [
+    "Five tall 22-storey slab towers, named for presidents (Coolidge, John Adams, John Quincy Adams, Kennedy, Washington), each read as 84.1 m / 276 ft tall.",
+    "Towers are arranged as three stacked 'houses' per tower (thesis, search snippet only), so the massing reads as stepped blocks rather than one uniform slab.",
+    "Eleven lower residence halls named 'House' (Cance, Crampton, Emerson, James, MacKimmie, Melville, Moore, Patterson, Pierpont, Prince, Thoreau) surround the towers.",
+    "Open, paved central concourse with hardwood decking and stone bioswales, set below the towers.",
+    "Overall Brutalist, concrete-heavy 1960s character (UMass Brutalist campaign, Docomomo context, search snippet only)."
+  ],
+  "surroundings": "Southwest sits south-west of the main campus core, next to Hampden, Berkshire and Hampshire dining commons (Southwest hosts three of the five campus dining commons, per search snippet). Campus streets Massachusetts Avenue (Kennedy Tower address: 620 Massachusetts Avenue) and Fearing Street (Washington Hall address: 181 Fearing Street).",
+  "sources": [
+    "https://www.umass.edu/planning-design-construction/book/southwest-concourse-renovation-2011",
+    "https://www.skyscrapercenter.com/building/kennedy-hall/12256",
+    "https://www.skyscrapercenter.com/building/washington-hall/12259",
+    "https://en.wikipedia.org/wiki/List_of_University_of_Massachusetts_Amherst_residence_halls"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (task input, not verified against a source)",
+    "year": "read (Skyscraper Center and UMass concourse page; 1964-1968 range from search snippet of a UMass event page)",
+    "architect": "read (Skyscraper Center: Stubbins Associates)",
+    "storeys": "read for towers (22); guessed for low-rise halls",
+    "height_m": "read (Skyscraper Center architectural height 84.1 m / 276 ft); a single web-mirror claim of 22-storey towers agrees",
+    "plan_shape": "read as thesis snippet only; otherwise guessed",
+    "structure": "guessed",
+    "cladding": "guessed (materials and colours not sourced)",
+    "window_pattern": "guessed",
+    "ground_floor": "read for concourse landscape; dining hall ground floors guessed",
+    "entrances": "guessed",
+    "roof": "guessed",
+    "signature": "mixed: names, height and the three-house massing read; cladding and roof guessed",
+    "surroundings": "read for addresses (Skyscraper Center); dining-hall adjacency from search snippet"
+  }
+}

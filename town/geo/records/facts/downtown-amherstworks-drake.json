@@ -1,0 +1,52 @@
+{
+  "name": "AmherstWorks, DP Dough, McMurphy's and The Drake building",
+  "record_id": "toa-9611",
+  "position": [
+    -433,
+    1539
+  ],
+  "year": "Record 1928",
+  "architect": null,
+  "storeys": "2 at Amity Street, 1 along North Pleasant",
+  "height_m": 10.7,
+  "plan_shape": "L of joined parts: two-storey front on the Amity corner, one-storey shops running south on North Pleasant.",
+  "structure": null,
+  "cladding": {
+    "materials": "Brick with light stone or painted columns at the front",
+    "colours": {
+      "primary": "red, white trim (screenshot, read)",
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Tall windows between pilasters",
+    "rhythm": "Amity front: 5 bays over 17.9 m. East face: 3 tall windows over 11.4 m. DP Dough and McMurphy's 5 bays over 16.7 m. The Drake 2 bays over 8.5 m.",
+    "proportion_glass": null
+  },
+  "ground_floor": "Low shop fronts with awning at DP Dough and The Drake (screenshot, read)",
+  "entrances": null,
+  "roof": {
+    "type": "Flat with parapet (screenshot, read)",
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Columned bank-like front on Amity Street with AmherstWorks on the frieze",
+    "Signs: AmherstWorks, DP Dough, McMurphy's, The Drake"
+  ],
+  "surroundings": "Southwest of the North Pleasant and Amity junction area, west side of North Pleasant.",
+  "sources": [
+    "scripts/district-plan.mjs and scripts/district.mjs (the game's current hand-made fronts, read; period blend, not a survey)",
+    ".cache/downtown.osm (OpenStreetMap names and positions, read)",
+    "sprint9 screenshots np-morning.png, main-dusk.png (read)"
+  ],
+  "confidence": {
+    "position": "record (measured)",
+    "height_m": "record (measured)",
+    "name": "read (OSM)",
+    "year": "record",
+    "cladding": "screenshot of current game",
+    "roof": "screenshot of current game"
+  },
+  "notes": "Original bank use is inferred from the game style name only."
+}

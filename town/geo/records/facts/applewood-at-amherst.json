@@ -1,0 +1,64 @@
+{
+  "name": "Applewood at Amherst (retirement community)",
+  "position": [-1581, 7818],
+  "position_note": "game map position from brief; not verified against records",
+  "year": null,
+  "year_note": "Not found in any source read. Community is on a former apple orchard at Atkins Corner.",
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": []
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Independent-living apartment homes in a former apple orchard (Loomis Communities page)",
+    "Address 1 Spencer Drive, Amherst MA 01002 (Loomis; Caring.com gives One Spencer Drive)",
+    "Continuing-care campus: independent living, assisted living and nursing care (Seniorly listing, unverified by operator)",
+    "Atkins Corner setting: the vacant Hampshire-owned land next door is the subject of a stalled 140-unit, three-building proposal (search snippets)"
+  ],
+  "surroundings": "Atkins Corner, Amherst. Stormwater from Applewood drains toward the adjacent vacant Hampshire College parcel (Planning Board comment in search snippet). Proposed Archipelago development on that parcel was ended for now in December 2025 (search snippet).",
+  "sources": [
+    "https://www.loomiscommunities.org/?p=689"
+  ],
+  "sources_not_read_only_in_search": [
+    "https://www.caring.com/senior-living/massachusetts/amherst/applewood-at-amherst-01002 (search snippet)",
+    "https://www.seniorly.com/continuing-care-retirement-community/massachusetts/amherst/applewood (search snippet)",
+    "https://www.amherstindy.org/2025/12/05/planning-board-ends-archipelagos-atkins-corner-development-for-now/ (search snippet)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief)",
+    "year": "guessed (unknown)",
+    "architect": "guessed (unknown)",
+    "storeys": "guessed",
+    "height_m": "guessed",
+    "plan_shape": "guessed",
+    "structure": "guessed",
+    "cladding": "guessed",
+    "window_pattern": "guessed",
+    "ground_floor": "guessed",
+    "entrances": "guessed",
+    "roof": "guessed",
+    "signature": "guessed except orchard setting (read)",
+    "surroundings": "read (snippets)"
+  },
+  "conflicts": [
+    "Address: Loomis says 1 Spencer Dr; Caring.com says One Spencer Drive. Same street, consistent."
+  ],
+  "gaps": "No construction year, architect, storey count or materials found. Planning-board application files for Amherst would be the route to a real record; not reached. Brief asked to lean on Amherst municipal records; the search did not surface an Applewood approval record."
+}

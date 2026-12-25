@@ -1,0 +1,56 @@
+{
+  "name": "Valentine Dining Hall (Valentine Hall), Amherst College",
+  "position": [-71, 1902],
+  "year": "Construction finished 1941 (amherstiana); start year not stated. Dining hall since 1941. Funded by bequest of Samuel Valentine (class of 1866) and his wife.",
+  "architect": "James Kellum Smith '15 (amherstiana). Smith was McKim, Mead & White partner (per search snippet of Wikipedia; not read).",
+  "storeys": "Not stated (dorm space upstairs, three large dining rooms and lounge per student archive snippet)",
+  "height_m": null,
+  "plan_shape": "Not stated",
+  "structure": "Not stated",
+  "cladding": {
+    "materials": "Not stated in sources read",
+    "colours": "Not stated"
+  },
+  "window_pattern": {
+    "type": "Windows referred to (student editorial) but not described",
+    "rhythm": "Not stated",
+    "proportion_glass": "Not stated"
+  },
+  "ground_floor": "Large dining rooms (student archive snippet); not otherwise described",
+  "entrances": "Not stated",
+  "roof": {
+    "type": "Not stated",
+    "colour": "Not stated",
+    "equipment": "Not stated"
+  },
+  "signature": [
+    "Amherst's dining hall since 1941, designed by James Kellum Smith (read)",
+    "Three large dining rooms and upper dormitory floors (student archive snippet, not read in full)",
+    "Named for Samuel Valentine and wife (read)",
+    "No exterior description found in any source read; verify from photographs before modelling"
+  ],
+  "surroundings": "Adjacent to Keefe Campus Center (see keefe-campus-center.json); planned to be replaced by the Herzog & de Meuron Student Center & Dining Commons, which reuses the lower two levels (search snippets only).",
+  "sources": [
+    "https://amherstiana.org/campus/valentine.html",
+    "https://amherststudent.com/article/editorial-saying-goodbye-to-valentine-hall/",
+    "https://www.herzogdemeuron.com/projects/530-amherst-college/ (search snippet only)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief)",
+    "year": "read",
+    "architect": "read",
+    "storeys": "not found (null); upper dorm floors from snippet",
+    "height_m": "not found (null)",
+    "plan_shape": "not found (null)",
+    "structure": "not found (null)",
+    "cladding": "not found (null)",
+    "window_pattern": "not found (null)",
+    "ground_floor": "read (partial)",
+    "entrances": "not found (null)",
+    "roof": "not found (null)",
+    "signature": "read (partial)",
+    "surroundings": "read (partial)"
+  },
+  "unresolved": ["storeys", "height", "cladding materials and colours", "roof", "window pattern", "entrances", "plan shape"]
+}

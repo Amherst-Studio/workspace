@@ -1,0 +1,17 @@
+{
+ "clapboard": 3.0,
+ "wall_shingle": 2.6,
+ "board_batten": 2.4,
+ "brick": 2.7,
+ "stone": 3.0,
+ "stucco": 2.0,
+ "concrete": 2.4,
+ "block": 2.4,
+ "metal_panel": 2.4,
+ "roof_asphalt": 2.24,
+ "roof_slate": 2.4,
+ "roof_seam": 1.8,
+ "roof_membrane": 4.0,
+ "wood": 2.8,
+ "glass": 1.6
+}

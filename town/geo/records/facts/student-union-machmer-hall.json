@@ -1,0 +1,52 @@
+{
+  "name": "Student Union (Student Union Building) and Machmer Hall, University of Massachusetts Amherst",
+  "position": [-1036, -95],
+  "position_note": "Brief lists two positions for this entry: Student Union (-1036, -95) and Machmer Hall (-1153, -57). Only the first is used as the key. Machmer Hall's position is kept here for reference: [-1153, -57].",
+  "year": "Student Union: 1957 completed (UMass Gateway, per search snippet). Some UMass pages say 1956. Renovation completed Fall 2020. Machmer Hall: not found.",
+  "architect": "Student Union: Louis Warren Ross, a UMass alumnus (original, 1957). Renovation: Shepley Bulfinch (UMass planning page, read). Machmer Hall: not found.",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "Student Union: the original 1957 building was a modernist design and, at the time, was the largest building on campus. Its plan is not described. Machmer Hall: not found.",
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours_hex": []
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "glass_proportion": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [],
+  "signature_note": "Not enough facade information was found to write recognisable signature features. The renovated Student Union has a 'Northeast' and 'Northwest' exterior perspective, but the page gives no description of appearance. Machmer Hall has no data at all. Do not model either from this record.",
+  "surroundings": "Student Union: its renovation 'reconnected the building to its surrounding natural landscape' (UMass planning page). Machmer Hall sits on the site of the former College Hall (Chemistry Laboratory), built 1867 and expanded two years later, and near the site of North College (lostumass and UMass history snippets, not fetched).",
+  "sources": [
+    "https://www.umass.edu/planning-design-construction/book/student-union-renovation-2020 (fetched)",
+    "https://en.wikipedia.org/wiki/Campus_of_the_University_of_Massachusetts_Amherst (fetched: Student Union houses student organisations and the SGA; the Breuer attribution is for the Lincoln Campus Center, not the Student Union)",
+    "https://www.umass.edu/gateway/article/innovative-infrastructure (search snippet only, source of the 1957 date; not fetched)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (from brief)",
+    "year": "read (1957, from search snippet; renovation read from fetched page)",
+    "architect": "read (Shepley Bulfinch for renovation); Louis Warren Ross read from search snippet; Machmer absent",
+    "storeys": "absent",
+    "height_m": "absent",
+    "plan_shape": "absent",
+    "structure": "absent",
+    "cladding": "absent",
+    "window_pattern": "absent",
+    "ground_floor": "absent",
+    "entrances": "absent",
+    "roof": "absent",
+    "signature": "absent",
+    "surroundings": "read (fetched pages)"
+  }
+}

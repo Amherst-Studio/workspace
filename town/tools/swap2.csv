@@ -1,0 +1,3 @@
+name,eyeX,eyeZ,aimX,aimZ,eyeHeightAboveGround,fovDegrees,hour,weather,mode,settleSeconds
+a_dusk,494.2,1003.5,489.4,1043.2,2,60,18.3,0,drive,5
+home-night,677.22,-1038.06,663.6,-1018.4,1.46,56,20,0,free,6

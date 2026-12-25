@@ -1,0 +1,9 @@
+name,eyeX,eyeZ,aimX,aimZ,eyeHeightAboveGround,fovDegrees,hour,weather,mode,settleSeconds
+warm,-3215,4005,-3245,4048,1.8,75,12,0,free,14
+p-mf,-3215,4005,-3245,4048,1.8,75,12,0,free,10
+p-mfwide,-3300,3960,-3200,3990,1.8,75,12,0,free,10
+p-hm,-1890,2745,-1885,2700,1.8,75,12,0,free,12
+p-mfnight,-3215,4005,-3245,4048,1.8,75,21,0,free,14
+p-town,-385,1592,-414,1604,1.8,60,12,0,free,14
+p-common,-440,1700,-438,1640,1.7,55,16,0,drive,8
+p-home,274,1040,270,1010,1.8,60,11,0,free,12

@@ -1,0 +1,58 @@
+{
+  "name": "Worcester Dining Commons (Worcester Commons), UMass Amherst",
+  "position": [-764, -400],
+  "year": "2020 (completed fall 2020; opened to students 19 Oct 2020)",
+  "architect": "Perry Dean Rogers Architects (design architect exterior and architect of record); Connor Architecture (interior design architect); Shawmut Design and Construction (contractor)",
+  "storeys": "Three floors described (first, second, third); total storey count not stated, read as 3",
+  "height_m": null,
+  "plan_shape": "Not stated. Built on a former parking lot (search snippet).",
+  "structure": null,
+  "cladding": {
+    "materials": "Brick, with a slate block base (from an image filename on the UMass page; not confirmed in the page text)",
+    "colours": {
+      "primary": null,
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Large glazed openings; electrochromic glass on most south- and west-facing windows; laminate wood window frames (UMass page)",
+    "rhythm": "Not stated",
+    "proportion_glass": "Not stated, high (large glazing on the south and west faces)"
+  },
+  "ground_floor": "Retail cafe, grab-n-go, commercial bakery, lounge spaces, small fitness centre (UMass page)",
+  "entrances": "Main entrances with bicycle racks (UMass page); the entrance design is not described further",
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": "Energy recovery systems and high-efficiency exhaust hoods (UMass page; roof equipment not described)"
+  },
+  "signature": [
+    "Three-storey glazed commons with electrochromic glass on the south and west faces, so the south and west facades read as large dark-glass panels.",
+    "Brick exterior above a slate-block base (image filename only; confidence is low).",
+    "Second floor holds the main dining commons (about 800 seats) above the ground-floor cafe; third floor has a full-service restaurant and bar.",
+    "Plaza on the west side for gathering and events, paved and open.",
+    "LEED v2009 Gold building with energy recovery and low-maintenance landscaping."
+  ],
+  "surroundings": "Built on a former parking lot (search snippet only). Plaza on the west side (UMass page).",
+  "sources": [
+    "https://www.umass.edu/planning-design-construction/book/export/html/103"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (task input)",
+    "year": "read (fall 2020)",
+    "architect": "read (UMass page lists Perry Dean Rogers and Connor; contractor Shawmut)",
+    "storeys": "three floors read; total storeys not stated",
+    "height_m": "unknown",
+    "plan_shape": "unknown",
+    "structure": "unknown",
+    "cladding": "brick and slate base from an image filename only; colours not sourced",
+    "window_pattern": "read (electrochromic glass, wood frames)",
+    "ground_floor": "read",
+    "entrances": "read for bicycle racks only",
+    "roof": "unknown",
+    "signature": "read for glass and plaza; brick and slate guessed",
+    "surroundings": "read for plaza; former parking lot from search snippet"
+  },
+  "notes": "Area 87,000 GSF per UMass page; one Perry Dean page lists 76,500 GSF (not opened; search snippet). No brand names or logos recorded."
+}

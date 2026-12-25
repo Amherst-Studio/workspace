@@ -1,0 +1,59 @@
+{
+  "name": "Amherst College Science Center (New Science Center)",
+  "position": [-20, 2229],
+  "year": "Design 2015 (Architect Magazine search snippet); completed 2018 (Payette project page)",
+  "architect": "Payette (Boston). Robert J. Schaeffner principal-in-charge; Sara Gewurz also listed (Payette project page). Structural engineer LeMessurier (Architect Magazine credits, search snippet only).",
+  "storeys": "Basement plus three levels above ground (read from Payette plan description: basement, Levels One, Two, Three)",
+  "height_m": null,
+  "plan_shape": "Five connected elements: two high-intensity laboratory bars set into the hillside and three lower pavilions reaching toward the historic campus, joined around a transparent central commons. Size 251,000 GSF (Payette).",
+  "structure": "Not stated in sources read.",
+  "cladding": {
+    "materials": "Handmade brick, weathering steel, wood (Payette: materials that reinterpret campus character); transparent glass walls around the central commons",
+    "colours": {
+      "handmade brick": "#8b4a3c (guessed, typical handmade red-brown)",
+      "weathering steel": "#6b4a36 (guessed, typical weathered rust-brown)",
+      "wood": "#b08a5a (guessed)"
+    }
+  },
+  "window_pattern": {
+    "type": "Transparent glass walls enclosing the central commons; other facade openings not described in sources read",
+    "rhythm": "Not stated",
+    "proportion_glass": "Not stated; commons is glazed full-height (read)"
+  },
+  "ground_floor": "Central commons is a glazed, open social space at the centre of the scheme (read). Ground-floor plan otherwise not stated.",
+  "entrances": "Not stated in sources read.",
+  "roof": {
+    "type": "Single finely articulated roof unifying the five elements, integrating skylights (read)",
+    "colour": "Not stated",
+    "equipment": "Photovoltaics and radiant/acoustic systems integrated in roof (read)"
+  },
+  "signature": [
+    "Transparent glazed central commons, the 'social heart', visible from outside (read)",
+    "Five-part massing: two laboratory bars cut into the hillside plus three lower pavilions stepping toward the historic campus (read)",
+    "Single continuous roof plane with skylights and photovoltaics over all five elements (read)",
+    "Handmade brick, weathering steel and wood as the cladding palette (read; exact colours guessed)"
+  ],
+  "surroundings": "Sits on the sloping campus site toward the historic core; the three pavilions reach toward older campus buildings (read, Payette).",
+  "sources": [
+    "https://www.payette.com/project/amherstcollegensc/",
+    "https://www.architectmagazine.com/project-gallery/amherst-college-new-science-center (search snippet only; page returned 403)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief)",
+    "year": "read",
+    "architect": "read",
+    "storeys": "read",
+    "height_m": "guessed (null, not found)",
+    "plan_shape": "read",
+    "structure": "guessed (null, not found)",
+    "cladding": "materials read; colours guessed",
+    "window_pattern": "guessed (partly, rhythm not found)",
+    "ground_floor": "read (partial)",
+    "entrances": "guessed (null, not found)",
+    "roof": "read; colour not found",
+    "signature": "read; colours guessed",
+    "surroundings": "read (partial)"
+  },
+  "unresolved": ["height_m", "structure", "entrances", "roof colour", "cladding colours (guessed)"]
+}

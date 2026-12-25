@@ -1,0 +1,51 @@
+{
+  "name": "Tobin Hall, University of Massachusetts Amherst",
+  "position": [-1199, 278],
+  "year": 1972,
+  "architect": "Coletti Brothers (spelled 'Coletti Brother' on one UMass page). Read from UMass Brutalist campus pages.",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours_hex": []
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "glass_proportion": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [],
+  "signature_note": "No facade information was found. Two sources conflict on style: UMass Brutalist pages place Tobin with the Brutalist buildings, and a Wikipedia campus article lists Tobin among Georgian Revival buildings. That conflict is not resolved. Do not model the style from this record until it is checked against a photo or the MACRIS form.",
+  "surroundings": "On the southwest side of South Campus, with the College of Social and Behavioral Sciences (Wikipedia campus article, read). Address: 135 Hicks Way (UMass campus address list, search snippet only).",
+  "sources": [
+    "https://www.umass.edu/news/article/campus-walking-tour-traverse-brutalist-heritage-and-history-umass-amherst-oct-13 (fetched: Tobin Hall, Coletti Brothers, 1972)",
+    "https://www.sites.google.com/umass.edu/umassbrut/umass-architecture (fetched: Tobin Hall, 1972, 'Coletti Brother'; no description)",
+    "https://en.wikipedia.org/wiki/Campus_of_the_University_of_Massachusetts_Amherst (fetched: South Campus location; conflicting Georgian Revival grouping noted above)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (from brief)",
+    "year": "read",
+    "architect": "read (name spelled inconsistently across sources)",
+    "storeys": "absent",
+    "height_m": "absent",
+    "plan_shape": "absent",
+    "structure": "absent",
+    "cladding": "absent",
+    "window_pattern": "absent",
+    "ground_floor": "absent",
+    "entrances": "absent",
+    "roof": "absent",
+    "signature": "absent",
+    "surroundings": "read"
+  }
+}

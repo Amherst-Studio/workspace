@@ -1,0 +1,56 @@
+{
+  "name": "Robert Crown Center (Hampshire College)",
+  "position": [-1354, 7131],
+  "position_note": "brief gives one shared position for Merrill and Dakin with this pair; assigned here as a best match and unverified",
+  "year": null,
+  "year_note": "Not stated in any source read.",
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": []
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Named for Robert Crown, the donor who funded its construction (naming page)",
+    "Hampshire campus building; no architectural description found"
+  ],
+  "surroundings": "Hampshire College campus, West Street, Amherst MA. Exact relation to the houses not read.",
+  "sources": [
+    "https://www.hampshire.edu/naming-buildings"
+  ],
+  "sources_not_read_only_in_search": [],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief, shared pair)",
+    "year": "unknown",
+    "architect": "unknown",
+    "storeys": "guessed",
+    "height_m": "guessed",
+    "plan_shape": "guessed",
+    "structure": "guessed",
+    "cladding": "guessed",
+    "window_pattern": "guessed",
+    "ground_floor": "guessed",
+    "entrances": "guessed",
+    "roof": "guessed",
+    "signature": "guessed beyond the naming fact",
+    "surroundings": "guessed"
+  },
+  "conflicts": [],
+  "gaps": "No year, architect, form or materials found. Naming page does not give the donor's full name. The MACRIS or Hampshire facilities record would be needed. This is the largest gap of the four Hampshire records."
+}

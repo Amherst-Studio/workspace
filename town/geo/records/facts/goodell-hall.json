@@ -1,0 +1,63 @@
+{
+  "name": "Goodell Hall (Goodell Library, 1935 building, with 2025 renovation), UMass Amherst",
+  "position": [-1170, 144],
+  "year": "Original library completed 1935 (read, UMass Lost exhibit). West Addition 1957 (read, UMass 2025 renovation page). Doubled in size 1959 per Lost UMass exhibit (read, one source). Renovation completed Spring 2025 (read).",
+  "architect": "Original 1935 building: Morse, Dickinson, and Goodwin Associated Engineers and Architects (read, UMass 2025 renovation page). 2025 renovation: Goody Clancy (read).",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "Not described. Overall form and footprint of the 1935 block not described in any source read; the 1957 West Addition is noted but not described physically.",
+  "structure": "Brick structure (read, Lost UMass exhibit on the 1935 library). Floor count not stated.",
+  "cladding": {
+    "materials": "Brick (read, 1935 building).",
+    "colours": {
+      "primary": null,
+      "note": "The brick colour is not stated in the source read. Do not use a colour without a source."
+    }
+  },
+  "window_pattern": {
+    "type": "Arched first-floor windows (read). Upper-floor windows not described.",
+    "rhythm": "Not described.",
+    "proportion_of_glass": null
+  },
+  "ground_floor": "Arched first-floor windows (read). The exact ground floor not described.",
+  "entrances": [
+    "Two-storey entry porch (read, Lost UMass exhibit). 2025 renovation: entrance at Hicks Way with a bike rack area (read); a photo of the addition entrance (caption only)."
+  ],
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null,
+    "note": "Roof not described in any source read. The 2025 renovation mentions an east pediment window (caption only)."
+  },
+  "signature": [
+    "Neoclassical colonial revival design (read, Lost UMass exhibit).",
+    "Traditional white columns on the entry porch (read).",
+    "Two-storey entry porch (read).",
+    "Arched first-floor windows (read).",
+    "Sits across Lincoln Avenue from the Old Chapel, on the lawn that Bartlett Hall now occupies (read)."
+  ],
+  "surroundings": "Directly across Lincoln Avenue from the Old Chapel; the lawn next to it is where Bartlett Hall now stands (read).",
+  "sources": [
+    "https://www.umass.edu/planning-design-construction/book/goodell-hall-renovation-2025 (read)",
+    "https://lostumass.omeka.net/exhibits/show/goodell-library/goodell-serves-the-university-/construction (read)",
+    "https://lostumass.omeka.net/exhibits/show/goodell-library/goodell-serves-the-university-/gdl-exp (search summary only, 1959 expansion)",
+    "https://www.umass.edu/news/article/goodell-hall-officially-reopens-ribbon-cutting-open-house (search summary only)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "given by task. Note: it is not stated whether the map position is the 1935 block or the 2025 block.",
+    "year": "read (1935 and 1957 and 2025 facts); 1959 expansion read from one source",
+    "architect": "read for 1935 and 2025",
+    "storeys": "not found; the only height reference is the two-storey porch",
+    "height_m": "not found",
+    "plan_shape": "not found",
+    "structure": "brick read; floor count not found",
+    "cladding": "brick read; colour not found",
+    "window_pattern": "partial, arched first-floor windows read; upper floors not found",
+    "ground_floor": "partial",
+    "entrances": "read for porch",
+    "roof": "not found",
+    "signature": "read (1935 style and features)",
+    "surroundings": "read"
+  }
+}

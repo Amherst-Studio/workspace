@@ -1,0 +1,56 @@
+{
+  "name": "Cage (Coolidge Cage), Amherst College",
+  "position": [-321, 2476],
+  "year": "Built by 1927 (1927 Olio caption calls it 'the new cage', amherstiana); Davenport/Coolidge Cage complex 1933-34 per athletics site (search snippet)",
+  "architect": "Not found in sources read",
+  "storeys": "Not stated (apex height given, no floor count)",
+  "height_m": 53.3,
+  "height_note": "Apex height 175 ft as stated on amherstiana (175 ft = 53.3 m, converted)",
+  "plan_shape": "Large square brick building, about 160 ft (48.8 m) on each side (read)",
+  "structure": "Not stated",
+  "cladding": {
+    "materials": "Brick (read: 'a brick building')",
+    "colours": "Not stated in sources read; brick colour guessed as #8b4a3c"
+  },
+  "window_pattern": {
+    "type": "Not stated",
+    "rhythm": "Not stated",
+    "proportion_glass": "Not stated"
+  },
+  "ground_floor": "Enclosed practice hall: regulation baseball diamond and dirt running track inside (read)",
+  "entrances": "Not stated",
+  "roof": {
+    "type": "Not stated; tall enclosed roof reaching 175 ft apex (read)",
+    "colour": "Not stated",
+    "equipment": "Heavy tent-shaped net hung inside; three batteries of lane nets, each 10 ft high, 45 ft long (read)"
+  },
+  "signature": [
+    "Large, square, brick, windowless-looking enclosed block (about 160 ft each side) with a tall apex roof (read; windows not described)",
+    "Tall peaked roof reaching 175 ft, the tallest mass in the athletic group (read)",
+    "Stood beside Alumni Gymnasium in a 1960s photo (read)",
+    "Interior practice facility: baseball diamond, running track, lane nets (read)"
+  ],
+  "surroundings": "Beside the Alumni Gymnasium and linked to the Davenport Squash Courts/Alumni Gym complex (read in search snippet, athletics site).",
+  "sources": [
+    "https://amherstiana.org/campus/cage.html",
+    "https://athletics.amherst.edu/facilities/davenport-squash-courts/14 (search snippet only)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief; mapping to building is an assumption)",
+    "year": "read (c.1927 by caption)",
+    "architect": "not found (null)",
+    "storeys": "not found (null)",
+    "height_m": "read (converted from 175 ft)",
+    "plan_shape": "read",
+    "structure": "not found (null)",
+    "cladding": "materials read (brick); colour guessed",
+    "window_pattern": "not found (null)",
+    "ground_floor": "read",
+    "entrances": "not found (null)",
+    "roof": "height read; roof form not found",
+    "signature": "read (partial)",
+    "surroundings": "read (partial)"
+  },
+  "unresolved": ["architect", "storeys", "window pattern", "entrances", "roof form and colour", "brick colour (guessed)"]
+}

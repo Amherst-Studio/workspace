@@ -1,0 +1,56 @@
+{
+  "name": "Robert Frost Library, Amherst College (Robert Frost Memorial Library)",
+  "position": [-162, 2020],
+  "year": "Built 1963-65; opened 1965; cornerstone/groundbreaking 1963 attended by President Kennedy; renovated 1995 (amherstiana)",
+  "architect": "'Philip M. Chu, Philip O'Connor & Kilham' per a single Wikimedia Commons file caption (en.wikipedia File page). Unverified; no architectural source read.",
+  "storeys": "Not stated (a 'B level' housing the Media Center is mentioned; total floors not given)",
+  "height_m": null,
+  "plan_shape": "Not stated in sources read",
+  "structure": "Not stated",
+  "cladding": {
+    "materials": "Not stated in sources read",
+    "colours": "Not stated"
+  },
+  "window_pattern": {
+    "type": "Not stated",
+    "rhythm": "Not stated",
+    "proportion_glass": "Not stated"
+  },
+  "ground_floor": "Not stated; lower 'B level' houses the Media Center (read)",
+  "entrances": "Not stated",
+  "roof": {
+    "type": "Not stated",
+    "colour": "Not stated",
+    "equipment": "Not stated"
+  },
+  "signature": [
+    "Main college library since 1965, replacing Converse Hall (read)",
+    "Built on the site of Walker Hall, former science building (read)",
+    "Cornerstone ceremony attended by President Kennedy (read; no visual description found)",
+    "Modeller should verify form from photographs; sources read give no visual description"
+  ],
+  "surroundings": "Replaced Walker Hall (site of former science study); sits near Converse Hall (read).",
+  "sources": [
+    "https://amherstiana.org/campus/frost.html",
+    "https://en.wikipedia.org/wiki/File:Frost_Library,_Amherst_College.jpg",
+    "https://amherstiana.org/programs/frost3.html (search snippet only)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief)",
+    "year": "read",
+    "architect": "read from a single caption only (unverified)",
+    "storeys": "not found (null)",
+    "height_m": "not found (null)",
+    "plan_shape": "not found (null)",
+    "structure": "not found (null)",
+    "cladding": "not found (null)",
+    "window_pattern": "not found (null)",
+    "ground_floor": "read (partial)",
+    "entrances": "not found (null)",
+    "roof": "not found (null)",
+    "signature": "read (partial)",
+    "surroundings": "read (partial)"
+  },
+  "unresolved": ["architect verification", "storeys", "height", "cladding materials and colours", "roof", "window pattern", "entrances"]
+}

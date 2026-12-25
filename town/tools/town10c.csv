@@ -1,0 +1,10 @@
+name,eyeX,eyeZ,aimX,aimZ,eyeHeightAboveGround,fovDegrees,hour,weather,mode,settleSeconds
+dt-inn,-330,1690,-300,1740,1.8,70,11,0,free,9
+dt-south,-384,1700,-424,1655,1.8,65,11,0,free,5
+dt-north2,-400,1470,-378,1495,1.8,75,11,0,free,5
+mf-close,-3215,4005,-3245,4048,1.8,75,12,0,free,10
+um-goodell,-1105,155,-1140,140,1.8,75,11,0,free,8
+um-curryhicks,-1020,325,-1055,305,1.8,75,11,0,free,6
+um-whitmore,-985,375,-965,410,1.8,75,11,0,free,6
+um-dining,-1165,905,-1195,895,1.8,75,11,0,free,6
+um-boyden,-1215,400,-1235,400,1.8,80,11,0,free,6

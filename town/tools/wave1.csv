@@ -1,0 +1,11 @@
+name,eyeX,eyeZ,aimX,aimZ,eyeHeightAboveGround,fovDegrees,hour,weather,mode,settleSeconds
+main-street-noon,-367.5,1601.6,-399.0,1585.0,1.7,55,12,0,walk,12
+np-walk-north,-395.5,1530,-398,1500,1.6,60,14,0,free,8
+downtown-above,-396,1622,-398,1585,45,60,8,0,free,12
+np-dusk,-395.5,1530,-398,1500,1.6,60,18.3,0,free,8
+np-night,-389.5,1568.0,-392.0,1500.0,1.7,55,21,0,walk,8
+cherry-dusk,646.3,-1072.6,656.8,-1048.3,1.7,55,18.5,0,drive,6
+cherry-rain-night,631.4,-1095.9,649.7,-1088.3,1.7,55,22,2,drive,8
+umass-pond-morning,-1021.0,113.0,-933.0,42.0,1.7,55,10,0,walk,10
+route9-signal-evening,-2747.0,3446.2,-2706.8,3419.5,1.7,55,17.5,0,drive,12
+eastman-above,-48,-910,-54,-944,38,55,17.5,0,free,15

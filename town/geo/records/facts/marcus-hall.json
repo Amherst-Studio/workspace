@@ -1,0 +1,44 @@
+{
+  "name": "Marcus Hall (Engineering Building East), UMass Amherst",
+  "position": [-1119, -438],
+  "year": 1966,
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "atrium addition on the southwest roof, 1992 (read)",
+  "structure": null,
+  "cladding": {
+    "materials": ["brick (1966 photo caption)"],
+    "colours": {"value": null, "guess_hex": null, "note": "No colour stated."}
+  },
+  "window_pattern": {"type": null, "rhythm": null, "glass_proportion": null},
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {"type": null, "colour": null, "equipment": []},
+  "signature": [
+    "Brick facade (read, 1966 caption)",
+    "Glazed atrium on the southwest roof, the Robert C. Gunness Student Center and Joseph Marcus Atrium, added 1992 for $1.2M (read)",
+    "300-seat auditorium inside (read)"
+  ],
+  "surroundings": "Engineering quad with Marston Hall and Engineering Laboratory II nearby (per the brief). Cost $1.9M in 1966 (read).",
+  "sources": [
+    "https://www.umass.edu/engineering/75th-Buildings"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (game map reference)",
+    "year": "read",
+    "architect": "unknown",
+    "storeys": "unknown",
+    "height_m": "unknown",
+    "plan_shape": "read (1992 addition)",
+    "structure": "unknown",
+    "cladding": "read (brick), colours unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "unknown",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "read"
+  },
+  "notes": "The UMass page lists the 1966 building as 'Engineering Building East / Marcus Hall'. Whether the 1992 atrium is the same glazing as the current facade is not confirmed. No architect named."
+}

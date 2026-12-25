@@ -1,0 +1,61 @@
+{
+  "name": "Hampshire Mall (Russell Street, Hadley, MA)",
+  "position": [-2690, 3728],
+  "year": "1978 (Wikipedia infobox, read)",
+  "architect": null,
+  "storeys": "One storey with a partial upper level (Wikipedia infobox and text, read: 'primarily one-story shopping mall with a small second floor')",
+  "height_m": null,
+  "plan_shape": "Enclosed shopping mall with interior corridors (DeadMalls.com, read); overall plan shape not described. Floor area 435,000 sq ft (40,413 m2) per Wikipedia, read.",
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": {
+      "primary": null,
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": "Mall interior with a food court described as 'designed like a downtown' for an outdoor downtown-cafe feeling (DeadMalls.com commenter, read; a 2001 account calls the interior a more modern look). Ground floor is the main shop level; no exterior ground-floor treatment recorded.",
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Large, low, single-storey box with only a small second-floor element (Wikipedia, read), so it reads as a wide horizontal mass rather than a tower.",
+    "Enclosed mall form with a big flat facade set back behind parking on Route 9 frontage (guess: layout inferred from the enclosed-mall description and Russell Street address; not seen in a plan).",
+    "Anchor tenancy of a department store, a sporting goods store, a pet supply store and a discount general merchandise store (types only, Wikipedia, read); a multiplex cinema is attached (DeadMalls, read).",
+    "Food court designed to feel like a downtown cafe street (DeadMalls, read).",
+    "Single-storey profile is the key silhouette cue; exterior colours and cladding are unknown and should be set by the modeller as guesses."
+  ],
+  "surroundings": "Across Route 9 from Mountain Farms Mall (Wikipedia, read). Address given as 367 Russell Street in a Wikipedia mirror (not verified on an official record); a separate result gave Hampshire Mall property site-plan and bank-branch approvals by the Hadley Planning Board (search snippet only).",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Hampshire_Mall",
+    "https://www.deadmalls.com/malls/hampshire_mall.html",
+    "https://amherststudent-archive.amherst.edu/current/arts/view.php%3Fyear=2004-2005&issue=05&section=arts&article=04.html (1972 article on the proposed mall; read)",
+    "https://digitalarchives.sec.state.ma.us/download/file/IO_1c572f9d-c0ad-420c-b839-aa1c1cf700ab (returned empty text on fetch; not used for facts)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (task input)",
+    "year": "read (Wikipedia; the 1972 article and a search snippet describe an earlier plan, not the built date)",
+    "architect": "unknown. A Massachusetts digital archive card titled 'Hampshire Mall - 4 Theaters' names Murrisette Cederquist & Bondurant (1979 per a search snippet), but it concerns the theatre building, not the mall. Not used.",
+    "storeys": "read (Wikipedia infobox and text)",
+    "height_m": "unknown",
+    "plan_shape": "partly read (enclosed with interior corridors); overall outline unknown",
+    "structure": "unknown",
+    "cladding": "unknown (no source describes exterior materials or colours)",
+    "window_pattern": "unknown",
+    "ground_floor": "partly read (interior only)",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "guessed except where the items cite read facts",
+    "surroundings": "read (Wikipedia Mountain Farms relation); address from a mirror, unverified"
+  },
+  "notes": "No MACRIS building form was found in search. The MHC inventory cards that search returned were either empty on fetch or concern other buildings. Exterior materials, colours and roof must be treated as guesses until a MACRIS form or photograph description is opened. The 1972 Amherst Student article describes a plan (Woolco, Almy's, Finast, four cinemas, 25 shops, about $5 million) that predates the 1978 opening; treat it as history only."
+}

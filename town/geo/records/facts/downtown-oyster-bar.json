@@ -1,0 +1,53 @@
+{
+  "name": "Amherst Oyster Bar building",
+  "record_id": "toa-9647",
+  "position": [
+    -374,
+    1513
+  ],
+  "year": "1900",
+  "architect": null,
+  "storeys": "1 to 2",
+  "height_m": 8.8,
+  "plan_shape": "Small joined commercial building, west face on North Pleasant Street.",
+  "structure": null,
+  "cladding": {
+    "materials": "Brick and painted brick",
+    "colours": {
+      "primary": "red at the Oyster Bar, brown and cream beside it (game data)",
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Sash over shop glazing",
+    "rhythm": "North Pleasant frontage: Oyster Bar 5 bays over 14.4 m, then 4 bays over 9.1 m and a 1-bay cream front 4.9 m going south to north",
+    "proportion_glass": null
+  },
+  "ground_floor": "Shop and restaurant fronts",
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Uneven parapet line of small joined fronts",
+    "Sign: Amherst Oyster Bar"
+  ],
+  "surroundings": "East side of North Pleasant Street between Main Street and Kellogg Avenue.",
+  "sources": [
+    "scripts/district-plan.mjs and scripts/district.mjs (the game's current hand-made fronts, read; period blend, not a survey)",
+    ".cache/downtown.osm (OpenStreetMap names and positions, read)"
+  ],
+  "confidence": {
+    "position": "record (measured)",
+    "height_m": "record (measured)",
+    "name": "read (OSM)",
+    "storeys": "record and game data",
+    "cladding": "game data, not surveyed",
+    "window_pattern": "game data",
+    "roof": "unknown",
+    "year": "record"
+  },
+  "notes": "The game words North Pleasant and Pleasant are filler, not shop names."
+}

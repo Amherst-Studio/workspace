@@ -1,0 +1,63 @@
+{
+  "name": "Franklin Patterson Hall (Hampshire College)",
+  "position": [-1282, 7322],
+  "position_note": "brief gives two positions for the four Hampshire buildings; this first one is assigned here as the best match and is unverified",
+  "year": null,
+  "year_note": "Hampshire chapter 3 says 'Patterson Hall' groundbreaking began July 1968 alongside the library and a dormitory. Completion year not stated.",
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": []
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Hampshire's first academic building, originally named Academic Building I (naming page)",
+    "Named for the founding president, Franklin Patterson, author of The Making of a College (naming page)",
+    "Part of the 1968-70 campus build with the Harold F. Johnson Library; Hugh Stubbins and Associates credited on the 1970 plans (campus chapter 3)",
+    "Groundbreaking July 1968 (campus chapter 3)"
+  ],
+  "surroundings": "Hampshire College campus, West Street, Amherst MA, near the library and residence quads (chapter 3 describes a campus of connected quadrangles; exact position not read).",
+  "sources": [
+    "https://www.hampshire.edu/chapter-3-physical-campus",
+    "https://www.hampshire.edu/naming-buildings"
+  ],
+  "sources_not_read_only_in_search": [
+    "Massachusetts state building-permit record listing Hugh Stubbins and Associates for Hampshire College, West Street, dated 1968-07-18 (search snippet; not opened; not confirmed as for this building)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief, shared pair)",
+    "year": "unknown (1968 groundbreaking read)",
+    "architect": "unknown (Stubbins firm is for the library per chapter 3; not confirmed for this hall)",
+    "storeys": "guessed",
+    "height_m": "guessed",
+    "plan_shape": "guessed",
+    "structure": "guessed",
+    "cladding": "guessed",
+    "window_pattern": "guessed",
+    "ground_floor": "guessed",
+    "entrances": "guessed",
+    "roof": "guessed",
+    "signature": "read (naming and origin) with design details guessed",
+    "surroundings": "guessed"
+  },
+  "conflicts": [
+    "Chapter 3 calls it 'Patterson Hall'; naming page says 'Franklin Patterson Hall'. Same building assumed."
+  ],
+  "gaps": "No architect, storey count, materials or colour in any source read. MACRIS inventory form for Amherst (search by Amherst and West Street) is the next place to look; not reached."
+}

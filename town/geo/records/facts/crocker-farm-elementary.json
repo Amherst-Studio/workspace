@@ -1,0 +1,59 @@
+{
+  "name": "Crocker Farm Elementary School, South Amherst MA (280 West Street; pre-K to grade 6; renovated, MSBA design award 2006)",
+  "position": [-207, 4744],
+  "year": null,
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "not found in sources. Guessed: single-storey, low, linear school with classroom wings off a central spine. The 2006 renovation is mentioned but its scope is not described.",
+  "structure": "not stated in sources (guessed: masonry or steel frame)",
+  "cladding": {
+    "materials": "not stated in sources (guessed: brick lower walls with a clapboard or panel upper band)",
+    "colours": "guessed: #9c6b4e (brick), #d9d4c7 (trim). Placeholders, not read from any source."
+  },
+  "window_pattern": {
+    "type": "guessed: classroom windows in a regular band",
+    "rhythm": "guessed",
+    "proportion_glass": "guessed: 0.3"
+  },
+  "ground_floor": "guessed: single level. Early Education Center on site, preschool for 3- and 4-year-olds from Amherst and Pelham (read, school site snippet).",
+  "entrances": "not described in sources",
+  "roof": {
+    "type": "guessed: pitched or low-slope roof. A window replacement project is in the Town of Amherst FY2026 capital budget (read, ConstructConnect snippet), scope not determined.",
+    "colour": "guessed: #5c5f63",
+    "equipment": "not described in sources"
+  },
+  "signature": [
+    "Single-storey school off West Street in South Amherst (read address)",
+    "Preschool-to-grade-6 school with an Early Education Center on the site (read)",
+    "Renovated building with an MSBA School Building Design Award (2006, read from school site)",
+    "Planned window replacement (FY2026 capital budget, read from listing)",
+    "Rest of the form is guessed and should be checked before modelling"
+  ],
+  "surroundings": "South Amherst, Massachusetts, at 280 West Street. Rural and suburban setting, typical of South Amherst. Playing fields and parking not described in sources.",
+  "sources": [
+    "https://arps.org/cf/ (search snippet only: 280 West Street, South Amherst, pre-K to grade 6, renovated and MSBA School Building Design Award 2006, Early Education Center. The page returned 403 when fetched, so this is from the search snippet.)",
+    "https://www.donorschoose.org/schools/massachusetts/amherst-pelham-regional-public-schools/crocker-farm-elementary-school/47290 (search snippet only: district listing)",
+    "https://www.trueschools.com/schools/massachusetts/amherst/crocker-farm-elementary (search snippet only: school directory listing)",
+    "https://projects.constructconnect.com/details/6455964-replacement-windows-town-of-amherst&find_loc=massachusetts-01002 (search snippet only: town window replacement listing, which mentions Crocker Farm in the FY2026 capital budget)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "guessed (game reference coordinates, not verified)",
+    "year": "guessed (null). Not found in any source.",
+    "architect": "guessed (null). Not found in any source.",
+    "storeys": "guessed",
+    "height_m": "guessed (null)",
+    "plan_shape": "guessed",
+    "structure": "guessed",
+    "cladding": "guessed (no source gives materials or colours)",
+    "window_pattern": "guessed",
+    "ground_floor": "read for Early Education Center; rest guessed",
+    "entrances": "guessed (null)",
+    "roof": "guessed, except that a window replacement is planned (read)",
+    "signature": "read for the address, grade range, award and planned windows; visual features guessed",
+    "surroundings": "guessed",
+    "sources": "read (most sources are search snippets, not fetched pages)"
+  },
+  "notes": "Thin record. Only the address, grade range, 2006 MSBA award and the planned window replacement were found, and all came from search snippets, not fetched pages. The MSBA project record or the Town of Amherst capital budget would be the place to find the year built, architect and renovation scope. Position (-207,4744) is the game reference only. A search for a 2002 build date, mentioned in the brief, did not find support and is not used. Hadley: none in scope."
+}

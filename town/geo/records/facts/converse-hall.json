@@ -1,0 +1,55 @@
+{
+  "name": "Converse Hall (Converse Memorial Library), Amherst College",
+  "position": [-282, 1955],
+  "year": "Built 1916-17 as Converse Memorial Library (gift of Edmund C. Converse in memory of his brother James); extension 1937-38; replaced as library by Frost Library in 1965",
+  "architect": "Original 1916-17 architect not named in sources read. Extension 1937-38 by James Kellum Smith '15 of McKim, Mead & White (amherstiana).",
+  "storeys": "Not stated",
+  "height_m": null,
+  "plan_shape": "Not stated; original building plus 1937-38 extension (read)",
+  "structure": "Not stated",
+  "cladding": {
+    "materials": "Not stated in sources read",
+    "colours": "Not stated"
+  },
+  "window_pattern": {
+    "type": "Not stated",
+    "rhythm": "Not stated",
+    "proportion_glass": "Not stated"
+  },
+  "ground_floor": "Not stated",
+  "entrances": "Not stated",
+  "roof": {
+    "type": "Not stated",
+    "colour": "Not stated",
+    "equipment": "Not stated"
+  },
+  "signature": [
+    "Memorial library building from 1916-17, gift of Edmund C. Converse (read)",
+    "1937-38 extension by McKim, Mead & White partner James Kellum Smith (read)",
+    "Library role ended when Frost Library opened in 1965 (read)",
+    "Visual form not described in any source read; verify from photographs"
+  ],
+  "surroundings": "Near Robert Frost Library (read).",
+  "sources": [
+    "https://amherstiana.org/campus/converse.html",
+    "https://amherstiana.org/campus/frost.html"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief)",
+    "year": "read",
+    "architect": "extension read; original not found (null)",
+    "storeys": "not found (null)",
+    "height_m": "not found (null)",
+    "plan_shape": "not found (null)",
+    "structure": "not found (null)",
+    "cladding": "not found (null)",
+    "window_pattern": "not found (null)",
+    "ground_floor": "not found (null)",
+    "entrances": "not found (null)",
+    "roof": "not found (null)",
+    "signature": "read (partial)",
+    "surroundings": "read (partial)"
+  },
+  "unresolved": ["original architect", "storeys", "height", "cladding", "roof", "window pattern", "entrances"]
+}

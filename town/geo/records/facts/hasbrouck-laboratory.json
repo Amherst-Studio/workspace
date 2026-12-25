@@ -1,0 +1,52 @@
+{
+  "name": "Hasbrouck Laboratory, University of Massachusetts Amherst",
+  "position": [-893, -195],
+  "year": null,
+  "year_note": "Not found in any source read. Hasbrouck is listed among the 'other buildings' of the Ellis Drive Historical Area (Wikipedia search snippet, not fetched), which is an area of the campus's earliest laboratory buildings. That is context only, not a construction date.",
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours_hex": []
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "glass_proportion": null
+  },
+  "ground_floor": null,
+  "entrances": "Newer west-side access planned as part of a steam-line replacement project (UMass news snippet, not fetched).",
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [],
+  "signature_note": "No recognisable features could be read. Do not model this building from this record. Obtain a photo or the MACRIS inventory form first.",
+  "surroundings": "Near the Campus Center, per the steam-line project note: a new patio is planned outside the Campus Center. Physics department uses the building (HAS code, physics staff page, search snippet).",
+  "sources": [
+    "https://www.umass.edu/physics/people/staff (search snippet only; the HAS code was seen in the snippet, not fetched)",
+    "https://www.umass.edu/news/article/hasbrouck-utility-project-begins (search snippet only; not fetched)",
+    "https://en.wikipedia.org/wiki/Campus_of_the_University_of_Massachusetts_Amherst (fetched: Hasbrouck is the Physics building, at 666 North Pleasant Street)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (from brief)",
+    "year": "absent",
+    "architect": "absent",
+    "storeys": "absent",
+    "height_m": "absent",
+    "plan_shape": "absent",
+    "structure": "absent",
+    "cladding": "absent",
+    "window_pattern": "absent",
+    "ground_floor": "absent",
+    "entrances": "read (search snippet only)",
+    "roof": "absent",
+    "signature": "absent",
+    "surroundings": "read (search snippet and Wikipedia address)"
+  }
+}

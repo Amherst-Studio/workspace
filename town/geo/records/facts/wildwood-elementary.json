@@ -1,0 +1,61 @@
+{
+  "name": "Wildwood Elementary School, Amherst MA (1970 open-environment school; students moved to the new Fort River school in 2026)",
+  "position": [157, 300],
+  "year": 1970,
+  "architect": null,
+  "storeys": 1,
+  "height_m": null,
+  "plan_shape": "Open-environment school of about 108,000 sq ft (MSBA 2014 presentation). Sources describe it as virtually identical to Fort River Elementary, large undivided classrooms, open-plan 'quads' (Gazette, 2026), windowless library and gym. Storey count and footprint not stated in sources; the single-storey, sprawling form is guessed.",
+  "structure": "not stated in sources (guessed: masonry or steel frame, with flat or low-slope roof)",
+  "cladding": {
+    "materials": "not stated in sources (guessed: brick or precast-concrete lower walls with glazed bands above)",
+    "colours": "guessed: #9c6b4e (brick), #d9d4c7 (trim). These are placeholders, not read from any source."
+  },
+  "window_pattern": {
+    "type": "guessed: horizontal ribbon windows at classroom height on the courtyard sides. Library and gym windowless per 2022 coverage (read).",
+    "rhythm": "guessed: regular bays along a long facade",
+    "proportion_glass": "guessed: 0.3"
+  },
+  "ground_floor": "Single level (guessed). Classrooms open onto open-plan quads and corridors, which the Reminder and Gazette describe as dark.",
+  "entrances": "Not described in sources. Guessed: a main entrance on the front facade with secondary exits into the courtyard quads.",
+  "roof": {
+    "type": "guessed: flat or low-slope membrane roof. Roof condition is a documented problem (MSBA 2014 presentation: roof, doors and building envelope named as deficient).",
+    "colour": "guessed: #5c5f63",
+    "equipment": "not described in sources"
+  },
+  "signature": [
+    "Long, low, single-storey open-environment block, the 1970s design shared with Fort River (per 2022 coverage)",
+    "Courtyard quads inside the building, the open-classroom layout that sources call innovative at the time",
+    "Windowless library and gym on the facade, reading as blank walls (per 2022 coverage)",
+    "Flat roof with visible wear, per the district's list of deficient roof, doors and envelope",
+    "Large undivided classrooms that take four kindergarten classes at once (per 2022 coverage)"
+  ],
+  "surroundings": "Amherst, Massachusetts, on the Wildwood site. The district's 2016 plan to consolidate on this site was not the one built; the built project used the Fort River site instead. Wildwood students moved to the new Fort River school in fall 2026. The WAMC article (May 2025) says demolition of Wildwood was expected to start and finish in late 2026, but the article does not say what happens to the Wildwood site after that. Wildwood Cemetery is a separate Amherst site and is not confirmed as adjacent.",
+  "sources": [
+    "https://massschoolbuildings.org/news_events/Board_9.24.14/Amherst_WildwoodES (read: built 1970, 108,000 sq ft, open-environment model, roof, doors and building envelope named as deficient)",
+    "https://archives.thereminder.com/localnews/amherst/amhersts-fort-river-project-enters-schematic-desig (read: Wildwood and Fort River both built in the 1970s by the same designer, virtually identical, large undivided classrooms, windowless library and gym, asbestos in tiles)",
+    "https://www.wamc.org/news/2025-05-22/99m-amherst-elementary-school-project-reaches-milestone-as-construction-continues (read: demolition of Wildwood expected late 2026)",
+    "https://www.webull.com/news/16014888206754816 (read: new school consolidates Fort River and Wildwood students; release does not say what happened to the Wildwood building)",
+    "https://wildwood.projects.nv5.com/download/presentations%20wildwood/2016-02-11-Wildwood-ES-FINAL-PSR.pdf (search snippet only: 2016 preliminary schematic report, not fetched)",
+    "https://wildwood.projects.nv5.com/download/presentations%20wildwood/2015%2007%2007%20JCJ%20Interview%20Presentation.pdf (search snippet only: JCJ Architecture 2015 presentation for the Wildwood project; no exterior materials given)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "guessed (game reference coordinates, not verified)",
+    "year": "read (1970)",
+    "architect": "guessed (null). The 1970 architect is not named in sources. JCJ Architecture appears only as the 2015 design consultant for the Wildwood project and is not the 1970 designer.",
+    "storeys": "guessed",
+    "height_m": "guessed (null)",
+    "plan_shape": "read for area and open-environment model; guessed for form",
+    "structure": "guessed",
+    "cladding": "guessed (no source gives materials or colours)",
+    "window_pattern": "guessed, except windowless library and gym (read)",
+    "ground_floor": "guessed",
+    "entrances": "guessed",
+    "roof": "guessed, except roof named as deficient (read)",
+    "signature": "mixed: read for open quads, windowless library and gym, and deficient roof; rest guessed",
+    "surroundings": "read for the 2026 consolidation and late-2026 demolition plan; rest guessed",
+    "sources": "read"
+  },
+  "notes": "Game position (157,300) is the Wildwood site. Demolition was scheduled for late 2026, so the building may be gone or going at the time the game is set. Confirm the current state before modelling it as standing. Fort River and Wildwood share one design per the 2022 coverage, so the two records should use the same plan and façade assumptions and differ only in position and any site detail."
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Hunt Block",
+  "record_id": "toa-9349",
+  "position": [
+    -425,
+    1697
+  ],
+  "year": "Record 1881",
+  "architect": null,
+  "storeys": "4",
+  "height_m": 14.9,
+  "plan_shape": "Single deep block, 24 m east frontage.",
+  "structure": null,
+  "cladding": {
+    "materials": "Brick with stone bands and painted iron or stone ground-floor piers",
+    "colours": {
+      "primary": "red (game data)",
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Sash windows grouped between brick piers",
+    "rhythm": "Five pier bays with 3, 2, 2, 2, 3 windows across 24 m",
+    "proportion_glass": null
+  },
+  "ground_floor": "Two shop fronts: Collective Copies south (43 percent), Laughing Dog north (57 percent)",
+  "entrances": null,
+  "roof": {
+    "type": "Flat with a central triangular pediment",
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Four storeys, tallest on the row",
+    "Triangular peak with a Hunt Block plaque",
+    "Piers running up the facade",
+    "Signs: Collective Copies, Laughing Dog, Hunt Block"
+  ],
+  "surroundings": "West side of South Pleasant Street at the south end of the row.",
+  "sources": [
+    "scripts/district-plan.mjs and scripts/district.mjs (the game's current hand-made fronts, read; period blend, not a survey)",
+    ".cache/downtown.osm (OpenStreetMap names and positions, read)"
+  ],
+  "confidence": {
+    "position": "record (measured)",
+    "height_m": "record (measured)",
+    "name": "game data; shops read (OSM)",
+    "year": "record",
+    "cladding": "game data",
+    "window_pattern": "game data",
+    "roof": "game data"
+  },
+  "notes": "No historical description of the Hunt Block was found."
+}

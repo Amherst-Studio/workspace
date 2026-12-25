@@ -1,0 +1,58 @@
+{
+  "name": "Supermarket plaza, 181 University Drive, Amherst, MA (Big Y anchor)",
+  "position": [-1657, 2441],
+  "year": "Unknown. Construction or opening date not found in search.",
+  "architect": null,
+  "storeys": "One storey (sale report describes a shopping-centre main building; not confirmed on a page read, so guessed)",
+  "height_m": null,
+  "plan_shape": "Shopping-centre plaza; main building of about 81,702 sq ft on an 11.46-acre site (Banker & Tradesman and Amherst Bulletin sale reports, read via search snippet)",
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": {
+      "primary": null,
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": "Supermarket anchor with smaller tenants in the same main building (Goodwill store, a restaurant, a hair salon and a nail salon per the sale report, read via snippet). A free-standing CVS was built after the original CVS in the main building moved out.",
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Long single-storey plaza with a supermarket anchor and a row of smaller store units (tenant types from sale report, read).",
+    "A separate free-standing CVS building beside the main plaza, which the sale report says the CVS moved into (read).",
+    "Plaza-style surface car park in front (guessed from the typical plaza form; no plan read).",
+    "University Drive frontage, next to the university campus edge (location read from address; setting guessed)."
+  ],
+  "surroundings": "University Drive, Amherst, between 165 and 183 University Drive per sale report (read via snippet). Sold in early 2020 by Amherst Shopping Center Associates / Quest Development to Crosspoint Associates Inc. for about $18.45 to 18.5 million (Banker & Tradesman and Amherst Bulletin, read via snippet).",
+  "sources": [
+    "https://amherstbulletin.com/2020/01/04/waltham-based-real-estate-company-acquires-amherst-shopping-center-plaza-for-18-5-million-31759599/ (search snippet)",
+    "https://bankerandtradesman.com/amherst-shopping-center-sells-for-18-45m/ (search snippet)"
+  ],
+  "confidence": {
+    "name": "read (from the sale report address)",
+    "position": "read (task input)",
+    "year": "unknown",
+    "architect": "unknown",
+    "storeys": "guessed",
+    "height_m": "unknown",
+    "plan_shape": "partly read (site and floor area); outline unknown",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "partly read (tenant types only)",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "mostly guessed except the CVS and tenant-type items",
+    "surroundings": "read"
+  },
+  "notes": "No construction history, architect or MACRIS form was found for this plaza. The Amherst Historical Commission, the town assessor's records and MACRIS (Amherst) are the next sources to try. Tenant names deliberately left out; only store types are recorded. Opened pages were not read; all facts come from search snippets of news reports."
+}

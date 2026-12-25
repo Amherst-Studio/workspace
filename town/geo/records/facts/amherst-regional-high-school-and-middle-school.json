@@ -1,0 +1,63 @@
+{
+  "name": "Amherst Regional High School and Amherst Regional Middle School, Amherst MA (two campuses; high school at 21 Mattoon Street, middle school at 170 Chestnut Street)",
+  "position": [189, 1033],
+  "year": null,
+  "architect": "High school: DRA Architects (Newton MA) as co-architect with Kuhn Riddle Architects, for a renovation and addition (read, kuhnriddle.com). Original 1950s-60s building architect not found. Middle school architect not found.",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "High school: existing school renovated, plus a 100,000 sq ft addition to take a 9-12 curriculum (read). Middle school: three sections named in a district bid notice, the Classroom Wing, the Gym/Pool Wing and the auditorium wing (read, search snippet). Footprints and storey counts not found.",
+  "structure": "not stated in sources",
+  "cladding": {
+    "materials": "not stated in sources (guessed: brick and metal panel for the addition)",
+    "colours": "guessed: #9c6b4e (brick), #d9d4c7 (trim). Placeholders, not read from any source."
+  },
+  "window_pattern": {
+    "type": "guessed: punched windows in the older wings; band glazing in the new addition",
+    "rhythm": "guessed",
+    "proportion_glass": "guessed: 0.3"
+  },
+  "ground_floor": "not described in sources. High school: main lobby and library per Kuhn Riddle project photos (captions not readable as text). Middle school: classroom wing and gym/pool wing separate.",
+  "entrances": "not described in sources",
+  "roof": {
+    "type": "guessed: flat roofs on the main blocks. A roof bid for the middle school exists (read, ConstructConnect listing), so the roof was being replaced.",
+    "colour": "guessed: #5c5f63",
+    "equipment": "not described in sources"
+  },
+  "signature": [
+    "Two campuses: high school at 21 Mattoon Street (position 189,1033) and middle school at 170 Chestnut Street (position 375,612)",
+    "High school: renovated existing block (age guessed, school founded 1956) with a 100,000 sq ft addition (read)",
+    "Middle school: three distinct wings, classroom, gym/pool and auditorium (read)",
+    "New eight-lane track with a natural sodded field inside it, $4.11M, planned for use from fall 2025 (read, Construction Equipment Guide; completion not confirmed)",
+    "Middle school roof work out to bid (read from listing title only; roof type guessed)"
+  ],
+  "surroundings": "Amherst, Massachusetts. High school on Mattoon Street. Middle school on Chestnut Street. The track and athletic fields sit on the high school campus (read, Construction Equipment Guide). Hadley Road was not confirmed as either address.",
+  "sources": [
+    "https://en.wikipedia.com/wiki/Amherst_Regional_High_School_(Massachusetts) (search snippet: address 21 Mattoon Street, founded 1956)",
+    "https://en.wikipedia.org/wiki/Amherst_Regional_High_School_(Massachusetts) (read: address 21 Mattoon Street, founded 1956, no construction or architect details)",
+    "https://kuhnriddle.com/work/amherst-regional-high-school/ (read: DRA Architects co-architect, renovation of 100,000 sq ft and addition of 100,000 sq ft, builder Aquadro and Cerruti, no year stated)",
+    "https://www.constructionequipmentguide.com/three-significant-construction-projects-highlight-amherst-masss-current-building-boom/68767?markdown=1 (read: track and field overhaul, $4.11M, M.J. Catalado, eight-lane track, natural field inside)",
+    "https://arps.org/regional-master-facilities-use-study/ (search snippet only: district facilities study, not fetched)",
+    "https://projects.constructconnect.com/details/7440078-amherst-pelham-regional-middle-school-gc-bid&find_loc=massachusetts-01002 (search snippet only: middle school GC bid, not fetched)",
+    "https://projects.constructconnect.com/details/7440080-middle-school-roof-at-amherst-regional-middle-school-sub-bid&find_loc=massachusetts-01002 (search snippet only: middle school roof bid)",
+    "https://www.trulia.com/schools/MA-amherst-amherst_regional_middle_school-427240 (search snippet only: middle school address 170 Chestnut Street, via district listing)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "guessed (game reference coordinates; the second position [375,612] is assumed to be the middle school)",
+    "year": "guessed (null). Founded 1956 is read; construction dates not found.",
+    "architect": "read for DRA and Kuhn Riddle on the high school renovation; middle school and original architects not found",
+    "storeys": "guessed (null)",
+    "height_m": "guessed (null)",
+    "plan_shape": "read for the three middle school wings and the high school addition; footprints guessed",
+    "structure": "guessed (null)",
+    "cladding": "guessed (no source gives materials or colours)",
+    "window_pattern": "guessed",
+    "ground_floor": "guessed (null)",
+    "entrances": "guessed (null)",
+    "roof": "read for middle school roof replacement bid; type and colour guessed",
+    "signature": "read for the track, the middle school wings and the two campus addresses; rest guessed",
+    "surroundings": "read for track location; Hadley Road claim not found in any source",
+    "sources": "read"
+  },
+  "notes": "Game positions: (189,1033) and (375,612). The first is taken as the high school at 21 Mattoon Street; the second is assumed to be the middle school at 170 Chestnut Street. Confirm the mapping before modelling. Lead, unverified: a Massachusetts state building-permit archive search snippet lists a school for the Amherst-Pelham Regional School District on Triangle Street, architects Nichols and Butterfield, permit dated 1955-02-28, and a 1974 entry naming John S. Allen. The snippet does not mention Chestnut Street or Mattoon Street, so these records are NOT confirmed as belonging to either building. Source: https://digitalarchives.sec.state.ma.us/uncategorised/SO_f56cc7b7-8412-41eb-a6d0-7c2a9e4b82a3/ (search snippet only, not fetched)."
+}

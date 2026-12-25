@@ -1,0 +1,58 @@
+{
+  "name": "Mullins Center (William D. Mullins Memorial Center), UMass Amherst",
+  "position": [-1517, 67],
+  "year": 1993,
+  "architect": "Cambridge Seven Associates, Inc. (per Wikipedia infobox). Conflicting source: Acentech project page lists Miller Dyer Spears. Unresolved.",
+  "storeys": "not stated in sources (guess: 2-3 visible storeys plus a large arena bowl)",
+  "height_m": "not stated in sources (guess: 25-30 m to roof ridge)",
+  "plan_shape": "large rectangular-to-oval arena bowl with attached rectilinear wings; exact outline not read (guess)",
+  "structure": "not stated in sources (guess: long-span steel roof over the arena bowl, concrete base)",
+  "cladding": {
+    "materials": "not stated in sources; guess: brick or precast-clad lower walls with large glazed or metal-panel upper bands",
+    "colours": "guess: #8c3b2e (brick red) with #b8bcc0 (pale metal panel)"
+  },
+  "window_pattern": {
+    "type": "not stated in sources (guess: horizontal ribbon glazing at concourse level, few openings on the bowl)",
+    "rhythm": "guess: regular bays at concourse level",
+    "proportion_of_glass": "guess: 25-35 percent"
+  },
+  "ground_floor": "not stated in sources; guess: concourse with ticket and lobby glazing on the main approach from Commonwealth Avenue",
+  "entrances": "address 200 Commonwealth Avenue, on the western edge of campus (read). Entrance count and form not stated (guess: main lobby entrance on the Commonwealth Avenue side).",
+  "roof": {
+    "type": "not stated in sources (guess: low-pitched or flat roof over concourse, curved or long-span roof over the bowl)",
+    "colour": "guess: #6d7277 (dark grey membrane or metal)",
+    "equipment": "not stated; guess: rooftop HVAC plant and lighting catwalks"
+  },
+  "signature": [
+    "Large single arena volume that reads as the tallest mass in the cluster (guess, from the 9,493-seat bowl)",
+    "Attached north ice-rink building beside the main bowl (read: Mullins Community Ice Rink is the north attached building)",
+    "Main lobby on the Commonwealth Avenue frontage at the west edge of campus (read: address)",
+    "Named after William D. Mullins, a state representative from Ludlow who proposed the building in 1985 (read)",
+    "Adjacent Champions Center practice building connects to the arena (read in search snippet)"
+  ],
+  "surroundings": "Western edge of the UMass Amherst campus at 200 Commonwealth Avenue (read). Champions Center practice building adjoins (search snippet only). Nearby campus athletic facilities include Curry Hicks Cage and Boyden Gymnasium (not verified in this pass).",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Mullins_Center (read: architect, opening 1993, capacities, contractor)",
+    "https://www.umass.edu/recwell/about/recwell-through-years (read: campus RecWell history; no Mullins entry)",
+    "https://www.acentech.com/project/university-of-massachusetts-mullins-center/ (search snippet only, not read: architect conflict)",
+    "https://mullinscenter.com/connect/about-us (search snippet only, not read: opening date conflict)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (from game map reference)",
+    "year": "read (Wikipedia; February 4 1993 opening, campus page says January 1993)",
+    "architect": "read but CONFLICTING (Cambridge Seven vs Miller Dyer Spears)",
+    "storeys": "guessed",
+    "height_m": "guessed",
+    "plan_shape": "guessed",
+    "structure": "guessed",
+    "cladding": "guessed",
+    "window_pattern": "guessed",
+    "ground_floor": "guessed",
+    "entrances": "partly read (address), rest guessed",
+    "roof": "guessed",
+    "signature": "partly read, partly guessed",
+    "surroundings": "partly read"
+  },
+  "notes": "No municipal permit or MACRIS record was retrieved in this pass; search did not surface Amherst permitting documents for this building. Seat figures: 9,493 basketball (read), 8,387 hockey (read), 10,500 concerts (read). Cladding and roof were not described by any source read, so all colours are guesses to be verified by viewing photos or UMass Planning, Design and Construction pages."
+}

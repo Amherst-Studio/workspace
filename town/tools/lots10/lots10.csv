@@ -1,0 +1,10 @@
+name,eyeX,eyeZ,aimX,aimZ,eyeHeightAboveGround,fovDegrees,hour,weather,mode,settleSeconds
+mf-close,-3215,4005,-3245,4048,1.8,75,12,0,free,8
+mf-eye,-3279,3965,-3229,3933,1.7,72,13,0,free,8
+mf-road,-3362,3855,-3270,3975,2.4,62,13,0,free,8
+hm-road,-1846,2821,-1920,2725,2.4,62,13,0,free,8
+mf-above,-3340,3895,-3265,3990,55,62,13,0,free,8
+hm-eye,-1952,2734,-1890,2722,1.7,72,13,0,free,8
+hm-front,-1905,2766,-1935,2690,1.8,72,13,0,free,8
+hm-above,-1840,2805,-1935,2720,55,62,13,0,free,8
+mf-night,-3279,3965,-3229,3933,3.5,72,22,0,free,8

@@ -1,0 +1,50 @@
+{
+  "name": "Curry Hicks Cage (originally Physical Education Building), UMass Amherst",
+  "position": [-1091, 311],
+  "year": 1931,
+  "architect": "Clinton Goodwin, UMass alumnus, per Wikipedia infobox and lead (read). Wikipedia does not say whether he was designer or donor; treat as credited architect, unverified.",
+  "storeys": "not stated (guess: 2 storeys over a tall court hall)",
+  "height_m": "not stated (guess: 15-20 m to roof over the court)",
+  "plan_shape": "guess: large rectangular block with a dominant central cage hall",
+  "structure": "not stated (guess: steel truss or long-span hall with masonry walls)",
+  "cladding": {
+    "materials": "not stated (guess: brick walls with stone or cast-stone trim, typical of 1930s campus buildings)",
+    "colours": "guess: #8e4a3b (brick) with #cfc6b5 (stone trim)"
+  },
+  "window_pattern": {
+    "type": "not stated (guess: tall multi-pane windows at court level, regular punched openings on upper floors)",
+    "rhythm": "guess: regular vertical bays",
+    "proportion_of_glass": "guess: 15-25 percent"
+  },
+  "ground_floor": "not stated (guess: entrance lobby leading to the court hall)",
+  "entrances": "not stated (guess: several entrances on the pedestrian side)",
+  "roof": {
+    "type": "not stated (guess: gable or hip roof over the court hall, flat roof over offices)",
+    "colour": "guess: #4d5257",
+    "equipment": "guess: vents and HVAC plant"
+  },
+  "signature": [
+    "Built 1931 as the Physical Education Building (read)",
+    "Renamed 1941 for Curry Hicks, athletic director from 1911 (read)",
+    "Capacity of about 4,000 with a hardwood court, pool and indoor track (read)",
+    "Court hall as the loudest volume on campus during its basketball years (read: Wikipedia describes it as one of the loudest buildings in the Northeast)",
+    "Mondo track surface from 2025 onward (read; the main area was converted to a track and field facility in 2025)"
+  ],
+  "surroundings": "UMass Amherst campus athletic area, near Curry Hicks Pool (read from RecWell entry, 1959). Exact adjacency not verified.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Curry_Hicks_Cage (read: architect Clinton Goodwin, 1931, 1941 rename, events, 2025 conversion)",
+    "https://www.umass.edu/recwell/about/recwell-through-years (read: Curry Hicks Pool and Physical Education Building 1931 renamed 1949 for Curry S. Hicks)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (from game map reference)",
+    "year": "read (Wikipedia 1931; RecWell says 1931 entry)",
+    "architect": "read from Wikipedia infobox but role unclear",
+    "storeys": "guessed",
+    "height_m": "guessed",
+    "all geometry, cladding, roof, windows, entrances": "guessed",
+    "signature": "partly read, partly guessed",
+    "surroundings": "partly read"
+  },
+  "notes": "A date conflict exists: Wikipedia says the rename was 1941, RecWell says 1949 for the renaming of the building. The architect credit is from Wikipedia only. No MACRIS or Amherst permit record was retrieved."
+}

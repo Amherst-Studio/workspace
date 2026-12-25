@@ -1,0 +1,48 @@
+{
+  "name": "Silvio O. Conte National Center for Polymer Research, UMass Amherst",
+  "position": [-1078, -490],
+  "year": "Construction began October 1989; formally dedicated March 1996",
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": null
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": null,
+  "entrances": "Building entrance carries a sign reading 'Silvio O. Conte National Center for Polymer Research' (UMass contact page, snippet only; not opened)",
+  "roof": {"type": null, "colour": null, "equipment": null},
+  "signature": [
+    "Name sign on the building entrance (wording from UMass Polymer Science pages)",
+    "Cost of the original project was about $40 million per a 1984 proposal (appears in search snippet)"
+  ],
+  "surroundings": "Home of the UMass Polymer Science department. Originally proposed in 1984 by Congressman Silvio Conte. The 1970 Draper Annex is the earlier building the department used (photo on history page). A later SMMA-designed nanotechnology cleanroom sits inside the building.",
+  "sources": [
+    "https://www.umass.edu/polymer-science/about/history"
+  ],
+  "source_notes": "History page was read and gave the construction and dedication dates, but no architect, storeys, materials or exterior description. Remaining facts are from search snippets only. The SMMA cleanroom and the cost figure come from snippets, not pages I opened.",
+  "confidence": {
+    "name": "read",
+    "position": "read (brief)",
+    "year": "read",
+    "architect": "unknown",
+    "storeys": "unknown",
+    "height_m": "unknown",
+    "plan_shape": "unknown",
+    "structure": "unknown",
+    "cladding": "unknown",
+    "window_pattern": "unknown",
+    "ground_floor": "unknown",
+    "entrances": "snippet only",
+    "roof": "unknown",
+    "signature": "snippet only",
+    "surroundings": "read (history page) and snippet"
+  }
+}

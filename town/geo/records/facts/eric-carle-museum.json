@@ -1,0 +1,65 @@
+{
+  "name": "Eric Carle Museum of Picture Book Art",
+  "position": [-1479, 7653],
+  "position_note": "game map position from brief; not verified against records",
+  "year": 2002,
+  "year_note": "Opened November 2002 (Wikipedia exhibition start date; museum site says founded/opened 2002). Building completion year not stated in any source read.",
+  "architect": "Juster Pope Frazier Architects (Earl Pope, principal, per search snippet of a regional business article)",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": []
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Single purpose-built museum block on a 7.5-acre site at 125 West Bay Road, Amherst (museum site)",
+    "Designed to sit in the landscape; described by the architect as dignified and serene (search snippet, not read in full)",
+    "Aerial and meadow views show a low, landscape-integrated building beside Bobbie's Meadow (photo captions only)",
+    "Interior named 'West Gallery' (photo caption); no further geometry stated"
+  ],
+  "surroundings": "Site at 125 West Bay Road, Amherst; viewed from Bobbie's Meadow (museum site photo caption). No neighbour description read.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Eric_Carle_Museum_of_Picture_Book_Art",
+    "https://carlemuseum.org/about-museum"
+  ],
+  "sources_not_read_only_in_search": [
+    "https://www.businesswest.com/?p=12356 (search snippet: Earl Pope quote, 43,000 sq ft; not opened)",
+    "https://www.npr.org/2002/12/06/869650/new-museum-dedicated-to-childrens-picture-books (search result only)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief)",
+    "year": "read",
+    "architect": "read (Wikipedia); search snippet conflicts on firm (Tadeo Ando named in one GoNomad result, unverified)",
+    "storeys": "guessed",
+    "height_m": "guessed",
+    "plan_shape": "guessed",
+    "structure": "guessed",
+    "cladding": "guessed",
+    "window_pattern": "guessed",
+    "ground_floor": "guessed",
+    "entrances": "guessed",
+    "roof": "guessed",
+    "signature": "guessed (built from captions and snippets only)",
+    "surroundings": "read"
+  },
+  "conflicts": [
+    "Architect: Wikipedia and BusinessWest snippet say Juster Pope Frazier; GoNomad search snippet names Tadeo Ando. Juster Pope Frazier is better supported; not resolved.",
+    "Floor area: 43,000 sq ft (BusinessWest snippet) vs 40,000 sq ft (2016 article snippet)."
+  ],
+  "gaps": "No source read gives storeys, materials, colours, roof, or window pattern. Do not model these from this record without a visit or a photo reference. Gund connection claimed in brief was not found in any result."
+}

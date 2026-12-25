@@ -1,0 +1,62 @@
+{
+  "name": "Dakin House (Hampshire College, House II)",
+  "position": [-1354, 7131],
+  "position_note": "brief gives one shared position for this pair; assigned here as best match and unverified",
+  "year": null,
+  "year_note": "Not found. Original 1970 naming as House II (naming page). Build year not stated.",
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "Coeducational residence arranged around connected quadrangles, rooms grouped in suites with living room, kitchen and bathroom (campus chapter 3, applies to Houses I and II)",
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": []
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Named for Toby Dakin, an original trustee who conceived the college motto 'Non Satis Scire' (naming page)",
+    "Part of the House I/House II quadrangle group (campus chapter 3)",
+    "Houses about 280 first-year students (housing page, capacity only)"
+  ],
+  "surroundings": "Connected quadrangle with House I, Hampshire College campus, Amherst MA.",
+  "sources": [
+    "https://www.hampshire.edu/naming-buildings",
+    "https://www.hampshire.edu/chapter-3-physical-campus"
+  ],
+  "sources_not_read_only_in_search": [
+    "https://www.hampshire.edu/housing/1023.htm (search snippet; capacity only)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief, shared pair)",
+    "year": "unknown",
+    "architect": "unknown",
+    "storeys": "guessed",
+    "height_m": "guessed",
+    "plan_shape": "read (applies to House I/II group, not verified as Dakin specifically)",
+    "structure": "guessed",
+    "cladding": "guessed",
+    "window_pattern": "guessed",
+    "ground_floor": "guessed",
+    "entrances": "guessed",
+    "roof": "guessed",
+    "signature": "read (naming and grouping) with design guessed",
+    "surroundings": "read (quadrangle) with detail guessed"
+  },
+  "conflicts": [
+    "Naming page calls it 'Dakin House (House II)'; the brief lists 'Dakin house'. Same building assumed."
+  ],
+  "gaps": "No build year, architect, storey count or materials found for Dakin. Chapter 3 describes House I/II in general terms only. Needs the Hampshire facilities record or MACRIS."
+}

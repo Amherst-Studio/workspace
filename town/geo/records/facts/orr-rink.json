@@ -1,0 +1,56 @@
+{
+  "name": "Walter S. Orr Rink, Amherst College",
+  "position": null,
+  "year": "Dedicated 15 January 1955 (amherstiana / college blog); athletics site says built 1954; enclosed 1965; renovated 1997",
+  "architect": "Not found in sources read",
+  "storeys": "Not stated",
+  "height_m": null,
+  "plan_shape": "Indoor ice hockey rink (read); plan not described",
+  "structure": "Not stated",
+  "cladding": {
+    "materials": "Not stated",
+    "colours": "Not stated"
+  },
+  "window_pattern": {
+    "type": "Not stated",
+    "rhythm": "Not stated",
+    "proportion_glass": "Not stated"
+  },
+  "ground_floor": "Not stated",
+  "entrances": "Not stated",
+  "roof": {
+    "type": "Not stated",
+    "colour": "Not stated",
+    "equipment": "Not stated"
+  },
+  "signature": [
+    "Indoor ice hockey rink, home of men's and women's Amherst hockey (athletics site, read in search snippet)",
+    "Named for Walter S. Orr, Class of 1912 (read)",
+    "Enclosed in 1965 (read in search snippet); visual form not described in any source read",
+    "Modeller should verify form from photographs; no visual description was found"
+  ],
+  "surroundings": "Part of the Amherst College athletic complex; position not given in the brief (see note).",
+  "sources": [
+    "https://amherstiana.org/campus/orr_rink.html",
+    "https://athletics.amherst.edu/facilities/orr-rink/15 (search snippet only)",
+    "https://consecratedeminence.wordpress.amherst.edu/2018/01/08/orr-rink (search snippet only)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "not given (null): the brief lists two positions for Alumni Gym, Orr Rink and Cage",
+    "year": "read (sources disagree, 1954 vs 1955)",
+    "architect": "not found (null)",
+    "storeys": "not found (null)",
+    "height_m": "not found (null)",
+    "plan_shape": "read (use only)",
+    "structure": "not found (null)",
+    "cladding": "not found (null)",
+    "window_pattern": "not found (null)",
+    "ground_floor": "not found (null)",
+    "entrances": "not found (null)",
+    "roof": "not found (null)",
+    "signature": "read (partial)",
+    "surroundings": "read (partial)"
+  },
+  "unresolved": ["position", "architect", "storeys", "height_m", "cladding", "roof", "window pattern", "entrances"]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "UMass Amherst Physical Plant Building",
+  "position": [-1425, -132],
+  "year": null,
+  "architect": null,
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": [],
+    "colours": {"value": null, "guess_hex": null, "note": "Not found in any source read."}
+  },
+  "window_pattern": {"type": null, "rhythm": null, "glass_proportion": null},
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {"type": null, "colour": null, "equipment": []},
+  "signature": [],
+  "surroundings": "Address 360 Campus Center Way, Amherst, MA 01003-9248 (UMass planning pages, search snippet only). Sits in the same game-map group as the Recreation Center; the first coordinate pair is used for this building per the brief. Campus Center context: the Murray D. Lincoln Campus Center (Marcel Breuer) is a separate building on South Campus; no link to this building is established.",
+  "sources": [],
+  "confidence": {
+    "name": "read (address only)",
+    "position": "read (game map reference)",
+    "year": "unknown",
+    "architect": "unknown",
+    "all_other_keys": "unknown"
+  },
+  "notes": "Only the address was found in search results; no page for this building was read. Facilities records or the UMass Libraries Special Collections and University Archives would be needed."
+}

@@ -1,0 +1,279 @@
+{
+ "styles": {
+  "Ranch": [
+   "ranch"
+  ],
+  "Raised Ranch": [
+   "raised_ranch",
+   "ranch"
+  ],
+  "Split-Level": [
+   "split_level",
+   "ranch"
+  ],
+  "Bungalow": [
+   "cape_cod",
+   "ranch"
+  ],
+  "Contemporary": [
+   "contemporary",
+   "ranch"
+  ],
+  "Modern/Contemp": [
+   "contemporary",
+   "ranch"
+  ],
+  "Colonial": [
+   "colonial"
+  ],
+  "Dutch Colonial": [
+   "dutch_colonial",
+   "colonial"
+  ],
+  "Gambrel": [
+   "dutch_colonial",
+   "colonial"
+  ],
+  "Georgian Colon": [
+   "georgian",
+   "colonial"
+  ],
+  "Federal Coloni": [
+   "georgian",
+   "colonial"
+  ],
+  "Antique Coloni": [
+   "antique",
+   "colonial"
+  ],
+  "ANTIQUE": [
+   "antique",
+   "colonial"
+  ],
+  "Old Style": [
+   "farmhouse",
+   "colonial"
+  ],
+  "Cape Cod": [
+   "cape_cod",
+   "colonial"
+  ],
+  "Antique Cape": [
+   "cape_cod",
+   "colonial"
+  ],
+  "Saltbox": [
+   "saltbox",
+   "colonial"
+  ],
+  "Farmhouse": [
+   "farmhouse",
+   "colonial"
+  ],
+  "Conventional": [
+   "farmhouse",
+   "colonial"
+  ],
+  "Victorian": [
+   "victorian",
+   "colonial"
+  ],
+  "Italianate": [
+   "victorian",
+   "colonial"
+  ],
+  "Family Duplex": [
+   "multi_unit",
+   "colonial"
+  ],
+  "Family Conver.": [
+   "farmhouse",
+   "colonial"
+  ],
+  "Three family": [
+   "multi_unit",
+   "colonial"
+  ],
+  "Res Condo": [
+   "multi_unit"
+  ],
+  "Condominium": [
+   "multi_unit"
+  ],
+  "Apartments": [
+   "multi_unit"
+  ],
+  "Apt Complex": [
+   "multi_unit"
+  ],
+  "Modern": [
+   "contemporary",
+   "ranch"
+  ]
+ },
+ "outbuilding": [
+  "barn",
+  "outbuilding"
+ ],
+ "large": [
+  {
+   "name": [
+    "Mullins Center"
+   ],
+   "styles": [
+    "arena"
+   ]
+  },
+  {
+   "style": [
+    "School/Public"
+   ],
+   "styles": [
+    "school"
+   ],
+   "max_height": 13
+  },
+  {
+   "use": [
+    "Farm Buildings"
+   ],
+   "styles": [
+    "barn"
+   ]
+  },
+  {"style": [null], "use": ["Agricultural/Horticultural", "PRIMARILY AGRICULTURE", "Pasture", "Field Crops", "Truck Crops", "TOBACCO"], "max_height": 11, "styles": ["barn"]},
+  {"use": ["Warehouse", "Storage", "Auto Repair", "Tanks Holding"], "styles": ["industrial"]},
+  {
+   "style": [
+    "Store",
+    "Supermarket",
+    "Retail",
+    "Retail/Office Strip",
+    "Shop Center RE",
+    "Restaurant"
+   ],
+   "styles": [
+    "retail",
+    "commercial"
+   ]
+  },
+  {
+   "use": [
+    "Shopping Centers/Malls"
+   ],
+   "styles": [
+    "retail"
+   ]
+  },
+  {
+   "use": [
+    "Dept. of Education",
+    "LEASED SPA",
+    "Doe C",
+    "Schl",
+    "School",
+    "Colleges",
+    "Municpal"
+   ],
+   "styles": [
+    "campus_modern",
+    "campus_brick"
+   ]
+  },
+  {
+   "style": [
+    "Church"
+   ],
+   "styles": [
+    "church"
+   ]
+  },
+  {
+   "style": [
+    "Apartments",
+    "Apt Complex",
+    "Res Condo",
+    "Condominium",
+    "Family Duplex",
+    "Three family"
+   ],
+   "styles": [
+    "multi_unit"
+   ]
+  },
+  {
+   "style": [
+    "Store",
+    "Supermarket",
+    "Retail",
+    "Retail/Office Strip",
+    "Restaurant",
+    "Service Shop"
+   ],
+   "styles": [
+    "shops",
+    "commercial"
+   ]
+  },
+  {
+   "style": [
+    "Warehouse",
+    "Light Indust",
+    "Garage/Office"
+   ],
+   "styles": [
+    "industrial",
+    "commercial"
+   ]
+  },
+  {
+   "style": [
+    "Office Bldg",
+    "Profess. Bldg",
+    "Commercial/Apts",
+    "Res/Com"
+   ],
+   "styles": [
+    "office",
+    "commercial"
+   ]
+  },
+  {
+   "style": [
+    "Ranch"
+   ],
+   "styles": [
+    "ranch"
+   ]
+  },
+  {
+   "style": [
+    "Cape Cod"
+   ],
+   "styles": [
+    "cape_cod",
+    "colonial"
+   ]
+  },
+  {
+   "style": [
+    "Farmhouse"
+   ],
+   "styles": [
+    "farmhouse",
+    "colonial"
+   ]
+  },
+  {
+   "style": [
+    "Colonial"
+   ],
+   "styles": [
+    "colonial"
+   ]
+  }
+ ],
+ "fallback_large": [
+  "campus_brick"
+ ]
+}

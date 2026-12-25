@@ -1,0 +1,57 @@
+{
+  "name": "Morrill Science Center (Morrill 1-4), University of Massachusetts Amherst",
+  "position": [-774, 23],
+  "position_note": "Brief lists two game-map positions for this complex: (-774, 23) and (-776, -104). Only the first is used as the key; the second is kept here for reference.",
+  "year": "Morrill 1: 1959; Morrill 2: 1960; Morrill 3: 1963; Morrill 4: 1966 (Wikipedia). A UMass history page says the Botany Department moved into the south wing of the newly constructed Morrill Science Center in 1960.",
+  "architect": null,
+  "architect_note": "Not found. The UMass greenhouse history page refers only to 'the architects'. Do not confuse with Amherst College's Science Center (Payette, 2018) or Merrill Science Center (Amherst College, 1968).",
+  "storeys": 4,
+  "storeys_note": "Wikipedia infobox 'Floor count: 4'. The page does not say whether this applies to each building or the whole complex.",
+  "height_m": null,
+  "plan_shape": "A complex of four connected buildings housing research laboratories and offices. A semicircular greenhouse of about 550 sq ft is attached at ground level to the south end of Morrill (UMass greenhouse history page).",
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours_hex": []
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "glass_proportion": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null,
+    "note": "The original plan put the greenhouse on the roof; this was changed because of leak risk to the floor below. No rooftop greenhouse is described."
+  },
+  "signature": [
+    "Semicircular greenhouse (about 550 sq ft) attached at ground level to the south end of Morrill. Read from UMass greenhouse history page.",
+    "Four-building complex of 1959-1966 construction. Read from Wikipedia. Shows the complex was built in phases."
+  ],
+  "signature_note": "Facade-level features (cladding, window rhythm, roof equipment) are not found in any source read. Do not model them from this record.",
+  "surroundings": "On the UMass Amherst campus, Amherst, Massachusetts. Specific neighbours not established.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Morrill_Science_Center",
+    "https://www.umass.edu/natural-sciences/research/greenhouses/morrill-greenhouses/history-morrill-greenhouses"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (from brief)",
+    "year": "read",
+    "architect": "absent",
+    "storeys": "read (complex-level, per Wikipedia infobox)",
+    "height_m": "absent",
+    "plan_shape": "read (greenhouse only)",
+    "structure": "absent",
+    "cladding": "absent",
+    "window_pattern": "absent",
+    "ground_floor": "absent",
+    "entrances": "absent",
+    "roof": "absent",
+    "signature": "read (greenhouse, phasing); the rest absent",
+    "surroundings": "read (campus location only)"
+  }
+}

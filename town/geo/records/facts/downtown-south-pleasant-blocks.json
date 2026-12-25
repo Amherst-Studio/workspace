@@ -1,0 +1,54 @@
+{
+  "name": "South Pleasant Street row (Savings Bank and Antiques, Williams Block, Cutler and Hastings, Jeffery Amherst Bookshop)",
+  "record_id": "toa-9438",
+  "position": [
+    -424,
+    1652
+  ],
+  "year": "Record 1880; downtown fires 1879 and 1881 led to rebuilding (search summaries)",
+  "architect": null,
+  "storeys": "3, except the small two-storey timber bookshop",
+  "height_m": 13.4,
+  "plan_shape": "A 50 m east frontage of four joined fronts with wings behind.",
+  "structure": null,
+  "cladding": {
+    "materials": "Brick; timber boards on the bookshop",
+    "colours": {
+      "primary": "south to north: brown timber, cream brick, dark red brick, red brick (game data)",
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Arched and hooded sash",
+    "rhythm": "North to south: Savings 5 bays over 12.1 m (arched), Williams 10 over 22.8 m (arched top floor), Cutler 8 over 15.2 m, bookshop 4 over 9.6 m with a gambrel or gabled roof",
+    "proportion_glass": null
+  },
+  "ground_floor": "Shop fronts with awnings; copper lamps and green stripes at A. J. Hastings",
+  "entrances": null,
+  "roof": {
+    "type": "Flat behind cornices; pitched roof on the bookshop",
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Arched upper windows on the Williams Block",
+    "Green striped awning and copper lamps at A. J. Hastings",
+    "Signs: Savings Bank, Antiques, Fresh Side, A. J. Hastings, Jeffery Amherst Bookshop"
+  ],
+  "surroundings": "West side of South Pleasant Street facing the Common.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Amherst_Central_Business_District",
+    "scripts/district-plan.mjs and scripts/district.mjs (the game's current hand-made fronts, read; period blend, not a survey)",
+    ".cache/downtown.osm (OpenStreetMap names and positions, read)"
+  ],
+  "confidence": {
+    "position": "record (measured)",
+    "height_m": "record (measured)",
+    "name": "read (OSM for Fresh Side and Antiques; others game data)",
+    "year": "record",
+    "cladding": "game data",
+    "roof": "game data",
+    "window_pattern": "game data"
+  },
+  "notes": "The game deliberately shows some older shops (A. J. Hastings, the bookshop). J Austin Antiques is the OSM antiques shop."
+}

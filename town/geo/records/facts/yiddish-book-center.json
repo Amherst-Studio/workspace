@@ -1,0 +1,65 @@
+{
+  "name": "Yiddish Book Center",
+  "position": [-1032, 7586],
+  "position_note": "game map position from brief; not verified against records",
+  "year": 1997,
+  "year_note": "Wikipedia: moved to current Amherst site in 1997; category 'Buildings and structures completed in 1997'. Organisation founded 1980.",
+  "architect": "Allen Moore, Newburyport MA (per Forward search snippet; Yiddish Book Center profile page returned HTTP 403, not read)",
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": "Complex of about 49,000 sq ft (Wikipedia) that echoes the rooflines of an East European shtetl",
+  "structure": null,
+  "cladding": {
+    "materials": null,
+    "colours": []
+  },
+  "window_pattern": {
+    "type": null,
+    "rhythm": null,
+    "proportion_glass": null
+  },
+  "ground_floor": "Entrance foyer (photo caption, 2016). Book repository reported underground to keep the low roofline (search snippet only).",
+  "entrances": "Entrance foyer; exact door positions not stated",
+  "roof": {
+    "type": "Multiple pitched-looking rooflines in a village-like group (wording from Wikipedia, geometry not stated)",
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Complex whose rooflines echo an East European shtetl (Wikipedia)",
+    "Style described as 'heymish modern' (search snippet)",
+    "Low roofline kept by placing the book repository underground (search snippet)",
+    "Sits on about 10 acres of rolling hills, pines and apple trees on the former Hampshire College land (search snippet)",
+    "Address 1021 West Street, Amherst MA 01002, on Hampshire College campus (Wikipedia)"
+  ],
+  "surroundings": "Rolling hillside site with pines and apple trees, on land bought from Hampshire College; West Street frontage (search snippets and Wikipedia address).",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Yiddish_Book_Center"
+  ],
+  "sources_not_read_only_in_search": [
+    "https://forward.com/culture/11333/book-center-turns-new-page-00262 (search snippet: Allen Moore, 37,000 sq ft original building, 1997)",
+    "https://www.tocci.com/projects/yiddish-book-center/ (HTTP 403, not read)",
+    "https://yiddishbookcenter.org/language-literature-culture/pakn-treger/allen-moore-architect (HTTP 403, not read)"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (brief)",
+    "year": "read",
+    "architect": "search snippet only (Forward, Yiddish Book Center profile); not read in full",
+    "storeys": "guessed",
+    "height_m": "guessed",
+    "plan_shape": "read (Wikipedia, rooflines wording)",
+    "structure": "guessed",
+    "cladding": "guessed",
+    "window_pattern": "guessed",
+    "ground_floor": "guessed",
+    "entrances": "guessed",
+    "roof": "guessed",
+    "signature": "mixed: shtetl rooflines read; heymish modern and underground repository from snippets; rest guessed",
+    "surroundings": "read (snippets)"
+  },
+  "conflicts": [
+    "Brief suggests Hadley Street/Wall/Bassett and Steven Holl; no search result supported any of these. Allen Moore is the only architect named in results. Steven Holl rejected."
+  ],
+  "gaps": "No storey count, materials, colours or window data in any source read. Original 1997 building area (37,000 sq ft per Forward snippet) differs from Wikipedia's 49,000 sq ft complex figure, likely reflecting later additions; not resolved."
+}

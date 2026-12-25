@@ -1,0 +1,54 @@
+{
+  "name": "UMass Amherst Central Heating Plant",
+  "position": [-1811, 28],
+  "year": {"value": null, "note": "A UMass news snippet (search result only, not fetched) says the current plant was completed in 2009; an Amherst history snippet says 1974 for a central heating plant. Conflicting, unverified."},
+  "architect": {"value": null, "note": "A Consigli project snippet names Linea 5 Architects for a later expansion (not verified). BSC Group says it worked with the UMass Building Authority on the design without naming a lead architect. Cambridge Seven has a project page with no architect named."},
+  "storeys": null,
+  "height_m": null,
+  "plan_shape": null,
+  "structure": null,
+  "cladding": {
+    "materials": ["large curtainwall glass facade (Cambridge Seven project page: 'a large, curtainwall facade allows for expansive views of the campus')"],
+    "colours": {"value": null, "guess_hex": null, "note": "No colour stated in any read source."}
+  },
+  "window_pattern": {
+    "type": "curtainwall glazing (read)",
+    "rhythm": null,
+    "glass_proportion": null
+  },
+  "ground_floor": null,
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": ["heat recovery steam generator (search snippet, not fetched)", "boiler stacks (not verified)"]
+  },
+  "signature": [
+    "Large curtainwall glass facade facing the campus (read, Cambridge Seven)",
+    "Three boilers and a heat recovery steam generator inside (search snippet; the external expression of these is unverified)",
+    "Stacks or chimneys: presumed from the plant type, not verified (guess)"
+  ],
+  "surroundings": "Central utility plant serving the campus. The UMass news item says it supplies heat and about 80% of campus electricity and runs 24/7 with 25 employees. Position [-1811, 28] from the game map.",
+  "sources": [
+    "https://www.umass.edu/news/article/central-heating-plant-reaches-safety",
+    "https://www.cambridgeseven.com/project/central-heating-plant/"
+  ],
+  "confidence": {
+    "name": "read",
+    "position": "read (game map reference)",
+    "year": "unknown",
+    "architect": "unknown",
+    "storeys": "unknown",
+    "height_m": "unknown",
+    "plan_shape": "unknown",
+    "structure": "unknown",
+    "cladding": "read (curtainwall), colours unknown",
+    "window_pattern": "read (curtainwall), proportion unknown",
+    "ground_floor": "unknown",
+    "entrances": "unknown",
+    "roof": "unknown",
+    "signature": "guessed (stacks)",
+    "surroundings": "read"
+  },
+  "notes": "bscgroup.com returned HTTP 403, so that page was not read. Conflicting completion dates (1974 and 2009) remain open."
+}

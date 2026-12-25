@@ -1,0 +1,53 @@
+{
+  "name": "Antonio's Pizza",
+  "record_id": "toa-9591",
+  "position": [
+    -380,
+    1533
+  ],
+  "year": "1910",
+  "architect": null,
+  "storeys": "1",
+  "height_m": 6.1,
+  "plan_shape": "Small joined commercial building, west face on North Pleasant Street.",
+  "structure": null,
+  "cladding": {
+    "materials": "Brick",
+    "colours": {
+      "primary": "red (game data)",
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Sash over shop glazing",
+    "rhythm": "Single bay 4.1 m wide on the street",
+    "proportion_glass": null
+  },
+  "ground_floor": "Narrow shop front with sign",
+  "entrances": null,
+  "roof": {
+    "type": null,
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Narrow red shop between taller buildings",
+    "Sign: Antonio's Pizza"
+  ],
+  "surroundings": "East side of North Pleasant Street between Main Street and Kellogg Avenue.",
+  "sources": [
+    "scripts/district-plan.mjs and scripts/district.mjs (the game's current hand-made fronts, read; period blend, not a survey)",
+    ".cache/downtown.osm (OpenStreetMap names and positions, read)"
+  ],
+  "confidence": {
+    "position": "record (measured)",
+    "height_m": "record (measured)",
+    "name": "read (OSM)",
+    "storeys": "record and game data",
+    "cladding": "game data, not surveyed",
+    "window_pattern": "game data",
+    "roof": "unknown",
+    "year": "record"
+  },
+  "notes": "Narrowness is from the game data and its finder hint."
+}

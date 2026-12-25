@@ -1,0 +1,55 @@
+{
+  "name": "Inn on Boltwood (formerly Lord Jeffery Inn)",
+  "record_id": "toa-9313",
+  "position": [
+    -283,
+    1714
+  ],
+  "year": "1926; renovated 2012",
+  "architect": "Putnam and Cox, Boston",
+  "storeys": "3",
+  "height_m": 12.8,
+  "plan_shape": "Long rambling inn about 70 by 35 m with several wings.",
+  "structure": null,
+  "cladding": {
+    "materials": "Whitewashed brick",
+    "colours": {
+      "primary": "white",
+      "secondary": null
+    }
+  },
+  "window_pattern": {
+    "type": "Sash windows with louvred shutters",
+    "rhythm": "Colonial Revival regular bays",
+    "proportion_glass": null
+  },
+  "ground_floor": "Colonial Revival entrance facing the Common",
+  "entrances": null,
+  "roof": {
+    "type": "Pitched roofs with dormers (guess)",
+    "colour": null,
+    "equipment": null
+  },
+  "signature": [
+    "Whitewashed brick",
+    "Louvred shutters",
+    "Block-modillion wood cornice",
+    "Words: Inn on Boltwood, 30Boltwood"
+  ],
+  "surroundings": "East of the Common on Boltwood Avenue, south of Grace Church.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Inn_on_Boltwood",
+    "https://www.sec.state.ma.us/divisions/mhc/news-events/download/pressreleases/2015-Preservation-Award-Amherst.pdf (search summary)",
+    ".cache/downtown.osm (OpenStreetMap names and positions, read)"
+  ],
+  "confidence": {
+    "position": "record (measured)",
+    "height_m": "record (measured)",
+    "name": "read",
+    "year": "read",
+    "architect": "search summary",
+    "cladding": "search summary",
+    "roof": "guessed"
+  },
+  "notes": "No laser roof in records."
+}
