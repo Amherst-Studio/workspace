@@ -1,0 +1,32 @@
+{
+ "id": "railtrail", "rank": 5, "kind": "race", "title": "The Commodore's Egg Timer",
+ "blurb": "The rail trail from Snell Street to Hadley against an egg timer from 1983.",
+ "giver": "rufus", "hours": [7, 17], "hour": 9, "again": 4, "cash": 30, "unlock": ["bell_brass"],
+ "needs": ["bicycle"],
+ "offer": {"by": "person", "at": "trail_flag", "message": "Ahoy! Commodore Thistledown, master of this trail. The timer is wound. Do you have legs?", "yes": "Two of them.", "no": "They're resting."},
+ "actors": [{"id": "rufus", "person": "rufus", "at": "trail_flag"}, {"id": "bike", "vehicle": "bicycle", "at": "trail_start"}],
+ "barks": {
+  "hit": [["rufus", "That was the scenery! It was here first!"]],
+  "late": [["rufus", "I can hear the egg! The egg is nearly done!"]],
+  "again": [["rufus", "Rewound! An egg timer forgives. That is why I use one."]],
+  "found": [["rufus", "Gate! Splendid! I am watching through a telescope! It is mostly trees!"], ["rufus", "Gate! You are now ahead of the 9:15, which stopped running in the seventies!"]]
+ },
+ "timer": "Ding! Hard-boiled. The Commodore writes down your name, very small.",
+ "steps": [
+  {"id": "mount", "goal": "Take the bicycle by the start", "say": [["rufus", "The blue one. She pulls to the left when she is jealous."]], "need": [{"is": "in", "actor": "bike"}]},
+  {"id": "ready", "goal": "Wait at the start", "say": [["rufus", "A train did this in four minutes. You have no steam. I shall allow for that."], ["rufus", "On my whistle! I have lost my whistle. On my hand!"]],
+   "need": [{"is": "in", "actor": "bike"}, {"is": "at", "place": "trail_start", "radius": 12, "stop": true}, {"is": "heard"}]},
+  {"id": "south", "goal": "Ride the rail trail through the gates", "checkpoint": true, "timer": 260,
+   "say": [["rufus", "Go! Go like freight!"], ["rufus", "Say \"on your left\"! Say it even if nobody is there! It builds character!", 40], ["rufus", "Smell that? Farms! Pedal through it!", 100]],
+   "need": [{"is": "in", "actor": "bike"}, {"is": "collect", "places": ["gate_1", "gate_2", "gate_3"], "order": true, "radius": 6}],
+   "fail": [{"is": "in", "not": true, "actor": "bike", "hold": 10, "warn": "Back on the bicycle", "text": "You left the bicycle. The Commodore calls that shore leave."}]},
+  {"id": "west", "goal": "On to Hadley", "checkpoint": true, "timer": 230,
+   "say": [["rufus", "Half way! I am turning the egg over!"], ["rufus", "Straight as a rail from here! Because it was one!", 45]],
+   "need": [{"is": "in", "actor": "bike"}, {"is": "collect", "places": ["gate_4", "gate_5", "trail_end"], "order": true, "radius": 6}],
+   "fail": [{"is": "in", "not": true, "actor": "bike", "hold": 10, "warn": "Back on the bicycle", "text": "You left the bicycle. The Commodore calls that shore leave."}]},
+  {"id": "finish", "goal": "Get your time from the Commodore", "checkpoint": true, "timer": 0, "set": {"rufus": "stand:trail_end"},
+   "say": [["rufus", "Welcome to Hadley!"]], "need": [{"is": "talk", "actor": "rufus"}]}
+ ],
+ "ending": [["rufus", "How did I get here first? A commodore never says. There may have been a bus."], ["rufus", "Keep the bell. Ring it at geese. They know what they did."]],
+ "bonus": [{"text": "Hadley in six and a half minutes", "seconds": 390}, {"text": "First try", "fails": 0}]
+}

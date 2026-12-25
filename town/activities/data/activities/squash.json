@@ -1,0 +1,38 @@
+{
+ "id": "squash", "rank": 7, "kind": "job", "title": "Fourteen Crates of Trust",
+ "blurb": "From the farm stand on South East Street to a kitchen door downtown, before the kitchen opens.",
+ "giver": "posy", "hours": [6, 16], "hour": 9.5, "again": 24, "cash": 45, "tip": 45, "unlock": ["hat_straw"],
+ "offer": {"by": "phone", "after": ["overdue"], "message": "Posy Marrowfat, farm stand, South East Street. My delivery boy has gone to find himself. While he looks, would you carry some squash to town? They like a calm driver.", "yes": "I am very calm.", "no": "I'm not calm today."},
+ "actors": [{"id": "posy", "person": "posy", "at": "farm_walk"}, {"id": "basil", "person": "basil", "at": "alley_walk"}],
+ "cargo": {"id": "squash", "name": "Squash", "bump": [2, 0.07], "lean": [0.45, 0.3]},
+ "barks": {
+  "hit": [["posy", "That was Gerald. Gerald bruises."], ["posy", "I can hear them rolling. A squash should never roll. It has no way to stop."]],
+  "lean": [["posy", "They lean, you know. They all lean together, like people on a boat."]],
+  "late": [["basil", "I have an empty pan and a full heart. Hurry."]],
+  "wrong": [["basil", "Posy has hung up. She is calling back to hang up again. One more try."]],
+  "again": [["posy", "I have packed fourteen more. I told them about you. I left some things out."]]
+ },
+ "timer": "The kitchen has opened. Tonight's special is toast.",
+ "steps": [
+  {"id": "stand", "goal": "Drive to the farm stand on South East Street", "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "farm", "radius": 9, "stop": true}]},
+  {"id": "load", "goal": "Help Posy load the crates", "checkpoint": true,
+   "say": [["posy", "Butternuts in the back. Delicatas in front, they get carsick."], ["posy", "And one thing. When Basil asks: a delicata is a SQUASH. Never call it a gourd. A gourd is for looking at."]],
+   "need": [{"is": "foot"}, {"is": "near", "actor": "posy", "max": 5}, {"is": "heard"}]},
+  {"id": "pie", "goal": "Get back in the car", "say": [["posy", "Good hands. You may drive."]], "need": [{"is": "drive", "types": ["car"]}]},
+  {"id": "drive", "goal": "Bring the squash to the kitchen door on Boltwood Walk", "checkpoint": true, "timer": 660, "cargo": "load",
+   "say": [["posy", "It's Posy. I can see you from the field. There is a pie on your roof. I put it there and forgot. Drive as if there was a pie on your roof.", 8],
+    ["posy", "The best soil in the valley is right under you. You are driving over somebody's supper. Say thank you.", 45],
+    ["posy", "The one that looks like a duck is not for sale. It is only going along for the ride.", 95],
+    ["basil", "This is Basil. I have heard about the squash. I have already cried once. How near are you?", 150],
+    ["posy", "My mother grew squash, and her mother. My father grew a beard. We each do what we can.", 210]],
+   "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "alley", "radius": 9, "stop": true}],
+   "fail": [{"is": "cargo", "below": 0.12, "text": "You have made soup. In the car. Without a pot."}]},
+  {"id": "door", "goal": "Bring the crates to Basil", "checkpoint": true, "timer": 0, "cargo": "unload",
+   "say": [["basil", "Let me see them. Oh. Oh, look at that one. It looks like a duck."]],
+   "need": [{"is": "foot"}, {"is": "near", "actor": "basil", "max": 4, "hold": 3}, {"is": "heard"}]},
+  {"id": "quiz", "goal": "Answer Basil", "say": [["basil", "And this striped one. What do you call it? Careful. Posy is on the phone."]],
+   "need": [{"is": "near", "actor": "basil", "max": 8}, {"is": "answer", "options": ["A gourd", "A delicata squash", "A small canoe"], "right": 2}]}
+ ],
+ "ending": [["posy", "I heard that. You are a good person."], ["basil", "Take the pie from your roof. It is for you. It was always for you."]],
+ "bonus": [{"text": "Squash above 85 percent", "cargo": 0.85}, {"text": "Done in ten minutes", "seconds": 600}]
+}

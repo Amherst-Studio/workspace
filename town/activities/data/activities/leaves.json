@@ -1,0 +1,30 @@
+{
+ "id": "leaves", "rank": 4, "kind": "job", "title": "October Is Mine",
+ "blurb": "The Puddifoots' wall calendar needs an October. Three views, one old camera, two opinions.",
+ "giver": "wilma", "hours": [8, 14], "hour": 14, "weather": "fair", "cash": 50, "tip": 30, "unlock": ["old_camera"],
+ "offer": {"by": "phone", "after": ["overdue"], "weather": ["fair", "overcast"], "message": "Wilhelmina Puddifoot here, of the Puddifoot Calendar. My knees are out and the leaves are in. Would you photograph October for us? My brother will tell you it is his. It is not.", "yes": "I'll find you an October.", "no": "Maybe November."},
+ "actors": [{"id": "wilma", "person": "wilma", "at": "common_walk"}, {"id": "ambrose", "person": "ambrose", "at": "common_walk"}],
+ "cargo": {"id": "camera", "name": "Grandfather's camera", "bump": [3, 0.07], "lean": [0.7, 0.1]},
+ "barks": {
+  "hit": [["wilma", "That camera went through two floods and a goat. Do not let it be you."], ["ambrose", "I heard glass. I always hear glass."]],
+  "again": [["wilma", "Again. Leaves are patient. I am pretending to be."]],
+  "found": [["wilma", "Oh, that is a proper one. That is a Tuesday in October, exactly."], ["ambrose", "Too orange. Can a thing be too orange? This one tried."], ["wilma", "Ambrose has gone quiet. That is his highest praise."]]
+ },
+ "steps": [
+  {"id": "camera", "goal": "Fetch the camera from the Puddifoots on the common",
+   "need": [{"is": "foot"}, {"is": "talk", "actor": "wilma"}]},
+  {"id": "views", "goal": "Photograph three of the four views", "checkpoint": true, "cargo": "load",
+   "say": [["wilma", "It was our grandfather's. It takes one picture at a time, so do look first."], ["ambrose", "Town Hall, the campus pond, Puffer's Pond and Memorial Hill. Three will do. Mine is Puffer's Pond."],
+    ["wilma", "Stand where people stand. Then take half a step away from them.", 60], ["ambrose", "The trick with leaves is to let them think you are looking at the water.", 150], ["wilma", "Peak colour was Thursday. Ambrose had it down for Saturday. We are not discussing it.", 260]],
+   "need": [{"is": "collect", "places": ["sight_common", "sight_pond", "sight_puffer", "sight_range"], "photo": true, "keep": true, "count": 3}],
+   "fail": [{"is": "cargo", "below": 0.1, "text": "The camera has survived everything except you."}]},
+  {"id": "return", "goal": "Bring the camera back to the common", "checkpoint": true, "cargo": "unload",
+   "say": [["ambrose", "Three! Bring them back. We have made tea and a list of objections."]],
+   "need": [{"is": "foot"}, {"is": "near", "actor": "wilma", "max": 6}]},
+  {"id": "choose", "goal": "Choose the picture for October", "checkpoint": true,
+   "say": [["wilma", "We cannot agree. We have not agreed since the calendar of 1991."], ["ambrose", "You are neutral. You are Switzerland, with a car."]],
+   "need": [{"is": "near", "actor": "wilma", "max": 8}, {"is": "answer", "options": ["The first one", "The second one", "The third one", "Your thumb, very large"]}]}
+ ],
+ "ending": [["wilma", "Then that is October."], ["ambrose", "I said that one. I said it first, inside my head."], ["wilma", "Nobody was in there to hear it. Here is your money, dear, and your free calendar. It starts in January. Try to be surprised."]],
+ "bonus": [{"text": "The camera is above 85 percent", "cargo": 0.85}, {"text": "Done in twelve minutes", "seconds": 720}]
+}

@@ -1,0 +1,25 @@
+{
+ "id": "shortcut", "rank": 12, "kind": "race", "title": "Jasper's Best Way",
+ "blurb": "From the mall in Hadley to the common in Amherst. Jasper keeps to every sign and is sure he will win.",
+ "giver": "jasper", "again": 6, "cash": 50, "unlock": ["map_place_mat"],
+ "needs": ["driver"],
+ "offer": {"by": "phone", "count": 3, "message": "Jasper Wobbleton. I'm told you drive. I have worked out the best way from the mall to the common. I obey every sign and I still win. Come and be corrected.", "yes": "See you at the mall.", "no": "I believe you."},
+ "actors": [{"id": "rival", "vehicle": "sedan", "driver": "jasper", "at": "mall"}],
+ "barks": {
+  "hit": [["jasper", "I heard that from here. Points are not deducted, because there are no points. But still."]],
+  "again": [["jasper", "Best of three? Best of nine? I have the afternoon."]]
+ },
+ "wreck": "Jasper's car is broken. His diagram is fine.",
+ "steps": [
+  {"id": "meet", "goal": "Meet Jasper on the mall drive in Hadley", "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "mall", "radius": 16, "stop": true}]},
+  {"id": "line", "goal": "Line up with Jasper", "checkpoint": true,
+   "say": [["jasper", "Rules. The common, west side. First one stopped there wins. No fields. I'm looking at nobody."], ["jasper", "I'll say \"go\" on three. One. Two. I should mention I always leave on two."]],
+   "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "mall", "radius": 16, "stop": true}, {"is": "heard"}]},
+  {"id": "race", "goal": "Reach the common before Jasper", "set": {"rival": "drive:common_line:0.85"},
+   "say": [["jasper", "I am indicating. Indicating is free, and it feels wonderful.", 12], ["jasper", "There's a light coming up. I know its rhythm. We have an understanding.", 45], ["jasper", "I'm not ahead or behind. I am on schedule.", 90], ["jasper", "Do you see me? You shouldn't. That's how well it's going.", 130]],
+   "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "common_line", "radius": 14, "stop": true}],
+   "fail": [{"is": "arrived", "actor": "rival", "text": "Jasper is already on a bench, unfolding a sandwich."}, {"is": "speed", "min": 58, "hold": 4, "warn": "Too fast. Jasper is taking notes", "text": "Disqualified. Jasper has a small flag for this."}]}
+ ],
+ "ending": [["jasper", "You won. I'll need to see your route. No. Don't tell me. Let me suffer."], ["jasper", "The loser buys the cider doughnuts. I have a best way to those, too."]],
+ "bonus": [{"text": "First try", "fails": 0}, {"text": "Nothing was hit", "hits": 0}]
+}

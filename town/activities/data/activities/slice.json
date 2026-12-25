@@ -1,0 +1,36 @@
+{
+ "id": "slice", "rank": 3, "kind": "job", "title": "Last Slice Standing",
+ "blurb": "Three warm pies, three dark porches, one oven that closes. Pies cool. So do customers.",
+ "giver": "dob", "hours": [19, 2], "hour": 21, "again": 12, "cash": 20, "tip": 45,
+ "pick": {"door": {"from": ["door_phillips", "door_sunset", "door_churchill", "door_triangle", "door_butterfield", "door_strong", "door_orchard", "door_mclellan"], "count": 3}},
+ "offer": {"by": "person", "at": "pies_walk", "message": "You! With the wheels! I have three pies and no legs left. Ten minutes and they are just round sandwiches.", "yes": "Give me the pies.", "no": "I'd only eat them."},
+ "actors": [{"id": "dob", "person": "dob", "at": "pies_walk"}, {"id": "one", "person": "eater1", "at": "@door.1"}, {"id": "two", "person": "eater2", "at": "@door.2"}, {"id": "three", "person": "eater3", "at": "@door.3"}],
+ "cargo": {"id": "pies", "name": "Pies", "bump": [2.5, 0.06], "lean": [0.5, 0.25], "cooling": 0.05},
+ "barks": {
+  "hit": [["dob", "I felt that in the oven."], ["dob", "The cheese has moved. Cheese remembers."]],
+  "lean": [["dob", "Flat! They are flat for a reason!"]],
+  "late": [["dob", "I am turning off the little light. I am turning it off slowly."]],
+  "again": [["dob", "New pies. New you. Same streets."]],
+  "found": [["eater1", "You are my favourite person. Don't tell the pie."], ["eater2", "Keep the change. It's in a cello case, it may take a while."]]
+ },
+ "timer": "The oven is off, the light is off, and Dob is telling the pies it was not their fault.",
+ "steps": [
+  {"id": "load", "goal": "Take the pies to your car", "say": [["dob", "{door.1}, {door.2} and {door.3}. Any order. Hot is the only order."]],
+   "need": [{"is": "drive", "types": ["car"]}]},
+  {"id": "doors", "goal": "Bring the pies to {door.1}, {door.2} and {door.3}", "checkpoint": true, "timer": 660, "cargo": "load",
+   "say": [["dob", "I am on the phone with you now. This is called dispatch. I have always wanted to do dispatch.", 12],
+    ["dob", "If someone comes out in a cape, that is a regular.", 40], ["dob", "A pie wants three things. Heat, a flat road, and to be believed in.", 75], ["dob", "Do you see the moon over the park? Same shape as a pie. Not a coincidence. I asked.", 120]],
+   "need": [{"is": "drive", "types": ["car"]}, {"is": "collect", "places": ["@door.1", "@door.2", "@door.3"], "radius": 9, "stop": true, "hold": 1.5}],
+   "fail": [{"is": "cargo", "below": 0.15, "text": "Cold. Bent. Dob would like a word with you, and the word is \"calzone\"."}]},
+  {"id": "swap", "goal": "Go back to {door.1}: wrong pie", "checkpoint": true, "timer": 240,
+   "say": [["dob", "Bad news. {door.1} got the cranberry and anchovy. Nobody orders that. I made that for ME."], ["eater1", "I took one bite. I saw my grandmother. She shook her head."]],
+   "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "@door.1", "radius": 9, "stop": true, "hold": 1.5}],
+   "fail": [{"is": "cargo", "below": 0.1, "text": "The last good pie did not survive the way back."}]},
+  {"id": "back", "goal": "Bring Dob his own supper", "checkpoint": true, "timer": 0, "cargo": "unload",
+   "say": [["eater1", "Here. Take it. It hums a little."]],
+   "need": [{"is": "at", "place": "pies", "radius": 10, "stop": true}],
+   "fail": [{"is": "time", "seconds": 600, "text": "Dob has gone home hungry. In a pie truck."}]}
+ ],
+ "ending": [["dob", "Ahh. Cranberry and anchovy. It tastes like an argument on a boat."], ["dob", "Same again tomorrow. People never learn to cook, thank heavens."]],
+ "bonus": [{"text": "Pies above 60 percent", "cargo": 0.6}, {"text": "Done in eight minutes", "seconds": 480}]
+}

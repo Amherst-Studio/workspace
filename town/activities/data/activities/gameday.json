@@ -1,0 +1,27 @@
+{
+ "id": "gameday", "rank": 6, "kind": "job", "title": "Somewhere to Put It",
+ "blurb": "Game day. One free parking space on campus. Pim has a tuba and a second seat, and kick-off does not wait.",
+ "giver": "pim", "hours": [9, 15], "hour": 12, "weather": "overcast", "again": 24, "cash": 35,
+ "pick": {"free": {"from": ["bay_north", "bay_middle", "bay_fields", "bay_south", "bay_lane"], "count": 1}},
+ "offer": {"by": "phone", "count": 2, "message": "PIM HERE. third tuba. i have a spare seat in the east stands!! only catch is you have to park. there is ONE space left on this side of campus and nobody will tell me where", "yes": "I will find it.", "no": "I'll listen from home."},
+ "actors": [{"id": "pim", "person": "pim", "at": "stadium_gate"}],
+ "barks": {
+  "hit": [["pim", "was that you?? the drums stopped to listen"]],
+  "late": [["pim", "they are doing the coin. it is a slow coin but it is A COIN"]],
+  "again": [["pim", "ok go around again, everybody is going around again, it is basically a parade"]],
+  "wrong": [["pim", "that lot is full of tubas. not mine. somebody else's tubas"], ["pim", "no that one is roped off for the cheese. there is a lot of cheese this year"], ["pim", "that one is just a man grilling. he says hi"], ["pim", "that space has a couch in it. with a name tag"]]
+ },
+ "timer": "Kick-off. From here it sounds like the sea, if the sea had a tuba.",
+ "steps": [
+  {"id": "arrive", "goal": "Drive to the lots by the stadium", "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "bay_lane", "radius": 420}]},
+  {"id": "hunt", "goal": "Find the one free space", "checkpoint": true, "timer": 600,
+   "say": [["pim", "five lots. one space. it is like musical chairs but the chairs are enormous and there is honking"], ["pim", "i would come and look but i am wearing a tuba", 30], ["pim", "the trick is to look like you are leaving. then everybody loves you", 80], ["pim", "somebody just parked a canoe. i respect it", 140]],
+   "need": [{"is": "drive", "types": ["car"]}, {"is": "search", "places": ["bay_north", "bay_middle", "bay_fields", "bay_south", "bay_lane"], "right": "@free", "radius": 14, "stop": true, "hold": 1.5}]},
+  {"id": "walk", "goal": "Get to the east stands on foot", "checkpoint": true, "timer": 330,
+   "say": [["pim", "YOU FOUND IT. put a flag on it. now run, i can see the flute section breathing in"]],
+   "need": [{"is": "foot"}, {"is": "near", "actor": "pim", "max": 5}]},
+  {"id": "seat", "goal": "Sit down with Pim", "timer": 0, "say": [["pim", "you made it! hold this. it is not heavy, it is just large"]], "need": [{"is": "talk", "actor": "pim"}]}
+ ],
+ "ending": [["pim", "best seat in the house. behind a tuba. you will see nothing and hear everything"], ["pim", "here, i sold your space to the canoe man. half is yours"]],
+ "bonus": [{"text": "Seated within seven minutes", "seconds": 420}, {"text": "Nothing was hit", "hits": 0}]
+}
