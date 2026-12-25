@@ -33,7 +33,7 @@ def build():
     for i,x in enumerate((-4.1,-1.05,2.0,4.6)):r.hang('picture',K,K.u(x),2.53,.27,name=f'sec_{i}',sheet='sign',w=.46,f=.012,frame=DARK)
     r.hang('picture',R,R.u(5.0),2.53,.27,name='sec_5',sheet='sign',w=.46,f=.012,frame=DARK);r.hang('picture',R,R.u(7.05),2.53,.27,name='sec_6',sheet='sign',w=.46,f=.012,frame=DARK)
     r.put('rolling_ladder',2.5,8.66,0,h=2.6);r.m.tube((-5.6,8.98,2.4),(5.6,8.98,2.4),.015,.015,6,'metal','#a8833f')
-    for x,k,w in((-3.6,'hill_0',1.25),(-1.2,'hill_1',1.25),(1.2,'hill_2',1.25),(3.6,'map',1.1)):r.hang('picture',K,K.u(x),2.98,name=k,w=w,f=.06,frame='#7a5a2a')
+    for x,k,w in((-3.6,'hill_0',1.25),(-1.2,'light_3',1.05),(1.2,'light_5',1.05),(3.6,'map',1.1)):r.hang('picture',K,K.u(x),2.98,name=k,w=w,f=.06,frame='#7a5a2a')
     # ---- the fire and its circle
     r.put('fireplace',-5.95,5.0,90,w=2.0,h=1.3);r.hang('picture',W,W.u(5.0),1.85,name='hill_1',w=1.35,f=.08,frame='#8a6a34');r.put('clock',-5.97,4.35,90,1.56,r=.12,t=(4, 38));r.put('jar',-5.95,5.65,0,1.37,h=.22,r=.07,fill='#b5672f');r.put('book_stack',-5.93,5.3,80,1.37,n=3,seed=4)
     r.put('rug',-3.95,5.0,90,w=3.3,d=2.3,color='#7a2f28');r.put('armchair',-3.75,3.85,150,cloth='#4c6152');r.put('armchair',-3.7,6.1,30,cloth='#7a3f2c');r.put('armchair',-2.75,5.0,-90,cloth='#8a5a34');r.put('round_table',-3.9,4.98,0,r=.3,h=.48,top=DARK);r.put('cup',-3.98,5.08,60,.48);r.put('open_book',-3.8,4.9,70,.48)

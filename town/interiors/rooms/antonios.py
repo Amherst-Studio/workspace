@@ -56,7 +56,7 @@ def build():
         r.put('napkins',-.5,y0+.68,90,.75);r.put('shaker',-.5,y0+.55,0,.75);r.put('shaker',-.5,y0+.8,0,.75,fill='#d8c890')
     r.put('pizza',.08,5.85,0,.752,r=.19,seed=2,gone=2);r.put('cup',.32,6.05,20,.75,color='#a8442c',saucer=False);r.put('flat_paper',.05,7.8,80,.75,name='news',w=.26)
     # the ladder, where a table should be
-    r.put('ladder',1.55,8.65,-12);r.put('plant',1.52,8.6,0,2.03,h=.5,seed=6,scale=.6,n=14,hang=True);r.put('pendant',1.45,8.35,0,3.35,drop=.62,shade_=RED,bulb='#4a4640');r.hang('paper',p,x(.98),1.5,name='bulb',sheet='sign',w=.27,tilt=-4)
+    r.put('ladder',1.55,8.65,-12);r.put('plant',1.52,8.6,0,2.03,h=.5,seed=6,scale=.6,n=14,hang=True);r.put('pendant',1.45,8.35,0,3.35,drop=.62,shade_=RED,bulb='#4a4640');r.hang('paper',p,x(.98),1.72,name='bulb',sheet='sign',w=.27,tilt=-4)
     r.story('A step ladder stands under a dead bulb where a table should be. The note says tomorrow, twice, since August. A plant has moved in.',1.5,8.6,2.1)
     r.hang('plates',N,N.u(6.9),2.75,n=36,cols=12,step=.255);r.hang('paper',N,N.u(5.15),2.05,name='draw',sheet='sign',w=.42,tilt=2);r.story('Paper plates drawn on by customers, 36 of them; one is a proposal, to a pizza.',-.6,6.9,2.5)
     r.story("One slice in the case carries a flag: reserved, do not ask. Behind the counter nobody will say for whom.",1.7,1.85,1.0)
