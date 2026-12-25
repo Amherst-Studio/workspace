@@ -19,6 +19,13 @@ def paint(J, x0, y0, x1, y1, res, out):
     u = (xs - dt.X0) * 2 - .5 - c0; v = (ys - dt.Y0) * 2 - .5 - r0; best = np.full((H, W), -1, np.float32); cls = np.zeros((H, W), np.uint8); vi, vf = np.clip(v.astype(int), 0, K.shape[0] - 2), 0; ui = np.clip(u.astype(int), 0, K.shape[1] - 2); fu = (u - ui).astype(np.float32)[None, :]; fv = (v - vi).astype(np.float32)[:, None]
     for k in range(5):
         m = ND.gaussian_filter((K == k).astype(np.float32), .8); a = m[vi]; b = m[vi + 1]; q = (a[:, ui] * (1 - fu) + a[:, ui + 1] * fu) * (1 - fv) + (b[:, ui] * (1 - fu) + b[:, ui + 1] * fu) * fv; up = q > best; best[up] = q[up]; cls[up] = k
+    if J.get('walks'):                                                          # the clean ground, over what the map says of street and grass
+        cls[np.isin(cls, (3, 4)) & (xs[None, :] > dt.CORE[0]) & (xs[None, :] < dt.CORE[2]) & (ys[:, None] > dt.CORE[1]) & (ys[:, None] < dt.CORE[3])] = 0
+        im = Image.fromarray(cls); D_ = ImageDraw.Draw(im)
+        for k, L in ((2, [f[1] for f in J['fill'] if f[0] == 'street']), (3, [w[3] for w in J['walks'] if w[0] == 'asphalt']), (4, [w[3] for w in J['walks'] if w[0] == 'concrete'])):
+            for p in L:
+                if max(p[::2]) > x0 and min(p[::2]) < x1 and max(p[1::2]) > y0 and min(p[1::2]) < y1: D_.polygon([((a - x0) / res - .5, (b - y0) / res - .5) for a, b in zip(p[::2], p[1::2])], fill=k)
+        cls = np.asarray(im)
     s = lambda metres: max(2, int(metres / res)); big, mid, fin = noise((H, W), s(5), 1), noise((H, W), s(.8), 2), noise((H, W), s(.12), 3); R = np.random.default_rng(4); grit = R.random((H, W), np.float32)
     C = np.zeros((H, W, 3), np.float32)
     for k, col, g, b in ((0, '#66713f', .3, .35), (1, '#6b6660', .1, .1), (2, '#4c4d4f', .2, .12), (3, '#5b5b5b', .22, .2), (4, '#a19d93', .1, .13)): m = cls == k; C[m] = rgb(col) * (1 + g * (grit[m, None] - .5) + b * (big[m, None] - .5) + b * .8 * (mid[m, None] - .5) + g * .6 * (fin[m, None] - .5))

@@ -1,8 +1,9 @@
 """Tests out/downtown.json against the map: town/geo/run.sh py ../downtown/check.py [--list]   Exit 1 when anything fails. About a minute.
 FAILS on: solid things inside a building, in a street lane, within 1 m of (or in front of, unless front: true) a hand-made building or hung on one; less than 1.5 m of clear walk;
 a blocked door or drive; a bay a 4.8 x 1.9 m car cannot get into from the street with every other bay taken; overlapping solids; floating or buried things; over 150,000 near
-triangles in any 100 m square; a model file that is missing or over its limits. LISTS paved areas over 60 m2 and building backs over 6 m that are still empty."""
+triangles in any 100 m square; edges of the clean ground with kinks, slivers, gaps or lost ways; a model file that is missing or over its limits. LISTS paved areas over 60 m2 and building backs over 6 m that are still empty."""
 import json, sys, os, math, time
+import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 import dt, car; from dt import *; from car import raster, bay_poly
 T0 = time.time(); LOW = {'wheel_stop'}; bad = {}; note = {}; shut = []
@@ -91,7 +92,7 @@ def bays():
     L = []
     L = list(G_.values())
     L.sort(key=lambda g: -len(g))
-    with ProcessPoolExecutor(4) as X:
+    with ProcessPoolExecutor(4, mp_context=multiprocessing.get_context('fork')) as X:
         for r in X.map(one, L):
             for k, w in r: shut.append(k); fail('a car cannot reach a bay', f'({BY[k]["x"]}, {BY[k]["y"]}) {BY[k]["lot"]} [{BY[k]["block"]}]: {w}')
 def lost_ground(name=False):
@@ -127,9 +128,58 @@ def files():
 def empty():
     note['bare paved patches'] = [f'{a:.0f} m2 around ({x:.0f}, {y:.0f})' for a, x, y in bare_spots(IT, FL, BY)]          # 25 m2 more than 4.2 m from anything: a bare patch of well over 60 m2
     note['bare building backs'] = [f'{B.id} at ({B.x:.0f}, {B.y:.0f}), {n} m, {k:.0%} dressed' for B, n, k, _ in bare_backs(IT, BY, J['doors'])]
+def edges():
+    """The clean ground of part 1: straight, round, wide enough, without gaps, and still leading everywhere it led."""
+    import edges as E; b = box(*CORE); W = {}; pol = lambda p: Polygon(list(zip(p[::2], p[1::2])))
+    for s, _, _, p in J['walks']:
+        q = pol(p)
+        if not q.is_valid: fail('paving outline crosses itself', *np.round(q.centroid.coords[0], 1)); q = q.buffer(0)
+        W.setdefault(s, []).append(q)
+    U = {s: E.only(shapely.union_all([q.buffer(.006, join_style=2) for q in L]).buffer(-.006, join_style=2)) for s, L in W.items()}; both = shapely.union_all(list(U.values())); walls = shapely.union_all([B.poly for B in LOCAL]).intersection(b.buffer(5)); st = SURF['street'].intersection(b); wl = walls.boundary; bb = b.boundary; hard = shapely.union_all([both, walls, st]); green = E.only(b.difference(hard.buffer(.012)))
+    T = {s: shapely.STRtree(E.polys(u)) for s, u in dict(U, street=st, lawn=green, wall=walls).items()}; near = lambda s, p, d: any(T[s].geometries[i].distance(p) < d for i in T[s].query(p.buffer(d)))
+    n = 0
+    for s, u in U.items():
+        for l in E.lines_of(u):                                                 # kinks: the turn at a point; measured over 3 cm to either side, so that a few millimetres between two points do not count
+            c = np.array(l.coords)[:-1]; c = c[np.hypot(*(c - np.roll(c, 1, 0)).T) > .004]
+            if len(c) < 4: continue
+            t = np.abs(E.turns(np.vstack([c, c[:1]]), True)); run = np.r_[0, np.cumsum(np.hypot(*(np.roll(c, -1, 0) - c).T))]; o = shapely.LineString(np.vstack([c, c[:1]])); at = lambda d: np.array(o.interpolate(d % run[-1]).coords[0])
+            for k in np.flatnonzero(t > 5):                                         # the turn from 3 cm before the point to 3 cm behind it
+                a_, z_ = c[k] - at(run[k] - .03), at(run[k] + .03) - c[k]; t[k] = abs(math.degrees(math.atan2(a_[0] * z_[1] - a_[1] * z_[0], a_ @ z_)))
+            for k in np.flatnonzero(t > 15):
+                p = Point(c[k]); n += 1
+                if wl.distance(p) < .13 or bb.distance(p) < .06 or sum(near(q, p, .6) for q in T) > 2: continue          # at a wall, at the box, or where three surfaces meet: a real corner
+                fail('kink in an edge', s, f'({p.x:.1f}, {p.y:.1f}) {t[k]:.0f} degrees')
+    held = lambda q: q.boundary.intersection(shapely.union(wl, st.boundary).buffer(.03)).length > .7 * q.length            # a slot between walls, or between a wall and the street: as wide as it is
+    for s, u in list(U.items()) + [('lawn', green)]:                            # slivers
+        for q in E.thin(u, .6):
+            r = q.minimum_rotated_rectangle; e = list(r.exterior.coords) if r.geom_type == 'Polygon' else [(0, 0)] * 3; long = max(math.dist(e[0], e[1]), math.dist(e[1], e[2]))
+            if long > 1.5 and q.area > .2 and q.distance(bb) > .7 and not held(q) and not E.taper(q): fail('sliver', s, f'{q.area:.1f} m2, {long:.1f} m long at ({q.centroid.x:.1f}, {q.centroid.y:.1f})')
+    gap = hard.buffer(.3, join_style=2).buffer(-.3, join_style=2).difference(hard)
+    for q in E.polys(gap):
+        if q.area > .3 and q.distance(bb) > .5 and not held(q): fail('gap between paving and what it leads to', f'{q.area:.2f} m2 at ({q.centroid.x:.1f}, {q.centroid.y:.1f})')
+    # what was connected on the map, or led to a wall, still is and does
+    r0, c0 = int((CORE[1] - Y0) * 2), int((CORE[0] - X0) * 2); R = RAW[r0:r0 + int((CORE[3] - CORE[1]) * 2), c0:c0 + int((CORE[2] - CORE[0]) * 2)]; X, Y = np.meshgrid(CORE[0] + (np.arange(R.shape[1]) + .5) / 2, CORE[1] + (np.arange(R.shape[0]) + .5) / 2); H = hard.buffer(.01); shapely.prepare(H); N = shapely.contains_xy(H, X, Y) & (R != BUILDING)
+    o = np.isin(R, (WALK, PAVED, STREET)); lo, k = ND.label(o); ln, _ = ND.label(N, np.ones((3, 3)))
+    for i in range(1, k + 1):
+        m = lo == i
+        if m.sum() < 48: continue
+        g = np.bincount(ln[m & N], minlength=1) if (m & N).any() else np.zeros(1); big = [j for j in np.flatnonzero(g) if j and g[j] > 24]
+        if len(big) > 1: j, a = np.argwhere(m & (ln == sorted(big, key=lambda q: g[q])[0]))[0]; fail('paving that was one piece is cut', f'near ({X[j, a]:.0f}, {Y[j, a]:.0f}), parts of {[int(g[q] / 4) for q in big]} m2')
+        elif not big: fail('a paved place is lost', f'({X[m].mean():.0f}, {Y[m].mean():.0f}) {m.sum() / 4:.0f} m2')
+    old = ND.distance_transform_edt(~o) / 2; shut_ = 0
+    P_ = [(d['x'], d['y'], d['heading'], d['kind']) for d in J['doors']] + [(*(np.array(B.front[0]) + np.array(B.front[1])) / 2, None, 'front') for B in LOCAL]
+    for x, y, h, kd in P_:
+        if not (CORE[0] + 2 < x < CORE[2] - 2 and CORE[1] + 2 < y < CORE[3] - 2): continue
+        a, d = old[int((y - CORE[1]) * 2), int((x - CORE[0]) * 2)], shapely.union(both, st).distance(Point(x, y))
+        if a < 1.2 and d > 1.2: fail('a door lost its paving', kd, f'({x:.1f}, {y:.1f}) {a:.1f} m before, {d:.1f} m now')
+    # how far the edges moved: places deeper than 1 m where the kind of ground is not the surveyed one
+    Q = np.where(R == BUILDING, 1, 0); 
+    for s, v in (('concrete', WALK), ('asphalt', PAVED), ('street', STREET)): g = U[s] if s in U else st; shapely.prepare(g); Q[shapely.contains_xy(g, X, Y) & (R != BUILDING)] = v
+    ch = ND.binary_opening((Q != R), np.hypot(*np.mgrid[-2:3, -2:3]) <= 2.2); la, k = ND.label(ch); note['places where the ground changed kind over more than 1 m from the surveyed edge'] = [f'{k} places, {ch.sum() / 4:.0f} m2 (mended breaks, paved gaps, lot entrances, corner radii)']
+    note['clean edges'] = [f'{len(J["walks"])} polygons, {sum(l.length for u in U.values() for l in E.lines_of(u)) / 1000:.1f} km of edge, {n} true corners']
 if __name__ == '__main__':
     load(json.load(open(D + '/out/downtown.json')))
-    for f in (files, buildings, mouths, overlaps, seats, doors, walks, drives, triangles, empty, bays):
+    for f in (files, buildings, mouths, overlaps, seats, doors, walks, drives, triangles, empty, edges, bays):
         t = time.time(); f(); '--time' in sys.argv and print(f'  {f.__name__} {time.time() - t:.1f} s')
     full = '--list' in sys.argv
     print(f'{len(IT)} things ({len(SOL)} solid parts), {len(BY)} bays, {len(J["doors"])} doors, {len(FL)} flat shapes, {len(J["models"])} models')

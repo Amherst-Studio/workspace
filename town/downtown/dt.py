@@ -11,6 +11,8 @@ CORE = (-620, 1280, -120, 1830); HALF = [2.85, 4.3, 5, 5.9, 7]
 Z = np.load(D + '/../map/downtown.npz'); KIND, BLD, IDS, HGT = Z['kind'], Z['bld'], [str(i) for i in Z['ids']], Z['height']; X0, Y0 = float(Z['x0']), float(Z['y0']); ROADS = json.loads(str(Z['roads']))
 REC = {r['id']: r for r in json.load(open(G + '/records/buildings.json'))}
 OPEN, BUILDING, STREET, PAVED, WALK = range(5)
+RAW = KIND                                                                        # the cells as surveyed; KIND is the same with the clean edges of ground.py inside the core
+if os.path.exists(D + '/out/ground.npz') and not os.environ.get('RAW_GROUND'): _z = np.load(D + '/out/ground.npz'); KIND = _z['kind']; SURF = {k: shapely.from_wkb(_z[k].tobytes()) for k in ('walk', 'paved', 'lawn', 'street')}      # and the clean areas themselves
 
 def ground(x, y):
     """Terrain height, straight lines between the 4 m samples."""
@@ -326,9 +328,12 @@ class Plan:
     def save(s, path):
         used = sorted({i[0] for i in s.items}); M = {}
         for m in used: k = meta(m); M[m] = dict(file=None if m[:5] == 'game/' else ('town/geo/out/kit/' + m[4:] if m[:4] == 'kit/' else 'town/downtown/out/models/' + m) + '.npz', size=[round(v, 2) for v in k['size']], tris=k['tris'], solid=k['solid'], skirt=k['skirt'], lie=k['lie'], kind=k['kind'])
+        import ground as clean; clean.fields(s)
         J = dict(about=dict(units='metres; x grows east, y grows SOUTH, as in town/map/MAP.md', heading='compass degrees the front (-Y side) of a model faces; for a bay, where the nose of the car points', height='above the terrain at (x, y)', placement='[model, x, y, heading, height, scale, seed, flags]',
                  flags='front: stands before a shop, drop it where the game places its own; wall: record id of the building it hangs on; lie: tilt it with the terrain, everything else stands upright; accent: colour for the role accent; tree: may be swapped for one of the game\'s trees; block: which block it belongs to',
-                 flat='{m: material, h: height above ground, w: strip width (missing for a filled polygon), p: [x, y, x, y, ...], wear: share of the paint worn away, curb: a solid edge h high (h1: its height at the far end), raised: planted bed}; draped on the terrain, higher h on top', wires='[x, y, h, x, y, h, sag, radius]', mouths='outlines of lot entrances that cross a walk or verge of the map: drivable, and the game\'s own curb is to be left out there', seed=s.seed), models=M, placements=s.items, flats=s.flats, bays=s.bays, doors=s.doors, areas=s.areas, mouths=s.mouths, wires=s.wires)
+                 flat='{m: material, h: height above ground, w: strip width (missing for a filled polygon), p: [x, y, x, y, ...], wear: share of the paint worn away, curb: a solid edge h high (h1: its height at the far end), raised: planted bed}; draped on the terrain, higher h on top', wires='[x, y, h, x, y, h, sag, radius]', mouths='outlines of lot entrances that cross a walk or verge of the map: drivable, and the game\'s own curb is to be left out there; `walks` has them cut in already',
+                 walks='[surface, edge type, height of the edge, [x, y, ...]]: all paving behind the curb line of the streets, inside the box, with clean edges. It takes the place of the walk and asphalt cells of the map. The paving lies on the terrain; the height is that of the edge above it. Edge granite: a raised curb runs along the open sides, it is already in `flats` (curb), do not build it twice; flush: none. Where two polygons of one surface touch, the line between them is a seam, not an edge',
+                 lawn='[what grows there (grass or bed), [x, y, ...]]: paved cells of the map that are now green', fill='[surface, [x, y, ...]]: open cells of the map that are now paved (or, at rounded street corners, street); inside `walks`, except for the street ones', seed=s.seed), models=M, placements=s.items, flats=s.flats, bays=s.bays, doors=s.doors, areas=s.areas, mouths=s.mouths, wires=s.wires, walks=s.walks, lawn=s.lawn, fill=s.fill)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w') as f:
             f.write('{\n'); K = list(J)
