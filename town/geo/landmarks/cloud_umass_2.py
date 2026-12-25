@@ -1,0 +1,54 @@
+"""Helpers of the umass-2 batch (not a landmark itself): the parts of earlier batches it uses, and classical trim for the old campus buildings."""
+import os,sys,math
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from cloud_umass_south import *
+from cloud_apartments import crown
+
+NAME,IDS='cloud_umass_2',[]      # so that building every file in this folder stays harmless
+
+def along(g,p0,p1):
+    """Ground height as a function of x along the wall p0-p1."""
+    L=math.dist(p0,p1);return lambda x:g(p0[0]+(p1[0]-p0[0])*x/L,p0[1]+(p1[1]-p0[1])*x/L)
+
+def hoodmould(f,o,color,d=.2,slot='stone'):
+    """Moulded shelf on two consoles over an opening."""
+    a,c,z=o['x0'],o['x1'],o['z1'];bx(f,a-.12,c+.12,0,.05,z,z+.22,color,slot,'bu')
+    bx(f,a-.26,c+.26,0,d,z+.32,z+.42,color,slot,'b');bx(f,a-.2,c+.2,0,d*.7,z+.22,z+.32,color,slot,'bu')
+    for x in (a-.12,c+.12):bx(f,x-.07,x+.07,0,d*.65,z-.12,z+.22,color,slot,'bu')
+
+def balustrade(f,x0,x1,d,z0,h,color,slot='stone',step=.24,piers=(),w=.18):
+    """Stone balustrade; its middle stands d metres out from the wall."""
+    bx(f,x0,x1,d-w/2,d+w/2,z0,z0+.1,color,slot,'');bx(f,x0,x1,d-w/2-.02,d+w/2+.02,z0+h-.12,z0+h,color,slot,'')
+    n=max(1,round((x1-x0)/step))
+    for x in bays(x1-x0,n):
+        x+=x0
+        if any(abs(x-p)<.2 for p in piers):continue
+        m_=z0+.1+(h-.22)*.38
+        f.tube((x,-d,z0+.1),(x,-d,m_),.045,.075,6,slot,color,False);f.tube((x,-d,m_),(x,-d,z0+h-.12),.075,.04,6,slot,color,False)
+    for p in piers:bx(f,p-.17,p+.17,d-w/2-.04,d+w/2+.04,z0,z0+h+.04,color,slot,'d')
+
+def ionic(f,x,d,z0,z1,r,color,slot='stone'):
+    """Ionic column: base, shaft, scrolls and a thin top slab."""
+    bx(f,x-r*1.4,x+r*1.4,d-r*1.4,d+r*1.4,z0,z0+.12,color,slot,'d');f.tube((x,-d,z0+.12),(x,-d,z0+.26),r*1.28,r*1.08,12,slot,color,False)
+    f.tube((x,-d,z0+.26),(x,-d,z1-.3),r,r*.84,12,slot,color,False)
+    for s in (-1,1):f.tube((x+s*r*.95,-d-r*1.0,z1-.2),(x+s*r*.95,-d+r*1.0,z1-.2),.13,n=8,slot=slot,color=color)
+    bx(f,x-r*.95,x+r*.95,d-r*.92,d+r*.92,z1-.3,z1-.08,color,slot,'');bx(f,x-r*1.3,x+r*1.3,d-r*1.15,d+r*1.15,z1-.08,z1,color,slot,'')
+
+def modillions(m,ring,z0,z1,proj,color,step=.7,w=.2,slot='stone',skip=()):
+    """Brackets under a projecting cornice, all round an outline."""
+    for i in range(len(ring)):
+        if i in skip:continue
+        p,q_=ring[i],ring[(i+1)%len(ring)]
+        def fn(f,L):
+            for x in bays(L,max(1,round(L/step))):bx(f,x-w/2,x+w/2,0,proj,z0,z1,color,slot,'bu')
+        face(m,p,q_,fn)
+
+def landing(f,x,w,z,zg,d,color=STONE,rail=False):
+    """Stone landing in front of a door with steps down to the ground."""
+    bx(f,x-w/2,x+w/2,0,d,zg-.5,z,color,'concrete','bd')
+    if z-zg>.1:stair(f,x,w,z,zg,d,rail,color)
+
+def baserow(ops,X,g,z1,w=.95,h=.62,frame=FRAME,glass='#2f3f47'):
+    """Cellar windows under the first floor wherever the ground leaves room."""
+    for x in X:
+        if z1-h>g(x)+.15:ops.append(W(x,w,z1-h,z1,bars=(1,0),head=None,sill=False,frame=frame,glass=glass,depth=.16))
