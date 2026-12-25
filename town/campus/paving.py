@@ -1,31 +1,39 @@
 """Part one: walks, plazas, lots and drives with their edges, joints, crossings, steps, parking bays, worn corners, and what turns to lawn."""
 from plan import *
 def merged(g): return linemerge(g) if g.geom_type == 'MultiLineString' else g
+def thin(p):
+    """The outline to the centimetre, without points that say nothing."""
+    q = [(round(float(x), 2), round(float(y), 2)) for x, y, *_ in dense(p.simplify(.012))]; q = [v for i, v in enumerate(q) if v != q[i - 1]]; return [c for v in q for c in v]
 def surfaces(P):
     P.begin('walks'); s = SH['walk']
     for m, g, e in (('concrete', s['concrete'], 'plain'), ('asphalt', s['asphalt'], 'plain'), ('gravel', s['gravel'], 'steel'), ('brick', s['brick'], 'soldier course'), ('brick', SH['plaza'].difference(FAC.buffer(.5)), 'soldier course'), ('concrete', SH['plaza'].intersection(FAC.buffer(.5)), 'brick band'), ('asphalt', unary_union([SH['lot'], SH['drive']]), 'curb')):
         for p in tiles(g):
-            if p.area > .05: P.walks.append(dict(m=m, h=0 if e == 'curb' else .03, edge=e, use='drive' if e == 'curb' else 'walk', p=[round(float(c), 2) for q in dense(p) for c in q[:2]]))
+            if p.area > .05: P.walks.append(dict(m=m, h=0 if e == 'curb' else .03, edge=e, use='drive' if e == 'curb' else 'walk', p=thin(p)))
     P.paths = []
     for c in N.chains():
         e = N.e.get((c[0], c[1])) or N.e.get((c[1], c[0])); P.paths.append(dict(w=WIDE[e['cls']], m=e['mat'], c=e['cls'], p=[round(float(v), 2) for n in c for v in N.p[n]]))
     for a, b in N.cross: P.paths.append(dict(w=2.6, m='paint', c='crossing', p=[round(float(v), 2) for n in (a, b) for v in N.p[n]]))
-    P.lawn = [[round(float(c), 2) for q in p.exterior.coords[:-1] for c in q[:2]] for g in SH['lawn'] for p in tiles(g)]
+    P.lawn = [thin(p) for g in SH['lawn'] for p in tiles(g)]
 def joints(P):
     """Scoring: squares about as wide as half the walk, a wider joint every sixth line."""
-    P.begin('joints'); A = N.adj(); half = {n: max(WIDE[N.e[tuple(sorted((n, v)))]['cls']] if tuple(sorted((n, v))) in N.e else 2 for v in A[n]) / 2 for n in A}; con = Near(SH['walk']['concrete'])
-    for c in N.chains():
+    P.begin('joints'); A = N.adj(); half = {n: max(WIDE[N.e[tuple(sorted((n, v)))]['cls']] if tuple(sorted((n, v))) in N.e else 2 for v in A[n]) / 2 for n in A}; con = Near(SH['walk']['concrete']); CH = N.chains(); LN = [LineString([N.p[n] for n in c]) for c in CH]; LW = [WIDE[(N.e.get((c[0], c[1])) or N.e.get((c[1], c[0])))['cls']] / 2 for c in CH]; LT = shapely.STRtree(LN)
+    for ci, c in enumerate(CH):
         e = N.e.get((c[0], c[1])) or N.e.get((c[1], c[0])); w = WIDE[e['cls']]
         if e['mat'] != 'concrete': continue
         l = LineString([N.p[n] for n in c]); s0, s1 = (half[c[0]] * 1.05 if len(A[c[0]]) > 2 else .2), l.length - (half[c[-1]] * 1.05 if len(A[c[-1]]) > 2 else .2)
         if s1 - s0 < 1: continue
         step = 1.5 if w < 3.5 else 2.1; n = max(1, round((s1 - s0) / step)); mid = []
         for i in range(n + 1):
-            k = s0 + (s1 - s0) * i / n; q = l.interpolate(k); a, b = l.interpolate(max(0, k - .4)), l.interpolate(min(l.length, k + .4)); h = heading(a.x, a.y, b.x, b.y); mid.append((q.x, q.y)); f = LineString([turn(q.x, q.y, h, -w / 2 - .7, 0), turn(q.x, q.y, h, w / 2 + .7, 0)])
+            k = s0 + (s1 - s0) * i / n; q = l.interpolate(k); a, b = l.interpolate(max(0, k - .4)), l.interpolate(min(l.length, k + .4)); h = heading(a.x, a.y, b.x, b.y)
+            if any(j != ci and LN[j].distance(q) < LW[j] + .38 * w for j in LT.query(q.buffer(5), 'intersects')): mid.append(None); continue                              # the slab of a junction is left whole
+            mid.append((q.x, q.y)); f = LineString([turn(q.x, q.y, h, -w / 2 - .7, 0), turn(q.x, q.y, h, w / 2 + .7, 0)])
             g = [v for t in con.t.query(f) for v in parts(con.p[t].intersection(f), 'LineString')]; g = parts(linemerge(unary_union(g)) if len(g) > 1 else unary_union(g), 'LineString') if g else []
             for v in g:
                 if v.length > .8 and v.distance(q) < .4: P.strip('joint', v.coords, .035 if i % 6 == 0 else .018, .031)
-        if w > 2.5 and len(mid) > 1: P.strip('joint', list(LineString(mid).simplify(.03).coords), .018, .031)
+        runs = [[]]
+        for v in mid: runs.append([]) if v is None else runs[-1].append(v)
+        for r in runs:
+            if w > 2.5 and len(r) > 1: P.strip('joint', list(LineString(r).simplify(.03).coords), .018, .031)
     for p in parts(SH['plaza']):                                                                                      # plazas: a band of darker brick inside the edge, and a field line every 6 m
         big = p.intersection(FAC).area > .5 * p.area; r = p.buffer(-.45); lay = [(6., .75, 'brick', .032), (1.5, .018, 'joint', .0315)] if big else [(3., .22, 'brick_dark', .0325)]
         for q in parts(r): P.strip('brick' if big else 'brick_dark', list(q.exterior.coords), .8 if big else .3, .032)

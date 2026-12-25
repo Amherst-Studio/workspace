@@ -106,8 +106,9 @@ def make(name):
         return [[*map(float, r), float(q)] for r, q in zip(M, (x, -y, float(ground(x, y)) + z))] + [[0, 0, 0, 1]]
     for a in J['placements']:
         if math.hypot(a[1] - ex, a[2] - ey) < 170: it.append((a[0], a[7].get('accent'), mat(a[1], a[2], a[3], a[4], a[5], a[7].get('lie'))))
-    W_ = Mesh(); Q = [q for t in cm.parts(POND.intersection(cm.box(*f))) for q in cm.shapely.constrained_delaunay_triangles(t).geoms] if hasattr(cm.shapely, 'constrained_delaunay_triangles') else []; lev = float(np.percentile(ground(*np.array(POND.exterior.coords)[:, :2].T), 10)) - .12
-    [W_.poly([(x, -y, lev) for x, y in list(q.exterior.coords)[2::-1]], 'metal_panel', '#2f3d3a') for q in Q]
+    W_ = Mesh(); Q = [q for t in cm.parts(POND.intersection(cm.box(*f))) for q in cm.shapely.constrained_delaunay_triangles(t).geoms] if hasattr(cm.shapely, 'constrained_delaunay_triangles') else []; lev = float(np.percentile(ground(*np.array(POND.exterior.coords)[:, :2].T), 10)) + .1
+    up = lambda c: c if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(c, c[1:] + c[:1])) > 0 else c[::-1]
+    [W_.poly(up([(x, -y, lev) for x, y in list(q.exterior.coords)[:3]]), 'glass', '#26352f') for q in Q]
     if W_.f: S.append(W_)
     FL = []
     for K_, near in ((J['trees'], (26, 55)), (J['shrubs'], (7, 26))):

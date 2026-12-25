@@ -34,12 +34,19 @@ def make():
         full_.append(q(min(deep, k + .3))); k > .7 and pads.append(q(min(deep, k)))
     pad = unary_union(pads); allp = unary_union(full_); allw = unary_union(list(paved.values()) + [allp]); lot = unary_union(LOTS); drive = unary_union(DRIVES)
     # closing rounds the inner corners of junctions and takes out strips of grass too thin to mow, also against streets, walls and lots
-    solid = unary_union([allw, PLAZAS, lot, drive, STREETS]); full = solid.buffer(1.1, quad_segs=6).buffer(-1.1, quad_segs=6); walls = unary_union([allw, BUILT]).buffer(.6).buffer(-.6)
+    solid = unary_union([allw, PLAZAS, lot, drive, STREETS]); full = solid.buffer(1.1, quad_segs=6).buffer(-1.1, quad_segs=6); walls = unary_union([allw, BUILT, PLAZAS]).buffer(.6).buffer(-.6).union(unary_union([allw, BUILT, PLAZAS]).buffer(1.2).buffer(-1.2).intersection(PLAZAS.buffer(2.6)))
     fill = unary_union([full, walls]).difference(unary_union([STREETS, lot, BUILT, drive.difference(allw)])).buffer(-.4).buffer(.75, quad_segs=5).buffer(-.35, quad_segs=5).difference(unary_union([STREETS, lot, BUILT, drive.difference(allw)])).buffer(-.1).buffer(.1)
     whole = tidy(fill.difference(PLAZAS)).difference(POND.buffer(.6)); asph = paved['asphalt'].buffer(.8).difference(paved['concrete'].buffer(.02)).difference(pad); grav = paved['gravel'].buffer(.5).difference(unary_union([paved['concrete'], paved['asphalt']]))
     brick = pad.difference(BUILT).buffer(0).intersection(whole.buffer(.1)); s = {'gravel': whole.intersection(grav)}; s['asphalt'] = whole.intersection(asph).difference(grav); rest = whole.difference(unary_union([grav, asph])); s['brick'] = rest.intersection(brick); s['concrete'] = rest.difference(brick)
     for k in s: s[k] = unary_union([p for p in parts(s[k].buffer(-.05).buffer(.05)) if p.area > .8]).simplify(.03)
-    S['walk'] = s; S['plaza'] = PLAZAS.difference(STREETS.buffer(.02)).simplify(.05); S['lot'] = lot; S['drive'] = drive.difference(unary_union([*s.values(), S['plaza']])).buffer(-.05).buffer(.05); LB = [LIBRARY.centroid.buffer(1)];  S['all'] = unary_union([*s.values(), S['plaza'], lot, S['drive']]); S['foot'] = unary_union([*s.values(), S['plaza']]).buffer(.03).buffer(-.03)
+    S['walk'] = s; S['plaza'] = PLAZAS.difference(STREETS.buffer(.02)).simplify(.05); S['lot'] = lot; S['drive'] = drive.difference(unary_union([*s.values(), S['plaza']])).buffer(-.2).buffer(.2, join_style=2).intersection(drive)
+    # last pass over the whole outline: paved wedges and grass wedges under 0.7 m wide go
+    hard_ = unary_union([STREETS, BUILT]); U = unary_union([*s.values(), S['plaza'], lot, S['drive']]); V = U.union(hard_); O = V.buffer(-.3).buffer(.3, join_style=2, mitre_limit=2.); C = O.buffer(.4).buffer(-.4).difference(hard_).difference(POND.buffer(.6)); more = unary_union([p for p in parts(C.difference(U)) if p.area > .02]).buffer(.02).difference(unary_union([hard_, S['plaza'], lot, S['drive']]))
+    keep = O.union(C).buffer(.005); s['concrete'] = unary_union([s['concrete'].intersection(keep), more.difference(unary_union([s['asphalt'], s['gravel'], s['brick']]))])
+    for k in ('asphalt', 'gravel', 'brick'): s[k] = s[k].intersection(keep)
+    for k in s: s[k] = unary_union([p for p in parts(s[k].buffer(-.03).buffer(.03, join_style=2)) if p.area > .5])
+    lot = lot.intersection(keep); S['lot'] = lot; S['drive'] = S['drive'].intersection(keep)
+    LB = [LIBRARY.centroid.buffer(1)];  S['all'] = unary_union([*s.values(), S['plaza'], lot, S['drive']]); S['foot'] = unary_union([*s.values(), S['plaza']]).buffer(.03).buffer(-.03)
     old = np.isin(KIND, (PAVED, WALK)) & ~raster(unary_union([S['all'], STREETS]).buffer(.25)); S['lawn'] = region(ND.binary_opening(old, iterations=1), smooth=.7, tol=.3, least=3); return S
 SH = cached('shape', make)
 if __name__ == '__main__':

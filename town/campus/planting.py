@@ -33,7 +33,7 @@ def part(x, y):
     for n, g in PARTS:
         if g.contains(p): return n
     return min(PARTS, key=lambda q: q[1].distance(p))[0]
-OPENLAWN = [('the pond lawn, east side', poly((-893, -20), (-860, -20), (-836, 80), (-880, 92))), ('the pond lawn, west side', poly((-1022, 0), (-1000, -5), (-1010, 60), (-1022, 70))), ('the Haigis lawn', poly((-912, 330), (-893, 330), (-874, 392), (-900, 400))), ('the recreation field', poly((-1222, 340), (-1140, 316), (-1132, 420), (-1190, 440)))]
+OPENLAWN = [('the pond lawn, east side', poly((-893, -20), (-860, -20), (-836, 80), (-880, 92))), ('the pond lawn, west side', poly((-1022, 0), (-1000, -5), (-1010, 60), (-1022, 70))), ('the Haigis lawn', poly((-912, 330), (-893, 330), (-874, 392), (-900, 400))), ('the recreation field', poly((-1222, 340), (-1140, 316), (-1132, 420), (-1190, 440))), ('the playing fields west of the avenue', poly((-1500, 285), (-1412, 285), (-1378, 460), (-1500, 460)))]
 LIGHT = dict(works=26, woods=0, west=24)                                                                              # metres between lamps where it is not 20
 def clean(g, r=.35): return g.buffer(-r).buffer(r)
 def chainline(c): return LineString([N.p[n] for n in c])
@@ -67,6 +67,23 @@ def entrances(P):
             q = turn(x, y, h, 0, max(1.6, B.poly.distance(CAR.intersection(Point(x, y).buffer(12))) - .8)); [P.put('bollard_pipe', *turn(*q, h, i * 1.95, 0), h, onwalk=True, clear=False) for i in (-1.5, -.5, .5, 1.5)]
         if k < 2 and pt in ('library', 'isenberg', 'arts', 'honors') and not B.protected: [P.put('game/planter', *turn(x, y, h, s * (w / 2 + .75), .9), h, onwalk=True, clear=False) for s in (-1, 1)]
 # ---- lamps
+def walls(P):
+    """Low granite walls on the uphill side of a walk where the lawn rises more than half a metre within two metres."""
+    P.begin('walls'); n = 0; L = 2.0
+    for c in N.chains():
+        e = N.e.get((c[0], c[1])) or N.e.get((c[1], c[0])); l = LineString([N.p[v] for v in c])
+        if e['cls'] == 'trail' or l.length < 9: continue
+        for s_ in (-1, 1):
+            run = []
+            for i in range(int(l.length / L)):
+                a, b = l.interpolate(i * L), l.interpolate((i + 1) * L); h = heading(a.x, a.y, b.x, b.y); m = ((a.x + b.x) / 2, (a.y + b.y) / 2); w = WIDE[e['cls']] / 2
+                p, q = turn(*m, h + 90 * s_, 0, w + .45), turn(*m, h + 90 * s_, 0, w + 2.4); up = ground(*q) - ground(*p); along = abs(ground(b.x, b.y) - ground(a.x, a.y))
+                if .5 < up < 1.6 and along < .22: run.append((p, h + 90 * s_ + 180))
+                else:
+                    if len(run) >= 3: n += sum(bool(P.put('wall_low', *p_, h_, 0, tight=-.1)) for p_, h_ in run)
+                    run = []
+            if len(run) >= 3: n += sum(bool(P.put('wall_low', *p_, h_, 0, tight=-.1)) for p_, h_ in run)
+    print('low walls', n)
 def lamps(P):
     """Walks: a lamp every 20 m or so on one side, always the same side of a walk, one at each meeting of large walks."""
     P.begin('lamps'); done = Grid(); A = N.adj(); n = 0
@@ -106,7 +123,7 @@ def rows(P):
                 v = 3 + (l.length - 6) * i / max(1, k); x, y, h = at(l, v); r = P.R.random()
                 if r < .07: continue                                                                                   # one that died and was not replaced yet
                 young = r > .92; s_ = P.R.uniform(.9, 1.06) * K['old'] if not young else P.R.uniform(.42, .5); ok = P.tree(t, *turn(x, y, h, s * (w / 2 + out + P.R.uniform(-.12, .12)), P.R.uniform(-.3, .3)), s_, force_gap=min(5.6, step * .8), walk=1.1); n += ok
-                if ok and young: P.put('stakes', *P.trees[-1][1:3], h, clear=False) if 0 else P.items.append(['stakes', *P.trees[-1][1:3], round(h % 360, 1), 0, 1.0, 1, dict(block='rows')])
+                if ok and young and max(abs(ground(P.trees[-1][1] + a, P.trees[-1][2] + b) - ground(*P.trees[-1][1:3])) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) < .13: P.items.append(['stakes', *P.trees[-1][1:3], round(h % 360, 1), 0, 1.0, 1, dict(block='rows')])
     print('trees in rows', n)
 def noise2(seed, scale):
     R = np.random.default_rng(seed); a = R.random((64, 64)); return lambda x, y: float(ND.map_coordinates(a, [[(y - Y0) / scale % 60], [(x - X0) / scale % 60]], order=3)[0])
@@ -287,6 +304,12 @@ def fac(P):
     e = FAC.exterior.coords; n = 0
     for (ax, ay), (bx, by) in zip(e, e[1:]):                                                                          # lamps along the rim
         for k in range(1, int(math.dist((ax, ay), (bx, by)) / 14) + 1): t = k / (int(math.dist((ax, ay), (bx, by)) / 14) + 1); h = heading(ax, ay, bx, by) + 90; x, y = ax + (bx - ax) * t, ay + (by - ay) * t; h = h if FAC.contains(Point(turn(x, y, h, 0, .5))) else h + 180; P.put('lamp_disc', *turn(x, y, h, 0, 1.4), h, onwalk=True)
+def litter(P):
+    """Under the trees of the wooded hill nobody mows: fallen leaves and bare soil instead of lawn."""
+    P.begin('wood floor'); n = 0
+    for t in P.trees:
+        if WOOD.contains(Point(t[1], t[2])): r = P.R.uniform(2.4, 4.6); P.blot('leaves', t[1] + P.R.uniform(-1, 1), t[2] + P.R.uniform(-1, 1), r, P.R.uniform(.6, .95), h=.003, n=14); P.R.random() < .4 and P.blot('dirt', t[1] + P.R.uniform(-3, 3), t[2] + P.R.uniform(-3, 3), r * .6, .8, h=.002, n=12); n += 1
+    print('wood floor under', n, 'trees')
 def students(P):
     """What students bring out: volleyball and hammocks at the halls of residence, picnic tables, chairs."""
     P.begin('students'); R = P.R; c_ = Counter(); rng = np.random.default_rng(3); L = parts(unary_union([g for n, g in PARTS if n in ('honors', 'north', 'hill', 'west')]).difference(unary_union([CAR, FOOT, BUILT, POND]).buffer(1.5))); L = [p for p in L if p.area > 160]
@@ -327,4 +350,4 @@ def odds(P):
         a = R.uniform(0, 6.28); q = Point(t[1] + 3 * math.cos(a), t[2] + 3 * math.sin(a)); d = NR['foot'].dist(q)
         if .1 < d < 4 and n < 420: i = NR['foot'].t.query_nearest(q)[0]; e = shapely.ops.nearest_points(NR['foot'].p[i], q)[0]; n += P.put('leaves', e.x + (q.x - e.x) / d * .2, e.y + (q.y - e.y) / d * .2, heading(e.x, e.y, q.x, q.y), .0, round(R.uniform(.7, 1.2), 2), clear=False)
 def build(P):
-    for f in (entrances, pond, library_garden, fac, buses, utilities, lamps, rows, seats, beds, groves, students, odds): t = __import__('time').time(); f(P); print(f'  {f.__name__} {__import__("time").time() - t:.0f} s', flush=True)
+    for f in (entrances, pond, library_garden, fac, buses, utilities, walls, lamps, rows, seats, beds, groves, litter, students, odds): t = __import__('time').time(); f(P); print(f'  {f.__name__} {__import__("time").time() - t:.0f} s', flush=True)

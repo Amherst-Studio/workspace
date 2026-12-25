@@ -1,8 +1,8 @@
 """Where to stand for the pictures: on a walk, with a clear view of the subject. ./run.sh py ../campus/pick_views.py -> views.json"""
 from plan import *
-WANT = dict(pond_walk=(-960, 80, 60, 110), pond_east=(-930, 60, 40, 90), library_south=(-1078, 20, 35, 60), union=(-1086, -100, 30, 60), quad=(-1100, -230, 35, 70), honors=(-1270, 236, 25, 50), honors_yard=(-1330, 285, 20, 45), isenberg=(-812, 292, 45, 80), fac=(-880, 245, 45, 75),
+WANT = dict(pond_walk=(-960, 80, 60, 110), pond_east=(-930, 60, 40, 90), library_south=(-1078, 20, 35, 60), union=(-1086, -100, 30, 60), quad=(-1100, -230, 35, 70), honors=(-1270, 236, 25, 50), honors_yard=(-1290, 268, 15, 60), isenberg=(-835, 300, 25, 75), fac=(-880, 245, 45, 75),
             works=(-1190, -420, 30, 60), north=(-1050, -330, 35, 65), woods=(-640, -400, 30, 60), hill=(-700, 60, 30, 60), dining=(-1160, 285, 25, 55), street=(-860, -330, 30, 70), field=(-1176, 380, 45, 80), west=(-1290, 40, 25, 55))
-J = json.load(open(D + '/out/campus.json')); T = shapely.STRtree([Point(t[1], t[2]) for t in J['trees']]); walls = shapely.STRtree([b.poly for b in ALL]); things = shapely.STRtree([Point(i[1], i[2]) for i in J['items'] if i[0] not in ('leaves', 'drain', 'manhole', 'tactile', 'grass_tuft', 'cover_low', 'reeds')])
+J = json.load(open(D + '/out/campus.json')); T = shapely.STRtree([Point(t[1], t[2]) for t in J['trees']]); walls = shapely.STRtree([b.poly for b in ALL]); things = shapely.STRtree([Point(i[1], i[2]) for i in J['placements'] if i[0] not in ('leaves', 'drain', 'manhole', 'tactile', 'grass_tuft', 'cover_low', 'reeds')])
 out = {}
 for n, (x, y, near, far) in WANT.items():
     best = None

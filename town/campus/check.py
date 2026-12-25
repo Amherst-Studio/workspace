@@ -7,6 +7,7 @@ import json, sys, time; from cm import *
 import plan
 from plan import meta, outline, base, FRONTS, PROT, MODEL, R4, FLORA, OWN, DT
 from planting import OPENLAWN
+from net import folded
 T0 = time.time(); J = json.load(open(D + '/out/campus.json')); IT = J['placements']; bad = {}; note = {}; CUT = set()
 def fail(k, *a): bad.setdefault(k, []).append(' '.join(str(v) for v in a))
 def tag(i): return f'{i[0]} at ({i[1]:.1f}, {i[2]:.1f}) [{i[7].get("block")}]'
@@ -65,7 +66,7 @@ def walks():
         l = LineString(pairs(p['p'])); near = [(SOL[i][1], ('item', SOL[i][0])) for i in ST.query(l.buffer(p['w'] / 2 + .6), 'intersects') if tall(IT[SOL[i][0]])] + [(TR[i], ('tree', int(i))) for i in TT.query(l.buffer(p['w'] / 2), 'intersects')]; k = np.arange(0, l.length, .5)
         for s in k:
             q = l.interpolate(s)
-            if not any(FP[i].distance(q) < .12 for i in FT.query(q.buffer(.15))) and not any(P[i].distance(q) < .6 for P, T_ in ((CP, CT), (SG, SGT)) for i in T_.query(q.buffer(.7))) and AREA.buffer(-1).contains(q): fail('a gap in a walk', f'({q.x:.1f}, {q.y:.1f})')
+            if not any(FP[i].distance(q) < .12 for i in FT.query(q.buffer(.15))) and not any(P[i].distance(q) < .6 for P, T_ in ((CP, CT), (SG, SGT)) for i in T_.query(q.buffer(.7))) and AREA.buffer(-1).contains(q) and not any(ALL[i].poly.distance(q) < .4 for i in BTREE.query(q.buffer(.5))): fail('a gap in a walk', f'({q.x:.1f}, {q.y:.1f})')
             who = [t for g, t in near if g.distance(q) < p['w'] / 2 + .3]; c = [g for g, t in near if g.distance(q) < p['w'] / 2 + .3]
             if not c: continue
             a, b = l.interpolate(max(0, s - .4)), l.interpolate(min(l.length, s + .4)); h = heading(a.x, a.y, b.x, b.y); e = LineString([turn(q.x, q.y, h, -5, 0), turn(q.x, q.y, h, 5, 0)]); w = unary_union([FP[i].intersection(e) for i in FT.query(e, 'intersects')]); w = [v for v in parts(linemerge(w) if w.geom_type == 'MultiLineString' else w, 'LineString') if v.distance(q) < .3]
@@ -75,12 +76,15 @@ def walks():
     for f, x, y in step_.values(): fail('less than 1.8 m of clear walk', f'({x:.1f}, {y:.1f}) {f:.2f} m')
 def ends():
     C = {}; key = lambda a: (round(a[0] * 2), round(a[1] * 2)); ls = [LineString(pairs(p['p'])) for p in J['paths']]; tr = shapely.STRtree(ls); dr = shapely.STRtree([Point(d['x'], d['y']) for d in J['doors']])
+    [fail('a walk doubles back on itself', *[round(v, 1) for v in p['p'][:2]]) for p in J['paths'] if p['m'] != 'paint' and not len(dr.query(LineString(list(zip(p['p'][::2], p['p'][1::2]))).buffer(2.6), 'intersects')) and folded(list(zip(p['p'][::2], p['p'][1::2])))]
     for i, l in enumerate(ls):
         for c in (l.coords[0], l.coords[-1]):
             q = Point(c)
             if any(j != i and ls[j].distance(q) < .3 for j in tr.query(q.buffer(.4))) or l.is_ring: continue
             if any(P[k].distance(q) < 1.6 for P, T_ in ((CP, CT), (SG, SGT)) for k in T_.query(q.buffer(1.7))) or len(dr.query(q.buffer(3.4), 'intersects')) or any(ALL[k].poly.distance(q) < 2.2 for k in BTREE.query(q.buffer(2.3))): continue
-            if any(w['edge'] in ('soldier course', 'brick band') and p.distance(q) < 1.6 for w, p in WK) or not box(X0 + 8, Y0 + 8, X1 - 8, Y1 - 8).contains(q): continue
+            near = min((P[k] for P, T_ in ((CP, CT), (SG, SGT)) for k in T_.query(q.buffer(3))), key=lambda g: g.distance(q), default=None)                         # led to the kerb by the rounding of the edge
+            if near is not None and near.distance(q) < 2.9 and LineString([q, shapely.ops.nearest_points(near, q)[0]]).difference(unary_union([FP[k].buffer(.1) for k in FT.query(q.buffer(3))])).length < .3: continue
+            if any(w['edge'] in ('soldier course', 'brick band') and p.distance(q) < 2.6 for w, p in WK) or not box(X0 + 8, Y0 + 8, X1 - 8, Y1 - 8).contains(q): continue
             fail('a walk ends nowhere', f'({q.x:.1f}, {q.y:.1f})')
     for d in J['doors']:
         q = Point(turn(d['x'], d['y'], d['heading'], 0, .8))
@@ -94,21 +98,24 @@ def whole():
 def joined():
     """Every main door must lie on paved ground that hangs together with a street."""
     g = parts(unary_union([p.buffer(.08) for p in FP + CP] + [STREETS])); t = shapely.STRtree(g); sub = {i for i, p in enumerate(g) if p.intersection(STREETS).area > 200}
+    court = [p for p in parts(AREA.difference(unary_union([b.poly for b in ALL]))) if p.area < 1500]                             # a door on a closed courtyard only needs its own paving
     for d in J['doors']:
         q = Point(turn(d['x'], d['y'], d['heading'], 0, .8))
+        if any(p.contains(q) for p in court): continue
         if d['kind'] == 'main' and AREA.contains(q) and not any(g[i].distance(q) < 1.0 for i in t.query(q.buffer(1)) if i in sub) and not model_floor(q): fail('a main door cut off from the walks', d['building'], d['x'], d['y'])
 def model_floor(q): return (MODEL[int((q.y - Y0) * R4) - 3:int((q.y - Y0) * R4) + 4, int((q.x - X0) * R4) - 3:int((q.x - X0) * R4) + 4] == 2).any()
 def kinks():
     """Edges of the whole paved ground: a spike, or a zigzag of short pieces."""
     g = unary_union([p.buffer(.03) for p in FP + CP]).buffer(-.03)
+    wall = lambda v: any(ALL[t].poly.distance(Point(v)) < 1. for t in BTREE.query(Point(v).buffer(1.1)))                              # against a building the wall is the edge
     for p in parts(g):
         for r in (p.exterior, *p.interiors):
             c = np.array(LineString(r.coords).simplify(.04).coords)[:-1]
             if len(c) < 4: continue
             a, b = np.roll(c, 1, 0) - c, np.roll(c, -1, 0) - c; la, lb = np.linalg.norm(a, axis=1), np.linalg.norm(b, axis=1); an = np.degrees(np.arccos(np.clip((a * b).sum(1) / np.maximum(la * lb, 1e-9), -1, 1))); s = np.sign(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0])
-            for i in np.flatnonzero((an < 22) & (la > .4) & (lb > .4)): AREA.buffer(-2).contains(Point(c[i])) and fail('a spike in an edge', f'({c[i][0]:.1f}, {c[i][1]:.1f}) {an[i]:.0f} degrees')
+            for i in np.flatnonzero((an < 22) & (la > .4) & (lb > .4)): AREA.buffer(-2).contains(Point(c[i])) and not wall(c[i]) and fail('a spike in an edge', f'({c[i][0]:.1f}, {c[i][1]:.1f}) {an[i]:.0f} degrees')
             z = (an < 125) & (la < .8) & (np.roll(an, 1) < 125) & (np.roll(s, 1) != s); m = z & np.roll(z, 1)
-            for i in np.flatnonzero(m): fail('a zigzag in an edge', f'({c[i][0]:.1f}, {c[i][1]:.1f})')
+            for i in np.flatnonzero(m): wall(c[i]) or fail('a zigzag in an edge', f'({c[i][0]:.1f}, {c[i][1]:.1f})')
 def triangles():
     X = np.array([[i[1], i[2], J['models'][i[0]]['tris'][0]] for i in IT] + [[t[1], t[2], FLORA[t[0]]['tris'][0]] for t in J['shrubs']]); worst = (0, 0, 0)
     for x in range(int(X0), int(X1), 25):

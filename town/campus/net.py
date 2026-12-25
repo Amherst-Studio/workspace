@@ -77,6 +77,9 @@ def plazas():
     hand = [FAC, LIBRARY]; g = [p for p in region(w, smooth=.8, tol=.45) if p.area > 60 and not any(h.buffer(4).intersects(p) for h in hand)]
     g = unary_union([regular(p) for p in g] + hand).difference(STREETS.buffer(.3)).difference(BUILT.buffer(.05)).difference(POND.buffer(1.0)); return unary_union([p for p in parts(g) if p.area > 40])
 PLAZAS = cached('plazas', plazas); LOTS = cached('lots', lots)
+def folded(p):
+    """Out and back: the two halves of the line lie within a walk's width of each other."""
+    L = sum(math.dist(a, b) for a, b in zip(p, p[1:])); g = Polygon(p) if len(p) > 3 else None; return g is not None and L > 5 and math.dist(p[0], p[-1]) < .5 * L and shapely.make_valid(g).area < 1.3 * L / 2
 def pull(route, bad):
     """String-pull a cell route: keep only the corners that are needed."""
     out = [route[0]]; i = 0
@@ -298,6 +301,32 @@ def build():
     settle(6, 1.5)
     lots_ = shapely.STRtree(parts(unary_union(LOTS).buffer(.35))); inlot = lambda a, b: len(lots_.query(LineString([N.p[a], N.p[b]]), 'within')) > 0
     N.drop([e for e in N.e if inlot(*e)])                                                                              # a car park is walked on as it is
+    # ---- a walk that goes out and comes back beside itself is no walk
+    for rounds in range(3):
+        have = {d.get('node') for d in N.doors}; cut = 0
+        for c in N.chains():
+            if len(c) > 3 and N.length(c) < 60 and not have & set(c[1:-1]) and folded([N.p[v] for v in c]): N.cross = [x for x in N.cross if not set(x) & set(c[1:-1])]; N.drop(list(zip(c, c[1:]))); N.gone += N.length(c); cut += 1
+        if not cut: break
+    # ---- crossings land on a walk, or are not there
+    for c in list(N.cross):
+        A = N.adj(); own = []
+        for v in c:
+            q = [v]
+            if len(A.get(v, ())) == 1:
+                q.append(A[v][0])
+                while len(A[q[-1]]) == 2: q.append(next(w for w in A[q[-1]] if w != q[-2]))
+            if len(A.get(v, ())) > 1 or len(q) > 1 and len(A[q[-1]]) > 2: continue
+            e_ = Point(N.p[q[-1]])
+            if q[-1] in {d.get('node') for d in N.doors} or unary_union([PLAZAS] + LOTS).distance(e_) < 2.8 or len(q) > 1 and STREETS.distance(e_) < 2.8 and N.length(q) > 12: continue
+            mine = {(min(a, b), max(a, b)) for a, b in zip(q, q[1:])}; best = None
+            for e in N.e:
+                if e in mine or abs(N.p[e[0]][0] - e_.x) > 14 or abs(N.p[e[0]][1] - e_.y) > 14: continue
+                l = LineString([N.p[e[0]], N.p[e[1]]]); z = l.interpolate(l.project(e_)); k = z.distance(e_)
+                if k < 10 and (best is None or k < best[0]) and not unary_union([BUILT.buffer(.9), POND.buffer(1.5), STREETS]).intersects(LineString([e_, z]).segmentize(.5) if k < .6 else LineString([e_.x + (z.x - e_.x) * t, e_.y + (z.y - e_.y) * t] for t in (.3, 1))): best = (k, e, z)
+            if best:
+                _, e, z = best; k = N.e.pop(e); m = N.node(z.x, z.y, .05); m != e[0] and N.edge(e[0], m, **k); m != e[1] and N.edge(m, e[1], **k); ids = N.path([N.p[q[-1]], N.p[m]]); [N.e[(min(a, b), max(a, b))].update(cls='walk', mat='concrete') for a, b in zip(ids, ids[1:]) if a != b]; A = N.adj()
+            else: own.append(q)
+        if own: N.cross.remove(c); [N.drop(list(zip(q, q[1:]))) for q in own]; print('a crossing taken away at', [round(v) for v in N.p[c[0]]])
     # ---- nubs: a short end beside a street, lot or plaza that is reached next to it anyway, and any end that leads nowhere
     solid = unary_union([PLAZAS, unary_union(LOTS + DRIVES), STREETS])
     for rounds in range(8):
@@ -311,6 +340,13 @@ def build():
             if c[-1] in have and len(A[c[-1]]) < 2: continue
             if far > 2.8 or L_ < 6 and solid.distance(Point(N.p[c[-1]])) < 3.6: N.drop(list(zip(c, c[1:]))); N.gone += L_; cut += 1; A = N.adj()
         if not cut: break
+    A = N.adj(); seen = set()                                                                                        # scraps of a few metres that hang on nothing
+    for v in list(A):
+        if v in seen: continue
+        q, own = [v], {v}
+        while q: [(own.add(w), q.append(w)) for w in A[q.pop()] if w not in own]
+        seen |= own; es = [e for e in N.e if e[0] in own]
+        if sum(math.dist(N.p[a], N.p[b]) for a, b in es) < 8 and not own & {d.get('node') for d in N.doors}: N.drop(es); N.cross = [x for x in N.cross if not set(x) & own]
     return N
 def network(): return cached('net', build)
 if __name__ == '__main__':
