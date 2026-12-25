@@ -34,7 +34,7 @@ Run from `town/geo`: `./run.sh py ../malls/ground.py`, `doors.py`, `lay.py`, `ch
 
 **Inferred:** that the open ground between a store and its lanes is a lot; the shape of every lot, walk and way in; which side of a store is its back; the direction of the rows (square to the front they serve); the door in the middle of the front where a building has no finished model; that a bike path crosses the open land south-east of Mountain Farms (the map file shows none there: its line is ours); which place gets a drive-through lane, from its use.
 
-**Invented:** every bay, aisle, island, tree, lamp, cart corral, arrow and crossing; how full each lot is; every object at the fronts and in the yards; trailers and the camper; bus stops, sign bases, flagpoles, pole lines and wires; the retention basin and its fence; every patch, crack and stain. None of it shows what really stands there.
+**Invented:** every bay, aisle, island, tree, lamp, cart corral, arrow and crossing; how full each lot is; every object at the fronts and in the yards; trailers; bus stops, sign bases, flagpoles, pole lines and wires; the retention basin and its fence; every patch, crack and stain. None of it shows what really stands there.
 
 ## Known limits
 
