@@ -200,5 +200,22 @@
    "ground_clearance": 0.32,
    "source": "usual 250 enduro machines: 2.1 to 2.2 m long, 0.80 to 0.84 m wide, 1.2 to 1.28 m high at the bars (mirrors stand 0.15 to 0.2 m higher), seat 0.89 to 0.95 m, 1.42 to 1.48 m wheelbase"
   }
+ },
+ "townbus": {
+  "shape": {
+   "length": 12.507,
+   "width": 3.07,
+   "height": 3.358,
+   "wheelbase": 7.1,
+   "track": 2.16,
+   "wheel_radius": 0.485,
+   "tyre_width": 0.285,
+   "seats": 38,
+   "seat_height": 0.92,
+   "ground_clearance": 0.26,
+   "front_axle_y": 3.55,
+   "rear_axle_y": -3.55,
+   "source": "usual 40-foot low-floor buses: 12.2 to 12.5 m long, 2.59 m wide without mirrors, 3.1 to 3.3 m high, 7.1 to 7.2 m wheelbase"
+  }
  }
 }

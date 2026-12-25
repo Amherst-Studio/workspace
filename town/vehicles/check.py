@@ -46,9 +46,10 @@ def vehicle(path):
             if e.get('part', 'body') not in N: F(f'{k}: part {e["part"]} unknown')
     if not any(s.get('driver') for s in m['seats']): F('nobody can drive it')
     if not 1 <= len(m['collision']) <= 6: F('collision boxes: 1 to 6')
+    e_ = .32 if m['kind'] in ('bus', 'truck') else .21                                                                        # mirrors stick out
     B = m['collision']; lo_, hi_ = np.min([b['lo'] for b in B], 0), np.max([b['hi'] for b in B], 0)
     if (lo_ < lo - .02).any() or (hi_ > hi + .02).any(): F('a collision box sticks out')
-    if (lo_[:2] > np.array(m['lo'][:2]) + .21).any() or (hi_[:2] < np.array(m['hi'][:2]) - .21).any(): F('the collision boxes leave an end open')
+    if (lo_[:2] > np.array(m['lo'][:2]) + [e_, .21]).any() or (hi_[:2] < np.array(m['hi'][:2]) - [e_, .21]).any(): F('the collision boxes leave an end open')
     size = dict(width=m['size'][0], length=m['size'][1], height=m['size'][2], wheelbase=abs(m['axles'][0][1] - m['axles'][-1][1]))
     for k, r in m['claim'].items():
         if k in size and not r[0] <= size[k] <= r[1]: F(f'{k} {size[k]:.2f} m, the real kind has {r[0]} to {r[1]}')

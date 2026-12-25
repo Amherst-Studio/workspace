@@ -61,7 +61,7 @@
   "tris": [
    31920,
    4240,
-   589
+   451
   ],
   "size": [
    1.817,
@@ -89,7 +89,7 @@
   "tris": [
    30097,
    3889,
-   543
+   454
   ],
   "size": [
    2.214,
@@ -117,7 +117,7 @@
   "tris": [
    34666,
    4667,
-   585
+   469
   ],
   "size": [
    2.001,
@@ -131,12 +131,26 @@
   "tris": [
    34771,
    4663,
-   597
+   463
   ],
   "size": [
    2.064,
    4.696,
    1.686
+  ]
+ },
+ "townbus": {
+  "what": "Town bus: twelve metres, low floor, two doors on the right. Runs between the campus, the town centre and the malls; free for students.",
+  "kind": "bus",
+  "tris": [
+   33075,
+   4112,
+   639
+  ],
+  "size": [
+   3.07,
+   12.507,
+   3.358
   ]
  },
  "van": {
@@ -145,7 +159,7 @@
   "tris": [
    31088,
    3860,
-   541
+   487
   ],
   "size": [
    2.376,

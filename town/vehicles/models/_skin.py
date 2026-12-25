@@ -33,7 +33,7 @@ class Surf:
         if gap and lod == 0: poly = poly.buffer(-gap / 2, join_style='mitre')
         for g in getattr(poly, 'geoms', [poly]):
             if g.is_empty or g.area < 1e-5 or g.geom_type != 'Polygon': continue
-            da, db = step or [q * (1, getattr(s, 'k1', 3.2), 9)[lod] for q in s.step]; g = shapely.geometry.polygon.orient(g.simplify(1e-5)); x0, y0, x1, y1 = g.bounds; A = _lines(x0, x1, da); B = _lines(y0, y1, db); T = []
+            da, db = step or [q * (1, getattr(s, 'k1', 3.2), 9)[lod] for q in s.step]; g = shapely.geometry.polygon.orient(g.simplify((1e-5, 1e-5, .02)[lod])); x0, y0, x1, y1 = g.bounds; A = _lines(x0, x1, da, getattr(s, 'la', None) if not step else None, lod); B = _lines(y0, y1, db, getattr(s, 'lb', None) if not step else None, lod); T = []
             for i in range(len(A) - 1):
                 col = g.intersection(box(A[i], y0 - 1, A[i + 1], y1 + 1))
                 if col.is_empty: continue
@@ -63,7 +63,9 @@ class Surf:
     def strip(s, m, line, w, slot, color, off=.002, mirror=False, lod=0, h=None):
         """Raised moulding along a line in (a, b)."""
         s.panel(m, LineString(line).buffer(w / 2, cap_style='flat', join_style='mitre'), slot, color, lod, gap=0, edge=(h or off) + .003 if lod == 0 else 0, off=h or off, mirror=mirror)
-def _lines(a, b, d): n = max(1, int(round((b - a) / d))); L = np.linspace(a, b, n + 1); L[0] -= 1e-4; L[-1] += 1e-4; return L
+def _lines(a, b, d, given=None, lod=0):
+    if given is not None: g = np.asarray(given, float)[::(1, 2, 4)[lod]]; g = g[(g > a + .02) & (g < b - .02)]; return np.r_[a - 1e-4, g, b + 1e-4]
+    n = max(1, int(round((b - a) / d))); L = np.linspace(a, b, n + 1); L[0] -= 1e-4; L[-1] += 1e-4; return L
 def _split(r, A, B):
     out = []
     for p, q in zip(r[:-1], r[1:]):

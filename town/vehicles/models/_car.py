@@ -50,7 +50,7 @@ def _dist(R, x, y):
 def road_wheel(m, c, r, w, rim, style, lod, sx, hub=None, rimc='#b9bdc0', deep=.045, cap=None):
     """Tyre and rim; sx: +1 when the outside looks to +X. rim: its radius; style: function rim -> list of holes in the (y, z) disc."""
     c = np.asarray(c, float); h = w / 2; seg = (30, 12, 8)[lod]
-    if lod == 2: turned(m, c, [(-h * .9, r * .8), (-h * .9, r), (h * .9, r), (h * .9, r * .8)], seg, 'rubber', TYRE, inside=(0, r * .8)); disc(m, c + X * sx * h * .88, r * .82, X * sx, seg, 'metal', rimc); return
+    if lod == 2: turned(m, c, [(-h * .9, r), (h * .9, r), (h * .9, min(r * .8, rim))], seg, 'rubber', TYRE, inside=(-h * .5, r * .7)); disc(m, c + X * sx * h * .92, min(r * .82, rim * 1.08), X * sx, seg, 'metal', rimc); return
     s = r - rim; P = [(-h * .80, rim - .002), (-h * .97, rim + s * .30), (-h, rim + s * .55), (-h * .93, r - s * .16), (-h * .80, r - .004), (-h * .45, r), (0, r + .0005), (h * .45, r), (h * .80, r - .004), (h * .93, r - s * .16), (h, rim + s * .55), (h * .97, rim + s * .30), (h * .80, rim - .002)]
     turned(m, c, P if lod == 0 else [P[0], P[2], P[4], P[8], P[10], P[12]], seg, 'rubber', TYRE, inside=(0, rim + s / 2))
     if lod == 0:
@@ -339,22 +339,30 @@ def wipers(K, lod, n=2):
     b = K.m('body', 0); S = K.S
     for a0, a1 in ((-.52, .02), (.0, .54))[:n]:
         p = [S.cab.P(a0 + (a1 - a0) * t, .035 + .02 * t)[0] + S.cab.N(a0 + (a1 - a0) * t, .04)[0] * .010 for t in np.linspace(0, 1, 6)]; pipe(b, p, .005, 4, 'rubber', BLACK); q = S.cab.P(a1 - .02, -.03)[0] + S.cab.N(a1, .0)[0] * .02; pipe(b, [q, (q + p[3]) / 2 + S.cab.N(a1, .02)[0] * .012, p[3] + S.cab.N(a0, .04)[0] * .008], .007, 5, 'plastic', '#1c1d1f')
+FARGLASS = ('plastic', '#303b41')
+def lay(K, surf, g, slot, color, off=.022, mirror=False, tol=.03, step=(9, 9), part='body'):
+    """A plain piece laid on a surface in the far level."""
+    for q in getattr(g, 'geoms', [g]):
+        q = q.simplify(tol)
+        if q.area > .004: surf.panel(K.m(part, 2), q, slot, color, 2, gap=0, edge=0, off=off, mirror=mirror, step=step)
 def far(K):
-    """Level 2: about 600 triangles."""
-    C, S = K.C, K.S; m = K.V.m('body', 2); ua = S.ua; L = S.L; P = ('carpaint', 'accent'); ff, rr = C['front_end'], C['rear_end']; A = np.unique(np.r_[0, ua(S.y[0] - .02), np.linspace(ua(S.y[0] - .12), ua(S.y[-1] + .2), C.get('far_n', 8)), L]); lg = [(g, LAMP[k]) for g, k, *_ in ff['lamps'] + rr['lamps']]; gg = [g for g, *_ in ff['grilles']]; bump = C.get('bumper_skin', P)
-    A = np.unique(np.round(np.r_[A, [g.bounds[i] for g, _ in lg for i in (0, 2) if 0 < g.bounds[i] < L]], 3)); mid = C['bumper'] + .02
-    def pick(a, b):
-        for g, c in lg:
-            if g.bounds[0] < a < g.bounds[2] and b > g.bounds[1] - .08 and b < g.bounds[3] + .12: return 'lamp', c
-        return ('plastic', '#101112') if any(g.contains(Point(a, b)) and g.area > .05 for g in gg) else (bump if b < C['bumper'] else P)
-    coarse(m, S.body, A, [C['z0'], mid, lambda a: float(S.zt(a))], lambda a, b: pick(a, b))
-    R = S.ring; i = np.arange(0, len(R), 14); r = np.c_[R[i], S.top(R[i][:, 1])]; q = r.copy(); q[:, 0] *= .55; q[:, 1] = q[:, 1] * .93; f = S.deck.P(q[:, 0], q[:, 1])
-    for k in range(len(r)): j = (k + 1) % len(r); [face(m, t, Z, *P) for t in ([r[k], r[j], f[j]], [r[k], f[j], f[k]])]
-    face(m, f, Z, *P) if C.get('deck_far', True) else None
-    K0 = S.ku; cu = S.cu[-1]; opens = K.far_glass; As = np.unique(np.round(np.r_[0, [c for g in opens for c in (g.bounds[0], g.bounds[2]) if 0 < c < cu], cu], 3)); As = As[np.r_[True, np.diff(As) > .035]]; As[-1] = cu; hs = [-.04, .03, S.H - .06, S.H]
-    coarse(m, S.cab, As, hs, lambda a, b: ('glass', '#2b3436') if any(g.bounds[0] - .01 < a < g.bounds[2] + .01 and g.contains(Point(a, b)) for g in opens) else P)
-    i = np.arange(0, len(S.rring), 24); r = S.cab.P(np.r_[0], np.r_[0]); e = np.c_[S.rring[i], S.rz(S.rring[i][:, 1])]; c = S.roof.P(0, S.rring[:, 1].mean())[0]
-    for k in range(len(e)): face(m, [e[k], e[(k + 1) % len(e)], c], Z, *C.get('roof_skin', P))
+    """Level 2: under 600 triangles. Closed body, dark windows, lamps, grille and wheels where they belong."""
+    C, S = K.C, K.S; m = K.V.m('body', 2); ua = S.ua; L = S.L; P = ('carpaint', 'accent'); ff, rr = C['front_end'], C['rear_end']; bump = C.get('bumper_skin', P); y0, y1 = S.y[0], S.y[-1]
+    A = np.unique(np.round(np.r_[0, np.interp([.45, .78, .93], S.x[:300] / C['half'], S.u[:300]), ua(y0 - .75), ua(C['axles'][0]), ua(0.), ua(C['axles'][1]), ua(y1 + .5), L - np.interp([.45, .8, .95], S.x[::-1][:300] / C['half'], (L - S.u)[::-1][:300]), L], 3)); mid = C['bumper']
+    coarse(m, S.body, A, [C['z0'], mid, lambda a: float(S.zt(a))], lambda a, b: bump if b < mid and not float(ua(C['axles'][0])) < a < float(ua(C['axles'][1])) else P)
+    for g, k, *_ in ff['lamps'] + rr['lamps']: lay(K, S.body, g, 'lamp', LAMP[k], mirror=True)
+    for g, *_ in ff['grilles']: lay(K, S.body, g, 'plastic', '#101112', mirror=g.bounds[0] > 0, off=.04, step=(.4, 9))
+    ring = S.ringp.simplify(.02)
+    if C.get('deckcut'): ring = ring.difference(C['deckcut'](S))
+    S.deck.panel(m, ring.difference(Polygon(np.vstack([S.B[::60, :2], (S.B[::60, :2] * [-1, 1])[::-1]])).buffer(-.06).simplify(.05)), *P, 2, gap=0, edge=0, step=(C['half'] * .7, 1.1))
+    cu = S.cu[-1]; k = S.ku; As = np.unique(np.round(np.r_[0, k[C['kA']] * .6, k[C['kA']], k[C['kA'] + 1], np.linspace(k[C['kA'] + 1], k[-3], 4)[1:], k[-2], cu], 3)); As = As[np.r_[True, np.diff(As) > .05]]; As[-1] = cu
+    coarse(m, S.cab, As, [-.05, S.H * .5, S.H] if S.H > .9 else [-.05, S.H], lambda a, b: P)
+    for g in K.win: lay(K, S.cab, g, *FARGLASS, mirror=True, off=.026)
+    lay(K, S.cab, K.ws, *FARGLASS, step=(.45, 9), off=.02, tol=.05)
+    if K.bl is not None: lay(K, S.cab, K.bl, *FARGLASS, step=(.6, 9), off=.02, tol=.05)
+    i = np.arange(0, len(S.rring), 24); e = np.c_[S.rring[i], S.rz(S.rring[i][:, 1])]; q = e.copy(); c = np.r_[0, S.rring[:, 1].mean()]; q[:, :2] = c + (e[:, :2] - c) * .72; f = S.roof.P(q[:, 0], q[:, 1]); n = lambda p: S.roof.N(p[:, 0] * .96, c[1] + (p[:, 1] - c[1]) * .96); ne, nf = n(e), n(f); R_ = C.get('roof_skin', P)
+    for a in range(len(e)): b = (a + 1) % len(e); m.tri(np.array([e[a], e[b], f[b]]), np.array([ne[a], ne[b], nf[b]]), *R_); m.tri(np.array([e[a], f[b], f[a]]), np.array([ne[a], nf[b], nf[a]]), *R_)
+    face(m, f, Z, *R_)
     for y in C['axles']:
         for sx in (1, -1): face(m, [v(sx * (C['half'] + .003), y + C['arch'] * math.cos(t), K.zs + C['arch'] * math.sin(t)) for t in np.linspace(-.25, math.pi + .25, 8)], X * sx, 'plastic', '#0e0f10')
 def assemble(name, what, C, style, rimc, rim, extra=None, cap=None, deep=.045):
