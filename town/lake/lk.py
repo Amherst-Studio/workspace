@@ -22,3 +22,9 @@ def drive():
 def near(margin=120):
     """Cells to add in full: the drive beyond the old map and the lake, each with a margin of wood."""
     return cells(unary_union(drive()).buffer(margin)) | cells(lake().buffer(margin))
+_land = {}
+def height(x, y, what='height'):
+    """Ground of the strip (or 'old': the map as it was) at any point, as the game interpolates it: two triangles a square, split from north-east to south-west."""
+    if not _land: _land.update(np.load(OUT + '/land.npz'))
+    H = _land[what]; u = np.clip((np.asarray(x, float) - _land['x0']) / 3, 0, H.shape[1] - 1.001); v = np.clip((np.asarray(y, float) - _land['y0']) / 3, 0, H.shape[0] - 1.001); i, j = u.astype(int), v.astype(int); u, v = u - i, v - j; a, b = H[j, i + 1] * .01, H[j + 1, i] * .01
+    return np.where(u + v <= 1, a * u + b * v + H[j, i] * .01 * (1 - u - v), a * (1 - v) + b * (1 - u) + H[j + 1, i + 1] * .01 * (u + v - 1))
