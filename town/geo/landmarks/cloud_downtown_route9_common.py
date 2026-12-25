@@ -16,7 +16,7 @@ class Body:
     """planes: [(a,b,c)] with z=a*u+b*v+c."""
     def __init__(s,poly,planes,slot='roof_asphalt',color=ASPH,trim=WHITE,thick=.2):
         s.poly=Polygon(poly) if isinstance(poly,(list,tuple)) and not isinstance(poly[0],(int,float)) else box(poly[0],poly[2],poly[1],poly[3]) if isinstance(poly,(list,tuple)) else poly
-        s.planes=list(dict.fromkeys(tuple(round(x,6) for x in p) for p in planes));s.slot=slot;s.color=color;s.trim=trim;s.thick=thick;s.own=None
+        s.planes=list(dict.fromkeys(tuple(round(x,6) for x in p) for p in planes));s.slot=slot;s.color=color;s.trim=trim;s.thick=thick;s.own=s.cov=None
     def z(s,u,v):return min(a*u+b*v+c for a,b,c in s.planes)
 
 def slope_(axis,at,z,rise):
@@ -73,6 +73,7 @@ def cells(bodies):
                     h=half(p,q_,0 if k<n else -1e-5)
                     if h is False:r=Polygon();break
                     if h is not None:r=r.intersection(h)
+                if b.cov is not None and c.cov is not None:r=r.difference(b.cov.difference(c.cov))   # a lower roof goes on under the eaves of a higher one
                 g=g.difference(r)
             out+=[(b,p,x) for x in parts(g)]
     return out
@@ -201,6 +202,7 @@ def stand(m,zones,lod,foot,look,cope=WHITE,g=None):
             if b.own is None:b.own=Point(999,999).buffer(.01) if z['o'].get('open') else z['poly']
             else:b.own=b.own.union(z['poly']) if not z['o'].get('open') else b.own
             if b not in B:B.append(b)
+            b.cov=z['poly'] if b.cov is None else b.cov.union(z['poly'])
     for z,nb,p0,p1 in runs(zones):
         if z['o'].get('open') or z['o'].get('void'):continue
         L=math.dist(p0,p1);par=z['o'].get('par')
@@ -213,7 +215,7 @@ def stand(m,zones,lod,foot,look,cope=WHITE,g=None):
         k=look(z,nb_,L,side(p0,p1),p0,p1)
         if k is None:continue
         ops=list(k.get('ops',()))
-        if g and nb is None:ops=clear(ops,p0,p1,g)
+        if g and nb_ is None:ops=clear(ops,p0,p1,g)
         def fn(f,L):
             e=z['poly'].buffer(.01);ux,uy=(p1[0]-p0[0])/L,(p1[1]-p0[1])/L
             f.ends=(.1 if e.contains(Point(p0[0]-ux*.05+uy*.05,p0[1]-uy*.05-ux*.05)) else 0,L-(.1 if e.contains(Point(p1[0]+ux*.05+uy*.05,p1[1]+uy*.05-ux*.05)) else 0));f.top=top;f.low=low
@@ -284,7 +286,7 @@ def flight(m,p0,p1,z0,z1,n=None,color='#a5a297',slot='concrete',rail=IRON):
     """Outside steps in front of the edge p0->p1 (outside on its right), from z0 down to z1."""
     def fn(f,L):
         k=n or max(1,math.ceil((z0-z1)/.18));h=(z0-z1)/k
-        for i in range(k):bx(f,0,L,i*.28,(i+1)*.28,z1-.6,z0-i*h-.012,color if i%2 else shade(color,.93),slot,'bd')
+        for i in range(k):bx(f,0,L,i*.28,(i+1)*.28,z1-1.4,z0-i*h-.012,color if i%2 else shade(color,.93),slot,'bd')
         if rail and k>2:
             D=k*.28
             for x in (.05,L-.05):
