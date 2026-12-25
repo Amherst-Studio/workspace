@@ -1,0 +1,33 @@
+{
+ "id": "toa-16870",
+ "name": "Big Y plaza (supermarket and smaller shops), University Drive, Amherst",
+ "looked_up": "2026-12-25",
+ "old_model": "One box with a guessed pattern of portals and shop fronts, 0.9 m too high, drawn by route9_boxes.py",
+ "new_model": "Supermarket with its raised rear part, the dark-roofed south shops, two gabled entrance portals, the end pavilion, the covered walk along the front, two dock houses and the roof units, at their measured heights.",
+ "features": {
+  "heights and roof shapes of all parts": {"basis": "measured", "source": "laser scan 2024"},
+  "two gabled entrance portals": {"basis": "measured", "source": "laser scan 2024; aerials 2025"},
+  "end pavilion behind a parapet": {"basis": "measured", "source": "laser scan 2024; aerials 2025"},
+  "brown sloped strip and flat dark strip along the front": {"basis": "measured", "source": "laser scan 2024; colour from aerials 2025"},
+  "white roof on the supermarket, dark roof on the south block, pale metal dock houses": {"basis": "seen", "source": "aerials 2025"},
+  "roof units and condensers": {"basis": "seen", "source": "aerials 2025; heights from the laser scan"},
+  "rebuilt 1998; Big Y and smaller tenants": {"basis": "read", "source": "tenants"},
+  "Big Y is the part north of the south block": {"basis": "inferred", "source": "from its size"},
+  "shop walls under a covered walk, posts at the front edge": {"basis": "inferred", "source": "roof form in the laser scan and aerials"},
+  "BIG Y lettering on the north portal": {"basis": "guessed", "source": "none found"},
+  "wall colours and materials, windows, doors, posts, lamps, blank boards": {"basis": "guessed", "source": "none found"}
+ },
+ "sources": {
+  "laser scan 2024": "USGS 3DEP, MA_Western_1_B24, tiles 18TYM702692 and 18TYM702693",
+  "aerials": "MassGIS orthophotos 2025",
+  "tenants": "https://www.gazettenet.com/Even-if-rezoned-Amherst-Shopping-Center-owner-pledges-to-keep-supermarket-pharmacy-58375532"
+ },
+ "closed_or_empty": [
+  "progressivegrocer.com: refused",
+  "web search: no picture of the front"
+ ],
+ "for_the_owner": [
+  "A picture of the front: wall colour and signs.",
+  "Which shops are where, and which entrance carries the Big Y name."
+ ]
+}
