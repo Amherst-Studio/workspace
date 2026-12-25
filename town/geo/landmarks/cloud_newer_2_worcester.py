@@ -6,13 +6,14 @@ Read: 87,000 square feet on three storeys; ground floor with cafe, market, loung
  metal roof along the east side, main entrance in the north-west corner of the black ground floor. All of them agree with the scan.
 Measured in the public laser scan of 14 May 2024: roof 14.45 m, parapet 15.6 m, thin roof 8.9 m, second glass bay round the north-west corner with
  its roof at 9.4 m, metal roof 4.3 m, sunken yard for machines (10.2 m) open to the east, all machines, fans and hatches on the roof.
-The outline of the record lies 3.2 m east and 2.8 m south of the building in the scan; the model stands on the outline of the record.
+The outline of the record lies 3.2 m east and 2.8 m south of the building in the scan and in OpenStreetMap; the model stands at the place in the scan,
+ because the paths of the game run round that place and would cross the ground floor at the outline.
 Inferred: floors at 4.3 m and 8.95 m; loading doors under the metal roof, beside the road for lorries.
 Invented: colour of the brick, windows of the north, east and south side and of the third storey, doors on the north and south side, lamps."""
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cloud_newer_common import *
 NAME,IDS='cloud_newer_2_worcester',['ma-115601_905255']
-ORIGIN=(-830.22,-359.63);ZERO=-23.2;A=25.0;SHIFT=(3.2,-2.8)
+ORIGIN=(-830.22,-359.63);ZERO=-23.2;A=25.0;SHIFT=(0.,0.)
 _r,_z=outline(IDS[0],ORIGIN);SEAT={IDS[0]:seat_of(_z,ZERO)};_g=turned_ground(_r,[z-ZERO for z in _z],A)
 g=lambda u,v:_g(u+SHIFT[0],v+SHIFT[1])
 BR,BR2='#8c5c49','#7a4e3e';SL,SL2='#4b5054','#3e4347';BK='#2f2e30';DK='#2b2e30';WO='#a9774a';CO='#a5a29a';GLS='#3f545c';GLZ=('#3d5158','#465c64','#364950','#4e656d')
