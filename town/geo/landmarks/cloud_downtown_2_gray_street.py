@@ -9,7 +9,7 @@ MEASURED (2015 public laser scan): the roof, edge 10.0 m, steep part from 10.4 t
 MEASURED (record): the outline of porch, wing and carriage house. The walls of the main block are not in it:
 INFERRED: they stand 0.7 m inside the edge of the roof.
 INVENTED: colours, window panes, porch posts and rails, the shapes of brackets and steps, everything on the wing and the carriage house
- (windows, doors, cupboard of meters, downspouts, condenser), and the back porch rails.
+ (windows, doors, meter, downspouts, condenser), and the back porch rails.
 """
 import os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

@@ -7,7 +7,7 @@ MEASURED (2015 public laser scan): the main roof, ridge 11.3 m, eaves 7 m; the l
  bay at the north-east; the chimney; a roof at 6.9 m outside the west wall, on the deck of the record.
 MEASURED (record): the outline and that deck.
 INFERRED: shop doors under the porch towards the street and the south; the west roof covers a back porch of two floors.
-INVENTED: board siding with shingles in the gables and all colours, windows, doors, porch posts and rails, steps, brackets, basement windows,
+INVENTED: board siding and all colours, windows, doors, porch posts and rails, steps, brackets, basement windows,
  back door, lamps, meters, downspouts, condenser and vents. There is no sign on the model.
 """
 import os,sys
