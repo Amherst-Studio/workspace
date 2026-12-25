@@ -382,3 +382,49 @@ def grown(ring,ds):
     for i in range(n):
         a,b,e=E[i-1];c,d,f=E[i];k=a*d-b*c;out.append(((e*d-b*f)/k,(a*f-e*c)/k))
     return out
+
+def screen(f,x0,x1,z0,z1,arches,color,d=.16,slot='paint',n=10,trim=None):
+    """Free-standing wall with open round arches, seen from both sides. arches: (centre, width, height where the round part begins)."""
+    x=x0
+    for c,w,zs in sorted(arches):
+        a,b=c-w/2,c+w/2;r=w/2
+        if a-x>.02:bx(f,x,a,-d/2,d/2,z0,z1,color,slot,'')
+        P=[(c-r*math.cos(math.pi*k/n),zs+r*math.sin(math.pi*k/n)) for k in range(n+1)]
+        for (xa,za),(xb,zb) in zip(P,P[1:]):
+            f.poly([(xa,-d/2,za),(xb,-d/2,zb),(xb,-d/2,z1),(xa,-d/2,z1)],slot,color);f.poly([(xb,d/2,zb),(xa,d/2,za),(xa,d/2,z1),(xb,d/2,z1)],slot,color)
+            f.poly([(xa,d/2,za),(xb,d/2,zb),(xb,-d/2,zb),(xa,-d/2,za)],slot,shade(color,.9))
+            if trim:
+                k=1+.13/r;q0=(c+(xa-c)*k,zs+(za-zs)*k);q1=(c+(xb-c)*k,zs+(zb-zs)*k);y=d/2+.025
+                f.poly([(xa,-y,za),(xb,-y,zb),(q1[0],-y,q1[1]),(q0[0],-y,q0[1])],slot,trim)
+        x=b
+    if x1-x>.02:bx(f,x,x1,-d/2,d/2,z0,z1,color,slot,'')
+
+def pediment(f,x,w,z,h=None,color=WHITE,d=.17,slot='wood'):
+    """Small gable over a window: shelf, two sloping mouldings, a flat triangle."""
+    h=w*.3 if h is None else h;a,b=x-w/2,x+w/2
+    bx(f,a,b,0,d,z,z+.08,color,slot,'');f.poly([(a+.05,-.05,z+.08),(b-.05,-.05,z+.08),(x,-.05,z+h)],slot,shade(color,.93))
+    for s in (-1,1):
+        P=[(x+s*w/2,z+.08),(x,z+h),(x,z+h+.1),(x+s*w/2,z+.18)];P=P if s<0 else P[::-1]
+        f.poly([(p,-d,q_) for p,q_ in P],slot,color);t=[(x+s*w/2,-d,z+.18),(x,-d,z+h+.1),(x,0,z+h+.1),(x+s*w/2,0,z+.18)];f.poly(t if s<0 else t[::-1],slot,color)
+        t=[(x+s*w/2,0,z+.08),(x,0,z+h),(x,-d,z+h),(x+s*w/2,-d,z+.08)];f.poly(t if s<0 else t[::-1],slot,shade(color,.85))
+        t=[(x+s*w/2,-d,z+.08),(x+s*w/2,-d,z+.18),(x+s*w/2,0,z+.18),(x+s*w/2,0,z+.08)];f.poly(t if s<0 else t[::-1],slot,color)
+
+def quoins(f,z0,z1,ends,color=WHITE,h=.36,slot='wood',d=.035):
+    """Corner blocks, long and short in turn; ends: which wall ends get them."""
+    n=max(1,int((z1-z0)/h));h=(z1-z0)/n
+    for k in range(n):
+        w=.46 if k%2 else .3
+        for i in ends:
+            a=f.ends[i];bx(f,*((a+.002,a+w) if i==0 else (a-w,a-.002)),0,d,z0+k*h+.02,z0+(k+1)*h-.012,color,slot,'b')
+
+def brackets(f,x0,x1,z,step=1.0,pair=.3,color=WHITE,d=.5,h=.5,slot='wood'):
+    """Pairs of scroll-like eave brackets with their tops at z."""
+    n=max(1,round((x1-x0)/step))
+    for i in range(n+1):
+        for t in ((-pair/2,pair/2) if pair else (0,)):
+            x=x0+(x1-x0)*i/n+t
+            if not x0-.01<x<x1+.01:x=min(max(x,x0+.06),x1-.06)
+            P=[(0,z-h),(d*.28,z-h*.78),(d*.45,z-h*.42),(d,z-h*.25),(d,z),(0,z)]
+            for s in (-1,1):f.poly([(x+s*.05,-y,q_) for y,q_ in (P if s<0 else P[::-1])],slot,color)
+            for (y0,q0),(y1,q1) in zip(P,P[1:4]):f.poly([(x-.05,-y0,q0),(x+.05,-y0,q0),(x+.05,-y1,q1),(x-.05,-y1,q1)],slot,shade(color,.94))
+            f.poly([(x-.05,-d,z-h*.25),(x+.05,-d,z-h*.25),(x+.05,-d,z),(x-.05,-d,z)],slot,color)
