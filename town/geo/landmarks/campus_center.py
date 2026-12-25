@@ -14,8 +14,11 @@ KNOWN (record / read on the web, text only)
 INFERRED (from memory and the ring's shape)
   Shape of the precast units, which bays hold the north stair shaft, the southern projection as the lift core,
   recessed base, storey heights, bay counts, the pattern of the sun screens, which ring edge is which feature.
+MEASURED (2015 public laser scan)
+  Campus Center massing: main roof 42 m, south strip, east end and two north notches 37 m (one floor lower), end
+  stair towers 40 m, east penthouse 43 m, single-storey pavilion on the south (an earlier version had a 45 m tower there).
 INVENTED
-  Exact window sizes, colours, doors, canopies, service side fittings, all roof plant.
+  Exact window sizes, colours, doors, canopies, service side fittings, the spire's exact spot, the Union's roof plant.
 The plaza platform, its steps and the bridge between the two are deck records and are not built here."""
 import math
 import numpy as np
@@ -68,7 +71,7 @@ class Wall:
 
 # ---------------------------------------------------------------- Campus Center
 CONC='#b4ada0';CONC2='#aca598';ENDC='#a9a294';ENDC2='#a19a8d';SHADE='#918b7f';GLASS='#2b3942';GLASS2='#34434c';FRAME='#4a4c4d';DARK='#3a3d3f'
-BASE=5.3;BAND=6.4;FH=3.4;NF=9;TOPF=BAND+NF*FH;TOPH=TOPF+3.5;PAR=42.3;CORE=45.4
+BASE=5.3;BAND=6.4;FH=3.4;NF=9;TOPF=BAND+NF*FH;TOPH=TOPF+3.5;PAR=42.3
 LONG={6:22,12:7,0:10}      # ring edge -> window bays
 
 
@@ -122,76 +125,94 @@ def ribbon(w,u,bw,z):
     for x in(u,u+bw/2):w.box(x-.07 if x>u else x,x+.07 if x>u else x+.14,.02,.45,z+.5,z+3.0,'concrete',CONC,skip='ud')
 
 
-def screens(w,m0,bw,k):
+def screens(w,m0,bw,k,high=True):
     """Floors 10 and 11: deep glass with a sun screen of blades and staggered hoods."""
     u=m0+k*bw;dt=1.0
-    for l,(z0,z1) in enumerate(((LEV(8),TOPF),(TOPF,TOPH))):
+    for l,(z0,z1) in enumerate(((LEV(8),TOPF),(TOPF,TOPH))[:2 if high else 1]):
         w.q(u,u+bw,z0,z1,'glass',GLASS if (k+l)%5 else GLASS2,dt)
         hz=z0+(2.15 if (k+l)%2 else 2.6)
         w.box(u+.12,u+bw-.12,.04,.55,hz,hz+.16,'concrete',CONC,skip='')
         if (k+l)%2==0:w.box(u+bw/2-.07,u+bw/2+.07,.08,.5,z0+.2,hz,'concrete',CONC2,skip='ud')
-    w.box(u,u+bw,0,dt,TOPF-.14,TOPF+.14,'concrete',CONC,skip='lrb' if False else 'lr')
+    w.box(u,u+bw,0,dt,TOPF-.14,TOPF+.14,'concrete',CONC,skip='lr')
 
 
 def end_wall(w,z1):
     """Blank end with the corridor windows: one recessed slot per floor in a sunk vertical channel."""
     mid=w.L/2
-    holes=[(mid-.55,mid+.55,LEV(f)+.8,LEV(f)+2.75) for f in range(NF+1)]
+    holes=[(mid-.55,mid+.55,LEV(f)+.8,LEV(f)+2.75) for f in range(NF+1) if LEV(f)+2.75<z1-.3]
     w.holed(0,w.L,BOT,z1,holes,'concrete',ENDC)
     for h in holes:
         w.opening(*h,.55,'concrete',SHADE);w.q(*h,'glass',GLASS,.55)
         w.box(h[0]-.14,h[1]+.14,-.1,0,h[2]-.16,h[2]-.004,'concrete',CONC)
 
 
-def core_face(w,z1):
-    mid=w.L/2
-    holes=[(u,u+.45,LEV(f)+.8,LEV(f)+2.7) for f in range(NF+1) for u in(2.6,w.L-3.05)]
-    w.holed(0,w.L,BOT,z1,holes,'concrete',ENDC)
-    for h in holes:
-        w.opening(*h,.4,'concrete',SHADE);w.q(*h,'glass',GLASS,.4)
-        w.box(h[0]-.12,h[1]+.12,-.14,0,h[2]-.14,h[2]-.004,'concrete',CONC)
-    for u in(mid-1.5,mid+1.1):w.box(u,u+.4,-.3,0,BASE,z1,'concrete',CONC,skip='')
+def parapet_back(w,a,c,zr,z1):
+    """Inner face and coping of a parapet between roof zr and top z1."""
+    w.face([(c,.3,zr),(a,.3,zr),(a,.3,z1),(c,.3,z1)],'concrete',CONC2)
+    w.flat(a,c,0,.3,z1,'concrete',CONC,True)
 
 
-def tower(b,lod,m):
-    R=b['ring'];n=len(R);W=[Wall(m,R[i],R[(i+1)%n]) for i in range(n)]
-    core=(13,14,15)
-    for i,w in enumerate(W):
-        if i in LONG:continue
-        top=CORE if i in core else PAR
-        if lod:
-            w.q(0,w.L,BOT,top,'concrete',ENDC)
-        else:
-            if i in(1,11):end_wall(w,top)
-            elif i==14:core_face(w,top)
-            else:board_wall(w,BOT,top)
-            for f in range(NF+2):
-                if i not in(1,11,14):w.q(0,w.L,BASE+f*FH+.9,BASE+f*FH+.96,'concrete',SHADE,-.006)
-    for i,nb in LONG.items():
-        w=W[i];bw=min(2.85,(w.L-1.1)/nb);m0=(w.L-bw*nb)/2;m1=w.L-m0
-        # solid end margins, full height
-        for a,c,side in((0,m0,0),(m1,w.L,1)):
-            w.q(a,c,BOT,PAR,'concrete',CONC)
-        shaft=SHAFT if i==6 else ()
-        if lod:
-            w.q(m0,m1,BOT,BASE,'glass',DARK,.0)
-            w.q(m0,m1,BASE,LEV(8),'concrete',CONC)
-            w.q(m0,m1,LEV(8),TOPH,'glass',GLASS)
-            w.q(m0,m1,TOPH,PAR,'concrete',CONC)
-            w.q(m0,m1,LEV(0)+.5,LEV(0)+3.0,'glass',GLASS2,-.008)
-            w.q(m0,m1,TOPF-.15,TOPF+.25,'concrete',CONC,-.008)
-            for k in range(nb):
-                u=m0+k*bw
-                if k in shaft:continue
-                w.q(u-.14,u+.14,LEV(8),TOPH,'concrete',CONC,-.012)
-                for z in(LEV(8)+2.4,TOPF+2.4):w.q(u+.14,u+bw-.14,z,z+.18,'concrete',CONC,-.008)
-                for f in range(1,6):w.q(u+.4,u+bw-.4,LEV(f)+.6,LEV(f)+FH-.4,'glass',GLASS,-.008)
-                for f in(6,7):
-                    for x in(.14,.60):w.q(u+bw*x,u+bw*(x+.26),LEV(f)+.55,LEV(f)+2.85,'glass',GLASS,-.008)
-            if shaft:
-                w.q(m0+shaft[0]*bw,m0+(shaft[-1]+1)*bw,BOT,CORE,'concrete',ENDC,-.03)
-            continue
-        # base: recessed glass wall under the slab
+def cap(m,pts,z,slot='roof_membrane',col='#6d6a64'):
+    m.poly([(p[0],p[1],z) for p in pts],slot,col)
+
+
+# North face: a solid stair shaft breaks the long grid (record edge 6, bays SHAFT)
+SHAFT=(6,7)
+LEV=lambda f:BAND+f*FH
+
+# ---- massing read from the 2015 laser scan (metres above ground), in the building's own axes ----
+TH=math.radians(16.83)
+HI_R,HI=42.0,PAR          # main roof and its parapet
+LO_R,LO=TOPF,TOPF+.35     # south strip, east end and two notches: one floor lower
+END=40.0                  # the two end projections
+PAV=3.9                   # south projection is a single-storey pavilion, not a tower
+# upper storey outline (u along the slab, v toward north)
+UPPER=[(-31.75,-4.5),(6.3,-4.5),(6.3,-.6),(18.,-.6),(18.,11.45),(-5.56,11.45),(-5.56,7.5),(-19.74,7.5),(-19.74,11.45),(-31.75,11.45)]
+LOW_BAYS={0,4,13,14,15,16,17}   # north front bays under the low roof
+PENT=[(20.,-.6),(28.6,-.6),(28.6,10.4),(20.,10.4)];PENT_Z=43.2
+
+
+def XY(u,v):return (u*math.cos(TH)-v*math.sin(TH),u*math.sin(TH)+v*math.cos(TH))
+
+
+def long_front(w,i,lod,m,nb,bw,m0,shaft,low,base):
+    """One long front. low: set of bays that stop one floor short. base: recessed ground floor."""
+    m1=w.L-m0
+    top=lambda k:LO if k in low else HI
+    for a,c,k in((0,m0,0),(m1,w.L,nb-1)):
+        if c-a>.01:
+            w.q(a,c,BOT if base else PAV-.3,top(k),'concrete',CONC)
+    # runs of bays of one height
+    runs=[];k=0
+    while k<nb:
+        if k in shaft:k+=1;continue
+        e=k+1
+        while e<nb and e not in shaft and (e in low)==(k in low):e+=1
+        runs.append((k,e,k not in low));k=e
+    if lod:
+        if base:w.q(m0,m1,BOT,BASE,'glass',DARK,.0)
+        else:w.q(m0,m1,PAV-.3,BASE,'concrete',CONC2)
+        w.q(m0,m1,BASE,LEV(8),'concrete',CONC)
+        w.q(m0,m1,LEV(0)+.5,LEV(0)+3.0,'glass',GLASS2,-.008)
+        for k0,k1,high in runs:
+            a,c=m0+k0*bw,m0+k1*bw
+            zt=TOPH if high else TOPF
+            w.q(a,c,LEV(8),zt,'glass',GLASS)
+            w.q(a,c,zt,HI if high else LO,'concrete',CONC)
+            if high:w.q(a,c,TOPF-.15,TOPF+.25,'concrete',CONC,-.008)
+        for k in range(nb):
+            u=m0+k*bw
+            if k in shaft:continue
+            w.q(u-.14,u+.14,LEV(8),TOPF if k in low else TOPH,'concrete',CONC,-.012)
+            for z in(LEV(8)+2.4,)+(() if k in low else (TOPF+2.4,)):w.q(u+.14,u+bw-.14,z,z+.18,'concrete',CONC,-.008)
+            for f in range(1,6):w.q(u+.4,u+bw-.4,LEV(f)+.6,LEV(f)+FH-.4,'glass',GLASS,-.008)
+            for f in(6,7):
+                for x in(.14,.60):w.q(u+bw*x,u+bw*(x+.26),LEV(f)+.55,LEV(f)+2.85,'glass',GLASS,-.008)
+        if shaft:
+            w.q(m0+shaft[0]*bw,m0+(shaft[-1]+1)*bw,BOT,HI,'concrete',ENDC,-.03)
+        return
+    if base:
+        # recessed glass wall under the slab
         dp=2.1
         w.ret(m0,0,dp,BOT,BASE,'concrete',CONC2,1);w.ret(m1,0,dp,BOT,BASE,'concrete',CONC2,-1)
         w.flat(m0,m1,0,dp,BASE,'concrete',SHADE,False);w.flat(m0,m1,0,dp,.04,'concrete','#8d887e',True)
@@ -217,94 +238,127 @@ def tower(b,lod,m):
             for e in range(4):
                 (a,ad),(c,cd)=lo[e],lo[(e+1)%4];(A,Ad),(C,Cd)=hi[e],hi[(e+1)%4]
                 w.face([(a,ad,0),(c,cd,0),(C,Cd,BASE),(A,Ad,BASE)],'concrete',CONC2)
-        # transfer beam with a shadow lip
-        w.q(m0,m1,BASE,BAND-.22,'concrete',CONC2)
-        w.box(m0,m1,-.22,0,BAND-.22,BAND,'concrete',CONC,skip='')
-        dt=1.0
-        for k in range(nb):
-            u=m0+k*bw
-            if k in shaft:continue
-            ribbon(w,u,bw,LEV(0))
-            for f in range(1,6):          # hotel floors 3 to 7: the moulded units
-                h=(k*7+f*13+i)%17
-                precast(w,u,u+bw,LEV(f),LEV(f+1),CONC if (k*3+f*5)%7>1 else CONC2,h in(0,5))
-            for f in(6,7):slot_floor(w,u,bw,LEV(f),CONC if (k+f)%5 else CONC2,(k*5+f)%11==0)
-            screens(w,m0,bw,k)
-        # projecting ledges between the three kinds of floor, broken by the shaft
-        runs=[(m0,m1)] if not shaft else [(m0,m0+shaft[0]*bw),(m0+(shaft[-1]+1)*bw,m1)]
-        for a,c in runs:
-            w.ret(a,0,.45,LEV(0)+.5,LEV(0)+3.0,'concrete',CONC2,1);w.ret(c,0,.45,LEV(0)+.5,LEV(0)+3.0,'concrete',CONC2,-1)
-            for z in(LEV(1),LEV(6),LEV(8)):w.box(a,c,-.18,0,z-.14,z+.1,'concrete',CONC,skip='')
-            # ends of the screen recess and its floor, soffit
-            w.ret(a,0,dt,LEV(8),TOPH,'concrete',CONC2,1);w.ret(c,0,dt,LEV(8),TOPH,'concrete',CONC2,-1)
-            w.flat(a,c,0,dt,LEV(8),'concrete',CONC,True);w.flat(a,c,0,dt,TOPH,'concrete',SHADE,False)
-            n=round((c-a)/bw)
-            for k in range(1,n):
-                u=a+k*bw;w.box(u-.1,u+.1,.0,dt,LEV(8),TOPH,'concrete',CONC,skip='udb')
-            w.q(a,c,TOPH,PAR,'concrete',CONC)
-        if shaft:
-            a,c=m0+shaft[0]*bw,m0+(shaft[-1]+1)*bw
-            slits=[(a+1.1,a+1.55,LEV(f)+1.0,LEV(f)+2.9) for f in range(NF+1)]+[(c-1.55,c-1.1,LEV(f)+2.2,LEV(f)+3.0) for f in range(NF+1)]
-            w.holed(a,c,BAND,CORE,slits,'concrete',ENDC)
-            for h in slits:w.opening(*h,.35,'concrete',SHADE);w.q(*h,'glass',GLASS,.35)
-            w.q(a,c,BOT,BAND,'concrete',ENDC2)
-            for f in range(NF+2):w.q(a,c,BASE+f*FH+.9,BASE+f*FH+.96,'concrete',SHADE,-.006)
-            # head house above the roof
-            z=PAR-.7
-            w.face([(c,4,z),(a,4,z),(a,4,CORE),(c,4,CORE)],'concrete',ENDC)
-            w.ret(a,0,4,PAR,CORE,'concrete',ENDC2,-1);w.ret(c,0,4,PAR,CORE,'concrete',ENDC2,1)
-            w.ret(a,.3,4,z,PAR,'concrete',ENDC2,-1);w.ret(c,.3,4,z,PAR,'concrete',ENDC2,1)
-            w.flat(a,c,0,4,CORE,'roof_membrane','#77736b',True)
-            w.q(a+1.2,a+2.2,.02,2.3,'metal',DARK,-.012);w.box(a+.9,a+2.5,-.8,0,2.55,2.7,'concrete',CONC)
-    # roof, parapet backs and coping
-    ring=[(p[0],p[1],PAR-.7) for p in R]
-    m.poly(ring,'roof_membrane','#6d6a64')
-    if lod==0:
-        for i,w in enumerate(W):
-            if i not in core:
-                runs=[(0,w.L)]
-                if i==6:
-                    nb=LONG[6];bw=min(2.85,(w.L-1.1)/nb);m0=(w.L-bw*nb)/2
-                    runs=[(0,m0+SHAFT[0]*bw),(m0+(SHAFT[-1]+1)*bw,w.L)]
-                for a,c in runs:
-                    w.face([(c,.3,PAR-.7),(a,.3,PAR-.7),(a,.3,PAR),(c,.3,PAR)],'concrete',CONC2)
-                    w.flat(a,c,0,.3,PAR,'concrete',CONC,True)
-    # core tower: back wall and lid; it stands above the roof
-    a,bb,c,d=[np.array(R[i],float) for i in(13,14,15,0)]
-    back=(a-bb)/np.linalg.norm(a-bb)
-    a2=a+back*4;d2=d+(d-c)/np.linalg.norm(d-c)*4
-    loop=[a,bb,c,d,d2,a2]
-    for p,q in((d,d2),(d2,a2),(a2,a)):
-        Wall(m,p,q).q(0,float(np.linalg.norm(q-p)),PAR-.7,CORE,'concrete',ENDC)
-    m.poly([(p[0],p[1],CORE) for p in loop],'roof_membrane','#77736b')
-    core_w=W[14]
-    if lod==0:
-        core_w.q(5.2,6.3,.02,2.3,'metal',DARK,-.01);core_w.box(4.9,6.6,-.9,0,2.55,2.7,'concrete',CONC)
-        for k in range(8):core_w.box(7.6,10.4,-.07,0,1.0+k*.22,1.12+k*.22,'metal',DARK,skip='lr')
     else:
-        for u in(2.6,core_w.L-3.0):core_w.q(u,u+.5,BAND,TOPF,'glass',DARK,-.008)
-    # roof plant and mast, placed on the long axis
-    north=W[6]
-    def plant(u,d,sx,sy,z,h,col,slot='metal_panel'):
-        north.box(u,u+sx,d,d+sy,z,z+h,slot,col,skip='d')
-        north.face([(u+sx,d+sy,z),(u,d+sy,z),(u,d+sy,z+h),(u+sx,d+sy,z+h)],slot,col)
-    plant(8,5,11,8,PAR-.7,3.5,'#8f8a80','concrete')
-    plant(46,6,9,7,PAR-.7,2.8,'#9a958b','concrete')
-    if lod==0:
-        for u,d in((23,4),(27,4),(31,4),(23,10),(58,9),(40,4)):
-            plant(u,d,2.4,3.0,PAR-.7,1.4,'#8b9092')
-            north.box(u+.4,u+2.0,d+.6,d+2.4,PAR+.7,PAR+1.0,'metal',DARK,skip='d')
-        for k in range(9):m.tube(north.P(11+k*4.6,15,PAR-.7),north.P(11+k*4.6,15,PAR+.2),.22,n=6,slot='metal',color='#777b7c')
-        m.box(*[v for p in((north.P(33,11,0)),) for v in(p[0]-.6,p[0]+.6,p[1]-.6,p[1]+.6)],PAR-.7,PAR+.6,'metal_panel','#8b9092',skip='d')
-    # antenna spire on the core
-    cx,cy=(a+bb+c+d)/4
-    m.tube((cx,cy,CORE),(cx,cy,54),.28,.18,n=5,slot='metal',color='#8d9193',caps=False)
+        w.q(m0,m1,PAV-.3,BASE,'concrete',ENDC2)
+    # transfer beam with a shadow lip
+    w.q(m0,m1,BASE,BAND-.22,'concrete',CONC2)
+    w.box(m0,m1,-.22,0,BAND-.22,BAND,'concrete',CONC,skip='')
+    dt=1.0
+    for k in range(nb):
+        u=m0+k*bw
+        if k in shaft:continue
+        ribbon(w,u,bw,LEV(0))
+        for f in range(1,6):          # hotel floors 3 to 7: the moulded units
+            h=(k*7+f*13+i)%17
+            precast(w,u,u+bw,LEV(f),LEV(f+1),CONC if (k*3+f*5)%7>1 else CONC2,h in(0,5))
+        for f in(6,7):slot_floor(w,u,bw,LEV(f),CONC if (k+f)%5 else CONC2,(k*5+f)%11==0)
+        screens(w,m0,bw,k,k not in low)
+    # projecting ledges between the three kinds of floor, broken by the shaft
+    for k0,k1,high in runs:
+        a,c=m0+k0*bw,m0+k1*bw;zt=TOPH if high else TOPF-.14
+        if k0==0 or k0-1 in shaft:w.ret(a,0,.45,LEV(0)+.5,LEV(0)+3.0,'concrete',CONC2,1)
+        if k1==nb or k1 in shaft:w.ret(c,0,.45,LEV(0)+.5,LEV(0)+3.0,'concrete',CONC2,-1)
+        for z in(LEV(1),LEV(6),LEV(8)):w.box(a,c,-.18,0,z-.14,z+.1,'concrete',CONC,skip='')
+        # ends of the screen recess and its floor, soffit
+        w.ret(a,0,dt,LEV(8),zt,'concrete',CONC2,1);w.ret(c,0,dt,LEV(8),zt,'concrete',CONC2,-1)
+        w.flat(a,c,0,dt,LEV(8),'concrete',CONC,True)
+        if high:w.flat(a,c,0,dt,TOPH,'concrete',SHADE,False)
+        for k in range(1,k1-k0):
+            u=a+k*bw;w.box(u-.1,u+.1,.0,dt,LEV(8),zt,'concrete',CONC,skip='udb')
+        if high:w.q(a,c,TOPH,HI,'concrete',CONC)
+        else:w.q(a,c,TOPF+.14,LO,'concrete',CONC)
+        # cheek walls where a full-height run stands above a lower neighbouring one
+        if high and k0-1 in low:w.ret(a-.01,.02,1.05,LO,HI,'concrete',CONC2,-1)
+        if high and k1 in low:w.ret(c+.01,.02,1.05,LO,HI,'concrete',CONC2,1)
+    if shaft:
+        a,c=m0+shaft[0]*bw,m0+(shaft[-1]+1)*bw
+        slits=[(a+1.1,a+1.55,LEV(f)+1.0,LEV(f)+2.9) for f in range(NF+1)]+[(c-1.55,c-1.1,LEV(f)+2.2,LEV(f)+3.0) for f in range(NF+1)]
+        w.holed(a,c,BAND,HI,slits,'concrete',ENDC)
+        for h in slits:w.opening(*h,.35,'concrete',SHADE);w.q(*h,'glass',GLASS,.35)
+        w.q(a,c,BOT,BAND,'concrete',ENDC2)
+        for f in range(NF+2):w.q(a,c,BASE+f*FH+.9,BASE+f*FH+.96,'concrete',SHADE,-.006)
+    # parapet backs, bay by bay
+    parapet_back(w,0,m0,LO_R if 0 in low else HI_R,top(0)) if m0>.05 else None
+    for k in range(nb):
+        parapet_back(w,m0+k*bw,m0+(k+1)*bw,LO_R if k in low else HI_R,top(k))
+    parapet_back(w,m1,w.L,LO_R if nb-1 in low else HI_R,top(nb-1)) if w.L-m1>.05 else None
+
+
+def tower(b,lod,m):
+    R=b['ring'];n=len(R);W=[Wall(m,R[i],R[(i+1)%n]) for i in range(n)]
+    def plain(w,z0,z1,zr):
+        if lod:w.q(0,w.L,z0,z1,'concrete',ENDC);return
+        board_wall(w,z0,z1);parapet_back(w,0,w.L,zr,z1)
+        for f in range(NF+2):
+            z=BASE+f*FH+.9
+            if z0<z<z1-.3:w.q(0,w.L,z,z+.06,'concrete',SHADE,-.006)
+    # short end walls
+    for i,z1,zr in((1,LO,LO_R),(5,LO,LO_R),(7,HI,HI_R)):
+        w=W[i]
+        if i==1 and not lod:
+            end_wall(w,z1);parapet_back(w,0,w.L,zr,z1)
+        else:plain(w,BOT,z1,zr)
+    for i in(2,3,4,8,9,10):plain(W[i],BOT,END,END-.3)
+    # west end: full height north of the step, one floor lower south of it
+    a=np.array(R[11],float);c=np.array(R[12],float);L=float(np.linalg.norm(c-a))
+    f=(float(np.dot(a,XY(0,1)))-(-4.5))/L;mid=a+(c-a)*f
+    plain(Wall(m,a,mid),BOT,HI,HI_R)
+    south=Wall(m,mid,c)
+    if lod:plain(south,BOT,LO,LO_R)
+    else:end_wall(south,LO);parapet_back(south,0,south.L,LO_R,LO)
+    for i,nb in LONG.items():
+        w=W[i];bw=min(2.85,(w.L-1.1)/nb);m0=(w.L-bw*nb)/2
+        low=LOW_BAYS if i==6 else set(range(nb))
+        long_front(w,i,lod,m,nb,bw,m0,SHAFT if i==6 else (),low,True)
+    # the south front carries on over the entrance pavilion
+    w=Wall(m,R[13],R[0]);nb=4;bw=(w.L-.4)/nb
+    long_front(w,3,lod,m,nb,bw,.2,(),set(range(nb)),False)
+    # entrance pavilion: walls and roof
+    for i in(13,14,15):
+        w=W[i]
+        if lod:w.q(0,w.L,BOT,PAV,'concrete',ENDC)
+        else:
+            board_wall(w,BOT,PAV);parapet_back(w,0,w.L,PAV-.3,PAV)
+    cap(m,[R[13],R[14],R[15],R[0]],PAV-.3,col='#77736b')
+    # roofs
+    cap(m,[R[i] for i in range(13)]+[R[13],R[0]],LO_R)
+    cap(m,[XY(*p) for p in UPPER],HI_R)
+    for i,k in(((1.0,(2,3,4)),(1.0,(8,9,10)))):
+        cap(m,[R[j] for j in (*k,k[-1]+1)],END-.3,col='#77736b')
+    for i,j in((2,5),(8,11)):
+        w=Wall(m,R[j],R[i])       # back of the end stair towers, seen over the lower roof
+        w.q(0,w.L,LO_R,END,'concrete',ENDC2)
+        if not lod:w.flat(0,w.L,0,.3,END,'concrete',CONC,True)
+    # walls of the set-back top storey
+    P=[XY(*p) for p in UPPER]
+    for k in(0,1,2,3,5,6,7):
+        w=Wall(m,P[k],P[(k+1)%len(P)])
+        nbay=max(1,round(w.L/2.85));bw=w.L/nbay
+        holes=[] if w.L<3 or lod else [(j*bw+.5,(j+1)*bw-.5,TOPF+1.0,TOPF+3.6) for j in range(nbay)]
+        w.holed(0,w.L,LO_R,HI,holes,'concrete',CONC2)
+        for h in holes:w.opening(*h,.3,'concrete',SHADE);w.q(*h,'glass',GLASS,.3)
+        if lod:
+            if w.L>3:w.q(.5,w.L-.5,TOPF+1.0,TOPF+3.6,'glass',GLASS,-.01)
+        else:parapet_back(w,0,w.L,HI_R,HI)
+    # east penthouse, west roof unit
+    for loop,z0,z1,col in((PENT,LO_R,PENT_Z,ENDC),([(-29.5,1.5),(-26.5,1.5),(-26.5,8.),(-29.5,8.)],HI_R,44.0,'#8f8a80')):
+        Q=[XY(*p) for p in loop]
+        for p,q in zip(Q,Q[1:]+Q[:1]):
+            w=Wall(m,p,q);w.q(0,w.L,z0,z1,'concrete',col)
+        cap(m,Q,z1,col='#77736b')
+    cap(m,[XY(20.,10.4),XY(28.6,10.4),XY(28.6,11.45),XY(20.,11.45)],HI_R)   # behind the north screens
+    # antenna spire on the penthouse
+    cx,cy=XY(25.2,5.0)
+    m.tube((cx,cy,PENT_Z),(cx,cy,54),.28,.18,n=5,slot='metal',color='#8d9193',caps=False)
     m.tube((cx,cy,54),(cx,cy,62.4),.14,.05,n=4,slot='metal',color='#a5483c',caps=False)
     if lod==0:
-        for z in(49,52,55):
+        for z in(46,50,54):
             m.box(cx-.9,cx+.9,cy-.05,cy+.05,z,z+.08,'metal','#8d9193')
             for s in(-.93,.85):m.box(cx+s,cx+s+.08,cy-.09,cy+.09,z-.4,z+.7,'paint','#b9bcbb')
-    if lod==0:
+        # pavilion doors and louvres
+        w=W[14]
+        w.q(5.2,6.3,.02,2.3,'metal',DARK,-.01);w.box(4.9,6.6,-.9,0,2.55,2.7,'concrete',CONC)
+        for k in range(8):w.box(7.6,10.4,-.07,0,1.0+k*.22,1.12+k*.22,'metal',DARK,skip='lr')
         # entrance canopies on both long fronts
         for i in(6,0):
             w=W[i];mid=w.L/2
@@ -411,16 +465,18 @@ def trim(w,gaps=()):
     for a,b in [*sorted(gaps),(w.L,w.L)]:
         if a-u>.02:strip(w,u,a,-.1,0,BOT,.62,'stone',PLINTH,False)
         u=b
-    strip(w,0,w.L,-.12,.3,TOP-.3,TOP,'stone',LIME)
+    strip(w,0,w.L,-.12,.3,w.T-.3,w.T,'stone',LIME)
 
 
 def parapet(w,col):
     a,b=mitre(w,0,.3),mitre(w,w.L,.3)
-    w.face([(b,.3,TOP-.75),(a,.3,TOP-.75),(a,.3,TOP-.3),(b,.3,TOP-.3)],'brick',col)
+    w.face([(b,.3,w.T-.75),(a,.3,w.T-.75),(a,.3,w.T-.3),(b,.3,w.T-.3)],'brick',col)
+    w.face([(b,.3,w.T-.3),(a,.3,w.T-.3),(a,.3,w.T),(b,.3,w.T)],'stone',LIME2)
 
 
-def bays(w,nb,margin=1.2,door=(),service=False,top='tall'):
-    """Regular brick wall: nb bays, three floors of punched windows."""
+def bays(w,nb,margin=1.2,door=(),service=False):
+    """Regular brick wall: nb bays, as many whole floors of punched windows as the roof leaves room for."""
+    T=w.T;two=T>=8.4;attic=T-.65-(F2+.3)>=.9;head=F1+3.3 if two else 3.6
     bw=(w.L-2*margin)/nb;holes=[];wins=[];
     for k in range(nb):
         c=margin+(k+.5)*bw;half=min(1.25,bw*.36)
@@ -428,16 +484,15 @@ def bays(w,nb,margin=1.2,door=(),service=False,top='tall'):
             holes.append((c-1.05,c+1.05,.02,2.95));
         elif not(service and k%4==1):
             wins.append((c-half,c+half,1.15,3.35,2,2))
-        wins.append((c-half,c+half,F1+.95,F1+3.2,2,3))
-        if top=='tall':wins.append((c-half*1.3,c+half*1.3,F2+.6,EAVE-.75,3,3))
-        else:wins.append((c-half,c+half,F2+.9,F2+2.9,2,2))
-    w.holed(0,w.L,BOT,TOP,holes+[v[:4] for v in wins],'brick',BRICK)
+        if two:wins.append((c-half,c+half,F1+.95,F1+3.2,2,3))
+        if attic:wins.append((c-half,c+half,F2+.3,T-.65,2,2))
+    w.holed(0,w.L,BOT,T,holes+[v[:4] for v in wins],'brick',BRICK)
     for v in wins:window(w,*v[:4],cols=v[4],rows=v[5])
     for k in range(nb):
         c=margin+(k+.5)*bw;half=min(1.25,bw*.36)
         if k in door or service:continue
-        surround(w,c-half,c+half,1.0,F1+3.3)
-        w.box(c-half,c+half,-.05,0,3.36,F1+.82,'stone',GRANITE,skip='lrud')
+        surround(w,c-half,c+half,1.0,head)
+        if two:w.box(c-half,c+half,-.05,0,3.36,F1+.82,'stone',GRANITE,skip='lrud')
     for u0,u1,z0,z1 in holes:
         w.opening(u0,u1,z0,z1,.4,'stone',LIME);doors(w,u0,u1,.4,2.35,2);w.q(u0,u1,2.35,2.95,'glass',GLASS,.4)
         w.box(u0-.6,u1+.6,-1.4,0,3.05,3.28,'stone',LIME)
@@ -447,45 +502,103 @@ def bays(w,nb,margin=1.2,door=(),service=False,top='tall'):
     return margin,bw
 
 
+# ---- Union massing from the 2015 laser scan: roof decks in metres, in the building's own axes
+UTH=math.radians(17.12)
+D_S,D_MW,D_ME,D_NW,D_NE,D_BAR=9.1,9.9,10.8,9.1,5.3,13.2
+LIP=.55                                    # parapet above its deck
+
+
+def UV(u,v):return (u*math.cos(UTH)-v*math.sin(UTH),u*math.sin(UTH)+v*math.cos(UTH))
+
+
+BAR=[(-9.3,-13.),(-1.,-13.),(-1.,18.4),(-9.3,18.4)]
+
+
+def step_wall(m,p,q,z0,z1,lod,windows=None):
+    """Wall between two roof levels, facing right of p->q seen from above (building axes)."""
+    w=Wall(m,UV(*p),UV(*q))
+    holes=[]
+    if windows:
+        n=max(1,round(w.L/2.8));bw=w.L/n
+        holes=[(k*bw+.5,(k+1)*bw-.5,windows[0],windows[1]) for k in range(n)]
+    if lod:
+        w.q(0,w.L,z0,z1,'brick',BRICK2)
+        for h in holes:w.q(*h,'glass',GLASS,-.01)
+        return w
+    w.holed(0,w.L,z0,z1,holes,'brick',BRICK2)
+    for h in holes:window(w,*h,d=.2,cols=2,rows=2,lintel=False)
+    w.box(0,w.L,-.08,.2,z1,z1+.14,'stone',LIME,skip='d')
+    w.face([(w.L,.2,z1),(0,.2,z1),(0,.2,z1+.14),(w.L,.2,z1+.14)],'stone',LIME)
+    return w
+
+
 def union(b,lod,m):
     R=[tuple(p) for p in b['ring']];n=len(R);W=[Wall(m,R[i],R[(i+1)%n]) for i in range(n)]
     bow=range(0,6);corner=(8,9,10,11)
+    ne=np.array(UV(-1.,31.75))
+    t18=float((ne-np.array(R[18],float))@W[18].t)
+    north_w=Wall(m,tuple(np.array(R[18],float)+W[18].t*t18),R[19])         # west part of the north side, two floors
+    W[18]=Wall(m,R[18],tuple(np.array(R[18],float)+W[18].t*t18))            # east part, one floor
+    decks={17:D_NE,18:D_NE,19:D_NW,14:D_ME,15:D_ME,16:D_ME}
+    for i,w in enumerate(W):
+        w.T=decks.get(i,D_MW if i<=6 else D_S)+LIP
+    north_w.T=D_NW+LIP;north_w.k0=north_w.k1=0.
     for i,w in enumerate(W):
         turn=lambda a,c:math.tan(math.atan2(a.t[0]*c.t[1]-a.t[1]*c.t[0],float(a.t@c.t))/2)
         w.k0=turn(W[i-1],w);w.k1=turn(w,W[(i+1)%n])
-    # roof deck and parapet backs
-    m.poly([(p[0],p[1],TOP-.75) for p in R],'roof_membrane',UROOF)
+    W[18].k1=0.
+    # roof decks, one per wing
+    from shapely.geometry import Polygon
+    from shapely.geometry.polygon import orient
+    foot=Polygon(R).buffer(0)
+    for loop,z in(([(-40,-45),(40,-45),(40,-7.2),(-40,-7.2)],D_S),([(-40,-7.2),(-1,-7.2),(-1,15.2),(-40,15.2)],D_MW),
+                  ([(-1,-7.2),(40,-7.2),(40,18.2),(-1,18.2)],D_ME),([(-40,15.2),(-1,15.2),(-1,40),(-40,40)],D_NW),
+                  ([(-1,18.2),(40,18.2),(40,40),(-1,40)],D_NE)):
+        g=foot.intersection(Polygon([UV(*p) for p in loop]))
+        for q in getattr(g,'geoms',[g]):
+            if q.geom_type=='Polygon' and q.area>1:
+                m.poly([(x,y,z) for x,y in list(orient(q,1.0).exterior.coords)[:-1]],'roof_membrane',UROOF)
+    # the steps between the wings
+    step_wall(m,(-25.1,-7.2),(-9.3,-7.2),D_S,D_MW+.1,lod)
+    step_wall(m,(-1.,-7.2),(24.,-7.2),D_S,D_ME+.1,lod)
+    step_wall(m,(-9.3,15.2),(-25.,15.2),D_NW,D_MW+.1,lod)
+    step_wall(m,(24.,18.2),(-1.,18.2),D_NE,D_ME+.1,lod,(D_NE+1.2,D_NE+3.4))
+    step_wall(m,(-1.,18.4),(-1.,31.75),D_NE,D_NW+.1,lod,(D_NE+1.0,D_NE+2.9))
+    # the tall central bar with its ring of high windows
+    for k,(p,q) in enumerate(zip(BAR,BAR[1:]+BAR[:1])):
+        step_wall(m,p,q,D_S,D_BAR+.1,lod,(D_ME+.5,D_BAR-.4))
+    m.poly([(*UV(*p),D_BAR) for p in BAR],'roof_membrane',UROOF)
     if lod:
-        for i,w in enumerate(W):
-            w.q(0,w.L,BOT,TOP,'brick',BRICK)
+        for i,w in enumerate([*W,north_w]):
+            T=w.T
+            w.q(0,w.L,BOT,T,'brick',BRICK)
             if w.L<3:continue
             if i in bow and w.L>2.6:
                 k=1 if w.L<4.6 else 2;bw=(w.L-.4)/k
                 for j in range(k):
                     c=.2+(j+.5)*bw;half=min(1.0,bw*.36)
-                    w.q(c-half-.2,c+half+.2,F1+.1,F2+3.1,'stone',LIME,-.008);w.q(c-half,c+half,F1+.3,F2+2.9,'glass',GLASS,-.016)
+                    w.q(c-half-.2,c+half+.2,F1+.1,T-.55,'stone',LIME,-.008);w.q(c-half,c+half,F1+.3,T-.75,'glass',GLASS,-.016)
                 w.q(.3,w.L-.3,.3,3.0,'glass',GLASS2,-.008)
             elif i==13:
-                w.q(.8,w.L-.8,.5,EAVE-.3,'glass',GLASS2,-.008)
+                w.q(.8,w.L-.8,.5,T-.6,'glass',GLASS2,-.008)
             elif i==7:
                 w.q(1,w.L-1,.4,F2-.6,'glass',GLASS2,-.008);w.q(.6,w.L-.6,F2-.6,F2+.15,'stone',LIME,-.008)
                 for j in range(6):
                     u=1+j*(w.L-2)/5;w.q(u-.3,u+.3,.4,F2-.6,'stone',GRANITE,-.016)
-                for j in range(5):
-                    u=1+(j+.5)*(w.L-2)/5;w.q(u-1.2,u+1.2,F2+.55,EAVE-.7,'glass',GLASS,-.008)
             else:
                 k=max(1,int((w.L-1)/3.6));bw=(w.L-1)/k
                 for j in range(k):
                     u=.5+j*bw
-                    for z0,z1 in((1.15,3.35),(F1+.95,F1+3.2),(F2+1.1,EAVE-.75)):w.q(u+bw*.2,u+bw*.8,z0,z1,'glass',GLASS,-.008)
-                    w.q(u+bw*.12,u+bw*.88,3.4,F1+.9,'stone',GRANITE,-.008)
-            w.q(0,w.L,TOP-.35,TOP,'stone',LIME,-.012)
-        W[18].box(10,26,6,16,TOP-.75,TOP+1.6,'metal_panel','#8d9193',skip='d',back=True)
+                    for z0,z1 in((1.15,3.35),(F1+.95,F1+3.2),(F2+.3,T-.65)):
+                        if z1<T-.4 and z1-z0>.8:w.q(u+bw*.2,u+bw*.8,z0,z1,'glass',GLASS,-.008)
+                    if T>8:w.q(u+bw*.12,u+bw*.88,3.4,F1+.9,'stone',GRANITE,-.008)
+            w.q(0,w.L,T-.35,T,'stone',LIME,-.012)
         return
     for i,w in enumerate(W):
         if i not in bow:parapet(w,BRICK2)
     # north (service) side
-    w=W[18];marg,bw=bays(w,12,1.2,door=(9,),service=True,top='small')
+    w=north_w;marg,bw=bays(w,6,1.0,door=(3,),service=True)
+    bays(W[18],6,1.0,service=True)
     for k in(1,5):
         c=marg+(k+.5)*bw
         w.q(c-1.1,c+1.1,.9,2.9,'metal',DARK,-.012)
@@ -496,10 +609,10 @@ def union(b,lod,m):
     for j in range(3):w.box(c+1.6+j*.3,c+1.9+j*.3,-1.5,0,BOT,.45-j*.15,'concrete','#98948a',skip='dl')
     for u in(c-1.55,c+1.5):w.box(u,u+.05,-1.48,-1.43,.6,1.65,'metal',DARK,skip='d',back=True)
     w.box(c-1.6,c+1.6,-1.495,-1.415,1.646,1.7,'metal',DARK,back=True)
-    for k in(0,4,8,12):
+    for k in(0,3,6):
         u=marg+k*bw
-        u=min(max(u,.5),w.L-.5);w.box(u-.07,u+.07,-.15,0,.62,EAVE-.25,'metal','#4b4742',skip='ud')
-        w.box(u-.18,u+.18,-.24,0,EAVE-.55,EAVE-.25,'metal','#4b4742',skip='u')
+        u=min(max(u,.5),w.L-.5);w.box(u-.07,u+.07,-.15,0,.62,w.T-.6,'metal','#4b4742',skip='ud')
+        w.box(u-.18,u+.18,-.24,0,w.T-.9,w.T-.6,'metal','#4b4742',skip='u')
     for u in(3.0,3.6,4.2):w.box(u,u+.4,-.18,0,1.0,1.5,'metal','#9a9d9e')
     # north-west front wall
     bays(W[19],4,1.0,door=(1,))
@@ -508,23 +621,18 @@ def union(b,lod,m):
     wins=[]
     for k in range(nb):
         c=marg+(k+.5)*bw
-        wins+=[(c-.95,c+.95,1.15,3.35),(c-.95,c+.95,F1+.95,F1+3.2)]
-    octs=[(marg+(k+.5)*bw,F2+2.05) for k in range(nb)]
-    w.holed(0,w.L,BOT,TOP,wins+[(c-1.0,c+1.0,z-1.0,z+1.0) for c,z in octs],'brick',BRICK)
+        wins.append((c-.95,c+.95,1.15,3.35))
+    octs=[(marg+(k+.5)*bw,F1+2.05) for k in range(nb)]
+    w.holed(0,w.L,BOT,w.T,wins+[(c-1.0,c+1.0,z-1.0,z+1.0) for c,z in octs],'brick',BRICK)
     for v in wins:window(w,*v)
     for c,z in octs:octagon(w,c,z)
     for k in range(nb):
-        c=marg+(k+.5)*bw;surround(w,c-.95,c+.95,1.0,F1+3.3)
-        w.box(c-.95,c+.95,-.05,0,3.36,F1+.82,'stone',GRANITE,skip='lrud')
+        c=marg+(k+.5)*bw;surround(w,c-.95,c+.95,1.0,3.6)
     trim(w)
     # south-west: two-storey portico closed with a curtain wall, ballroom windows over it
     w=W[7];u0,u1=1.0,w.L-1.0;zt=F2-.6
-    top=[]
     nb=5;bw=(u1-u0)/nb
-    for k in range(nb):
-        c=u0+(k+.5)*bw;top.append((c-1.3,c+1.3,F2+.55,EAVE-.7))
-    w.holed(0,w.L,BOT,TOP,[(u0,u1,.02,zt)]+top,'brick',BRICK)
-    for v in top:window(w,*v,d=.3,cols=3,rows=3)
+    w.holed(0,w.L,BOT,w.T,[(u0,u1,.02,zt)],'brick',BRICK)
     w.opening(u0,u1,.02,zt,1.0,'stone',LIME2)
     curtain(w,u0,u0+bw*2,.02,zt,1.0,1.3,(2.45,F1));curtain(w,u1-bw*2,u1,.02,zt,1.0,1.3,(2.45,F1))
     a,c=u0+bw*2,u1-bw*2
@@ -549,9 +657,9 @@ def union(b,lod,m):
             k=1 if w.L<4.6 else 2;bw=(w.L-.4)/k
             for j in range(k):
                 c=.2+(j+.5)*bw;half=min(1.0,bw*.36)
-                wins+=[(c-half,c+half,F1+.3,F2+2.9)]
+                wins+=[(c-half,c+half,F1+.3,w.T-.75)]
                 if not ent:wins+=[(c-half,c+half,1.15,3.35)]
-        w.holed(0,w.L,BOT,TOP,hs+wins,'brick',BRICK)
+        w.holed(0,w.L,BOT,w.T,hs+wins,'brick',BRICK)
         for v in wins:
             if v[2]>F1:
                 window(w,*v,cols=2,rows=6);surround(w,*v)
@@ -564,58 +672,48 @@ def union(b,lod,m):
     # rounded south corner and the small jogs
     for i in(8,9,10):
         w=W[i];half=min(1.15,w.L/2-.34);c=w.L/2
-        wins=[(c-half,c+half,1.15,3.35),(c-half,c+half,F1+.5,F1+3.2),(c-half,c+half,F2+.5,EAVE-.7)]
-        w.holed(0,w.L,BOT,TOP,wins,'brick',BRICK)
+        wins=[(c-half,c+half,1.15,3.35),(c-half,c+half,F1+.5,F1+3.2)]
+        w.holed(0,w.L,BOT,w.T,wins,'brick',BRICK)
         for v in wins:window(w,*v,cols=2 if half>.6 else 1)
-        for x0,x1 in((0,.24),(w.L-.24,w.L)):w.box(x0,x1,-.16,0,.62,TOP-.3,'stone',LIME,skip='d')
+        for x0,x1 in((0,.24),(w.L-.24,w.L)):w.box(x0,x1,-.16,0,.62,w.T-.3,'stone',LIME,skip='d')
         trim(w)
     for i in(6,11,14,16):
         w=W[i]
         if w.L>3.5:
             bays(w,1,.5)
         else:
-            w.q(0,w.L,BOT,TOP,'brick',BRICK);trim(w)
+            w.q(0,w.L,BOT,w.T,'brick',BRICK);trim(w)
     # north-east returns and wall
-    bays(W[17],4,.8,door=(2,));bays(W[15],7,1.1,door=(3,),top='small')
+    bays(W[17],4,.8,door=(2,));bays(W[15],7,1.1,door=(3,))
     # east: the 2020 curtain wall, stone fins where the record shows blocks against the wall
     w=W[13];u0,u1=.9,w.L-.9
-    mid=(u0+u1)/2;a,c=mid-2,mid+2
-    w.holed(0,w.L,BOT,TOP,[(u0,a,.45,EAVE-.3),(a,c,.02,EAVE-.3),(c,u1,.45,EAVE-.3)],'brick',BRICK)
-    for x,f in((u0,1),(u1,-1)):w.ret(x,0,.55,.45,EAVE-.3,'metal','#8c8f90',f)
+    mid=(u0+u1)/2;a,c=mid-2,mid+2;zt=w.T-.6
+    w.holed(0,w.L,BOT,w.T,[(u0,a,.45,zt),(a,c,.02,zt),(c,u1,.45,zt)],'brick',BRICK)
+    for x,f in((u0,1),(u1,-1)):w.ret(x,0,.55,.45,zt,'metal','#8c8f90',f)
     for x,f in((a,1),(c,-1)):w.ret(x,0,.55,.02,.45,'metal','#8c8f90',f)
     for x,y in((u0,a),(c,u1)):w.flat(x,y,0,.55,.45,'stone',LIME,True)
-    w.flat(a,c,0,.55,.02,'concrete','#98948a',True);w.flat(u0,u1,0,.55,EAVE-.3,'metal','#8c8f90',False)
-    curtain(w,u0,mid-2,.45,EAVE-.3,.55,1.55,(2.6,F1,F1+.9,F2,F2+.9))
-    curtain(w,mid+2,u1,.45,EAVE-.3,.55,1.55,(2.6,F1,F1+.9,F2,F2+.9))
-    curtain(w,mid-2,mid+2,2.6,EAVE-.3,.55,1.33,(F1,F1+.9,F2,F2+.9))
+    w.flat(a,c,0,.55,.02,'concrete','#98948a',True);w.flat(u0,u1,0,.55,zt,'metal','#8c8f90',False)
+    curtain(w,u0,mid-2,.45,zt,.55,1.55,(2.6,F1,F1+.9))
+    curtain(w,mid+2,u1,.45,zt,.55,1.55,(2.6,F1,F1+.9))
+    curtain(w,mid-2,mid+2,2.6,zt,.55,1.33,(F1,F1+.9))
     doors(w,mid-2,mid+2,.53,2.55,4)
     w.box(mid-3,mid+3,-1.6,.02,2.75,3.0,'metal_panel','#b9b8b0')
     for x,y in((33.2,-26.3),(33.35,-23.2),(30.9,-15.4),(28.6,-7.7)):
         u=float((np.array([x,y])-w.a)@w.t)
         if .4<u<w.L-.4 and not mid-2.6<u<mid+2.6:
             w.box(u-.35,u+.35,-1.0,.05,BOT,3.4,'stone',LIME2,skip='d')
-    for u in(u0,mid-5,mid+5,u1):w.box(u-.12,u+.12,-.3,.55,.45,EAVE-.3,'stone',LIME,skip='ud')
+    for u in(u0,mid-5,mid+5,u1):w.box(u-.12,u+.12,-.3,.55,.45,zt,'stone',LIME,skip='ud')
     trim(w,[(mid-2,mid+2)])
-    # roof: penthouse, plant, ducts, hatches
-    w=W[18]
-    def unit(u,d,sx,sy,h,col,slot='metal_panel'):
-        z=TOP-.75
-        w.box(u,u+sx,d,d+sy,z,z+h,slot,col,skip='d')
-        w.face([(u+sx,d+sy,z),(u,d+sy,z),(u,d+sy,z+h),(u+sx,d+sy,z+h)],slot,col)
-    for k in range(7):
-        x=14+k*2.6
-        z=TOP-.75
-        w.box(x,x+2.5,27,33,z,z+.4,'metal','#8c8f90',skip='d')
-        w.face([(x+.1,27.1,z+.41),(x+2.4,27.1,z+.41),(x+2.4,30,z+1.5),(x+.1,30,z+1.5)],'glass',GLASS2)
-        w.face([(x+.1,30,z+1.5),(x+2.4,30,z+1.5),(x+2.4,32.9,z+.41),(x+.1,32.9,z+.41)],'glass',GLASS)
-        w.face([(x+.1,27.1,z+.41),(x+.1,30,z+1.5),(x+.1,32.9,z+.41)],'metal','#8c8f90')
-        w.face([(x+2.4,32.9,z+.41),(x+2.4,30,z+1.5),(x+2.4,27.1,z+.41)],'metal','#8c8f90')
-    unit(12,12,9,7,2.6,'#8d8a83');unit(27,9,6,5,1.9,'#999c9d')
-    for k,(u,d) in enumerate(((6,7),(9.5,7),(36,8),(40,14),(22,24),(30,28),(12,30),(38,30))):
-        unit(u,d,2.2,2.6,1.1+.2*(k%3),'#94989a')
-        w.box(u+.4,u+1.8,d+.6,d+2.0,TOP+.35+.2*(k%3),TOP+.55+.2*(k%3),'metal',DARK,skip='d')
-    unit(21,15,6,.7,.55,'#a3a6a6','metal');unit(33,11,.7,9,.55,'#a3a6a6','metal')
-    for u,d in((5,22),(16,36),(34,37),(44,24),(43,6)):unit(u,d,1.3,1.3,.45,'#b8bbb8','metal')
+    # roof: the duct run the scan shows on the north-west wing, and flat hatches
+    def box_uv(u0,v0,u1,v1,z0,z1,col,slot='metal_panel'):
+        P=[UV(u0,v0),UV(u1,v0),UV(u1,v1),UV(u0,v1)]
+        for p,q in zip(P,P[1:]+P[:1]):
+            e=Wall(m,p,q);e.q(0,e.L,z0,z1,slot,col)
+        m.poly([(x,y,z1) for x,y in P],slot,col)
+    box_uv(-12.6,24.,-11.,31.,D_NW,D_NW+1.0,'#94989a')
+    for u0,v0 in((-18.,-25.),(-6.,-22.),(8.,-27.),(14.,-16.),(-20.,22.),(10.,5.),(18.,8.),(10.,26.)):
+        deck=D_NE if u0>-1 and v0>18.2 else D_ME if u0>-1 and v0>-7.2 else D_MW if -7.2<v0<15.2 else D_S
+        box_uv(u0,v0,u0+2.2,v0+2.0,deck,deck+.35,'#b8bbb8','metal')
 
 
 def build(b,lod,m,pieces):

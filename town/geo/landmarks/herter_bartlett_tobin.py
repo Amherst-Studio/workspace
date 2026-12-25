@@ -17,6 +17,8 @@ INVENTED
   doors, canopies, colours, penthouse shapes and roof plant. No photograph was seen of any of the three."""
 import math
 import numpy as np
+from shapely.geometry import Polygon
+from shapely.geometry.polygon import orient
 
 NAME = 'herter_bartlett_tobin'
 IDS = ['toa-10662', 'toa-10688', 'toa-10649']
@@ -226,7 +228,39 @@ def louvre(w, u0, u1, z0, z1, d=0.):
 
 # ------------------------------------------------------------------ Herter Hall
 HC = ['#bdb19a', '#b4a892', '#ac9f89']; HDARK = '#8a8070'; HSHADE = '#978c77'
-HMAIN = 25.0; HNORTH = 13.2
+# heights from the 2015 laser scan (parapet top; the roof deck is 0.7 m lower)
+HMAIN = 24.7; HNORTH = 8.7; HBAY = 8.6; HTOWER = 27.4; HLINK = 7.5
+HTH = math.radians(17.35)
+
+
+def _uv(u, v):
+    return (u * math.cos(HTH) - v * math.sin(HTH), u * math.sin(HTH) + v * math.cos(HTH))
+
+
+def herter_parts(R):
+    """The record outline cut into the slab, the low west bays, the two west stair towers, the link and the north block."""
+    main = Polygon(R[4:50]).buffer(0)
+    def cut(u0, v0, u1, v1):
+        return Polygon([_uv(u0, v0), _uv(u1, v0), _uv(u1, v1), _uv(u0, v1)])
+    def rings(g):
+        out = []
+        g = g.buffer(-.03, join_style=2).buffer(.03, join_style=2)     # no zero-width spikes
+        for q in getattr(g, 'geoms', [g]):
+            if q.geom_type == 'Polygon' and q.area > 1.5:
+                out.append([tuple(c) for c in list(orient(q.simplify(.05), 1.0).exterior.coords)[:-1]])
+        return out
+    bay_box = [cut(-20, a, -6.4, c) for a, c in ((7.45, 17), (-6.1, 2.85), (-32.9, -14.0), (-49.55, -40.7), (-64, -54.15))]
+    tower_box = [cut(-14, 2.85, -5.6, 7.45), cut(-14, -54.15, -5.6, -49.55)]
+    link_box = cut(-6, 16.0, -1.9, 23.5)
+    rest = main
+    out = []
+    for boxes, h, kind in ((tower_box, HTOWER, 'tower'), (bay_box, HBAY, 'bay'), ([link_box], HLINK, 'link')):
+        for bx in boxes:
+            out += [(r, h, kind) for r in rings(rest.intersection(bx))]
+            rest = rest.difference(bx)
+    out += [(r, HMAIN, 'main') for r in rings(rest)]
+    out.append((R[49:] + R[:5], HNORTH, 'north'))
+    return out
 
 
 def herter_wall(w, z0, h, e, main, lod, pieces, doors_at):
@@ -252,7 +286,7 @@ def herter_wall(w, z0, h, e, main, lod, pieces, doors_at):
         if L > 60:
             for k in (.14, .5, .83):
                 p = w.P(L * k, .2, 0)
-                Block(w.m, (p[0], p[1]), w.t, 3.4, 2.2, BOT, h + 2.5, 'concrete', HSHADE, 1)
+                Block(w.m, (p[0], p[1]), w.t, 3.4, 2.2, BOT, h + .3, 'concrete', HSHADE, 1)
         return
     if L < 2.6:                                   # pier faces and notches: plain, with form joints
         z = z0
@@ -268,7 +302,7 @@ def herter_wall(w, z0, h, e, main, lod, pieces, doors_at):
     for i in shafts:                              # blind stair shafts break the long face and the skyline
         uc = m + (i + .5) * bw; p = w.P(uc, .35, 0)
         p = w.P(uc, .2, 0)
-        Block(w.m, (p[0], p[1]), w.t, bw + .5, 2.2, BOT, h + 2.5, 'concrete', HSHADE, 0, cap=HC[0], slab=.25)
+        Block(w.m, (p[0], p[1]), w.t, bw + .5, 2.2, BOT, h + .3, 'concrete', HSHADE, 0, cap=HC[0], slab=.25)
         for f in range(nf):
             z = G + f * fh
             w.q(uc - .22, uc + .22, z + .7, z + 3.0, 'glass', GLASS, -.915)
@@ -361,29 +395,43 @@ def herter_wall(w, z0, h, e, main, lod, pieces, doors_at):
 
 def herter(b, lod, m, pieces):
     R = [tuple(p) for p in b['ring']]
-    main = R[4:50]; north = R[49:] + R[:5]
-    parts = [(main, HMAIN), (north, HNORTH)]
-    for k, (poly, h) in enumerate(parts):
+    parts = herter_parts(R)
+    for k, (poly, h, kind) in enumerate(parts):
         for e, a, c, z0 in runs(k, parts):
             w = Wall(m, a, c)
+            if kind in ('tower', 'link'):         # blind stair towers and the low link: concrete with form joints
+                if lod:
+                    w.q(0, w.L, z0, h, 'concrete', HSHADE)
+                    continue
+                z = z0
+                for f in range(1, 8):
+                    j = 3.8 * f + .8
+                    if z + .1 < j < h - .8:
+                        w.q(0, w.L, z, j - .09, 'concrete', HSHADE); w.q(0, w.L, j - .09, j, 'concrete', HDARK); z = j
+                w.q(0, w.L, z, h, 'concrete', HSHADE)
+                if kind == 'tower' and w.L > 2.4:
+                    for f in range(2, 7):
+                        w.q(w.L / 2 - .22, w.L / 2 + .22, 3.8 * f - 1.6, 3.8 * f + .2, 'glass', GLASS, -.012)
+                continue
             doors_at = []
-            if k == 0 and w.L > 60:               # east long side: the two entrances where the record draws porches
+            if kind == 'main' and w.L > 60:       # east long side: the two entrances where the record draws porches
                 doors_at = [26.6, 53.4]
-            elif k == 1 and w.L > 15 and w.n[1] < -.8:
+            elif kind == 'north' and w.L > 15 and w.n[1] < -.8:
                 doors_at = [w.L / 2]
-            elif k == 0 and w.L > 15 and w.n[0] < -.8:
+            elif kind == 'bay' and w.L > 15 and w.n[0] < -.8:
                 doors_at = [w.L / 2]
-            herter_wall(w, z0, h, e, k == 0, lod, pieces, doors_at)
+            herter_wall(w, z0, h, e, kind == 'main', lod, pieces, doors_at)
         roof(m, poly, h, 'concrete', HC[0], lod)
     # corner piers: the small squares of the ring, carried above the parapet
-    for c in ([-11.4, 1.6], [-4.3, -15.4], [2.3, -34.1], [4.5, -40.7], [5.7, -54.4]):
-        Block(m, (c[0] + .25, c[1]), (.954, .3), 1.5, 1.5, HMAIN - .75, HMAIN + 1.5, 'concrete', HC[1], lod, cap=HC[0])
+    for c in ([-4.3, -15.4], [2.3, -34.1], [4.5, -40.7]):
+        Block(m, (c[0] + .25, c[1]), (.954, .3), 1.5, 1.5, HMAIN - .75, HMAIN + .2, 'concrete', HC[1], lod, cap=HC[0])
     ax = (.3, -.954)
-    Block(m, (6.5, -36.0), ax, 17, 9, HMAIN - .75, 28.7, 'concrete', HC[2], lod, ribs=1.5, fin=HC[0], slab=.5)
-    Block(m, (-1.0, -6.0), ax, 11, 8, HMAIN - .75, 27.9, 'concrete', HC[1], lod, ribs=2.2, fin=HC[0], slab=.4)
+    Block(m, (9.7, -36.4), ax, 8.4, 13.6, HMAIN - .75, 29.2, 'concrete', HC[2], lod, ribs=1.5, fin=HC[0], slab=.4)
+    Block(m, (8.4, -23.8), ax, 9, 8.8, HMAIN - .75, 27.9, 'concrete', HC[1], lod, ribs=2.2, fin=HC[0], slab=.4)
     if lod == 0:
-        for c, s in (((13.0, -52.0), (5, 3, 1.5)), ((-6.0, 6.0), (3.5, 3, 1.2)), ((-9.0, -5.0), (3, 2.4, 1.1))):
+        for c, s in (((13.0, -52.0), (5, 3, 1.5)), ((-6.0, 6.0), (3.5, 3, 1.2))):
             plant(m, c, ax, *s, HMAIN - .7, lod)
+        plant(m, (-9.0, -5.0), ax, 3, 2.4, 1.1, HBAY - .7, lod)
         for c, s in (((-12.0, 37.0), (6, 3.4, 1.6)), ((-1.0, 42.0), (4, 3, 1.3))):
             plant(m, c, ax, *s, HNORTH - .7, lod)
         for x, y in ((12, -45), (8, -22), (3, -12), (-4, 30), (-18, 34), (1, 46), (15, -55)):

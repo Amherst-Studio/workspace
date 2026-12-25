@@ -10,6 +10,8 @@ KNOWN (record / laser scan / read on the web, text only)
   Morrill (Morris W. Maloney and others, 1959-66): four linked buildings, four floors, different architects for the
   western entrance, the southern wing and the wings at the east-west passage; a small semicircular greenhouse at the
   south end (UMass greenhouse history page). No photograph of either building has been seen.
+  ISB massing from the scan: low roof 17.2 m round the whole footprint, a 7 m block on the north, atrium and
+  corridor roof 21.1 m, roof screens 22.7 m, two long penthouses 25.1 m with a row of stacks.
 INFERRED
   Which ring edges are the atrium wall, the entrances and the two ISB wings (from the ring's shape against the text);
   the four comb-like south arms are glasshouses (ring shape, 3.7 m scan height); floor heights. The one-storey block on
@@ -345,7 +347,7 @@ def isb_class(w,z0,z1,fe,lod):
     """Irregular classroom windows."""
     PAT=[[(.6,2.4),(3.6,.9),(5.2,1.8),(8.0,.9),(9.4,3.2)],[(1.4,.9),(2.9,3.0),(6.8,1.2),(8.6,2.0),(11.4,.7)],
          [(.5,1.5),(2.6,1.5),(5.0,3.6),(9.6,1.0),(11.0,1.0)],[(1.0,3.4),(5.4,.8),(6.8,.8),(8.4,3.0)]]
-    floors=[(f,a,b) for f,(a,b) in enumerate(zip(ISB_F,ISB_F[1:])) if a>=z0-.5]
+    floors=[(f,a,b) for f,(a,b) in enumerate(zip(ISB_F,ISB_F[1:])) if a>=z0-.5 and a<z1-2.2]
     wins=[]
     for f,za,zb in floors:
         off=0.
@@ -421,10 +423,30 @@ def convex(ring):
         if u[0]*v[1]-u[1]*v[0]>.9*np.linalg.norm(u)*np.linalg.norm(v):CONVEX.add((round(float(b[0]),1),round(float(b[1]),1)))
 
 
+# ---- roof massing read from the 2015 laser scan, in the building's own axes (u east-ish, v north-ish)
+ISB_TH=math.radians(12.15)
+def XY(u,v):return (u*math.cos(ISB_TH)-v*math.sin(ISB_TH),u*math.sin(ISB_TH)+v*math.cos(ISB_TH))
+
+
+def screen(m,pts,z0,z1,cols,lod,ribs=True,roof=ROOF2):
+    """Roof storey or plant screen on any outline (counter-clockwise, building axes): ribbed panels, coping, louvres."""
+    P=[XY(*p) for p in pts]
+    for i in range(len(P)):
+        w=Wall(m,P[i],P[(i+1)%len(P)])
+        if lod:w.q(0,w.L,z0,z1,'metal_panel',cols[0]);continue
+        panels(w,z0,z1-.16,cols,2.4,max(1.3,(z1-z0)/2))
+        w.q(0,w.L,z1-.16,z1,'metal',FRAMEL)
+        if ribs and w.L>5:
+            n=max(1,round(w.L/4.8));span=w.L/n
+            for k in range(n):
+                if (k+i)%2==0 and z1-z0>2.6:louvre(w,k*span+.6,(k+1)*span-.6,z1-2.2,z1-.6,0,STEEL,.3)
+    flatroof(m,P,z1,col=roof)
+
+
 def isb(b,lod,m):
     convex(b['ring']);R=b['ring'];V=lambda *i:[R[k] for k in i]
-    parts=[('lab',V(26,0,1,2,3,24,25),19.2),('atr',V(24,3,4,5,6,7,8,9,10,11,21,22,23),17.6),
-           ('cls',V(21,11,12,13,14,15,16,17,18,19,20),18.6)]
+    parts=[('lab',V(26,0,1,2,3,24,25),17.9),('atr',V(24,3,4,5,6,7,8,9,10,11,21,22,23),17.9),
+           ('cls',V(21,11,12,13,14,15,18,19,20),17.9),('ann',V(15,16,17,18),7.7)]
     def draw(w,z0,z1,key,fe):
         if key=='lab':
             if fe in(3,4) or w.L<2.2:
@@ -437,8 +459,11 @@ def isb(b,lod,m):
         elif key=='cls':
             if fe in(19,):                       # west end of the classroom wing: aluminium panel wall
                 isb_class(w,z0,z1,1,lod)
-            elif w.L<2.2 or fe<0:w.q(0,w.L,z0,z1,'brick',ISBR2)
-            else:isb_class(w,z0,z1,fe,lod)
+            elif w.L<2.2 or (fe<0 and z0<1):w.q(0,w.L,z0,z1,'brick',ISBR2)
+            else:isb_class(w,z0,z1,fe if fe>=0 else 1,lod)
+        elif key=='ann':
+            if w.L<2.2 or fe<0:w.q(0,w.L,z0,z1,'brick',ISBR2)
+            else:isb_class(w,z0,z1,1,lod)
         else:
             if fe in(20,21,22,23,8,9,10,11):
                 if fe in(21,8) and w.L>3:isb_atrium(w,z0,z1,fe,lod)
@@ -501,27 +526,25 @@ def isb(b,lod,m):
         for i in range(5):w.box(u+11.3+i*.55,u+11.7+i*.55,-.55,0,.1,1.5,'metal',STEEL)     # meters
         for k in (2,9):                                                 # downpipes on the piers
             x=1.0+k*(w.L-2)/15
-            w.m.tube(w.P(x,-.14,0),w.P(x,-.14,18.4),.07,n=6,slot='metal',color=STEEL,caps=False)
+            w.m.tube(w.P(x,-.14,0),w.P(x,-.14,17.6),.07,n=6,slot='metal',color=STEEL,caps=False)
     else:
         w=W(21);w.q(w.L/2-1.2,w.L/2+1.2,0,2.5,'glass',GLASS3,-.02)
         w=W(25);w.q(w.L-17,w.L-8.8,.9,4.0,'metal',DARK,-.016)
-    # ---- roof: tall mechanical penthouse along the laboratory wing
-    ax=np.array([-9.5,50.1]);ax/=np.linalg.norm(ax)
-    block(m,-9.6,-24,ax[0],ax[1],40,18,18.45,25.2,'metal_panel',ALU,louvre=12,lod=lod,pent=True)
-    block(m,-8.2,-31,ax[0],ax[1],14,10,25.2,26.1,'metal_panel',ALU2,louvre=1,lod=lod)
-    for i in range(4):                                                   # fume exhaust stacks
-        p=np.array([-12.6,-12])+ax*i*2.6
-        stack(m,float(p[0]),float(p[1]),25.2,28.0,.55,lod)
-    block(m,10,31,.98,.18,17,8,17.9,21.0,'metal_panel',ALU2,louvre=5,lod=lod)
-    for x,y in ((-6,11),(8,15.5),(19,20),(29,24)):                          # atrium skylight monitors
-        u=np.array([.96,.29]);v=np.array([-.29,.96]);c=np.array([x,y],float)
-        p=[c-u*2.6-v*1.4,c+u*2.6-v*1.4,c+u*2.6+v*1.4,c-u*2.6+v*1.4];z=16.9
-        lo=[(q[0],q[1],z-.05) for q in p];hi=[(p[2][0],p[2][1],z+1.1),(p[3][0],p[3][1],z+1.1)]
-        m.poly([lo[0],lo[1],hi[0],hi[1]],'glass',GLASS2)
-        m.poly([lo[2],lo[3],hi[1],hi[0]],'metal_panel',ALU)
-        m.poly([lo[1],lo[2],hi[0]],'metal_panel',ALU);m.poly([lo[3],lo[0],hi[1]],'metal_panel',ALU)
-    for x,y in ((25,38),(34,37),(-12,22),(-14,-45),(-3,-44),(3,-3)):
-        unit(m,x,y,17.9 if y>10 else 18.5,2.6,1.8,1.3,lod)
+    # ---- roof, from the laser scan: low roof 17.2 m, atrium/corridor 21.1, screens 22.7, penthouses 25.1
+    PC=(ALU,'#9da4a7',ALU,'#afb4b5');Z=17.15
+    # laboratory wing: screen ring then the penthouse
+    screen(m,[(-24.3,-44.5),(-13.,-44.5),(-13.,-48.8),(-1.6,-48.8),(.1,2.4),(-12.6,2.4),(-12.6,1.),(-22.,1.),(-22.,-12.),(-23.2,-12.),(-23.2,-28.),(-24.3,-28.)],Z,22.8,PC,lod,False)
+    screen(m,[(-19.8,-42.8),(-11.,-42.8),(-11.,-40.6),(-1.9,-40.6),(-.6,1.5),(-9.8,1.5),(-9.8,-1.6),(-18.,-1.6),(-18.,-10.),(-19.,-10.),(-19.,-33.),(-19.8,-33.)],22.8,25.1,(ALU2,'#8d9497',ALU2,'#a3a9ab'),lod)
+    # atrium and corridor roof between the two wings
+    screen(m,[(-11.6,2.3),(-1.7,2.3),(-1.7,11.2),(9.,11.2),(42.6,19.),(42.6,21.4),(-11.6,16.2)],Z,21.1,PC,lod,False,ROOF)
+    screen(m,[(-3.,10.2),(9.2,10.2),(43.,17.8),(43.,19.6),(9.,12.),(-1.5,12.),(-1.5,14.),(-3.,14.)],Z-.02,22.6,PC,lod,False)
+    # classroom wing: screen ring and penthouse, rising line of the wing
+    screen(m,[(-11.4,15.9),(-8.4,15.6),(10.,15.6),(43.,21.7),(48.,21.6),(48.,32.4),(38.,32.9),(33.,31.6),(8.,26.6),(-11.4,26.9)],Z+.01,22.75,PC,lod,False)
+    screen(m,[(-8.4,15.8),(10.,15.8),(46.,22.5),(46.,30.4),(35.,30.4),(10.,24.6),(-8.4,24.6)],22.75,25.1,(ALU2,'#8d9497',ALU2,'#a3a9ab'),lod)
+    for v in (-7.,-12.5,-18.,-24.,-29.5,-34.5):                          # fume exhaust stacks in a row
+        x,y=XY(-5.4,v);stack(m,x,y,25.1,26.6,.55,lod)
+    for u,v in ((-14.8,-19.),(-14.8,-25.),(-5.4,19.),(44.,26.)):
+        x,y=XY(u,v);unit(m,x,y,25.15,1.8,1.6,.9,lod)
 
 
 # ================================================================ Morrill Science Center
