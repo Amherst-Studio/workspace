@@ -8,7 +8,7 @@ MEASURED (2015 public laser scan): house with crossed gables, both ridges 8.8 m,
  north-west; there the lowest laser returns were used.
 MEASURED (record): the outline, use "store/shop multi use". No year.
 INFERRED: the road side is the shop front; the raised hall has high windows; deliveries at the north-east wing.
-INVENTED: clapboards, boards, colours, all windows and doors, awning, the empty sign, bollards, bench, meters, cooling units, lamps.
+INVENTED: clapboards, boards, colours, all windows and doors, awning, the empty sign, bollards, meters, cooling units, lamps.
 """
 import os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
