@@ -42,6 +42,7 @@ for n, x, y, h, z, sc, sd, f in P_['placements']:
     d = math.hypot(x - ex, y - ey)
     if d < min(S_, 420) and see(x, y, 6) and not (d > 90 and n in ('boulder', 'mailbox', 'chair_adirondack')): it.append([n, x, y, float(lk.height(x, y)) + z, h, sc, 0 if d < 70 else 1] + ([[float(lk.height(x - 1, y) - lk.height(x + 1, y)) / 2, float(lk.height(x, y + 1) - lk.height(x, y - 1)) / 2, 1.]] if f.get('lie') else []))
 for b in P_['boats']: d = math.hypot(b['x'] - ex, b['y'] - ey); (it.append(['boat/boat', b['x'], b['y'], LEVEL, b['heading'], 1, 0]) if d < 400 and see(b['x'], b['y'], 6) else None)
+if 'boats' in opt: it += [['boat/boat', x, y, LEVEL + z, h, 1, 0, p, l] for x, y, z, h, p, l in json.load(open(opt['boats']))]                       # boats under way: x, y, height of the keel over the lake, heading, bow up, right side down
 hs = [[i, x, y, h, t, 0 if math.hypot(x - ex, y - ey) < 130 else 1] for i, x, y, h, t in P_['houses'] if math.hypot(x - ex, y - ey) < S_ * 1.2 and see(x, y, 30)]
 from shapely.geometry import Polygon, Point; from shapely.prepared import prep; clear = [prep(Polygon(np.reshape(p, (-1, 2)))) for p in P_['clear']]; dd = np.hypot(T[:, 1] - ex, T[:, 2] - ey)
 for k in np.flatnonzero(dd < S_ * 1.25): 

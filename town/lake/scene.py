@@ -50,7 +50,7 @@ def floater(n, lod):
     return fl[n, lod]
 role(0); bad = set()
 for n, x, y, z, h, sc_, lod, *up in J('items'):
-    if n[:5] == 'boat/': put(floater(n, 0 if lod == 0 and math.hypot(x - ex, y - ey) < 25 else 1), at(x, y, z, R(h))); continue
+    if n[:5] == 'boat/': put(floater(n, 0 if lod == 0 and math.hypot(x - ex, y - ey) < 25 else 1), at(x, y, z, R(h)) @ (mathutils.Matrix.Rotation(math.radians(up[0]), 4, 'X') @ mathutils.Matrix.Rotation(math.radians(up[1]), 4, 'Y') if up else mathutils.Matrix())); continue
     if (n, lod) not in got:
         f = G + '/../../' + (M_[n]['file'] or '') if n in M_ else ''
         try: L = load(f)[1]; got[n, lod] = mesh(L[min(lod, len(L) - 1)], n)

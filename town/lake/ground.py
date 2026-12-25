@@ -3,7 +3,7 @@ All on the game's own lattice: a vertex every 3 m, cells of 48 x 48, x and y who
 import json, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lk import *
-from places import APRON
+from places import APRON, RAMP, RAMP_END
 from scipy import ndimage as ND
 from scipy.spatial import cKDTree
 from scipy.sparse import coo_matrix
@@ -99,6 +99,8 @@ def main():
     lk_ = np.asarray(paint([LAKE])) > 0; out_d = ND.distance_transform_edt(~lk_) * 3; shore = (~lk_) & (out_d < 7); G[shore] = np.maximum(G[shore], LEVEL + .12 + .03 * out_d[shore]); island = np.asarray(paint([p.buffer(1.5) for p in ISLAND])) > 0; e = ND.distance_transform_edt(island) * 3; G[island] = LEVEL + .15 + np.minimum(1.1, .13 * e[island])
     bx, by, depth, inside = bed(); a, b = (by - GY) // 3, (bx - GX) // 3; sl = np.s_[a:a + depth.shape[0], b:b + depth.shape[1]]; Q = np.zeros(H.shape); Q[sl] = depth; Q[~lk_] = 0; G = np.where(lk_, LEVEL - Q, G)
     a, b = np.array(APRON[0]), np.array(APRON[1]); u = (b - a) / np.hypot(*(b - a)); q = XY - a; d = np.abs(q[..., 0] * u[1] - q[..., 1] * u[0]); m = np.asarray(paint([Polygon(APRON).buffer(1.6)])) > 0; m &= ~lk_; G[m] = np.minimum(G[m], LEVEL - .5 - .12 * d[m])          # the spillway's slope
+    e, r = Point(RAMP_END), np.array(RAMP).mean(0); s = MAINLAKE.exterior.interpolate(MAINLAKE.exterior.project(e)); u = np.array([s.x - r[0], s.y - r[1]]); u /= np.hypot(*u); q = XY - (s.x, s.y); k = q @ u; o_ = np.abs(q[..., 0] * u[1] - q[..., 1] * u[0])          # boat ramp: 13 % into the lake, 7 m wide
+    w = np.clip(1 - (o_ - 3.6) / 5, 0, 1) * np.clip((k + 14) / 7, 0, 1) * np.clip((14 - k) / 5, 0, 1); w = w * w * (3 - 2 * w); G = G + w * (LEVEL + np.clip(-.13 * k, -1.05, .7) - G); Q = np.where(lk_, LEVEL - G, Q)
     ponds = []
     for p, z in PONDS:
         m = np.asarray(paint([p])) > 0; e = ND.distance_transform_edt(m) * 3; G[m] = np.minimum(G[m], z - np.minimum(.15 + .12 * e[m], 1.4)); r = (~m) & (ND.distance_transform_edt(~m) < 2); G[r] = np.maximum(G[r], z + .06); ponds.append(dict(level=round(z, 2), p=pack(p)))

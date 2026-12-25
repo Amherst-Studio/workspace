@@ -14,7 +14,7 @@ Everything is new; no old map file changes. Coordinates are the game's: map metr
 | `out/ground/far.bin` | `LKF1`, i32 x0, y0, width, height, step 24, count; heights i16 in 5 cm, kind u8 (1 evergreen, 2 broadleaf, 3 water, 4 marsh), height of the wood u8 in 20 cm, then one u8 a cell: 1 = the fine strip is here, leave the square out. Hills to look at only |
 | `out/ground/surface.bin` | asphalt, concrete, gravel as half-metre fields, `GWK1` as in `town/geo/GEO.md` |
 | `out/ground/cover.bin` | `LKC1`, i32 cells, i32 72; per cell i16 x, i16 y, 72 x 72 u8 at 2 m: 0 wood floor, 1 meadow, 2 lawn, 3 marsh, 4 sand, 5 water, 6 yard, 7 bare |
-| `out/ground/trees.bin` | `LKT1`, i32 cells; per cell i16 x, i16 y, i32 first, i32 trees; then 12 bytes a tree: kind u8, seed u8, x and y u16 in cm from the cell's corner, height u16 cm, heading u16 (65536 a turn), rank u16 (0 the tallest). 40,485 trees, tallest first: draw the first n of a cell by distance. Kinds in the order of `cover.json` "trees", models in `town/flora/out3` |
+| `out/ground/trees.bin` | `LKT1`, i32 cells; per cell i16 x, i16 y, i32 first, i32 trees; then 12 bytes a tree: kind u8, seed u8, x and y u16 in cm from the cell's corner, height u16 cm, heading u16 (65536 a turn), rank u16 (0 the tallest). 40,488 trees, tallest first: draw the first n of a cell by distance. Kinds in the order of `cover.json` "trees", models in `town/flora/out3` |
 | `out/land.json` | level, cells of the strip, lake, islands, ponds (own levels), streams (x, y, height of the surface), roads in the form of `town/map`, gravel lanes with their widths, the join |
 | `out/lake.json` | everything that stands there, in the form of `town/campus/out/campus.json`. Its `about` names the added fields: `houses`, `hidden`, `water`, `docks`, `boats`, `swim`, `areas`, `clear`, `ends`, `spill` |
 | `out/houses/*.npz` | 384 buildings as in `town/geo` (two levels, windows and doors as kit pieces in `pieces`, colours by `scheme`), the houses of the stretch, dam, culvert |
@@ -31,11 +31,12 @@ Everything is new; no old map file changes. Coordinates are the game's: map metr
 - Depth at a point = 158.54 less the ground. Clear to about 2.5 m: sand and stones show near the shore, then it goes dark green.
 - Ponds and streams have their own heights. `spill` is the crest of the dam: a film of water runs down its steps.
 - Things in the water (docks, raft, buoys, reeds) carry a height above the lake **bed** that puts their zero at the lake level.
-- The boat floats by itself (part 5); the dock pieces of `town/phone/boat` do not need to.
+- The boat floats by itself: [boat/README.md](boat/README.md) has the C# core and how to hang it in. The dock pieces of `town/phone/boat` do not need to.
 
 ## Walking and driving
 - Docks: `docks` gives the middle line, width and deck height over the lake; walk there, tie up there.
 - The culvert under Locks Pond Road stands in the ground; the road over it is the terrain.
+- The boat ramp goes into the lake at 13 %.
 - 12 roads lead out of the strip. Each ends 12 m before the rim at a `sign_closed` (list `ends`). The barriers are invented.
 
 ## The stretch of LAKE.md
@@ -43,7 +44,7 @@ Everything is new; no old map file changes. Coordinates are the game's: map metr
 ```
 cd town/geo && sh ../lake/rebuild.sh friend
 ```
-It moves the four houses, docks, boat, garden, path, cars and trees; hides the houses of the record that stood there; fits foundations, posts and stairs to the ground; and tests the result. The first place was chosen by a rule in `place.py` (room, slope, far from park, dam and ramp, fewest houses), **not** by comparing with real houses. The place needs about 90 m of shore and 47 m of depth.
+It moves the four houses, docks, boat, garden, path, cars and trees; hides the houses of the record that stood there; fits foundations, posts and stairs to the ground; and tests the result. The first place was chosen by a rule in `place.py` (room, slope, far from park, dam and ramp, fewest houses), **not** by comparing with real houses. The place needs about 90 m of shore and 47 m of depth. Then run `./run.sh py ../lake/boat/test_lake.py`: it tries whether the boat lies well at the new dock.
 
 ## Cost
 At most 105,000 near triangles in any 100 m square without trees (limit 120,000). A middle house has 2,800 with windows, the largest 10,800; far levels under 600. The heaviest items are reeds (412 near, 28 far): switch them at 40 m.
