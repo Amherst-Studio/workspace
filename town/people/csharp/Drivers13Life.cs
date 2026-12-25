@@ -196,7 +196,7 @@ namespace Amherst
 
         // ------------------------------------------------------------ somebody new at the wheel
         void Fresh(int i, int kind, int goal, int number)
-        {
+        { signDone[i] = -1;
             kindOf[i] = (byte)kind; id[i] = number; at[i] = 0; claimTo[i] = 0; goalOf[i] = goal; goalS[i] = roads.goalS[goal]; goalBay[i] = -1; float pick = (float)Dice13.Rnd((uint)number, 39, seed); byte m = 0; for (byte k = 0; k < Manners.Length; k++) if ((pick -= Manners[k].share) < 0) { m = k; break; } if (kind == roads.bus) m = 5; manner[i] = m; siren[i] = Emergency(kind) && Dice13.Rnd((uint)number, 38, seed) < sirenShare; if (Emergency(kind)) manner[i] = 0;
             hurry[i] = Manners[manner[i]].pace + Manners[manner[i]].spread * (float)(2 * Dice13.Rnd((uint)number, 40, seed) - 1); acc[i] = side[i] = sideTo[i] = wait[i] = still[i] = stopAt[i] = age[i] = went[i] = yieldFor[i] = peopleWait[i] = roomWait[i] = busWait[i] = 0; busStop[i] = passing[i] = round[i] = aroundNode[i] = 0; roundOn[i] = -1; sideRate[i] = 0; turnedAt[i] = -99; man[i] = 0; stopped[i] = held[i] = yields[i] = false; level[i] = why[i] = 0; here[i] = true; foreign[i] = false; if (kind == roads.bicycle) side[i] = sideTo[i] = 1.1f; world.now[First + i].here = false; world.now[First + i].intent = Intent13.Go;
         }

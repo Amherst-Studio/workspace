@@ -20,6 +20,8 @@ namespace Amherst
             if (args.Length > 0 && args[0] == "drive") return Drive(args);
             if (args.Length > 0 && args[0] == "junction") return Junction(args);if (args.Length > 0 && args[0] == "bays") return Bays();
             if (args.Length > 0 && args[0] == "blocked") return Blocked(args);
+            if (args.Length > 0 && args[0] == "law") return Laws(args);
+            if (args.Length > 0 && args[0] == "lane") { var g = Streets(args[1], Ready(args[1])); foreach (var q in args[2..]) { int t = int.Parse(q), e = g.a[g.LaneOf(t)]; Console.WriteLine($"{t} kind {g.kind[t]} len {g.len[t]:0.0} bar {(g.kind[t] == 0 ? g.bar[t] : 0):0.0} clear {(g.kind[t] == 0 ? g.clearFrom[t] : 0):0.0} street {e} rule {g.rule[e]} inferred {g.inferred[e]} rank {g.rank[e]} lanes {g.lanes[e]} from {g.from[e]} to {g.to[e]} arms {g.arms[g.to[e]]} service {g.service[e]} lamp {g.lamp[e]} axis {g.axis[e]}"); } return 0; }
             Case(); Slices(); Scenes(args.Length > 0 ? int.Parse(args[0]) : 1); Console.WriteLine(ok ? "all passed" : "SOME FAILED"); return ok ? 0 : 1;
         }
 

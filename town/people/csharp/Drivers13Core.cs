@@ -22,6 +22,7 @@ namespace Amherst
         public readonly bool[] stopped = new bool[N], sees = new bool[N], held = new bool[N], yields = new bool[N]; public readonly float[] yieldFor = new float[N], peopleWait = new float[N], roomWait = new float[N]; public readonly int[] goalBay = new int[N], goalOf = new int[N], level = new int[N], why = new int[N], blame = new int[N], who = new int[N], busStop = new int[N]; readonly float[] busWait = new float[N];
         readonly int[] way = new int[N * Way], claim = new int[N * Way]; readonly bool[] begins = new bool[N * Way];
         readonly int[] roomOf = new int[N], asks = new int[N]; int askCount;       // who waits long for room on which street
+        readonly int[] signDone = new int[N];      // the last stop sign inside a claim where the car has stood
         int nextClaim = 1, nextId = 1, tick; uint dice;
         // ---- who is on which track
         const int Most = N * 8; int[] trackHead, trackNext = new int[Most], trackCar = new int[Most], touched = new int[Most]; readonly float[] trackFront = new float[Most], trackRear = new float[Most]; int used, touchedCount;
@@ -246,7 +247,7 @@ namespace Amherst
             if (r == Rule13.Signal)
             {
                 int light = Light(e, left); why[i] = 2; if (light == 0) level[i] = 0;
-                else if (light == 1) { level[i] = 0; if (far > stand) return false; }
+                else if (light == 1) { level[i] = 0; if (far > V * V / 9) return false; }      // yellow: stop, unless that would take more than a firm foot (4.5 m/s2)
                 else { level[i] = 4; if (turn != Roads13.Right || !stopped[i] || (int)(Dice13.Rnd((uint)id[i], 41) * 4) == 0) return false; }      // right on red after a full stop (c. 89 s. 8); a quarter of the drivers never do
             }
             else if (r == Rule13.Stop || r == Rule13.AllWay || r == Rule13.Driveway) { level[i] = r == Rule13.AllWay ? 0 : r == Rule13.Stop ? 2 : 3; if (!stopped[i]) { why[i] = 3; return false; } }
@@ -301,7 +302,7 @@ namespace Amherst
         void Decide(int i)
         {
             if (man[i] != 0) return;
-            int b = i * Way; ref var car = ref roads.vehicle[kindOf[i]]; float V = v[i], L = car.length, look = V * V / 3.4f + 2 * V + 16, free = Free(i, roads.LaneOf(way[b + at[i]])), a, stop = 1e9f, lead = 9, behind = 1e9f; held[i] = false; int because = 0, last = -1, crossings = 0; bool lit = false;
+            int b = i * Way; ref var car = ref roads.vehicle[kindOf[i]]; float V = v[i], L = car.length, look = V * V / 3.4f + 2 * V + 16, signStop = 1e9f, free = Free(i, roads.LaneOf(way[b + at[i]])), a, stop = 1e9f, lead = 9, behind = 1e9f; held[i] = false; int because = 0, last = -1, crossings = 0; bool lit = false;
             float top = free; a = 9; float d = -s[i]; yields[i] = sees[i] = false; bool turnSoon = false, inside = roads.kind[way[b + at[i]]] != Roads13.Lane;
             for (int k = Math.Max(0, at[i] - 1); k < n[i]; k++)
             {
@@ -345,7 +346,9 @@ namespace Amherst
                     if (k + 1 < claimTo[i])
                     {
                         // a claim is given back before the line when the light changes, or when people hold me here
-                        if (bar > .3f && claim[b + k + 1] > 0 && begins[b + k + 1] && !inside) { int e = roads.a[t]; bool lamp = roads.rule[e] == Rule13.Signal && level[i] == 0 && Light(e, roads.kind[c] == Roads13.Left || roads.kind[c] == Roads13.Round) != 0 && bar > sure || still[i] > 8 && clock - claimedAt[i] > 8; if (lamp || bar > sure + .2f && Blocked(i, k + 1, bar)) { if (Free(i, t, 0)) { GiveBack(i, t, k); } else if (lamp) stop = Less(stop, bar, 2, ref because); } }
+                        if ((bar > .3f || bar > -.6f && V < .8f) && claim[b + k + 1] > 0 && begins[b + k + 1] && !inside) { int e = roads.a[t]; bool lamp = roads.rule[e] == Rule13.Signal && level[i] == 0 && Light(e, roads.kind[c] == Roads13.Left || roads.kind[c] == Roads13.Round) != 0 && (bar > V * V / 9 || V < .8f) || bar > .3f && still[i] > 8 && clock - claimedAt[i] > 8; if (lamp || bar > sure + .2f && Blocked(i, k + 1, bar)) { if (Free(i, t, 0)) { GiveBack(i, t, k); } else if (lamp) stop = Less(stop, Math.Max(bar - .2f, 0), 2, ref because); } }
+                        // a stop sign on a piece too short to wait on: the way through it is mine already, but the full stop is still due (c. 89 s. 9)
+                        if (claim[b + k + 1] > 0 && !begins[b + k + 1] && signDone[i] != t && (roads.rule[roads.a[t]] == Rule13.Stop || roads.rule[roads.a[t]] == Rule13.AllWay) && bar > -1.5f) { if (bar < 1.3f && V < (lapses ? Manners[manner[i]].roll : .12f)) signDone[i] = t; else signStop = Math.Min(signStop, Math.Max(bar, 0)); }
                         inside = true;       // the whole of a claim or nothing: what comes after this junction belongs to it
                     }
                     if (k + 1 >= claimTo[i])
@@ -375,6 +378,7 @@ namespace Amherst
                 if (line < V * V / (2 * car.dec) + V * 1f + 5 && People(i, c, crossAt[q], crossLit[q] || tail, stands && !tail, Time(f + 1 + L, V, Math.Max(top, 3), car.acc))) { if (line > V * V / (2 * 6.5f) - .4f) { if (Math.Max(line, 0) < stop) who[i] = 1000 + c; stop = Less(stop, Math.Max(line, 0), 6, ref because); people = true; if (line > -.6f) yields[i] = true; if (V < .5f && line < 3) crossBusy[c] = true; } }
                 if (line < 4 && line > -Roads13.Reach && crossTurn[c] > 0) turn = true;
             }
+            stop = Less(stop, signStop, 3, ref because);       // a second at the line; the crossing behind me may be under my tail for that long
             if (people) { if (V < .5f) peopleWait[i] += Dt; yieldFor[i] = .4f; } else { yieldFor[i] -= Dt; if (yieldFor[i] > 0 && V < .5f) stop = Math.Min(stop, .05f); else peopleWait[i] = Math.Max(0, peopleWait[i] - 3 * Dt); }
             Someone(i, ref stop, ref because);
             if (i == Tell) { string t = $"slot {i} v {V:0.0} stop {stop:0.0} behind {behind:0.0} a {a:0.0} because {because} at {at[i]} claimTo {claimTo[i]} |"; for (int q = 0; q < crossings; q++) t += $" x{crossOf[q]}@{crossFar[q]:0.0}:{crossCount[crossOf[q]]}"; if (crossings > 0) for (int q = crossOf[0] * Per; q < crossOf[0] * Per + crossCount[crossOf[0]]; q++) t += $" ({crossU[q]:0.0} {crossV[q]:0.0} {crossDo[q]})"; t += $" L {roads.cl[crossOf[0]]:0.0} at {crossAt[0]:0.0} pw {peopleWait[i]:0}"; for (int k = at[i]; k < claimTo[i]; k++) t += $" {way[b + k]}#{claim[b + k]}"; Console.WriteLine(t); }
