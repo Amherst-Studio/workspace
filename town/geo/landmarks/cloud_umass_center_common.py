@@ -126,7 +126,7 @@ def zones(ring,specs,rest):
     cl=[]
     for z in out:                                         # drop hair-thin spikes left by the cutting
         for p in parts(z['poly'].buffer(-.02,join_style=2).buffer(.02,join_style=2)):
-            cl.append(dict(z,poly=S.geometry.polygon.orient(p.simplify(.012)),deck=D[z['name']]))
+            cl.append(dict(z,poly=S.geometry.polygon.orient(p.simplify(.03)),deck=D[z['name']]))
     return cl
 
 def pieces_of(z,nb,p0,p1):
@@ -190,7 +190,7 @@ def shell(m,Z,lod,foot,look,deckcol=MEMB,cope=CONC,copeslot='metal',thick=.3,bac
             rects.append(Polygon([(a[0]-ux*e,a[1]-uy*e),(b[0]+ux*e,b[1]+uy*e),(b[0]+ux*e-uy*e,b[1]+uy*e+ux*e),(a[0]-ux*e-uy*e,a[1]-uy*e+ux*e)]))
         if not rects:flat(m,z['poly'],dk,sl,co);continue
         st=S.union_all(rects).intersection(z['poly']).simplify(.01);tp=lambda u,v:ztop(z,(u,v))
-        flat(m,st,tp,copeslot,cope);flat(m,z['poly'].difference(st),dk,sl,co);edge=z['poly'].boundary
+        flat(m,st,tp,copeslot,cope);flat(m,z['poly'].difference(st).buffer(-.01,join_style=2).buffer(.01,join_style=2).simplify(.03),dk,sl,co);edge=z['poly'].boundary
         for p in parts(st):
             p=S.geometry.polygon.orient(p)
             for r in (p.exterior,*p.interiors):
