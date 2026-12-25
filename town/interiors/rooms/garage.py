@@ -19,7 +19,7 @@ def build():
     for x in(-5.6,-2.0):r.m.box(x-.09,x+.09,.3,10.3,3.62,3.9,'metal','#6a5a4a','ufb')                                                     # steel beams
     r.put('column',-5.6,10.1,0,w=.24,h=3.62,color='#8a8a80',foot='#c9962a')
     # ---- the lift with something that is not a car, and the free bay
-    r.put('post_lift',-3.35,5.2,0);r.put('canoe',-3.35,5.2,0,1.27);r.hang('paper',F,F.u(-5.46),1.75,name='bay',sheet='sign',w=.42);q=Mesh();q.quad(-.17,.17,0,.23,0,'sign','#ffffff',Sheet('sign')['job']);r.m.add(q,(-4.73,5.06,1.62),0)
+    r.put('post_lift',-3.35,5.2,0,note='hands');r.put('canoe',-3.35,5.2,0,1.27);r.hang('paper',F,F.u(-5.46),1.75,name='bay',sheet='sign',w=.42);q=Mesh();q.quad(-.17,.17,0,.23,0,'sign','#ffffff',Sheet('sign')['job']);r.m.add(q,(-4.73,5.06,1.62),0)
     r.story('A canoe stands on the car lift. It has four bicycle wheels already; the job card asks about brakes.',-3.35,5.2,1.5)
     for x in(-8.25,-5.55):r.m.flat(x-.05,x+.05,2.7,7.9,.003,'paint','#c9a23a')
     r.m.flat(-8.25,-5.55,7.85,7.95,.0032,'paint','#c9a23a')
@@ -39,7 +39,7 @@ def build():
     for i in range(3):r.put('wall_goods',1.74,5.4+i*1.22,-90,w=1.2,h=1.9,d=.34,seed=4+i%2,wood='#8a8c88',only='oil')
     r.hang('menu_board',R,R.u(2.7),1.75,name='prices',w=1.15,frame='#3a3a38');r.hang('picture',R,R.u(4.25),2.15,name='name',sheet='sign',w=1.35,f=.02,frame='#3a3a38');r.hang('clock',R,R.u(1.2),2.35,r=.17,t=(7,14))
     r.put('plain_chair',-1.35,.78,178,wood='#3f6f73');r.put('plain_chair',-1.95,.8,184,wood='#a8442c');r.put('dog_bed',-3.55,.85,4);r.hang('paper',F,F.u(-1.65),1.6,name='dog',sheet='sign',w=.36,tilt=-2);r.put('bucket',-2.75,.7,0);r.story('A dog bed under the window with a bone in it. The dog runs the place, says the note, and is at lunch.',-3.5,.8,.1)
-    r.hang('paper',L,L.u(8.35),1.75,name='hands',sheet='sign',w=.5);r.hang('paper',F,F.u(.95),1.6,name='poster_tuba',w=.3,tilt=2);r.hang('paper',F,F.u(1.4),1.5,name='poster_kazoo',w=.28,tilt=-2)
+    r.hang('paper',L,L.u(8.35),1.75,name='poster_owls',w=.4);r.hang('paper',F,F.u(.95),1.6,name='poster_tuba',w=.3,tilt=2);r.hang('paper',F,F.u(1.4),1.5,name='poster_kazoo',w=.28,tilt=-2)
     r.put('crate',-5.0,.75,12,fill='');r.put('crate',-5.0,.76,4,.262,fill='')
     r.shadows()
     # ---- light: tubes under the beams, warm lamps at the desk and the bench

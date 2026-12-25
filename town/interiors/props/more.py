@@ -256,12 +256,12 @@ def tyre(m,r=.31,w=.2,rim=None):
     m.lathe([(r*.62,.02),(r*.92,0),(r,w*.2),(r,w*.8),(r*.92,w),(r*.62,w-.02),(r*.58,w*.5),(r*.62,.02)],16,(0,0),'leaf','#1f1e1d')
     if rim:m.lathe([(r*.6,w*.8),(r*.5,w*.62),(r*.2,w*.72),(0,w*.74)],12,(0,0),'metal',rim)
 @prop(solid=[(-1.55,-1.2,-.25,.25,0,2.9),(1.2,1.55,-.25,.25,0,2.9)])
-def post_lift(m,z=1.15,h=2.9,color='#c9962a'):
+def post_lift(m,z=1.15,h=2.9,color='#c9962a',note=None):
     """Two-post car lift; its arms stand at z. The middle is free for a car, or for something else."""
     for a in(-1,1):
         x=a*1.38;m.box(x-.14,x+.14,-.13,.13,.03,h,'paint',color,'d',.01);m.box(x-.22,x+.22,-.28,.28,0,.03,'metal','#5a5c5c','d');m.box(x-a*.14-.03,x-a*.14+.03,-.09,.09,.1,h-.1,'metal','#3a3a38','b');m.box(x-a*.2-.07,x-a*.2+.07,-.16,.16,z-.32,z+.18,'metal','#6a6c6c','',.01)
         for y in(-1,1):m.tube((x-a*.24,y*.1,z-.08),(x-a*.72,y*.78,z-.08),.04,.035,7,'metal','#4a4c4c');m.lathe([(.06,z-.08),(.06,z-.01),(0,z-.01)],10,(x-a*.72,y*.78),'leaf','#1f1e1d')
-        m.quad(x-.05,x+.05,1.3,1.55,-.134,'print','#ffffff',P()['label_05'])
+        note and m.quad(x-.12,x+.12,1.42,1.42+.24/S().ratio(note),-.134,'sign','#ffffff',S()[note])
     m.box(-1.5,1.5,-.06,.06,h,h+.08,'paint',shade(color,.9),'',.01);m.pipe([(1.55,0,.4),(1.62,0,.9),(1.55,0,1.3)],.012,5,'leaf','#1f1e1d');m.box(1.5,1.62,-.09,.09,1.3,1.6,'paint','#8a2a22','',.01)
 @prop(solid=[(-.55,.55,-2.1,2.1,-.28,.5)])
 def canoe(m,L=4.2,w=.82,h=.36,color='#2f5a4a',inside='#b98a52',wheels=True):
@@ -271,7 +271,7 @@ def canoe(m,L=4.2,w=.82,h=.36,color='#2f5a4a',inside='#b98a52',wheels=True):
         t=2*i/n-1;k=max(.015,(1-abs(t)**2.2));B=w/2*k**.85;z0=.16*abs(t)**5;z1=h+.14*abs(t)**3.2;R.append([(t*L/2,x*B,z0+(z1-z0)*zz) for x,zz in((-1,1),(-.98,.55),(-.72,.14),(0,0),(.72,.14),(.98,.55),(1,1))])
     f=lambda p,s=1,o=0:(math.copysign(max(0,abs(p[1])-.012*o),p[1]),p[0]*(1-.004*o),p[2]+.012*o*(abs(p[1])<w*.46))
     for A,B in zip(R,R[1:]):
-        for j in range(6):Q=[f(A[j]),f(B[j]),f(B[j+1]),f(A[j+1])];m.poly(Q[::-1],'gloss',color if 0<j<5 else shade(color,1.05),True);q=[f(A[j],.955,1),f(B[j],.955,1),f(B[j+1],.955,1),f(A[j+1],.955,1)];m.poly(q,'grain',inside,True)
+        for j in range(6):Q=[f(A[j]),f(B[j]),f(B[j+1]),f(A[j+1])];m.poly(Q[::-1],'gloss',color if 0<j<5 else shade(color,1.05),True);q=[f(A[j],.955,1),f(B[j],.955,1),f(B[j+1],.955,1),f(A[j+1],.955,1)];m.poly(q[1:]+q[:1],'grain',inside,True)
     for s in(0,6):m.pipe([f(r[s]) for r in R],.014,5,'grain','#8a5a34')
     for y in(-.95,.95):m.box(-w/2*.74,w/2*.74,y-.11,y+.11,h-.07,h-.05,'grain','#a87a48')
     if wheels:

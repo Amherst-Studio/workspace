@@ -737,7 +737,7 @@
    "yaw": 0
   },
   {
-   "of": "post_lift",
+   "of": "post_lift~hands@garage",
    "x": -4.725,
    "y": 5.2,
    "hx": 0.175,
@@ -747,7 +747,7 @@
    "yaw": 0
   },
   {
-   "of": "post_lift",
+   "of": "post_lift~hands@garage",
    "x": -1.975,
    "y": 5.2,
    "hx": 0.175,
