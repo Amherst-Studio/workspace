@@ -602,6 +602,8 @@ namespace Amherst
                     }
                     s[i] = to;
                 }
+                // who walks but gets no farther circles round a sharp turn of the way: go on to what comes after it
+                if (s[i] > farS[i] + .1f || s[i] < farS[i] - 3) { farS[i] = s[i]; noGain[i] = 0; } else if (b.speed > .5f && round[i] == 0 && !careless && (noGain[i] += DT) > 2.5f) { s[i] = Math.Min(Math.Max(s[i], farS[i]) + 1.2f, n - 1); noGain[i] = 1.5f; }
             }
         }
         internal bool careless;                                     // for comparison only: look at cars as first delivered (one look at the kerb, 0.36 s)
@@ -626,6 +628,7 @@ namespace Amherst
             float o = (Lane(i, Math.Min(w, halfNow + .3f)) + round[i]) * Math.Max(Clamp((n - 1 - q) / 1.6f, 0, 1), party[p].n > 1 ? .8f : .25f);
             x = x - dy * o - world.now[i].x; y = y + dx * o - world.now[i].y; fore = x * cosH[i] + y * sinH[i]; side = -x * sinH[i] + y * cosH[i];
         }
+        readonly float[] farS = new float[N], noGain = new float[N];      // the farthest place on the way, and how long nobody got beyond it
         float halfNow, latNow; readonly float[] lo = new float[8], hi = new float[8];
         public void See()
         {

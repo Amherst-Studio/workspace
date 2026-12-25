@@ -89,9 +89,29 @@ namespace Amherst
         }
         public int LaneOf(int t) { return kind[t] == Lane ? t : b[t]; }
 
+        /// Metres to the kerb, from (x, y) towards (dx, dy), at most 4.
+        static float Free(Area13 g, float x, float y, float dx, float dy) { float r = 0; while (r < 4 && g.KindAt(x + dx * r, y + dy * r) == Area13.Street) r += .2f; return r; }
+        /// The middle of a street in the map is not always the middle of what is paved: lanes that come nearer than 1.5 m to a kerb move away from it, if there is room.
+        void Kerbs(Area13 g)
+        {
+            float x1 = g.x0 + g.w * .5f - 2, y1 = g.y0 + g.h * .5f - 2; var move = new float[4096];
+            for (int t = 0; t < tracks; t++)
+            {
+                int f = first[t], n = count[t], e = a[LaneOf(t)]; if (n > move.Length || service[e]) continue; float cap = lanes[e] == 1 && !oneWay[e] ? .5f : lanes[e] > 1 ? .4f : 1; bool any = false;
+                for (int k = 0; k < n; k++)
+                {
+                    move[k] = 0; float x = px[f + k], y = py[f + k]; if (x < g.x0 + 2 || y < g.y0 + 2 || x > x1 || y > y1) continue; int p = f + Math.Max(k - 1, 0), q = f + Math.Min(k + 1, n - 1); float dx = px[q] - px[p], dy = py[q] - py[p], l = (float)Math.Sqrt(dx * dx + dy * dy); if (l < 1e-3f) continue; dx /= l; dy /= l;
+                    float r = Free(g, x, y, -dy, dx), u = Free(g, x, y, dy, -dx); if (r < 1.5f && u > r) move[k] = -Math.Min(Math.Min(1.5f - r, (u - r) / 2), cap); else if (u < 1.5f && r > u) move[k] = Math.Min(Math.Min(1.5f - u, (r - u) / 2), cap); any |= move[k] != 0;
+                }
+                if (!any) continue; float ox = px[f], oy = py[f];
+                for (int k = 0; k < n; k++) { int q = f + Math.Min(k + 1, n - 1); float dx = k + 1 < n ? px[q] - px[f + k] : px[f + k] - ox, dy = k + 1 < n ? py[q] - py[f + k] : py[f + k] - oy, l = Math.Max((float)Math.Sqrt(dx * dx + dy * dy), 1e-3f), m = k > 0 && k + 1 < n ? (move[k - 1] + move[k] + move[k + 1]) / 3 : move[k]; ox = px[f + k]; oy = py[f + k]; px[f + k] += -dy / l * m; py[f + k] += dx / l * m; }
+            }
+        }
+
         /// The crossings of the area the player is in: where each lane passes one, and where cars wait in front of it. On a background thread, once.
         public void Crossings(Area13 g)
         {
+            Kerbs(g);
             int n = 0; for (int i = 0; i < g.links; i++) if (g.linkKind[i] == Area13.Cross) n += g.linkCount[i] + 1; cross = n; cax = new float[n]; cay = new float[n]; cbx = new float[n]; cby = new float[n]; cl = new float[n]; crossLamp = new short[n]; n = 0;
             for (int i = 0; i < g.links; i++)
             {

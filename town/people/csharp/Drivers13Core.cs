@@ -78,12 +78,14 @@ namespace Amherst
         }
         /// Must car i let somebody cross? c. 89 s. 11: people on my half of the street, or within 10 feet (3.05 m) of it. Also those who step out, and, as a
         /// courtesy, those who wait, until the car has stood for them long enough. lit: a green light; who waits then has red.
-        bool People(int i, int c, float u, bool lit, bool standing)
+        /// secs: how long it takes me to be off the crossing again; nobody who walks towards my half may get there before that.
+        bool People(int i, int c, float u, bool lit, bool standing, float secs)
         {
+            secs = Math.Max(1.2f, Math.Min(secs, 5)); 
             float w = roads.cl[c], lo = 0, hi = w; if (w > 5) { if (u < w / 2) hi = w / 2; else lo = w / 2; }
             for (int k = c * Per; k < c * Per + crossCount[c]; k++)
             {
-                float p = crossU[k], q = crossV[k]; if (crossDo[k] == 2) { if (p > lo - .8f && p < hi + .8f) return true; bool nears = p < lo ? q > .15f : q < -.15f; if (nears && p > lo - 3.05f - Math.Abs(q) * 1.2f && p < hi + 3.05f + Math.Abs(q) * 1.2f) return true; if (Math.Abs(p - u) < 2.1f) return true; }
+                float p = crossU[k], q = crossV[k]; if (crossDo[k] == 2) { if (p > lo - .8f && p < hi + .8f) return true; bool nears = p < lo ? q > .15f : q < -.15f; float comes = Math.Max(3.05f + Math.Abs(q) * 1.2f, .8f + Math.Abs(q) * (secs + .8f)); if (nears && p > lo - comes && p < hi + comes) return true; if (Math.Abs(p - u) < 2.1f) return true; }
                 else if (crossDo[k] == 1) { if (!(lit && !standing) && crossTurn[c] <= 0) return true; }
                 else if (!lit && crossTurn[c] <= 0) return true;
             }
@@ -185,7 +187,7 @@ namespace Amherst
         /// People on a crossing right behind the junction that begins at place k of the way: who goes in now would stand in the junction, or on its first crossing.
         bool Blocked(int i, int k, float far)
         {
-            int b = i * Way; for (int m = k; m < claimTo[i]; m += 2) for (int p = m; p <= m + 1 && p < n[i]; p++) { int t = way[b + p]; for (int q = roads.onFirst[t]; q < roads.onFirst[t + 1]; q++) { if (p > m && roads.onS[q] > 11) break; if (People(i, roads.onCross[q], roads.onU[q], false, false)) { why[i] = 6; Asks(roads.onCross[q], i, far); return true; } } }
+            int b = i * Way; for (int m = k; m < claimTo[i]; m += 2) for (int p = m; p <= m + 1 && p < n[i]; p++) { int t = way[b + p]; for (int q = roads.onFirst[t]; q < roads.onFirst[t + 1]; q++) { if (p > m && roads.onS[q] > 11) break; if (People(i, roads.onCross[q], roads.onU[q], false, false, 3)) { why[i] = 6; Asks(roads.onCross[q], i, far); return true; } } }
             return false;
         }
         /// Somebody on the short lane t, or on the way to it, may have to stop there: then car i, which goes right through, has to wait.
@@ -272,8 +274,8 @@ namespace Amherst
                     }
                 }
                 // people on the crossings of the way: do not go and stand in the junction for them, unless I have waited long
-                if (m == k) for (int q = roads.onFirst[lane]; q < roads.onFirst[lane + 1]; q++) if (roads.onS[q] > roads.bar[lane] && People(i, roads.onCross[q], roads.onU[q], r == Rule13.Signal, far < 1.5f && V < .3f)) { why[i] = 6; Asks(roads.onCross[q], i, far); return false; }
-                for (int p = m; p <= m + 1 && p < n[i]; p++) { int t = way[b + p]; for (int q = roads.onFirst[t]; q < roads.onFirst[t + 1]; q++) { if (p > m && roads.onS[q] > 11) break; if (People(i, roads.onCross[q], roads.onU[q], false, false)) { why[i] = 6; Asks(roads.onCross[q], i, far); return false; } } }
+                if (m == k) for (int q = roads.onFirst[lane]; q < roads.onFirst[lane + 1]; q++) if (roads.onS[q] > roads.bar[lane] && People(i, roads.onCross[q], roads.onU[q], r == Rule13.Signal, far < 1.5f && V < .3f, Time(far + Roads13.Reach + 1 + L, V, 6, car.acc))) { why[i] = 6; Asks(roads.onCross[q], i, far); return false; }
+                for (int p = m; p <= m + 1 && p < n[i]; p++) { int t = way[b + p]; for (int q = roads.onFirst[t]; q < roads.onFirst[t + 1]; q++) { if (p > m && roads.onS[q] > 11) break; if (People(i, roads.onCross[q], roads.onU[q], false, false, Time(To(i, p) + roads.onS[q] + 1 + L, V, 6, car.acc))) { why[i] = 6; Asks(roads.onCross[q], i, far); return false; } } }
             }
             nextClaim++; for (int m = k; m <= last; m++) if (roads.kind[way[b + m]] != Roads13.Lane) { Claim(i, m); begins[b + m] = m == k; } claimTo[i] = last + 1; why[i] = 0; return true;
         }
@@ -345,7 +347,7 @@ namespace Amherst
                 float f = crossFar[q]; int c = crossOf[q]; float line = f - Roads13.Reach; if (f < -L - .5f) continue; bool can = line > V * V / (2 * 5.5f) - .3f;
                 float end = Math.Min(stop, behind); if (can && end < f + Roads13.Broad + L + .2f && end > f - Roads13.Broad - .4f) { if (behind < stop && last >= 0) blame[i] = last; stop = Less(stop, line, 9, ref because); }
                 if (f < 1f) { if (f > -1.5f && Before(i)) { stop = Math.Min(stop, .1f); who[i] = 2000 + c; } continue; } bool stands = V < .3f && line < 1.5f;
-                if (line < V * V / (2 * car.dec) + V * 1f + 5 && People(i, c, crossAt[q], crossLit[q], stands)) { if (line > V * V / (2 * 6.5f) - .4f) { if (Math.Max(line, 0) < stop) who[i] = 1000 + c; stop = Less(stop, Math.Max(line, 0), 6, ref because); people = true; if (line > -.6f) yields[i] = true; if (V < .5f && line < 3) crossBusy[c] = true; } }
+                if (line < V * V / (2 * car.dec) + V * 1f + 5 && People(i, c, crossAt[q], crossLit[q], stands, Time(f + 1 + L, V, Math.Max(top, 3), car.acc))) { if (line > V * V / (2 * 6.5f) - .4f) { if (Math.Max(line, 0) < stop) who[i] = 1000 + c; stop = Less(stop, Math.Max(line, 0), 6, ref because); people = true; if (line > -.6f) yields[i] = true; if (V < .5f && line < 3) crossBusy[c] = true; } }
                 if (line < 4 && line > -Roads13.Reach && crossTurn[c] > 0) turn = true;
             }
             if (people) { if (V < .5f) peopleWait[i] += Dt; yieldFor[i] = .4f; } else { yieldFor[i] -= Dt; if (yieldFor[i] > 0 && V < .5f) stop = Math.Min(stop, .05f); else peopleWait[i] = Math.Max(0, peopleWait[i] - 3 * Dt); }
@@ -357,7 +359,7 @@ namespace Amherst
             if (stop < 1e8f) { float need = V * V / (2 * Math.Max(stop, .05f)), soft = car.dec * .72f; if (stop <= .15f) a = Math.Min(a, -Math.Max(V * 3f, .4f)); else if (need > soft) a = Math.Min(a, -need * 1.08f); else a = Math.Min(a, ((float)Math.Sqrt(2 * soft * Math.Max(stop - .1f, 0)) - V) / .5f); }
             a = Math.Max(a, -car.hard); float was = acc[i], up = a > -car.dec * 1.2f ? .35f : 3; acc[i] = a > was ? Math.Min(a, was + .4f) : Math.Max(a, was - up); if (V < .2f && a > 0) acc[i] = a; why[i] = V < 1 || a < -.5f ? because : 0;
             int m0 = yields[i] ? 1 : 0; ref var me = ref world.now[First + i]; byte next = 0; if (turnSoon) for (int k = at[i]; k < Math.Min(n[i], at[i] + 6); k++) if (roads.kind[way[b + k]] == Roads13.Left || roads.kind[way[b + k]] == Roads13.Right) { next = roads.kind[way[b + k]]; break; }
-            me.intent = turn && because != 1 ? Intent13.MyTurn : m0 == 1 ? Intent13.Yield : next == Roads13.Left ? Intent13.TurnLeft : next == Roads13.Right ? Intent13.TurnRight : V < .1f ? Intent13.Stop : Intent13.Go;
+            me.intent = turn && because != 1 && V < .3f && stop < 1 ? Intent13.MyTurn : m0 == 1 ? Intent13.Yield : next == Roads13.Left ? Intent13.TurnLeft : next == Roads13.Right ? Intent13.TurnRight : V < .1f ? Intent13.Stop : Intent13.Go;
         }
         void AddCross(ref int m, float f, int q, int t, bool lit) { crossFar[m] = f; crossOf[m] = roads.onCross[q]; crossAt[m] = roads.onU[q]; crossLit[m++] = lit; }
         static float Less(float stop, float at, int reason, ref int because) { if (at < stop) { because = reason; return at; } return stop; }
