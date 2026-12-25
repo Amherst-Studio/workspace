@@ -1,0 +1,53 @@
+{
+ "name": "shrub_burning_bush_1",
+ "species": "Euonymus alatus",
+ "height": 2.23,
+ "radius": 1.51,
+ "stems": 9,
+ "triangles": [
+  {
+   "total": 900,
+   "bark": 216,
+   "leaves": 684,
+   "cards": 342
+  },
+  {
+   "total": 300,
+   "bark": 48,
+   "leaves": 252,
+   "cards": 126
+  },
+  {
+   "total": 80,
+   "bark": 12,
+   "leaves": 68,
+   "cards": 34
+  }
+ ],
+ "leaf_card_area_m2": [
+  44.5,
+  36.5,
+  32.1
+ ],
+ "bounds": {
+  "min": [
+   -1.2489999532699585,
+   -0.07000000029802322,
+   -1.1510000228881836
+  ],
+  "max": [
+   1.5110000371932983,
+   2.2260000705718994,
+   1.2239999771118164
+  ]
+ },
+ "leaf_atlas": "broadleaf3",
+ "bark": "bark_maple",
+ "caps": [
+  900,
+  300,
+  80
+ ],
+ "no_impostor": true,
+ "solid_core": false
+}

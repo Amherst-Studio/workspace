@@ -1,0 +1,53 @@
+{
+ "name": "shrub_hydrangea_1",
+ "species": "Hydrangea macrophylla, dried heads",
+ "height": 1.22,
+ "radius": 0.83,
+ "stems": 9,
+ "triangles": [
+  {
+   "total": 852,
+   "bark": 216,
+   "leaves": 636,
+   "cards": 318
+  },
+  {
+   "total": 300,
+   "bark": 48,
+   "leaves": 252,
+   "cards": 126
+  },
+  {
+   "total": 80,
+   "bark": 12,
+   "leaves": 68,
+   "cards": 34
+  }
+ ],
+ "leaf_card_area_m2": [
+  22.8,
+  13.0,
+  7.5
+ ],
+ "bounds": {
+  "min": [
+   -0.7760000228881836,
+   -0.06300000101327896,
+   -0.8320000171661377
+  ],
+  "max": [
+   0.7749999761581421,
+   1.2200000286102295,
+   0.7829999923706055
+  ]
+ },
+ "leaf_atlas": "shrub3",
+ "bark": "bark_elm",
+ "caps": [
+  900,
+  300,
+  80
+ ],
+ "no_impostor": true,
+ "solid_core": false
+}
