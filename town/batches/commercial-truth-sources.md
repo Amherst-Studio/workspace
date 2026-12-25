@@ -12,6 +12,7 @@ The table covers shops, offices, hotels, restaurants, banks and services that ha
 | State aerial pictures 2009 to 2025, 0.1 m a pixel | roof colours, porches, garden yards, docks, canopies, roof units |
 | State laser scan, spring 2024 | heights and roof shapes, all of Hadley |
 | wsdevelopment.com, page of Mountain Farms | three good pictures of the real fronts |
+| mountainfarmshadley.com, directory map and shop list | which shop stands where; no picture of the building |
 | gazettenet.com and amherstbulletin.com, articles | captioned pictures of the motel, the former Econo Lodge and Hampshire Mall |
 | State environmental certificates 13478 (Hampshire Mall) and 13539 (Lowe's) | sizes and parking, nothing on the look. The mall expansion described there was not built as far as the aerials show |
 | Hadley planning board minutes, single PDF files | open one by one; those of 2026 speak only of signs |
@@ -41,7 +42,7 @@ The table covers shops, offices, hotels, restaurants, banks and services that ha
 A picture from the car park would settle each of these.
 1. Lowe's: colour and material of the front, the entrance and the drive-through at the east end.
 2. Stop & Shop plaza: the two porches with the copper-coloured roofs, and the row of shops on both sides.
-3. Mountain Farms: which shop stands where today, and the Walmart front.
+3. Mountain Farms: the fronts of Walmart, Barnes & Noble, Ulta, Old Navy, HomeGoods, Michaels and Marshalls, and which shops are in the two small units left blank.
 4. The Courtyard and the Comfort Inn & Suites: walls and entrance.
 5. The offices off Route 9: which walls are stone.
 6. The credit union on Westgate Center Drive, the animal hospital and the garden shop: walls and front.
@@ -49,3 +50,4 @@ A picture from the car park would settle each of these.
 8. Hampshire Mall is hand-made and stays as it is. The table lists where it differs from pictures; the owner decides.
 9. Amherst: the nursing home, post office, restaurant and small shopping centre on and by University Drive, the lumber yard, the farm supply store, the machine shop, the shop house on North Pleasant Street: one picture of each front.
 10. University Lodge and the inn of 1880: are the colours still those of the older pictures?
+11. Big Y plaza: the front, and which shops are where.
