@@ -839,7 +839,12 @@ namespace Amherst
                 if (d < .18f) { float x = g.Soft(g.wallField, b.x + .3f, b.y) - g.Soft(g.wallField, b.x - .3f, b.y), y = g.Soft(g.wallField, b.x, b.y + .3f) - g.Soft(g.wallField, b.x, b.y - .3f), l = Math.Max((float)Math.Sqrt(x * x + y * y), .05f), k = Math.Min(.18f - d, .15f); b.x += x / l * k; b.y += y / l * k; }
                 if (!careless) for (int k = World13.People; k < World13.All; k++)      // a standing car is a wall
                 {
-                    ref var o = ref world.now[k]; if (!o.here || Math.Abs(o.speed) > (crossing[i] ? .3f : .9f)) continue; float x = b.x - o.x, y = b.y - o.y; if (x * x + y * y > 45) continue; float c = Cos(o.heading), e = Sin(o.heading), u = x * c + y * e, l = y * c - x * e, p = o.length / 2 + .2f - Math.Abs(u), q = o.width / 2 + .2f - Math.Abs(l); if (p <= 0 || q <= 0) continue;
+                    ref var o = ref world.now[k]; if (!o.here) continue; float x = b.x - o.x, y = b.y - o.y; if (x * x + y * y > 90) continue;
+                    if (Math.Abs(o.speed) > (crossing[i] ? .3f : .9f))      // one that drives past too close: a step back from it
+                    {
+                        float co = Cos(o.heading), si = Sin(o.heading), on = (x * co + y * si) * Math.Sign(o.speed), off = y * co - x * si, gap = Math.Abs(off) - o.width / 2; if (on < -o.length / 2 - .3f || on > o.length / 2 + .3f + Math.Min(Math.Abs(o.speed), 8) * .5f || gap > .55f) continue;
+                        float to = off < 0 ? -1 : 1, mine = b.speed * (Sin(b.heading) * co - Cos(b.heading) * si) * to, step = Math.Min(.11f, .55f - gap) - Math.Min(mine, 0) * DT; float nx = b.x - si * to * step, ny = b.y + co * to * step; if (g.Soft(g.wallField, nx, ny) > .3f) { b.x = nx; b.y = ny; } continue;
+                    } float c = Cos(o.heading), e = Sin(o.heading), u = x * c + y * e, l = y * c - x * e, p = o.length / 2 + .2f - Math.Abs(u), q = o.width / 2 + .2f - Math.Abs(l); if (p <= 0 || q <= 0) continue;
                     // who walks against it goes round it: first to the nearer corner, and then on the same way round (the other way after 10 s)
                     float along = Cos(b.heading) * c + Sin(b.heading) * e, across = Sin(b.heading) * c - Cos(b.heading) * e, slip = 0; bool flank = q < p; if (b.speed > .3f && (flank ? across * l : along * u) < 0)
                     {
