@@ -57,7 +57,7 @@ def houses():
 def docks():
     for d in L['docks']:
         p = q2(d['p']); l = LineString(p); a, b = g(*p[0]) - LEVEL, LEVEL - g(*p[1]); w = l.intersection(LAKE.buffer(.5)).length
-        if a < -.45: fail('a dock that does not reach the land', d['kind'], [round(float(v)) for v in p[0]], f'water {-a:.2f} m deep at its foot')
+        if a < -.12: fail('a dock that does not reach the land', d['kind'], [round(float(v)) for v in p[0]], f'water {-a:.2f} m deep at its foot')
         if b < .3: fail('a dock that does not reach the water', d['kind'], [round(float(v)) for v in p[1]], f'{b:.2f} m')
         if w < 4.5: fail('a dock on land', d['kind'], [round(float(v)) for v in p[0]], round(w, 2))
         for t in np.arange(2, l.length, 1): q = l.interpolate(t); g(q.x, q.y) > LEVEL + d['deck'] and fail('a dock runs into the ground', d['kind'], f'({q.x:.0f}, {q.y:.0f})')

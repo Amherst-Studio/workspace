@@ -4,7 +4,7 @@
 White: new cells. Yellow: the drive. Red: where the old terrain ends (y -9300). Picture: MassGIS 2025, public.
 
 ## The strip
-**165 cells of 144 m, 3.42 km²**: a ribbon two or three cells wide along the road, then the lake with 120 m of wood round it. 149 of them reach beyond the old terrain. Narrower is not possible without seeing the end of the wood from the road; the return loop over the gravel part of Wendell Road would cost about 58 cells (1.2 km²) more and is left out.
+**172 cells of 144 m, 3.57 km²**: a ribbon two or three cells wide along the road, then the lake with 120 m of wood round it. 156 of them reach beyond the old terrain. Narrower is not possible without seeing the end of the wood from the road; the return loop over the gravel part of Wendell Road would cost about 58 cells (1.2 km²) more and is left out.
 Around it lies a **far skirt**: coarse ground (24 m grid) with a canopy and nothing else, x 5000 to 9900, y -14600 to -9300, so that the ridges across the water are the real ones.
 
 The lake reaches from x 6495 to 7400 and from y -13157 to -11776, middle about (6995, -12363), 51.7 ha (127.8 acres; published 128). That is 550 m east of the point named in the task.
