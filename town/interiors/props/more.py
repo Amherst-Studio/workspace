@@ -5,24 +5,25 @@ from lib import prop,Mesh,Sheet,shade,mix,shelf_z
 from core import P,soft,hands,bend,books
 S=lambda:Sheet('sign')
 CO=['#2e2a33','#8c4a2a','#4a6a5a','#a9a48f','#c9a86a','#d9a03a','#8a2f22','#5f7a3a','#b5382a','#5a3a2a','#23384a','#5a2a1c','#e4dcc8','#6a7a32','#d8c23a','#7fa6b8']      # grounds of label_00 .. label_15
+OIL=['#23467a','#d8a62a','#3a3a38','#a82a20']      # grounds of oil_0 .. oil_3 on the garage's own sheet
 ST,DK='#b9bcbc','#2b2a2a'
 def pic(m,x0,x1,z0,z1,y,name,sheet='print'):m.quad(x0,x1,z0,z1,y,sheet,'#ffffff',Sheet(sheet)[name])
 def row(m,x0,x1,y,z,h,r,d=.2,gaps_=.08,only=None):
     """Goods on a shelf, fronts at y looking to -Y: runs of the same thing, some sold out, some pushed back."""
     x=x0
     while x<x1-.06:
-        k=r.choice(only) if only else r.randrange(16);w=r.uniform(.075,.15);t=h*r.uniform(.55,.95);n=r.randint(1,4);can=r.random()<.3
+        k=r.randrange(4) if only=='oil' else r.choice(only) if only else r.randrange(16);w=r.uniform(.075,.15);t=h*r.uniform(.55,.95);n=r.randint(1,4);can=r.random()<.3
         if can:w=.075;t=min(h*.9,.115)
         for i in range(n):
             if x+w>x1:break
             if r.random()>gaps_:
-                q=y+(r.uniform(.03,.1) if r.random()<.14 else r.uniform(0,.012));c=CO[k]
+                q=y+(r.uniform(.03,.1) if r.random()<.14 else r.uniform(0,.012));c=OIL[k] if only=='oil' else CO[k]
                 if can:
                     for s in range(2 if t*2<h and r.random()<.7 else 1):
-                        a=[(x+w/2+w*.46*math.sin(v),q+w*.46-w*.46*math.cos(v)) for v in(-1.5,-.5,.5,1.5)];u=P()[f'label_{k:02d}'];Z=z+s*t
-                        for j in range(3):m.poly([(*a[j],Z),(*a[j+1],Z),(*a[j+1],Z+t-.004),(*a[j],Z+t-.004)],'print','#ffffff',[(u[0]+(u[2]-u[0])*e,f) for e,f in((j/3,u[1]),((j+1)/3,u[1]),((j+1)/3,u[3]),(j/3,u[3]))])
+                        a=[(x+w/2+w*.46*math.sin(v),q+w*.46-w*.46*math.cos(v)) for v in(-1.5,-.5,.5,1.5)];u=(S()[f'oil_{k}'] if only=='oil' else P()[f'label_{k:02d}']);Z=z+s*t
+                        for j in range(3):m.poly([(*a[j],Z),(*a[j+1],Z),(*a[j+1],Z+t-.004),(*a[j],Z+t-.004)],'sign' if only=='oil' else 'print','#ffffff',[(u[0]+(u[2]-u[0])*e,f) for e,f in((j/3,u[1]),((j+1)/3,u[1]),((j+1)/3,u[3]),(j/3,u[3]))])
                         m.poly([(x+w*(.5+.44*math.sin(v)),q+w*(.46-.44*math.cos(v)),Z+t-.004) for v in np.arange(6)*math.pi/3],'metal',ST)
-                else:m.box(x+.002,x+w-.002,q,min(q+d,y+d),z,z+t,'leaf',c,'fbd');pic(m,x+.002,x+w-.002,z,z+t,q,f'label_{k:02d}')
+                else:m.box(x+.002,x+w-.002,q,min(q+d,y+d),z,z+t,'leaf',c,'fbd');pic(m,x+.002,x+w-.002,z,z+t,q,*((f'oil_{k}','sign') if only=='oil' else (f'label_{k:02d}',)))
             x+=w
         x+=r.uniform(.0,.03)
 # ---------------------------------------------------------------- the shop
@@ -77,7 +78,7 @@ def barber_chair(m,leather='#7a241d'):
 @prop(solid=())
 def mirror(m,w=.9,h=1.1,frame='#4a2f1c',bulbs=False):
     """Mirror: a smooth metal face. In the game it needs a probe of the room, or screen space reflection."""
-    f=.05;[m.box(*q,-.035,0,*z,'grain',frame,'b',.008) for q,z in(((-w/2-f,w/2+f),(-f,0)),((-w/2-f,w/2+f),(h,h+f)),((-w/2-f,-w/2),(0,h)),((w/2,w/2+f),(0,h)))];m.quad(-w/2,w/2,0,h,-.012,'chrome','#dfe4e4')
+    f=.05;[m.box(*q,-.035,0,*z,'grain',frame,'b',.008) for q,z in(((-w/2-f,w/2+f),(-f,0)),((-w/2-f,w/2+f),(h,h+f)),((-w/2-f,-w/2),(0,h)),((w/2,w/2+f),(0,h)))];m.quad(-w/2,w/2,0,h,-.012,'mirror','#e4e8e8')
 @prop(solid=())
 def bottles(m,n=8,seed=1,w=.8):
     r=random.Random(seed)
@@ -102,7 +103,7 @@ def towels(m,n=6,seed=1):
 # ---------------------------------------------------------------- the diner
 @prop(seats=((0,0,.75,0),),solid=[(-.19,.19,-.19,.19,0,.77)])
 def diner_stool(m,vinyl='#8a2a22',patch=None):
-    m.lathe([(.19,0),(.19,.012),(.06,.045),(.03,.07),(.028,.66),(.15,.69)],14,(0,0),'chrome','#c9cccc');m.lathe([(.165,.67),(.178,.68),(.178,.705)],16,(0,0),'chrome','#d0d2d2');m.lathe([(.178,.705),(.182,.73),(.165,.755),(.09,.766),(0,.766)],16,(0,0),'gloss',vinyl)
+    m.lathe([(.19,0),(.19,.012),(.06,.045),(.03,.07),(.028,.66),(.15,.69)],10,(0,0),'chrome','#c9cccc');m.lathe([(.165,.67),(.178,.68),(.178,.705)],12,(0,0),'chrome','#d0d2d2');m.lathe([(.178,.705),(.182,.73),(.165,.755),(.09,.766),(0,.766)],12,(0,0),'gloss',vinyl)
     if patch:m.box(-.05,.06,-.018,.018,.766,.769,'paint',patch,'d')
 @prop()
 def diner_counter(m,L=4.0,d=.62,h=.98,body='#8a2a22',top='#d8cfb4'):
@@ -150,12 +151,12 @@ def table_set(m,seed=1):
     m.box(-.05,.05,-.04,.04,0,.13,'chrome','#c9cccc','d',.008);[m.lathe([(.026,0),(.026,.1),(.01,.14),(.007,.17),(0,.17)],8,(x,.02),'gloss',c) for x,c in((.09,'#b5281f'),(.15,'#d9b03a'))];q=Mesh();q.box(-.06,.06,-.002,.002,0,.2,'leaf','#efe6d0','d');pic(q,-.055,.055,.01,.19,-.003,'poster_dance');m.add(q,(-.13,.02,0),0,1,-8)
 @prop(solid=())
 def plate(m,food='eggs',seed=1):
-    m.lathe([(.06,0),(.115,.014),(.12,.018),(.075,.009),(0,.009)],16,(0,0),'gloss','#ece8dc');r=random.Random(seed)
+    m.lathe([(.06,0),(.115,.014),(.12,.018),(.075,.009),(0,.009)],12,(0,0),'gloss','#ece8dc');r=random.Random(seed)
     if food=='eggs':
-        for a in(-1,1):m.lathe([(.034,.01),(.028,.015),(0,.016)],9,(a*.036,.02),'gloss','#f4f0e4');m.lathe([(.013,.015),(.009,.024),(0,.026)],8,(a*.036,.02),'gloss','#e8a02a')
+        for a in(-1,1):m.lathe([(.034,.01),(.028,.015),(0,.016)],7,(a*.036,.02),'gloss','#f4f0e4');m.lathe([(.013,.015),(.009,.024),(0,.026)],6,(a*.036,.02),'gloss','#e8a02a')
         m.box(-.07,.06,-.06,-.035,.01,.016,'leaf','#7a2f1c');m.box(-.06,.07,-.085,-.062,.01,.016,'leaf','#8a3a22')
     elif food=='stack':
-        for i in range(5):m.lathe([(.068,.01+i*.014),(.07,.017+i*.014),(.066,.023+i*.014),(0,.024+i*.014)],12,(r.uniform(-.006,.006),r.uniform(-.006,.006)),'leaf',('#c98a3a','#d9a04a')[i%2])
+        for i in range(5):m.lathe([(.068,.01+i*.014),(.07,.017+i*.014),(.066,.023+i*.014),(0,.024+i*.014)],9,(r.uniform(-.006,.006),r.uniform(-.006,.006)),'leaf',('#c98a3a','#d9a04a')[i%2])
         m.box(-.014,.014,-.014,.014,.08,.092,'gloss','#f0d88a')
     else:
         for i in range(9):x,y=r.uniform(-.06,.06),r.uniform(-.06,.06);m.box(x-.008,x+.008,y-.006,y+.006,.01,.016,'leaf','#b5742a')
@@ -262,17 +263,17 @@ def post_lift(m,z=1.15,h=2.9,color='#c9962a'):
         for y in(-1,1):m.tube((x-a*.24,y*.1,z-.08),(x-a*.72,y*.78,z-.08),.04,.035,7,'metal','#4a4c4c');m.lathe([(.06,z-.08),(.06,z-.01),(0,z-.01)],10,(x-a*.72,y*.78),'leaf','#1f1e1d')
         m.quad(x-.05,x+.05,1.3,1.55,-.134,'print','#ffffff',P()['label_05'])
     m.box(-1.5,1.5,-.06,.06,h,h+.08,'paint',shade(color,.9),'',.01);m.pipe([(1.55,0,.4),(1.62,0,.9),(1.55,0,1.3)],.012,5,'leaf','#1f1e1d');m.box(1.5,1.62,-.09,.09,1.3,1.6,'paint','#8a2a22','',.01)
-@prop(solid=())
+@prop(solid=[(-.55,.55,-2.1,2.1,-.28,.5)])
 def canoe(m,L=4.2,w=.82,h=.36,color='#2f5a4a',inside='#b98a52',wheels=True):
     """A canoe on four bicycle wheels, keel along Y, foot of the hull at z=0."""
     n=12;R=[]
     for i in range(n+1):
         t=2*i/n-1;k=max(.015,(1-abs(t)**2.2));B=w/2*k**.85;z0=.16*abs(t)**5;z1=h+.14*abs(t)**3.2;R.append([(t*L/2,x*B,z0+(z1-z0)*zz) for x,zz in((-1,1),(-.98,.55),(-.72,.14),(0,0),(.72,.14),(.98,.55),(1,1))])
-    f=lambda p,s=1,o=0:(p[1]*s,p[0]*(1-.004*o),p[2]+.012*o)
+    f=lambda p,s=1,o=0:(math.copysign(max(0,abs(p[1])-.012*o),p[1]),p[0]*(1-.004*o),p[2]+.012*o*(abs(p[1])<w*.46))
     for A,B in zip(R,R[1:]):
         for j in range(6):Q=[f(A[j]),f(B[j]),f(B[j+1]),f(A[j+1])];m.poly(Q[::-1],'gloss',color if 0<j<5 else shade(color,1.05),True);q=[f(A[j],.955,1),f(B[j],.955,1),f(B[j+1],.955,1),f(A[j+1],.955,1)];m.poly(q,'grain',inside,True)
     for s in(0,6):m.pipe([f(r[s]) for r in R],.014,5,'grain','#8a5a34')
-    for y in(-.95,.95):m.box(-w/2*.86,w/2*.86,y-.11,y+.11,h-.07,h-.05,'grain','#a87a48')
+    for y in(-.95,.95):m.box(-w/2*.74,w/2*.74,y-.11,y+.11,h-.07,h-.05,'grain','#a87a48')
     if wheels:
         for y in(-1.1,1.1):
             m.tube((-w/2-.14,y,-.02),(w/2+.14,y,-.02),.013,.013,6,'metal','#6a6c6c')
@@ -314,11 +315,11 @@ def hubcaps(m,n=19,cols=5,step=.36,seed=3):
     """None of them match."""
     r=random.Random(seed)
     for i in range(n):
-        R=r.uniform(.12,.165);x,z=(i%cols-(cols-1)/2)*step+r.uniform(-.02,.02),-(i//cols)*step+r.uniform(-.02,.02);k=r.choice([0,5,6,8]);q=Mesh();q.lathe([(R,0),(R*.96,.02),(R*.7,.028),(R*.62,.016),(R*.25,.022),(R*.2,.04),(0,.044)],14,(0,0),'chrome',r.choice(['#c9cccc','#b9bab4','#a8a498','#d4d4cc']));[q.box(R*.44*math.cos(t)-.012,R*.44*math.cos(t)+.012,R*.44*math.sin(t)-.012,R*.44*math.sin(t)+.012,.018,.022,'paint','#23211f','d') for t in np.arange(k)*2*math.pi/max(k,1)]
+        R=r.uniform(.12,.165);x,z=(i%cols-(cols-1)/2)*step+r.uniform(-.02,.02),-(i//cols)*step+r.uniform(-.02,.02);k=r.choice([0,5,6,8]);q=Mesh();q.lathe([(R,0),(R*.95,.022),(R*.62,.016),(R*.22,.036),(0,.044)],11,(0,0),'chrome',r.choice(['#c9cccc','#b9bab4','#a8a498','#d4d4cc']));[q.box(R*.44*math.cos(t)-.012,R*.44*math.cos(t)+.012,R*.44*math.sin(t)-.012,R*.44*math.sin(t)+.012,.018,.022,'paint','#23211f','d') for t in np.arange(k)*2*math.pi/max(k,1)]
         m.add(q,(x,0,z),0,1,90)
 @prop()
-def drum(m,color='#3f5a6a',h=.88,r=.29):
-    m.lathe([(r,0),(r,h*.32),(r*1.03,h*.335),(r,h*.35),(r,h*.65),(r*1.03,h*.665),(r,h*.68),(r,h),(r*.95,h),(r*.95,h-.02),(0,h-.02)],16,(0,0),'metal',color);m.quad(-.09,.09,h*.4,h*.62,-r-.004,'print','#ffffff',P()['label_13'])
+def drum(m,color='#3f5a6a',h=.88,r=.29,label=None):
+    m.lathe([(r,0),(r,h*.32),(r*1.03,h*.335),(r,h*.35),(r,h*.65),(r*1.03,h*.665),(r,h*.68),(r,h),(r*.95,h),(r*.95,h-.02),(0,h-.02)],16,(0,0),'metal',color);m.lathe([(r+.002,h*.42),(r+.002,h*.6)],16,(0,0),'paint','#d8d0b8');label and m.quad(-.13,.13,h*.43,h*.59,-r-.006,'sign','#ffffff',S()[label])
 @prop()
 def compressor(m,color='#8a2a22'):
     q=Mesh();q.lathe([(0,-.45),(.12,-.42),(.17,-.36),(.17,.36),(.12,.42),(0,.45)],14,(0,0),'gloss',color);m.add(q,(0,0,.3),90,1,90);[m.box(x-.02,x+.02,-.14,.14,0,.18,'metal',DK) for x in(-.28,.28)];m.box(-.2,.05,-.1,.1,.47,.64,'metal','#3a3a38','',.01);m.lathe([(0,.46),(.09,.46),(.09,.66),(0,.66)],10,(.2,0),'metal','#6a6c6c');m.pipe([(.2,0,.66),(.05,-.05,.74),(-.1,0,.64)],.01,5,'chrome','#c9cccc')

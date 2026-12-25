@@ -4,9 +4,10 @@ H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H)
 from lib import OUT,GEO,NAMES,SLOTS,building
 from shapely.geometry import Polygon,Point,LineString,box
 from shapely.affinity import rotate,translate
+from shapely.ops import unary_union
 from PIL import Image
 LIMIT=dict(triangles=40000,groups=60,megabytes=24,lights=8,shadows=2)
-SEATS=('oak_chair','chair','plain_chair','stool','bench','armchair');TABLES=('table','round_table','counter','desk','reading_table')
+SEATS=('oak_chair','hall_chair','chair','plain_chair','stool','bench','armchair');TABLES=('table','hall_table','round_table','counter','desk','reading_table')
 kind=lambda b:b['of'].split('~')[0].split('@')[0]
 def texture_mb(names):
     """As the build machine would pack them: grey BC4 (half a byte a pixel), detail and coloured sheets BC7 (one byte), a third more for the mip chain."""
@@ -24,11 +25,19 @@ def outer_door(d):
     for a_,b_,c_,n_ in zip(A[k],B[k],C[k],N[k]):
         y=a_[1]-((X-a_[0])*n_[0]+(1.2-a_[2])*n_[2])/n_[1];Q=np.c_[X,y,np.full(len(X),1.2)];i=lambda p,q:np.einsum('ij,j->i',np.cross(q-p,Q-p),n_)>=-1e-9;m=i(a_,b_)&i(b_,c_)&i(c_,a_)&(y>-.6);near[m]=np.minimum(near[m],y[m])
     wall=np.median(near[near<.06]) if (near<.06).any() else 9;deep=near>wall+.03;m=len(X)//2
+    if not deep[m]:deep=near<wall-.03                                      # a door that stands proud of the wall
     if not deep[m]:return wall,0,0
     i=j=m
     while i>0 and deep[i-1]:i-=1
     while j<len(X)-1 and deep[j+1]:j+=1
     return float(wall),float(X[i]),float(X[j])
+def hit(d,e,z=1.2):
+    """Depth of the first face of the outer model seen from outside, over the width of a street door or window, relative to the point e (map x,y,heading in,floor,width)."""
+    q=np.load(f"{GEO}/out/landmarks/{d['record']}.npz")['pos0'].reshape(-1,3,3).astype(float);b=building(d['record']);a=math.radians(e['heading']);c,s=math.cos(a),math.sin(a);E=q[...,0]+b['origin'][0]-e['x'];n=q[...,1]-(b['origin'][1]-e['y']);A,B,C=np.moveaxis(np.stack((E*c-n*s,E*s+n*c,q[...,2]-e.get('floor',0)),-1),1,0);o=[]
+    N=np.cross(B-A,C-A);k=abs(N[:,1])>1e-9;A,B,C,N=A[k],B[k],C[k],N[k]
+    for x in np.linspace(-.35,.35,9)*e['width']:
+        y=A[:,1]-((x-A[:,0])*N[:,0]+(z-A[:,2])*N[:,2])/N[:,1];Q=np.c_[np.full(len(y),x),y,np.full(len(y),z)];i=lambda p,r:(np.cross(r-p,Q-p)*N).sum(1)>=-1e-9;m=i(A,B)&i(B,C)&i(C,A)&(y>-.7);o.append(y[m].min() if m.any() else 9)
+    return o
 def check(name):
     d=json.load(open(f'{OUT}/{name}.json'));bad=[];notes=[];say=lambda *a:bad.append(' '.join(map(str,a)));out=Polygon(d['outline']);B=d['budget'];mb=texture_mb(B['textures'])
     tri=len(np.load(f'{OUT}/{name}.npz')['pos0'])//3+sum(len(np.load(f'{OUT}/models/{i[0]}.npz')['pos0'])//3 for i in d['instances'])
@@ -68,8 +77,16 @@ def check(name):
     if far(d['spawn']['x'],d['spawn']['y'])>.01:say('spawn point is blocked')
     # ---- the door against the building
     b=building(d['record']);pl=d['place'];a=math.radians(pl['heading']);R=[np.array(p,float) for p in b['ring']];q=np.array([pl['x']-b['origin'][0],b['origin'][1]-pl['y']]);f=np.array([math.sin(a),math.cos(a)]);wd=d['door']['width'];note=''
-    od=outer_door(d) if d['access'].get('measured') else None
-    if od:
+    od=outer_door(d) if d['access'].get('measured') and not d.get('entry') else None
+    if d.get('entry'):                                                                               # a room high up, reached by lift: its street doors are checked instead
+        for e in d['entry']:
+            y=hit(d,e);t=float(np.median(y));note+=f"entry {e['name']} glass {t:+.2f} m; "
+            if abs(t)>.1:say('entry',e['name'],'is not on the glass of the outer model:',round(t,2))
+        for w_ in d['outer_windows']:
+            y=hit(d,dict(d['place'],x=pl['x']+w_['x']*math.cos(a),y=pl['y']+w_['x']*math.sin(a),width=w_['width']),(w_['z0']+w_['z1'])/2);t=float(np.median(y))
+            if abs(t-w_['glass'])>.1:say('window at',w_['x'],'is not where the outer model has its glass:',round(t,2))
+        note+=f"{len(d['outer_windows'])} windows on the outer glass"
+    elif od:
         note=f"outer door {od[1]:.2f}..{od[2]:.2f} m, wall plane {od[0]:+.2f} m"
         if abs(od[0])>.1 or max(abs(od[1]+wd/2),abs(od[2]-wd/2))>.1:say('door does not match the outer model:',note,'room',-wd/2,wd/2)
     else:
@@ -79,7 +96,12 @@ def check(name):
             if abs(m@f)>.985 and wd/2<=s<=np.hypot(*(v-u))-wd/2:t.append(abs((q-u)@m))
         note=f"on the surveyed outline, off by {min(t):.2f} m" if t else 'no outline wall here'
         if not t or min(t)>.1:say('door',note)
-    c,s=math.cos(a),math.sin(a);W=Polygon([(q[0]+x*c+y*s,q[1]-x*s+y*c) for x,y in d['outline']]);o=W.difference(Polygon(b['ring']).buffer(.05)).area
+    c,s=math.cos(a),math.sin(a);W=Polygon([(q[0]+x*c+y*s,q[1]-x*s+y*c) for x,y in d['outline']])
+    if d.get('porch'):                                                                               # a glazed porch the survey does not hold: allowed where the outer model has its glass
+        e=d['porch'];t=[y for z_ in(1.0,2.6) for y in hit(d,dict(pl,width=2*e['half']),z_)];note+=f", porch glass {np.median(t):+.2f} m"
+        if max(abs(y) for y in t)>.2:say('the outer model has no glass porch here:',np.round(t,2).tolist())
+        W=W.difference(Polygon([(q[0]+x*c+y*s,q[1]-x*s+y*c) for x,y in((-e['half'],-.1),(e['half'],-.1),(e['half'],e['depth']),(-e['half'],e['depth']))]))
+    o=W.difference(unary_union([Polygon(q) for q in [b['ring']]+(b.get('porches') or [])]).buffer(.05)).area
     if o>.05:say('room reaches',round(o,2),'m2 outside the building outline')
     for f in glob.glob(GEO+'/out/landmarks/*.npz'):                                                  # neighbours whose stairs or signs reach into the room
         i=os.path.basename(f)[:-4];n=building(i) if i!=d['record'] else None

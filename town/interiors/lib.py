@@ -9,7 +9,7 @@ import numpy as np
 H=os.path.dirname(os.path.abspath(__file__));GEO=os.path.join(H,'..','geo');OUT=os.path.join(H,'out')
 # slot: texture, smoothness, metallic, strength of the texture's grey (HDRP _DetailAlbedoScale; 1 if left out). The first five textures are of tex/, the next three of town/geo/tex.
 SLOTS=dict(grain=('grain',.42,0,.75),boards=('boards',.5,0),tile=('tile',.7,0),tin=('tin',.4,.1),weave=('weave',.1,0,.8),plaster=('stucco',.15,0,.28),brick=('brick',.18,0),concrete=('concrete',.3,0,.6),
- paint=(None,.45,0),gloss=(None,.82,0),metal=(None,.62,.85),chrome=(None,.9,1),leaf=(None,.35,0),pane=(None,.95,0),glow=(None,.5,0),print=('print',.3,0),sign=('sign',.25,0),decal=('decal',.35,0))
+ paint=(None,.45,0),gloss=(None,.82,0),metal=(None,.62,.85),chrome=(None,.9,1),leaf=(None,.35,0),pane=(None,.95,0),glow=(None,.5,0),print=('print',.3,0),sign=('sign',.25,0),decal=('decal',.35,0),mirror=(None,.97,1))
 NAMES=list(SLOTS)
 SCALE={**json.load(open(GEO+'/tex/scale.json')),**json.load(open(H+'/tex/scale.json'))}
 def shade(c,k):return '#'+''.join(f'{max(0,min(255,int(round(int(c[i:i+2],16)*k)))):02x}' for i in(1,3,5))
@@ -322,7 +322,7 @@ class Room:
             c,e=abs(math.cos(math.radians(turn))),abs(math.sin(math.radians(turn)));hx,hy=(w*c+d*e)/2,(w*e+d*c)/2;x0,y0,x1,y1=s.poly.bounds
             x,y=min(max(x,x0+hx+.03),x1-hx-.03),min(max(y,y0+hy+.03),y1-hy-.03)
             if s.poly.contains(box(x-hx,y-hy,x+hx,y+hy)):s.decal(n,x,y,w,d,turn,z=z);return True
-        t=90 if s.turn else 0;D=s.info['door'];lay('prints',.05,D.get('wall',.2)+1.75,1.15,2.3,180,.0049);lay(bare,0,D.get('wall',.2)+1.0,2.3*k**.5,1.5*k**.5,t)
+        t=90 if s.turn else 0;D=s.info['door'];X0,Y0,q0=D.get('at',(0,0,1));lay('prints',X0+.05,Y0+q0*(D.get('wall',.2)+1.75),1.15,2.3,180 if q0>0 else 0,.0049);lay(bare,X0,Y0+q0*(D.get('wall',.2)+1.0),2.3*k**.5,1.5*k**.5,t)
         for q in [q for q in s.spots if q['kind']=='stand']+s.acts:
             if all(math.hypot(q['x']-a,q['y']-b)>.85 for a,b in seen):seen.append((q['x'],q['y']));w=g.uniform(1.1,1.7)*k**.5;lay(bare,q['x'],q['y'],w,w*.66,t+g.uniform(-4,4),.0032+.0001*(len(seen)%5))
         for i,q in enumerate(q for q in s.spots if q['kind']=='sit' and q['z']<.9):
