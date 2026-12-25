@@ -7,9 +7,10 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)) + '/../' + d for d in
 import numpy as np, shapely
 from shapely.geometry import Polygon, LineString
 import ground as GR, pavement as PV, terrain as TR
-OUT = sys.argv[1]; S = .5; HALF = [2.85, 4.3, 5, 5.9, 7]
+OUT = sys.argv[1]; ONLY = sys.argv[2:]; S = .5; HALF = [2.85, 4.3, 5, 5.9, 7]
 R = json.load(open(GR.G + '/records/buildings.json')); roads = json.load(open(GR.STREAM + 'routes.bin'))['roads']
-for name, x0, y0, x1, y1 in (('downtown', -800, 1050, 60, 2060), ('umass-core', -1500, -560, -560, 460)):
+for name, x0, y0, x1, y1 in (('downtown', -800, 1050, 60, 2060), ('umass-core', -1500, -560, -560, 460), ('malls', -3500, 3200, -2400, 4350)):
+    if ONLY and name not in ONLY: continue
     X, Y = np.meshgrid(np.arange(x0 + S / 2, x1, S), np.arange(y0 + S / 2, y1, S)); asph = np.zeros(X.shape, bool); walk = asph.copy()
     I, J = np.floor(X / GR.CELL).astype(int), np.floor(Y / GR.CELL).astype(int); PV._load(); owned = 0
     for i in range(I.min(), I.max() + 1):
