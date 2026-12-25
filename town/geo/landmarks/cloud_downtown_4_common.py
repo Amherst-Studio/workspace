@@ -382,3 +382,14 @@ def solar(m,zf,u0,u1,v0,v1,nu,nv,up=.12,color='#1f2a38'):
             a,b,c,d=u0+i*du+.015,u0+(i+1)*du-.015,v0+j*dv+.015,v0+(j+1)*dv-.015
             m.poly([Z(a,c,up),Z(b,c,up),Z(b,d,up),Z(a,d,up)],'glass',color)
             for p,r in (((a,c),(b,c)),((b,c),(b,d)),((b,d),(a,d)),((a,d),(a,c))):m.poly([Z(*p,up-.05),Z(*r,up-.05),Z(*r,up),Z(*p,up)],'metal','#a3a7a8')
+
+class Flat:
+    """A piece of wall frame with its own upper edge, to hang bargeboards on a gable that is only part of a wall."""
+    def __init__(s,f,top):s.top=top;s.ends=(top[0][0][0],top[-1][1][0]);s.poly=f.poly;s.tube=f.tube;s.box=f.box
+
+def bar(f,a,b,w,d,color,t=.07,slot='wood'):
+    """Straight board between two points (x,z), its face d metres out, t thick, seen from both sides."""
+    if b[0]<a[0]:a,b=b,a
+    l=math.dist(a,b);n=(-(b[1]-a[1])/l*w/2,(b[0]-a[0])/l*w/2);C=[(a[0]-n[0],a[1]-n[1]),(b[0]-n[0],b[1]-n[1]),(b[0]+n[0],b[1]+n[1]),(a[0]+n[0],a[1]+n[1])]
+    f.poly([(x,-d,z) for x,z in C],slot,color);f.poly([(x,-d+t,z) for x,z in C[::-1]],slot,color)
+    for s,u in zip(C,C[1:]+C[:1]):f.poly([(s[0],-d,s[1]),(s[0],-d+t,s[1]),(u[0],-d+t,u[1]),(u[0],-d,u[1])],slot,shade(color,.92))
