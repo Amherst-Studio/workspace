@@ -172,7 +172,7 @@ def grill(m,x,y,z):
     m.box(x-.3,x+.3,y-.2,y+.2,z+.55,z+.95,'metal','#2f3233','');[m.box(x+i-.03,x+i+.03,y-.18,y+.18,z,z+.55,'metal',DK,'du') for i in (-.24,.24)]
 def dish(m,x,y,z,a):
     """Satellite dish on a short arm, facing a (radians)."""
-    c,s=math.cos(a),math.sin(a);m.tube((x,y,z),(x,y,z+.35),.025,n=4,slot='metal',color=METAL,caps=False);m.tube((x+c*.02,y+s*.02,z+.42),(x+c*.12,y+s*.12,z+.47),.07,.27,n=8,slot='metal',color='#c9cbc9')
+    c,s=math.cos(a),math.sin(a);m.tube((x,y,z),(x,y,z+.35),.025,n=4,slot='metal',color=METAL,caps=False);m.tube((x+c*.02,y+s*.02,z+.42),(x+c*.12,y+s*.12,z+.47),.07,.25,n=8,slot='paint',color='#a3a6a4')
 def bike(m,x,y,z,a,c):
     k=Mesh()
     for u in (-.52,.52):
@@ -249,6 +249,7 @@ def porch(m,p,W_,zf,lod,P):
 def block(m,b,lod,P,plan):
     """plan(L,side,mid,wide) -> [(x, width, kind, n)] window columns of a wall; mid: the middle of the wall in u,v."""
     A=P['angle'];R0=uv(b['ring'],A);g=slope(R0,P['G'],P['seat']);sq=square(R0);W0=Polygon(sq).buffer(0).intersection(box(-60,-P['deep'][1],60,P['deep'][0]))
+    for k in P.get('cut',()):W0=W0.difference(box(*k))          # entrance canopies that the record counts as building
     W0=max(parts(W0.buffer(-.4,join_style=2).buffer(.4,join_style=2)),key=lambda p:p.area) if P.get('smooth') else max(parts(W0),key=lambda p:p.area)
     W_=S.geometry.polygon.orient(W0.buffer(-P['inset'],join_style=2).simplify(.06));C=list(W_.exterior.coords)[:-1];n=len(C)
     G=roof_planes(P);zf=top_of(G);dv=(P['roof']['s'][1]-P['roof']['n'][1])/(P['roof']['s'][0]+P['roof']['n'][0]);ov=P['over']
@@ -275,7 +276,9 @@ def block(m,b,lod,P,plan):
                 ops.append(O(x,w,z+.02,z+2.02,'slide',n=2,id=k+j*13));taken.append((x-w/2-.12,x+w/2+.12,z,z+2.1))
         H=P['win'];jul=[];rh=lambda x:next((za+(zb-za)*(x-a)/(b-a) for (a,za),(b,zb) in zip(T,T[1:]) if a<=x<=b),tp);low_=lambda a,b:min([rh(a),rh(b)]+[z for x,z in T if a<x<b])
         for x,w,kind,nn in plan(L,s,mid):
+            u_=p0[0]+x*ux;pl=any(v[0]==s and v[1]<u_<v[2] for v in P.get('plain',()));K0=(w,kind)
             for j,z in enumerate(Fw):
+                w,kind=(1.5,'win') if pl and j==0 and K0[1]=='slide' else K0      # a window where a door would open on a ramp
                 a,c=(z+.02,z+2.02) if kind=='slide' else (z+H[0],z+H[1])
                 if a<base(x-w/2,x+w/2)+(.15 if kind!='slide' else -.1) or c>low_(x-w/2-.1,x+w/2+.1)-.14 or x-w/2<.12 or x+w/2>L-.12:continue
                 if any(x-w/2<t[1] and x+w/2>t[0] and a<t[3] and c>t[2] for t in taken):continue
@@ -289,7 +292,7 @@ def block(m,b,lod,P,plan):
             x=X((x,mid[1]))
             if .3<x-w/2 and x+w/2<L-.3 and not any(x-w/2<t[1] and x+w/2>t[0] and z0<t[3] and z1>t[2] for t in taken) and P['half']>abs(mid[0]) and base(x-w,x+w)<z0-.1:ops.append(O(x,w,z0,z1,'hall',n=2))
         fl=F[1]-.32;gb=min(base(0,L)+.22,F[0]-.02);cm=cement if cement and cement>gb+.6 else gb
-        layers=[(cm,P['stonec'],P.get('cementslot','block') if cement else 'concrete'),(fl,low,'clapboard'),(99,wall_,'clapboard')]
+        layers=[(cm,P['stonec'],P.get('cementslot','block') if cement else 'concrete'),(fl,low,P.get('lowslot','clapboard')),(99,wall_,'clapboard')]
         near=lambda p:Point(p).buffer(.2).difference(W_).area/(.04*math.pi)>.6
         def fn(f,L):
             boards(f,L,foot,T,layers,ops,lod,P,(P['gable'],P.get('gableslot','wall_shingle')) if max(z for _,z in T)>tp+.6 else (wall_,'clapboard'))
@@ -317,13 +320,16 @@ def block(m,b,lod,P,plan):
                         bx(f,x-w/2-.35,x+w/2+.35,0,d.get('land',1.3),gz-.7,z-.015,CONC,'concrete','bd')
                         if z-gz>.25 and d.get('steps',1):stair(f,x,w+.5,z-.015,gz-.05,d.get('land',1.3),True,CONC)
                     if d.get('hood'):
-                        zz=o['z1']+.28;h=w/2+.4;f.poly([(x-h,-1.1,zz),(x+h,-1.1,zz),(x+h,0,zz+.42),(x-h,0,zz+.42)],'roof_asphalt',P['shingle']);f.poly([(x-h,-1.1,zz-.14),(x+h,-1.1,zz-.14),(x+h,-1.1,zz),(x-h,-1.1,zz)],'paint',tr);f.poly([(x-h,0,zz-.14),(x+h,0,zz-.14),(x+h,-1.1,zz-.14),(x-h,-1.1,zz-.14)],'paint',shade(tr,.9))
+                        zz=o['z1']+.24;hd=.55;h=w/2+.4;f.poly([(x-h,-hd,zz),(x+h,-hd,zz),(x+h,0,zz+.24),(x-h,0,zz+.24)],'roof_asphalt',P['shingle']);f.poly([(x-h,-hd,zz-.14),(x+h,-hd,zz-.14),(x+h,-hd,zz),(x-h,-hd,zz)],'paint',tr);f.poly([(x-h,0,zz-.14),(x+h,0,zz-.14),(x+h,-hd,zz-.14),(x-h,-hd,zz-.14)],'paint',shade(tr,.9))
                         for e in (-1,1):
-                            v=[(x+e*h,-1.1,zz-.14),(x+e*h,0,zz-.14),(x+e*h,0,zz+.42),(x+e*h,-1.1,zz)];f.poly(v if e>0 else v[::-1],'paint',tr)
+                            v=[(x+e*h,-hd,zz-.14),(x+e*h,0,zz-.14),(x+e*h,0,zz+.24),(x+e*h,-hd,zz)];f.poly(v if e>0 else v[::-1],'paint',tr)
                     bx(f,x+w/2+.16,x+w/2+.3,0,.13,o['z0']+1.65,o['z0']+1.92,'#e8dcae','lit_glass')
             for o,j in jul:                                     # shallow railings in front of the glass doors of the upper floors
                 x,w,z=(o['x0']+o['x1'])/2,o['x1']-o['x0'],o['z0']
-                if j==0:bx(f,x-w/2-.3,x+w/2+.3,0,1.5,ga(x)-.5,max(ga(x)+.05,z-.05),CONC,'concrete','bd');continue
+                if j==0:
+                    bx(f,x-w/2-.3,x+w/2+.3,0,1.5,ga(x)-.5,max(ga(x)+.05,z-.05),CONC,'concrete','bd')
+                    if z-.05-ga(x)>.27:bx(f,x-w/2-.1,x+w/2+.1,1.5,1.85,ga(x)-.5,(ga(x)+z-.05)/2,CONC,'concrete','bd')
+                    continue
                 h=1.0;c=P['rail'];dd=.22
                 bx(f,x-w/2-.12,x+w/2+.12,0,dd,z-.14,z-.02,tr,'paint','b');bx(f,x-w/2-.12,x+w/2+.12,dd-.05,dd,z+h-.05,z+h,c,'paint','');bx(f,x-w/2-.12,x+w/2+.12,dd-.04,dd-.01,z+.08,z+.12,c,'paint','lr')
                 for t in range(11):
@@ -337,7 +343,7 @@ def block(m,b,lod,P,plan):
                 for k in range(3):
                     if hsh(i,k,sd+2)>P.get('patch',.3):continue
                     x,z=.4+(L-2.6)*hsh(k,i,sd+4),(F[0]+.3)+(tp-F[0]-1.4)*hsh(i*3,k,sd+6);w,h=.9+1.1*hsh(k,sd,i),.36+.5*hsh(sd,i,k);z=round(z/.12)*.12
-                    if any(x<t[1]+.1 and x+w>t[0]-.1 and z<t[3]+.2 and z+h>t[2]-.2 for t in taken) or z<fl+.2 and z+h>fl-.05 or z<cm+.1:continue
+                    if any(x<t[1]+.1 and x+w>t[0]-.1 and z<t[3]+.2 and z+h>t[2]-.2 for t in taken) or z<fl+.2 and (z+h>fl-.05 or P.get('lowslot')) or z<cm+.1:continue
                     q(f,x,x+w,z,z+h,.01,mix(low if z<fl else wall_,'#ffffff' if hsh(i,sd,k)<.6 else '#6b6a60',.17),'clapboard')
             # downspouts beside the corners and at the long walls, not everywhere
             for x,k in ((.3,0),(L-.3,1),(L/2+.55,2)):
@@ -359,6 +365,13 @@ def block(m,b,lod,P,plan):
         for k in parts(t):
             flat(m,k,z,'concrete',P.get('pave','#b5ab9c'));o=S.geometry.polygon.orient(k);cc=list(o.exterior.coords)
             for a,c in zip(cc,cc[1:]):m.poly([(*a,z-.9),(*c,z-.9),(*c,z),(*a,z)],'concrete',CONC)
+    for p,q_,z in P.get('rails',()):railing(m,p,q_,z,lod,P['rail'],step=.3)
+    for u0,u1,v0,v1,z0,z1 in P.get('ramps',()):                # ramp along the wall, z0 at u0
+        m.poly([(u0,v0,z0),(u1,v0,z1),(u1,v1,z1),(u0,v1,z0)],'concrete',P.get('pave','#b5ab9c'));m.poly([(u0,v0,z0-1),(u1,v0,z1-1),(u1,v0,z1),(u0,v0,z0)],'concrete',CONC);m.poly([(u1,v1,z1-1),(u0,v1,z0-1),(u0,v1,z0),(u1,v1,z1)],'concrete',CONC)
+        if lod:continue
+        for v in (v0+.08,v1-.08):
+            m.tube((u0+.1,v,z0+.9),(u1,v,z1+.9),.03,n=5,slot='metal',color=DK,caps=False)
+            for k in range(4):x=u0+.12+(u1-u0-.2)*k/3;z=z0+(z1-z0)*(x-u0)/(u1-u0);m.tube((x,v,z-.1),(x,v,z+.9),.025,n=4,slot='metal',color=DK,caps=False)
     # roof: vent pipes along the ridge line, measured stubs
     if lod:return
     for u,v,h in P['vents']:vent(m,u,v,zf(u,v)-.05,.09 if h<.6 else .16,h)
