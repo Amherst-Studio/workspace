@@ -1,0 +1,16 @@
+{
+ "id": "toa-16782",
+ "name": "Ginger Garden, Northampton Road, Amherst",
+ "looked_up": "2026-12-25",
+ "model": "unchanged, no name shown on it",
+ "features": {
+  "name": {"basis": "inferred", "source": "listed on this road by the Big Y plaza; the record is the restaurant building there"},
+  "look of walls and front": {"basis": "guessed", "source": "no picture found"}
+ },
+ "sources": {
+  "listing": "https://visithampshirecounty.com/places/ginger-garden"
+ },
+ "for_the_owner": [
+  "A picture of the front."
+ ]
+}
