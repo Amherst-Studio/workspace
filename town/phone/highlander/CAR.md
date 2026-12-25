@@ -31,3 +31,10 @@ The licence plate is Massachusetts style with a made-up number, never the one in
 - Seats grey leather, a little shiny, with seams; rounded shoulders seen from behind
 
 Not seen: back seats, boot, dials from close, driver's door card.
+
+## Back and left side, from the owner's third picture
+(Rear left, some 15 m away, sun; people in it, stays out of git.)
+- Tailgate in one piece, hinged at the roof and open: light grey inner lining, dark cargo space, struts at the sides; a clear plastic box with clothes and odds and ends in the back
+- Rear lamps wrap round the corner, high up at the window line, red with a clear part; body-coloured bumper with a dark step on top; red paint lighter and redder in full sun than in the first picture
+- Left side: dark door frames, dark tinted rear side window, roof rails with cross bars, moulding along the doors
+- Wheels: silver, five wide spokes with rounded openings between them
