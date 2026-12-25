@@ -45,7 +45,7 @@ def draw(m,b,lod,pieces):
                     if lo+.8<v<hi-.8 and not(s=='W' and abs(v+15)<2.6) and not(s=='E' and (v<-24 or abs(v+11.6)<1.6 or v>-1)):o.append(sash(X(v)))
                     if lo+.8<v<hi-.8 and not(s=='W' and abs(v+15)<1.6) and (round((v+27.5)/3.2)%2):ha.append((X(v),1.0,3.1,1.0))
                 bd=[(X(-15.0),3.4,3.0)] if s=='W' else [(X(-11.6),1.7,2.3)]
-            elif s=='S':
+            elif s=='S' and L>9:
                 bd=[(X(6.25),3.6,3.3)];ha=[(X(6.25),1.7,5.0,1.9)];o=[sash(X(u)) for u in (2.6,9.9)]+[sash(X(u),5.2,.9,1.1) for u in (4.0,8.5)]
         elif n=='north':
             if s=='N':
