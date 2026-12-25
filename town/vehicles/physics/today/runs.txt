@@ -1,0 +1,27 @@
+# name car push(m/s) surface(-1 asphalt,1 gravel,2 grass,3 sand) wet; seconds gas turn handbrake; ...
+launch coupe 0 -1 0; 32 1 0 0
+stop-dry coupe 27.78 -1 0; 6 -1 0 0
+stop-wet coupe 27.78 -1 1; 7 -1 0 0
+stop-gravel coupe 16.67 1 0; 6 -1 0 0
+stop-grass coupe 16.67 2 0; 6 -1 0 0
+lift coupe 25 -1 0; 6 0 0 0; 3 1 0 0
+corner coupe 14 -1 0; 1 0.5 1 0; 1 0.5 0 0; 1.5 1 -1 0; 2 0 0 0
+handbrake coupe 12.5 -1 0; 0.08 0 1 0; 0.9 0 1 1; 0.8 0 0 0; 2 1 0 0
+powerslide coupe 8.5 -1 0; 2.4 1 1 0; 3 0.3 0 0
+trail coupe 19 -1 0; 1.4 0.5 1 0; 0.7 -1 1 0; 2 0 0 0
+reverse coupe 0 -1 0; 4 -1 0 0; 2 -1 1 0; 3 1 0 0
+grass coupe 14 2 0; 1.2 0 1 1; 2 1 0 0
+rest coupe 0 -1 0; 10 0 0 0
+launch roadster 0 -1 0; 32 1 0 0
+stop-dry roadster 27.78 -1 0; 6 -1 0 0
+stop-wet roadster 27.78 -1 1; 7 -1 0 0
+stop-gravel roadster 16.67 1 0; 6 -1 0 0
+stop-grass roadster 16.67 2 0; 6 -1 0 0
+lift roadster 25 -1 0; 6 0 0 0; 3 1 0 0
+corner roadster 14 -1 0; 1 0.5 1 0; 1 0.5 0 0; 1.5 1 -1 0; 2 0 0 0
+handbrake roadster 12.5 -1 0; 0.08 0 1 0; 0.9 0 1 1; 0.8 0 0 0; 2 1 0 0
+powerslide roadster 8.5 -1 0; 2.4 1 1 0; 3 0.3 0 0
+trail roadster 19 -1 0; 1.4 0.5 1 0; 0.7 -1 1 0; 2 0 0 0
+reverse roadster 0 -1 0; 4 -1 0 0; 2 -1 1 0; 3 1 0 0
+grass roadster 14 2 0; 1.2 0 1 1; 2 1 0 0
+rest roadster 0 -1 0; 10 0 0 0
