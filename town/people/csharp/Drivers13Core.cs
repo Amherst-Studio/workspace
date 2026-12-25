@@ -152,7 +152,7 @@ namespace Amherst
         {
             int g = roads.lamp[edge]; if (g < 0) return 0; int ph = lampPhase[g], ax = roads.axis[edge]; float t = lampTime[g]; if (ph >> 1 != ax) return 2; bool lefts = (ph & 1) == 0; if (lefts && !left) return 2; float green = lampNext[g] == 255 ? 999 : 0; return green > 0 ? 0 : t < Yellow ? 1 : 2;
         }
-        const float Patience = 9, Turn = 7, Yellow = 3.5f, AllRed = 1.8f;
+        const float Patience = 9, Turn = 7, Yellow = 3.5f, AllRed = 1.2f;
         void Lamps()
         {
             for (int g = 0; g < roads.lamps; g++)
@@ -161,8 +161,8 @@ namespace Amherst
                 lampTime[g] += Dt; for (int k = 0; k < 4; k++) lampAsk[g * 4 + k] = Math.Max(0, lampAsk[g * 4 + k] - Dt); int ph = lampPhase[g];
                 if (lampNext[g] == 255)
                 {
-                    // green: at least 7 s, at most 24 (a left turn's own green 5 to 10); it ends early when nobody else comes on it
-                    float t = lampTime[g], least = (ph & 1) == 0 ? 5 : 7, most = (ph & 1) == 0 ? 10 : 24; int next = -1; for (int k = 1; k < 4; k++) { int q = (ph + k) & 3; if (lampAsk[g * 4 + q] > 0) { next = q; break; } }
+                    // green: at least 7 s, at most 40 (a left turn's own green 5 to 10); it ends early when nobody else comes on it
+                    float t = lampTime[g], least = (ph & 1) == 0 ? 5 : 7, most = (ph & 1) == 0 ? 10 : 40; int next = -1; for (int k = 1; k < 4; k++) { int q = (ph + k) & 3; if (lampAsk[g * 4 + q] > 0) { next = q; break; } }
                     if (next < 0 && ph != 1) next = 1; if (next >= 0 && t > least && (t > most || lampAsk[g * 4 + ph] <= 0)) { lampNext[g] = (byte)next; lampTime[g] = 0; }
                 }
                 else if (lampTime[g] > Yellow + AllRed) { lampPhase[g] = lampNext[g]; lampNext[g] = 255; lampTime[g] = 0; }
@@ -423,7 +423,7 @@ namespace Amherst
                 }
             }
         }
-        void Ask(int e, bool left, int i) { int g = roads.lamp[e]; if (g < 0) return; int p = roads.axis[e] * 2 + 1; lampAsk[g * 4 + p] = 1.5f; if (left && wait[i] > 7) lampAsk[g * 4 + p - 1] = 1.5f; }
+        void Ask(int e, bool left, int i) { int g = roads.lamp[e]; if (g < 0) return; int p = roads.axis[e] * 2 + 1; lampAsk[g * 4 + p] = 1.5f; if (left && wait[i] > 3) lampAsk[g * 4 + p - 1] = 1.5f; }
 
         void Move(int i)
         {
