@@ -119,3 +119,16 @@ def verandah(m,P,z0,z1,lod,gaps=(),color=WHITE,r=.09,kind='post',rail=True,step=
                 for g0,g1 in gaps:cut=[(p,q_) for c0,c1 in cut for p,q_ in ((c0,min(c1,g0-s0)),(max(c0,g1-s0),c1)) if q_-p>.25]
                 for c0,c1 in cut:balustrade(m,at_(c0),at_(c1),z0+.04,h,color)
         s0+=L
+
+def arc(cu,cv,r,a0,a1,n):
+    """Points on a circle, angles in degrees counter-clockwise from +u."""
+    return [(cu+r*math.cos(math.radians(a0+(a1-a0)*i/n)),cv+r*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
+
+def curved(m,cu,cv,r0,r1,a0,a1,n,z0,z1,color=WHITE,slot='wood',top=False):
+    """Curved beam between the radii r0 < r1 (a0 < a1, counter-clockwise)."""
+    I,O=arc(cu,cv,r0,a0,a1,n),arc(cu,cv,r1,a0,a1,n)
+    for i in range(n):
+        a,b,c,d=O[i],O[i+1],I[i],I[i+1]
+        m.poly([(*a,z0),(*b,z0),(*b,z1),(*a,z1)],slot,color);m.poly([(*d,z0),(*c,z0),(*c,z1),(*d,z1)],slot,color)
+        m.poly([(*b,z0),(*a,z0),(*c,z0),(*d,z0)],slot,color)
+        if top:m.poly([(*a,z1),(*b,z1),(*d,z1),(*c,z1)],slot,color)
