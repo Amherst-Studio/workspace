@@ -7,6 +7,7 @@ MEASURED  laser scan of 2024: main roof 6.5 at the long edges and 6.3 in the mid
 SEEN      aerials of 2025: white membrane on the supermarket, dark on the south block, pale metal dock houses, fans on the condensers.
 READ      rebuilt 1998; Big Y and smaller tenants.
 INFERRED  Big Y is the part north of v=-31.2 (by size); shop wall 2.6 to 4 m behind the roof edge, under a covered walk.
+OPEN      boards without a known shop have the colour of the wall and no letters.
 GUESSED   wall colours and materials, windows, doors, posts, lamps; which portal bears the name. No picture of the front was found.
 """
 import math,os,sys
@@ -148,7 +149,7 @@ def front(m,lod):
     shop_wall(m,51.9,60.4,lod,shopfront(51.9,60.4,1))
     if not lod:
         for i in range(4):                                             # blank boards over the south shops
-            v=-54+22.8*(i+.5)/4;m.box(27.6,27.68,v-2.1,v+2.1,4.05,4.6,'paint',WHT,'l')
+            v=-54+22.8*(i+.5)/4;m.box(27.6,27.68,v-2.1,v+2.1,4.05,4.6,'stucco',CR,'l')
 
 def portal(m,v0,v1,uf,lod,name):
     c=(v0+v1)/2;a,b=v0+1.3,v1-1.3;h0,h1=c-3.5,c+3.5;ub=23.4;ud=uf-1.5;g=.05;OP=3.7+g
@@ -182,7 +183,7 @@ def portal(m,v0,v1,uf,lod,name):
         m.box(uf,uf+.1,h0-.2,h1+.2,OP,OP+.28,'stucco',WHT,'l')
         for y in (h0-.6,h1+.6):m.box(uf,uf+.2,y-.14,y+.14,2.6,3.05,'lit_glass','#e8dcae','l')
     if name:sign(m,name,uf,c,5.6,1.3,math.pi/2,.14,'paint','#b3262d',lod=lod)
-    else:m.box(uf,uf+.08,c-3.0,c+3.0,5.45,6.95,'paint',WHT,'l')
+    else:m.box(uf,uf+.08,c-3.0,c+3.0,5.45,6.95,'stucco',CR,'l')
 
 def pavilion(m,lod):
     u0,u1,v0,v1=22.7,28.6,-77.3,-54.0;T=7.15
@@ -195,7 +196,7 @@ def pavilion(m,lod):
     flat(m,[(i,a),(u1,v0),(u1,v1),(i,b)],T,WHT,'metal');flat(m,[(u0,v0),(u1,v0),(i,a),(u0,a)],T,WHT,'metal');flat(m,[(u0,b),(i,b),(u1,v1),(u0,v1)],T,WHT,'metal')
     for y0,y1 in ((v0,a),(b,v1)):pu(m,u0,box2(y0,y1,5.7,T),CR,s=-1)
     pu(m,u0,box2(a,b,5.7,5.8),SIDE,s=-1)
-    m.box(u1,u1+.08,-70.5,-60.8,4.3,6.1,'paint',WHT,'l')
+    m.box(u1,u1+.08,-70.5,-60.8,4.3,6.1,'stucco',CR,'l')
     if not lod:m.box(u1,u1+.3,-69.0,-62.3,3.25,3.45,'metal',WHT,'l')
 
 # ------------------------------------------------------------ things on the roofs

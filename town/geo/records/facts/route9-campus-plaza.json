@@ -41,6 +41,10 @@
    "basis": "read",
    "source": "OpenStreetMap (src/map.json); broker's page names both"
   },
+  "boards of the small shops": {
+   "basis": "open",
+   "source": "wall colour, no letters: Liquors 44 is a tenant (newspaper, directory), its place in the row was not found; no other small shop was found by name"
+  },
   "roof units, condensers, raised roof boxes": {
    "basis": "seen",
    "source": "aerials 2023; heights from the laser scan"
@@ -72,10 +76,12 @@
   "tenants": "https://gazettenet.com/2024/01/19/new-development-possible-next-to-hadley-shopping-center-53727183/"
  },
  "closed_or_empty": [
+  "liquors44.com: refused",
+  "yellowpages.com and hampshireneuro.com: name or mention the plaza, no picture, no order of the shops",
   "rebusinessonline.com article on the plaza: no picture",
   "nerej.com/pdf/53703: page not found"
  ],
  "for_the_owner": [
-  "A picture of the front: wall colour, the fields under the two copper roofs, which small shops are open today and their signs (all small boards are left blank)."
+  "A picture of the front: wall colour, the fields under the two copper roofs, which small shops are open today and their signs (their boards have the wall colour and no letters). Where in the row is Liquors 44?."
  ]
 }

@@ -13,6 +13,7 @@ SEEN      state aerial pictures 2014, 2019, 2021, 2023, 2025: copper-coloured ro
 READ      the names: T.J. Maxx in the west box and Stop & Shop between the pyramids (OpenStreetMap, src/map.json; broker's page).
 INFERRED  covered walk behind the front edge of the east shops (the kerb runs right along the roof edge); doors under the pyramids and in
           the forward bay; the lettering on the long signboard and on the forward bay.
+OPEN      boards without a known shop have the colour of the wall and no letters. Liquors 44 is in the plaza too, its place is not known.
 GUESSED   wall colours and materials, shop windows, posts, doors at the back. No public picture of the front was found.
 """
 import math,os,sys
@@ -123,7 +124,7 @@ def porch(m,u0,u1,vf,vw,ze,sl,vb,lod,bow):
         if lod:return
         for x in (0,L-2.1):
             bx(f,x,x+2.1,0,.1,FOOT,g+.9,BLK,'block','bd');bx(f,x+.02,x+2.08,0,.07,g+.9,g+1.02,WHT2,'stone','b')
-        bx(f,1.4,L-1.4,0,.14,5.2,7.2,WHT,'paint','b');bx(f,0,L,0,.09,ze-.62,ze-.32,WHT2,'stucco','b')
+        bx(f,1.4,L-1.4,0,.14,5.2,7.2,CR,'stucco','b');bx(f,0,L,0,.09,ze-.62,ze-.32,WHT2,'stucco','b')
         for s in (-1,1):                                                       # frames of the sliding doors
             x=L/2+s*1.75
             for t in (-1.2,1.2):bx(f,x+t-.06,x+t+.06,-1.45,-1.36,g,g+2.4,DK,'metal','bd')
@@ -247,7 +248,7 @@ def shops(m,lod):
     face(m,(26.3,vf),(92.9,vf),fascia)
     m.poly([(92.9,vf+.3,3.95),(26.3,vf+.3,3.95),(26.3,vf+.3,6.1),(92.9,vf+.3,6.1)],'stucco',CR2);m.poly([(26.3,vf,6.1),(92.9,vf,6.1),(92.9,vf+.3,6.1),(26.3,vf+.3,6.1)],'metal',WHT2)
     for a,b in BOARDS:
-        m.box(a,b,vf-.18,vf+.45,4.3 if not lod else 4.5,7.02,'paint',WHT,'')
+        m.box(a,b,vf-.18,vf+.45,4.3 if not lod else 4.5,7.02,'stucco',CR,'')
         if not lod:m.box(a-.06,b+.06,vf-.24,vf+.5,6.9,7.06,'metal',WHT2,'')
     # the next part: board 7.1 m high before a low roof
     a,b=92.9,131.5;v2=-17.3
@@ -255,7 +256,7 @@ def shops(m,lod):
         q(f,0,L,4.05,7.1,0,CR,'stucco')
         if lod:return
         bx(f,0,L,0,.08,6.9,7.12,WHT2,'metal','b');bx(f,0,L,0,.05,4.05,4.25,WHT2,'stucco','b')
-        for i in range(4):x=L*(i+.5)/4;bx(f,x-3.6,x+3.6,0,.1,4.7,6.3,WHT,'paint','b')
+        for i in range(4):x=L*(i+.5)/4;bx(f,x-3.6,x+3.6,0,.1,4.7,6.3,CR,'stucco','b')
     face(m,(a,vf),(b,vf),long)
     m.box(a,b,vf,vf+.3,4.05,7.1,'stucco',CR2,'f');flat(m,rect(a,b,vf+.3,v2),4.92,TAR)
     m.poly([(a,v2,4.05),(b,v2,4.05),(b,vf+.3,4.05),(a,vf+.3,4.05)],'paint',WHT2)
@@ -280,7 +281,7 @@ def shops(m,lod):
     flat(m,rect(X,Y,vs,27.1),8.72,TAR)
     # end shop
     E1=145.2
-    edge(m,(Y,v2),(E1,v2),8.35,CR,lod,ops(Y,0,[(133,144.6)]),extra=lambda f,L:(bx(f,1.2,L-1.2,0,.1,5.3,7.5,WHT,'paint','b'),bx(f,0,L,0,.9,4.35,4.6,WHT2,'metal','b')))
+    edge(m,(Y,v2),(E1,v2),8.35,CR,lod,ops(Y,0,[(133,144.6)]),extra=lambda f,L:(bx(f,1.2,L-1.2,0,.1,5.3,7.5,CR,'stucco','b'),bx(f,0,L,0,.9,4.35,4.6,WHT2,'metal','b')))
     m.box(Y,E1,v2,v2+.35,6.85,8.35,'stucco',CR2,'fd')
     edge(m,(E1,v2),(E1,27.2),6.85,CR2,lod,lambda L:[] if lod else [glass(4.35,3.2,2.0,4.2,2)],slot='block',base=False,extra=lambda f,L:(back(f,14,1.5),back(f,34,1.3)))
     edge(m,(E1,27.2),(Y,27.2),6.85,CR2,lod,slot='block',base=False);flat(m,rect(Y,E1,v2+.3,27.2),6.77,TAR)
