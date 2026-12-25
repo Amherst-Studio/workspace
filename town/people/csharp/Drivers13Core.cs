@@ -209,6 +209,8 @@ namespace Amherst
                     if (last) break;
                 }
         }
+        /// Is way o, s metres in, still nearer than r to way t, which left the same lane?
+        bool Near(int o, int t, float s, float r) { if (s < 3.5f) return true; if (s > 16) return false; roads.At(o, s, out float x, out float y, out _, out _); roads.At(t, Math.Min(s, roads.len[t]), out float u, out float w, out _, out _); return (x - u) * (x - u) + (y - w) * (y - w) < r * r; }
         /// Car j may still have to stop for people before it is past place k of its way and out of car i's.
         bool Hindered(int j, int k)
         {
@@ -306,7 +308,7 @@ namespace Amherst
                     for (int q = roads.onFirst[t]; q < roads.onFirst[t + 1] && crossings < 24; q++) AddCross(ref crossings, d + roads.onS[q], q, t, false);
                     if (d < 28 && (roads.kind[t] == Roads13.Left || roads.kind[t] == Roads13.Right)) turnSoon = true;
                     // others who leave the same lane another way are before me until they are off it
-                    if (claimHead.Length > 0) for (int w = roads.outFirst[roads.a[t]]; w < roads.outFirst[roads.a[t] + 1]; w++) { int o = roads.outList[w]; if (o == t) continue; for (int q = trackHead[o]; q >= 0; q = trackNext[q]) { int j = trackCar[q]; if (j == i || trackRear[q] > 3.5f || (k == at[i] && trackFront[q] <= s[i])) continue; Follow(i, ref a, d + trackRear[q], v[j], ref because); } }
+                    if (claimHead.Length > 0) for (int w = roads.outFirst[roads.a[t]]; w < roads.outFirst[roads.a[t] + 1]; w++) { int o = roads.outList[w]; if (o == t) continue; for (int q = trackHead[o]; q >= 0; q = trackNext[q]) { int j = trackCar[q]; if (j == i || (k == at[i] && trackFront[q] <= s[i]) || !Near(o, t, trackRear[q], (car.width + roads.vehicle[kindOf[j]].width) / 2 + .3f)) continue; Follow(i, ref a, d + trackRear[q], v[j], ref because); } }
                     int mine = claim[b + k];
                     if (mine > 0) for (int q = roads.touchFirst[t]; q < roads.touchFirst[t + 1]; q++)
                         {

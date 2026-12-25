@@ -624,10 +624,11 @@ namespace Amherst
 
         void Aim(int i, float ahead, out float fore, out float side)
         {
-            int p = bodyOf[i], n = party[p].rn; float q = s[i] + ahead; OnWay(p, q, out var x, out var y, out var dx, out var dy, out var w, out _); if (!careless && Math.Abs(round[i]) > .01f && Math.Abs(latNow - Lane(i, halfNow) - round[i]) > .5f) { q = s[i] + Clamp(room[i] - 1.75f, -1, .3f); OnWay(p, q, out x, out y, out dx, out dy, out w, out _); }      // first sideways, then on
+            int p = bodyOf[i], n = party[p].rn; float q = s[i] + ahead; OnWay(p, q, out var x, out var y, out var dx, out var dy, out var w, out _); if (!careless && (Math.Abs(round[i]) > .01f || aslant[i]) && Math.Abs(latNow - Lane(i, halfNow) - round[i]) > .5f) { q = s[i] + Clamp(room[i] - 1.75f, -1, .3f); OnWay(p, q, out x, out y, out dx, out dy, out w, out _); }      // first sideways, then on
             float o = (Lane(i, Math.Min(w, halfNow + .3f)) + round[i]) * Math.Max(Clamp((n - 1 - q) / 1.6f, 0, 1), party[p].n > 1 ? .8f : .25f);
             x = x - dy * o - world.now[i].x; y = y + dx * o - world.now[i].y; fore = x * cosH[i] + y * sinH[i]; side = -x * sinH[i] + y * cosH[i];
         }
+        readonly bool[] aslant = new bool[N];      // my line is free, but something stands between it and me: sideways first
         readonly float[] farS = new float[N], noGain = new float[N];      // the farthest place on the way, and how long nobody got beyond it
         float halfNow, latNow; readonly float[] lo = new float[8], hi = new float[8];
         public void See()
@@ -700,7 +701,7 @@ namespace Amherst
                                 // on the way back to my line after going round a car: the whole strip between here and there counts
                                 float u1 = u, u2 = u, back = cross && round[i] == 0 && !careless ? lane - latNow : 0; if (Math.Abs(back) > .5f) { float e = u - Clamp(back, -3, 3) / det; u1 = Math.Min(u, e); u2 = Math.Max(u, e); if (u1 < nose && u2 > -tail || cv >= .6f) tta = Until(u1 - nose, cv, k); }
                                 float wide = 1.5f + Clamp(.15f * u, 0, 5);
-                                if (m > -wide && m < el + wide && u2 > -tail && tta < 14 && !((o.intent == Intent13.Yield || o.intent == Intent13.MyTurn && cross) && u1 > nose))
+                                if (m > -wide && m < el + wide && u2 > -tail && tta < 14 && !((o.intent == Intent13.Yield || o.intent == Intent13.MyTurn && cross) && (u1 > nose || !careless && cross && cv < .3f)))
                                 {
                                     float din = m - me - 1.2f, tin = Math.Max(din, 0) / walk, tout = (m - me + 1.2f) / walk, rear = (u2 + tail) / Math.Max(cv, .5f);
                                     if (tta < tout + habits.late && rear > tin - habits.early) { bool beside = u1 < nose + .7f && m - me > .9f; if (din <= 0 && !beside) inside = true; if (beside) pinned = true; if (din < habits.line + brake || !cross && dk < habits.kerb + brake) stop = true; }
@@ -714,14 +715,14 @@ namespace Amherst
                     if (key < key1) { key2 = key1; car2 = car1; gap2 = gap1; bad2 = bad1; key1 = key; car1 = k; gap1 = bad ? gap : 6; bad1 = bad; } else if (key < key2) { key2 = key; car2 = k; gap2 = bad ? gap : 6; bad2 = bad; }
                 }
             }
-            float goal = 0; room[i] = space;
+            float goal = 0; room[i] = space; bool free = true;
             if (blocks > 0 && !careless && (cross || dk < 2.6f))
             {
                 // my own line is free and nothing stands between here and there: back to it. Otherwise the nearest free line.
-                bool open = true; float from = Math.Min(latNow, lane), upto = Math.Max(latNow, lane); for (int j = 0; j < blocks && open; j++) open = hi[j] < from + .3f || lo[j] > upto - .3f || hi[j] <= lane && hi[j] < latNow + .5f || lo[j] >= lane && lo[j] > latNow - .5f; for (int j = 0; j < blocks && open; j++) open = !(lane > lo[j] + .01f && lane < hi[j] - .01f);
-                float least = 1e9f; if (!open) for (int k = -1; k < 2 * blocks; k++) { float to = k < 0 ? lane : (k & 1) == 0 ? lo[k >> 1] : hi[k >> 1]; bool shut = Math.Abs(to) > 5.5f; for (int j = 0; j < blocks && !shut; j++) shut = to > lo[j] + .01f && to < hi[j] - .01f; float d = Math.Abs(to - latNow) + .3f * Math.Abs(to); if (!shut && d < least) { least = d; goal = to - lane; } }
+                bool open = true; free = false; float from = Math.Min(latNow, lane), upto = Math.Max(latNow, lane); for (int j = 0; j < blocks && open; j++) open = hi[j] < from + .3f || lo[j] > upto - .3f || hi[j] <= lane && hi[j] < latNow + .5f || lo[j] >= lane && lo[j] > latNow - .5f; for (int j = 0; j < blocks && open; j++) open = !(lane > lo[j] + .01f && lane < hi[j] - .01f);
+                free = open; float least = 1e9f; if (!open) for (int k = -1; k < 2 * blocks; k++) { float to = k < 0 ? lane : (k & 1) == 0 ? lo[k >> 1] : hi[k >> 1]; bool shut = Math.Abs(to) > 5.5f; for (int j = 0; j < blocks && !shut; j++) shut = to > lo[j] + .01f && to < hi[j] - .01f; float d = Math.Abs(to - latNow) + .3f * Math.Abs(to); if (!shut && d < least) { least = d; goal = to - lane; } }
             }
-            round[i] = goal;
+            round[i] = goal; aslant[i] = blocks > 0 && !free;
             kerb[i] = cross || ce < 0 ? 9 : dk; halt[i] = careless ? kerb[i] < 1.4f && danger[i] < .36f : stop && (pinned || !inside); reason[i] = halt[i] || kerb[i] < 2.6f && danger[i] < 5;
             if (!useNetwork) return;
             int z = i * Inputs; var I = input;
