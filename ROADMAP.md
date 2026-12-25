@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-25, 3:25 PM. Kept current at every release and whenever something moves in or out of a build.
+Updated 2026-12-25, 3:40 PM. Kept current at every release and whenever something moves in or out of a build.
 Times are only given where past work gives a basis for them (see the end).
 
 ## Sprint 14: preview in Applications since 2:46 PM
@@ -20,7 +20,7 @@ Owner's verdict: no noticeable jump in lighting, still looks like previs.
 
 | Order | Piece | State | What is missing |
 |---|---|---|---|
-| 1 | Phone and the maroon Highlander ride (owner's choice, Dec 25) | Merged onto Sprint 14, compiles; build and tests queued | The fixes for 12 failed checks have not run in the game yet |
+| 1 | Phone and the maroon Highlander ride (owner's choice, Dec 25) | Preview in Applications since 3:38 PM; 105 of 111 checks pass; no measurable slowdown | Rides from Hampshire Mall and the car park stop in the lane before the pin and the car does not leave; one jump when let out early; one overlap with a person at UMass |
 | 2 | One downtown block finished to GTA V level: the Subway and Bank of America corner. Road, brick, dirt, haze, reflections, lit windows, clutter, traffic | Not started | The owner approves the block before anything spreads to the rest of town |
 | 3 | Triumph at Cherry Lane, rideable | Model and riding physics done | Not started in the game: rider, crashes, walls |
 | 4 | Sports fields | Built | One build, three pictures, frame cost |
