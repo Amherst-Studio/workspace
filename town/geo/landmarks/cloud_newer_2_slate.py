@@ -4,13 +4,14 @@ Read: about 320,000 square feet, 623 beds, five storeys (OpenStreetMap), courtya
  brick on the side towards the campus, lap siding of two widths elsewhere, a raised link over the way into the courtyard (DiMella Shaffer).
 Measured in the public laser scan of 14 May 2024: flat roof 19.05 m above z=0 all over, a parapet, rows of roof units 1.5 to 2.7 m high along
  the middle of every wing, bent eastern wing, narrow link to it with ground returns under it (so it is open below), ground that rises 2.5 to 3 m towards the south and in the courtyard.
-The outline of the record lies 4.3 m east and 0.9 m south of the building in the scan; the model stands on the outline of the record.
+The outline of the record lies 4.3 m east and 0.9 m south of the building in the scan and in OpenStreetMap; the model stands at the place in the
+ scan (MOVE), because the paths of the game run round that place and would cross the building at the outline.
 Inferred: the brick covers the outer walls of the north wing and the north end of the eastern one; ground floor 4.9 m, four upper floors of 3.45 m; the glass fronts are on the north side, which faces Massachusetts Avenue.
 Invented: colours of the siding, columns under the link, width and rhythm of the windows, metal panels beside them, glass ends of the wings, entrances, canopies, lamps."""
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cloud_newer_common import *
 NAME,IDS='cloud_newer_2_slate',['ma-115540_904285']
-ORIGIN=(-915.28,614.63);ZERO=-24.7;A=17.6;SHIFT=(4.3,-.9)
+ORIGIN=(-915.28,614.63);ZERO=-24.7;A=17.6;SHIFT=(0.,0.);MOVE=(-4.3,.9)
 from json import load as _load
 _c=[p[2] for p in _load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','scan','ground-newer-2.json')))[IDS[0]]['corners_x_y_ground']]
 SEAT={IDS[0]:seat_of(_c,ZERO)}
@@ -18,8 +19,8 @@ BR='#5b4c48';BR2='#4c3f3c';ZN=['#b8b2a6','#aea89c','#c1bbb0'];DK='#2c3033';GLS=[
 SD='#7f878b';SD2='#5d6468';SD3='#b4b8b6';LINK=[(18.56,45.93),(28.26,45.93),(31.39,50.22),(20.09,50.34)]
 TOP=18.95;G1=4.9;H=3.45
 
-def draw(m,b,lod,pieces):
-    WALLS.clear();r=[(round(x,2),round(y,2)) for x,y in uv(b['ring'],A)];g=turned_ground(b['ring'],[z-ZERO for z in _c],A)
+def draw0(m,b,lod,pieces):
+    WALLS.clear();r=[(round(x,2),round(y,2)) for x,y in uv(b['ring'],A)];g_=turned_ground(b['ring'],[z-ZERO for z in _c],A);g=lambda u,v:g_(u+MOVE[0],v+MOVE[1])
     Z=tile(r,[('link',LINK,TOP,dict(par=.35,open=True,decks=('roof_membrane','#c9cbc7')))],('all',TOP,dict(par=.35,decks=('roof_membrane','#c9cbc7'))))
     def look(z,nb,L,s,p0,p1):
         t=(p1[0]-p0[0])/L,(p1[1]-p0[1])/L;gz=lambda x:g(p0[0]+t[0]*x+t[1]*.4,p0[1]+t[1]*x-t[0]*.4);seed=int(abs(p0[0]*3+p0[1]*7));mid=((p0[0]+p1[0])/2,(p0[1]+p1[1])/2)
@@ -49,7 +50,7 @@ def draw(m,b,lod,pieces):
                         x=(a+c)/2;f.box(x-.98,x+.98,-.22,-.05,z0,z0+2.45,'metal',DK,'bd')
                         for e in (-.93,.03):f.poly([(x+e+.07,-.23,z0+.1),(x+e+.83,-.23,z0+.1),(x+e+.83,-.23,z0+2.35),(x+e+.07,-.23,z0+2.35)],'glass',GLZ[3])
                     f.box(a-.1,c+.1,-1.5,0,G1-.72,G1-.52,'metal_panel',CU if i%2 else DK,'b')
-                    f.box(i*w+.02 if i else .02,i*w+.2,-.22,0,G1-1.6,G1-1.2,'lamp' if False else 'metal','#d9cfae','b')
+                    f.box(i*w+.02 if i else .02,i*w+.2,-.22,0,G1-1.6,G1-1.2,'metal','#d9cfae','b')
                 if not lod:bx(f,0,L,0,.08,G1-.12,G1+.1,BR2,'brick')
             elif end:                                                         # wing ends: lounges behind glass, bedrooms beside them
                 c=L/2;w=min(4.2,L*.3);z0=max(gz(c-w/2),gz(c+w/2))+.3;curtain(f,c-w/2,c+w/2,z0,TOP-.45,3,[v for j in range(4) for v in (G1+H*j-.4,G1+H*j+.1)],DK,GLZ,y=-.05,lod=lod,seed=seed,depth=.2)
@@ -88,5 +89,7 @@ def draw(m,b,lod,pieces):
         (-31,-23,-52.4,-51,1.4,2),(-22,-13.5,-52.4,-51,1.4,2),(-13,-8,-51.6,-49,2.5,1),(-3,2.5,-52.4,-51,1.4,1),(3.5,9.8,-52.4,-51,1.4,2)):f(u0,u1,v0,v1,h,n)
     for v,u,l,w,h,n in ((40.5,36.6,3,3.4,2.6,1),(35.1,40.8,6.5,3.6,3,0),(28,32,4.5,2,2,1),(20.5,31.5,8,1.4,1.4,0),(14,27.6,2.6,5.4,1.9,1),(6,31.2,6,1.4,1.4,0),(0,31.8,6,1.4,1.4,0),(-24.5,35.2,4.6,2.2,2,1),(-35,39,5,1.4,1.4,0),(-45,40.5,9,1.4,1.4,2)):
         k=Mesh();unit(k,-w/2,w/2,-l/2,l/2,TOP,TOP+h,lod=lod,fans=0,louvre=h>2.2);m.add(k,at=(u,v,0),yaw=math.radians(10 if v<12 else -13))
+def draw(M_,b,lod,pieces):
+    m=Mesh();draw0(m,b,lod,pieces);M_.add(m,at=(*MOVE,0))
 draw.angle=A
 build=turned(draw)
