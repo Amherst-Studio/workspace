@@ -117,3 +117,32 @@ def railing(m,a,b,z,h=1.05,color='#4a4e50',step=1.5,glass=None,wires=4):
     else:
         for i in range(wires):q_=z+.12+(h-.25)*i/max(1,wires-1);f.box(0,L,-.01,.01,q_,q_+.02,'metal',color,'lr')
     m.add(f,at=(a[0],a[1],0),yaw=math.atan2(b[1]-a[1],b[0]-a[0]))
+
+def seat_of(corners,zero):
+    """SEAT for a building with a record: the game puts z=0 of a model on its own datum (engine/terrain.py: corners and middles of the
+    outline), so this is what has to be added to stand the model's z=0 at the height zero. corners: ground heights at the corners."""
+    h=list(corners)+[(a+b)/2 for a,b in zip(corners,corners[1:]+corners[:1])];mean=sum(h)/len(h);return round(zero-min(mean+(max(h)-mean)*.6,min(h)+1.35),2)
+
+def flat_window(f,x0,x1,z0,z1,frame='#2f3437',glass='#3d5158',n=2,rail=None,hood=.0,side=0,color=None,slot='metal_panel',lod=0):
+    """Cheap window for long walls with hundreds of them: it stands on the wall instead of being cut into it. Dark plate, n panes, and
+    a thin metal frame that stands out on top and on one side (side -1 left, 1 right, 2 both)."""
+    q(f,x0,x1,z0,z1,.016,frame,'metal')
+    if lod:return
+    w=(x1-x0-.06)/n
+    for i in range(n):
+        a,b=x0+.06+i*w,x0+(i+1)*w
+        for c,d in ([(z0+.06,z1-.06)] if rail is None else [(z0+.06,z0+rail-.03),(z0+rail+.03,z1-.06)]):q(f,a,b,c,d,.03,glass,'glass')
+    if hood:
+        c=color or frame;f.box(x0-.05,x1+.05,-hood,0,z1,z1+.06,slot,c,'b')
+        for s,x in ((-1,x0-.05),(1,x1)):
+            if side in(s,2):f.box(x,x+.05,-hood,0,z0,z1,slot,c,'bdu')
+
+def outline(key,origin):
+    """Outline of a building in the map, in metres round origin (map x, y), and the game's ground at its corners (scan/ground-newer-2.json)."""
+    C=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','scan','ground-newer-2.json')))[key]['corners_x_y_ground']
+    return [(round(x-origin[0],2),round(origin[1]-y,2)) for x,y,_ in C],[z for *_,z in C]
+
+def doors(f,x,z0,w=1.9,h=2.45,frame='#2c3033',glass='#4e656d',d=.05):
+    """Glass double door in front of a glass wall."""
+    f.box(x-w/2,x+w/2,-d-.2,-d,z0,z0+h,'metal',frame,'bd')
+    for a,b in ((x-w/2+.08,x-.05),(x+.05,x+w/2-.08)):f.poly([(a,-d-.21,z0+.1),(b,-d-.21,z0+.1),(b,-d-.21,z0+h-.1),(a,-d-.21,z0+h-.1)],'glass',glass)

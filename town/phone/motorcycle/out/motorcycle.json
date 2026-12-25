@@ -1,0 +1,1567 @@
+{
+ "name": "motorcycle",
+ "kind": "motorcycle",
+ "like": "Triumph Bonneville T100, 865 cc, 2012, Cranberry Red and New England White",
+ "units": "m",
+ "axes": "x right, y forward, z up; origin on the ground midway between the axles",
+ "size": {
+  "length": 2.25,
+  "width": 0.86,
+  "height": 1.105,
+  "wheelbase": 1.493,
+  "seat_height": 0.775,
+  "rake_deg": 28,
+  "trail": 0.11,
+  "dry_kg": 205,
+  "wet_kg": 226
+ },
+ "mass": 226,
+ "centre_of_mass": [
+  0,
+  -0.03,
+  0.5
+ ],
+ "wheels": [
+  {
+   "part": "wheel_front",
+   "radius": 0.331,
+   "width": 0.1,
+   "tyre": "100/90-19",
+   "axle": [
+    0.0,
+    0.7465,
+    0.331
+   ]
+  },
+  {
+   "part": "wheel_rear",
+   "radius": 0.32,
+   "width": 0.13,
+   "tyre": "130/80-17",
+   "axle": [
+    0.0,
+    -0.7465,
+    0.32
+   ],
+   "driven": true
+  }
+ ],
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "fork",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.3992,
+    0.86
+   ],
+   "axis": [
+    0.0,
+    -0.4695,
+    0.8829
+   ],
+   "limits_deg": [
+    -32,
+    32
+   ],
+   "note": "bars, clocks, lamp, front mudguard; positive turns to the left"
+  },
+  {
+   "name": "wheel_front",
+   "parent": "fork",
+   "pivot": [
+    0.0,
+    0.7465,
+    0.331
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "note": "rolls forward with a negative turn about +x"
+  },
+  {
+   "name": "swingarm",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    -0.3,
+    0.318
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "limits_deg": [
+    -6,
+    8
+   ]
+  },
+  {
+   "name": "wheel_rear",
+   "parent": "swingarm",
+   "pivot": [
+    0.0,
+    -0.7465,
+    0.32
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "sidestand",
+   "parent": "body",
+   "pivot": [
+    -0.112,
+    0.01,
+    0.186
+   ],
+   "axis": [
+    0.5715,
+    -0.0963,
+    -0.8149
+   ],
+   "down_deg": 93.38,
+   "note": "drawn folded"
+  },
+  {
+   "name": "crashbar",
+   "parent": "body",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "optional": true,
+   "on": true
+  },
+  {
+   "name": "throttle",
+   "parent": "fork",
+   "pivot": [
+    0.215,
+    0.278,
+    1.08
+   ],
+   "axis": [
+    0.7972,
+    -0.5952,
+    -0.101
+   ],
+   "limits_deg": [
+    0,
+    75
+   ]
+  },
+  {
+   "name": "needle_speed",
+   "parent": "fork",
+   "pivot": [
+    -0.053,
+    0.4425,
+    1.0762
+   ],
+   "axis": [
+    -0.0,
+    0.76,
+    -0.65
+   ],
+   "range": {
+    "per_unit_deg": 1.9285714285714286,
+    "unit": "mph",
+    "max": 140
+   }
+  },
+  {
+   "name": "needle_rev",
+   "parent": "fork",
+   "pivot": [
+    0.053,
+    0.4425,
+    1.0762
+   ],
+   "axis": [
+    -0.0,
+    0.76,
+    -0.65
+   ],
+   "range": {
+    "per_unit_deg": 27,
+    "unit": "1000 rpm",
+    "max": 10
+   }
+  }
+ ],
+ "seats": [
+  {
+   "role": "rider",
+   "point": [
+    0,
+    -0.43,
+    0.775
+   ],
+   "facing": [
+    0,
+    1,
+    0
+   ],
+   "pose": "motorcycle"
+  },
+  {
+   "role": "passenger",
+   "point": [
+    0,
+    -0.74,
+    0.802
+   ],
+   "facing": [
+    0,
+    1,
+    0
+   ],
+   "pose": "motorcycle_pillion"
+  }
+ ],
+ "hands": [
+  {
+   "role": "rider",
+   "side": "left",
+   "part": "fork",
+   "point": [
+    -0.3027,
+    0.2125,
+    1.0689
+   ],
+   "axis": [
+    -0.7972,
+    -0.5952,
+    -0.101
+   ]
+  },
+  {
+   "role": "rider",
+   "side": "right",
+   "part": "fork",
+   "point": [
+    0.3027,
+    0.2125,
+    1.0689
+   ],
+   "axis": [
+    0.7972,
+    -0.5952,
+    -0.101
+   ]
+  },
+  {
+   "role": "passenger",
+   "side": "left",
+   "part": "body",
+   "point": [
+    -0.146,
+    -0.78,
+    0.69
+   ]
+  },
+  {
+   "role": "passenger",
+   "side": "right",
+   "part": "body",
+   "point": [
+    0.146,
+    -0.78,
+    0.69
+   ]
+  }
+ ],
+ "feet": [
+  {
+   "role": "rider",
+   "side": "left",
+   "point": [
+    -0.205,
+    -0.232,
+    0.288
+   ]
+  },
+  {
+   "role": "rider",
+   "side": "right",
+   "point": [
+    0.205,
+    -0.232,
+    0.288
+   ]
+  },
+  {
+   "role": "passenger",
+   "side": "left",
+   "point": [
+    -0.205,
+    -0.505,
+    0.372
+   ],
+   "note": "peg is drawn folded up"
+  },
+  {
+   "role": "passenger",
+   "side": "right",
+   "point": [
+    0.205,
+    -0.505,
+    0.372
+   ],
+   "note": "peg is drawn folded up"
+  }
+ ],
+ "lamps": [
+  {
+   "kind": "head",
+   "part": "fork",
+   "point": [
+    0,
+    0.622,
+    0.936
+   ],
+   "facing": [
+    0,
+    1,
+    0
+   ],
+   "radius": 0.09
+  },
+  {
+   "kind": "tail",
+   "part": "body",
+   "point": [
+    0,
+    -1.111,
+    0.744
+   ],
+   "facing": [
+    0,
+    -1,
+    0
+   ],
+   "radius": 0.04
+  },
+  {
+   "kind": "brake",
+   "part": "body",
+   "point": [
+    0,
+    -1.111,
+    0.744
+   ],
+   "facing": [
+    0,
+    -1,
+    0
+   ],
+   "radius": 0.04
+  },
+  {
+   "kind": "indicator_left",
+   "part": "fork",
+   "point": [
+    -0.2,
+    0.5383,
+    0.936
+   ],
+   "facing": [
+    0,
+    1,
+    0
+   ],
+   "radius": 0.033
+  },
+  {
+   "kind": "indicator_right",
+   "part": "fork",
+   "point": [
+    0.2,
+    0.5383,
+    0.936
+   ],
+   "facing": [
+    0,
+    1,
+    0
+   ],
+   "radius": 0.033
+  },
+  {
+   "kind": "indicator_left",
+   "part": "body",
+   "point": [
+    -0.158,
+    -1.109,
+    0.64
+   ],
+   "facing": [
+    0,
+    -1,
+    0
+   ],
+   "radius": 0.033
+  },
+  {
+   "kind": "indicator_right",
+   "part": "body",
+   "point": [
+    0.158,
+    -1.109,
+    0.64
+   ],
+   "facing": [
+    0,
+    -1,
+    0
+   ],
+   "radius": 0.033
+  },
+  {
+   "kind": "plate",
+   "part": "body",
+   "point": [
+    0,
+    -1.075,
+    0.655
+   ],
+   "facing": [
+    0,
+    -0.4,
+    -1
+   ],
+   "radius": 0.02
+  }
+ ],
+ "plate": {
+  "point": [
+   0,
+   -1.094,
+   0.596
+  ],
+  "facing": [
+   0.0,
+   -0.922,
+   0.3872
+  ],
+  "text": "QX 00Z",
+  "note": "made up"
+ },
+ "exhausts": [
+  {
+   "point": [
+    -0.2005,
+    -1.076,
+    0.3055
+   ],
+   "facing": [
+    0,
+    -1,
+    0.07
+   ],
+   "radius": 0.018
+  },
+  {
+   "point": [
+    0.2005,
+    -1.076,
+    0.3055
+   ],
+   "facing": [
+    0,
+    -1,
+    0.07
+   ],
+   "radius": 0.018
+  }
+ ],
+ "horn": [
+  0.03,
+  0.392,
+  0.66
+ ],
+ "engine": [
+  0,
+  0.05,
+  0.45
+ ],
+ "stand": {
+  "lean_deg": 5.46,
+  "lean_to": "left",
+  "about": "the line between the tyre contacts (y axis)",
+  "foot": [
+   -0.3214,
+   0.0519,
+   0.0342
+  ]
+ },
+ "collision": [
+  {
+   "name": "front wheel and fork",
+   "centre": [
+    0,
+    0.72,
+    0.4
+   ],
+   "size": [
+    0.22,
+    0.7,
+    0.8
+   ]
+  },
+  {
+   "name": "engine and tank",
+   "centre": [
+    0,
+    0.03,
+    0.58
+   ],
+   "size": [
+    0.42,
+    0.62,
+    0.8
+   ]
+  },
+  {
+   "name": "seat and rear wheel",
+   "centre": [
+    0,
+    -0.7,
+    0.5
+   ],
+   "size": [
+    0.36,
+    0.84,
+    1.0
+   ]
+  },
+  {
+   "name": "bars",
+   "centre": [
+    0,
+    0.27,
+    1.05
+   ],
+   "size": [
+    0.78,
+    0.34,
+    0.16
+   ]
+  }
+ ],
+ "slots": [
+  "paint",
+  "chrome",
+  "blued",
+  "polish",
+  "cast",
+  "steel",
+  "black",
+  "blackcast",
+  "blackmatt",
+  "rubber",
+  "seat",
+  "glass",
+  "amber",
+  "red_lens",
+  "mirror",
+  "face",
+  "plate"
+ ],
+ "part_names": [
+  "body",
+  "fork",
+  "wheel_front",
+  "swingarm",
+  "wheel_rear",
+  "sidestand",
+  "crashbar",
+  "throttle",
+  "needle_speed",
+  "needle_rev"
+ ],
+ "textures": {
+  "color": "motorcycle_color.png",
+  "normal": "motorcycle_normal.png"
+ },
+ "transparent": [
+  "glass"
+ ],
+ "layout": "triangle soup, 3 corners each: pos nrm uv slot color(index into colors, multiplies the atlas) part dust(0-255), one set per level",
+ "lods": [
+  {
+   "vertexOffset": 16,
+   "vertexCount": 34388,
+   "indexOffset": 1650640,
+   "indexCount": 99699,
+   "triangles": 33233,
+   "submeshes": [
+    {
+     "part": "body",
+     "slot": "paint",
+     "vertexStart": 0,
+     "vertexCount": 1187,
+     "indexStart": 0,
+     "indexCount": 5988
+    },
+    {
+     "part": "body",
+     "slot": "chrome",
+     "vertexStart": 1187,
+     "vertexCount": 4236,
+     "indexStart": 5988,
+     "indexCount": 13419
+    },
+    {
+     "part": "body",
+     "slot": "blued",
+     "vertexStart": 5423,
+     "vertexCount": 340,
+     "indexStart": 19407,
+     "indexCount": 1776
+    },
+    {
+     "part": "body",
+     "slot": "polish",
+     "vertexStart": 5763,
+     "vertexCount": 88,
+     "indexStart": 21183,
+     "indexCount": 234
+    },
+    {
+     "part": "body",
+     "slot": "cast",
+     "vertexStart": 5851,
+     "vertexCount": 1761,
+     "indexStart": 21417,
+     "indexCount": 3540
+    },
+    {
+     "part": "body",
+     "slot": "steel",
+     "vertexStart": 7612,
+     "vertexCount": 1560,
+     "indexStart": 24957,
+     "indexCount": 3246
+    },
+    {
+     "part": "body",
+     "slot": "black",
+     "vertexStart": 9172,
+     "vertexCount": 1819,
+     "indexStart": 28203,
+     "indexCount": 6234
+    },
+    {
+     "part": "body",
+     "slot": "blackcast",
+     "vertexStart": 10991,
+     "vertexCount": 716,
+     "indexStart": 34437,
+     "indexCount": 1464
+    },
+    {
+     "part": "body",
+     "slot": "blackmatt",
+     "vertexStart": 11707,
+     "vertexCount": 2061,
+     "indexStart": 35901,
+     "indexCount": 5568
+    },
+    {
+     "part": "body",
+     "slot": "rubber",
+     "vertexStart": 13768,
+     "vertexCount": 988,
+     "indexStart": 41469,
+     "indexCount": 3420
+    },
+    {
+     "part": "body",
+     "slot": "seat",
+     "vertexStart": 14756,
+     "vertexCount": 457,
+     "indexStart": 44889,
+     "indexCount": 2472
+    },
+    {
+     "part": "body",
+     "slot": "amber",
+     "vertexStart": 15213,
+     "vertexCount": 142,
+     "indexStart": 47361,
+     "indexCount": 348
+    },
+    {
+     "part": "body",
+     "slot": "red_lens",
+     "vertexStart": 15355,
+     "vertexCount": 101,
+     "indexStart": 47709,
+     "indexCount": 435
+    },
+    {
+     "part": "body",
+     "slot": "plate",
+     "vertexStart": 15456,
+     "vertexCount": 40,
+     "indexStart": 48144,
+     "indexCount": 84
+    },
+    {
+     "part": "fork",
+     "slot": "paint",
+     "vertexStart": 15496,
+     "vertexCount": 362,
+     "indexStart": 48228,
+     "indexCount": 1668
+    },
+    {
+     "part": "fork",
+     "slot": "chrome",
+     "vertexStart": 15858,
+     "vertexCount": 2045,
+     "indexStart": 49896,
+     "indexCount": 7098
+    },
+    {
+     "part": "fork",
+     "slot": "polish",
+     "vertexStart": 17903,
+     "vertexCount": 166,
+     "indexStart": 56994,
+     "indexCount": 312
+    },
+    {
+     "part": "fork",
+     "slot": "cast",
+     "vertexStart": 18069,
+     "vertexCount": 48,
+     "indexStart": 57306,
+     "indexCount": 72
+    },
+    {
+     "part": "fork",
+     "slot": "steel",
+     "vertexStart": 18117,
+     "vertexCount": 938,
+     "indexStart": 57378,
+     "indexCount": 1674
+    },
+    {
+     "part": "fork",
+     "slot": "black",
+     "vertexStart": 19055,
+     "vertexCount": 1266,
+     "indexStart": 59052,
+     "indexCount": 3372
+    },
+    {
+     "part": "fork",
+     "slot": "blackcast",
+     "vertexStart": 20321,
+     "vertexCount": 513,
+     "indexStart": 62424,
+     "indexCount": 780
+    },
+    {
+     "part": "fork",
+     "slot": "blackmatt",
+     "vertexStart": 20834,
+     "vertexCount": 956,
+     "indexStart": 63204,
+     "indexCount": 2148
+    },
+    {
+     "part": "fork",
+     "slot": "rubber",
+     "vertexStart": 21790,
+     "vertexCount": 1365,
+     "indexStart": 65352,
+     "indexCount": 4524
+    },
+    {
+     "part": "fork",
+     "slot": "glass",
+     "vertexStart": 23155,
+     "vertexCount": 295,
+     "indexStart": 69876,
+     "indexCount": 1002
+    },
+    {
+     "part": "fork",
+     "slot": "amber",
+     "vertexStart": 23450,
+     "vertexCount": 294,
+     "indexStart": 70878,
+     "indexCount": 756
+    },
+    {
+     "part": "fork",
+     "slot": "red_lens",
+     "vertexStart": 23744,
+     "vertexCount": 32,
+     "indexStart": 71634,
+     "indexCount": 60
+    },
+    {
+     "part": "fork",
+     "slot": "mirror",
+     "vertexStart": 23776,
+     "vertexCount": 114,
+     "indexStart": 71694,
+     "indexCount": 324
+    },
+    {
+     "part": "fork",
+     "slot": "face",
+     "vertexStart": 23890,
+     "vertexCount": 160,
+     "indexStart": 72018,
+     "indexCount": 312
+    },
+    {
+     "part": "wheel_front",
+     "slot": "chrome",
+     "vertexStart": 24050,
+     "vertexCount": 648,
+     "indexStart": 72330,
+     "indexCount": 2376
+    },
+    {
+     "part": "wheel_front",
+     "slot": "cast",
+     "vertexStart": 24698,
+     "vertexCount": 765,
+     "indexStart": 74706,
+     "indexCount": 1788
+    },
+    {
+     "part": "wheel_front",
+     "slot": "steel",
+     "vertexStart": 25463,
+     "vertexCount": 1947,
+     "indexStart": 76494,
+     "indexCount": 4599
+    },
+    {
+     "part": "wheel_front",
+     "slot": "rubber",
+     "vertexStart": 27410,
+     "vertexCount": 601,
+     "indexStart": 81093,
+     "indexCount": 2376
+    },
+    {
+     "part": "swingarm",
+     "slot": "steel",
+     "vertexStart": 28011,
+     "vertexCount": 1592,
+     "indexStart": 83469,
+     "indexCount": 2706
+    },
+    {
+     "part": "swingarm",
+     "slot": "black",
+     "vertexStart": 29603,
+     "vertexCount": 328,
+     "indexStart": 86175,
+     "indexCount": 732
+    },
+    {
+     "part": "swingarm",
+     "slot": "blackcast",
+     "vertexStart": 29931,
+     "vertexCount": 114,
+     "indexStart": 86907,
+     "indexCount": 180
+    },
+    {
+     "part": "swingarm",
+     "slot": "blackmatt",
+     "vertexStart": 30045,
+     "vertexCount": 192,
+     "indexStart": 87087,
+     "indexCount": 492
+    },
+    {
+     "part": "swingarm",
+     "slot": "rubber",
+     "vertexStart": 30237,
+     "vertexCount": 25,
+     "indexStart": 87579,
+     "indexCount": 78
+    },
+    {
+     "part": "wheel_rear",
+     "slot": "chrome",
+     "vertexStart": 30262,
+     "vertexCount": 756,
+     "indexStart": 87657,
+     "indexCount": 2376
+    },
+    {
+     "part": "wheel_rear",
+     "slot": "cast",
+     "vertexStart": 31018,
+     "vertexCount": 492,
+     "indexStart": 90033,
+     "indexCount": 1140
+    },
+    {
+     "part": "wheel_rear",
+     "slot": "steel",
+     "vertexStart": 31510,
+     "vertexCount": 1244,
+     "indexStart": 91173,
+     "indexCount": 3330
+    },
+    {
+     "part": "wheel_rear",
+     "slot": "rubber",
+     "vertexStart": 32754,
+     "vertexCount": 601,
+     "indexStart": 94503,
+     "indexCount": 2376
+    },
+    {
+     "part": "sidestand",
+     "slot": "steel",
+     "vertexStart": 33355,
+     "vertexCount": 20,
+     "indexStart": 96879,
+     "indexCount": 48
+    },
+    {
+     "part": "sidestand",
+     "slot": "black",
+     "vertexStart": 33375,
+     "vertexCount": 191,
+     "indexStart": 96927,
+     "indexCount": 378
+    },
+    {
+     "part": "crashbar",
+     "slot": "chrome",
+     "vertexStart": 33566,
+     "vertexCount": 564,
+     "indexStart": 97305,
+     "indexCount": 1752
+    },
+    {
+     "part": "crashbar",
+     "slot": "steel",
+     "vertexStart": 34130,
+     "vertexCount": 114,
+     "indexStart": 99057,
+     "indexCount": 198
+    },
+    {
+     "part": "throttle",
+     "slot": "rubber",
+     "vertexStart": 34244,
+     "vertexCount": 96,
+     "indexStart": 99255,
+     "indexCount": 372
+    },
+    {
+     "part": "needle_speed",
+     "slot": "face",
+     "vertexStart": 34340,
+     "vertexCount": 24,
+     "indexStart": 99627,
+     "indexCount": 36
+    },
+    {
+     "part": "needle_rev",
+     "slot": "face",
+     "vertexStart": 34364,
+     "vertexCount": 24,
+     "indexStart": 99663,
+     "indexCount": 36
+    }
+   ]
+  },
+  {
+   "vertexOffset": 2049436,
+   "vertexCount": 5311,
+   "indexOffset": 2304364,
+   "indexCount": 13635,
+   "triangles": 4545,
+   "submeshes": [
+    {
+     "part": "body",
+     "slot": "paint",
+     "vertexStart": 0,
+     "vertexCount": 312,
+     "indexStart": 0,
+     "indexCount": 984
+    },
+    {
+     "part": "body",
+     "slot": "chrome",
+     "vertexStart": 312,
+     "vertexCount": 856,
+     "indexStart": 984,
+     "indexCount": 2355
+    },
+    {
+     "part": "body",
+     "slot": "blued",
+     "vertexStart": 1168,
+     "vertexCount": 72,
+     "indexStart": 3339,
+     "indexCount": 408
+    },
+    {
+     "part": "body",
+     "slot": "cast",
+     "vertexStart": 1240,
+     "vertexCount": 236,
+     "indexStart": 3747,
+     "indexCount": 384
+    },
+    {
+     "part": "body",
+     "slot": "black",
+     "vertexStart": 1476,
+     "vertexCount": 54,
+     "indexStart": 4131,
+     "indexCount": 300
+    },
+    {
+     "part": "body",
+     "slot": "blackcast",
+     "vertexStart": 1530,
+     "vertexCount": 120,
+     "indexStart": 4431,
+     "indexCount": 312
+    },
+    {
+     "part": "body",
+     "slot": "blackmatt",
+     "vertexStart": 1650,
+     "vertexCount": 328,
+     "indexStart": 4743,
+     "indexCount": 696
+    },
+    {
+     "part": "body",
+     "slot": "rubber",
+     "vertexStart": 1978,
+     "vertexCount": 76,
+     "indexStart": 5439,
+     "indexCount": 228
+    },
+    {
+     "part": "body",
+     "slot": "seat",
+     "vertexStart": 2054,
+     "vertexCount": 170,
+     "indexStart": 5667,
+     "indexCount": 528
+    },
+    {
+     "part": "body",
+     "slot": "amber",
+     "vertexStart": 2224,
+     "vertexCount": 90,
+     "indexStart": 6195,
+     "indexCount": 168
+    },
+    {
+     "part": "body",
+     "slot": "red_lens",
+     "vertexStart": 2314,
+     "vertexCount": 55,
+     "indexStart": 6363,
+     "indexCount": 138
+    },
+    {
+     "part": "body",
+     "slot": "plate",
+     "vertexStart": 2369,
+     "vertexCount": 40,
+     "indexStart": 6501,
+     "indexCount": 84
+    },
+    {
+     "part": "fork",
+     "slot": "paint",
+     "vertexStart": 2409,
+     "vertexCount": 118,
+     "indexStart": 6585,
+     "indexCount": 276
+    },
+    {
+     "part": "fork",
+     "slot": "chrome",
+     "vertexStart": 2527,
+     "vertexCount": 607,
+     "indexStart": 6861,
+     "indexCount": 1410
+    },
+    {
+     "part": "fork",
+     "slot": "polish",
+     "vertexStart": 3134,
+     "vertexCount": 36,
+     "indexStart": 8271,
+     "indexCount": 120
+    },
+    {
+     "part": "fork",
+     "slot": "black",
+     "vertexStart": 3170,
+     "vertexCount": 260,
+     "indexStart": 8391,
+     "indexCount": 564
+    },
+    {
+     "part": "fork",
+     "slot": "blackcast",
+     "vertexStart": 3430,
+     "vertexCount": 24,
+     "indexStart": 8955,
+     "indexCount": 36
+    },
+    {
+     "part": "fork",
+     "slot": "blackmatt",
+     "vertexStart": 3454,
+     "vertexCount": 170,
+     "indexStart": 8991,
+     "indexCount": 348
+    },
+    {
+     "part": "fork",
+     "slot": "rubber",
+     "vertexStart": 3624,
+     "vertexCount": 132,
+     "indexStart": 9339,
+     "indexCount": 396
+    },
+    {
+     "part": "fork",
+     "slot": "glass",
+     "vertexStart": 3756,
+     "vertexCount": 41,
+     "indexStart": 9735,
+     "indexCount": 186
+    },
+    {
+     "part": "fork",
+     "slot": "amber",
+     "vertexStart": 3797,
+     "vertexCount": 154,
+     "indexStart": 9921,
+     "indexCount": 288
+    },
+    {
+     "part": "fork",
+     "slot": "mirror",
+     "vertexStart": 3951,
+     "vertexCount": 74,
+     "indexStart": 10209,
+     "indexCount": 132
+    },
+    {
+     "part": "fork",
+     "slot": "face",
+     "vertexStart": 4025,
+     "vertexCount": 16,
+     "indexStart": 10341,
+     "indexCount": 36
+    },
+    {
+     "part": "wheel_front",
+     "slot": "chrome",
+     "vertexStart": 4041,
+     "vertexCount": 120,
+     "indexStart": 10377,
+     "indexCount": 360
+    },
+    {
+     "part": "wheel_front",
+     "slot": "cast",
+     "vertexStart": 4161,
+     "vertexCount": 103,
+     "indexStart": 10737,
+     "indexCount": 198
+    },
+    {
+     "part": "wheel_front",
+     "slot": "steel",
+     "vertexStart": 4264,
+     "vertexCount": 108,
+     "indexStart": 10935,
+     "indexCount": 252
+    },
+    {
+     "part": "wheel_front",
+     "slot": "rubber",
+     "vertexStart": 4372,
+     "vertexCount": 178,
+     "indexStart": 11187,
+     "indexCount": 504
+    },
+    {
+     "part": "swingarm",
+     "slot": "steel",
+     "vertexStart": 4550,
+     "vertexCount": 96,
+     "indexStart": 11691,
+     "indexCount": 240
+    },
+    {
+     "part": "swingarm",
+     "slot": "black",
+     "vertexStart": 4646,
+     "vertexCount": 48,
+     "indexStart": 11931,
+     "indexCount": 72
+    },
+    {
+     "part": "wheel_rear",
+     "slot": "chrome",
+     "vertexStart": 4694,
+     "vertexCount": 144,
+     "indexStart": 12003,
+     "indexCount": 360
+    },
+    {
+     "part": "wheel_rear",
+     "slot": "cast",
+     "vertexStart": 4838,
+     "vertexCount": 84,
+     "indexStart": 12363,
+     "indexCount": 198
+    },
+    {
+     "part": "wheel_rear",
+     "slot": "steel",
+     "vertexStart": 4922,
+     "vertexCount": 36,
+     "indexStart": 12561,
+     "indexCount": 108
+    },
+    {
+     "part": "wheel_rear",
+     "slot": "rubber",
+     "vertexStart": 4958,
+     "vertexCount": 218,
+     "indexStart": 12669,
+     "indexCount": 504
+    },
+    {
+     "part": "sidestand",
+     "slot": "black",
+     "vertexStart": 5176,
+     "vertexCount": 33,
+     "indexStart": 13173,
+     "indexCount": 78
+    },
+    {
+     "part": "crashbar",
+     "slot": "chrome",
+     "vertexStart": 5209,
+     "vertexCount": 54,
+     "indexStart": 13251,
+     "indexCount": 300
+    },
+    {
+     "part": "throttle",
+     "slot": "rubber",
+     "vertexStart": 5263,
+     "vertexCount": 48,
+     "indexStart": 13551,
+     "indexCount": 84
+    }
+   ]
+  },
+  {
+   "vertexOffset": 2358904,
+   "vertexCount": 608,
+   "indexOffset": 2388088,
+   "indexCount": 1440,
+   "triangles": 480,
+   "submeshes": [
+    {
+     "part": "body",
+     "slot": "paint",
+     "vertexStart": 0,
+     "vertexCount": 101,
+     "indexStart": 0,
+     "indexCount": 246
+    },
+    {
+     "part": "body",
+     "slot": "chrome",
+     "vertexStart": 101,
+     "vertexCount": 67,
+     "indexStart": 246,
+     "indexCount": 204
+    },
+    {
+     "part": "body",
+     "slot": "polish",
+     "vertexStart": 168,
+     "vertexCount": 24,
+     "indexStart": 450,
+     "indexCount": 36
+    },
+    {
+     "part": "body",
+     "slot": "blackmatt",
+     "vertexStart": 192,
+     "vertexCount": 48,
+     "indexStart": 486,
+     "indexCount": 72
+    },
+    {
+     "part": "body",
+     "slot": "seat",
+     "vertexStart": 240,
+     "vertexCount": 56,
+     "indexStart": 558,
+     "indexCount": 96
+    },
+    {
+     "part": "body",
+     "slot": "red_lens",
+     "vertexStart": 296,
+     "vertexCount": 24,
+     "indexStart": 654,
+     "indexCount": 36
+    },
+    {
+     "part": "fork",
+     "slot": "paint",
+     "vertexStart": 320,
+     "vertexCount": 34,
+     "indexStart": 690,
+     "indexCount": 60
+    },
+    {
+     "part": "fork",
+     "slot": "chrome",
+     "vertexStart": 354,
+     "vertexCount": 120,
+     "indexStart": 750,
+     "indexCount": 270
+    },
+    {
+     "part": "fork",
+     "slot": "black",
+     "vertexStart": 474,
+     "vertexCount": 12,
+     "indexStart": 1020,
+     "indexCount": 48
+    },
+    {
+     "part": "wheel_front",
+     "slot": "steel",
+     "vertexStart": 486,
+     "vertexCount": 7,
+     "indexStart": 1068,
+     "indexCount": 18
+    },
+    {
+     "part": "wheel_front",
+     "slot": "rubber",
+     "vertexStart": 493,
+     "vertexCount": 48,
+     "indexStart": 1086,
+     "indexCount": 144
+    },
+    {
+     "part": "swingarm",
+     "slot": "black",
+     "vertexStart": 541,
+     "vertexCount": 12,
+     "indexStart": 1230,
+     "indexCount": 48
+    },
+    {
+     "part": "wheel_rear",
+     "slot": "steel",
+     "vertexStart": 553,
+     "vertexCount": 7,
+     "indexStart": 1278,
+     "indexCount": 18
+    },
+    {
+     "part": "wheel_rear",
+     "slot": "rubber",
+     "vertexStart": 560,
+     "vertexCount": 48,
+     "indexStart": 1296,
+     "indexCount": 144
+    }
+   ]
+  }
+ ],
+ "file": "motorcycle.bin",
+ "bytes": 2393848,
+ "vertexStride": 48,
+ "vertexLayout": [
+  [
+   "position",
+   3
+  ],
+  [
+   "normal",
+   3
+  ],
+  [
+   "uv",
+   2
+  ],
+  [
+   "colorLinear",
+   3
+  ],
+  [
+   "dirt",
+   1
+  ]
+ ],
+ "slot_values": [
+  {
+   "name": "paint",
+   "metallic": 0,
+   "smoothness": 0.9,
+   "coat": 1.0,
+   "normal": 0
+  },
+  {
+   "name": "chrome",
+   "metallic": 1,
+   "smoothness": 0.93,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "blued",
+   "metallic": 1,
+   "smoothness": 0.88,
+   "coat": 0,
+   "normal": 0
+  },
+  {
+   "name": "polish",
+   "metallic": 1,
+   "smoothness": 0.86,
+   "coat": 0,
+   "normal": 0
+  },
+  {
+   "name": "cast",
+   "metallic": 1,
+   "smoothness": 0.55,
+   "coat": 0,
+   "normal": 0.3
+  },
+  {
+   "name": "steel",
+   "metallic": 1,
+   "smoothness": 0.62,
+   "coat": 0,
+   "normal": 0
+  },
+  {
+   "name": "black",
+   "metallic": 0,
+   "smoothness": 0.68,
+   "coat": 0.3,
+   "normal": 0
+  },
+  {
+   "name": "blackcast",
+   "metallic": 0,
+   "smoothness": 0.45,
+   "coat": 0,
+   "normal": 0
+  },
+  {
+   "name": "blackmatt",
+   "metallic": 0,
+   "smoothness": 0.34,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "rubber",
+   "metallic": 0,
+   "smoothness": 0.3,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "seat",
+   "metallic": 0,
+   "smoothness": 0.42,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "glass",
+   "metallic": 0,
+   "smoothness": 0.96,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "amber",
+   "metallic": 0,
+   "smoothness": 0.86,
+   "coat": 0.6,
+   "normal": 1
+  },
+  {
+   "name": "red_lens",
+   "metallic": 0,
+   "smoothness": 0.88,
+   "coat": 0.6,
+   "normal": 1
+  },
+  {
+   "name": "mirror",
+   "metallic": 1,
+   "smoothness": 0.98,
+   "coat": 0,
+   "normal": 0
+  },
+  {
+   "name": "face",
+   "metallic": 0,
+   "smoothness": 0.45,
+   "coat": 0,
+   "normal": 0
+  },
+  {
+   "name": "plate",
+   "metallic": 0,
+   "smoothness": 0.5,
+   "coat": 0,
+   "normal": 1
+  }
+ ]
+}

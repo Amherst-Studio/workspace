@@ -1,0 +1,569 @@
+{
+ "spec": {
+  "length": 4.89,
+  "width": 1.795,
+  "height": 1.365,
+  "wheelbase": 2.745,
+  "track_front": 1.555,
+  "track_rear": 1.535,
+  "clearance": 0.1587,
+  "tyre": "P205/60R16",
+  "tyre_radius": 0.3262,
+  "tyre_width": 0.205,
+  "rim_radius": 0.2032,
+  "turning_circle": 11.2
+ },
+ "use": "replaces wheel_xx of acura.bin; set the car on these radii: it stands 2.8 mm higher",
+ "name": "acura_wheels16",
+ "file": "acura_wheels16.bin",
+ "bytes": 627124,
+ "vertexStride": 48,
+ "vertexLayout": [
+  [
+   "position",
+   3
+  ],
+  [
+   "normal",
+   3
+  ],
+  [
+   "uv",
+   2
+  ],
+  [
+   "colorLinear",
+   3
+  ],
+  [
+   "dirt",
+   1
+  ]
+ ],
+ "slots": [
+  "paint",
+  "plastic",
+  "rubber",
+  "chrome",
+  "alloy",
+  "steel",
+  "tyre",
+  "glass",
+  "glass_dark",
+  "glass_band",
+  "lens",
+  "lens_red",
+  "lens_amber",
+  "reflector",
+  "leather",
+  "fabric",
+  "soft",
+  "satin",
+  "wood",
+  "gloss",
+  "mirror",
+  "plate",
+  "under",
+  "clear",
+  "lamp_low",
+  "lamp_high",
+  "lamp_fog",
+  "lamp_turn",
+  "lamp_tail",
+  "lamp_brake",
+  "lamp_reverse",
+  "glow_dials",
+  "glow_radio",
+  "glow_compass",
+  "glow_shift",
+  "glow_dome",
+  "frame"
+ ],
+ "doubleSided": [
+  "tyre",
+  "rubber",
+  "frame",
+  "under",
+  "plate",
+  "clear"
+ ],
+ "parts": [
+  {
+   "name": "wheel_fr",
+   "pivot": [
+    0.7775,
+    1.3725,
+    0.3262
+   ],
+   "parent": null,
+   "group": "exterior",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "steers": true
+  },
+  {
+   "name": "wheel_fl",
+   "pivot": [
+    -0.7775,
+    1.3725,
+    0.3262
+   ],
+   "parent": null,
+   "group": "exterior",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "steers": true
+  },
+  {
+   "name": "wheel_rr",
+   "pivot": [
+    0.7675,
+    -1.3725,
+    0.3262
+   ],
+   "parent": null,
+   "group": "exterior",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "steers": false
+  },
+  {
+   "name": "wheel_rl",
+   "pivot": [
+    -0.7675,
+    -1.3725,
+    0.3262
+   ],
+   "parent": null,
+   "group": "exterior",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "steers": false
+  }
+ ],
+ "lods": [
+  {
+   "vertexOffset": 16,
+   "vertexCount": 9042,
+   "indexOffset": 434032,
+   "indexCount": 25800,
+   "triangles": 8600,
+   "submeshes": [
+    {
+     "part": "wheel_fr",
+     "slot": "rubber",
+     "vertexStart": 0,
+     "vertexCount": 136,
+     "indexStart": 0,
+     "indexCount": 204
+    },
+    {
+     "part": "wheel_fr",
+     "slot": "chrome",
+     "vertexStart": 136,
+     "vertexCount": 80,
+     "indexStart": 204,
+     "indexCount": 162
+    },
+    {
+     "part": "wheel_fr",
+     "slot": "alloy",
+     "vertexStart": 216,
+     "vertexCount": 947,
+     "indexStart": 366,
+     "indexCount": 2745
+    },
+    {
+     "part": "wheel_fr",
+     "slot": "steel",
+     "vertexStart": 1163,
+     "vertexCount": 230,
+     "indexStart": 3111,
+     "indexCount": 465
+    },
+    {
+     "part": "wheel_fr",
+     "slot": "tyre",
+     "vertexStart": 1393,
+     "vertexCount": 796,
+     "indexStart": 3576,
+     "indexCount": 2664
+    },
+    {
+     "part": "wheel_fr",
+     "slot": "under",
+     "vertexStart": 2189,
+     "vertexCount": 70,
+     "indexStart": 6240,
+     "indexCount": 204
+    },
+    {
+     "part": "wheel_fl",
+     "slot": "rubber",
+     "vertexStart": 2259,
+     "vertexCount": 136,
+     "indexStart": 6444,
+     "indexCount": 204
+    },
+    {
+     "part": "wheel_fl",
+     "slot": "chrome",
+     "vertexStart": 2395,
+     "vertexCount": 80,
+     "indexStart": 6648,
+     "indexCount": 162
+    },
+    {
+     "part": "wheel_fl",
+     "slot": "alloy",
+     "vertexStart": 2475,
+     "vertexCount": 947,
+     "indexStart": 6810,
+     "indexCount": 2745
+    },
+    {
+     "part": "wheel_fl",
+     "slot": "steel",
+     "vertexStart": 3422,
+     "vertexCount": 230,
+     "indexStart": 9555,
+     "indexCount": 465
+    },
+    {
+     "part": "wheel_fl",
+     "slot": "tyre",
+     "vertexStart": 3652,
+     "vertexCount": 796,
+     "indexStart": 10020,
+     "indexCount": 2664
+    },
+    {
+     "part": "wheel_fl",
+     "slot": "under",
+     "vertexStart": 4448,
+     "vertexCount": 71,
+     "indexStart": 12684,
+     "indexCount": 207
+    },
+    {
+     "part": "wheel_rr",
+     "slot": "rubber",
+     "vertexStart": 4519,
+     "vertexCount": 136,
+     "indexStart": 12891,
+     "indexCount": 204
+    },
+    {
+     "part": "wheel_rr",
+     "slot": "chrome",
+     "vertexStart": 4655,
+     "vertexCount": 80,
+     "indexStart": 13095,
+     "indexCount": 162
+    },
+    {
+     "part": "wheel_rr",
+     "slot": "alloy",
+     "vertexStart": 4735,
+     "vertexCount": 949,
+     "indexStart": 13257,
+     "indexCount": 2751
+    },
+    {
+     "part": "wheel_rr",
+     "slot": "steel",
+     "vertexStart": 5684,
+     "vertexCount": 230,
+     "indexStart": 16008,
+     "indexCount": 465
+    },
+    {
+     "part": "wheel_rr",
+     "slot": "tyre",
+     "vertexStart": 5914,
+     "vertexCount": 796,
+     "indexStart": 16473,
+     "indexCount": 2664
+    },
+    {
+     "part": "wheel_rr",
+     "slot": "under",
+     "vertexStart": 6710,
+     "vertexCount": 71,
+     "indexStart": 19137,
+     "indexCount": 207
+    },
+    {
+     "part": "wheel_rl",
+     "slot": "rubber",
+     "vertexStart": 6781,
+     "vertexCount": 136,
+     "indexStart": 19344,
+     "indexCount": 204
+    },
+    {
+     "part": "wheel_rl",
+     "slot": "chrome",
+     "vertexStart": 6917,
+     "vertexCount": 80,
+     "indexStart": 19548,
+     "indexCount": 162
+    },
+    {
+     "part": "wheel_rl",
+     "slot": "alloy",
+     "vertexStart": 6997,
+     "vertexCount": 947,
+     "indexStart": 19710,
+     "indexCount": 2745
+    },
+    {
+     "part": "wheel_rl",
+     "slot": "steel",
+     "vertexStart": 7944,
+     "vertexCount": 230,
+     "indexStart": 22455,
+     "indexCount": 465
+    },
+    {
+     "part": "wheel_rl",
+     "slot": "tyre",
+     "vertexStart": 8174,
+     "vertexCount": 798,
+     "indexStart": 22920,
+     "indexCount": 2676
+    },
+    {
+     "part": "wheel_rl",
+     "slot": "under",
+     "vertexStart": 8972,
+     "vertexCount": 70,
+     "indexStart": 25596,
+     "indexCount": 204
+    }
+   ]
+  },
+  {
+   "vertexOffset": 537232,
+   "vertexCount": 1250,
+   "indexOffset": 597232,
+   "indexCount": 4497,
+   "triangles": 1499,
+   "submeshes": [
+    {
+     "part": "wheel_fr",
+     "slot": "rubber",
+     "vertexStart": 0,
+     "vertexCount": 36,
+     "indexStart": 0,
+     "indexCount": 144
+    },
+    {
+     "part": "wheel_fr",
+     "slot": "alloy",
+     "vertexStart": 36,
+     "vertexCount": 113,
+     "indexStart": 144,
+     "indexCount": 363
+    },
+    {
+     "part": "wheel_fr",
+     "slot": "tyre",
+     "vertexStart": 149,
+     "vertexCount": 137,
+     "indexStart": 507,
+     "indexCount": 534
+    },
+    {
+     "part": "wheel_fr",
+     "slot": "under",
+     "vertexStart": 286,
+     "vertexCount": 26,
+     "indexStart": 1041,
+     "indexCount": 78
+    },
+    {
+     "part": "wheel_fl",
+     "slot": "rubber",
+     "vertexStart": 312,
+     "vertexCount": 36,
+     "indexStart": 1119,
+     "indexCount": 144
+    },
+    {
+     "part": "wheel_fl",
+     "slot": "alloy",
+     "vertexStart": 348,
+     "vertexCount": 113,
+     "indexStart": 1263,
+     "indexCount": 363
+    },
+    {
+     "part": "wheel_fl",
+     "slot": "tyre",
+     "vertexStart": 461,
+     "vertexCount": 138,
+     "indexStart": 1626,
+     "indexCount": 540
+    },
+    {
+     "part": "wheel_fl",
+     "slot": "under",
+     "vertexStart": 599,
+     "vertexCount": 26,
+     "indexStart": 2166,
+     "indexCount": 78
+    },
+    {
+     "part": "wheel_rr",
+     "slot": "rubber",
+     "vertexStart": 625,
+     "vertexCount": 36,
+     "indexStart": 2244,
+     "indexCount": 144
+    },
+    {
+     "part": "wheel_rr",
+     "slot": "alloy",
+     "vertexStart": 661,
+     "vertexCount": 113,
+     "indexStart": 2388,
+     "indexCount": 363
+    },
+    {
+     "part": "wheel_rr",
+     "slot": "tyre",
+     "vertexStart": 774,
+     "vertexCount": 139,
+     "indexStart": 2751,
+     "indexCount": 546
+    },
+    {
+     "part": "wheel_rr",
+     "slot": "under",
+     "vertexStart": 913,
+     "vertexCount": 24,
+     "indexStart": 3297,
+     "indexCount": 72
+    },
+    {
+     "part": "wheel_rl",
+     "slot": "rubber",
+     "vertexStart": 937,
+     "vertexCount": 36,
+     "indexStart": 3369,
+     "indexCount": 144
+    },
+    {
+     "part": "wheel_rl",
+     "slot": "alloy",
+     "vertexStart": 973,
+     "vertexCount": 113,
+     "indexStart": 3513,
+     "indexCount": 363
+    },
+    {
+     "part": "wheel_rl",
+     "slot": "tyre",
+     "vertexStart": 1086,
+     "vertexCount": 139,
+     "indexStart": 3876,
+     "indexCount": 546
+    },
+    {
+     "part": "wheel_rl",
+     "slot": "under",
+     "vertexStart": 1225,
+     "vertexCount": 25,
+     "indexStart": 4422,
+     "indexCount": 75
+    }
+   ]
+  },
+  {
+   "vertexOffset": 615220,
+   "vertexCount": 200,
+   "indexOffset": 624820,
+   "indexCount": 576,
+   "triangles": 192,
+   "submeshes": [
+    {
+     "part": "wheel_fr",
+     "slot": "alloy",
+     "vertexStart": 0,
+     "vertexCount": 10,
+     "indexStart": 0,
+     "indexCount": 24
+    },
+    {
+     "part": "wheel_fr",
+     "slot": "tyre",
+     "vertexStart": 10,
+     "vertexCount": 40,
+     "indexStart": 24,
+     "indexCount": 120
+    },
+    {
+     "part": "wheel_fl",
+     "slot": "alloy",
+     "vertexStart": 50,
+     "vertexCount": 10,
+     "indexStart": 144,
+     "indexCount": 24
+    },
+    {
+     "part": "wheel_fl",
+     "slot": "tyre",
+     "vertexStart": 60,
+     "vertexCount": 40,
+     "indexStart": 168,
+     "indexCount": 120
+    },
+    {
+     "part": "wheel_rr",
+     "slot": "alloy",
+     "vertexStart": 100,
+     "vertexCount": 10,
+     "indexStart": 288,
+     "indexCount": 24
+    },
+    {
+     "part": "wheel_rr",
+     "slot": "tyre",
+     "vertexStart": 110,
+     "vertexCount": 40,
+     "indexStart": 312,
+     "indexCount": 120
+    },
+    {
+     "part": "wheel_rl",
+     "slot": "alloy",
+     "vertexStart": 150,
+     "vertexCount": 10,
+     "indexStart": 432,
+     "indexCount": 24
+    },
+    {
+     "part": "wheel_rl",
+     "slot": "tyre",
+     "vertexStart": 160,
+     "vertexCount": 40,
+     "indexStart": 456,
+     "indexCount": 120
+    }
+   ]
+  }
+ ]
+}

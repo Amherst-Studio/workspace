@@ -12,7 +12,9 @@ soft="nice -n 10"
 t=0; while [ $kind = blender ] && owner; do [ $((t%60)) -eq 0 ] && echo "owner is playing: waiting ($t s)" >&2; sleep 5; t=$((t+5)); [ $t -ge 500 ] && { echo "NOT STARTED: owner is playing, try again" >&2; exit 75; }; done
 while [ -z "$got" ]; do for ((i=1;i<=slots;i++)); do d=$L/$kind.$i
   if mkdir "$d" 2>/dev/null; then echo $$ >"$d/pid"; got=$d; break; fi
-  p=$(cat "$d/pid" 2>/dev/null); [ -n "$p" ] && ! kill -0 "$p" 2>/dev/null && rm -f "$d/pid" && rmdir "$d" 2>/dev/null; done
+  p=$(cat "$d/pid" 2>/dev/null); [ -n "$p" ] && ! kill -0 "$p" 2>/dev/null && rm -f "$d/pid" && rmdir "$d" 2>/dev/null
+  # a slot without a pid for a minute was left by a job that died; rmdir only ever takes an empty folder
+  [ -z "$p" ] && [ -n "$(find "$d" -maxdepth 0 -mmin +1 2>/dev/null)" ] && rmdir "$d" 2>/dev/null; done
   [ -z "$got" ] && { sleep 1; t=$((t+1)); [ $t -ge 540 ] && { echo "NOT STARTED: no free $kind slot, try again" >&2; exit 75; }; }; done
 trap 'rm -f "$got/pid"; rmdir "$got" 2>/dev/null' EXIT
 export PYTHONPATH=$G/lib PYTHONDONTWRITEBYTECODE=1

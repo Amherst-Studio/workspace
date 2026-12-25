@@ -2,17 +2,17 @@
 glass grouped off centre, dark trim, chimney flue, back deck."""
 import numpy as np
 from shapely.geometry import Polygon, Point
+import period
 from compile import edges, parts, style_module
 
-# weathered cedar, brown stain, grey-green, charcoal, natural tan, barn grey
-STAINS = ['#a8937a', '#8b7560', '#b39b7c', '#8f9582', '#73797d', '#a39f94', '#7a6250', '#c9c3b3']
 
 
 def design(b, rng):
     S = style_module('split_level')
     b.found = round(rng.uniform(.25, .4), 2)
     main_ring, adds = b.split()
-    wall = rng.choice(STAINS)
+    period.spend(rng, 8)
+    wall = period.stain(b.look)
     stories = 2 if b.storeys(2) >= 1.5 else 1
     walls = dict(window=rng.choice(['win_casement_pair', 'win_slider', 'win_dh_1x1']), bay=rng.uniform(2.9, 3.7),
                  margin=.6, corner_boards=.09, rhythm='random_offset', blank=.3)
@@ -91,9 +91,8 @@ def design(b, rng):
                                round(float(np.arctan2(d[1], d[0])), 5), round(L / k / 1.2, 3), 1.0])
 
     return dict(
-        scheme=rng.choice([8, 8, 6]), masses=masses, wall=('board_batten', wall),
-        foundation=('concrete', '#8f8b82'),
-        roof=('roof_asphalt', rng.choice(['#4a4a4c', '#45474a', '#55504a', '#3f4043'])),
+        scheme=rng.choices([8, 6, 11, 1, 9, 0], [2, 5, 3, 3, 3, 2])[0], masses=masses, wall=('board_batten', wall),
+        foundation=period.foundation(b.look), roof=period.roofing(b.look),
         door=rng.choice(['door_half_glass', 'door_sidelights', 'door_panel']), door_at=rng.choice([.22, .34, .68]),
         back_door='door_patio',
         garage={'doors': 2 if b.area > 250 else 1} if b.area >= 150 and (garage_wing or rng.random() < .45) else None,

@@ -1,0 +1,752 @@
+{
+ "name": "The Home Depot, Russell Street (Route 9), Hadley",
+ "record": "ma-113334_901587",
+ "position": [
+  -3052,
+  3336
+ ],
+ "year": "Opened December 2008 (newspaper, search extract); record says 2008",
+ "architect": null,
+ "storeys": "1",
+ "height_m": {
+  "walls": 8.72,
+  "entrance_gable_ridge": 12.28,
+  "loading_canopy_ridge": 9.85,
+  "flag_top": 16.8,
+  "garden_pavilion": 4.2,
+  "garden_points": 5.88,
+  "shade_roof": [
+   7.15,
+   7.5
+  ],
+  "yard_fence": 6.9,
+  "service_yard_fence": 3.1,
+  "dock_depth": 1.0
+ },
+ "plan_shape": "Box 153 m x 77 m turned 9 degrees; garden yard at the WEST end, entrance gable 37 m wide west of the middle, lean-to roof over the front walk, gabled loading canopy 23 m x 17.6 m near the EAST end, truck docks on the west wall at the north-west corner, fenced service yard at the north-east corner",
+ "features": [
+  {
+   "what": "height and shape of all roofs, garden fence, flagpole",
+   "basis": "measured",
+   "source": "state laser scan, April-May 2024"
+  },
+  {
+   "what": "garden centre west, loading canopy and lumber end east, docks north-west, service yard north-east",
+   "basis": "measured",
+   "source": "state aerial pictures 2009 to 2025, all years agree"
+  },
+  {
+   "what": "green standing-seam metal on the gables, the lean-to and the shade roof; white store roof; 12 large and 6 small roof units; 17 light strips in the shade roof",
+   "basis": "seen from above",
+   "source": "state aerial pictures 2019, 2023, 2025"
+  },
+  {
+   "what": "red-brown walls on the south, east and west sides",
+   "basis": "seen from above at the wall tops",
+   "source": "state aerial pictures 2019, 2023"
+  },
+  {
+   "what": "tan lap siding, white raking boards, oval louvre, letters, white beam on round columns, dark shop windows on a red block base, brick pavilion, dark netting, goods along the walk",
+   "basis": "seen",
+   "source": "the owner's picture, described in town/batches/home-depot.md"
+  },
+  {
+   "what": "six white points on the front of the garden pavilion, 6.1 m apart",
+   "basis": "measured",
+   "source": "state laser scan 2024 (the brief estimated about eight)"
+  },
+  {
+   "what": "pitch of the entrance gable 22.5 degrees",
+   "basis": "measured",
+   "source": "state laser scan 2024 (the brief estimated 35 to 40)"
+  },
+  {
+   "what": "siding, boards and columns of the loading canopy",
+   "basis": "inferred",
+   "source": "taken from the entrance gable; only its roof is measured"
+  },
+  {
+   "what": "column spacing, how far the shop windows run, doors in the back and east walls, bands in the block, size of the netting's gate, colour of the north wall",
+   "basis": "guessed",
+   "source": null
+  }
+ ],
+ "for_the_owner": [
+  "Does the loading canopy near the east end have the same tan siding and round columns as the entrance?",
+  "A picture of the back and of the east side would settle the doors and the wall there."
+ ],
+ "left_out": "house number above the doors (no house numbers in the game); trucks at the docks",
+ "sources": [
+  "USGS/MassGIS lidar MA_Western_1_B24, 16 April to 22 May 2024, tile 18TYM700692: https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/",
+  "MassGIS aerial pictures, tile layers coq0809, USGS_Orthos_2013_2014, USGS_Orthos_2019, orthos2021, orthos2023, Massachusetts_Aerial_Imagery_2025: https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services",
+  "Environmental Monitor, filing 13055 Proposed Retail Center, Hadley (that this is the Home Depot site is my reading of name and dates): environmental impact report required 31 July 2003, draft accepted 29 January 2004, final accepted 14 January 2005: https://eeaonline.eea.state.ma.us/eea/emepa/monitorarchives/archives/26jan05.htm",
+  "Wikipedia, Mountain Farms Mall (permit 2004, stopped March 2006, smaller store approved November 2007): https://en.wikipedia.org/wiki/Mountain_Farms_Mall",
+  "MassLive, December 2008, opening (search extract only): https://www.masslive.com/news/2008/12/more_than_8_years_in_the_makin.html"
+ ],
+ "looked_at_and_closed_or_empty": [
+  "hadleyma.org pages: bot check, not passed. Minutes are readable one by one as PDF, but the 2004 to 2008 ones did not turn up in search",
+  "Assessors' map axisgis.com/HadleyMA: opens, property cards sit behind a captcha, not passed",
+  "State environmental certificates for filing 13055: not online under the usual address (those of the Lowe's, 13539, and of the Hampshire Mall, 13478, are)",
+  "go.boarddocs.com/ma/hadleyma: refused (403)",
+  "masslive.com article: refused (403)",
+  "mytownview.com, sign replacement approved October 2026: refused (403)",
+  "Mapillary: needs an account key",
+  "KartaView: no answer",
+  "Wikimedia Commons: too many requests today, worth another try",
+  "The store's own page: no picture of the building"
+ ],
+ "lot": {
+  "note": "For whoever builds the car park. Map metres [x, south]. Poles and trees from the 2024 laser scan, bays and islands read by eye from the 2025 aerial picture (about 0.5 m).",
+  "angle_deg": 9,
+  "poles": {
+   "height": 8.3,
+   "look": "dark bronze, square, two flat box heads (owner's picture)",
+   "at": [
+    [
+     -3104.9,
+     3493.1
+    ],
+    [
+     -3044.9,
+     3477.5
+    ],
+    [
+     -3082.9,
+     3480.8
+    ],
+    [
+     -3007.7,
+     3468.4
+    ],
+    [
+     -2956.3,
+     3441.6
+    ],
+    [
+     -2970.7,
+     3426.9
+    ],
+    [
+     -3089.6,
+     3440.9
+    ],
+    [
+     -3051.6,
+     3434.0
+    ],
+    [
+     -3013.7,
+     3427.3
+    ],
+    [
+     -3056.9,
+     3401.5
+    ],
+    [
+     -3019.3,
+     3394.7
+    ],
+    [
+     -3095.2,
+     3406.0
+    ],
+    [
+     -2977.4,
+     3386.4
+    ],
+    [
+     -3119.5,
+     3400.6
+    ]
+   ]
+  },
+  "trees": {
+   "kind": "honey locust (owner's picture)",
+   "at": [
+    [
+     -3081.7,
+     3489.1,
+     7.6
+    ],
+    [
+     -3043.6,
+     3482.9,
+     7.4
+    ],
+    [
+     -3006.4,
+     3474.5,
+     7.0
+    ],
+    [
+     -2987.1,
+     3458.2,
+     7.4
+    ],
+    [
+     -3083.6,
+     3477.8,
+     6.2
+    ],
+    [
+     -3045.9,
+     3471.0,
+     4.5
+    ],
+    [
+     -3008.4,
+     3460.5,
+     4.8
+    ],
+    [
+     -3086.9,
+     3455.3,
+     5.4
+    ],
+    [
+     -3049.4,
+     3449.2,
+     5.4
+    ],
+    [
+     -3011.7,
+     3442.6,
+     4.6
+    ],
+    [
+     -3090.5,
+     3432.6,
+     5.9
+    ],
+    [
+     -3053.1,
+     3427.1,
+     5.5
+    ],
+    [
+     -3014.9,
+     3420.8,
+     4.6
+    ],
+    [
+     -2975.8,
+     3422.9,
+     7.0
+    ],
+    [
+     -2979.2,
+     3400.0,
+     6.0
+    ],
+    [
+     -3017.9,
+     3399.0,
+     6.1
+    ],
+    [
+     -3094.1,
+     3409.9,
+     5.5
+    ],
+    [
+     -3056.2,
+     3404.3,
+     5.5
+    ],
+    [
+     -2954.2,
+     3437.5,
+     7.8
+    ],
+    [
+     -2954.7,
+     3456.1,
+     7.8
+    ],
+    [
+     -3121.6,
+     3488.6,
+     7.0
+    ],
+    [
+     -3124.5,
+     3469.2,
+     7.1
+    ],
+    [
+     -3127.9,
+     3449.6,
+     5.9
+    ],
+    [
+     -3130.6,
+     3430.2,
+     7.6
+    ],
+    [
+     -3132.0,
+     3408.7,
+     7.4
+    ]
+   ]
+  },
+  "bay_rows": [
+   {
+    "line": [
+     [
+      -3114.7,
+      3404.1
+     ],
+     [
+      -3101.3,
+      3489.1
+     ]
+    ],
+    "bay": [
+     2.75,
+     5.4
+    ],
+    "planted_strip_m": 0
+   },
+   {
+    "line": [
+     [
+      -3095.8,
+      3401.1
+     ],
+     [
+      -3082.5,
+      3485.1
+     ]
+    ],
+    "bay": [
+     2.75,
+     5.4
+    ],
+    "planted_strip_m": 1.5
+   },
+   {
+    "line": [
+     [
+      -3076.7,
+      3398.1
+     ],
+     [
+      -3063.2,
+      3483.1
+     ]
+    ],
+    "bay": [
+     2.75,
+     5.4
+    ],
+    "planted_strip_m": 0
+   },
+   {
+    "line": [
+     [
+      -3057.8,
+      3395.1
+     ],
+     [
+      -3044.5,
+      3479.1
+     ]
+    ],
+    "bay": [
+     2.75,
+     5.4
+    ],
+    "planted_strip_m": 1.5
+   },
+   {
+    "line": [
+     [
+      -3038.8,
+      3392.1
+     ],
+     [
+      -3025.3,
+      3477.0
+     ]
+    ],
+    "bay": [
+     2.75,
+     5.4
+    ],
+    "planted_strip_m": 0
+   },
+   {
+    "line": [
+     [
+      -3019.9,
+      3390.1
+     ],
+     [
+      -3007.1,
+      3471.1
+     ]
+    ],
+    "bay": [
+     2.75,
+     5.4
+    ],
+    "planted_strip_m": 1.5
+   },
+   {
+    "line": [
+     [
+      -3000.4,
+      3390.1
+     ],
+     [
+      -2993.1,
+      3436.5
+     ]
+    ],
+    "bay": [
+     2.75,
+     5.4
+    ],
+    "planted_strip_m": 0
+   },
+   {
+    "line": [
+     [
+      -2981.6,
+      3387.1
+     ],
+     [
+      -2975.4,
+      3425.6
+     ]
+    ],
+    "bay": [
+     2.75,
+     5.4
+    ],
+    "planted_strip_m": 1.5
+   },
+   {
+    "line": [
+     [
+      -2962.2,
+      3384.0
+     ],
+     [
+      -2957.0,
+      3416.6
+     ]
+    ],
+    "bay": [
+     2.75,
+     5.4
+    ],
+    "planted_strip_m": 0
+   }
+  ],
+  "islands": {
+   "look": "pale kerb, dense low juniper",
+   "list": [
+    {
+     "at": [
+      -3115.1,
+      3401.7
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -3096.5,
+      3396.7
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -3077.2,
+      3394.7
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -3058.4,
+      3391.7
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -3039.3,
+      3388.7
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -3020.5,
+      3386.7
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -3000.6,
+      3389.1
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -2981.7,
+      3386.1
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -2962.3,
+      3383.0
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -3101.0,
+      3491.1
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -3082.0,
+      3488.1
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -3062.9,
+      3485.0
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -3044.1,
+      3482.0
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -3025.0,
+      3479.0
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -3006.8,
+      3473.1
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -2992.5,
+      3440.0
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -2975.0,
+      3428.6
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    },
+    {
+     "at": [
+      -2957.1,
+      3416.1
+     ],
+     "size": [
+      10.8,
+      2.8
+     ]
+    }
+   ]
+  },
+  "sheds": {
+   "look": "row of display sheds at the west edge, one red like a barn",
+   "line": [
+    [
+     -3130.5,
+     3403.6
+    ],
+    [
+     -3126.6,
+     3428.3
+    ]
+   ]
+  },
+  "cart_corrals": {
+   "look": "orange rails",
+   "at": [
+    [
+     -3112.1,
+     3420.9
+    ],
+    [
+     -3074.0,
+     3414.9
+    ],
+    [
+     -3036.1,
+     3408.9
+    ],
+    [
+     -2998.4,
+     3402.9
+    ]
+   ]
+  },
+  "yellow_hatching": [
+   [
+    [
+     -3139.6,
+     3384.8
+    ],
+    [
+     -3081.8,
+     3375.6
+    ],
+    [
+     -3080.0,
+     3387.0
+    ],
+    [
+     -3137.8,
+     3396.1
+    ]
+   ],
+   [
+    [
+     -3044.9,
+     3374.9
+    ],
+    [
+     -3006.4,
+     3368.8
+    ],
+    [
+     -3004.5,
+     3380.6
+    ],
+    [
+     -3011.6,
+     3380.7
+    ],
+    [
+     -3035.3,
+     3378.4
+    ],
+    [
+     -3044.2,
+     3379.8
+    ]
+   ]
+  ],
+  "white_crossing": [
+   [
+    [
+     -3084.7,
+     3386.2
+    ],
+    [
+     -3035.3,
+     3378.4
+    ],
+    [
+     -3034.0,
+     3386.3
+    ],
+    [
+     -3083.4,
+     3394.1
+    ]
+   ],
+   [
+    [
+     -3006.4,
+     3381.4
+    ],
+    [
+     -2972.9,
+     3376.1
+    ],
+    [
+     -2971.7,
+     3383.5
+    ],
+    [
+     -3005.3,
+     3388.8
+    ]
+   ]
+  ]
+ }
+}

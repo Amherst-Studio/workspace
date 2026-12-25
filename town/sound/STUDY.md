@@ -1,0 +1,21 @@
+# How the big ones do it, and what was taken over
+
+Read as text only: talks, articles, papers. Nothing was downloaded to listen to, and no sound comes from anywhere but `src/` and `csharp/`.
+
+| Subject | What the sources say | What this folder does |
+|---|---|---|
+| Beds and spots | Ambience is built from long quiet beds, random single sounds in the round and emitters at places ([Audiokinetic](https://blog.audiokinetic.com/en/designing-ambience-systems-in-wwise/), [Eon Altar](https://www.gamedeveloper.com/audio/video-game-audio-under-the-hood-eon-altar-ambience-system)). GTA V went from 86 ambient zones, 57 rules and 198 static emitters in GTA IV to 949, 1210 and 518 ([talk, slides](https://gta.com.ua/img/news/sound-of-gta5-gdc2014.pdf)) | 247 areas, 8 spot rules and 197 places in `map.json` and `mix.json`; every bed is mono and read at two places for two ears |
+| Vehicles | The same talk: traffic in shells from close detail to far highway and "city noise"; other people's cars use loops exported from the player's engine; synthesis is good for noisy things | far road as a line source; 48 loops written by the same synth that is the player's engine |
+| Distance | Sounds get more diffuse with distance ([report of the talk](https://www.gamespark.jp/article/2014/04/08/47678.html)) | the share sent to the reverb grows from 4 to 120 m; air and corners dull |
+| Only what is there | No dogs in the game yet, so no barking (same report) | no dogs; train and leaf blower, which were asked for, only from afar |
+| Loud over quiet | HDR audio: a window under the loudest sound, what falls out is not played ([Frostbite](https://www.slideshare.net/slideshow/adaptive-mixing-in-frostbite/3128152), [Wwise](https://designingsound.org/2013/06/21/finding-your-way-with-high-dynamic-range-audio-in-wwise/)) | 44 dB window; beds duck by half the excess |
+| Silence | Contrast is what makes loud things loud ([Dynamics of narrative](https://gamedeveloper.com/audio/dynamics-of-narrative), [The sound of silence](https://www.pcgamer.com/the-sound-of-silence/)). In GTA V gunfire silences insects | lulls; spots that wait for one another; crickets and birds stop in rain |
+| Zones | Blend, do not switch ([Reverb zones](https://blog.audiokinetic.com/en/reverb-zones/)) | layers glide over 1.2 s and over each area's edge |
+| Loudness | −24 ±2 LKFS and −1 dBTP for the loud parts of a game ([ITU-R BS.2434](https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BS.2434-2018-PDF-E.pdf)) | walking is far below on purpose, driving hard is above; an average hour should land near it, which only play can show |
+| Tyres | Rolling noise rises 30 dB for ten times the speed, with its peak near 1 kHz ([TRL](https://www.trl.co.uk/uploads/trl/documents/LR601.pdf), [Chalmers](https://research.chalmers.se/publication/507933/file/507933_Fulltext.pdf)) | the law used in `csharp/Road.cs` and for traffic |
+| Bells | The strike note is not in the sound but heard an octave under the nominal ([Strike tone](https://en.wikipedia.org/wiki/Strike_tone), [Hibbert](https://www.hibberts.co.uk/the-musical-sound-quality-of-church-bells/)) | partials hum, prime, tierce, quint, nominal, each with its own decay |
+| Amherst's bells | The college chapel has an automatic hour bell ([student paper](https://amherststudent.com/article/you-wont-bell-ieve-it-inquiries-on-the-johnson-chapel-bell/)); the campus has a carillon ([guild directory](https://directory.gcna.org/business-listing/usa/massachusetts/amherst/university-of-massachusetts-henry-vincent-couper-memorial-carillon/)) | both on the hour; that the carillon strikes it was not confirmed |
+| Footsteps | Hard floors as short impacts into a few resonances, loose ground as many small random hits ([Nordahl, Serafin, Turchet 2010](https://vbn.aau.dk/ws/files/40509677/NORDAHL_IEEE_VR_2010.pdf)) | `src/steps.py`; there also heel, sole and toe one after the other |
+| Engines | One pulse per firing, sent through resonators for the exhaust ([2026 paper](https://arxiv.org/abs/2603.09391)) | `csharp/Engine.cs` |
+
+Not found: interviews on the ambience of Red Dead Redemption 2 with numbers in them, and measured uses of silence in named open-world games. The lull lengths are therefore my own choice.

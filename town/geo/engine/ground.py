@@ -19,7 +19,7 @@ import shapely as s
 
 R = '/Users/adityapatel/Documents/GitHub/gta-amherst/'
 G = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS = R + '_worktrees/detail-pass/Assets/'
+ASSETS = os.environ.get('GTA_ASSETS', R + '_worktrees/detail-pass/Assets').rstrip('/') + '/'   # cloud: cloud/houses_setup.sh
 STREAM = ASSETS + 'StreamingAssets/Amherst/'
 PUBLIC = '/Volumes/2TB_SFP/Amherst-Studio/Geographic-Data/Public-Records-20261223'
 GDB = '/vsizip/{' + R + '.cache/alignment/Amherst_MA_Basemap_2009.lpk}/data/TOA_2009_Landbase.gdb'

@@ -1,0 +1,5 @@
+<!-- Runs the very core the game gets, without Unity: writes engine loops, renders the proof scenes, measures the cost. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9</LangVersion><Nullable>disable</Nullable><InvariantGlobalization>true</InvariantGlobalization><TreatWarningsAsErrors>true</TreatWarningsAsErrors><TieredPGO>false</TieredPGO><ServerGarbageCollector>false</ServerGarbageCollector><ConcurrentGarbageCollection>false</ConcurrentGarbageCollection></PropertyGroup>
+  <ItemGroup><Compile Include="../csharp/*.cs"/><Compile Include="../../vehicles/physics/csharp/Vehicle.cs;../../vehicles/physics/csharp/Bike.cs;../../vehicles/physics/csharp/VehicleTables.cs"/></ItemGroup>
+</Project>

@@ -1,0 +1,73 @@
+{
+ "id": "ma-112366_900936",
+ "name": "Lowe's, Route 9, Hadley",
+ "looked_up": "2026-12-25",
+ "old_model": "A plain box 9 m high with a flat blue-edged front, invented department words along the wall and one shed-roofed garden yard.",
+ "new_model": "The measured outline and heights: roof falling to the back, stepped side parapets, blue-violet gable over a tall entrance portal, blue-violet lean-to roofs, a second small gable on the south-east block, the drive-through notch, two light shade houses with racks and plants on the west, docks and yards at the back.",
+ "features": {
+  "outline, roof plane, parapets in five steps": {
+   "basis": "measured",
+   "source": "laser scan 2024"
+  },
+  "entrance portal 11.3 m with a gable to 14.55 m, 15 m wide and 4 m deep": {
+   "basis": "measured",
+   "source": "laser scan 2024"
+  },
+  "blue-violet metal on the gable and the lean-tos": {
+   "basis": "seen",
+   "source": "aerials 2014 to 2025"
+  },
+  "south-east block with small gable 12.45 m": {
+   "basis": "measured",
+   "source": "laser scan 2024; aerials 2014 to 2025"
+  },
+  "drive-through notch 5 m wide": {
+   "basis": "seen",
+   "source": "aerials (painted lane and arrows); width from the laser scan"
+  },
+  "two shade houses with light panels": {
+   "basis": "measured",
+   "source": "laser scan 2024; aerials 2019 to 2025"
+  },
+  "racks along the west side of the garden yard, 5.6 to 6.6 m": {
+   "basis": "measured",
+   "source": "laser scan 2024; aerials"
+  },
+  "white roof, roof units, 24 skylights, vents": {
+   "basis": "seen",
+   "source": "aerials 2014 to 2025; heights from the laser scan"
+  },
+  "two docks and the compactor at the north-west corner": {
+   "basis": "seen",
+   "source": "aerials 2014 to 2025 (two trailers in every year)"
+  },
+  "fenced yard at the north-east": {
+   "basis": "seen",
+   "source": "aerials 2019 to 2025; height from the laser scan"
+  },
+  "doors under the two gables, large door in the notch": {
+   "basis": "inferred",
+   "source": "crossings and lane painted in front of them"
+  },
+  "the name on the gable": {
+   "basis": "inferred",
+   "source": "name from the map; form and colour guessed"
+  },
+  "wall colour and material, white portal walls, windows, posts of the lean-tos, back doors, goods": {
+   "basis": "guessed"
+  }
+ },
+ "sources": {
+  "laser scan 2024": "USGS 3DEP, MA_Western_1_B24, tiles 18TYM700690 and 18TYM700692, https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/ ; cut in town/geo/scan/ma-112366_900936.npz",
+  "aerials": "MassGIS / USGS orthophotos 2014, 2019, 2021, 2023, 2025",
+  "name": "OpenStreetMap (src/map.json)",
+  "opening and size": "https://amherstbulletin.com/Hadley-planners-could-discuss-bylaw-for-Town-Meeting-to-lift-cap-on-size-of-retail-stores-58995116"
+ },
+ "closed_or_empty": [
+  "https://visithampshirecounty.com/places/lowes-of-hadley shows only the company's sign",
+  "the newspaper article above has no picture of the store"
+ ],
+ "for_the_owner": [
+  "A picture of the front from the car park: colour and material of the walls, the white or tan portal, windows, and the lettering on the small south-east gable."
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "id": "ma-113042_901026",
+ "name": "Hotel of 2003 on Route 9, Hadley (the former Econo Lodge)",
+ "looked_up": "2026-12-25",
+ "old_model": "Cream plaster over a red brick ground floor, grey roofs, tan window frames; the notes took it for the hotel at Bay Road.",
+ "new_model": "Beige boards over a grey block ground floor, red-brown roofs, white window frames in pairs, shutters between the gables, half-round vents, open top on the tower, lean-to roof on the low part.",
+ "features": {
+  "heights and roof shapes": {
+   "basis": "measured",
+   "source": "laser scan 2015"
+  },
+  "lean-to roof of the low part": {
+   "basis": "measured",
+   "source": "laser scan 2015; picture"
+  },
+  "boards, grey ground floor, white trim, shutters, half-round vents, downspouts": {
+   "basis": "seen",
+   "source": "picture"
+  },
+  "windows of the north side": {
+   "basis": "seen",
+   "source": "picture: two under each gable, two between, none on the wall at the east end"
+  },
+  "open top of the tower": {
+   "basis": "seen",
+   "source": "picture; its exact opening is a guess"
+  },
+  "red-brown shingles, dark middle of the pool roof": {
+   "basis": "seen",
+   "source": "aerials 2021, 2023"
+  },
+  "south side": {
+   "basis": "inferred",
+   "source": "like the north side"
+  },
+  "entrance under the canopy": {
+   "basis": "inferred"
+  },
+  "windows of the pool building, side doors, canopy posts": {
+   "basis": "guessed"
+  }
+ },
+ "sources": {
+  "picture": "https://www.gazettenet.com/Hadley-hotel-could-become-affordable-housing-45330047 (captioned picture of the side to Route 9, winter; looked at, not copied)",
+  "aerials": "MassGIS / USGS orthophotos 2021 and 2023",
+  "laser scan 2015": "town/geo/scan/ma-113042_901026.npz"
+ },
+ "for_the_owner": [
+  "It closed as a hotel in April 2026 to become flats. Has the outside changed since?"
+ ]
+}

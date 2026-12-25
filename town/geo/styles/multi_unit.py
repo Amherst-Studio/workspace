@@ -6,7 +6,8 @@ import math
 import numpy as np
 from shapely.geometry import Polygon, Point, box as sbox
 import walls as W
-from compile import ccw, parts, edges, unit, yaw_of, colour, door_steps, wall_segments
+import period
+from compile import ccw, parts, edges, unit, yaw_of, door_steps, wall_segments
 import pavement
 import largedress as Ld
 
@@ -196,8 +197,8 @@ def design(b, rng):
         if rng.random() < .4:
             finish[1] = ('brick', brick)
     else:
-        w = colour(rng)
-        w = '#e4e2da' if w == '#eeece4' else w
+        period.spend(rng)
+        w = period.siding(b.look)[1]
         finish = [('clapboard', w), ('clapboard', w if three or rng.random() < .5 else c3)]
 
     side_win = rng.choice(['win_slider', 'win_dh_1x1']) if apart else rng.choice(['win_dh_1x1', 'win_dh_6x1', 'win_dh_2x2'])
@@ -357,7 +358,7 @@ def design(b, rng):
         scheme=rng.choice([0, 1, 1, 6, 11] if apart else [0, 1, 3, 4, 5, 7, 9]),
         masses=masses, wall=finish[0],
         roof=('roof_membrane', '#5d5e61') if flat else ('roof_asphalt', roof_col),
-        foundation=('concrete', '#8f8b83'),
+        foundation=period.foundation(b.look),
         door=None, back_door='service_door' if apart else 'door_half_glass',
         porch=dict(post='post_square', rail='rail_straight', pitch=12),
         rooftop=[('rtu_small', units), ('vent_row', 1), ('exhaust_fan', units // 2)] if flat else None,
