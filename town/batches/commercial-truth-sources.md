@@ -30,7 +30,7 @@ The table covers shops, offices, hotels, restaurants, banks and services that ha
 | lowes.com store page, stopandshop.com store page, gardeners.com | refused or gone |
 | Flickr, the pictures themselves | the picture server blocks this machine's network. The album pages open. The Hampshire Mall album is CC BY 2.0 |
 | Mapillary | needs an account key |
-| Wikimedia Commons | too many requests from this network today; worth another try |
+| Wikimedia Commons | refused at first (too many requests), worked in December 2026: two pictures of Mountain Farms, 2007 |
 | hampshiremall.com, valleyvethospital.com | open, no picture of the outside |
 | visithampshirecounty.com, other members | no page of their own for the Courtyard and the Comfort Inn |
 | Picture of a home goods shop in the Gazette, September 2025 | credited to Holyoke records, so probably not the Hadley building: not used |
@@ -43,9 +43,9 @@ A picture from the car park would settle each of these.
 1. Lowe's: colour and material of the front, the entrance and the drive-through at the east end.
 2. Stop & Shop plaza: the two porches with the copper-coloured roofs, and the row of shops on both sides; where Liquors 44 is.
 3. Mountain Farms: the present fronts of Old Navy, Ulta, Michaels and Marshalls, whether Walmart's pickup canopy stands, and which shops are in the two small units left blank.
-4. The Courtyard and the Comfort Inn & Suites: walls and entrance.
-5. The offices off Route 9: which walls are stone.
-6. The credit union on Westgate Center Drive, the animal hospital and the garden shop: walls and front.
+4. The Courtyard: the back and the west end. The Comfort Inn & Suites: the west side and the north end. The rest is now seen, on a hotel listing site.
+5. The offices off Route 9: the west building. The east one is seen (February 2024) and has no stone.
+6. The credit union on Westgate Center Drive, the animal hospital: walls and front. The garden shop: which building it is. The one marked so far has brown and grey roofs in the aerials, the shop is described from pictures as having green metal ones and a greenhouse.
 7. Self-storage rows beside the former Econo Lodge: colour of walls and roll-up doors, and whether they still stand after the conversion of the hotel.
 8. Hampshire Mall is hand-made and stays as it is. The table lists where it differs from pictures; the owner decides.
 9. Amherst: the nursing home, post office, restaurant and small shopping centre on and by University Drive, the lumber yard, the farm supply store, the machine shop, the shop house on North Pleasant Street: one picture of each front.
