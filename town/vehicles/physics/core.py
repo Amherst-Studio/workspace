@@ -111,7 +111,7 @@ class Drive:
     def step(s,b,gas,way,hand,wet=0.,dt=DT,grip_scale=1.):
         """Adds this step's drag and tyre forces to the body b. The contacts in s.wheels are those of the last step of the body."""
         T=s.T;com=add(b.pos,turn(b.rot,T['com']));ahead,side,up=turn(b.rot,(0,0,1)),turn(b.rot,(1,0,0)),turn(b.rot,(0,1,0));u=dot(b.v,ahead);v=abs(u);slide=s.slide(u,dot(b.v,side))
-        s.rack(way,v,slide,dt);opposite=gas*u<-.12;s.delay=.21 if opposite else 0. if gas==0 else max(0.,s.delay-dt)
+        s.rack(way,v,slide,dt);opposite=gas*u<-.12;s.delay=.205 if opposite else 0. if gas==0 else max(0.,s.delay-dt)
         s.braking=hand or opposite or s.delay>0;s.throttle=toward(s.throttle,0. if s.braking else gas,dt*(22 if s.braking else T['throttle_rate']))
         back=s.throttle<0;torque=s.throttle*(T['reverse_torque'] if back else T['torque'])*sat(1-v/(T['reverse_fade'] if back else T['fade']))
         if T['power']:cap=T['power']*T['radius'][-1]/(4*max(v,1));torque=clamp(torque,-cap,cap)
@@ -121,6 +121,8 @@ class Drive:
         if torque>0 and T['governor']:torque*=sat((T['governor']-v)/.6)
         if gas==0 and not hand and v>=.5:brake=s.box.coast()
         speed=sqrt(dot(b.v,b.v));b.force=add(b.force,b.v,-T['drag']*speed);wheels=s.wheels;S=T['sockets'];down=False;h=dt/SUB
+        for i,w in enumerate(wheels):                                          # spring travel for the anti-roll bars: where the body is now over the contact it had
+            far=T['travel'][i>>1];w.travel=(1-sat((dot(up,add(add(b.pos,turn(b.rot,S[i])),w.point,-1))-T['radius'][i>>1])/far))*far if w.grounded else 0.
         for i,w in enumerate(wheels):
             a=i>>1;p=wheels[i^1];bar=(w.travel-p.travel)*T['bar'][a] if w.grounded and p.grounded else 0.
             if bar:b.push(mul(up,bar),add(b.pos,turn(b.rot,S[i])),com)
@@ -166,10 +168,10 @@ class Sim:
         T,b=s.T,s.b;up=turn(b.rot,(0,1,0));com=add(b.pos,turn(b.rot,T['com']))
         for i,w in enumerate(s.d.wheels):
             a=i>>1;top=add(b.pos,turn(b.rot,T['sockets'][i]));height,n,surface=s.ground(top[0],top[2]);k=max(.05,dot(up,n));along=(top[1]-height)*n[1]/k;ext=along-T['radius'][a];far=T['travel'][a]
-            if ext>far:w.grounded=False;w.ext=None;w.travel=w.force=0.;continue
+            if ext>far:w.grounded=False;w.ext=None;w.force=0.;continue
             rate=0. if w.ext is None else(w.ext-ext)/dt;w.ext=ext;f=T['spring'][a]*(T['rest'][a]*far-ext)+T['damper'][a]*rate
             if ext<0:f+=T['spring'][a]*9*-ext
-            f=max(0.,f);w.grounded=True;w.point=add(top,up,-along);w.normal=n;w.force=f;w.surface=surface;w.travel=(1-sat(ext/far))*far
+            f=max(0.,f);w.grounded=True;w.point=add(top,up,-along);w.normal=n;w.force=f;w.surface=surface
             b.push(mul(n,f),add(w.point,up,T['strut_height']),com)
         k=max(0.,1-T['damping']*dt);b.v=mul((b.v[0]+b.force[0]/T['mass']*dt,b.v[1]+(b.force[1]/T['mass']-9.81)*dt,b.v[2]+b.force[2]/T['mass']*dt),k)
         q=b.rot;t=turn((-q[0],-q[1],-q[2],q[3]),b.torque);I=T['inertia'];t=turn(q,(t[0]/I[0],t[1]/I[1],t[2]/I[2]));k=max(0.,1-T['spin_damping']*dt)

@@ -110,7 +110,7 @@
     ],
     "traction_control": true,
     "abs": 0.14,
-    "shift_gap": 1.5,
+    "shift_gap": 1.505,
     "coast": [
      58,
      190
@@ -120,7 +120,7 @@
     "idle": 780,
     "redline": 6500,
     "cruise_up": 2500,
-    "shift_cut": 0.17,
+    "shift_cut": 0.165,
     "peak": 1.09,
     "peak_at": 0.62,
     "fall": 0.55,
@@ -272,7 +272,7 @@
     ],
     "traction_control": true,
     "abs": 0.14,
-    "shift_gap": 1.5,
+    "shift_gap": 1.505,
     "coast": [
      58,
      190
@@ -282,7 +282,7 @@
     "idle": 950,
     "redline": 7600,
     "cruise_up": 3000,
-    "shift_cut": 0.11,
+    "shift_cut": 0.113,
     "peak": 1.13,
     "peak_at": 0.72,
     "fall": 0.78,
@@ -435,7 +435,7 @@
     ],
     "traction_control": true,
     "abs": 0.14,
-    "shift_gap": 1.5,
+    "shift_gap": 1.505,
     "coast": [
      58.8391,
      190.682
@@ -471,7 +471,7 @@
     "idle": 700,
     "redline": 6700,
     "cruise_up": 2200,
-    "shift_cut": 0.2,
+    "shift_cut": 0.195,
     "peak": 1.08,
     "peak_at": 0.65,
     "fall": 0.5,
@@ -599,7 +599,7 @@
     ],
     "traction_control": true,
     "abs": 0.14,
-    "shift_gap": 1.5,
+    "shift_gap": 1.505,
     "coast": [
      46.531,
      150.795
@@ -635,7 +635,7 @@
     "idle": 820,
     "redline": 6200,
     "cruise_up": 2600,
-    "shift_cut": 0.2,
+    "shift_cut": 0.195,
     "peak": 1.08,
     "peak_at": 0.65,
     "fall": 0.5,
@@ -760,7 +760,7 @@
     ],
     "traction_control": true,
     "abs": 0.14,
-    "shift_gap": 1.5,
+    "shift_gap": 1.505,
     "coast": [
      69.8903,
      226.496
@@ -796,7 +796,7 @@
     "idle": 700,
     "redline": 6800,
     "cruise_up": 2200,
-    "shift_cut": 0.2,
+    "shift_cut": 0.195,
     "peak": 1.08,
     "peak_at": 0.65,
     "fall": 0.5,
@@ -924,7 +924,7 @@
     ],
     "traction_control": true,
     "abs": 0.14,
-    "shift_gap": 1.5,
+    "shift_gap": 1.505,
     "coast": [
      97.164,
      314.883
@@ -960,7 +960,7 @@
     "idle": 650,
     "redline": 6000,
     "cruise_up": 1900,
-    "shift_cut": 0.08,
+    "shift_cut": 0.075,
     "peak": 1.08,
     "peak_at": 0.65,
     "fall": 0.5,
@@ -1089,7 +1089,7 @@
     ],
     "traction_control": true,
     "abs": 0.14,
-    "shift_gap": 1.5,
+    "shift_gap": 1.505,
     "coast": [
      97.6509,
      316.461
@@ -1125,7 +1125,7 @@
     "idle": 700,
     "redline": 6000,
     "cruise_up": 2000,
-    "shift_cut": 0.2,
+    "shift_cut": 0.195,
     "peak": 1.08,
     "peak_at": 0.65,
     "fall": 0.5,
@@ -1251,7 +1251,7 @@
     ],
     "traction_control": true,
     "abs": 0.14,
-    "shift_gap": 1.5,
+    "shift_gap": 1.505,
     "coast": [
      50.9199,
      165.018
@@ -1287,7 +1287,7 @@
     "idle": 900,
     "redline": 5200,
     "cruise_up": 1900,
-    "shift_cut": 0.2,
+    "shift_cut": 0.195,
     "peak": 1.08,
     "peak_at": 0.65,
     "fall": 0.5,
@@ -1359,8 +1359,8 @@
      1,
      0
     ],
-    "torque": 1201.05,
-    "reverse_torque": 540.471,
+    "torque": 1199.57,
+    "reverse_torque": 539.806,
     "fade": 1000000.0,
     "reverse_fade": 8.0,
     "throttle_rate": 5.4,
@@ -1408,7 +1408,7 @@
     ],
     "traction_control": true,
     "abs": 0.14,
-    "shift_gap": 1.5,
+    "shift_gap": 1.505,
     "coast": [
      98.5512,
      319.379
@@ -1444,7 +1444,7 @@
     "idle": 700,
     "redline": 6500,
     "cruise_up": 2400,
-    "shift_cut": 0.2,
+    "shift_cut": 0.195,
     "peak": 1.08,
     "peak_at": 0.65,
     "fall": 0.5,
@@ -1574,7 +1574,7 @@
     ],
     "traction_control": true,
     "abs": 0.14,
-    "shift_gap": 1.5,
+    "shift_gap": 1.505,
     "coast": [
      236.905,
      767.746
@@ -1610,7 +1610,7 @@
     "idle": 650,
     "redline": 4800,
     "cruise_up": 1900,
-    "shift_cut": 0.35,
+    "shift_cut": 0.345,
     "peak": 1.08,
     "peak_at": 0.65,
     "fall": 0.5,
@@ -1687,8 +1687,8 @@
      1,
      0
     ],
-    "torque": 5575.36,
-    "reverse_torque": 2508.91,
+    "torque": 5576.37,
+    "reverse_torque": 2509.37,
     "fade": 1000000.0,
     "reverse_fade": 8.0,
     "throttle_rate": 3.0,
@@ -1736,7 +1736,7 @@
     ],
     "traction_control": true,
     "abs": 0.14,
-    "shift_gap": 1.5,
+    "shift_gap": 1.505,
     "coast": [
      1185.99,
      3843.49
@@ -1772,7 +1772,7 @@
     "idle": 600,
     "redline": 2100,
     "cruise_up": 1350,
-    "shift_cut": 0.35,
+    "shift_cut": 0.345,
     "peak": 1.08,
     "peak_at": 0.65,
     "fall": 0.5,
@@ -1848,8 +1848,8 @@
      1,
      0
     ],
-    "torque": 1950.51,
-    "reverse_torque": 877.73,
+    "torque": 1950.84,
+    "reverse_torque": 877.878,
     "fade": 1000000.0,
     "reverse_fade": 8.0,
     "throttle_rate": 3.0,
@@ -1897,7 +1897,7 @@
     ],
     "traction_control": true,
     "abs": 0.14,
-    "shift_gap": 1.5,
+    "shift_gap": 1.505,
     "coast": [
      825.864,
      2676.41
@@ -1933,7 +1933,7 @@
     "idle": 650,
     "redline": 2200,
     "cruise_up": 1350,
-    "shift_cut": 0.35,
+    "shift_cut": 0.345,
     "peak": 1.08,
     "peak_at": 0.65,
     "fall": 0.5,
