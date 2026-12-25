@@ -173,7 +173,15 @@ def lot(P, x, y, name, use='shared', clip=None, th=None, thin=3.2, blue=None, fe
         for q in sorted(E, key=lambda e: -e[6])[:4]:
             if P.put('pay_station', *turn((q[0] + q[2]) / 2, (q[1] + q[3]) / 2, q[4], 0, .7), q[4] + 180): break
     n_b = [k for k, q in enumerate(P.bays) if q['lot'] == name and q['block'] == P.block]
-    if B and near_ and not all(reach(P, q) for q in near_.values()): P.back_to(atb); print(f'    {name}: {len(B)} bays given up, they would shut in a neighbour'); B, G_, n_b = [], [], []
+    if B and near_ and not all(reach(P, q) for q in near_.values()):                  # it would shut in a neighbour: leave out one row, else all of them
+        P.back_to(atb); near_ = {k: v for k, v in near_.items() if reach(P, v)}; full, B, G_, n_b = B, [], [], []
+        for g in sorted(groups(full), key=len):
+            Q = [b for b in full if b not in g]
+            if not Q: break
+            G_ = draw(P, F, Q, name, wear, park, False, blue, tag, plain=plain); n_b = [k for k, q in enumerate(P.bays) if q['lot'] == name and q['block'] == P.block]
+            if all(reach(P, q) for q in [n_b, *near_.values()]): B = Q; break
+            P.back_to(atb); G_, n_b = [], []
+        print(f'    {name}: {len(full) - len(B)} of {len(full)} bays left out, they would shut in a neighbour')
     if B and not reach(P, n_b): print(f'    !! {name}: bays out of reach before anything else is there')
     at0 = P.here()
     # the way out

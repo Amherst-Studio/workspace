@@ -26,14 +26,14 @@ def spot(P, x, y):
     del P.lost[n0:]
 def run(P):
     P.begin('finish'); t = 0
-    for _ in range(4):
+    for _ in range(12):
         L = bare_spots(P.items, P.flats, P.bays, 22)
         for a, x, y in L:
             at0 = P.here(); lots = {(q['lot'], q['block']) for q in P.bays if math.dist((q['x'], q['y']), (x, y)) < 28 and q['lot'] != 'street'}; spot(P, x, y); t += 1
             if len(P.solid.items) > at0[6] and lots and not reach(P, [k for k, q in enumerate(P.bays) if (q['lot'], q['block']) in lots]): P.back_to(at0); P.rect('asphalt_patch', x, y, P.R.uniform(0, 180), 1.6, 3.4, .003); P.put('drain', x, y + 3, 0, clear=False)
         if not L: break
     b = 0
-    for _ in range(3):
+    for _ in range(7):
         for B, n, k, pts in bare_backs(P.items, P.bays, P.doors):
             n0 = len(P.lost); s = [q for q in SETS[trade(B)]] + [('pallets_lean', 'milk_crates'), ('trash_bags',), ('bollard_pipe', 'pedestal')]; P.R.shuffle(s)
             for px, py in pts[::4]:

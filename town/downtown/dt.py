@@ -233,13 +233,13 @@ class Plan:
         """An irregular stain, puddle or worn spot."""
         hd = s.R.uniform(0, 180) if hd is None else hd; a = [s.R.uniform(.72, 1.15) for _ in range(n)]; a = [(a[i - 1] + 2 * a[i] + a[(i + 1) % n]) / 4 for i in range(n)]
         s.poly(mat, [turn(x, y, hd, r * sq * a[i] * math.cos(6.2832 * i / n), r * a[i] * math.sin(6.2832 * i / n)) for i in range(n)], h, **f)
-    def crack(s, pts, w=.03, mat='tar_seal', wob=.18, **f):
+    def crack(s, pts, w=.025, mat='tar_seal', wob=.18, **f):
         """A crack, usually sealed with tar, that wanders between the points."""
         P = []
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
             n = max(2, int(math.hypot(bx - ax, by - ay) / .8))
             for i in range(n): t = i / n; j = wob if i else wob * .3; P.append((ax + (bx - ax) * t + s.R.uniform(-j, j), ay + (by - ay) * t + s.R.uniform(-j, j)))
-        s.strip(mat, P + [pts[-1]], w, .003, **f)
+        s.strip(mat, P + [pts[-1]], min(w, .04), .003, **f)
     def patch(s, x, y, hd, w, l, mat='asphalt_patch', seal=True):
         s.rect(mat, x, y, hd, w, l, .003)
         if seal: q = [turn(x, y, hd, u * w / 2, v * l / 2) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]; s.strip('tar_seal', q, .06, .0035)
@@ -322,6 +322,7 @@ class Plan:
             a, b = [A[i] for i in which], [B[i] for i in which]
             if 0 in which and 2 in which and math.dist(a[0][:2], b[0][:2]) + math.dist(a[2][:2], b[2][:2]) > math.dist(a[0][:2], b[2][:2]) + math.dist(a[2][:2], b[0][:2]): b[0], b[2] = b[2], b[0]
             for i, (p, q) in enumerate(zip(a, b)): s.wire(p, q, sag * (1 + .15 * i), .008 if i < 3 else .02)
+    def data(s): return dict(placements=s.items, flats=s.flats, bays=s.bays, doors=s.doors, mouths=s.mouths, models={i[0]: dict(tris=meta(i[0])['tris']) for i in s.items})
     def save(s, path):
         used = sorted({i[0] for i in s.items}); M = {}
         for m in used: k = meta(m); M[m] = dict(file=None if m[:5] == 'game/' else ('town/geo/out/kit/' + m[4:] if m[:4] == 'kit/' else 'town/downtown/out/models/' + m) + '.npz', size=[round(v, 2) for v in k['size']], tris=k['tris'], solid=k['solid'], skirt=k['skirt'], lie=k['lie'], kind=k['kind'])

@@ -7,7 +7,7 @@ def build(P):
     for x, y, h, k, b in ((-446.4, 1515.15, 180, 'service', 'toa-9643'), (-428.6, 1514.85, 180, 'stair', 'toa-9643'), (-441.8, 1521.2, 0, 'kitchen', 'toa-9611'), (-433.6, 1521.1, 0, 'service', 'toa-9611')): P.door(x, y, h, k, b=b)
     p('grease_bin', -439.6, 1519.55, 0, turn_=2); p('grease_drum', -437.9, 1519.6, 0, turn_=3); p('milk_crates', -436.5, 1519.75, 0, turn_=7); p('mop_bucket', -435.6, 1519.65, 20); P.blot('stain_grease', -439.4, 1518.3, 1.2, .5, 90); P.blot('stain_grease', -441.6, 1518.9, .7, .6)
     p('meter_rack', -424.8, 1516.05, 180); p('bollard_pipe', -426.2, 1516.35, 0); p('bollard_pipe', -423.4, 1516.35, 0)
-    p('trash_bags', -431.2, 1519.6, 0, turn_=8); p('kegs', -429.3, 1519.6, 0); p('chairs_stacked', -427.8, 1519.75, 0); p('smoke_corner', -444.2, 1516.6, 180); p('gas_rack', -448.0, 1516.5, 180); p('cardboard', -447.6, 1519.75, 0)
+    p('trash_bags', -431.2, 1519.6, 0, turn_=8); p('kegs', -429.3, 1519.6, 0); p('chairs_stacked', -427.8, 1519.75, 0); p('smoke_corner', -444.2, 1516.6, 180); p('gas_rack', -448.0, 1516.56, 180); p('cardboard', -447.6, 1519.75, 0)
     p('drain', -434.4, 1517.5, 0, clear=False); P.blot('puddle', -433.4, 1517.6, 1.3, .5, 90, h=.0055); P.blot('puddle', -443.6, 1518.0, .7, .5, 90, h=.0055); P.patch(-437.4, 1517.6, 90, 1.3, 6.2); P.patch(-449.2, 1518.3, 90, 2.2, 2.6, 'asphalt_new'); P.crack([(-453, 1517.6), (-446, 1518.2), (-439, 1517.2), (-430, 1517.9), (-421, 1517.0)], .05); P.crack([(-430, 1517.9), (-428.6, 1516.0)], .035)
     P.words('NO PARKING', -421.9, 1517.1, 270, .42, 'paint_yellow', .5); p('sign_deliveries', -419.3, 1520.0, 90, front=True) or p('sign_deliveries', -418.6, 1519.6, 90, front=True); p('weeds_tall', -452.4, 1516.3, 170)
     # the lane along the town building
