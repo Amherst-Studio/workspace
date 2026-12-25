@@ -229,3 +229,14 @@ class Stand:
             u,v=(-(s.R+s.u0)+R*math.cos(t),s.v0+R*math.sin(t)) if s.side>0 else ((s.R+s.u0)-R*math.cos(t),s.v0-R*math.sin(t))
             V.append((u*c-v*d,u*d+v*c,z))
         s.m.v=V;m.add(s.m)
+
+# ---- the other buildings of the batch: rows of openings on long walls
+def row(a,b,step):
+    """Even places from a to b, about step apart."""
+    n=max(1,round(abs(b-a)/step));return [a+(b-a)*(i+.5)/n for i in range(n)]
+def bend(P,axis='v'):
+    """Planes through the points P [(place,height)] of a roof section that bulges upward (arched or gambrel roof)."""
+    out=[]
+    for (x0,z0),(x1,z1) in zip(P,P[1:]):
+        k=(z1-z0)/(x1-x0);out.append((0,k,z0-k*x0) if axis=='v' else (k,0,z0-k*x0))
+    return out
