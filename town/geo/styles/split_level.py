@@ -1,6 +1,7 @@
 """Split level: the footprint cut across the street front into a one storey living wing and a half-level-offset
 two storey bedroom wing with the garage (or den) under, each with its own gable."""
 import numpy as np
+import period
 import terrain
 from shapely.geometry import Polygon
 from compile import ccw, parts, style_module
@@ -63,7 +64,7 @@ def design(b, rng):
         F = R.Front(*span)
         low_finish = brick if rng.random() < .7 else ('board_batten', '#6b625a')
         draws.append(R.lower_front(F, .02, F.L - .02, b.found, b.found + h0, low_finish, garage_wing is None, pieces,
-                                   terrain.around(b.rec['origin'], b.rec['ring'])))
+                                   terrain.around(b.rec['origin'], b.rec['ring']), period.garage_door(b.look, wall)))
 
     def shell(m, lod):
         for f in draws:

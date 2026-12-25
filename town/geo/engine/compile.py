@@ -69,7 +69,9 @@ from shapely.geometry.polygon import orient
 G = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [G + '/lib', G + '/engine']
 import walls as W
+import detail
 import dormers
+import period
 import stairs
 from mesh import Mesh, save
 from roofs import roof
@@ -518,6 +520,19 @@ def gable_end(M, s):
     return abs(float(s['n'] @ unit(np.array(axis, float)))) > .8
 
 
+def garage_front(m, first, s, info, look, wall, lod):
+    """Puts the doors of this house on the flat ones that facade drew from face `first` on."""
+    door = period.garage_door(look, wall)
+    m.f[first:] = [(f[0], f[1], door['color'], f[3]) if f[2] == 'sash' else f for f in m.f[first:] if f[2] != '#a8a8a2']
+    if not lod:
+        F = W.Wall(m, None, s['p0'], s['p1'])
+        for o in info['openings']:
+            if o['kind'] == 'garage':
+                c, wide = (o['u0'] + o['u1']) / 2, o['u1'] - o['u0']              # walls.garage: 4.9 of 5.16 m, 2.45 of 2.71
+                w, h = wide * (4.9 / 5.16 if wide > 4 else 2.45 / 2.71), (o['z1'] - o['z0']) * 2.1 / 2.3
+                detail.garage_door(m, F, c - w / 2, c + w / 2, o['z0'], o['z0'] + h, W.PANE, door)
+
+
 def rake_end(M, s):
     """A wall whose top follows a slope: the end under a gable, the side of a shed."""
     kind = M['roof'].get('kind')
@@ -551,8 +566,8 @@ def deck_doors(plan, decks, house, door_seg, door_at, back_seg, kit):
         for p, at, span in sorted(cand, key=lambda c: (c[0]['s'] is not back_seg, -c[2])):
             s = p['s']
             rules = dict(p['rules'], door=kit, door_at=at)
-            if rules.get('ground') == 'blank':
-                rules['ground'] = None
+            if rules.get('ground') == 'blank':                   # the style draws this floor itself: the door, no windows
+                rules['ground'] = 'door'
             info = W.facade(Mesh(), [], s['p0'], s['p1'], p['z0'], p['floors'], rules, random.Random(p['seed']),
                             front=True, lod=1)
             door = next((o for o in info['openings'] if o['kind'] == 'door'), None)
@@ -978,6 +993,7 @@ def compile_record(rec, want_info=False):
         name, design = 'ranch', style_module('ranch').design    # measured with one level above ground
     if R:
         lidar_hints(b, R)
+    b.look = period.Look(b)
     D = design(b, rng)
     D['style_name'] = name
     if R:
@@ -1077,7 +1093,8 @@ def compile_record(rec, want_info=False):
                 z0 = round(max(z0, min(high - .15, M['z0'] + floors[0]['h'] - 2.25)), 3)
             f0 = floors[0]
             floors = [dict(f0, h=f0['h'] + M['z0'] - z0, use='garage')] + floors[1:]
-            rules.update(ground='garage', garages=D['garage']['doors'], margin=.3, shutters=False)
+            rules.update(ground='garage', garages=D['garage']['doors'], margin=.3, shutters=False,
+                         garage_door='', garage_door2='')      # no kit piece: detail.garage_door draws it
             ground_z = z0
         front = street
         if s is door_seg:
@@ -1113,9 +1130,12 @@ def compile_record(rec, want_info=False):
             rules = p['rules']
             if drop and not p['front']:
                 rules = dict(rules, window=None, door=None)
+            first = len(m.f)
             info = W.facade(m, pieces, s['p0'], s['p1'], p['z0'], p['floors'], rules, random.Random(p['seed']),
                             front=p['front'], lod=lod)
             infos.append(info)
+            if s.get('garage'):
+                garage_front(m, first, s, info, b.look, rules.get('color', wall[1]), lod)
             if s['under'] is None:              # foundation
                 a, c = s['p0'], s['p1']
                 m.poly([(*a, -1.5), (*c, -1.5), (*c, p['base']), (*a, p['base'])], found[0], found[1])
@@ -1709,6 +1729,7 @@ def main(argv):
         else:
             chosen.append(by[a])
     chosen = [r for r in chosen if not r['protected']]
+    period.index(recs)
     if shard:
         chosen = chosen[shard[0]::shard[1]]
     done, failed = [], []

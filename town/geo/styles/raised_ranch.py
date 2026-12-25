@@ -3,7 +3,9 @@ with the garage under. The lower front is drawn here (compile leaves it blank); 
 import math
 import numpy as np
 from shapely.geometry import Polygon, Point
+import detail
 import pavement
+import period
 import terrain
 from compile import colour, edges, ccw
 
@@ -63,8 +65,9 @@ class Front:
         return [name, round(x, 3), round(y, 3), round(float(z), 3), s.yaw, round(sx, 3), round(sz, 3)]
 
 
-def lower_front(F, u0, u1, z0, z1, finish, garage, pieces, ground=None):
-    """Veneer from z0 to z1 between u0 and u1 with a garage door or two small windows. -> draw(m, lod)"""
+def lower_front(F, u0, u1, z0, z1, finish, garage, pieces, ground=None, door=None):
+    """Veneer from z0 to z1 between u0 and u1 with a garage door or two small windows. -> draw(m, lod)
+    door: period.garage_door(..), the look of the garage door"""
     W = u1 - u0
     holes = []                                   # (a, b, bottom, top, kind)
     if garage and W >= 2.6:
@@ -79,8 +82,6 @@ def lower_front(F, u0, u1, z0, z1, finish, garage, pieces, ground=None):
             garage = False
     if garage and W >= 2.6:
         holes.append((c - w / 2, c + w / 2, z0 if sill == .05 else sill, top + sill - .05, 'garage'))
-        pieces.append(F.piece('garage_two' if two else 'garage_one', c, sill, .03, w / (4.9 if two else 2.45),
-                              (top - .05) / 2.1))
     elif W >= 1.6 and not (garage and W >= 2.6):
         n = 2 if W >= 3.4 else 1
         for i in range(n):
@@ -99,14 +100,12 @@ def lower_front(F, u0, u1, z0, z1, finish, garage, pieces, ground=None):
             if lo > z0:
                 F.quad(m, a, b, z0, lo, .03, *finish)
             F.quad(m, a, b, hi, z1, .03, *finish)
-            if not lod:
-                F.quad(m, a - .08, b + .08, lo if kind == 'garage' else lo - .08, hi + .09, .038, 'paint', 'trim')
+            if not lod and kind == 'window':
+                F.quad(m, a - .08, b + .08, lo - .08, hi + .09, .038, 'paint', 'trim')
             F.quad(m, a, b, lo, hi, .044, 'glass' if kind == 'window' else 'paint',
-                   GLASS if kind == 'window' else 'sash')
-            if kind == 'garage' and not lod:
-                for j in range(1, 4):
-                    z = lo + (hi - lo) * j / 4
-                    F.quad(m, a + .06, b - .06, z - .012, z + .012, .052, 'paint', '#a8a8a2')
+                   GLASS if kind == 'window' else door['color'] if door else 'sash')
+            if kind == 'garage' and not lod and door:
+                detail.garage_door(m, F, a, b, lo, hi, .044, door)
             u = b
         F.quad(m, u, u1, z0, z1, .03, *finish)
         if not lod:                              # floor-line board where the material changes
@@ -148,6 +147,7 @@ def design(b, rng):
         masses.append(a)
 
     pieces, draws = [], []
+    door = period.garage_door(b.look, wall)
     ground = terrain.around(b.rec['origin'], b.rec['ring'])
     span = free_front(b, main_ring, [r for r, *_ in adds])
     if span:
@@ -172,8 +172,14 @@ def design(b, rng):
             pieces.append(F.piece('win_awning_low', c, wz, face, 1.3, 1.2))
             left = rng.random() < .5
             garage = garage_wing is None
-            draws.append(lower_front(F, .02, c - half, b.found, z_floor, low, garage and left, pieces, ground))
-            draws.append(lower_front(F, c + half, F.L - .02, b.found, z_floor, low, garage and not left, pieces, ground))
+            built = [Polygon(r) for r in b.porches + b.decks] + list(b.stairs)
+            free = lambda u0, u1: not any(q.distance(Point(*F.pt(u0 + (u1 - u0) * t, 0, .8)[:2])) < .5
+                                          for q in built for t in (.2, .5, .8))
+            sides = free(.02, c - half), free(c + half, F.L - .02)      # no garage behind a deck or a flight of steps
+            left = left if sides[0] == sides[1] else sides[0]
+            garage = garage and any(sides)
+            draws.append(lower_front(F, .02, c - half, b.found, z_floor, low, garage and left, pieces, ground, door))
+            draws.append(lower_front(F, c + half, F.L - .02, b.found, z_floor, low, garage and not left, pieces, ground, door))
             def entry(m, lod, F=F, c=c, zd=zd, face=face, wz=wz, sw=sw):
                 hw = .46 + sw * .72
                 F.quad(m, c - hw - .09, c + hw + .09, zd, zd + 2.15, face + .008, 'paint', 'trim')
