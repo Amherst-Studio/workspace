@@ -29,7 +29,7 @@ def turned_ground(ring,Z,A):
 
 def finish(k,folder,source,limit=(24000,2500)):
     """k: globals() of the building's file, with NAME, ORIGIN (map x, y), ZERO (height of the game's ground where the model has z=0),
-    RING, GROUND (heights at its corners, above z=0), GONE, build."""
+    RING, GROUND (heights at its corners, above z=0), GONE, build; FOOT, FGROUND: the footprint in the scan where the map's outline is far off."""
     from kit import G
     from mesh import Mesh,save,load
     import check,numpy as np
@@ -41,7 +41,7 @@ def finish(k,folder,source,limit=(24000,2500)):
     xs,ys=[p[0] for p in ring],[p[1] for p in ring]
     if lo[0]<min(xs)-6 or hi[0]>max(xs)+6 or lo[1]<min(ys)-6 or hi[1]>max(ys)+6:bad.append('reaches more than 6 m outside its outline')
     print('FAIL' if bad else 'ok  ',n,'triangles',T,'size',*(f'{a:.1f}..{c:.1f}' for a,c in zip(lo,hi)),*['| '+s for s in bad],*['| note: '+s for s in note])
-    own=Polygon(ring)
+    foot=[list(map(float,p)) for p in k.get('FOOT',ring)];own=Polygon(foot)
     for r in json.load(open(G+'/records/buildings.json')):
         d=(r['origin'][0]-O[0],O[1]-r['origin'][1])
         if abs(d[0])>220 or abs(d[1])>220:continue
@@ -52,9 +52,9 @@ def finish(k,folder,source,limit=(24000,2500)):
     s=f'{G}/scan/{n}.npz'
     if os.path.exists(s):
         import scan
-        D=np.load(s)['p'].astype(np.float32)/100;e,*g=scan.compare(dict(ring=ring),D,load(f)[1][0]['pos'].reshape(-1,3,3));scan.picture(f'{G}/out/shots/{n}-scan.png',n,e,*g);print('  scan of 2024',e)
+        D=np.load(s)['p'].astype(np.float32)/100;e,*g=scan.compare(dict(ring=foot),D,load(f)[1][0]['pos'].reshape(-1,3,3));scan.picture(f'{G}/out/shots/{n}-scan.png',n,e,*g);print('  scan of 2024',e)
     os.makedirs(f'{REVIEW}/{folder}',exist_ok=True)
-    json.dump(dict(model=n,**({"gone_why":k["GONE_WHY"]} if k.get("GONE_WHY") else {}),origin=list(O),zero=k['ZERO'],ground=[round(z,2) for z in k['GROUND']],outline=ring,outline_source=source,gone=list(k.get('GONE',())),**({'inside':list(k['INSIDE'])} if k.get('INSIDE') else {})),open(f'{REVIEW}/{folder}/{n}-outline.json','w'),indent=1)
+    json.dump(dict(model=n,**({"gone_why":k["GONE_WHY"]} if k.get("GONE_WHY") else {}),origin=list(O),zero=k['ZERO'],ground=[round(z,2) for z in k['GROUND']],outline=ring,outline_source=source,gone=list(k.get('GONE',())),**({'inside':list(k['INSIDE'])} if k.get('INSIDE') else {}),**({'footprint_in_scan':[[round(a,2) for a in p] for p in foot],'footprint_ground':[round(z,2) for z in k['FGROUND']]} if k.get('FOOT') else {})),open(f'{REVIEW}/{folder}/{n}-outline.json','w'),indent=1)
     return bool(bad)
 
 def curtain(f,x0,x1,z0,z1,nx,Z,frame='#3b3f41',glass=('#33474f','#3c525a','#2d4048','#455d64'),y=0.,depth=.12,w=.07,lod=0,seed=0,slot='metal'):
