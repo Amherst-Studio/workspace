@@ -2,7 +2,7 @@
    from base import *        built once (about a minute), kept in out/cache/base.pkl (not committed)
 Map metres: x east, y SOUTH; heading = compass degrees the front (-Y side) of a thing faces. Helpers with the same names as in town/campus/cm.py do the same."""
 import gzip, json, math, os, pickle, random, sys, zlib
-import numpy as np, shapely
+import numpy as np, shapely, shapely.affinity
 from shapely.geometry import Polygon, LineString, Point, box, MultiPolygon
 from shapely.ops import unary_union, linemerge, substring, nearest_points
 D = os.path.dirname(os.path.abspath(__file__)); T = os.path.dirname(D); G = T + '/geo'; ROOT = os.path.dirname(T); sys.path[:0] = [D]
@@ -141,10 +141,12 @@ def sort_out(B):
     H = B['homes']; RD = Tree(B['road']); ST = Tree(B['site']); GT = shapely.STRtree([r[1] for r in B['rec']]); lots = {}; left = {}
     def long_(g): c = g.minimum_rotated_rectangle.exterior.coords; a, b = sorted((math.dist(c[0], c[1]), math.dist(c[1], c[2]))); return b > 19 and b / max(a, .1) > 2.7
     for h in H: h['lot'] is not None and lots.setdefault(int(h['lot']), []).append(h)
+    WT = Tree(B['water']); BG = [r[1] for r in B['rec']]
     for h in H:
         o = [q for q in lots.get(int(h['lot']), []) if q is not h] if h['lot'] is not None else []; why = None; d = RD.dist(h['g'])
         if h['year'] == 0 and not h['flat'] and h.get('style') != 'multi_unit' and long_(h['g']) and (any(not long_(q['g']) for q in o) or len(o) > 2): why = 'a long farm building (greenhouse, tobacco barn) on the lot of a home'
-        elif d > 700: why = 'no street of the game within 700 m'
+        elif WT.area(h['g']) > .6 * h['g'].area or any(B['rec'][j][0] != h['id'] and BG[j].intersection(h['g']).area > .6 * h['g'].area for j in GT.query(h['g'], 'intersects')): why = 'inside another building or in water: a fault of the records'
+        elif d > 400: why = 'no street of the game within 400 m'
         elif ST.hit(h['g'], 14):                                                                                       # shut in by the ground of a protected building
             z = h['g'].buffer(d + 30); f = z.difference(unary_union([p.buffer(.8) for p in ST.near(z)])); me = [p for p in parts(f) if p.intersects(h['g'])]
             if not any(p.intersects(RD.union(z)) for p in me): why = 'inside the ground of a protected site'

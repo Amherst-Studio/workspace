@@ -6,7 +6,20 @@ from concurrent.futures import ProcessPoolExecutor
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
 from lay import *
-ROWS, SW = cached('street', None); SWT = Tree([p[0] for p in SW]); LT = Tree(B['lots']); PORCH = [[poly(p) for k in ('steps', 'porch', 'decks') for p in h.get(k, [])] for h in H]; PO = Tree([p for v in PORCH for p in v if p.area > .01])
+ROWS, SW = cached('street', None)
+def tidy():
+    """The sidewalks as they are laid: out to the curb where they touch the road, cut back from walls, water and protected ground, none laid twice; and the ones that are joined to a street."""
+    o = []; t = shapely.STRtree([p[0] for p in SW]); C = {}
+    for a, r in enumerate(SW):
+        g = r[0]
+        if RD.near(g, .5): r_ = RD.union(g, 1.5); g = g.union(unary_union([g, r_]).buffer(.3).buffer(-.3).difference(r_).intersection(g.buffer(.62)))
+        cut = [p.buffer(.03) for p in BL.near(g, .03) + WA.near(g, .03) + RD.near(g, .03) + [DN]] + [p.buffer(1.06) for p in PROT.near(g, 1.1)] + [C[j].buffer(.01) for j in t.query(g, 'dwithin', .7) if j < a]; q = SITE.union(g)
+        if not q.is_empty: cut.append(q if r[2] == 'inferred' else q.difference(RD.union(g, 7).buffer(6)))                 # a recorded sidewalk goes on in the street land in front of a protected house, never deeper
+        g = g.difference(unary_union(cut)); C[a] = unary_union([p for p in parts(g.buffer(-.05).buffer(.05, join_style=2, mitre_limit=2).intersection(g)) if p.area > .3]); o += [(p, *r[1:]) for p in parts(C[a])]
+    t = shapely.STRtree([p[0] for p in o]); a, b = t.query([p[0] for p in o], 'dwithin', .3); from scipy.sparse.csgraph import connected_components; n, lab = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(len(o),) * 2)); on = {lab[i] for i, p in enumerate(o) if RD.near(p[0], .3)}
+    return o, [i for i in range(len(o)) if lab[i] in on]
+SW, on_ = cached('sidewalks', tidy); SWT = Tree([p[0] for p in SW]); SWS = Tree([SW[i][0] for i in on_]); on_ = set(on_); STUB = Tree([p[0] for i, p in enumerate(SW) if i not in on_] or [Point(9e6, 0).buffer(.1)])
+LT = Tree(B['lots']); PORCH = [[poly(p) for k in ('steps', 'porch', 'decks') for p in h.get(k, [])] for h in H]; PO = Tree([p for v in PORCH for p in v if p.area > .01])
 RECS = json.load(open(G + '/records/buildings.json')); OUT = [r for r in RECS if r['kind'] == 'outbuilding' and not r.get('protected') and 26 < r['area'] < 110]; OUTG = [Polygon([(r['origin'][0] + a, r['origin'][1] - b) for a, b in r['ring']]) for r in OUT]; OUTT = shapely.STRtree(OUTG); del RECS
 STATE = dict(drive=[], walk=[])                                                                                       # what stands so far: (surface, home, ...)
 class Field:
@@ -157,12 +170,12 @@ def one_drive(i):
     if g is None or g.area < 6: return []
     n = nearest_points(Point(ex, ey), g)[1]; return [(g, i, material(h, R, l.length), 'inferred' if gs else 'invented', l, (ex, ey, eh, w))]
 WMAT = lambda h, R: ('brick' if R.random() < .35 else 'flag' if R.random() < .3 else 'concrete') if 0 < h['year'] < 1945 else ('asphalt' if R.random() < .3 else 'brick' if R.random() < .16 else 'concrete')
-def one_walk(i, door=None):
+def one_walk(i, door=None, bare=False):
     """The front walk of home i: [(surface, home, material, src, centre line)]; and whether the door is served."""
-    h = dict(H[i], door=door) if door else H[i]; R = rnd('walk', h['id']); x, y, hd = foot(h); w = 1.2 if not h['flat'] else 1.6; own = PORCH[i]; m = WMAT(h, R); me = [v for v in dyn('walk', h['g'], 30)]; dr = dyn('drive', h['g'], 30); F = Point(turn(x, y, hd, 0, .35)); joined = [v[0] for v in me if v[1] == i or h['flat']]; roadd = RD.dist(h['g'])
+    h = dict(H[i], door=door) if door else H[i]; R = rnd('walk', h['id']); x, y, hd = door if bare else foot(h); w = 1.2 if not h['flat'] else 1.6; own = PORCH[i]; m = WMAT(h, R); me = [v for v in dyn('walk', h['g'], 30)]; dr = dyn('drive', h['g'], 30); F = Point(turn(x, y, hd, 0, .35)); joined = [v[0] for v in me if v[1] == i or h['flat']]; roadd = RD.dist(h['g'])
     street = 0 < h['year'] < 1948 and roadd < 22 and not h['flat']                                                     # an old house near the street has its walk straight to it
     for reach in (32, 70, 140, 300, 620):
-        b = h['g'].buffer(reach).bounds; z = box(*b); road = RD.union(z); sw = SWT.union(z); drv = unary_union([v[0] for v in dyn('drive', z) if v[1] in (i, -1) or h['flat'] or v[0].distance(h['g']) < 3 or reach > 100 or h['lot'] is not None and v[1] >= 0 and H[v[1]]['lot'] == h['lot']]); wk = unary_union([v[0] for v in me if v[0].intersects(z)] if reach < 40 else [v[0] for v in dyn('walk', z)]); st = unary_union([road, sw]); good = [st, drv, wk]
+        b = h['g'].buffer(reach).bounds; z = box(*b); road = RD.union(z); sw = SWS.union(z); stub = STUB.union(z); drv = unary_union([v[0] for v in dyn('drive', z) if v[1] in (i, -1) or h['flat'] or v[0].distance(h['g']) < 3 or reach > 100 or h['lot'] is not None and v[1] >= 0 and H[v[1]]['lot'] == h['lot']]); wk = unary_union(([v[0] for v in me if v[0].intersects(z)] if reach < 40 else [v[0] for v in dyn('walk', z)]) + [stub]); st = unary_union([road, sw]); good = [st, drv, wk]
         net = unary_union([g.buffer(.3) for g in good if not g.is_empty]); 
         if net.is_empty: continue
         comp = [p for p in parts(net) if p.intersects(st)] if not st.is_empty else []
@@ -187,6 +200,25 @@ def one_walk(i, door=None):
             if g.is_empty: return [], ok
             return [(p, i, m, 'inferred', ln[0]) for p in parts(g)], ok
     return [], False
+def other_ways_in(h):
+    """The other entrances of a home: its other doors, the feet of its other steps, the middle of its free walls, the nearest to the front door first."""
+    x, y, hd = foot(h); o = [tuple(foot(dict(h, door=d))) for d in h.get('doors', [])]; q = []
+    for p in h.get('steps', []):
+        c = pairs(p)
+        if len(c) >= 4 and math.dist(mid(c[0], c[3]), mid(c[1], c[2])) > .1: q.append((*mid(c[1], c[2]), heading(*mid(c[0], c[3]), *mid(c[1], c[2]))))
+    c = list(h['g'].exterior.coords); w = []
+    for a, b in zip(c, c[1:]):
+        if math.dist(a, b) > 1.8: m = mid(a, b); k = heading(*a, *b) + 90; k += 180 if h['g'].contains(Point(turn(*m, k, 0, .3))) else 0; w.append((*m, k % 360))
+    free = lambda v: not PO.hit(Point(turn(*v, 0, .35)).buffer(.3)) and not BL.hit(Point(turn(*v, 0, .8)).buffer(.45)) and not WA.hit(Point(turn(*v, 0, .8)).buffer(.5)) and not SITE.hit(Point(turn(*v, 0, .8)).buffer(.6)); near = lambda v: math.dist(v[:2], (x, y))
+    return [v for k in (o, q, w) for v in sorted(k, key=near) if free(v) and near(v) > .3]
+def mend(ok):
+    """Homes whose front door no walk can reach (a deck round it, a neighbour's wall, a protected site): the next entrance that can be reached. -> {home: (x, y, heading)}"""
+    alt = {}
+    for i in [i for i, v in ok.items() if not v]:
+        for v in other_ways_in(H[i])[:14]:
+            r, k = one_walk(i, list(v), bare=True)
+            if k: alt[i] = v; ok[i] = True; STATE['walk'] = [w for w in STATE['walk'] if w[1] != i or w[3] == 'recorded'] + r; reindex_one('walk'); r, k = one_walk(i, list(v), bare=True); STATE['walk'] += r; reindex_one('walk'); ok[i] = k; break
+    print('served by another entrance', len(alt), 'not at all', sum(not v for v in ok.values())); return alt
 def survey_ways():
     """The drives, lots of flats and private walks of the 2009 survey, with clean edges. Home -1: serves more than one."""
     S = load('survey'); D0 = [(poly(k[1]), 'unp' if 'UNP' in k[0] else 'pav', 'drive') for k in S['drive']]; fl = Tree([h['g'] for h in H if h['flat']]); D0 += [(poly(k[1], k[2]), 'pav', 'lot') for k in S['parking'] if 'PAV' in k[0] and fl.hit(poly(k[1]), 45)]; W0 = [poly(k[1]) for k in S['walk'] if k[0] in ('PWALK', 'CONC_PAD', 'STONE', 'OPWALK') and len(k[1]) > 5]
@@ -259,7 +291,7 @@ def make_ways(sel=None):
     tour('drive', ids); new = shapely.STRtree([v[0] for v in STATE['drive']]); W_ = []                                 # an old walk gives way to a drive
     for v in STATE['walk']:
         o = [STATE['drive'][j][0] for j in new.query(v[0], 'intersects')]; g = v[0].difference(unary_union(o)).buffer(-.05).buffer(.05) if o else v[0]; W_ += [(p, *v[1:]) for p in parts(g) if p.area > .5]
-    STATE['walk'] = W_; reindex(); ok = tour('walk', ids); return dict(drive=STATE['drive'], walk=STATE['walk'], ok=ok)
+    STATE['walk'] = W_; reindex(); ok = tour('walk', ids); alt = mend(ok); return dict(drive=STATE['drive'], walk=STATE['walk'], ok=ok, alt=alt)
 if __name__ == '__main__':
     t = time.time(); sel = None
     if len(sys.argv) > 3: x, y, r = map(float, sys.argv[1:4]); sel = [i for i, h in enumerate(H) if h['g'].centroid.distance(Point(x, y)) < r]
