@@ -1,0 +1,3 @@
+# These run in bash, which cannot read Windows line endings.
+/.githooks/* text eol=lf
+/agent-scripts/*.sh text eol=lf
