@@ -114,9 +114,11 @@ class Drive:
         s.rack(way,v,slide,dt);opposite=gas*u<-.12;s.delay=.21 if opposite else 0. if gas==0 else max(0.,s.delay-dt)
         s.braking=hand or opposite or s.delay>0;s.throttle=toward(s.throttle,0. if s.braking else gas,dt*(22 if s.braking else T['throttle_rate']))
         back=s.throttle<0;torque=s.throttle*(T['reverse_torque'] if back else T['torque'])*sat(1-v/(T['reverse_fade'] if back else T['fade']))
+        if T['power']:cap=T['power']*T['radius'][-1]/(4*max(v,1));torque=clamp(torque,-cap,cap)
         brake=T['brake']*(abs(gas) if T['analog_brake'] else 1) if opposite or s.delay>0 else (T['hold'] if v<.5 else 92.) if gas==0 else 0.
         if hand:brake=max(brake,T['hand_all'])
         if torque>0 and s.box.gear>0:torque*=s.box.pull(v)
+        if torque>0 and T['governor']:torque*=sat((T['governor']-v)/.6)
         if gas==0 and not hand and v>=.5:brake=s.box.coast()
         speed=sqrt(dot(b.v,b.v));b.force=add(b.force,b.v,-T['drag']*speed);wheels=s.wheels;S=T['sockets'];down=False;h=dt/SUB
         for i,w in enumerate(wheels):
