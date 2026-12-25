@@ -37,3 +37,7 @@ def clip(zones,bodies,over=.35):
     for b in bodies:
         own=shp.union_all([z['poly'] for z in zones if b in z['o'].get('bodies',[])])
         b.poly=b.poly.intersection(own.buffer(over,join_style=2,mitre_limit=3))
+
+def between(L,n,margin,every=2):
+    """x of every second pier between n equal bays, for downspouts that keep clear of the windows."""
+    return [margin+(L-2*margin)*i/n for i in range(1,n,every)]
