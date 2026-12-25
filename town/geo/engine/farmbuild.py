@@ -33,16 +33,16 @@ def draw(r, table):
 
 # ---------------------------------------------------------------- colours, (value, weight)
 WOOD = [('#8a7f71', 9), ('#7d7265', 9), ('#968b7d', 7), ('#6f6459', 6), ('#857563', 6), ('#9c9489', 4), ('#5f564d', 3)]
-RED = [('#74372e', 6), ('#823f33', 6), ('#6a3a33', 4), ('#8c5144', 4)]
-SHED_WALL = [(c, w) for c, w in WOOD] + [(c, w * .9) for c, w in RED] + [('#5d6656', 1.5), ('#c9c4b8', 1)]
+RED = [('#5e302a', 6), ('#6b372d', 6), ('#583630', 4), ('#75473c', 4)]
+SHED_WALL = [(c, w) for c, w in WOOD] + [(c, w * .7) for c, w in RED] + [('#5d6656', 1.5), ('#c9c4b8', 1)]
 SHED_ROOF = [(('roof_seam', '#a9acab'), 8), (('roof_seam', '#8f9392'), 7), (('roof_seam', '#b9bbb8'), 5), (('roof_seam', '#5f7566'), 5),
-             (('roof_asphalt', '#4c4a48'), 6), (('roof_asphalt', '#5d5650'), 4), (('roof_seam', '#8d6552'), 2.5),
-             (('roof_seam', '#87473c'), 1.5)]
-METAL = [('#cfcdc4', 6), ('#b9b09c', 5), ('#dcdad3', 5), ('#8d9a8d', 3), ('#7b3f36', 3), ('#8f979c', 3), ('#a59a86', 3), ('#5f7566', 2)]
+             (('roof_asphalt', '#4c4a48'), 6), (('roof_asphalt', '#5d5650'), 4), (('roof_seam', '#7f6759'), 2.5),
+             (('roof_seam', '#735044'), 1.2)]
+METAL = [('#cfcdc4', 6), ('#b9b09c', 5), ('#dcdad3', 5), ('#8d9a8d', 3), ('#6c3a33', 3), ('#8f979c', 3), ('#a59a86', 3), ('#5f7566', 2)]
 METAL_ROOF = [(('roof_seam', '#c3c5c3'), 7), (('roof_seam', '#9da1a1'), 6), (('roof_seam', '#5f7566'), 3), (('roof_seam', '#7f8488'), 3),
-              (('roof_seam', '#87473c'), 1.5)]
+              (('roof_seam', '#74443b'), 1.5)]
 BARN_WALL = [(c, w * 1.6) for c, w in RED] + [('#d6d2c6', 8), ('#c8c2b2', 5)] + [(c, w * .5) for c, w in WOOD]
-ROLL = ['#b5622f', '#3f5f7f', '#4f6d55', '#8d3b34', '#d9d6cc', '#6b7075']
+ROLL = ['#b5622f', '#3f5f7f', '#4f6d55', '#74382f', '#d9d6cc', '#6b7075']
 
 _skins = {}
 
@@ -114,6 +114,11 @@ def masses(rec, kind, default):
     ring = rectangle(rec) if farm.shape(rec)['fill'] >= .95 else norm_ring(Polygon(rec['ring']).buffer(0))
     P = [p for p in f.get('parts') or [] if p['area'] >= 14]
     whole = Polygon(ring)
+    two = sorted(P, key=lambda p: -p['area'])[:2]
+    halves = len(two) == 2 and len(ring) == 4 and any(p['kind'] == 'shed' for p in two) and abs(two[0]['ridge'] - two[1]['ridge']) < 1
+    if halves:                                              # two single slopes leaning together: one gable, fitted in halves
+        P, f = [], dict(f, kind='gable', axis=None)
+        eave, ridge = sum(p['eave'] for p in two) / 2, max(p['ridge'] for p in two)
     split = len(P) > 1 and (max(p['eave'] for p in P) - min(p['eave'] for p in P) > .7
                             or max(p['ridge'] for p in P) - min(p['ridge'] for p in P) > 1 or whole.area < .9 * _box(whole))
     out = []
@@ -136,7 +141,7 @@ def masses(rec, kind, default):
     for m in out:
         W = min(_sides(m['ring']))
         m['eave'] = max(2.1, min(m['eave'], m['ridge'] - (.08 * W if m['kind'] != 'flat' else 0)))
-        if m['kind'] in ('hip', 'saltbox', None):
+        if m['kind'] in ('hip', 'saltbox', None) or m['kind'] == 'gambrel' and W < 7:
             m['kind'] = 'gable'
         while any(abs(m['eave'] - e) < .06 and Polygon(m['ring']).buffer(.8).intersects(q) for q, e in used):
             m['eave'] -= .07                                 # two overhangs in one plane would flicker
@@ -449,7 +454,7 @@ def lean_build(J, m, T, slot, col, fin, lod):
         if not lod:
             n = max(1, round(l / BAY))
             for i in range(n + 1):
-                x = min(l - .18, i * l / n)
+                x = min(l - .195, max(.015, i * l / n))
                 w.box(x, x + .18, y + .01, y + .19, -.6, lo - .02, 'wood', '#6f6459', skip='du')
             w.box(.0, l, y + .012, y + .16, lo - .3, lo - .03, 'wood', '#6f6459', skip='lru')
     else:
@@ -473,7 +478,7 @@ def tobacco(J):
     tilt = r.uniform(.2, .42)
     pairs = 2 if r.random() < .5 and min(_sides(M[0]['ring'])) > 8.6 else 1
     door_col = wood if r.random() < .6 else mix(wood, r.choice(['#6a3a33', '#5f564d', '#a59b8b']), .6)
-    frame, brace = mix(wood, '#cfc6b6', .3), r.choice([1, -1, 2, 1])
+    frame, brace = mix(wood, '#cfc6b6', .3 if old else .5) if r.random() < .5 else mix(wood, GAP, .25), r.choice([1, -1, 2, 1])
     ajar = (r.choice([0, 1]), math.radians(r.uniform(75, 150))) if r.random() < .22 else None
     lean = lean_place(J, S, .13)
     found = ('wood', '#4a443d')                                          # boards end over concrete piers: a dark gap
@@ -524,8 +529,8 @@ def tobacco(J):
                         while j < nb and opened[j] == opened[i]:
                             j += 1
                         if opened[i]:
-                            quad(w, zs[i][0], zs[j - 1][1], max(z[2] for z in zs[i:j]), zs[i][3], -.03, 'wood',
-                                 mix(wood, GAP, dict(top=.24, side=.3, flat=.2)[system]))
+                            quad(w, zs[i][0], zs[j - 1][1], max(z[2] for z in zs[i:j]), zs[i][3], -.03, slot,
+                                 mix(wood, GAP, dict(top=.27, side=.42, flat=.2)[system]))
                         i = j
                 else:
                     for (u0, u1, a, b), o in zip(zs, opened):
@@ -605,7 +610,7 @@ def barn(J):
     S = J.segs(M)
     wood, fin = skin(rec, 'barn', BARN_WALL, SHED_ROOF)
     white = wood in ('#d6d2c6', '#c8c2b2')
-    frame = '#dcd8cc' if not white else r.choice(['#74372e', '#5d6656', '#8f8a7e'])
+    frame = '#dcd8cc' if not white else r.choice(['#5e302a', '#5d6656', '#8f8a7e'])
     slot = 'clapboard' if white and r.random() < .5 else 'board_batten'
     base = round(r.uniform(.45, .9), 2)
     found = ('stone', STONE) if r.random() < .75 else ('concrete', CONC)
@@ -738,7 +743,7 @@ def hall(J):
     band = mix(wall, r.choice(['#5b3a33', '#4b5a50', '#4c5157']), .8)
     banded = r.random() < .5 and not cows
     light = r.random() < .45
-    door = r.choice(['#e2e0d8', '#e2e0d8', mix(wall, '#000000', .25), '#8d3b34', '#5f7566'])
+    door = r.choice(['#e2e0d8', '#e2e0d8', mix(wall, '#000000', .25), '#74382f', '#5f7566'])
     cap = cows or r.random() < .3
     seed = r.getrandbits(30)
     edge = mix(wall, '#ffffff', .35)
@@ -767,7 +772,7 @@ def hall(J):
                     if taken[-1][1] < c - .7:
                         man_door(J, w, q, c, mix(door, '#000000', .1), lod)
                         taken.append((c - .6, c + .6))
-            elif cows:
+            elif cows and e < 4.6:
                 a = max(1.1, J.ground(q, 0, L) + 1.)
                 b = e - .3
                 if b - a > .7:                                # the open side: dark, with the curtain rolled part way
