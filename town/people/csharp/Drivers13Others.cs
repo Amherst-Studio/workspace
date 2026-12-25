@@ -79,6 +79,7 @@ namespace Amherst
         public readonly int[] no = new int[N], noBy = new int[N]; void GoRound(int i, int t, int q, float gap)
         {
             int j = trackCar[q]; if (round[i] != 0 || passing[i] != 0 || !foreign[j] || trackV[q] > .1f || still[j] < Fair || still[i] < Fair || gap < .8f || gap > 14) { no[i] = 1; return; }
+            if (goalBay[i] >= 0 && at[i] == n[i] - 1 && goalS[i] < trackFront[q] + roads.vehicle[kindOf[i]].length + 3) { Elsewhere(i, (int)(Chance() * roads.gates)); return; }      // it stands before the bay I want
             float L = roads.vehicle[kindOf[i]].length, W = roads.vehicle[kindOf[i]].width, wj = roads.vehicle[kindOf[j]].width, front = trackFront[q], far = front + L + 2.5f - s[i]; roads.At(t, Math.Max(0, Math.Min(roads.len[t], (trackFront[q] + trackRear[q]) / 2)), out float x, out float y, out float dx, out float dy);
             // the first in the row goes first, and there has to be room to get back in behind it
             float back = 1e9f; for (int w = trackHead[t]; w >= 0; w = trackNext[w]) { int k = trackCar[w]; if (k == i || k == j || foreign[k] && Math.Abs(trackSide[w] - side[i]) > (wj + W) / 2 + .15f) continue; if (trackRear[w] > s[i] - .5f && trackRear[w] < front && !(round[k] != 0 && v[k] > .5f)) { no[i] = 13; noBy[i] = k; return; } if (trackRear[w] > s[i] - .5f && trackRear[w] < front) back = Math.Min(back, roads.bar[t] - roads.vehicle[kindOf[k]].length); if (trackRear[w] >= front && trackRear[w] + v[k] * v[k] / 7 < back) { back = trackRear[w] + v[k] * v[k] / 7; noBy[i] = k; } }
@@ -101,13 +102,13 @@ namespace Amherst
             Begin(i, j, t, u, left, s[i] + far);
         }
         // who has stood for long asks those who come towards it to leave the stretch free; for 150 s, then 15 s not, so that nobody waits for ever for one who can not go
-        readonly float[] swing = new float[N], claimedAt = new float[N], letFrom = new float[N], letTo = new float[N], letAt = new float[N]; readonly int[] letLane = new int[N], letBy = new int[N]; int letCount;
-        void Please(int i, int u, float from, float to) { if ((still[i] - Courtesy) % 165 > 150) return; letLane[i] = u; letFrom[i] = from; letTo[i] = to; letAt[i] = (float)clock; }
+        readonly float[] swing = new float[N], claimedAt = new float[N], letFrom = new float[N], letTo = new float[N], letAt = new float[N]; readonly bool[] full = new bool[N]; readonly int[] letLane = new int[N], letBy = new int[N]; int letCount;
+        void Please(int i, int u, float from, float to) { if ((still[i] - Courtesy) % 165 > 150) return; letLane[i] = u; letFrom[i] = from; letTo[i] = to; letAt[i] = (float)clock; full[i] = still[i] > Courtesy + 12 && Owed(i, u, from); }       // full: those who are there already do not fit before the stretch; they go through, only nobody else comes
         void Asked() { letCount = 0; for (int i = 0; i < N; i++) if (here[i] && !foreign[i] && letAt[i] > 0 && clock - letAt[i] < .15) letBy[letCount++] = i; }
         /// How far car i may go on lane t, d metres ahead, if it leaves the stretch free that somebody asks for.
         float Lets(int i, int t, float d)
         {
-            float stop = 1e9f; for (int k = 0; k < letCount; k++) { int j = letBy[k]; if (j == i || letLane[j] != t || round[i] != 0 || letFrom[j] < roads.clearFrom[t] + roads.vehicle[kindOf[i]].length + 1) continue; float f = d + letFrom[j] - 1.4f; if (f > v[i] * v[i] / 6 - .8f) stop = Math.Min(stop, Math.Max(f, 0)); }
+            float stop = 1e9f; for (int k = 0; k < letCount; k++) { int j = letBy[k]; if (j == i || full[j] || letLane[j] != t || round[i] != 0 || letFrom[j] < roads.clearFrom[t] + roads.vehicle[kindOf[i]].length + 3.6f) continue; float f = d + letFrom[j] - 1.4f; if (f > v[i] * v[i] / 6 - .8f) stop = Math.Min(stop, Math.Max(f, 0)); }
             return stop;
         }
         /// Those who are on lane u before `from`, or have been promised room there, would not all fit before it.
