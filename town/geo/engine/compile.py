@@ -22,7 +22,8 @@ masses    list of dicts, main mass first. Make them with b.mass(..) (heights sol
                        such as axis, back, max_rise, parapet}
             walls     walls.py rules for every wall of this mass (slot/color default to `wall`)
             front     rules merged on top of `walls` for street facing walls only
-            frieze    True: flat trim board under the eave on eave walls (stops windows poking into the soffit)
+            frieze    True: flat trim board under the eave on eave walls (stops windows poking into the soffit);
+                      'all': across the gable ends too, the Greek Revival and Italianate way
             holes     courtyard rings (flat roof only)
 door      kit name of the main door ('door_panel'); compile picks the wall (porch first, else nearest the street)
 door_near (x,y): optional, the main door goes on the wall through this point
@@ -375,6 +376,10 @@ def wall_segments(masses):
                                                (e[2] - e[1]) @ (f[2] - f[1]))
                 t0, t1 = turn(prev, E[j]), turn(E[j], nxt)
                 d = (b - a) / L
+                if t0 > .3 and flush(masses, k, a, -d, n, m['eave']):      # no corner board in the middle of a wall
+                    t0 = 0.
+                if t1 > .3 and flush(masses, k, b, d, n, m['eave']):
+                    t1 = 0.
                 cuts = {0., L}
                 for q, o in enumerate(masses):
                     if q != k:
@@ -405,6 +410,59 @@ def wall_segments(masses):
                     out.append(dict(mass=k, p0=a + d * u0, p1=a + d * u1, n=n, L=u1 - u0, under=under, edge=i,
                                     turns=(t0 if u0 < 1e-6 else 0., t1 if u1 > L - 1e-6 else 0.), hole=hole > 0))
     return out
+
+
+def seams(m, roofs, fin):
+    """One house is often measured as two or three roof parts. Where they meet at nearly the same height there is no
+    eave and no rake: the board between them is shingled over instead of standing as a white line across the roof."""
+    for i, R in enumerate(roofs):
+        for q in R.get('boards') or []:
+            n, met = q['n'], 0
+            pts = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2) for a, b in zip(q['high'], q['high'][1:])]
+            a, b = q['high'][0], q['high'][-1]
+            pts += [tuple(u + (v - u) * t for u, v in zip(a, b)) for t in (.06, .94)] if len(q['high']) == 2 else []
+            for x, y, z in pts:
+                over = [r['z_at'](x + n[0] * k, y + n[1] * k) for j, r in enumerate(roofs) if j != i
+                        for k in ((.08, .3) if q['sloped'] else (-.3, 0., .3))]
+                met += any(v is not None and abs(v - z) < (.55 if q['sloped'] else .8) for v in over)
+            if met >= max(1, len(pts) * .6):
+                for k in range(*q['faces']):
+                    f = m.f[k]
+                    m.f[k] = (f[0], fin[0], fin[1], f[3])
+                q['met'] = True
+
+
+def ridge_joint(masses, M, R):
+    """A raised back slope that starts at the ridge of its neighbour ends there: no overhang on that side."""
+    away = -unit(np.array(R['back'], float))
+    for _, a, c, L, n in edges(M['ring']):
+        if n @ away > .9 and any(o is not M and Polygon(o['ring']).contains(Point(*((a + c) / 2 + n * .4)))
+                                 and o['eave'] > M['eave'] - 3.2 for o in masses):
+            return True
+    return False
+
+
+def wall_top(M, p):
+    """Top of the wall under this mass's roof at a point of its outline (a shed's side walls rise with it)."""
+    R = M['roof']
+    if R.get('kind') != 'shed' or R.get('back') is None:
+        return M['eave']
+    up = -unit(np.array(R['back'], float))
+    run = float(np.array(p) @ up - (np.array(M['ring']) @ up).min())
+    return M['eave'] + min(max(run, 0) * math.tan(math.radians(R.get('pitch', 14))), R.get('max_rise', 3))
+
+
+def flush(masses, k, p, d, n, eave):
+    """Does another mass of nearly the same height carry this wall on in the same plane past its end p?"""
+    q = p + d * .15
+    here = wall_top(masses[k], p)
+    for j, o in enumerate(masses):
+        if j == k or min(abs(o['eave'] - eave), abs(wall_top(o, q) - here)) > .7:
+            continue
+        for _, a, b, L, m in edges(o['ring']):
+            if m @ n > .995 and abs((a - p) @ n) < .05 and -.02 < (q - a) @ (b - a) / L < L + .02:
+                return True
+    return False
 
 
 def cut_segment(seg, u0, u1):
@@ -458,6 +516,14 @@ def gable_end(M, s):
         i, a, c, L, n = max(edges(M['ring']), key=lambda e: e[3])
         axis = (c - a) / L
     return abs(float(s['n'] @ unit(np.array(axis, float)))) > .8
+
+
+def rake_end(M, s):
+    """A wall whose top follows a slope: the end under a gable, the side of a shed."""
+    kind = M['roof'].get('kind')
+    if kind == 'shed' and M['roof'].get('back') is not None:
+        return abs(float(s['n'] @ unit(np.array(M['roof']['back'], float)))) < .5
+    return kind in ('gable', 'gambrel', 'saltbox') and gable_end(M, s)
 
 
 def deck_doors(plan, decks, house, door_seg, door_at, back_seg, kit):
@@ -1021,7 +1087,7 @@ def compile_record(rec, want_info=False):
             rules.update(door=D['back_door'], door_at=.3 if rng.random() < .5 else .7)
             front = True
         roofed = M['roof']['kind'] != 'flat'
-        if M.get('frieze') and roofed and s['L'] > .8:
+        if M.get('frieze') and roofed and s['L'] > .8 and (M['frieze'] == 'all' or not rake_end(M, s)):
             drop = M['roof'].get('overhang', .3) * math.tan(math.radians(M['roof'].get('pitch', 30))) * .45
             rules.setdefault('cornice', (.09, .17, 0, 'trim', min(.12, drop)))
         rules['ground_at'] = b.site.g
@@ -1059,12 +1125,15 @@ def compile_record(rec, want_info=False):
             R = dict(M['roof'])
             kind, pitch, over = R.pop('kind'), R.pop('pitch', 30), R.pop('overhang', .3)
             wcol = M['walls'].get('color', wall[1])
+            if kind == 'shed' and R.get('back') is not None and ridge_joint(masses, M, R):
+                R['high_over'] = .03
             if M.get('holes'):
                 out = holed_flat(m, M, roof_fin, wall)
             else:
                 out = roof(m, M['ring'], kind, M['eave'], pitch, over, roof_fin[0], roof_fin[1],
                            M['walls'].get('slot', wall[0]), wcol, lod=lod, **R)
             roofs.append(out)
+        seams(m, roofs, roof_fin)
         # gable windows
         gables = []
         for p in plan:
