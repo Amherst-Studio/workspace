@@ -100,17 +100,21 @@ def dress(P, i, W, MT, MO, TREES, TT, LINES, LT_, WD):
         if farm and m is not None and R.random() < .22: P.tryput('hay_bale', [(*turn(m[0], m[1], m[2], s * (m[3] / 2 + 2.2), 2.4), m[2] + 180) for s in (1, -1)])
         if R.random() < .06 and e != 'new': q = P.tryput('chair_adirondack', iny(side, 1)); q and P.tryput('chair_adirondack', [(*turn(q[0], q[1], q[2], s * 1.1, 0), q[2] + 12 * s) for s in (1, -1)])
         if R.random() < .03: P.tryput('picnic_table', iny(back, 1.5))
-        if rural and R.random() < .07: P.tryput('boulder', [(*along(R.uniform(-9, 9), R.uniform(3, 6))[:2], R.uniform(0, 360)) for _ in range(4)] if rd else [])
     else:
         P.tryput('mailbox_cluster', [(*turn(x, y, hd, s * u, v), hd + 180 - 90 * s if 0 else hd) for s in R.sample((1, -1), 2) for u in (1.7, 2.4, 3.4) for v in (2.2, 3.2, 1.2)], clear=True)
         if R.random() < .5: P.tryput('bench_walk', [(*turn(x, y, hd, s * u, v), hd) for s in (1, -1) for u in (2.8, 4.2) for v in (1.4, 2.6)])
         if R.random() < .35: P.tryput('dumpster_small', iny(back, 1.4))
     # ---- fences, walls and hedges: the lines of the survey round this home, else invented for old farm lots
     pan = {'picket': 'fence_picket', 'board': 'fence_board', 'rail': 'fence_rail', 'link': 'fence_link_low'}; sort = R.choices(('picket', 'board', 'rail', 'link'), {'old': (5, 2, 4, 1), 'mid': (1, 4, 4, 2), 'sub': (1, 4, 4, 0), 'new': (1, 5, 3, 0)}[e])[0]; near = [j for j in LT_.query(yard, 'intersects') if LINES[j][2] is None]; run = 0
+    FRONT = Polygon([turn(x, y, hd, u, v) for u, v in ((-3.4, -.5), (3.4, -.5), (3.4, 7), (-3.4, 7))])                    # no fence straight in front of the steps
     for j in near:
         t, l, _ = LINES[j]; q = l.intersection(yard.buffer(1.))
         if q.length < .55 * l.length and not farm: continue
+        fence = not (t == 'HEDGE' or 'WALL' in t or t == 'GUARDRAIL')
+        if fence and h['year'] > 2009: continue                                                                        # the survey is older than the house
         LINES[j][2] = i; l = l.simplify(.35)
+        if fence and l.intersects(FRONT): l = max(lines(l.difference(FRONT)), key=lambda k: k.length, default=None)
+        if l is None or fence and l.length < 4: continue
         for a, b in zip(l.coords, list(l.coords)[1:]):
             L = math.dist(a, b)
             if L < 1.1 or run > 90: continue

@@ -63,16 +63,19 @@ def pieces(g, s=48):
         for i in range(int(b[0] // s), int(b[2] // s) + 1):
             for j in range(int(b[1] // s), int(b[3] // s) + 1):
                 for q in parts(p.intersection(box(i * s, j * s, (i + 1) * s, (j + 1) * s))) if b[2] - b[0] > s or b[3] - b[1] > s or b[0] // s != b[2] // s or b[1] // s != b[3] // s else [p]: yield from whole(q)
-def soft(p, s=96):
-    """A colour area: to the decimetre, on a 96 m grid."""
+def soft(p, s=96, bar=False):
+    """A colour area: to the decimetre, on a 96 m grid. With bar it is cut clean, to the centimetre, along streets, water, protected sites and the finished parts."""
     b = p.bounds
     for i in range(int(b[0] // s), int(b[2] // s) + 1):
         for j in range(int(b[1] // s), int(b[3] // s) + 1):
             for q in parts(p.intersection(box(i * s, j * s, (i + 1) * s, (j + 1) * s))):
                 q = q.simplify(.25)
                 if q.area < 1: continue
-                for u in halves(q):
-                    f = [round(float(v), 1) for c in list(u.exterior.coords)[:-1] for v in c[:2]]
+                no = [g for T in (RD, WA, SITE) for g in T.near(q, .05)] if bar else []; d = 1
+                if bar and DN.intersects(q): no.append(DN.intersection(q.buffer(1)))
+                if no: q = q.difference(unary_union(no).buffer(.02)); d = 2
+                for u in [u for w_ in parts(q) if w_.area > .5 for u in halves(w_)]:
+                    f = [round(float(v), d) for c in list(u.exterior.coords)[:-1] for v in c[:2]]
                     if len(f) > 5: yield f
 def halves(q):
     if not q.interiors: return [q]
@@ -147,7 +150,7 @@ def old_ground(W, paved):
     for k in S['drive'] + [k for k in S['walk'] if k[0] in ('PWALK', 'CONC_PAD', 'STONE', 'OPWALK')]:
         g = poly(k[1])
         if g.is_empty or DN.intersects(g) or SITE.hit(g) or not near.hit(g, .5) and not HT.query(g, 'dwithin', 12).size: continue
-        q = g.buffer(.6, join_style=2); q = q.difference(unary_union([PV.union(q), RD.union(q), BL.union(q), WA.union(q)])).buffer(-.12).buffer(.12); out += [f for p in parts(q.simplify(.1)) if p.area > .8 for f in soft(p, 48)]
+        q = g.buffer(.6, join_style=2); q = q.difference(unary_union([PV.union(q), RD.union(q), BL.union(q), WA.union(q)])).buffer(-.12).buffer(.12); out += [f for p in parts(q.simplify(.1)) if p.area > .8 for f in soft(p, 48, True)]
     return out
 def street_table():
     """Runs of the same street side: what it has, and where that word comes from."""
@@ -239,7 +242,7 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(4) as X:
         fc, fe, fg, fj, fs, fb = X.submit(curbs, W, 0), X.submit(curbs, W, 1), X.submit(ground_rows, W), X.submit(joints), X.submit(street_table), X.submit(baylines, W); items, shrubs, trees = repair(Q, IX); walks, paths, fl = fg.result(); items = off_the_paving(items, walks, IX); flats = fc.result() + fe.result() + fl + fb.result() + [f for q in Q for f in q['flats']] + fj.result(); table = fs.result()
     say('ground'); lawn = old_ground(W, [Polygon(pairs(w['p'])) for w in walks]); say('lawn'); M = {}
-    alive = {(round(x, 2), round(y, 2)) for _, x, y, *_ in trees}; zn = [dict(m=a, p=f) for q in Q for a, g in q['zones'] for p in g for f in soft(p)]
+    alive = {(round(x, 2), round(y, 2)) for _, x, y, *_ in trees}; zn = [dict(m=a, p=f) for q in Q for a, g in q['zones'] for p in g for f in soft(p, bar=True)]
     for m in sorted({i[0] for i in items}): v = IX(m); M[m] = dict(file=v['file'], size=[round(c, 2) for c in v['size']], tris=v['tris'], solid=v['solid'], skirt=v['skirt'], lie=v['lie'], kind=v['kind'])
     J = dict(about=ABOUT, models=M, placements=items, flats=flats, bays=[], doors=[], areas=[], mouths=[], wires=[], walks=walks, paths=paths, lawn=lawn, zones=zn, trees=trees, shrubs=shrubs, streets=table)
     J['doors'] = [dict(x=round(a, 2), y=round(b, 2), heading=round(c % 360, 1), kind='side' if i in W['alt'] else 'main', building=h['id']) for i, h in enumerate(H) if W['ok'].get(i) for a, b, c in [W['alt'].get(i) or foot(h)]]
