@@ -1,0 +1,611 @@
+{
+ "name": "dock",
+ "kind": "floating dock",
+ "units": "m",
+ "axes": "x right, y forward, z up; each part about its own middle, z = 0 at the water when empty",
+ "deck_z": 0.3025,
+ "parts": [
+  {
+   "name": "straight",
+   "parent": null,
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "corner",
+   "parent": null,
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "end",
+   "parent": null,
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "bench",
+   "parent": null,
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "post",
+   "parent": null,
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "pieces": {
+  "straight": {
+   "size": [
+    1.524,
+    3.048,
+    0.381
+   ],
+   "mass_estimate": 125,
+   "joins": [
+    {
+     "point": [
+      0,
+      1.524,
+      0
+     ],
+     "facing": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "point": [
+      0,
+      -1.524,
+      0
+     ],
+     "facing": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "point": [
+      0.762,
+      0.762,
+      0
+     ],
+     "facing": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "point": [
+      -0.762,
+      0.762,
+      0
+     ],
+     "facing": [
+      -1,
+      0,
+      0
+     ]
+    }
+   ],
+   "collision": [
+    {
+     "centre": [
+      0,
+      0,
+      0.10549999999999998
+     ],
+     "size": [
+      1.524,
+      3.048,
+      0.381
+     ]
+    }
+   ]
+  },
+  "corner": {
+   "size": [
+    1.524,
+    1.524,
+    0.381
+   ],
+   "mass_estimate": 63,
+   "joins": [
+    {
+     "point": [
+      0,
+      0.762,
+      0
+     ],
+     "facing": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "point": [
+      0,
+      -0.762,
+      0
+     ],
+     "facing": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "point": [
+      0.762,
+      0,
+      0
+     ],
+     "facing": [
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "point": [
+      -0.762,
+      0,
+      0
+     ],
+     "facing": [
+      -1,
+      0,
+      0
+     ]
+    }
+   ],
+   "collision": [
+    {
+     "centre": [
+      0,
+      0,
+      0.10549999999999998
+     ],
+     "size": [
+      1.524,
+      1.524,
+      0.381
+     ]
+    }
+   ]
+  },
+  "end": {
+   "size": [
+    1.524,
+    1.524,
+    0.381
+   ],
+   "mass_estimate": 61,
+   "joins": [
+    {
+     "point": [
+      0,
+      -0.762,
+      0
+     ],
+     "facing": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "collision": [
+    {
+     "centre": [
+      0,
+      0,
+      0.10549999999999998
+     ],
+     "size": [
+      1.524,
+      1.524,
+      0.381
+     ]
+    }
+   ]
+  },
+  "bench": {
+   "size": [
+    1.22,
+    0.5,
+    0.9
+   ],
+   "stands_on": "deck, its z = 0 is the top of the deck",
+   "seats": [
+    {
+     "point": [
+      -0.36,
+      0.0,
+      0.47
+     ],
+     "facing": [
+      0,
+      1,
+      0
+     ],
+     "pose": "bench"
+    },
+    {
+     "point": [
+      0.0,
+      0.0,
+      0.47
+     ],
+     "facing": [
+      0,
+      1,
+      0
+     ],
+     "pose": "bench"
+    },
+    {
+     "point": [
+      0.36,
+      0.0,
+      0.47
+     ],
+     "facing": [
+      0,
+      1,
+      0
+     ],
+     "pose": "bench"
+    }
+   ],
+   "collision": [
+    {
+     "centre": [
+      0,
+      0,
+      0.24
+     ],
+     "size": [
+      1.22,
+      0.44,
+      0.48
+     ]
+    },
+    {
+     "centre": [
+      0,
+      -0.26,
+      0.7
+     ],
+     "size": [
+      1.22,
+      0.12,
+      0.44
+     ]
+    }
+   ]
+  },
+  "post": {
+   "radius": 0.044,
+   "top": 1.45,
+   "stands_beside": [
+    0.887,
+    0,
+    0
+   ],
+   "collision": [
+    {
+     "centre": [
+      0,
+      0,
+      0.7
+     ],
+     "size": [
+      0.09,
+      0.09,
+      1.5
+     ]
+    }
+   ]
+  }
+ },
+ "slots": [
+  "alu",
+  "cast",
+  "steel",
+  "bench",
+  "wood",
+  "black",
+  "cowl",
+  "rubber",
+  "plastic",
+  "rope",
+  "dock"
+ ],
+ "part_names": [
+  "straight",
+  "corner",
+  "end",
+  "bench",
+  "post"
+ ],
+ "textures": {
+  "color": "boat_color.png",
+  "normal": "boat_normal.png"
+ },
+ "lods": [
+  {
+   "vertexOffset": 16,
+   "vertexCount": 7254,
+   "indexOffset": 348208,
+   "indexCount": 14556,
+   "triangles": 4852,
+   "submeshes": [
+    {
+     "part": "straight",
+     "slot": "black",
+     "vertexStart": 0,
+     "vertexCount": 1312,
+     "indexStart": 0,
+     "indexCount": 2832
+    },
+    {
+     "part": "straight",
+     "slot": "dock",
+     "vertexStart": 1312,
+     "vertexCount": 1608,
+     "indexStart": 2832,
+     "indexCount": 2796
+    },
+    {
+     "part": "corner",
+     "slot": "black",
+     "vertexStart": 2920,
+     "vertexCount": 688,
+     "indexStart": 5628,
+     "indexCount": 1248
+    },
+    {
+     "part": "corner",
+     "slot": "dock",
+     "vertexStart": 3608,
+     "vertexCount": 984,
+     "indexStart": 6876,
+     "indexCount": 1716
+    },
+    {
+     "part": "end",
+     "slot": "black",
+     "vertexStart": 4592,
+     "vertexCount": 304,
+     "indexStart": 8592,
+     "indexCount": 672
+    },
+    {
+     "part": "end",
+     "slot": "dock",
+     "vertexStart": 4896,
+     "vertexCount": 752,
+     "indexStart": 9264,
+     "indexCount": 1428
+    },
+    {
+     "part": "bench",
+     "slot": "steel",
+     "vertexStart": 5648,
+     "vertexCount": 322,
+     "indexStart": 10692,
+     "indexCount": 1164
+    },
+    {
+     "part": "bench",
+     "slot": "dock",
+     "vertexStart": 5970,
+     "vertexCount": 1000,
+     "indexStart": 11856,
+     "indexCount": 2052
+    },
+    {
+     "part": "post",
+     "slot": "black",
+     "vertexStart": 6970,
+     "vertexCount": 184,
+     "indexStart": 13908,
+     "indexCount": 396
+    },
+    {
+     "part": "post",
+     "slot": "plastic",
+     "vertexStart": 7154,
+     "vertexCount": 100,
+     "indexStart": 14304,
+     "indexCount": 252
+    }
+   ]
+  },
+  {
+   "vertexOffset": 406432,
+   "vertexCount": 259,
+   "indexOffset": 418864,
+   "indexCount": 588,
+   "triangles": 196,
+   "submeshes": [
+    {
+     "part": "straight",
+     "slot": "dock",
+     "vertexStart": 0,
+     "vertexCount": 24,
+     "indexStart": 0,
+     "indexCount": 36
+    },
+    {
+     "part": "corner",
+     "slot": "dock",
+     "vertexStart": 24,
+     "vertexCount": 24,
+     "indexStart": 36,
+     "indexCount": 36
+    },
+    {
+     "part": "end",
+     "slot": "dock",
+     "vertexStart": 48,
+     "vertexCount": 56,
+     "indexStart": 72,
+     "indexCount": 132
+    },
+    {
+     "part": "bench",
+     "slot": "steel",
+     "vertexStart": 104,
+     "vertexCount": 50,
+     "indexStart": 204,
+     "indexCount": 204
+    },
+    {
+     "part": "bench",
+     "slot": "dock",
+     "vertexStart": 154,
+     "vertexCount": 48,
+     "indexStart": 408,
+     "indexCount": 72
+    },
+    {
+     "part": "post",
+     "slot": "plastic",
+     "vertexStart": 202,
+     "vertexCount": 57,
+     "indexStart": 480,
+     "indexCount": 108
+    }
+   ]
+  }
+ ],
+ "layout": "triangle soup, 3 corners each: pos nrm uv slot color(index into colors, multiplies the atlas) part dust(0-255), one set per level",
+ "file": "dock.bin",
+ "bytes": 421216,
+ "vertexStride": 48,
+ "vertexLayout": [
+  [
+   "position",
+   3
+  ],
+  [
+   "normal",
+   3
+  ],
+  [
+   "uv",
+   2
+  ],
+  [
+   "colorLinear",
+   3
+  ],
+  [
+   "dirt",
+   1
+  ]
+ ],
+ "slot_values": [
+  {
+   "name": "alu",
+   "metallic": 0.85,
+   "smoothness": 0.52,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "cast",
+   "metallic": 0.55,
+   "smoothness": 0.35,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "steel",
+   "metallic": 0.9,
+   "smoothness": 0.55,
+   "coat": 0,
+   "normal": 0
+  },
+  {
+   "name": "bench",
+   "metallic": 0,
+   "smoothness": 0.42,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "wood",
+   "metallic": 0,
+   "smoothness": 0.48,
+   "coat": 0.2,
+   "normal": 0.6
+  },
+  {
+   "name": "black",
+   "metallic": 0,
+   "smoothness": 0.52,
+   "coat": 0,
+   "normal": 0.6
+  },
+  {
+   "name": "cowl",
+   "metallic": 0,
+   "smoothness": 0.88,
+   "coat": 1.0,
+   "normal": 0
+  },
+  {
+   "name": "rubber",
+   "metallic": 0,
+   "smoothness": 0.3,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "plastic",
+   "metallic": 0,
+   "smoothness": 0.58,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "rope",
+   "metallic": 0,
+   "smoothness": 0.12,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "dock",
+   "metallic": 0,
+   "smoothness": 0.36,
+   "coat": 0,
+   "normal": 1
+  }
+ ]
+}

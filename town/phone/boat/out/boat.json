@@ -1,0 +1,2285 @@
+{
+ "name": "boat",
+ "cut": [
+  [
+   0.4554,
+   -2.039
+  ],
+  [
+   0.4569,
+   -1.971
+  ],
+  [
+   0.4604,
+   -1.9031
+  ],
+  [
+   0.4637,
+   -1.8352
+  ],
+  [
+   0.4646,
+   -1.7674
+  ],
+  [
+   0.4676,
+   -1.6995
+  ],
+  [
+   0.4704,
+   -1.6317
+  ],
+  [
+   0.4707,
+   -1.5641
+  ],
+  [
+   0.4732,
+   -1.4963
+  ],
+  [
+   0.4755,
+   -1.4285
+  ],
+  [
+   0.4752,
+   -1.3611
+  ],
+  [
+   0.4772,
+   -1.2934
+  ],
+  [
+   0.4765,
+   -1.2261
+  ],
+  [
+   0.4782,
+   -1.1584
+  ],
+  [
+   0.4772,
+   -1.0913
+  ],
+  [
+   0.476,
+   -1.0242
+  ],
+  [
+   0.4771,
+   -0.9567
+  ],
+  [
+   0.4755,
+   -0.8898
+  ],
+  [
+   0.4738,
+   -0.823
+  ],
+  [
+   0.472,
+   -0.7563
+  ],
+  [
+   0.4724,
+   -0.6889
+  ],
+  [
+   0.4677,
+   -0.6232
+  ],
+  [
+   0.4652,
+   -0.5569
+  ],
+  [
+   0.4622,
+   -0.4906
+  ],
+  [
+   0.4579,
+   -0.4244
+  ],
+  [
+   0.4498,
+   -0.3594
+  ],
+  [
+   0.4435,
+   -0.2935
+  ],
+  [
+   0.4363,
+   -0.2276
+  ],
+  [
+   0.4285,
+   -0.1619
+  ],
+  [
+   0.4199,
+   -0.0962
+  ],
+  [
+   0.4082,
+   -0.0319
+  ],
+  [
+   0.3985,
+   0.0335
+  ],
+  [
+   0.3882,
+   0.0989
+  ],
+  [
+   0.3774,
+   0.1641
+  ],
+  [
+   0.3638,
+   0.2278
+  ],
+  [
+   0.3522,
+   0.2928
+  ],
+  [
+   0.3402,
+   0.3577
+  ],
+  [
+   0.3277,
+   0.4225
+  ],
+  [
+   0.315,
+   0.4872
+  ],
+  [
+   0.2998,
+   0.5501
+  ],
+  [
+   0.2864,
+   0.6145
+  ],
+  [
+   0.2728,
+   0.6789
+  ],
+  [
+   0.259,
+   0.7431
+  ],
+  [
+   0.2449,
+   0.8073
+  ],
+  [
+   0.2305,
+   0.8713
+  ],
+  [
+   0.216,
+   0.9353
+  ],
+  [
+   0.2013,
+   0.9991
+  ],
+  [
+   0.1864,
+   1.0629
+  ],
+  [
+   0.1714,
+   1.1265
+  ],
+  [
+   0.1562,
+   1.1901
+  ],
+  [
+   0.141,
+   1.2536
+  ],
+  [
+   0.1256,
+   1.3169
+  ],
+  [
+   0.1102,
+   1.3801
+  ],
+  [
+   0.0947,
+   1.4433
+  ],
+  [
+   0.0791,
+   1.5064
+  ],
+  [
+   0.0635,
+   1.5693
+  ],
+  [
+   0.0479,
+   1.6321
+  ],
+  [
+   0.0322,
+   1.6949
+  ],
+  [
+   0.0166,
+   1.7575
+  ],
+  [
+   0.0009,
+   1.823
+  ],
+  [
+   -0.0009,
+   1.823
+  ],
+  [
+   -0.0166,
+   1.7575
+  ],
+  [
+   -0.0322,
+   1.6949
+  ],
+  [
+   -0.0479,
+   1.6321
+  ],
+  [
+   -0.0635,
+   1.5693
+  ],
+  [
+   -0.0791,
+   1.5064
+  ],
+  [
+   -0.0947,
+   1.4433
+  ],
+  [
+   -0.1102,
+   1.3801
+  ],
+  [
+   -0.1256,
+   1.3169
+  ],
+  [
+   -0.141,
+   1.2536
+  ],
+  [
+   -0.1562,
+   1.1901
+  ],
+  [
+   -0.1714,
+   1.1265
+  ],
+  [
+   -0.1864,
+   1.0629
+  ],
+  [
+   -0.2013,
+   0.9991
+  ],
+  [
+   -0.216,
+   0.9353
+  ],
+  [
+   -0.2305,
+   0.8713
+  ],
+  [
+   -0.2449,
+   0.8073
+  ],
+  [
+   -0.259,
+   0.7431
+  ],
+  [
+   -0.2728,
+   0.6789
+  ],
+  [
+   -0.2864,
+   0.6145
+  ],
+  [
+   -0.2998,
+   0.5501
+  ],
+  [
+   -0.315,
+   0.4872
+  ],
+  [
+   -0.3277,
+   0.4225
+  ],
+  [
+   -0.3402,
+   0.3577
+  ],
+  [
+   -0.3522,
+   0.2928
+  ],
+  [
+   -0.3638,
+   0.2278
+  ],
+  [
+   -0.3774,
+   0.1641
+  ],
+  [
+   -0.3882,
+   0.0989
+  ],
+  [
+   -0.3985,
+   0.0335
+  ],
+  [
+   -0.4082,
+   -0.0319
+  ],
+  [
+   -0.4199,
+   -0.0962
+  ],
+  [
+   -0.4285,
+   -0.1619
+  ],
+  [
+   -0.4363,
+   -0.2276
+  ],
+  [
+   -0.4435,
+   -0.2935
+  ],
+  [
+   -0.4498,
+   -0.3594
+  ],
+  [
+   -0.4579,
+   -0.4244
+  ],
+  [
+   -0.4622,
+   -0.4906
+  ],
+  [
+   -0.4652,
+   -0.5569
+  ],
+  [
+   -0.4677,
+   -0.6232
+  ],
+  [
+   -0.4724,
+   -0.6889
+  ],
+  [
+   -0.472,
+   -0.7563
+  ],
+  [
+   -0.4738,
+   -0.823
+  ],
+  [
+   -0.4755,
+   -0.8898
+  ],
+  [
+   -0.4771,
+   -0.9567
+  ],
+  [
+   -0.476,
+   -1.0242
+  ],
+  [
+   -0.4772,
+   -1.0913
+  ],
+  [
+   -0.4782,
+   -1.1584
+  ],
+  [
+   -0.4765,
+   -1.2261
+  ],
+  [
+   -0.4772,
+   -1.2934
+  ],
+  [
+   -0.4752,
+   -1.3611
+  ],
+  [
+   -0.4755,
+   -1.4285
+  ],
+  [
+   -0.4732,
+   -1.4963
+  ],
+  [
+   -0.4707,
+   -1.5641
+  ],
+  [
+   -0.4704,
+   -1.6317
+  ],
+  [
+   -0.4676,
+   -1.6995
+  ],
+  [
+   -0.4646,
+   -1.7674
+  ],
+  [
+   -0.4637,
+   -1.8352
+  ],
+  [
+   -0.4604,
+   -1.9031
+  ],
+  [
+   -0.4569,
+   -1.971
+  ],
+  [
+   -0.4554,
+   -2.039
+  ]
+ ],
+ "kind": "rowing and motor boat",
+ "like": "riveted aluminium skiff of 14 feet, as Lowe V1457 in size",
+ "units": "m",
+ "axes": "x right, y forward, z up; origin on the centre line half way along, at the bottom of the keel",
+ "size": {
+  "length": 4.29,
+  "beam": 1.448,
+  "hull_kg": 66.7,
+  "motor_kg": 26.3,
+  "transom_height": 0.386,
+  "max_load_kg": 333,
+  "max_hp": 10
+ },
+ "registration": "MS 0000 ZZ (made up)",
+ "parts": [
+  {
+   "name": "hull",
+   "parent": null,
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "motor_tilt",
+   "parent": "hull",
+   "pivot": [
+    0.0,
+    -2.176,
+    0.47
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "limits_deg": [
+    -68,
+    0
+   ],
+   "note": "negative lifts the propeller out of the water"
+  },
+  {
+   "name": "motor",
+   "parent": "motor_tilt",
+   "pivot": [
+    0.0,
+    -2.25,
+    0.45
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "limits_deg": [
+    -45,
+    45
+   ],
+   "note": "positive (tiller to the left) turns the boat to the right"
+  },
+  {
+   "name": "propeller",
+   "parent": "motor",
+   "pivot": [
+    0.0,
+    -2.478,
+    -0.15
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "note": "drives ahead with a negative turn about +y"
+  },
+  {
+   "name": "tiller",
+   "parent": "motor",
+   "pivot": [
+    0.035,
+    -2.178,
+    0.655
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "limits_deg": [
+    0,
+    85
+   ],
+   "note": "85 folds it up beside the cowl"
+  },
+  {
+   "name": "tiller_grip",
+   "parent": "tiller",
+   "pivot": [
+    0.035,
+    -1.905,
+    0.695
+   ],
+   "axis": [
+    0.0,
+    0.9895,
+    0.1443
+   ],
+   "limits_deg": [
+    0,
+    120
+   ],
+   "note": "throttle"
+  },
+  {
+   "name": "oar_right",
+   "parent": "hull",
+   "pivot": [
+    0.692,
+    -0.3712,
+    0.6312
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "axis2": [
+    0,
+    1,
+    0
+   ],
+   "axis3": [
+    0.995,
+    0.0,
+    -0.0995
+   ],
+   "limits_deg": [
+    -55,
+    55
+   ],
+   "optional": true,
+   "on": true,
+   "note": "sweep about axis, dip about axis2, feather about axis3"
+  },
+  {
+   "name": "oar_left",
+   "parent": "hull",
+   "pivot": [
+    -0.692,
+    -0.3712,
+    0.6312
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "axis2": [
+    0,
+    1,
+    0
+   ],
+   "axis3": [
+    -0.995,
+    0.0,
+    -0.0995
+   ],
+   "limits_deg": [
+    -55,
+    55
+   ],
+   "optional": true,
+   "on": true,
+   "note": "sweep about axis, dip about axis2, feather about axis3"
+  },
+  {
+   "name": "paddle",
+   "parent": "hull",
+   "pivot": [
+    -0.36,
+    -1.56,
+    0.361
+   ],
+   "loose": true
+  },
+  {
+   "name": "petrol_can",
+   "parent": "hull",
+   "pivot": [
+    0.03,
+    0.42,
+    0.0649
+   ],
+   "loose": true
+  }
+ ],
+ "seats": [
+  {
+   "role": "motor",
+   "point": [
+    0.24,
+    -1.5,
+    0.347
+   ],
+   "facing": [
+    -0.25,
+    1,
+    0
+   ],
+   "pose": "bench"
+  },
+  {
+   "role": "rower",
+   "point": [
+    0,
+    0.0,
+    0.38
+   ],
+   "facing": [
+    0,
+    -1,
+    0
+   ],
+   "pose": "bench"
+  },
+  {
+   "role": "bow",
+   "point": [
+    0,
+    1.12,
+    0.427
+   ],
+   "facing": [
+    0,
+    -1,
+    0
+   ],
+   "pose": "bench_low"
+  },
+  {
+   "role": "passenger",
+   "point": [
+    -0.26,
+    -1.5,
+    0.347
+   ],
+   "facing": [
+    0,
+    1,
+    0
+   ],
+   "pose": "bench"
+  }
+ ],
+ "stand": [
+  {
+   "role": "paddler",
+   "point": [
+    0,
+    -0.75,
+    0.003
+   ],
+   "facing": [
+    0,
+    1,
+    0
+   ]
+  }
+ ],
+ "hands": [
+  {
+   "use": "tiller",
+   "side": "left",
+   "part": "tiller_grip",
+   "point": [
+    0.035,
+    -1.8407,
+    0.7044
+   ],
+   "axis": [
+    0.0,
+    0.9895,
+    0.1443
+   ]
+  },
+  {
+   "use": "oar",
+   "side": "right",
+   "part": "oar_right",
+   "point": [
+    0.1646,
+    -0.3712,
+    0.6839
+   ],
+   "axis": [
+    0.995,
+    0.0,
+    -0.0995
+   ]
+  },
+  {
+   "use": "oar",
+   "side": "left",
+   "part": "oar_left",
+   "point": [
+    -0.1646,
+    -0.3712,
+    0.6839
+   ],
+   "axis": [
+    -0.995,
+    0.0,
+    -0.0995
+   ]
+  },
+  {
+   "use": "paddle",
+   "side": "top",
+   "part": "paddle",
+   "point": [
+    -0.36,
+    -1.56,
+    0.361
+   ]
+  },
+  {
+   "use": "paddle",
+   "side": "low",
+   "part": "paddle",
+   "point": [
+    -0.3724,
+    -0.9403,
+    0.3746
+   ]
+  },
+  {
+   "use": "can",
+   "part": "petrol_can",
+   "point": [
+    0.02,
+    0.42,
+    0.3109
+   ]
+  },
+  {
+   "use": "push off, climb in",
+   "part": "hull",
+   "point": [
+    0.6709,
+    0.2006,
+    0.6001
+   ]
+  },
+  {
+   "use": "push off, climb in",
+   "part": "hull",
+   "point": [
+    -0.6709,
+    0.2006,
+    0.6001
+   ]
+  }
+ ],
+ "propeller": {
+  "point": [
+   0.0,
+   -2.478,
+   -0.15
+  ],
+  "facing": [
+   0,
+   -1,
+   0
+  ],
+  "diameter": 0.204
+ },
+ "oar_blades": [
+  {
+   "side": "right",
+   "point": [
+    2.0054,
+    -0.3712,
+    0.4998
+   ],
+   "area": 0.055
+  },
+  {
+   "side": "left",
+   "point": [
+    -2.0054,
+    -0.3712,
+    0.4998
+   ],
+   "area": 0.055
+  }
+ ],
+ "bow_eye": [
+  0.0,
+  2.0895,
+  0.3231
+ ],
+ "line": [
+  0.0,
+  1.975,
+  0.75
+ ],
+ "collision": [
+  {
+   "name": "middle",
+   "centre": [
+    0,
+    -0.35,
+    0.28
+   ],
+   "size": [
+    1.45,
+    1.9,
+    0.56
+   ]
+  },
+  {
+   "name": "stern",
+   "centre": [
+    0,
+    -1.72,
+    0.28
+   ],
+   "size": [
+    1.34,
+    0.85,
+    0.56
+   ]
+  },
+  {
+   "name": "fore part",
+   "centre": [
+    0,
+    1.02,
+    0.32
+   ],
+   "size": [
+    1.16,
+    0.86,
+    0.6
+   ]
+  },
+  {
+   "name": "bow",
+   "centre": [
+    0,
+    1.78,
+    0.44
+   ],
+   "size": [
+    0.56,
+    0.72,
+    0.62
+   ]
+  },
+  {
+   "name": "motor",
+   "centre": [
+    0,
+    -2.36,
+    0.46
+   ],
+   "size": [
+    0.3,
+    0.44,
+    1.05
+   ]
+  }
+ ],
+ "mass": [
+  {
+   "name": "hull",
+   "kg": 66.7,
+   "point": [
+    0,
+    -0.08,
+    0.24
+   ]
+  },
+  {
+   "name": "motor",
+   "kg": 26.3,
+   "point": [
+    0,
+    -2.33,
+    0.55
+   ]
+  },
+  {
+   "name": "petrol can, three quarters full",
+   "kg": 8.0,
+   "point": [
+    0.03,
+    0.42,
+    0.18
+   ]
+  },
+  {
+   "name": "oars, paddle, line",
+   "kg": 6.0,
+   "point": [
+    0,
+    -0.3,
+    0.25
+   ]
+  }
+ ],
+ "person_kg": 80.0,
+ "floating": {
+  "empty": {
+   "mass": 107.0,
+   "waterline_z": 0.0697,
+   "trim_deg_bow_up": 0.17,
+   "heel_deg": 0.1,
+   "freeboard": 0.453,
+   "from_hull_points": {
+    "waterline_z": 0.076,
+    "trim_deg_bow_up": 0.02,
+    "heel_deg": 0.06
+   }
+  },
+  "one": {
+   "mass": 187.0,
+   "waterline_z": 0.0702,
+   "trim_deg_bow_up": 2.03,
+   "heel_deg": 7.1,
+   "freeboard": 0.303,
+   "from_hull_points": {
+    "waterline_z": 0.0745,
+    "trim_deg_bow_up": 2.09,
+    "heel_deg": 6.54
+   }
+  },
+  "three": {
+   "mass": 347.0,
+   "waterline_z": 0.1526,
+   "trim_deg_bow_up": -1.51,
+   "heel_deg": 6.93,
+   "freeboard": 0.339,
+   "from_hull_points": {
+    "waterline_z": 0.1569,
+    "trim_deg_bow_up": -1.56,
+    "heel_deg": 6.87
+   }
+  }
+ },
+ "hull_points": [
+  {
+   "point": [
+    0.1713,
+    -2.0524,
+    0.1288
+   ],
+   "area": 0.1007,
+   "normal": [
+    0.0,
+    -0.9744,
+    -0.225
+   ]
+  },
+  {
+   "point": [
+    0.1993,
+    -2.1095,
+    0.3764
+   ],
+   "area": 0.1926,
+   "normal": [
+    0.0,
+    -0.9744,
+    -0.225
+   ]
+  },
+  {
+   "point": [
+    0.1908,
+    -1.7391,
+    0.0215
+   ],
+   "area": 0.1922,
+   "normal": [
+    0.1327,
+    -0.0019,
+    -0.9912
+   ]
+  },
+  {
+   "point": [
+    0.4511,
+    -1.7395,
+    0.0705
+   ],
+   "area": 0.1379,
+   "normal": [
+    0.322,
+    -0.0119,
+    -0.9467
+   ]
+  },
+  {
+   "point": [
+    0.5976,
+    -1.7565,
+    0.1981
+   ],
+   "area": 0.105,
+   "normal": [
+    0.9423,
+    -0.0586,
+    -0.3296
+   ]
+  },
+  {
+   "point": [
+    0.6304,
+    -1.7815,
+    0.409
+   ],
+   "area": 0.1733,
+   "normal": [
+    0.9825,
+    -0.0766,
+    -0.17
+   ]
+  },
+  {
+   "point": [
+    0.1909,
+    -1.1003,
+    0.0207
+   ],
+   "area": 0.2331,
+   "normal": [
+    0.1282,
+    -0.0008,
+    -0.9917
+   ]
+  },
+  {
+   "point": [
+    0.4613,
+    -1.0994,
+    0.0709
+   ],
+   "area": 0.1777,
+   "normal": [
+    0.3057,
+    0.0004,
+    -0.9521
+   ]
+  },
+  {
+   "point": [
+    0.625,
+    -1.0975,
+    0.1985
+   ],
+   "area": 0.1215,
+   "normal": [
+    0.9223,
+    -0.0206,
+    -0.3859
+   ]
+  },
+  {
+   "point": [
+    0.6687,
+    -1.0952,
+    0.4151
+   ],
+   "area": 0.1937,
+   "normal": [
+    0.9797,
+    -0.0302,
+    -0.198
+   ]
+  },
+  {
+   "point": [
+    0.1901,
+    -0.3996,
+    0.0212
+   ],
+   "area": 0.2321,
+   "normal": [
+    0.1343,
+    0.0041,
+    -0.9909
+   ]
+  },
+  {
+   "point": [
+    0.4523,
+    -0.4112,
+    0.0744
+   ],
+   "area": 0.169,
+   "normal": [
+    0.3101,
+    0.0234,
+    -0.9504
+   ]
+  },
+  {
+   "point": [
+    0.6211,
+    -0.3986,
+    0.2007
+   ],
+   "area": 0.1285,
+   "normal": [
+    0.8695,
+    0.0434,
+    -0.4921
+   ]
+  },
+  {
+   "point": [
+    0.674,
+    -0.3924,
+    0.4269
+   ],
+   "area": 0.2113,
+   "normal": [
+    0.9821,
+    0.0299,
+    -0.1862
+   ]
+  },
+  {
+   "point": [
+    0.1914,
+    0.301,
+    0.0291
+   ],
+   "area": 0.2359,
+   "normal": [
+    0.1938,
+    0.0207,
+    -0.9808
+   ]
+  },
+  {
+   "point": [
+    0.4055,
+    0.2351,
+    0.0878
+   ],
+   "area": 0.0973,
+   "normal": [
+    0.385,
+    0.076,
+    -0.9198
+   ]
+  },
+  {
+   "point": [
+    0.5351,
+    0.2976,
+    0.2017
+   ],
+   "area": 0.1488,
+   "normal": [
+    0.7536,
+    0.1547,
+    -0.6388
+   ]
+  },
+  {
+   "point": [
+    0.6134,
+    0.3125,
+    0.4391
+   ],
+   "area": 0.2326,
+   "normal": [
+    0.9714,
+    0.1562,
+    -0.1791
+   ]
+  },
+  {
+   "point": [
+    0.1736,
+    0.9308,
+    0.0486
+   ],
+   "area": 0.1849,
+   "normal": [
+    0.3664,
+    0.0698,
+    -0.9278
+   ]
+  },
+  {
+   "point": [
+    0.3458,
+    0.7102,
+    0.1102
+   ],
+   "area": 0.005,
+   "normal": [
+    0.5526,
+    0.1432,
+    -0.8211
+   ]
+  },
+  {
+   "point": [
+    0.364,
+    0.9486,
+    0.1946
+   ],
+   "area": 0.1212,
+   "normal": [
+    0.7922,
+    0.2417,
+    -0.5603
+   ]
+  },
+  {
+   "point": [
+    0.4684,
+    0.9556,
+    0.4507
+   ],
+   "area": 0.2401,
+   "normal": [
+    0.9152,
+    0.2846,
+    -0.2854
+   ]
+  },
+  {
+   "point": [
+    0.0988,
+    1.5182,
+    0.0838
+   ],
+   "area": 0.1259,
+   "normal": [
+    0.7084,
+    0.1836,
+    -0.6816
+   ]
+  },
+  {
+   "point": [
+    0.1821,
+    1.6232,
+    0.2628
+   ],
+   "area": 0.175,
+   "normal": [
+    0.8758,
+    0.3427,
+    -0.34
+   ]
+  },
+  {
+   "point": [
+    0.2267,
+    1.6875,
+    0.5273
+   ],
+   "area": 0.3228,
+   "normal": [
+    0.8917,
+    0.4148,
+    -0.1812
+   ]
+  },
+  {
+   "point": [
+    -0.1754,
+    -2.0532,
+    0.1323
+   ],
+   "area": 0.1051,
+   "normal": [
+    0.0,
+    -0.9744,
+    -0.225
+   ]
+  },
+  {
+   "point": [
+    -0.1995,
+    -2.1099,
+    0.3778
+   ],
+   "area": 0.1863,
+   "normal": [
+    0.0,
+    -0.9744,
+    -0.225
+   ]
+  },
+  {
+   "point": [
+    -0.1908,
+    -1.7391,
+    0.0215
+   ],
+   "area": 0.1922,
+   "normal": [
+    -0.1327,
+    -0.0019,
+    -0.9912
+   ]
+  },
+  {
+   "point": [
+    -0.4511,
+    -1.7395,
+    0.0705
+   ],
+   "area": 0.1379,
+   "normal": [
+    -0.322,
+    -0.0119,
+    -0.9467
+   ]
+  },
+  {
+   "point": [
+    -0.5976,
+    -1.7565,
+    0.1981
+   ],
+   "area": 0.105,
+   "normal": [
+    -0.9423,
+    -0.0586,
+    -0.3296
+   ]
+  },
+  {
+   "point": [
+    -0.6304,
+    -1.7815,
+    0.409
+   ],
+   "area": 0.1733,
+   "normal": [
+    -0.9825,
+    -0.0766,
+    -0.17
+   ]
+  },
+  {
+   "point": [
+    -0.1909,
+    -1.1003,
+    0.0207
+   ],
+   "area": 0.2331,
+   "normal": [
+    -0.1282,
+    -0.0008,
+    -0.9917
+   ]
+  },
+  {
+   "point": [
+    -0.4613,
+    -1.0994,
+    0.0709
+   ],
+   "area": 0.1777,
+   "normal": [
+    -0.3057,
+    0.0004,
+    -0.9521
+   ]
+  },
+  {
+   "point": [
+    -0.625,
+    -1.0975,
+    0.1985
+   ],
+   "area": 0.1215,
+   "normal": [
+    -0.9223,
+    -0.0206,
+    -0.3859
+   ]
+  },
+  {
+   "point": [
+    -0.6687,
+    -1.0952,
+    0.4151
+   ],
+   "area": 0.1937,
+   "normal": [
+    -0.9797,
+    -0.0302,
+    -0.198
+   ]
+  },
+  {
+   "point": [
+    -0.1901,
+    -0.3996,
+    0.0212
+   ],
+   "area": 0.2321,
+   "normal": [
+    -0.1343,
+    0.0041,
+    -0.9909
+   ]
+  },
+  {
+   "point": [
+    -0.4523,
+    -0.4112,
+    0.0744
+   ],
+   "area": 0.169,
+   "normal": [
+    -0.3101,
+    0.0234,
+    -0.9504
+   ]
+  },
+  {
+   "point": [
+    -0.6211,
+    -0.3986,
+    0.2007
+   ],
+   "area": 0.1285,
+   "normal": [
+    -0.8695,
+    0.0434,
+    -0.4921
+   ]
+  },
+  {
+   "point": [
+    -0.674,
+    -0.3924,
+    0.4269
+   ],
+   "area": 0.2113,
+   "normal": [
+    -0.9821,
+    0.0299,
+    -0.1862
+   ]
+  },
+  {
+   "point": [
+    -0.1914,
+    0.301,
+    0.0291
+   ],
+   "area": 0.2359,
+   "normal": [
+    -0.1938,
+    0.0207,
+    -0.9808
+   ]
+  },
+  {
+   "point": [
+    -0.4055,
+    0.2351,
+    0.0878
+   ],
+   "area": 0.0973,
+   "normal": [
+    -0.385,
+    0.076,
+    -0.9198
+   ]
+  },
+  {
+   "point": [
+    -0.5351,
+    0.2976,
+    0.2017
+   ],
+   "area": 0.1488,
+   "normal": [
+    -0.7536,
+    0.1547,
+    -0.6388
+   ]
+  },
+  {
+   "point": [
+    -0.6134,
+    0.3125,
+    0.4391
+   ],
+   "area": 0.2326,
+   "normal": [
+    -0.9714,
+    0.1562,
+    -0.1791
+   ]
+  },
+  {
+   "point": [
+    -0.1736,
+    0.9308,
+    0.0486
+   ],
+   "area": 0.1849,
+   "normal": [
+    -0.3664,
+    0.0698,
+    -0.9278
+   ]
+  },
+  {
+   "point": [
+    -0.3458,
+    0.7102,
+    0.1102
+   ],
+   "area": 0.005,
+   "normal": [
+    -0.5526,
+    0.1432,
+    -0.8211
+   ]
+  },
+  {
+   "point": [
+    -0.364,
+    0.9486,
+    0.1946
+   ],
+   "area": 0.1212,
+   "normal": [
+    -0.7922,
+    0.2417,
+    -0.5603
+   ]
+  },
+  {
+   "point": [
+    -0.4684,
+    0.9556,
+    0.4507
+   ],
+   "area": 0.2401,
+   "normal": [
+    -0.9152,
+    0.2846,
+    -0.2854
+   ]
+  },
+  {
+   "point": [
+    -0.0988,
+    1.5182,
+    0.0838
+   ],
+   "area": 0.1259,
+   "normal": [
+    -0.7084,
+    0.1836,
+    -0.6816
+   ]
+  },
+  {
+   "point": [
+    -0.1821,
+    1.6232,
+    0.2628
+   ],
+   "area": 0.175,
+   "normal": [
+    -0.8758,
+    0.3427,
+    -0.34
+   ]
+  },
+  {
+   "point": [
+    -0.2267,
+    1.6875,
+    0.5273
+   ],
+   "area": 0.3228,
+   "normal": [
+    -0.8917,
+    0.4148,
+    -0.1812
+   ]
+  }
+ ],
+ "hull_points_note": "force on each: density x 9.81 x depth x area, against the normal; the areas are the sums of the skin directions, so flat and bent places both count rightly",
+ "slots": [
+  "alu",
+  "cast",
+  "steel",
+  "bench",
+  "wood",
+  "black",
+  "cowl",
+  "rubber",
+  "plastic",
+  "rope",
+  "dock"
+ ],
+ "part_names": [
+  "hull",
+  "motor_tilt",
+  "motor",
+  "propeller",
+  "tiller",
+  "tiller_grip",
+  "oar_right",
+  "oar_left",
+  "paddle",
+  "petrol_can"
+ ],
+ "textures": {
+  "color": "boat_color.png",
+  "normal": "boat_normal.png"
+ },
+ "lods": [
+  {
+   "vertexOffset": 16,
+   "vertexCount": 11866,
+   "indexOffset": 569584,
+   "indexCount": 40269,
+   "triangles": 13423,
+   "submeshes": [
+    {
+     "part": "hull",
+     "slot": "alu",
+     "vertexStart": 0,
+     "vertexCount": 5875,
+     "indexStart": 0,
+     "indexCount": 23733
+    },
+    {
+     "part": "hull",
+     "slot": "cast",
+     "vertexStart": 5875,
+     "vertexCount": 738,
+     "indexStart": 23733,
+     "indexCount": 1488
+    },
+    {
+     "part": "hull",
+     "slot": "steel",
+     "vertexStart": 6613,
+     "vertexCount": 685,
+     "indexStart": 25221,
+     "indexCount": 1740
+    },
+    {
+     "part": "hull",
+     "slot": "bench",
+     "vertexStart": 7298,
+     "vertexCount": 252,
+     "indexStart": 26961,
+     "indexCount": 516
+    },
+    {
+     "part": "hull",
+     "slot": "wood",
+     "vertexStart": 7550,
+     "vertexCount": 92,
+     "indexStart": 27477,
+     "indexCount": 168
+    },
+    {
+     "part": "hull",
+     "slot": "black",
+     "vertexStart": 7642,
+     "vertexCount": 484,
+     "indexStart": 27645,
+     "indexCount": 828
+    },
+    {
+     "part": "hull",
+     "slot": "rubber",
+     "vertexStart": 8126,
+     "vertexCount": 150,
+     "indexStart": 28473,
+     "indexCount": 786
+    },
+    {
+     "part": "hull",
+     "slot": "rope",
+     "vertexStart": 8276,
+     "vertexCount": 248,
+     "indexStart": 29259,
+     "indexCount": 1320
+    },
+    {
+     "part": "motor_tilt",
+     "slot": "black",
+     "vertexStart": 8524,
+     "vertexCount": 252,
+     "indexStart": 30579,
+     "indexCount": 432
+    },
+    {
+     "part": "motor",
+     "slot": "steel",
+     "vertexStart": 8776,
+     "vertexCount": 85,
+     "indexStart": 31011,
+     "indexCount": 138
+    },
+    {
+     "part": "motor",
+     "slot": "black",
+     "vertexStart": 8861,
+     "vertexCount": 892,
+     "indexStart": 31149,
+     "indexCount": 2322
+    },
+    {
+     "part": "motor",
+     "slot": "cowl",
+     "vertexStart": 9753,
+     "vertexCount": 288,
+     "indexStart": 33471,
+     "indexCount": 1452
+    },
+    {
+     "part": "motor",
+     "slot": "rubber",
+     "vertexStart": 10041,
+     "vertexCount": 256,
+     "indexStart": 34923,
+     "indexCount": 708
+    },
+    {
+     "part": "propeller",
+     "slot": "black",
+     "vertexStart": 10297,
+     "vertexCount": 183,
+     "indexStart": 35631,
+     "indexCount": 666
+    },
+    {
+     "part": "tiller",
+     "slot": "black",
+     "vertexStart": 10480,
+     "vertexCount": 102,
+     "indexStart": 36297,
+     "indexCount": 264
+    },
+    {
+     "part": "tiller_grip",
+     "slot": "rubber",
+     "vertexStart": 10582,
+     "vertexCount": 113,
+     "indexStart": 36561,
+     "indexCount": 282
+    },
+    {
+     "part": "oar_right",
+     "slot": "steel",
+     "vertexStart": 10695,
+     "vertexCount": 84,
+     "indexStart": 36843,
+     "indexCount": 348
+    },
+    {
+     "part": "oar_right",
+     "slot": "wood",
+     "vertexStart": 10779,
+     "vertexCount": 97,
+     "indexStart": 37191,
+     "indexCount": 282
+    },
+    {
+     "part": "oar_right",
+     "slot": "rubber",
+     "vertexStart": 10876,
+     "vertexCount": 70,
+     "indexStart": 37473,
+     "indexCount": 156
+    },
+    {
+     "part": "oar_left",
+     "slot": "steel",
+     "vertexStart": 10946,
+     "vertexCount": 84,
+     "indexStart": 37629,
+     "indexCount": 348
+    },
+    {
+     "part": "oar_left",
+     "slot": "wood",
+     "vertexStart": 11030,
+     "vertexCount": 97,
+     "indexStart": 37977,
+     "indexCount": 282
+    },
+    {
+     "part": "oar_left",
+     "slot": "rubber",
+     "vertexStart": 11127,
+     "vertexCount": 70,
+     "indexStart": 38259,
+     "indexCount": 156
+    },
+    {
+     "part": "paddle",
+     "slot": "black",
+     "vertexStart": 11197,
+     "vertexCount": 108,
+     "indexStart": 38415,
+     "indexCount": 312
+    },
+    {
+     "part": "petrol_can",
+     "slot": "steel",
+     "vertexStart": 11305,
+     "vertexCount": 38,
+     "indexStart": 38727,
+     "indexCount": 78
+    },
+    {
+     "part": "petrol_can",
+     "slot": "black",
+     "vertexStart": 11343,
+     "vertexCount": 159,
+     "indexStart": 38805,
+     "indexCount": 402
+    },
+    {
+     "part": "petrol_can",
+     "slot": "plastic",
+     "vertexStart": 11502,
+     "vertexCount": 364,
+     "indexStart": 39207,
+     "indexCount": 1062
+    }
+   ]
+  },
+  {
+   "vertexOffset": 730660,
+   "vertexCount": 2711,
+   "indexOffset": 860788,
+   "indexCount": 7680,
+   "triangles": 2560,
+   "submeshes": [
+    {
+     "part": "hull",
+     "slot": "alu",
+     "vertexStart": 0,
+     "vertexCount": 1190,
+     "indexStart": 0,
+     "indexCount": 4338
+    },
+    {
+     "part": "hull",
+     "slot": "cast",
+     "vertexStart": 1190,
+     "vertexCount": 178,
+     "indexStart": 4338,
+     "indexCount": 312
+    },
+    {
+     "part": "hull",
+     "slot": "steel",
+     "vertexStart": 1368,
+     "vertexCount": 144,
+     "indexStart": 4650,
+     "indexCount": 240
+    },
+    {
+     "part": "hull",
+     "slot": "bench",
+     "vertexStart": 1512,
+     "vertexCount": 168,
+     "indexStart": 4890,
+     "indexCount": 300
+    },
+    {
+     "part": "hull",
+     "slot": "wood",
+     "vertexStart": 1680,
+     "vertexCount": 56,
+     "indexStart": 5190,
+     "indexCount": 108
+    },
+    {
+     "part": "hull",
+     "slot": "black",
+     "vertexStart": 1736,
+     "vertexCount": 104,
+     "indexStart": 5298,
+     "indexCount": 192
+    },
+    {
+     "part": "motor_tilt",
+     "slot": "black",
+     "vertexStart": 1840,
+     "vertexCount": 30,
+     "indexStart": 5490,
+     "indexCount": 60
+    },
+    {
+     "part": "motor",
+     "slot": "black",
+     "vertexStart": 1870,
+     "vertexCount": 214,
+     "indexStart": 5550,
+     "indexCount": 504
+    },
+    {
+     "part": "motor",
+     "slot": "cowl",
+     "vertexStart": 2084,
+     "vertexCount": 59,
+     "indexStart": 6054,
+     "indexCount": 288
+    },
+    {
+     "part": "propeller",
+     "slot": "black",
+     "vertexStart": 2143,
+     "vertexCount": 116,
+     "indexStart": 6342,
+     "indexCount": 264
+    },
+    {
+     "part": "tiller",
+     "slot": "black",
+     "vertexStart": 2259,
+     "vertexCount": 12,
+     "indexStart": 6606,
+     "indexCount": 60
+    },
+    {
+     "part": "tiller_grip",
+     "slot": "rubber",
+     "vertexStart": 2271,
+     "vertexCount": 36,
+     "indexStart": 6666,
+     "indexCount": 66
+    },
+    {
+     "part": "oar_right",
+     "slot": "wood",
+     "vertexStart": 2307,
+     "vertexCount": 56,
+     "indexStart": 6732,
+     "indexCount": 138
+    },
+    {
+     "part": "oar_right",
+     "slot": "rubber",
+     "vertexStart": 2363,
+     "vertexCount": 40,
+     "indexStart": 6870,
+     "indexCount": 84
+    },
+    {
+     "part": "oar_left",
+     "slot": "wood",
+     "vertexStart": 2403,
+     "vertexCount": 56,
+     "indexStart": 6954,
+     "indexCount": 138
+    },
+    {
+     "part": "oar_left",
+     "slot": "rubber",
+     "vertexStart": 2459,
+     "vertexCount": 40,
+     "indexStart": 7092,
+     "indexCount": 84
+    },
+    {
+     "part": "paddle",
+     "slot": "black",
+     "vertexStart": 2499,
+     "vertexCount": 48,
+     "indexStart": 7176,
+     "indexCount": 144
+    },
+    {
+     "part": "petrol_can",
+     "slot": "black",
+     "vertexStart": 2547,
+     "vertexCount": 61,
+     "indexStart": 7320,
+     "indexCount": 114
+    },
+    {
+     "part": "petrol_can",
+     "slot": "plastic",
+     "vertexStart": 2608,
+     "vertexCount": 103,
+     "indexStart": 7434,
+     "indexCount": 246
+    }
+   ]
+  },
+  {
+   "vertexOffset": 891508,
+   "vertexCount": 464,
+   "indexOffset": 913780,
+   "indexCount": 1026,
+   "triangles": 342,
+   "submeshes": [
+    {
+     "part": "hull",
+     "slot": "alu",
+     "vertexStart": 0,
+     "vertexCount": 207,
+     "indexStart": 0,
+     "indexCount": 576
+    },
+    {
+     "part": "hull",
+     "slot": "bench",
+     "vertexStart": 207,
+     "vertexCount": 66,
+     "indexStart": 576,
+     "indexCount": 96
+    },
+    {
+     "part": "hull",
+     "slot": "wood",
+     "vertexStart": 273,
+     "vertexCount": 24,
+     "indexStart": 672,
+     "indexCount": 36
+    },
+    {
+     "part": "motor",
+     "slot": "black",
+     "vertexStart": 297,
+     "vertexCount": 24,
+     "indexStart": 708,
+     "indexCount": 36
+    },
+    {
+     "part": "motor",
+     "slot": "cowl",
+     "vertexStart": 321,
+     "vertexCount": 37,
+     "indexStart": 744,
+     "indexCount": 78
+    },
+    {
+     "part": "propeller",
+     "slot": "black",
+     "vertexStart": 358,
+     "vertexCount": 30,
+     "indexStart": 822,
+     "indexCount": 48
+    },
+    {
+     "part": "oar_right",
+     "slot": "wood",
+     "vertexStart": 388,
+     "vertexCount": 26,
+     "indexStart": 870,
+     "indexCount": 60
+    },
+    {
+     "part": "oar_left",
+     "slot": "wood",
+     "vertexStart": 414,
+     "vertexCount": 26,
+     "indexStart": 930,
+     "indexCount": 60
+    },
+    {
+     "part": "petrol_can",
+     "slot": "plastic",
+     "vertexStart": 440,
+     "vertexCount": 24,
+     "indexStart": 990,
+     "indexCount": 36
+    }
+   ]
+  }
+ ],
+ "layout": "triangle soup, 3 corners each: pos nrm uv slot color(index into colors, multiplies the atlas) part dust(0-255), one set per level",
+ "file": "boat.bin",
+ "bytes": 917884,
+ "vertexStride": 48,
+ "vertexLayout": [
+  [
+   "position",
+   3
+  ],
+  [
+   "normal",
+   3
+  ],
+  [
+   "uv",
+   2
+  ],
+  [
+   "colorLinear",
+   3
+  ],
+  [
+   "dirt",
+   1
+  ]
+ ],
+ "slot_values": [
+  {
+   "name": "alu",
+   "metallic": 0.85,
+   "smoothness": 0.52,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "cast",
+   "metallic": 0.55,
+   "smoothness": 0.35,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "steel",
+   "metallic": 0.9,
+   "smoothness": 0.55,
+   "coat": 0,
+   "normal": 0
+  },
+  {
+   "name": "bench",
+   "metallic": 0,
+   "smoothness": 0.42,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "wood",
+   "metallic": 0,
+   "smoothness": 0.48,
+   "coat": 0.2,
+   "normal": 0.6
+  },
+  {
+   "name": "black",
+   "metallic": 0,
+   "smoothness": 0.52,
+   "coat": 0,
+   "normal": 0.6
+  },
+  {
+   "name": "cowl",
+   "metallic": 0,
+   "smoothness": 0.88,
+   "coat": 1.0,
+   "normal": 0
+  },
+  {
+   "name": "rubber",
+   "metallic": 0,
+   "smoothness": 0.3,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "plastic",
+   "metallic": 0,
+   "smoothness": 0.58,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "rope",
+   "metallic": 0,
+   "smoothness": 0.12,
+   "coat": 0,
+   "normal": 1
+  },
+  {
+   "name": "dock",
+   "metallic": 0,
+   "smoothness": 0.36,
+   "coat": 0,
+   "normal": 1
+  }
+ ]
+}

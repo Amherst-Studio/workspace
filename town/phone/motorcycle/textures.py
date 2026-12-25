@@ -9,8 +9,8 @@ R=dict(white=(0,0,64,64),side=(0,64,2048,128),treadF=(0,192,1024,256),treadR=(10
 def uv(name,a,b):
     """a,b in 0..1 inside the region, b up."""
     x,y,w,h=R[name];a=np.clip(a,0,1);b=np.clip(b,0,1);return ((x+.75+a*(w-1.5))/N,1-(y+.75+(1-b)*(h-1.5))/N)
-TANK=(-.21,.35,.70,.99);COVER=(-.385,-.165,.445,.675)          # y0 y1 z0 z1 seen from the right
-CREAM=(233,226,205);RED=(150,10,24);GOLD=(205,163,78);BLACK=(16,16,17)
+TANK=(-.21,.35,.70,.99);COVER=(-.392,-.168,.445,.675)          # y0 y1 z0 z1 seen from the right
+CREAM=(233,226,205);RED=(158,8,24);GOLD=(205,163,78);BLACK=(16,16,17)
 LINE=[(-.21,.752),(-.186,.756),(-.10,.764),(-.02,.777),(.039,.793),(.074,.803),(.112,.819),(.17,.8235),(.338,.826),(.36,.826)]
 FD='/System/Library/Fonts/'
 def font(names,size):
@@ -59,11 +59,11 @@ def atlas(out):
     put('tank',Image.fromarray(np.uint8(m)))
     # side covers: red with fine gold letters, set toward the front on the right, toward the right edge as read on both sides
     for n in('coverR','coverL'):
-        im=Image.new('RGB',(1024,1024),RED);d=ImageDraw.Draw(im);x=640 if n=='coverR' else 400
-        text(d,(x,300),'BONNEVILLE',font(SANS,60),(214,178,98),1.45,im);text(d,(x,300),'BONNEVILLE',font([('HelveticaNeue.ttc',0)]+SANS,57),(70,20,20),1.47,im);text(d,(x+190,392),'T100',font(SCRIPT,92),(222,186,108),1.1,im,.12)
+        im=Image.new('RGB',(1024,1024),RED);d=ImageDraw.Draw(im);x=572 if n=='coverR' else 520
+        text(d,(x,300),'BONNEVILLE',font(SANS,76),(222,184,104),1.52,im,stroke=5);text(d,(x,300),'BONNEVILLE',font(SANS,76),(92,12,20),1.555,im);text(d,(x+215,408),'T100',font(SCRIPT,112),(228,192,114),1.12,im,.10,stroke=1)
         put(n,im)
     # seat: grain, stitch line along the edge (v = across)
-    w,h=1024,512;g=gf(rng.normal(0,1,(h,w)),1.1)*3.2+gf(rng.normal(0,1,(h,w)),2.6)*5;c=30+g*1.6;hh=g*.55
+    w,h=1024,512;g=gf(rng.normal(0,1,(h,w)),1.0)*2.2+gf(rng.normal(0,1,(h,w)),2.2)*1.5;c=30+g*.8;hh=g*.35
     for v in(.10,.90):
         yy=int(v*h);hh[yy-1:yy+2]-=1.2;c[yy-1:yy+1]-=8
         for x in range(0,w,9):c[yy-1:yy+2,x:x+5]=92;hh[yy-1:yy+2,x:x+5]+=1.6
@@ -99,7 +99,7 @@ def atlas(out):
     put('reflex',Image.fromarray(np.uint8(np.stack([214+t*40,84+t*52,6+t*22],-1).clip(0,255))),t*2.4)
     Y,X=np.mgrid[:q,:q];put('lens',None,np.cos(X/q*2*np.pi*11)*1.3*(np.abs(Y-128)<118)+np.cos(Y/q*2*np.pi*5)*.7)
     # tank badge (letters dark, wing bars above and below) and the three-cornered engine badge
-    im=Image.new('RGB',(1280,512),(224,225,226));d=ImageDraw.Draw(im);text(d,(640,250),'TRIUMPH',font(SERIF,226),(26,26,27),1.0,im,stroke=3)
+    im=Image.new('RGB',(1280,512),(224,225,226));d=ImageDraw.Draw(im);d.rectangle((6,6,1273,505),outline=(92,94,96),width=12);text(d,(640,246),'TRIUMPH',font(SERIF,330),(14,14,15),.80,im,stroke=12);text(d,(640,246),'TRIUMPH',font(SERIF,330),(58,60,62),.80,im)
     for yy in(196,250,304):
         for x0,x1 in((40,132),(1148,1240)):d.rectangle((x0,yy-9,x1,yy+3),fill=(60,61,62))
     a=np.asarray(im.resize((640,256),Image.LANCZOS).convert('L'),np.float32)/255;put('badge',im,gf((a<.5)*-3.,.9))

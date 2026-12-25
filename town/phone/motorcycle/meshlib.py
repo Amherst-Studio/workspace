@@ -41,8 +41,8 @@ def resample(loop,n):
     t=np.arange(n)*s[-1]/n;return np.stack([np.interp(t,s,L[:,k]) for k in range(L.shape[1])],1)
 class Kit:
     def __init__(s,lod=0):s.lod=lod;s.P=[];s.part='body';s.names=[]
-    def seg(s,n,lo=4):return n if s.lod==0 else max(lo,int(round(n*.42)))
-    def raw(s,V,F,slot,color,uv=None,smooth=40,closed=True,name='',fc=None):
+    def seg(s,n,lo=4):return (n if n<8 else max(7,int(round(n*.74)))) if s.lod==0 else max(lo,int(round(n*.29)))
+    def raw(s,V,F,slot,color,uv=None,smooth=40,closed=True,name='',group=None):
         """V vertices, F triangles, color '#hex' or n x 3 rgb per vertex, uv per triangle corner (m x 3 x 2) or per vertex or None."""
         V=np.asarray(V,float);F=np.asarray(F,int).reshape(-1,3)
         if uv is not None:
@@ -53,7 +53,7 @@ class Kit:
         if closed and np.einsum('ij,ij->i',a-V.mean(0),np.cross(b-V.mean(0),c-V.mean(0))).sum()<0:
             F=F[:,::-1];uv=None if uv is None else uv[:,::-1]
         C=np.tile(hexrgb(color),(len(V),1)) if isinstance(color,str) else np.asarray(color,float)
-        s.P.append(dict(V=V,F=F,uv=uv,slot=slot,C=C,smooth=smooth,closed=closed,part=s.part,name=name or slot));return s.P[-1]
+        s.P.append(dict(V=V,F=F,uv=uv,slot=slot,C=C,smooth=smooth,closed=closed,part=s.part,name=name or slot,group=group));return s.P[-1]
     def grid(s,R,slot,color,wrap=True,caps=(1,1),closed=True,ring=False,**k):
         """Skin over rows of points R[i][j]. wrap: rows are loops; ring: last row joins the first. color per row allowed."""
         R=np.asarray(R,float);m,n=R.shape[:2];V=R.reshape(-1,3);F=[];U=k.pop('uvg',None);uv=[]
@@ -61,7 +61,7 @@ class Kit:
         for i in range(I):
             for j in range(J):
                 q=[(i,j),(i,j+1),(i+1,j+1),(i+1,j)];ix=[(a%m)*n+(b%n) for a,b in q];F+=[(ix[0],ix[1],ix[2]),(ix[0],ix[2],ix[3])]
-                if U is not None:w=[U[a][b] for a,b in q];uv+=[(w[0],w[1],w[2]),(w[0],w[2],w[3])]
+                if U is not None:w=[U[a%m][b%n] for a,b in q];uv+=[(w[0],w[1],w[2]),(w[0],w[2],w[3])]
         if wrap and not ring:
             for c,i,fl in((caps[0],0,1),(caps[1],m-1,0)):
                 if c:
@@ -73,14 +73,14 @@ class Kit:
             color=np.asarray(color,float)
             if len(color)==m:color=np.repeat(color,n,0)
         return s.raw(V,F,slot,color,uv=np.array(uv) if U is not None else None,closed=closed and (ring or (wrap and caps[0] and caps[1])),**k)
-    def tube(s,path,r,slot,color,n=8,caps=(1,1),flat=1.,**k):
+    def tube(s,path,r,slot,color,n=8,caps=(1,1),flat=1.,lim=None,**k):
         """Round bar along a path; r one radius or one per point. flat squeezes it."""
-        P=np.asarray(path,float);n=s.seg(n,3)
-        if s.lod and len(P)>4:
+        P=np.asarray(path,float);n=max(3,min(s.seg(n,3),int(4+330*np.max(r))));lim=16 if s.lod else lim if lim else 8 if np.max(r)>.02 else 11 if np.max(r)>.01 else 17
+        if len(P)>4:
             keep=[0]
             for i in range(1,len(P)-1):
                 a,b,c=P[keep[-1]],P[i],P[min(i+1,len(P)-1)]
-                if np.degrees(np.arccos(np.clip(unit(b-a)@unit(P[-1]-b if i+2>len(P)-1 else P[i+1]-b),-1,1)))>16 or (not np.isscalar(r) and abs(np.asarray(r)[i]-np.interp(i,[keep[-1],len(P)-1],[np.asarray(r)[keep[-1]],np.asarray(r)[-1]]))>.004):keep.append(i)
+                if np.degrees(np.arccos(np.clip(unit(b-a)@unit(P[i+1]-b),-1,1)))>lim or (not np.isscalar(r) and abs(np.asarray(r)[i]-np.interp(i,[keep[-1],len(P)-1],[np.asarray(r)[keep[-1]],np.asarray(r)[-1]]))>.004):keep.append(i)
             keep.append(len(P)-1);P=P[keep];r=r if np.isscalar(r) else np.asarray(r)[keep]
             if not isinstance(color,str) and len(color)>1:color=np.asarray(color)[keep]
         R=np.full(len(P),r) if np.isscalar(r) else np.asarray(r,float)
@@ -91,19 +91,20 @@ class Kit:
                 a=np.cross(T[i-1],T[i]);q=np.linalg.norm(a)
                 if q>1e-9:M=rotm(a/q,np.arctan2(q,T[i-1]@T[i]));u,v=M@u,M@v
             O.append(P[i]+R[i]*(np.cos(t)[:,None]*u+flat*np.sin(t)[:,None]*v))
-        return s.grid(O,slot,color,caps=caps,**k)
+        k['smooth']=max(k.get('smooth',40),360/n+7 if n>4 else 130);return s.grid(O,slot,color,caps=caps,**k)
     def lathe(s,prof,o,d,slot,color,n=16,up=(0,0,1),closed=True,a0=0,uvf=None,squash=1.,**k):
         """Turned part: prof = (radius, height along d) from o. Ends with radius 0 close themselves; other ends get caps."""
-        n=s.seg(n,6);u,v,w=frame(d,up);o=np.asarray(o,float);t=np.arange(n)*2*np.pi/n+a0
-        if s.lod and len(prof)>5:prof=[p for i,p in enumerate(prof) if i%2==0 or i==len(prof)-1]
+        n=max(3 if n<5 else 4 if s.lod else 5,min(s.seg(n,5) if n>4 else n,int((4.6 if s.lod==0 else 3.4)+(190 if s.lod==0 else 65)*max(p[0] for p in prof))));u,v,w=frame(d,up);o=np.asarray(o,float);t=np.arange(n)*2*np.pi/n+a0
+        if s.lod and len(prof)>4:prof=[prof[i] for i in sorted({0,len(prof)//3,2*len(prof)//3,len(prof)-1}|({len(prof)//2} if max(p[0] for p in prof)>.04 else set()))]
         O=[o+w*h+max(r,1e-7)*(np.cos(t)[:,None]*u+squash*np.sin(t)[:,None]*v) for r,h in prof]
+        k['smooth']=max(k.get('smooth',40),min(82,360/n+7)) if n>6 else k.get('smooth',40)
         cap=(prof[0][0]>1e-5 and closed,prof[-1][0]>1e-5 and closed);p=s.grid(O,slot,color,caps=cap,closed=False,**k);p['closed']=closed
         s._weld(p)
         if closed:s._out(p)
         return p
-    def ring(s,prof,o,d,slot,color,n=32,uvg=None,a0=0,**k):
+    def ring(s,prof,o,d,slot,color,n=32,uvg=None,a0=0,exact=False,**k):
         """Closed profile (radius, height) spun round: tyres, rims, discs without holes."""
-        u,v,w=frame(d);t=np.arange(n+1)*2*np.pi/n+a0;o=np.asarray(o,float);P=np.vstack([prof,prof[:1]]) if uvg is not None else np.asarray(prof)
+        n=n if exact else s.seg(n,6);u,v,w=frame(d);t=np.arange(n+1)*2*np.pi/n+a0;o=np.asarray(o,float);P=np.vstack([prof,prof[:1]]) if uvg is not None else np.asarray(prof)
         O=np.array([[o+w*h+r*(np.cos(a)*u+np.sin(a)*v) for a in t[:-1]] for r,h in P])
         if uvg is None:return s.grid(O,slot,color,ring=True,**k)
         F=[];uv=[];m=len(prof)
@@ -163,7 +164,7 @@ class Kit:
     def bolt(s,p,d,r=.006,h=.005,slot='steel',color='#b9babb'):
         """Hexagon socket bolt head."""
         if s.lod:return
-        p=np.asarray(p,float);s.lathe([(r,0),(r,h*.7),(r*.82,h),(r*.5,h),(r*.42,h*.5),(0,h*.5)],p,d,slot,color,n=6,smooth=30)
+        p=np.asarray(p,float);c=hexrgb(color);s.lathe([(r,0),(r*.9,h),(0,h*.8)],p,d,slot,np.array([c*.8,c,c*.15]),n=6,smooth=30,name='bolt',closed=False)
     def spring(s,a,b,R,r,turns,slot,color,n=5,per=10,**k):
         a,b=np.asarray(a,float),np.asarray(b,float);u,v,w=frame(b-a);L=np.linalg.norm(b-a)
         if s.lod:
@@ -180,4 +181,4 @@ def normals(p):
     st=np.flatnonzero(np.r_[True,np.diff(K[o])>0]);en=np.r_[st[1:],len(o)]
     for i,j in zip(st,en):
         q=o[i:j];U=u[fc[q]];M=(U@U.T>=co-1e-9)*(W[q]*np.minimum(A[fc[q]],1e-3)**.5)[None];N[q]=M@U
-    L=np.linalg.norm(N,axis=1);bad=L<1e-12;N[bad]=u[fc[bad]];return (N/np.maximum(np.linalg.norm(N,axis=1),1e-12)[:,None]).reshape(-1,3,3)
+    L=np.linalg.norm(N,axis=1);bad=L<1e-12;N[bad]=u[fc[bad]];N/=np.maximum(np.linalg.norm(N,axis=1),1e-12)[:,None];bad=np.einsum('ij,ij->i',N,u[fc])<.05;N[bad]=u[fc[bad]];return N.reshape(-1,3,3)
