@@ -42,7 +42,7 @@ class Plan:
             k=dict(k);x=X(c);z0=k.pop('z0',None);z0=max(G(x)+k.pop('up',.14),-9) if z0 is None else z0;side_l=k.pop('lights',0);k.pop('note',None)
             wt=w/2+(.62 if side_l else .2);o=free(o,(x-wt,x+wt,z0-.3,z0+h+.32))
             o.append(W(x,w,z0,z0+h,door=True,frame=s.TR,leaf=leaf,bars=(0,0),depth=k.pop('depth',.16),head=s.head,case=s.case,**k));s.dx.append((x,w,z0,h))
-            if side_l:o+=[win(x+t*(w/2+.36),z0+.75,z0+h-.15,.36,(0,2)) for t in (-1,1)]
+            if side_l:o+=[win(x+t*(w/2+.42),z0+.75,z0+h-.15,.36,(0,2)) for t in (-1,1)]
         for mn,ms,c,z0,z1,w,br in s.more:
             if (mn,ms)==key and w/2+.1<X(c)<L-w/2-.1:o=free(o,(X(c)-w/2-.15,X(c)+w/2+.15,z0-.2,z1+.2));o.append(win(X(c),z0,z1,w,br))
         if s.low and nb is None and n in s.low:                          # cellar windows where the ground is low enough
