@@ -19,7 +19,7 @@ Two cars can be driven (a coupe and a roadster, switched with B). Traffic has si
 | Service, utility, commercial | Garbage truck, snowplow, flatbed, box truck, truck with trailer | 2 |
 | Off-road, farm | Tractor with trailer, all-terrain vehicle, golf cart | 2 |
 | Small electric things | Stand-up scooter, skateboard | 2 |
-| Boats | Canoe, kayak, rowing shell (two boathouses are on the river), small motorboat; swimming | 3 |
+| Boats | First the aluminium skiff of `town/phone/boat/BOAT.md`, then canoe, kayak, rowing shell (two boathouses are on the river), small motorboat; swimming | 3 |
 | Trains | A freight train on the line, with working crossing gates; climb on and ride | 3 |
 | Planes | Two-seat trainer from the airfield across the river (one runway, 14/32, about 1,020 x 15 m) | 4 |
 | Helicopters, parachute | Medical helicopter; parachute | 4 |
