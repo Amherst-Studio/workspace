@@ -39,7 +39,7 @@ def restore(name, spec, folder, verify):
         with tempfile.TemporaryDirectory() as tmp:
             archive = (folder or Path(tmp)) / name
             if not folder:
-                subprocess.run(["gh", "release", "download", TAG, "--pattern", name,
+                subprocess.run(["gh", "release", "download", spec.get("tag", TAG), "--pattern", name,
                                 "--dir", tmp], cwd=ROOT, check=True)
             if digest(archive) != spec["sha256"]:
                 raise SystemExit(f"Wrong archive checksum: {name}")
