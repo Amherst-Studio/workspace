@@ -364,3 +364,20 @@ def W_(u,z,s):return (s,0,z-s*u)
 def E_(u,z,s):return (-s,0,z+s*u)
 def S_(v,z,s):return (0,s,z-s*v)
 def N_(v,z,s):return (0,-s,z+s*v)
+
+def turn(plane,deg):
+    """A plane given in a frame that is turned by deg from the building frame."""
+    a,b,c=plane;t=math.radians(deg);return (a*math.cos(t)-b*math.sin(t),a*math.sin(t)+b*math.cos(t),c)
+def turnp(P,deg):
+    """Points of the same turned frame, in the building frame."""
+    t=math.radians(deg);return [(u*math.cos(t)-v*math.sin(t),u*math.sin(t)+v*math.cos(t)) for u,v in P]
+
+def grown(ring,ds):
+    """Outline with edge i moved outward by ds[i]."""
+    n=len(ring);E=[]
+    for i in range(n):
+        (a,b),(c,d)=ring[i],ring[(i+1)%n];l=math.hypot(c-a,d-b);x,y=(d-b)/l,-(c-a)/l;E.append((x,y,x*a+y*b+ds[i]))
+    out=[]
+    for i in range(n):
+        a,b,e=E[i-1];c,d,f=E[i];k=a*d-b*c;out.append(((e*d-b*f)/k,(a*f-e*c)/k))
+    return out
