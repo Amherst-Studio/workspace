@@ -249,7 +249,7 @@ def main():
     ring=lambda r:Pg([(x+r['origin'][0]-o[0],y-r['origin'][1]+o[1]) for x,y in r['ring']])
     OLD=ring(R[ORIGIN_OF]);out=[]
     for lod in (0,1):m=Mesh(lod);draw(m,lod);out.append(m)
-    f=f'{ROOT}/out/landmarks/{FILE}.npz';save(f,out,dict(name=FILE,kind='landmark',style=NAME,ground=0,id=FILE,origin=o,scheme=0,pieces=[],seat=None,ring=[[round(a,3) for a in p] for p in FOOT]))
+    f=f'{ROOT}/out/landmarks/{FILE}.npz';save(f,out,dict(name=FILE,kind='landmark',style=NAME,ground=0,id=FILE,origin=o,scheme=0,pieces=[],seat=-.85,ring=[[round(a,3) for a in p] for p in FOOT]))
     me,bad,warn,T=check.check(f);P=load(f)[1][0]['pos'];lo,hi=P.min(0),P.max(0)
     if T[0]>24000:bad.append('too many near triangles')
     if T[1]>2000:bad.append('too many far triangles')
