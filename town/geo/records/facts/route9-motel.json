@@ -3,7 +3,7 @@
  "name": "Motel on Route 9, Hadley (a Howard Johnson until 2025, now extended-stay lodging)",
  "looked_up": "2026-12-25",
  "old_model": "Cream plaster over a red brick base, brown shingled roof edges, dark shingles on the long wing, small windows with air conditioners, a canopy on the east side of the lobby that was in truth the crown of a tree.",
- "new_model": "Pinkish-tan brick with flat piers and recessed panels, ribbed dark metal on all sloping roofs, white flat roofs, the big drive-in canopy on the north side, and open balconies between plum-coloured cross walls on the long wing.",
+ "new_model": "Pinkish-tan brick with flat piers and recessed panels, ribbed dark metal on all sloping roofs, white flat roofs, the big drive-in canopy on the north side, and open balconies between plum-coloured cross walls on the long wing. Towards the pool: blank dark red brick in the recess, a window among plum boards, chimney and roof fans.",
  "features": {
   "heights and roof shapes": {
    "basis": "measured",
@@ -38,17 +38,9 @@
    "basis": "seen",
    "source": "P2"
   },
-  "middle part of the long wing: dark red brick": {
-   "basis": "seen",
-   "source": "P2, the edge of it only"
-  },
   "white roofs": {
    "basis": "seen",
    "source": "aerials 2021, 2023"
-  },
-  "long wing, west side and south half": {
-   "basis": "inferred",
-   "source": "same rooms, same eaves"
   },
   "north wing, west and south windows": {
    "basis": "inferred",
@@ -60,13 +52,36 @@
   },
   "south end of the long wing, small west door canopy": {
    "basis": "guessed"
+  },
+  "long wing, west side, south half (towards the pool): seven balcony bays, pale closely set rails, green-glazed doors, plum walls": {
+   "basis": "seen",
+   "source": "P3",
+   "note": "the bays are counted on P3"
+  },
+  "end wall of the south half and the recess: dark red brick, blank front, pale roof edge, downpipe, dark window among plum boards at the right": {
+   "basis": "seen",
+   "source": "P2, P3",
+   "note": "the ground floor there is hidden by the pool's fence and made like the floor above: inferred"
+  },
+  "where the pool is: west of the south half, beside the recess": {
+   "basis": "seen",
+   "source": "aerials 2021, 2023; P3"
+  },
+  "brick chimney and round roof fans": {
+   "basis": "seen",
+   "source": "P3; places and heights from the laser scan"
+  },
+  "long wing, west side of the north half, east side of the south half": {
+   "basis": "inferred",
+   "source": "same rooms, same eaves"
   }
  },
  "sources": {
   "P1": "https://amherstbulletin.com/2025/07/15/howard-johnson-hotel-in-hadley-under-new-ownership-transitioning-to-extended-stay-lodging-62179066/ (captioned picture of the front, taken 2021; looked at, not copied)",
   "P2": "https://www.gazettenet.com/Prominent-aging-Hadley-hotel-could-be-razed-to-make-way-for-office-building-43112384 (captioned picture of the east side, 2021; looked at, not copied)",
   "aerials": "MassGIS / USGS orthophotos 2021 and 2023",
-  "laser scan 2015": "town/geo/scan/ma-113990_901591.npz"
+  "laser scan 2015": "town/geo/scan/ma-113990_901591.npz",
+  "P3": "blog article on the motel, September 2024 (picture taken from the pool; looked at, not copied)"
  },
  "for_the_owner": [
   "What does the sign say today? The letters on the pictures belong to the former name, so the model has none.",
