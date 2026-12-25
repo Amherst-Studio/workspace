@@ -121,3 +121,13 @@ def cased(f,ops,color,w=.13,d=.045,slot='stucco'):
     for o in ops:
         if o.get('door') or o['x1']-o['x0']<.5:continue
         x0,x1,z0,z1=o['x0'],o['x1'],o['z0'],o['z1'];bx(f,x0-w,x0-.004,0,d,z0,z1,color,slot,'bdu');bx(f,x1+.004,x1+w,0,d,z0,z1,color,slot,'bdu');bx(f,x0-w,x1+w,0,d+.03,z1+.004,z1+.004+w,color,slot,'b');bx(f,x0-w-.03,x1+w+.03,0,d+.05,z0-w*.9,z0-.004,color,slot,'b')
+def barn_door(f,x,w,z0,h,color,trim,track=0,d=.09):
+    """Plank door hung in front of the wall, with a frame and a cross on each leaf; track: how far its rail runs on to the right."""
+    n=max(1,round(w/1.9))
+    for i in range(n):
+        a=x-w/2+w*i/n+.01;b=a+w/n-.02;bx(f,a,b,0,d,z0,z0+h,color,'board_batten','b')
+        for p,q_ in ((z0+.004,z0+.14),(z0+h-.14,z0+h-.004)):bx(f,a+.004,b-.004,d,d+.03,p,q_,trim,'wood','b')
+        for p,q_ in ((a+.004,a+.13),(b-.13,b-.004)):bx(f,p,q_,d,d+.03,z0+.144,z0+h-.144,trim,'wood','bdu')
+        for s in (1,-1):
+            P=[(a+.13,z0+.14),(a+.27,z0+.14),(b-.13,z0+h-.14),(b-.27,z0+h-.14)];P=P if s>0 else [(a+b-u,z) for u,z in P[::-1]];f.poly([(u,-d-(.02 if s>0 else .025),z) for u,z in P],'wood',trim)
+    if track:bx(f,x-w/2-.2,x+w/2+track,0,d+.05,z0+h+.02,z0+h+.16,'#4a4a48','metal','b')
