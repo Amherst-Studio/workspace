@@ -1,0 +1,21 @@
+{
+ "about": "One reverb answers for the place the listener is in. rt60 seconds in the middle; hf_ratio = decay above 4 kHz as a share of it; tail_db = level of the tail under the send; size = length of the delay lines; taps = first echoes as [ms, dB, pan, ...] with pan -1 left .. 1 right. In street_brick and alley the first two echoes follow the real distance to the walls (World.WallLeft, WallRight). unity = nearest settings of Unity's own Audio Reverb Zone, for sounds that do not run through TownSound (levels in millibel).",
+ "spaces": {
+  "field":        {"rt60":0.7, "hf_ratio":0.45,"predelay_ms":60, "tail_db":-34,"size":1.0, "low_cut_hz":250,"taps":[310,-31,-0.5, 520,-35,0.6],
+                   "unity":{"decayTime":0.7,"decayHFRatio":0.45,"room":-3200,"roomHF":-2200,"reflections":-3500,"reflectionsDelay":0.12,"reverb":-3300,"reverbDelay":0.06,"diffusion":25,"density":30}},
+  "woods":        {"rt60":1.3, "hf_ratio":0.35,"predelay_ms":28, "tail_db":-22,"size":1.25,"low_cut_hz":200,"taps":[31,-24,-0.6, 47,-25,0.7, 71,-27,-0.2, 104,-29,0.4],
+                   "unity":{"decayTime":1.3,"decayHFRatio":0.35,"room":-1900,"roomHF":-1800,"reflections":-2600,"reflectionsDelay":0.03,"reverb":-2100,"reverbDelay":0.03,"diffusion":85,"density":70}},
+  "court":        {"rt60":1.6, "hf_ratio":0.55,"predelay_ms":35, "tail_db":-24,"size":1.3, "low_cut_hz":150,"taps":[92,-20,-0.7, 131,-22,0.6, 204,-26,0.1],
+                   "unity":{"decayTime":1.6,"decayHFRatio":0.55,"room":-2100,"roomHF":-1000,"reflections":-2000,"reflectionsDelay":0.09,"reverb":-2300,"reverbDelay":0.04,"diffusion":60,"density":60}},
+  "street_brick": {"rt60":1.7, "hf_ratio":0.6, "predelay_ms":22, "tail_db":-19,"size":1.1, "low_cut_hz":140,"taps":[58,-14,-0.8, 64,-14,0.8, 122,-20,0.3, 187,-25,-0.4],
+                   "unity":{"decayTime":1.7,"decayHFRatio":0.6,"room":-1500,"roomHF":-700,"reflections":-1200,"reflectionsDelay":0.06,"reverb":-1700,"reverbDelay":0.022,"diffusion":50,"density":75}},
+  "alley":        {"rt60":1.3, "hf_ratio":0.7, "predelay_ms":8,  "tail_db":-13,"size":0.62,"low_cut_hz":120,"taps":[16,-9,-0.7, 16,-9,0.7, 33,-13,-0.4, 49,-16,0.4, 66,-19,0],
+                   "unity":{"decayTime":1.3,"decayHFRatio":0.7,"room":-900,"roomHF":-500,"reflections":-600,"reflectionsDelay":0.015,"reverb":-1000,"reverbDelay":0.008,"diffusion":35,"density":90}},
+  "deck":         {"rt60":2.6, "hf_ratio":0.5, "predelay_ms":14, "tail_db":-10,"size":1.3, "low_cut_hz":70, "taps":[14,-10,0, 41,-13,-0.7, 58,-14,0.7, 96,-17,0.2],
+                   "unity":{"decayTime":2.6,"decayHFRatio":0.5,"room":-700,"roomHF":-700,"reflections":-700,"reflectionsDelay":0.014,"reverb":-600,"reverbDelay":0.014,"diffusion":80,"density":100}},
+  "room":         {"rt60":0.45,"hf_ratio":0.6, "predelay_ms":3,  "tail_db":-12,"size":0.3, "low_cut_hz":120,"taps":[7,-10,-0.6, 11,-11,0.6, 17,-14,0.1],
+                   "unity":{"decayTime":0.45,"decayHFRatio":0.6,"room":-900,"roomHF":-600,"reflections":-600,"reflectionsDelay":0.007,"reverb":-900,"reverbDelay":0.003,"diffusion":90,"density":100}},
+  "hall":         {"rt60":2.1, "hf_ratio":0.55,"predelay_ms":20, "tail_db":-11,"size":1.35,"low_cut_hz":90, "taps":[23,-13,-0.6, 37,-14,0.6, 61,-16,0],
+                   "unity":{"decayTime":2.1,"decayHFRatio":0.55,"room":-800,"roomHF":-600,"reflections":-1000,"reflectionsDelay":0.023,"reverb":-700,"reverbDelay":0.02,"diffusion":100,"density":100}}
+ }
+}
