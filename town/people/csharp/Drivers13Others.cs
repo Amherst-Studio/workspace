@@ -86,7 +86,7 @@ namespace Amherst
             // to the right, if there is room between it and the kerb
             float right = trackSide[q] + (wj + W) / 2 + .6f, left = trackSide[q] - (wj + W) / 2 - .6f; if (right < Room(x, y, -dy, dx) - W / 2 - .3f && right < 3) { Begin(i, j, t, -1, right, s[i] + far); { no[i] = 2; return; } }
             if (-left > Room(x, y, dy, -dx) - W / 2 - .2f) { no[i] = 3; return; } int e = roads.a[t]; bool past = front + L + 5.5f > roads.bar[t]; if (past && roads.rule[e] == Rule13.Signal && at[i] + 1 < n[i] && Light(e, roads.kind[way[i * Way + at[i] + 1]] == Roads13.Left) != 0) { no[i] = 4; return; }
-            for (int k = roads.onFirst[t]; k < roads.onFirst[t + 1]; k++) if (roads.onS[k] > s[i] && roads.onS[k] < s[i] + far && crossCount[roads.onCross[k]] > 0) { no[i] = 5; return; }
+            if (still[i] < Courtesy) for (int k = roads.onFirst[t]; k < roads.onFirst[t + 1]; k++) if (roads.onS[k] > s[i] && roads.onS[k] < s[i] + far && crossCount[roads.onCross[k]] > 0) { no[i] = 5; return; }
             int u = roads.b[t] > 0 ? t - 1 : roads.twin[e] >= 0 ? roads.lane0[roads.twin[e]] : -1; bool same = roads.b[t] > 0; float secs = far / 3 + 2.5f; if (u < 0) { Begin(i, j, t, -1, left, s[i] + far); { no[i] = 6; return; } }
             bool asks = still[i] > Courtesy; float from = same ? s[i] * roads.len[u] / Math.Max(1, roads.len[t]) : roads.len[u] - s[i] * roads.len[u] / Math.Max(1, roads.len[t]);
             if (asks && !same) Please(i, u, from - far, from); for (int k = 0; k < N; k++)
@@ -115,8 +115,8 @@ namespace Amherst
         {
             float need = roads.clearFrom[u] + 1; bool any = false; for (int j = 0; j < N; j++)
             {
-                if (j == i || !here[j] || foreign[j]) continue; int b = j * Way; if (way[b + at[j]] == u) { if (s[j] < from + 1) { need += roads.vehicle[kindOf[j]].length + 2; any |= s[j] - roads.vehicle[kindOf[j]].length < roads.clearFrom[u]; } if (claimTo[j] > at[j] + 1 && s[j] < from) return true; continue; }
-                for (int k = at[j]; k <= claimTo[j] && k < n[j] && claimTo[j] > at[j]; k++) if (way[b + k] == u) { if (k < claimTo[j]) return true; need += roads.vehicle[kindOf[j]].length + 2; any = true; }
+                if (j == i || !here[j] || foreign[j]) continue; int b = j * Way; if (way[b + at[j]] == u) { if (s[j] < from + 1) { need += roads.vehicle[kindOf[j]].length + 2.5f; any |= s[j] - roads.vehicle[kindOf[j]].length < roads.clearFrom[u]; } if (claimTo[j] > at[j] + 1 && s[j] < from) return true; continue; }
+                for (int k = at[j]; k <= claimTo[j] && k < n[j] && claimTo[j] > at[j]; k++) if (way[b + k] == u) { if (k < claimTo[j]) return true; need += roads.vehicle[kindOf[j]].length + 2.5f; any = true; }
             }
             return any && need > from;
         }

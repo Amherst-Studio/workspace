@@ -113,6 +113,7 @@ namespace Amherst
         bool Clear(int i, int b, int t)
         {
             float L = roads.vehicle[kindOf[i]].length, s0 = roads.bayS[b] - (manBack[i] ? 6.5f : 0) - L / 2, s1 = roads.bayS[b] + (manBack[i] ? 0 : 13) + L / 2; if (Promised(i, t)) return false;
+            for (int q = trackHead[t]; q >= 0; q = trackNext[q]) if (foreign[trackCar[q]] && trackRear[q] < s1 + 6 && trackFront[q] > s0 - 2 - trackV[q] * 5.5f && Math.Abs(trackSide[q]) < 2.2f) return false;
             for (int j = 0; j < N; j++)
             {
                 if (j == i || !here[j] || foreign[j] || man[j] >= 3) continue; int w = j * Way; float d = -s[j]; for (int k = at[j]; k < n[j] && d < 90; k++) { if (way[w + k] == t) { float front = -d, rear = front - roads.vehicle[kindOf[j]].length; if (front > s0 - 5 - (manWait[i] < -20 ? v[j] * v[j] / 3 + v[j] : v[j] * 5.5f) && rear < s1 + 4) return false; } d += roads.len[way[w + k]]; }
