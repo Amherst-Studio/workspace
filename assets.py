@@ -39,7 +39,7 @@ def restore(name, spec, folder, verify):
         with tempfile.TemporaryDirectory() as tmp:
             archive = (folder or Path(tmp)) / name
             if not folder:
-                subprocess.run(["gh", "release", "download", TAG, "--pattern", name,
+                subprocess.run(["gh", "release", "download", spec.get("tag", TAG), "--pattern", name,
                                 "--dir", tmp], cwd=ROOT, check=True)
             if digest(archive) != spec["sha256"]:
                 raise SystemExit(f"Wrong archive checksum: {name}")
@@ -49,8 +49,9 @@ def restore(name, spec, folder, verify):
                     path.parent.mkdir(parents=True, exist_ok=True)
                     with bundle.open(rel) as source, tempfile.NamedTemporaryFile(dir=tmp) as fp:
                         shutil.copyfileobj(source, fp)
-                        fp.flush()
-                        if digest(Path(fp.name)) != spec["files"][rel]:
+                        # Hash the open file: Windows cannot open it a second time by name.
+                        fp.seek(0)
+                        if hashlib.file_digest(fp, "sha256").hexdigest() != spec["files"][rel]:
                             raise SystemExit(f"Wrong file checksum: {rel}")
                         fp.seek(0)
                         with path.open("xb") as dest:
