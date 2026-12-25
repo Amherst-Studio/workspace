@@ -3,7 +3,7 @@ from plan import *
 def merged(g): return linemerge(g) if g.geom_type == 'MultiLineString' else g
 def surfaces(P):
     P.begin('walks'); s = SH['walk']
-    for m, g, e in (('concrete', s['concrete'], 'plain'), ('asphalt', s['asphalt'], 'plain'), ('gravel', s['gravel'], 'steel'), ('brick', s['brick'], 'soldier course'), ('brick', SH['plaza'], 'soldier course'), ('asphalt', unary_union([SH['lot'], SH['drive']]), 'curb')):
+    for m, g, e in (('concrete', s['concrete'], 'plain'), ('asphalt', s['asphalt'], 'plain'), ('gravel', s['gravel'], 'steel'), ('brick', s['brick'], 'soldier course'), ('brick', SH['plaza'].difference(FAC.buffer(.5)), 'soldier course'), ('concrete', SH['plaza'].intersection(FAC.buffer(.5)), 'brick band'), ('asphalt', unary_union([SH['lot'], SH['drive']]), 'curb')):
         for p in tiles(g):
             if p.area > .05: P.walks.append(dict(m=m, h=0 if e == 'curb' else .03, edge=e, use='drive' if e == 'curb' else 'walk', p=[round(float(c), 2) for q in dense(p) for c in q[:2]]))
     P.paths = []
@@ -27,14 +27,16 @@ def joints(P):
                 if v.length > .8 and v.distance(q) < .4: P.strip('joint', v.coords, .035 if i % 6 == 0 else .018, .031)
         if w > 2.5 and len(mid) > 1: P.strip('joint', list(LineString(mid).simplify(.03).coords), .018, .031)
     for p in parts(SH['plaza']):                                                                                      # plazas: a band of darker brick inside the edge, and a field line every 6 m
-        r = p.buffer(-.45)
-        for q in parts(r): P.strip('brick_dark', list(q.exterior.coords), .3, .032)
-        m = p.minimum_rotated_rectangle.exterior.coords; h = heading(*m[0], *m[1]); c = p.centroid; R_ = 60
-        for sgn in (0, 90):
-            for i in range(-9, 10):
-                f = LineString([turn(c.x, c.y, h + sgn, i * 6., -R_), turn(c.x, c.y, h + sgn, i * 6., R_)])
-                for v in parts(r.intersection(f), 'LineString'):
-                    if v.length > 2 and p.area > 90: P.strip('granite', v.coords, .2, .0325)
+        big = p.intersection(FAC).area > .5 * p.area; r = p.buffer(-.45); lay = [(6., .75, 'brick', .032), (1.5, .018, 'joint', .0315)] if big else [(3., .22, 'brick_dark', .0325)]
+        for q in parts(r): P.strip('brick' if big else 'brick_dark', list(q.exterior.coords), .8 if big else .3, .032)
+        m = p.minimum_rotated_rectangle.exterior.coords; h = 343. if big else heading(*m[0], *m[1]); c = p.centroid; R_ = 70; k_ = 0
+        for step, w, mat, z in lay:
+            for sgn in (0, 90):
+                for i in range(-int(R_ / step), int(R_ / step) + 1):
+                    if big and mat == 'joint' and i % 4 == 0: continue
+                    f = LineString([turn(c.x, c.y, h + sgn, i * step, -R_), turn(c.x, c.y, h + sgn, i * step, R_)])
+                    for v in parts(r.intersection(f), 'LineString'):
+                        if v.length > 2: P.strip(mat, v.coords, w, z)
 def lows():
     """Where a walk runs onto a drive or street: the curb is lowered there."""
     B = CAR.boundary; bt = [LineString(c) for r in parts(CAR) for ring in (r.exterior, *r.interiors) for c in zip(ring.coords, ring.coords[1:])]; T_ = shapely.STRtree(bt); out = []
@@ -96,11 +98,11 @@ def steps(P):
                 v = s[a] + (j + .5) * L / r; u = l.interpolate(v); a_, b_ = l.interpolate(v - .8), l.interpolate(v + .8); h = heading(a_.x, a_.y, b_.x, b_.y); [P.put('rail_hand', *turn(u.x, u.y, h, sd * (w / 2 + .12), 0), h + 90, scale=round(min(1., L / r / 2.0), 3), tight=-.2, onwalk=True, clear=False) for sd in (-1, 1)]
 def lots(P):
     """Bays in rows along the long side of each lot, kept where a car can come in from a street."""
-    P.begin('parking'); P.lots = []; car = raster(CAR.union(unary_union(DRIVES))); n = 0
+    P.begin('parking'); P.lots = []; car = raster(CAR.union(unary_union(DRIVES))); start = raster(STREETS) | raster(unary_union(DRIVES)); n = 0
     for k, p in enumerate(sorted(LOTS, key=lambda p: -p.area)):
         name = f'lot {k + 1}'; P.lots.append(p); mouth = unary_union([STREETS, unary_union(DRIVES)]).buffer(.3).intersection(p.buffer(.4)); inner = p.buffer(-.35)
         if p.area < 180: continue
-        m = list(p.minimum_rotated_rectangle.exterior.coords); a, b = (m[0], m[1]) if math.dist(m[0], m[1]) > math.dist(m[1], m[2]) else (m[1], m[2]); best = None
+        m = list(p.minimum_rotated_rectangle.exterior.coords); a, b = (m[0], m[1]) if math.dist(m[0], m[1]) > math.dist(m[1], m[2]) else (m[1], m[2]); best = None; cand = []
         for hd in ((heading(*a, *b)), heading(*a, *b) + 90):
             c = p.centroid; R_ = 110; pr = [((x - c.x) * vec(hd + 90)[0] + (y - c.y) * vec(hd + 90)[1]) for x, y in p.exterior.coords]; u0, u1 = min(pr), max(pr)
             for off in np.arange(.4, 11.6, 1.6):
@@ -118,16 +120,21 @@ def lots(P):
                     for r in runs:                                                                                  # rows in the middle stop short of the edge, so that cars get round their ends
                         if not r: continue
                         back = turn(*r[len(r) // 2][:3], 0, 5.6); mid = p.contains(Point(back)); e0, e1 = (int(p.exterior.distance(Point(r[j][:2])) < 7.5) * 2 if mid else 0 for j in (0, -1)); B += [b for b in r[e0:len(r) - e1] if b[3].distance(mouth) > 5.8]
-                if best is None or len(B) > len(best): best = B
-        # a car needs 2.9 m of free asphalt that joins the street
-        n0 = len(best or [])
-        while best:
-            b = p.bounds; w = np.s_[max(0, int((b[1] - Y0) * 2) - 90):int((b[3] - Y0) * 2) + 90, max(0, int((b[0] - X0) * 2) - 90):int((b[2] - X0) * 2) + 90]; f = car[w] & ~raster(MultiPolygon([q for *_, q in best]).buffer(0))[w] if len(best) < 2 else car[w] & ~raster(unary_union([q for *_, q in best]))[w]; e = ND.distance_transform_edt(f) / 2 > 1.4; l, _ = ND.label(e); st = np.unique(l[raster(STREETS)[w] & (l > 0)]) if P.lots else []; ok = ND.binary_dilation(np.isin(l, st) & (l > 0), iterations=4); keep = []
-            for t in best:
-                x, y = turn(*t[:3], 0, -3.6); j, i = int((y - Y0) * 2) - w[0].start, int((x - X0) * 2) - w[1].start
-                if 0 <= j < ok.shape[0] and 0 <= i < ok.shape[1] and ok[j, i]: keep.append(t)
-            if len(keep) == len(best): break
-            best = keep
+                cand.append(B)
+                B2 = [b for b in B if b[3].distance(mouth) > 11]; cand.append(B2)
+        # a car needs 2.9 m of free asphalt that joins the street: of the fullest layouts, the one that keeps the most bays
+        def reach(best):
+            while best:
+                b = p.bounds; w = np.s_[max(0, int((b[1] - Y0) * 2) - 90):int((b[3] - Y0) * 2) + 90, max(0, int((b[0] - X0) * 2) - 90):int((b[2] - X0) * 2) + 90]; f = car[w] & ~raster(MultiPolygon([q for *_, q in best]).buffer(0))[w] if len(best) < 2 else car[w] & ~raster(unary_union([q for *_, q in best]))[w]; e = ND.distance_transform_edt(f) / 2 > 1.4; l, _ = ND.label(e); st = np.unique(l[start[w] & (l > 0)]) if P.lots else []; ok = ND.binary_dilation(np.isin(l, st) & (l > 0), iterations=4); keep = []
+                for t in best:
+                    x, y = turn(*t[:3], 0, -3.6); j, i = int((y - Y0) * 2) - w[0].start, int((x - X0) * 2) - w[1].start
+                    if 0 <= j < ok.shape[0] and 0 <= i < ok.shape[1] and ok[j, i]: keep.append(t)
+                if len(keep) == len(best): break
+                best = keep
+            return best or []
+        cand = [c for c in cand if c]; cand.sort(key=lambda c: -len(c)); best = []; n0 = len(cand[0]) if cand else 0
+        for c in cand[:8] + cand[8::5]:
+            if len(c) > len(best): best = max(best, reach(c), key=len)
         if n0 > 8 and len(best or []) < 4: print('no bays in', name, [round(v) for v in p.centroid.coords[0]], round(p.area))
         if not best or len(best) < 4: continue
         acc = max(2, len(best) // 30); best.sort(key=lambda t: min([Point(t[0], t[1]).distance(Point(d['x'], d['y'])) for d in N.doors if d['main'] and abs(d['x'] - t[0]) < 150 and abs(d['y'] - t[1]) < 150] or [999])); wear = P.R.uniform(.2, .55); fill = P.R.uniform(.45, .85); done = set()
@@ -157,4 +164,4 @@ def worn(P):
 def build(P):
     for d in N.doors: P.door(d)
     for f in (surfaces, joints, edges, crossings, steps, lots, worn): f(P)
-    print('flights of steps', len(P.flights), P.flights[:40]); return P
+    print('flights of steps', len(P.flights)); return P

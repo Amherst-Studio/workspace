@@ -93,7 +93,7 @@ def make(name):
             k = max(1, int(L / 1.5)); w = q['w'] / 2; nx, ny = -(by - ay) / L * w, (bx - ax) / L * w
             for i in range(k):
                 s, t = i / k, (i + 1) / k; Q = [(ax + (bx - ax) * e, ay + (by - ay) * e) for e in (s, t)]; T = [(x + sg * nx, y + sg * ny) for (x, y), sg in ((Q[0], 1), (Q[1], 1), (Q[1], -1), (Q[0], -1))]; g = [float(ground(x, y)) for x, y in T]; ha = q['h']; hb = q.get('h1', ha); hh = [ha + (hb - ha) * s, ha + (hb - ha) * t, ha + (hb - ha) * t, ha + (hb - ha) * s]
-                top = [(x, -y, z + e) for (x, y), z, e in zip(T, g, hh)]; bot = [(x, -y, z - .05) for (x, y), z in zip(T, g)]; m.poly(top, 'concrete', c.get(q['m'], '#a5a19b')); [m.poly([bot[a], bot[b], top[b], top[a]], 'concrete', c.get(q['m'], '#a5a19b')) for a, b in ((0, 1), (1, 2), (2, 3), (3, 0))]
+                g = [max(g) - .06] * 4 if q.get('step') else g; top = [(x, -y, z + e) for (x, y), z, e in zip(T, g, hh)]; bot = [(x, -y, z - (.3 if q.get('step') else .05)) for (x, y), z in zip(T, g)]; m.poly(top, 'concrete', c.get(q['m'], '#a5a19b')); [m.poly([bot[a], bot[b], top[b], top[a]], 'concrete', c.get(q['m'], '#a5a19b')) for a, b in ((0, 1), (1, 2), (2, 3), (3, 0))]
     for a in J['wires']:
         x, y, h, x2, y2, h2, sag, r = a
         if min(math.hypot(x - ex, y - ey), math.hypot(x2 - ex, y2 - ey)) > 130: continue
@@ -107,7 +107,7 @@ def make(name):
     for a in J['placements']:
         if math.hypot(a[1] - ex, a[2] - ey) < 170: it.append((a[0], a[7].get('accent'), mat(a[1], a[2], a[3], a[4], a[5], a[7].get('lie'))))
     W_ = Mesh(); Q = [q for t in cm.parts(POND.intersection(cm.box(*f))) for q in cm.shapely.constrained_delaunay_triangles(t).geoms] if hasattr(cm.shapely, 'constrained_delaunay_triangles') else []; lev = float(np.percentile(ground(*np.array(POND.exterior.coords)[:, :2].T), 10)) - .12
-    [W_.poly([(x, -y, lev) for x, y in list(q.exterior.coords)[2::-1]], 'glass', '#33423f') for q in Q]
+    [W_.poly([(x, -y, lev) for x, y in list(q.exterior.coords)[2::-1]], 'metal_panel', '#2f3d3a') for q in Q]
     if W_.f: S.append(W_)
     FL = []
     for K_, near in ((J['trees'], (26, 55)), (J['shrubs'], (7, 26))):

@@ -43,7 +43,7 @@ def model(n, tint):
 def put(n, tint, M):
     import mathutils
     o = bpy.data.objects.new(n, model(n, tint)); o.matrix_world = mathutils.Matrix(M); sc.collection.objects.link(o); return o
-W = sc.world = bpy.data.worlds.new('w'); W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.55, .68, .9, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .9
+W = sc.world = bpy.data.worlds.new('w'); W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.55, .68, .9, 1); W.node_tree.nodes['Background'].inputs[1].default_value = 1.25
 sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = 4.2; sun.data.angle = .02; sc.collection.objects.link(sun); cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_end = 3000
 import mathutils
 def look(p, t, fov): p, t = mathutils.Vector(p), mathutils.Vector(t); cam.location = p; cam.rotation_euler = (t - p).to_track_quat('-Z', 'Y').to_euler(); cam.data.angle = math.radians(fov)
@@ -74,5 +74,5 @@ else:
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = int(opt['samples']); sc.cycles.max_bounces = 3; sc.cycles.transparent_max_bounces = 80; sc.cycles.use_denoising = True
 try: sc.cycles.denoiser = 'OPENIMAGEDENOISE'
 except Exception: sc.cycles.use_denoising = False
-sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = -.35; w, h = map(int, opt['size'].split('x')); sc.render.resolution_x, sc.render.resolution_y = w, h
+sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = -.12; w, h = map(int, opt['size'].split('x')); sc.render.resolution_x, sc.render.resolution_y = w, h
 out = os.path.abspath(opt['out'] or f'{D}/out/shots/{what.split(":")[0]}.jpg'); os.makedirs(os.path.dirname(out), exist_ok=True); sc.render.filepath = out; sc.render.image_settings.file_format = 'PNG' if out.endswith('png') else 'JPEG'; bpy.ops.render.render(write_still=True); print('saved', out)

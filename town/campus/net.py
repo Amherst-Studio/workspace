@@ -53,6 +53,13 @@ def lots():
         if (m[q] & a).any() and k > 160: continue
         if k < 420 or (lines[q] & a).sum() / a.sum() > .055: l[q][a] = 0
     g = unary_union(region(ND.binary_opening(l > 0, disk(4)), smooth=1.2, tol=.5)).difference(BUILT.buffer(1.4)).difference(STREETS.buffer(.02)).difference(PLAZAS.buffer(.3)); g = g.buffer(-1.5).buffer(1.5, join_style=1)
+    out = []; k_ = unary_union(known).buffer(0)
+    for p in parts(g):                                                                                                # a surveyed lot takes its surveyed outline, the others lose the bumps of the map's cells
+        s = unary_union([k for k in parts(k_) if k.intersection(p).area > .3 * k.area]) if known else Polygon()
+        if s.area and s.intersection(p).area > .6 * p.area: q = s.simplify(.3)
+        else: q = p.buffer(-3).buffer(6, join_style=2, mitre_limit=1.6).buffer(-3, join_style=2).simplify(1.3); q = q if q.area > .7 * p.area else p.simplify(.8)
+        out.append(q)
+    g = unary_union(out).difference(BUILT.buffer(1.4)).difference(STREETS.buffer(.02)).difference(PLAZAS.buffer(.3)).difference(POND.buffer(2)).buffer(-1.6).buffer(1.6, quad_segs=5)
     g = unary_union([p.difference(STREETS.buffer(2.4)) if p.area > 700 else p for p in parts(g)])
     return [p.simplify(.3) for p in parts(g) if p.area > 120]
 FAC = Polygon([(-925.5, 243.6), (-868.5, 226.6), (-856, 264.5), (-841.5, 268.5), (-842, 272.5), (-876, 283), (-896, 288.5), (-915, 297.5), (-938, 305.5), (-952.5, 303)])
@@ -200,20 +207,72 @@ def build():
                 if k < 9 and (best is None or k < best[0]) and not hard.intersects(LineString([p, l.interpolate(l.project(p))])): best = (k, e, l.interpolate(l.project(p)))
             q = shapely.ops.nearest_points(solid, p)[0]
             if solid.distance(p) < 9 and (best is None or solid.distance(p) < best[0]) and not BUILT.intersects(LineString([p, q])): N.path([N.p[n], (q.x, q.y)]); A = N.adj(); continue
-            if best and N.length(c) > 7:
+            if best and (N.length(c) > 7 or c[-1] in have):
                 _, e, z = best; k = N.e.pop(e); m = N.node(z.x, z.y, .05); N.edge(e[0], m, **k); N.edge(m, e[1], **k); N.path([N.p[n], N.p[m]]); A = N.adj(); continue
+            if c[-1] in have: continue
             N.gone += N.length(c); N.drop(own); A = N.adj()
     for rounds in range(6):                                                                                         # whatever still ends nowhere: short stubs go, long walks are led to the street or lot beside them
         A = N.adj(); have = {d.get('node') for d in N.doors} | {v for c in N.cross for v in c}; n_ = 0
         for n in [n for n in A if len(A[n]) == 1]:
-            if n in have or len(A.get(n, ())) != 1 or not (X0 + 6 < N.p[n][0] < X1 - 6 and Y0 + 6 < N.p[n][1] < Y1 - 6) or solid.distance(Point(N.p[n])) < .3: continue
+            if n in have or len(A.get(n, ())) != 1 or not (X0 + 6 < N.p[n][0] < X1 - 6 and Y0 + 6 < N.p[n][1] < Y1 - 6) or solid.distance(Point(N.p[n])) < 2.7: continue
             c = [n, A[n][0]]
             while len(A[c[-1]]) == 2 and c[-1] not in have: c.append(next(v for v in A[c[-1]] if v != c[-2]))
             p = Point(N.p[n]); q = shapely.ops.nearest_points(solid, p)[0]; n_ += 1
             if N.length(c) > 14 and solid.distance(p) < 12 and not BUILT.intersects(LineString([p, q])): i = N.path([N.p[n], (q.x, q.y)]); fixed.add(i[-1])
+            elif c[-1] in have: n_ -= 1
             elif N.length(c) < 40: N.gone += N.length(c); N.drop(list(zip(c, c[1:])))
             A = N.adj()
         if not n_: break
+    # ---- every piece of the net that holds a door must hang together with a street: a loose piece gets a walk of its own to the rest
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    base = parts(unary_union([PLAZAS, lotu, STREETS] + DRIVES).buffer(.1)); bt = shapely.STRtree(base); main_ = {i for i, p in enumerate(base) if p.intersection(STREETS).area > 200}
+    def pieces():
+        n0 = len(N.p); A = N.adj(); E = list(N.e) + list(N.cross)
+        for v in A:
+            for i in bt.query(Point(N.p[v]).buffer(1.2), 'intersects'): E.append((v, n0 + int(i)))
+        for i in list(main_)[1:]: E.append((n0 + min(main_), n0 + i))
+        k, lab = connected_components(coo_matrix((np.ones(len(E)), ([e[0] for e in E], [e[1] for e in E])), shape=(n0 + len(base),) * 2), directed=False)
+        return A, lab, lab[n0 + min(main_)], lab[n0:]
+    def tie(got, d, good):
+        if got:
+            v, r, onwalk = got; q = pull(r, hard); end = Point(q[-1]); near = [e for e in good if e in N.e and abs(N.p[e[0]][0] - end.x) < 9 and abs(N.p[e[0]][1] - end.y) < 9]; q[0] = tuple(N.p[v])
+            if onwalk and near:
+                e = min(near, key=lambda e: LineString([N.p[e[0]], N.p[e[1]]]).distance(end)); l = LineString([N.p[e[0]], N.p[e[1]]])
+                if l.distance(end) < 2:
+                    z = l.interpolate(l.project(end)); k = N.e.pop(e); good.discard(e); m = N.node(z.x, z.y, .05); m != e[0] and N.edge(e[0], m, **k); m != e[1] and N.edge(m, e[1], **k); good.update(f for f in ((min(e[0], m), max(e[0], m)), (min(e[1], m), max(e[1], m))) if f in N.e); q.append(tuple(N.p[m]))
+            s_ = shapely.ops.nearest_points(solid, Point(q[-1]))[0]
+            if solid.distance(Point(q[-1])) < 2.5 and not (onwalk and near): q.append((s_.x, s_.y))
+            N.path(q); N.led_doors += 1
+        else: stuck.add(d['node']); print('no way out for', d['b'], round(d['x'], 1), round(d['y'], 1))
+    N.led_doors = 0; stuck = set(); keep_ = goal.copy(); rb = {}
+    for rounds in range(6):
+        A, lab, home, blab = pieces(); bad = {}
+        for d in N.doors:
+            if d.get('node') is not None and A.get(d['node']) and lab[d['node']] != home and d['node'] not in stuck: bad.setdefault(lab[d['node']], d)
+        if not bad: break
+        goal[:] = False; good = {e for e in N.e if lab[e[0]] == home}
+        for a, b in good:
+            (x0, y0), (x1, y1) = N.p[a], N.p[b]
+            for t in np.linspace(0, 1, 8): goal[cell(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)] = True
+        for i, p in enumerate(base):
+            if blab[i] == home and i not in main_:
+                if i not in rb: rb[i] = raster(p.buffer(-.6)) & ~st
+                goal |= rb[i]
+        for l_, d in bad.items():
+            mine = [v for v in A if lab[v] == l_]; ends_ = sorted([v for v in mine if len(A[v]) == 1 and v != d['node']], key=lambda v: solid.distance(Point(N.p[v])))[:3] or [A[d['node']][0]]; got = None
+            for far in (25, 70, 170):
+                for v in ends_ if far < 170 else ends_[:1]:
+                    r, onwalk = route(*N.p[v], far)
+                    if r and (got is None or len(r) < len(got[1])): got = (v, r, onwalk)
+                if got: break
+            if not got:                                                                                              # nothing paved leads out: over the lawn
+                k_ = np.isinf(cost) & (KIND != BUILDING) & ~wet & ~st; cost[k_] = 3
+                for v in ends_[:1] + [A[d['node']][0]]:
+                    r, onwalk = route(*N.p[v], 300)
+                    if r and (got is None or len(r) < len(got[1])): got = (v, r, onwalk)
+                cost[k_] = np.inf
+            tie(got, d, good)
+    goal[:] = keep_
     settle(14, 1.4)
     # ---- traffic between all doors and the rim of the map -> class
     from scipy.sparse import csr_matrix; from scipy.sparse.csgraph import dijkstra
@@ -237,32 +296,26 @@ def build():
         wood = np.mean([WOOD.contains(Point(N.p[v])) for v in c]) > .5; k = 'trail' if wood else k
         for e in ed: N.e[e].update(cls=k, mat='gravel' if k == 'trail' else 'asphalt' if pond else 'concrete')
     settle(6, 1.5)
-    # ---- walks that run side by side closer than a lawn strip can be: keep the busier one
+    lots_ = shapely.STRtree(parts(unary_union(LOTS).buffer(.35))); inlot = lambda a, b: len(lots_.query(LineString([N.p[a], N.p[b]]), 'within')) > 0
+    N.drop([e for e in N.e if inlot(*e)])                                                                              # a car park is walked on as it is
+    # ---- nubs: a short end beside a street, lot or plaza that is reached next to it anyway, and any end that leads nowhere
+    solid = unary_union([PLAZAS, unary_union(LOTS + DRIVES), STREETS])
+    for rounds in range(8):
+        A = N.adj(); have = {d.get('node') for d in N.doors} | {v for c in N.cross for v in c}; cut = 0
+        for n in [n for n in A if len(A[n]) == 1 and n not in have]:
+            x, y = N.p[n]
+            if len(A.get(n, ())) != 1 or not (X0 + 8 < x < X1 - 8 and Y0 + 8 < y < Y1 - 8): continue
+            c = [n, A[n][0]]
+            while len(A[c[-1]]) == 2 and c[-1] not in have: c.append(next(v for v in A[c[-1]] if v != c[-2]))
+            far = solid.distance(Point(x, y)); L_ = N.length(c)
+            if c[-1] in have and len(A[c[-1]]) < 2: continue
+            if far > 2.8 or L_ < 6 and solid.distance(Point(N.p[c[-1]])) < 3.6: N.drop(list(zip(c, c[1:]))); N.gone += L_; cut += 1; A = N.adj()
+        if not cut: break
     return N
 def network(): return cached('net', build)
 if __name__ == '__main__':
     for f in ('net', 'plazas', 'lots', 'drives'):
         if '--all' in sys.argv or f == 'net': (os.path.exists(f'{D}/out/cache/{f}.pkl') and os.remove(f'{D}/out/cache/{f}.pkl'))
-def drives():
-    """Every lot reaches a street: the shortest way over what the map shows as paved, 5.6 m wide."""
-    import heapq; st = raster(STREETS); wall = ND.binary_dilation(KIND == BUILDING, iterations=5) | raster(POND.buffer(3)); cost = np.where(np.isin(KIND, (PAVED, WALK, STREET)), 1., 3.5); cost[wall] = np.inf; out = []; done = []
-    for p in sorted(LOTS, key=lambda p: p.distance(STREETS)):
-        if p.distance(STREETS) < .6 or any(p.distance(q) < .6 for q in done): done.append(p); continue
-        far = p.distance(STREETS) > 30
-        core = raster(p.buffer(-3.2) if p.area > 250 else p.buffer(-1.5)); goal = st | raster(unary_union(done)) if done else st; near = raster(p.buffer(1.5)); D0 = {tuple(c): 0. for c in np.argwhere(core)}; h = [(0., *c) for c in D0]; heapq.heapify(h); back = {}
-        while h:
-            c, j, i = heapq.heappop(h)
-            if c > D0[(j, i)]: continue
-            if goal[j, i]: break
-            for a, b, w in ((1, 0, .5), (-1, 0, .5), (0, 1, .5), (0, -1, .5), (1, 1, .707), (1, -1, .707), (-1, 1, .707), (-1, -1, .707)):
-                u, v = j + a, i + b
-                if 0 <= u < KIND.shape[0] and 0 <= v < KIND.shape[1] and np.isfinite(cost[u, v]) and c + w * cost[u, v] < D0.get((u, v), 220): D0[(u, v)] = c + w * cost[u, v]; back[(u, v)] = (j, i); heapq.heappush(h, (D0[(u, v)], u, v))
-        else: print('no way out of the lot at', p.centroid.coords[0], round(p.area)); continue
-        q = [(j, i)]
-        while q[-1] in back: q.append(back[q[-1]])
-        r = pull([(X0 + (b + .5) / 2, Y0 + (a + .5) / 2) for a, b in q], BUILT.buffer(3.4)) if len(q) > 1 else None
-        if r: (x0, y0), (x1, y1) = r[1], r[0]; L = math.hypot(x1 - x0, y1 - y0); r[0] = (x1 + (x1 - x0) / L * 1.5, y1 + (y1 - y0) / L * 1.5); out.append(LineString(r).buffer(2.8, cap_style=2, join_style=1)); done.append(p)
-    g = unary_union(out + LOTS + [STREETS]); g = g.buffer(2.2).buffer(-2.2).difference(unary_union(LOTS + [STREETS, BUILT.buffer(.6)])); return [p for p in parts(g.intersection(unary_union(out).buffer(4)).buffer(-.1).buffer(.1)) if p.area > 2]
     import net; N = net.network(); from collections import Counter; C = Counter()
     for (a, b), k in N.e.items(): C[k['cls']] += math.dist(N.p[a], N.p[b])
     print({k: round(v) for k, v in C.items()}, 'm; crossings', len(N.cross), 'doors', Counter(d['walk'] for d in N.doors), 'loose ends taken away', round(N.gone), 'm; lots', len(net.LOTS), round(sum(l.area for l in net.LOTS)), 'plazas', round(net.PLAZAS.area))

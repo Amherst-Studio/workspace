@@ -1,7 +1,7 @@
 """Chrysanthemums, a row of three October cushions 1.3 m long."""
 from _parts import *
 NAME = 'mums'; KIND = 'prop'; SKIRT = .08; SOLID = []
-def lod0(m, k=9, dots=46):
+def lod0(m, k=7, dots=22):
     R = random.Random(2)
     for x, c in ((-.43, '#b5642a'), (0, '#c79a2f'), (.43, '#7c2f45')):
         m.lathe([(.12, -.08), (.21, .1), (.2, .24), (.1, .33), (0, .35)], n=k, center=(x, 0), slot='paint', color='#46552d')

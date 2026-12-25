@@ -2,7 +2,7 @@
 (same calls, same output), with the clean shapes of shape.py in place of the map's cells."""
 import random, zlib
 from shape import *
-N = network(); INDEX = json.load(open(D + '/out/models/index.json')); OWN = set(INDEX)
+INDEX = json.load(open(D + '/out/models/index.json')); OWN = set(INDEX)
 def downtown():
     """Folder of the finished downtown kit; taken from its branch while that is not merged."""
     for d in (T + '/downtown', D + '/out/dt/town/downtown'):
@@ -85,13 +85,13 @@ def passage(x, y, h, solids, need=1.8, foot=None):
     l = LineString([turn(x, y, h, -9, 0), turn(x, y, h, 9, 0)]); f = foot or NR['foot']; w = unary_union([f.p[i].intersection(l) for i in f.t.query(l)]); w = [q for q in parts(linemerge(w) if w.geom_type == 'MultiLineString' else w, 'LineString') if q.distance(Point(x, y)) < .3]
     if not w: return 9., 9.
     was = max(q.length for q in w); free = [q for v in w for q in parts(v.difference(unary_union(solids)), 'LineString')]; return max([q.length for q in free] or [0.]), was
-SEG = [(a, b) for a, b in N.e]; SEGT = shapely.STRtree([LineString([N.p[a], N.p[b]]) for a, b in SEG])
+SEG = [k for k in N.e]; SEGT = shapely.STRtree([LineString([N.p[a], N.p[b]]) for a, b in SEG])
 class Plan:
     def __init__(s, seed=1863):
-        s.seed = seed; s.items = []; s.flats = []; s.bays = []; s.doors = []; s.areas = []; s.wires = []; s.mouths = []; s.trees = []; s.shrubs = []; s.walks = []; s.lawn = []; s.lost = []; s.block = ''
+        s.seed = seed; s.items = []; s.flats = []; s.bays = []; s.doors = []; s.areas = []; s.wires = []; s.mouths = []; s.trees = []; s.shrubs = []; s.walks = []; s.lawn = []; s.lost = []; s.block = ''; s.tri = np.zeros((int((Y1 - Y0) // 25) + 2, int((X1 - X0) // 25) + 2), int)
         s.solid = Grid(); s.zone = Grid(); s.bayg = Grid(); s.trunk = Grid(); s.bed = Grid(); s.R = random.Random(seed)
     def begin(s, name): s.block = name; s.R = random.Random(zlib.crc32(name.encode()) ^ s.seed)
-    def why(s, m, x, y, h, scale=1., tight=.03, clear=True, onwalk=False, oncar=False, wall=None):
+    def why(s, m, x, y, h, scale=1., tight=.03, clear=True, onwalk=False, oncar=False, wall=None, free=False):
         """Reason why this may not stand here, or None."""
         M = meta(m); P = outline(m, x, y, h, scale); tall = M['hi'][2] > .12
         if not (X0 + 3 < x < X1 - 3 and Y0 + 3 < y < Y1 - 3): return 'off the map'
@@ -106,7 +106,7 @@ class Plan:
             if tall and NR['lane'].area(g) > .003: return 'in a street lane'
             if tall and not oncar and NR['lot'].area(g) > .003: return 'on a lot or drive'
             t = s.solid.hit(g.buffer(tight) if tight >= 0 else affinity.scale(g, 1 + tight, 1 + tight))
-            if t and P: return 'on ' + t
+            if t and P and not free: return 'on ' + t
             if any(q.distance(g) < .42 for q, _ in s.trunk.near(g, 1)): return 'on a trunk'
             if clear and P:
                 t = s.zone.hit(g)
@@ -124,11 +124,18 @@ class Plan:
         if lo < -sk: return f'floats {-lo:.2f} m'
         if hi > (.16 if M['kind'] == 'large' else .13 if not M['lie'] else .1): return f'buried {hi:.2f} m'
         return None
+    def load(s, x, y):
+        """Near triangles in the fullest 100 m square round this point, on the 25 m steps the check uses."""
+        i, j = int((x - X0) // 25), int((y - Y0) // 25); return max(s.tri[max(0, b):b + 4, max(0, a):a + 4].sum() for a in range(i - 3, i + 1) for b in range(j - 3, j + 1))
+    def afford(s, x, y, t):
+        if s.load(x, y) + t > 117000: return False
+        s.tri[int((y - Y0) // 25), int((x - X0) // 25)] += t; return True
     def put(s, m, x, y, h=180., z=0., scale=1., jit=0., turn_=0., **f):
         if jit: x += s.R.uniform(-jit, jit); y += s.R.uniform(-jit, jit)
         if turn_: h += s.R.uniform(-turn_, turn_)
-        opt = {k: f.pop(k) for k in ('clear', 'tight', 'onwalk', 'oncar') if k in f}; w = s.why(m, x, y, h, scale, wall=f.get('wall'), **opt)
+        opt = {k: f.pop(k) for k in ('clear', 'tight', 'onwalk', 'oncar', 'free') if k in f}; w = s.why(m, x, y, h, scale, wall=f.get('wall'), **opt)
         if w: s.lost.append((s.block, m, round(x, 1), round(y, 1), w)); return False
+        if not s.afford(x, y, meta(m)['tris'][0]): s.lost.append((s.block, m, round(x, 1), round(y, 1), 'over the triangle budget')); return False
         for g in outline(m, x, y, h, scale): s.solid.add(g, m)
         if meta(m)['lie']: f['lie'] = True
         s.items.append([m, round(x, 2), round(y, 2), round(h % 360, 1), round(z, 3), round(scale, 3), s.R.randrange(1 << 20), dict(f, block=s.block)]); return True
@@ -174,9 +181,11 @@ class Plan:
         if ring: s.blot('mulch', x, y, max(.55, min(1.5, .22 * r + .3)), .95, h=.012, n=12)
         return True
     def shrub(s, name, x, y, h=None, k=1., solid=True):
+        if not (X0 + 3 < x < X1 - 3 and Y0 + 3 < y < Y1 - 3): return False
         T_ = FLORA[name]; g = Point(x, y).buffer(.42 if name != 'shrub_hedge_1' else .36, quad_segs=2)
         if s.solid.hit(g) or s.zone.hit(g) or model_at(g) or NR['foot'].area(g) > .03 or NR['car'].area(g) > .01 or BUILT_NEAR(g) or any(q.distance(g) < .5 for q, _ in s.trunk.near(g, 1)): return False
         if T_['height'] * k > .9 and any(f.intersects(g) for f in FRONTS): return False
+        if not s.afford(x, y, T_['tris'][0]): return False
         s.solid.add(g, name); s.shrubs.append([name, round(x, 2), round(y, 2), round((s.R.uniform(0, 360) if h is None else h) % 360, 1), round(T_['height'] * k, 2), s.R.randrange(1 << 20)]); return True
     def hedge(s, pts, k=1., skip=0.):
         """Clipped hedge along the line, a section every 2 m, every second one turned round."""
@@ -185,7 +194,23 @@ class Plan:
             q = l.interpolate((i + .5) * l.length / n); a = l.interpolate(i * l.length / n); b = l.interpolate((i + 1) * l.length / n); hd = heading(a.x, a.y, b.x, b.y) + 90
             if s.R.random() >= skip: c += s.shrub('shrub_hedge_1', q.x, q.y, hd + 180 * (i % 2), k)
         return c
+    def sound(s):
+        """Outlines rounded to the centimetre can touch themselves: made whole again."""
+        out = []; lost = 0.
+        for w in s.walks:
+            g = Polygon(pairs(w['p']))
+            if g.is_valid: out.append(w); continue
+            for q in parts(shapely.set_precision(shapely.make_valid(g), .01)):
+                for h in solid_pieces(q):
+                    h = shapely.set_precision(h, .01)
+                    for z in parts(h):
+                        r = [round(float(c), 2) for c in flat([v[:2] for v in z.exterior.coords[:-1]])]
+                        if z.area > .02: out.append(dict(w, p=r)); lost -= Polygon(pairs(r)).buffer(0).area
+            lost += shapely.make_valid(g).area
+        if lost > 5: print('PAVING LOST in the repair of outlines', round(lost), 'm2')
+        s.walks = out
     def save(s, path):
+        s.sound()
         used = sorted({i[0] for i in s.items}); M = {}
         for m in used: k = meta(m); M[m] = dict(file=None if m[:5] == 'game/' else f'town/{"campus" if m in OWN else "downtown"}/out/models/{m}.npz', size=[round(v, 2) for v in k['size']], tris=k['tris'], solid=k['solid'], skirt=k['skirt'], lie=k['lie'], kind=k['kind'])
         J = dict(about=dict(format='as town/downtown/out/downtown.json, with walks, paths, lawn, trees and shrubs added', units='metres; x grows east, y grows SOUTH, as in town/map/MAP.md', heading='compass degrees the front (-Y side) of a model faces; for a bay, where the nose of the car points', height='above the terrain at (x, y)', placement='[model, x, y, heading, height, scale, seed, flags]', flags='lie: tilt it with the terrain, everything else stands upright; block: which part of the work it belongs to; accent: colour for the role accent',
