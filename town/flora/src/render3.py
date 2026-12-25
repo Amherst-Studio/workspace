@@ -20,7 +20,7 @@ os.makedirs(PIC, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 if EEVEE:
-    scene.render.engine = 'BLENDER_EEVEE'; scene.eevee.taa_render_samples = 24
+    scene.render.engine = 'BLENDER_EEVEE'; scene.eevee.taa_render_samples = int(os.environ.get('FLORA_SAMPLES', 24))
     scene.eevee.use_shadows = True; scene.eevee.shadow_ray_count = 2
 else:
     scene.render.engine = 'CYCLES'; c = scene.cycles; c.device = 'CPU'; c.samples = int(os.environ.get('FLORA_SAMPLES', 32)); c.use_denoising = False

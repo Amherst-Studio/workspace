@@ -1,0 +1,57 @@
+{
+ "name": "sugar_maple_2",
+ "species": "Acer saccharum",
+ "height": 16.62,
+ "crown_radius": 5.0,
+ "stems": 1,
+ "triangles": [
+  {
+   "total": 6000,
+   "bark": 1796,
+   "leaves": 4204,
+   "cards": 2102,
+   "card_side_m": 0.73
+  },
+  {
+   "total": 2000,
+   "bark": 438,
+   "leaves": 1562,
+   "cards": 781,
+   "card_side_m": 1.23
+  },
+  {
+   "total": 600,
+   "bark": 60,
+   "leaves": 540,
+   "cards": 270,
+   "card_side_m": 2.08
+  }
+ ],
+ "leaf_card_area_m2": [
+  1005,
+  1005,
+  1005
+ ],
+ "leaf_area_limit_m2": 1039,
+ "lowest_leaf_m": 3.6,
+ "bounds": {
+  "min": [
+   -5.367000102996826,
+   -0.25,
+   -5.138000011444092
+  ],
+  "max": [
+   5.073999881744385,
+   16.6200008392334,
+   4.915999889373779
+  ]
+ },
+ "leaf_atlas": "broadleaf3",
+ "bark": "bark_maple",
+ "caps": [
+  6000,
+  2000,
+  600
+ ],
+ "no_impostor": true
+}

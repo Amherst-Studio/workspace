@@ -1,0 +1,57 @@
+{
+ "name": "hemlock_1",
+ "species": "Tsuga canadensis",
+ "height": 14.88,
+ "crown_radius": 3.74,
+ "stems": 1,
+ "triangles": [
+  {
+   "total": 6000,
+   "bark": 1596,
+   "leaves": 4404,
+   "cards": 2202,
+   "card_side_m": 0.97
+  },
+  {
+   "total": 2000,
+   "bark": 378,
+   "leaves": 1622,
+   "cards": 811,
+   "card_side_m": 1.72
+  },
+  {
+   "total": 600,
+   "bark": 50,
+   "leaves": 550,
+   "cards": 275,
+   "card_side_m": 3.18
+  }
+ ],
+ "leaf_card_area_m2": [
+  1186,
+  1186,
+  854
+ ],
+ "leaf_area_limit_m2": 1235,
+ "lowest_leaf_m": 0.25,
+ "bounds": {
+  "min": [
+   -4.269999980926514,
+   -0.25099998712539673,
+   -3.86299991607666
+  ],
+  "max": [
+   4.88700008392334,
+   14.878999710083008,
+   4.23199987411499
+  ]
+ },
+ "leaf_atlas": "conifer3",
+ "bark": "bark_hemlock",
+ "caps": [
+  6000,
+  2000,
+  600
+ ],
+ "no_impostor": true
+}
