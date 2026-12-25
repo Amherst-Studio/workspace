@@ -1,4 +1,4 @@
-"""Motel on Route 9, Hadley (ma-113990_901591): a long two-storey 1966 motor lodge with a taller 1990s wing across its north end.
+"""Motel on Route 9, Hadley (ma-113990_901591) and its drive-in canopy (ma-113964_901637): a long two-storey 1966 motor lodge with a taller 1990s wing across its north end.
 Every main feature with its source: records/facts/route9-motel.json. In short:
 
 MEASURED (2015 public laser scan): the long wing's shallow gable, ridge 7.3 m and eaves 5.5 m, with the recess on its west
@@ -17,7 +17,7 @@ import os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cloud_downtown_route9_common import *
 
-NAME='cloud_downtown_route9_motel';IDS=['ma-113990_901591'];A=34.15
+NAME='cloud_downtown_route9_motel';IDS=['ma-113990_901591','ma-113964_901637'];A=34.15
 SEAT={'ma-113990_901591':-1.24}   # the model keeps the heights of the scan; the game ground here is that much lower
 PINK='#b98a72';PIER='#bd8f77';PLUM='#8a666a';DARKB='#75443b';STU2=PINK;MAN='#565a5c';RF='#dcdddb';TR='#4a4744';FR='#38393a';UNIT='#a39d90';RAIL='#dfe1e1'
 G0={0:[-.31,-.08,-.09],1:[-.09,-.08,-.07,-.01,.14,.35,.63,.53,.6,.57,.22],2:[.22,.38],3:[.38,.51],4:[.51,-.49],5:[-.49,-.36,-.14,-.02,.04],6:[.04,-.43],7:[-.43,-.56],
@@ -136,22 +136,9 @@ def draw(m,b,lod,pieces):
                 for i in range(2,k_,3):f.tube((w*i,-.07,.05),(w*i,-.07,5.2),.05,n=6,slot='metal',color=shade(PLUM,.9),caps=False)
         return dict(color=PLUM if bal else DARKB,slot='stucco' if bal else 'brick',ops=o,extra=side_)
     B=stand(m,Z,lod,-.9,look,cope='#5a5653',g=g)
-    # the drive-in canopy: brick posts and beams, a hipped ribbed roof round a sunken flat middle
-    c0,c1,d0,d1=-1.95,8.55,47.95,58.45;z0,z1=6.3,8.0;r_=2.3;e_=.12
-    for u in (c0,c1-1.25):
-        for v in (d0,d1-1.25):m.box(u,u+1.25,v,v+1.25,-.5,5.0,'brick',PIER,'du')
-    m.box(c0,c1,d0,d1,5.0,z0,'brick',PIER,'du')
-    m.poly([(c0,d1,5.0),(c1,d1,5.0),(c1,d0,5.0),(c0,d0,5.0)],'stucco','#cfc8bd')
-    O=[(c0-e_,d0-e_),(c1+e_,d0-e_),(c1+e_,d1+e_),(c0-e_,d1+e_)];N_=[(c0+r_,d0+r_),(c1-r_,d0+r_),(c1-r_,d1-r_),(c0+r_,d1-r_)]
-    for i in range(4):
-        a,b_,c,d=O[i],O[(i+1)%4],N_[(i+1)%4],N_[i]
-        m.poly([(*a,z0),(*b_,z0),(*c,z1),(*d,z1)],'roof_seam',MAN);m.poly([(*b_,z0-.18),(*b_,z0),(*a,z0),(*a,z0-.18)][::-1],'metal',TR)
-        m.poly([(*c,6.2),(*d,6.2),(*d,z1),(*c,z1)],'metal_panel','#8e9190')
-    m.poly([(*p,6.2) for p in N_],'roof_membrane',RF)
-    if not lod:
-        m.poly([(*p,z0-.18) for p in reversed(O)],'metal',TR)
-        m.box(-1.3,4.0,45.3,47.6,4.25,4.75,'metal','#232426','')                      # black hood over the doors
-        m.box(c0-.4,c1+.4,45.4,47.6,-.5,1.42,'concrete','#a9a498','d')
+    if not lod:                                              # black hood over the doors, pavement to the canopy (which has a record of its own)
+        m.box(-1.3,4.0,45.3,47.6,4.25,4.75,'metal','#232426','')
+        m.box(-2.3,8.9,45.4,47.6,-.5,1.42,'concrete','#a9a498','d')
     m.box(-33.0,-30.65,33.55,35.14,5.18,5.42,'wood',TR,'');m.box(-32.95,-32.75,33.6,33.8,-.3,5.18,'wood',TR,'du')
     for a in ((11.9,13.7,34.9,36.7,6.25),(12.6,14.2,39.9,42.0,6.1)):
         if lod:m.box(*a[:4],5.18,a[4],'metal_panel','#8f9593','d')
@@ -161,4 +148,37 @@ def draw(m,b,lod,pieces):
     for u,v in ((-20,36),(-8,38),(-14,33),(-2,35)):m.tube((u,v,11.7),(u,v,12.25),.18,n=8,slot='metal',color=METAL)
     vents(m,B,[(CR+(1.6 if i%2 else -1.6),-57+i*7.4) for i in range(11)],.35)
 draw.angle=A
-build=turned(draw)
+
+CU,CV,CZ=3.63,52.54,1.35                                     # the canopy's own record in the motel's frame, and the ground there
+def canopy(m,b,lod,pieces):
+    """The drive-in canopy: brick posts and beams, a hipped ribbed roof round a sunken flat middle."""
+    c0,c1,d0,d1=-1.95-CU,8.55-CU,47.95-CV,58.45-CV;z0,z1=6.3-CZ,8.0-CZ;r_=2.3;e_=.12;zb,zm=5.0-CZ,6.2-CZ
+    for u in (c0,c1-1.25):
+        for v in (d0,d1-1.25):m.box(u,u+1.25,v,v+1.25,-1.2,zb,'brick',PIER,'du')
+    m.box(c0,c1,d0,d1,zb,z0,'brick',PIER,'du')
+    m.poly([(c0,d1,zb),(c1,d1,zb),(c1,d0,zb),(c0,d0,zb)],'stucco','#cfc8bd')
+    O=[(c0-e_,d0-e_),(c1+e_,d0-e_),(c1+e_,d1+e_),(c0-e_,d1+e_)];N_=[(c0+r_,d0+r_),(c1-r_,d0+r_),(c1-r_,d1-r_),(c0+r_,d1-r_)]
+    for i in range(4):
+        a,b_,c,d=O[i],O[(i+1)%4],N_[(i+1)%4],N_[i]
+        m.poly([(*a,z0),(*b_,z0),(*c,z1),(*d,z1)],'roof_seam',MAN);m.poly([(*b_,z0-.18),(*b_,z0),(*a,z0),(*a,z0-.18)][::-1],'metal',TR)
+    if lod:m.poly([(*p,z1) for p in N_],'roof_membrane',RF);return
+    w=.75;I=[(c0+r_+w,d0+r_+w),(c1-r_-w,d0+r_+w),(c1-r_-w,d1-r_-w),(c0+r_+w,d1-r_-w)]      # level rim, then the sunken middle
+    for i in range(4):
+        c,d,p,s=N_[i],N_[(i+1)%4],I[(i+1)%4],I[i]
+        m.poly([(*c,z1),(*d,z1),(*p,z1),(*s,z1)],'metal',TR);m.poly([(*p,zm),(*s,zm),(*s,z1),(*p,z1)],'metal_panel','#8e9190')
+    m.poly([(*p,zm) for p in I],'roof_membrane',RF)
+    m.poly([(*p,z0-.18) for p in reversed(O)],'metal',TR)
+    n=16;k=(z1-z0)/(r_+e_)                                    # upright ribs on the four slopes
+    for a,b_,s in ((c0,c1,0),(d0,d1,1)):
+        for i in range(1,n):
+            x=a+(b_-a)*i/n;r=min(r_,x-a,b_-x)
+            for lo,sg in ((d0 if s==0 else c0,1),(d1 if s==0 else c1,-1)):
+                A_,B_=lo-sg*e_,lo+sg*r;P=[(x-.02,A_,z0+.04),(x+.02,A_,z0+.04),(x+.02,B_,z0+.04+k*(r+e_)),(x-.02,B_,z0+.04+k*(r+e_))]
+                if s:P=[(v,u,z) for u,v,z in P]
+                m.poly(P if (sg>0)!=bool(s) else P[::-1],'metal',shade(MAN,1.18))
+    for u in (c0+3.2,c1-3.2):
+        for v in (d0+3.2,d1-3.2):m.box(u-.25,u+.25,v-.25,v+.25,zb-.06,zb-.004,'lit_glass','#efe6c4','')
+    for u in (c0,c1-1.25):
+        for v in (d0,d1-1.25):m.box(u-.05,u+1.3,v-.05,v+1.3,-1.2,.12,'concrete','#a9a498','d')
+canopy.angle=A
+def build(b,lod,m,pieces):turned(draw if b['id']==IDS[0] else canopy)(b,lod,m,pieces)
