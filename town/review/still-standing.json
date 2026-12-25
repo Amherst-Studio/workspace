@@ -1,0 +1,1299 @@
+{
+ "toa-16913": {
+  "verdict": "replaced",
+  "confidence": "high",
+  "reason": "One of two temporary dormitories, the Plaza and the Waldorf-Astoria, torn down by August 2014 to clear the site for the Greenway halls; which of the two is inferred from the low height and the place.",
+  "source": "https://amherststudent.amherst.edu/article/2014/08/28/amherst-terms-and-expressions-exhaustive-glossary.html",
+  "replaced_by": "Greenway residence halls (Ford Hall, Nicholas Biondi, Greenways, Lee)",
+  "also": [
+   "https://www.openstreetmap.org/way/705654350"
+  ]
+ },
+ "toa-16789": {
+  "verdict": "standing",
+  "confidence": "low",
+  "reason": "The state layer still has the whole building, but a mapper who surveyed the place in July 2026 kept only the western third (about 240 m2); the long eastern part may be gone.",
+  "source": "https://www.openstreetmap.org/way/217242711",
+  "replaced_by": null,
+  "also": [
+   "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0"
+  ]
+ },
+ "toa-9076": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241374"
+  ]
+ },
+ "toa-8975": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Barrett Hall.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241963"
+  ]
+ },
+ "toa-9047": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Amherst College Police.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241411"
+  ]
+ },
+ "toa-9020": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Eighmy Powerhouse.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241343"
+  ]
+ },
+ "toa-8954": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Center for Religious Life.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217242991"
+  ]
+ },
+ "toa-9499": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241230"
+  ]
+ },
+ "toa-9476": {
+  "verdict": "gone",
+  "confidence": "high",
+  "reason": "The former veterans club at this place was demolished on 12 August 2024; the town plans housing and a shelter there. OpenStreetMap still shows it.",
+  "source": "https://gazettenet.com/2024/08/19/former-vfw-building-in-amherst-demolished-56571547/",
+  "replaced_by": null,
+  "also": [
+   "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0"
+  ]
+ },
+ "toa-17031": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243781"
+  ]
+ },
+ "toa-16873": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217242885"
+  ]
+ },
+ "toa-9090": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Residence Hall A.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241523"
+  ]
+ },
+ "toa-9319": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217240983"
+  ]
+ },
+ "toa-16706": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217242737"
+  ]
+ },
+ "toa-9505": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241340"
+  ]
+ },
+ "toa-16821": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Tennis Barn.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241081"
+  ]
+ },
+ "toa-8956": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243700"
+  ]
+ },
+ "toa-17010": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243727"
+  ]
+ },
+ "toa-16983": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243859"
+  ]
+ },
+ "ma-113456_900885": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null
+ },
+ "ma-112705_900689": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, digitised from 2021 aerial photos, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/1101345916"
+  ]
+ },
+ "ma-114273_900017": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384334"
+  ]
+ },
+ "ma-113262_900342": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384980"
+  ]
+ },
+ "ma-114306_901979": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, digitised from 2018 aerial photos, have a building of this shape here, and OpenStreetMap shows it as MedExpress Urgent Care Center.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/721027303"
+  ]
+ },
+ "ma-113866_902246": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, digitised from 2021 aerial photos, have a building of this shape here.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null
+ },
+ "ma-113491_901440": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Verizon.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384737"
+  ]
+ },
+ "ma-113110_901094": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Dunkin' Donuts.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213385181"
+  ]
+ },
+ "ma-113393_901267": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384909"
+  ]
+ },
+ "ma-114326_900011": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384319"
+  ]
+ },
+ "ma-113900_901599": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Midas.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384423"
+  ]
+ },
+ "ma-113494_902308": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384837"
+  ]
+ },
+ "ma-112500_900853": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213386818"
+  ]
+ },
+ "ma-112466_900642": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213386980"
+  ]
+ },
+ "ma-113249_900759": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384992"
+  ]
+ },
+ "ma-113599_901507": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Wendy's.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384624"
+  ]
+ },
+ "ma-112504_901854": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, digitised from 2023 aerial photos, have a building of this shape here.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null
+ },
+ "ma-114218_902045": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384340"
+  ]
+ },
+ "ma-114316_900040": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384331"
+  ]
+ },
+ "ma-113421_899551": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384863"
+  ]
+ },
+ "ma-114171_901984": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384363"
+  ]
+ },
+ "ma-113137_902316": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213385115"
+  ]
+ },
+ "ma-112372_901820": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, digitised from 2014 aerial photos, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213387466"
+  ]
+ },
+ "ma-114193_902042": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384342"
+  ]
+ },
+ "ma-113697_900247": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384535"
+  ]
+ },
+ "ma-113378_901387": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Taco Bell.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384914"
+  ]
+ },
+ "ma-113414_902410": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384910"
+  ]
+ },
+ "ma-113452_902216": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384864"
+  ]
+ },
+ "ma-113477_899663": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, digitised from 2023 aerial photos, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384766"
+  ]
+ },
+ "ma-113268_900241": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384986"
+  ]
+ },
+ "ma-112167_900222": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213388143"
+  ]
+ },
+ "ma-112249_901922": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, digitised from 2023 aerial photos, have a building of this shape here.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null
+ },
+ "ma-113147_901111": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Four Seasons.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213385059"
+  ]
+ },
+ "ma-112564_901856": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213386662"
+  ]
+ },
+ "ma-113270_900388": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384988"
+  ]
+ },
+ "ma-113518_902487": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384732"
+  ]
+ },
+ "ma-112178_901927": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213388189"
+  ]
+ },
+ "ma-113355_902494": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384936"
+  ]
+ },
+ "ma-112059_901846": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, digitised from 2014 aerial photos, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/706512952"
+  ]
+ },
+ "ma-112060_901835": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, digitised from 2014 aerial photos, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/706512953"
+  ]
+ },
+ "ma-112482_900644": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, digitised from 2025 aerial photos, have a building of this shape here.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null
+ },
+ "ma-113478_902010": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384846"
+  ]
+ },
+ "ma-112163_900340": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213388074"
+  ]
+ },
+ "ma-112991_902462": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213385660"
+  ]
+ },
+ "ma-112484_901956": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213387051"
+  ]
+ },
+ "ma-113183_902320": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213385057"
+  ]
+ },
+ "ma-113316_902357": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384975"
+  ]
+ },
+ "toa-10772": {
+  "verdict": "gone",
+  "confidence": "high",
+  "reason": "The old coal power plant was cleaned out and demolished after the new heating plant opened in 2009; a parking lot covers the ground.",
+  "source": "https://www.nv5.com/projects/program-management/former-power-plant-remediation-amherst-ma/",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/483764744"
+  ]
+ },
+ "toa-10605": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null
+ },
+ "toa-10542": {
+  "verdict": "gone",
+  "confidence": "high",
+  "reason": "The University Apartments of 1949 were condemned, and their demolition was set for November 2009 with a parking lot to follow; the lot is on the map.",
+  "source": "https://dailycollegian.com/2009/10/university-apartments-to-be-demolished-next-month",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/483470167"
+  ]
+ },
+ "toa-10751": {
+  "verdict": "gone",
+  "confidence": "high",
+  "reason": "A university library survey says the damaged greenhouses behind French Hall have been torn down; a parking lot covers the ground.",
+  "source": "http://scua.library.umass.edu/youmass/doku.php?id=f:french_hall_greenhouse",
+  "replaced_by": null,
+  "also": [
+   "https://dailycollegian.com/2009/01/tree-smashes-into-umass-greenhouse",
+   "https://www.openstreetmap.org/way/463999592"
+  ]
+ },
+ "ma-114532_904747": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, digitised from 2018 aerial photos, have a building of this shape here.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null
+ },
+ "toa-3518": {
+  "verdict": "gone",
+  "confidence": "high",
+  "reason": "The animal isolation block of the Thayer Laboratory beside Paige Laboratory was razed; a parking lot covers the ground.",
+  "source": "https://www.umass.edu/archivenewsoffice/article/thayer-laboratory-building-razed",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/483578199"
+  ]
+ },
+ "toa-10581": {
+  "verdict": "gone",
+  "confidence": "medium",
+  "reason": "Munson Annex is in the index of the 2016 campus map but not in that of 2026, and neither the state layer nor OpenStreetMap has a building here; no demolition notice was found.",
+  "source": "https://www.umass.edu/sites/default/files/2026-03/FY26_Campus_Map_Update_with_INDEX-FINAL-EDITORIAL_FINAL.pdf",
+  "replaced_by": null,
+  "also": [
+   "https://www.msbdc.org/pdf/umass-amherst-map-2016.pdf",
+   "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0"
+  ]
+ },
+ "toa-4555": {
+  "verdict": "gone",
+  "confidence": "high",
+  "reason": "The Brooks tobacco barn had collapsed by October 2011 according to a dated photo page, and nothing is mapped at the place.",
+  "source": "https://commons.wikimedia.org/wiki/File:Collapsed_Brooks_Tobacco_Barn.jpg",
+  "replaced_by": null,
+  "also": [
+   "https://lostumass.omeka.net/items/show/21",
+   "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0"
+  ]
+ },
+ "toa-3512": {
+  "verdict": "replaced",
+  "confidence": "high",
+  "reason": "Taken down in 2015 and rebuilt about 20 m to the west and 6 m to the south as part of the Physical Sciences Building; the rebuilt one has its own record, ma-115466_905263.",
+  "source": "https://www.umass.edu/news/article/video-west-experiment-station-reborn-part",
+  "replaced_by": "West Experiment Station (rebuilt) and Physical Sciences Building",
+  "also": [
+   "https://www.massachusetts.edu/news/gov-charlie-baker-celebrates-opening-physical-sciences-building-umass-amherst",
+   "https://www.openstreetmap.org/way/217056244"
+  ]
+ },
+ "toa-10765": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Durfee Conservatory.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243405"
+  ]
+ },
+ "toa-10813": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as UMass Parking Services.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/149698358"
+  ]
+ },
+ "toa-10572": {
+  "verdict": "gone",
+  "confidence": "high",
+  "reason": "The garage of the University Apartments was part of the same demolition; the parking lot covers the ground.",
+  "source": "https://dailycollegian.com/2009/10/university-apartments-to-be-demolished-next-month",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/483470167"
+  ]
+ },
+ "toa-10808": {
+  "verdict": "replaced",
+  "confidence": "high",
+  "reason": "This is the low annex of Draper Hall, not the hall; the university lists the annex as demolished, and the new engineering building stands 12 m away.",
+  "source": "https://www.umass.edu/sustainability/our-commitment/our-path-carbon-zero/progress-date",
+  "replaced_by": "Sustainable Engineering Laboratories",
+  "also": [
+   "https://en.wikipedia.org/wiki/Draper_Hall_Annex",
+   "https://www.openstreetmap.org/way/1554362478"
+  ]
+ },
+ "toa-10406": {
+  "verdict": "replaced",
+  "confidence": "high",
+  "reason": "Part of the Lincoln Apartments of 1958, which the university lists as demolished; the Fieldstone student housing now stands on the site.",
+  "source": "https://www.umass.edu/sustainability/our-commitment/our-path-carbon-zero/progress-date",
+  "replaced_by": "Fieldstone (Fieldstone Slate and Fieldstone Artisan)",
+  "also": [
+   "https://www.high-profile.com/expediting-a-project-schedule-to-upgrade-student-and-family-housing-at-umass-amherst/",
+   "https://www.openstreetmap.org/way/1283066726",
+   "https://www.openstreetmap.org/way/1290335063"
+  ]
+ },
+ "toa-10743": {
+  "verdict": "gone",
+  "confidence": "high",
+  "reason": "The horse barn of 1894 was taken down and rebuilt in part at the Agricultural Learning Center on North Pleasant Street, about 1 km to the north.",
+  "source": "https://dailycollegian.com/2017/09/historical-horse-barn-relocated-to-agricultural-learning-center",
+  "replaced_by": null,
+  "also": [
+   "https://www.umass.edu/news/article/historic-horse-barn-rebuilt-agricultural",
+   "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0"
+  ]
+ },
+ "toa-10763": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Photography Laboratory.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/147156739"
+  ]
+ },
+ "toa-10756": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Steam and Condensate Building.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/147156728"
+  ]
+ },
+ "toa-10474": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Iota Gamma Upsilon.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243155"
+  ]
+ },
+ "toa-10811": {
+  "verdict": "gone",
+  "confidence": "high",
+  "reason": "Hatch Laboratory was demolished in August 2024; the ground is a building site beside the new engineering building.",
+  "source": "https://gazettenet.com/?p=16402",
+  "replaced_by": null,
+  "also": [
+   "https://www.umass.edu/sustainability/our-commitment/our-path-carbon-zero/progress-date",
+   "https://www.openstreetmap.org/way/1298643227"
+  ]
+ },
+ "toa-10439": {
+  "verdict": "replaced",
+  "confidence": "high",
+  "reason": "Part of the Lincoln Apartments of 1958, which the university lists as demolished; the Fieldstone student housing now stands on the site.",
+  "source": "https://www.umass.edu/sustainability/our-commitment/our-path-carbon-zero/progress-date",
+  "replaced_by": "Fieldstone (Fieldstone Slate and Fieldstone Artisan)",
+  "also": [
+   "https://www.high-profile.com/expediting-a-project-schedule-to-upgrade-student-and-family-housing-at-umass-amherst/",
+   "https://www.openstreetmap.org/way/1283066726",
+   "https://www.openstreetmap.org/way/1290335063"
+  ]
+ },
+ "toa-10433": {
+  "verdict": "replaced",
+  "confidence": "high",
+  "reason": "Part of the Lincoln Apartments of 1958, which the university lists as demolished; the Fieldstone student housing now stands on the site.",
+  "source": "https://www.umass.edu/sustainability/our-commitment/our-path-carbon-zero/progress-date",
+  "replaced_by": "Fieldstone (Fieldstone Slate and Fieldstone Artisan)",
+  "also": [
+   "https://www.high-profile.com/expediting-a-project-schedule-to-upgrade-student-and-family-housing-at-umass-amherst/",
+   "https://www.openstreetmap.org/way/1283066726",
+   "https://www.openstreetmap.org/way/1290335063"
+  ]
+ },
+ "toa-3492": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "OpenStreetMap has a building of the same shape, drawn in April 2026 from 2025 aerial photos, 3 m from the record.",
+  "source": "https://www.openstreetmap.org/way/1495881291",
+  "replaced_by": null,
+  "also": [
+   "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0"
+  ]
+ },
+ "toa-10356": {
+  "verdict": "replaced",
+  "confidence": "high",
+  "reason": "Part of the Lincoln Apartments of 1958, which the university lists as demolished; the Fieldstone student housing now stands on the site.",
+  "source": "https://www.umass.edu/sustainability/our-commitment/our-path-carbon-zero/progress-date",
+  "replaced_by": "Fieldstone (Fieldstone Slate and Fieldstone Artisan)",
+  "also": [
+   "https://www.high-profile.com/expediting-a-project-schedule-to-upgrade-student-and-family-housing-at-umass-amherst/",
+   "https://www.openstreetmap.org/way/1283066726",
+   "https://www.openstreetmap.org/way/1290335063"
+  ]
+ },
+ "toa-10418": {
+  "verdict": "replaced",
+  "confidence": "high",
+  "reason": "Part of the Lincoln Apartments of 1958, which the university lists as demolished; the Fieldstone student housing now stands on the site.",
+  "source": "https://www.umass.edu/sustainability/our-commitment/our-path-carbon-zero/progress-date",
+  "replaced_by": "Fieldstone (Fieldstone Slate and Fieldstone Artisan)",
+  "also": [
+   "https://www.high-profile.com/expediting-a-project-schedule-to-upgrade-student-and-family-housing-at-umass-amherst/",
+   "https://www.openstreetmap.org/way/1283066726",
+   "https://www.openstreetmap.org/way/1290335063"
+  ]
+ },
+ "ma-114827_905003": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, digitised from 2019 aerial photos, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/678515394"
+  ]
+ },
+ "toa-10271": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217242993"
+  ]
+ },
+ "toa-10610": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Theta Chi.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243680"
+  ]
+ },
+ "toa-10607": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as International Programs Office.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217242996"
+  ]
+ },
+ "toa-3605": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Montague House.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217244549"
+  ]
+ },
+ "toa-3565": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217244652"
+  ]
+ },
+ "toa-3683": {
+  "verdict": "unknown",
+  "confidence": "low",
+  "reason": "The state layer has no building here now, but OpenStreetMap keeps an outline that was copied from an older state of that same layer; no notice was found.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217244327"
+  ]
+ },
+ "toa-10787": {
+  "verdict": "replaced",
+  "confidence": "high",
+  "reason": "The research greenhouse of the College of Natural Sciences, built in 2011, covers more than half of this outline.",
+  "source": "https://www.openstreetmap.org/way/147156713",
+  "replaced_by": "CNS Research and Education Greenhouse",
+  "also": [
+   "https://www.umass.edu/natural-sciences/research/greenhouses",
+   "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0"
+  ]
+ },
+ "toa-10381": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243027"
+  ]
+ },
+ "toa-10784": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/147156719"
+  ]
+ },
+ "toa-10636": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/213384290"
+  ]
+ },
+ "toa-4546": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/149698364"
+  ]
+ },
+ "toa-10284": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217242447"
+  ]
+ },
+ "toa-10279": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243703"
+  ]
+ },
+ "toa-10107": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217244725"
+  ]
+ },
+ "toa-10528": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217242702"
+  ]
+ },
+ "toa-10819": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241393"
+  ]
+ },
+ "toa-10029": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217244682"
+  ]
+ },
+ "toa-3514": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241484"
+  ]
+ },
+ "toa-9502": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241426"
+  ]
+ },
+ "toa-9497": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217242522"
+  ]
+ },
+ "toa-9156": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243871"
+  ]
+ },
+ "toa-10032": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as M&T Bank.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217242712"
+  ]
+ },
+ "toa-9495": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241736"
+  ]
+ },
+ "toa-9239": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243199"
+  ]
+ },
+ "toa-9608": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as The Evergreens.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241884"
+  ]
+ },
+ "toa-9275": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241585"
+  ]
+ },
+ "toa-9492": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Amherst Inn.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241630"
+  ]
+ },
+ "toa-9433": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243852"
+  ]
+ },
+ "toa-9782": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241563"
+  ]
+ },
+ "toa-9612": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243946"
+  ]
+ },
+ "toa-9399": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217242387"
+  ]
+ },
+ "toa-9419": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217242007"
+  ]
+ },
+ "toa-9339": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243695"
+  ]
+ },
+ "toa-9415": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217244003"
+  ]
+ },
+ "toa-9711": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243258"
+  ]
+ },
+ "toa-9095": {
+  "verdict": "standing",
+  "confidence": "high",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and OpenStreetMap shows it as Grosvenor House.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217242254"
+  ]
+ },
+ "toa-9514": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217241540"
+  ]
+ },
+ "toa-9207": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243670"
+  ]
+ },
+ "toa-9431": {
+  "verdict": "standing",
+  "confidence": "medium",
+  "reason": "The state roof outlines, checked against aerial photos up to spring 2025, have a building of this shape here, and so does OpenStreetMap.",
+  "source": "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Building_Structures/FeatureServer/0",
+  "replaced_by": null,
+  "also": [
+   "https://www.openstreetmap.org/way/217243223"
+  ]
+ }
+}
