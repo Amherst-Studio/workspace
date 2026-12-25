@@ -8,7 +8,7 @@ TODAY=dict(mass=1490,com=(0,.393,.05),inertia=(2020,2450,690),damping=.018,spin_
   torque=1070,reverse_torque=510,fade=47,reverse_fade=10,throttle_rate=5.4,brake=1930,hand_all=890,hold=1200,analog_brake=False,
   rack=(5.2,2.1,6.55,1.44,3.92),steer_gain=10.4,steer_soft=28,steer_extra=2.1,steer_min=4.6,steer_max=35,counter=.6,catch=1.3,spin=4.5,
   grip_x=.96,grip_y=(1.17,1.23),load_fall=.12,load_ref=(3650,3650),load_max=14000,peak_x=.11,peak_y=.14,shape=1.42,relax_x=.11,relax_y=.24,
-  rest_damping=8000,rest_load=2000,lat_height=.03,traction=(.17,.42),traction_control=True,abs=.14,shift_gap=1.505,coast=(58,190),governor=0,power=0)
+  rest_damping=8000,rest_load=2000,lat_height=.03,traction=(.17,.42),traction_control=True,abs=.14,shift_gap=1.505,coast=(58,190),governor=0,power=0,stability=0)
 def today(name):
     T=dict(TODAY)
     if name=='coupe':
@@ -31,7 +31,7 @@ CLASS={
    rev=(700,6700,2200),gears=(14,23,33,44,53,62,72,85),fit=dict(t60=7.9,mark=(100,20.5),top=133,limited=True,turn=37.4,skid=.88,stop70=175)),
  'suv':dict(rollout=FT,kg=3690*LB+80,size=(4.6,1.865,1.7),wheelbase=105.9*INCH,track=(1.60,1.62),front=.58,cg=.66,hz=(1.4,1.55),zeta=.5,lean=5.2,cda=.83,wheel=(.369,26),driven=(.75,.25),lat=8.8,
    rev=(700,6800,2200),gears=(14,23,33,44,53,62,72,85),fit=dict(t60=8.0,mark=(88,16.3),top=120,limited=True,turn=37.4,skid=.82,stop70=175),guess=('skid','stop70','top')),
- 'pickup':dict(rollout=FT,shift=.075,kg=4721*LB+80,size=(5.89,2.03,1.92),wheelbase=145*INCH,track=(1.717,1.717),front=.58,cg=.70,hz=(1.4,1.8),zeta=.5,lean=5.0,cda=1.25,wheel=(.405,34),driven=(0,1),lat=8.2,
+ 'pickup':dict(stability=12.,rollout=FT,shift=.075,kg=4721*LB+80,size=(5.89,2.03,1.92),wheelbase=145*INCH,track=(1.717,1.717),front=.58,cg=.70,hz=(1.4,1.8),zeta=.5,lean=5.0,cda=1.25,wheel=(.405,34),driven=(0,1),lat=8.2,
    rev=(650,6000,1900),gears=(11,18,25,30,36,44,52,60,70),fit=dict(t60=5.9,mark=(100,14.8),top=103,limited=True,turn=47.8,skid=.79,stop70=167)),
  'van':dict(rollout=FT,kg=5423*LB+80,size=(5.98,2.06,2.52),wheelbase=147.6*INCH,track=(1.732,1.743),front=.56,cg=.86,hz=(1.4,1.8),zeta=.5,lean=5.6,cda=1.55,wheel=(.356,30),driven=(0,1),lat=6.8,
    rev=(700,6000,2000),gears=(12.5,22,33,44,56,70),fit=dict(t60=6.8,mark=(90,15.3),top=100,limited=True,turn=47.8,skid=.60,stop70=171),guess=('top',)),
@@ -57,6 +57,6 @@ def make(name,torque=1000.,power=1e5,grip_x=1.,grip_y=1.,lock=36.,drag=None):
       torque=torque,reverse_torque=torque*.45,fade=1e6,power=power,reverse_fade=8.,throttle_rate=5.4 if m<4000 else 3.,brake=1.5*m*g*R/4,brake_share=(1.25,.85),hand=(0,1.75*F[1]*R),hand_all=.6*m*R,hold=2.2*m*R,coast=(.108*m*R,.35*m*R),analog_brake=True,
       steer_gain=lat,steer_soft=clamp(wb*lat/math.tan(math.radians(lock+1))-8,6,28),steer_extra=1.2 if m<4000 else .6,steer_min=max(1.4,math.degrees(math.atan(wb*lat/42**2))),steer_max=lock,rack=TODAY['rack'] if m<4000 else (4.,1.7,4.6,1.1,2.8),
       grip_x=grip_x,grip_y=(1.17*grip_y,1.23*grip_y),load_ref=F,load_max=4*max(F),relax_x=.11*R/.36,relax_y=.24*R/.36,rest_damping=8000*m/1490,rest_load=.55*min(F),
-      idle=idle,redline=red,cruise_up=cruise,shift_cut=c.get('shift',.195 if m<4000 else .345),peak=1.08,peak_at=.65,fall=.5,launch=.82 if m<4000 else .9,gears=c['gears'],reverse_top=9.,
+      stability=c.get('stability',4. if re>.5 else 0),traction=(.14,.17),idle=idle,redline=red,cruise_up=cruise,shift_cut=c.get('shift',.195 if m<4000 else .345),peak=1.08,peak_at=.65,fall=.5,launch=.82 if m<4000 else .9,gears=c['gears'],reverse_top=9.,
       governor=c['fit']['top']*MPH+.3 if c['fit'].get('limited') else 0)
     return T

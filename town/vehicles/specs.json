@@ -117,6 +117,7 @@
     ],
     "governor": 0,
     "power": 0,
+    "stability": 0,
     "idle": 780,
     "redline": 6500,
     "cruise_up": 2500,
@@ -279,6 +280,7 @@
     ],
     "governor": 0,
     "power": 0,
+    "stability": 0,
     "idle": 950,
     "redline": 7600,
     "cruise_up": 3000,
@@ -430,8 +432,8 @@
     "rest_load": 1711.05,
     "lat_height": 0.03,
     "traction": [
-     0.17,
-     0.42
+     0.14,
+     0.17
     ],
     "traction_control": true,
     "abs": 0.14,
@@ -442,6 +444,7 @@
     ],
     "governor": 59.7563,
     "power": 108515.0,
+    "stability": 0,
     "sockets": [
      [
       0.795,
@@ -550,8 +553,8 @@
      1,
      0
     ],
-    "torque": 494.448,
-    "reverse_torque": 222.502,
+    "torque": 487.549,
+    "reverse_torque": 219.397,
     "fade": 1000000.0,
     "reverse_fade": 8.0,
     "throttle_rate": 5.4,
@@ -594,8 +597,8 @@
     "rest_load": 1429.96,
     "lat_height": 0.03,
     "traction": [
-     0.17,
-     0.42
+     0.14,
+     0.17
     ],
     "traction_control": true,
     "abs": 0.14,
@@ -606,6 +609,7 @@
     ],
     "governor": 0,
     "power": 55499.1,
+    "stability": 0,
     "sockets": [
      [
       0.7565,
@@ -755,8 +759,8 @@
     "rest_load": 1987.09,
     "lat_height": 0.03,
     "traction": [
-     0.17,
-     0.42
+     0.14,
+     0.17
     ],
     "traction_control": true,
     "abs": 0.14,
@@ -767,6 +771,7 @@
     ],
     "governor": 53.9448,
     "power": 113076.0,
+    "stability": 0,
     "sockets": [
      [
       0.8,
@@ -919,8 +924,8 @@
     "rest_load": 2516.97,
     "lat_height": 0.03,
     "traction": [
-     0.17,
-     0.42
+     0.14,
+     0.17
     ],
     "traction_control": true,
     "abs": 0.14,
@@ -930,7 +935,8 @@
      314.883
     ],
     "governor": 46.3451,
-    "power": 213551.0,
+    "power": 211877.0,
+    "stability": 12.0,
     "sockets": [
      [
       0.8585,
@@ -1040,8 +1046,8 @@
      1,
      0
     ],
-    "torque": 1150.28,
-    "reverse_torque": 517.624,
+    "torque": 1118.4,
+    "reverse_torque": 503.281,
     "fade": 1000000.0,
     "reverse_fade": 8.0,
     "throttle_rate": 5.4,
@@ -1084,8 +1090,8 @@
     "rest_load": 3014.79,
     "lat_height": 0.03,
     "traction": [
-     0.17,
-     0.42
+     0.14,
+     0.17
     ],
     "traction_control": true,
     "abs": 0.14,
@@ -1096,6 +1102,7 @@
     ],
     "governor": 45.004,
     "power": 183925.0,
+    "stability": 4.0,
     "sockets": [
      [
       0.866,
@@ -1246,8 +1253,8 @@
     "rest_load": 1569.79,
     "lat_height": 0.03,
     "traction": [
-     0.17,
-     0.42
+     0.14,
+     0.17
     ],
     "traction_control": true,
     "abs": 0.14,
@@ -1258,6 +1265,7 @@
     ],
     "governor": 0,
     "power": 84792.2,
+    "stability": 0,
     "sockets": [
      [
       0.765,
@@ -1403,8 +1411,8 @@
     "rest_load": 3028.83,
     "lat_height": 0.03,
     "traction": [
-     0.17,
-     0.42
+     0.14,
+     0.17
     ],
     "traction_control": true,
     "abs": 0.14,
@@ -1415,6 +1423,7 @@
     ],
     "governor": 66.4619,
     "power": 226928.0,
+    "stability": 4.0,
     "sockets": [
      [
       0.85,
@@ -1569,8 +1578,8 @@
     "rest_load": 5726.79,
     "lat_height": 0.03,
     "traction": [
-     0.17,
-     0.42
+     0.14,
+     0.17
     ],
     "traction_control": true,
     "abs": 0.14,
@@ -1581,6 +1590,7 @@
     ],
     "governor": 35.1691,
     "power": 178937.0,
+    "stability": 4.0,
     "sockets": [
      [
       0.88138,
@@ -1731,8 +1741,8 @@
     "rest_load": 23127.4,
     "lat_height": 0.03,
     "traction": [
-     0.17,
-     0.42
+     0.14,
+     0.17
     ],
     "traction_control": true,
     "abs": 0.14,
@@ -1743,6 +1753,7 @@
     ],
     "governor": 30.6987,
     "power": 267069.0,
+    "stability": 4.0,
     "sockets": [
      [
       1.09042,
@@ -1892,8 +1903,8 @@
     "rest_load": 13117.8,
     "lat_height": 0.03,
     "traction": [
-     0.17,
-     0.42
+     0.14,
+     0.17
     ],
     "traction_control": true,
     "abs": 0.14,
@@ -1904,6 +1915,7 @@
     ],
     "governor": 29.3576,
     "power": 166252.0,
+    "stability": 4.0,
     "sockets": [
      [
       1.08839,

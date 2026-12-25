@@ -50,3 +50,26 @@ def swerve(T,mph,way=1.):
         t=i*DT;s.step(0,way if t<1 else -way if t<2.2 else 0);up=sum(not w.grounded for w in s.d.wheels);air=max(air,up);roll=max(roll,abs(s.roll));slip=max(slip,abs(s.beta))
         if t>2.2 and calm is None and abs(s.b.w[1])<.05 and abs(s.beta)<2:calm=t-2.2
     return dict(roll=roll,air=air,slip=slip,calm=calm)
+def park(T,slope=.12,roll=0.):
+    """Hands off on a hill for 10 s after 3 s of settling; roll: speed at the start. -> creep, mm/s"""
+    n=unit((0,1,-slope));s=Sim(T,lambda x,z:(z*slope,n,ASPHALT),settle=0);a=-atan(slope)/2;s.b.rot=(sin(a),0.,0.,cos(a));s.b.v=mul(turn(s.b.rot,(0,0,1)),roll);p=None
+    for i in range(1300):
+        s.step()
+        if i==299:p=s.b.pos
+    return math.dist(p,s.b.pos)*100
+def kerb(T,h=.12,v=8.):
+    """Straight up a kerb without the ramp a real tyre makes of it, softened to 20 cm. -> yaw, worst pitch, height afterwards minus h"""
+    n=unit((0,1,-h/.2));s=Sim(T,lambda x,z:((0. if z<20 else h if z>20.2 else (z-20)*h/.2),(n if 20<=z<=20.2 else (0,1,0)),ASPHALT));s.push(v);pitch=0
+    for _ in range(600):s.step(.2);pitch=max(pitch,abs(s.pitch))
+    return abs(s.yaw),pitch,s.b.pos[1]-h
+def handbrake_turn(T,mph=35):
+    """Full lock and handbrake for 1.5 s, then let go. -> yaw turned, wheels in the air, roll"""
+    s=Sim(T);s.push(mph*MPH);y=0;last=s.yaw;air=roll=0
+    for i in range(450):
+        s.step(0,1 if i<150 else 0,i<150);y+=(s.yaw-last+180)%360-180;last=s.yaw;air=max(air,sum(not w.grounded for w in s.d.wheels));roll=max(roll,abs(s.roll))
+    return y,air,roll
+def power_bend(T,wet=0.):
+    """Full throttle in a tight bend from 16 mph for 4 s. -> worst slide angle, degrees"""
+    s=Sim(T);s.wet=wet;s.push(7);b=0
+    for _ in range(400):s.step(1,.8);b=max(b,abs(s.beta))
+    return b

@@ -42,7 +42,7 @@ namespace Amherst {
         public string Name;public float Mass;public Vec Com,Inertia;public float Damping,SpinDamping,Drag;
         public float[] Spring,Damper,Rest,Travel,Bar,WheelMass,AxleInertia,Drive,BrakeShare,Hand,SteerAxles,GripY,LoadRef,Traction,Coast,Gears,Radius,Rack;
         public float StrutHeight,Torque,ReverseTorque,Fade,ReverseFade,ThrottleRate,Brake,HandAll,Hold,SteerGain,SteerSoft,SteerExtra,SteerMin,SteerMax,Counter,Catch,Spin,GripX,LoadFall,LoadMax,PeakX,PeakY,Shape,RelaxX,RelaxY,
-            RestDamping,RestLoad,LatHeight,Abs,ShiftGap,Governor,Power,Idle,Redline,CruiseUp,ShiftCut,Peak,PeakAt,Fall,Launch,ReverseTop;
+            RestDamping,RestLoad,LatHeight,Abs,ShiftGap,Governor,Power,Stability,Idle,Redline,CruiseUp,ShiftCut,Peak,PeakAt,Fall,Launch,ReverseTop;
         public bool AnalogBrake,TractionControl;public Vec[] Sockets;
     }
     public static class Tyre {
@@ -139,6 +139,7 @@ namespace Amherst {
             if(hand)brake=MathF.Max(brake,T.HandAll);
             if(torque>0&&Box.Gear>0)torque*=Box.Pull(v);
             if(torque>0&&T.Governor>0)torque*=Num.Sat((T.Governor-v)/.6f);
+            if(T.Stability>0&&!hand)torque*=Num.Sat(1-(MathF.Abs(slide)-T.Stability)/6);  // stability control: less engine in a slide
             if(gas==0&&!hand&&v>=.5f)brake=Box.Coast();
             b.Force+=b.Velocity*(-T.Drag*b.Velocity.Length);bool down=false;float h=dt/Sub;
             for(int i=0;i<Wheels.Length;i++){                                        // spring travel for the anti-roll bars: where the body is now over the contact it had

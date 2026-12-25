@@ -119,6 +119,7 @@ class Drive:
         if hand:brake=max(brake,T['hand_all'])
         if torque>0 and s.box.gear>0:torque*=s.box.pull(v)
         if torque>0 and T['governor']:torque*=sat((T['governor']-v)/.6)
+        if T['stability'] and not hand:torque*=sat(1-(abs(slide)-T['stability'])/6)   # stability control: less engine in a slide
         if gas==0 and not hand and v>=.5:brake=s.box.coast()
         speed=sqrt(dot(b.v,b.v));b.force=add(b.force,b.v,-T['drag']*speed);wheels=s.wheels;S=T['sockets'];down=False;h=dt/SUB
         for i,w in enumerate(wheels):                                          # spring travel for the anti-roll bars: where the body is now over the contact it had
