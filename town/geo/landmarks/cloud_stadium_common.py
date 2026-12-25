@@ -89,7 +89,7 @@ class Stand:
             K=[0,9,19,len(s.seat)-1]
             for a in s.aisles:
                 J=[k for k in K if not(no and no(a,k))]
-                for p,q in zip(J,J[1:]):s.sweep([(s.ris[p],s.seat[p]+.09),(s.ris[q]+.2,s.seat[q]+.09)],a-w,a+w,shade(CON,.95),split=False,close=False)
+                for p,q in zip(J,J[1:]):s.sweep([(s.on(s.ris[p],a,a0,a1),s.seat[p]+.1),(s.on(s.ris[q],a,a0,a1)+.2,s.seat[q]+.1)],a-w,a+w,shade(CON,.95),split=False,close=False)
         if near:                                        # a half step in front of every riser in the aisles
             for a in s.aisles:
                 for k in range(len(s.seat)):
@@ -98,7 +98,7 @@ class Stand:
                     s.sweep([(r-.345,h+.004),(r-.28,h+.004)],a-w+.02,a+w-.02,'#c0b98f','paint',split=False,close=False)
     def frame(s,a,cols,g,w=.5,depth=.95,z_low=None):
         """Raker beam with columns under it. cols: r of the columns."""
-        K=[0,7,14,21,len(s.ris)-1];T=[(s.front+.5,s.walk-.17),(s.ris[0]-.3,s.walk-.17)]+[(s.ris[k]+.1,s.lev[k]-.1) for k in K[1:]]+[(s.back-.35,s.top-.3)]
+        K=[0,7,14,21,len(s.ris)-1] if s.lod==0 else [0,14,len(s.ris)-1];T=[(s.front+.5,s.walk-.17),(s.ris[0]-.3,s.walk-.17)]+[(s.ris[k]+.1,s.lev[k]-.1) for k in K[1:]]+[(s.back-.35,s.top-.3)]
         D=[.45,.75]+[depth]*(len(K)-1)+[.7];low=[(r,z-d) for (r,z),d in zip(T,D)]
         for (p,q),(e,f) in zip(zip(T,T[1:]),zip(low,low[1:])):
             s.side_face(a-w/2,-1,[p,q,f,e],CON2);s.side_face(a+w/2,1,[p,q,f,e],CON2)
@@ -143,7 +143,7 @@ class Stand:
                 x=r0
                 for p,q in sorted((h[0],h[1]) for h in gaps if h[2]<z and (h[3] is None or h[3]>z))+[(r1,r1)]:
                     if p-x>.1:s.side_face(a+out*.0065,out,[(x,z-.02),(p,z-.02),(p,z+.02),(x,z+.02)],JNT)
-                    x=q
+                    x=max(x,q)
         def b(r0,r1,d,z0,z1,c,sl):s.box(r0,r1,min(a-out*.05,a+out*d),max(a-out*.05,a+out*d),z0,z1,c,sl,'s' if out>0 else 'n',split=False)
         if door is not None:
             G=g(door,a);b(door-.6,door+.6,.05,G-.3,G+2.25,'#4c5051','metal');s.side_face(a+out*.056,out,[(door-.5,G+.02),(door+.5,G+.02),(door+.5,G+2.15),(door-.5,G+2.15)],'#5d6b70','metal');s.side_face(a+out*.062,out,[(door+.34,G+1),(door+.39,G+1),(door+.39,G+1.13),(door+.34,G+1.13)],'#b8b8b0','metal')
@@ -190,16 +190,16 @@ class Stand:
         s.box(rb-.42,rb-.05,a0+.4,a1-.4,g(rb,a0)+.42,g(rb,a0)+.48,SEATS,'metal',split=False)
         for k in range(7):s.post(rb-.23,a0+.6+(a1-a0-1.2)*k/6,g(rb,a0)-.4,g(rb,a0)+.43,.08,STEEL)
         s.box(rb-.03,rb,a0+.1,a1-.1,g(rb,a0)-.4,zb-t-.03,'#75797a','metal_panel',split=False)
-    def pole(s,r,a,g,top=33.,cross=True,low=None):
+    def pole(s,r,a,g,top=33.,L=2.2,n_=6,tiers=3,low=None):
         """Floodlight mast: tapered steel tube, cross bars and a bank of lamps that looks at the field."""
         n=8 if s.lod==0 else 4;y=s.y(a);s.m.tube((r,y,g-1.),(r,y,top-.3),.42,.17,n=n,slot='metal',color=STEEL,caps=False)
-        if s.lod==0:s.m.lathe([(.75,g-1.),(.75,g+.35),(.42,g+.4)],n=8,center=(r,y),slot='concrete',color=CON3,smooth=False)
-        L=2.2;Z=[top-2.9,top-1.75,top-.6]
+        if s.lod==0:s.m.lathe([(.62,g-1.),(.62,g+.35),(.42,g+.4)],n=8,center=(r,y),slot='concrete',color=CON3,smooth=False)
+        Z=[top-.6-1.15*k for k in range(tiers)][::-1]
         if s.lod:s.box(r-.55,r-.15,a-L,a+L,Z[0]-.3,Z[-1]+.4,'#8c9091','metal',split=False);return
         for z in Z:
             s.box(r-.3,r-.18,a-L,a+L,z-.06,z+.06,STEEL,'metal',split=False)
-            for k in range(6):
-                x=a-L+.3+(2*L-.6)*k/5;s.sweep([(r-.75,z-.02),(r-.62,z+.48),(r-.3,z+.3),(r-.42,z-.12)],x-.24,x+.24,['#d9d6c6','#6d7173','#6d7173','#6d7173'],'metal','sn',False)
+            for k in range(n_):
+                x=a-L+.3+(2*L-.6)*k/(n_-1);s.sweep([(r-.75,z-.02),(r-.62,z+.48),(r-.3,z+.3),(r-.42,z-.12)],x-.24,x+.24,['#d9d6c6','#6d7173','#6d7173','#6d7173'],'metal','sn',False)
         if low:s.box(r-.7,r+.7,a-.8,a+.8,low,low+.12,STEEL,'metal',split=False);s.box(r-.7,r-.45,a-.6,a+.6,low+.12,low+1.5,'#6d7173','metal',split=False)
     def room(s,r0,r1,a0,a1,h,g,out=1,wall='#99948a',kind='stall'):
         """Block-built room in the open space under the rows. out: the side its openings look to."""
