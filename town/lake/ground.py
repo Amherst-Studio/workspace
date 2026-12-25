@@ -167,9 +167,10 @@ def far(k):
     C = np.asarray(im); on = np.zeros((y1 - y0, x1 - x0), bool)
     for i, j in k:
         if x0 <= i < x1 and y0 <= j < y1: on[j - y0, i - x0] = True
+    rim = np.zeros((h, w), bool)
     for a in range(h):                                                                                  # on the border of the strip the coarse grid takes the fine heights; the fine side is straightened below
         for b in range(w):
             x, y = int(X[a, b]), int(Y[a, b]); r, c = (y - GY) // 3, (x - GX) // 3
-            if any((x // 144 - p, y // 144 - q) in k for p in (0, 1 if x % 144 == 0 else 0) for q in (0, 1 if y % 144 == 0 else 0)): Z[a, b] = L['height'][r, c] * .01
-    R = np.random.default_rng(7); top = np.where(C == 1, 21, np.where(C == 2, 17, 0)) * (1 + .1 * ND.gaussian_filter(R.normal(0, 1, C.shape), 1) * 3); f = open(OUT + '/ground/far.bin', 'wb'); f.write(struct.pack('<4s6i', b'LKF1', x0 * 144, y0 * 144, w, h, 24, on.size)); f.write(np.round(Z * 20).astype('<i2').tobytes()); f.write(C.tobytes()); f.write(np.clip(np.round(top * 5), 0, 255).astype(np.uint8).tobytes()); f.write(on.astype(np.uint8).tobytes()); f.close(); np.savez_compressed(OUT + '/far.npz', x0=x0 * 144, y0=y0 * 144, height=Z.astype(np.float32), cover=C, top=top.astype(np.float32), strip=on)
+            if any((x // 144 - p, y // 144 - q) in k for p in (0, 1 if x % 144 == 0 else 0) for q in (0, 1 if y % 144 == 0 else 0)): Z[a, b] = L['height'][r, c] * .01; rim[a, b] = True
+    R = np.random.default_rng(7); top = np.where(C == 1, 21, np.where(C == 2, 17, 0)) * (1 + .1 * ND.gaussian_filter(R.normal(0, 1, C.shape), 1) * 3); top[rim] = 0; f = open(OUT + '/ground/far.bin', 'wb'); f.write(struct.pack('<4s6i', b'LKF1', x0 * 144, y0 * 144, w, h, 24, on.size)); f.write(np.round(Z * 20).astype('<i2').tobytes()); f.write(C.tobytes()); f.write(np.clip(np.round(top * 5), 0, 255).astype(np.uint8).tobytes()); f.write(on.astype(np.uint8).tobytes()); f.close(); np.savez_compressed(OUT + '/far.npz', x0=x0 * 144, y0=y0 * 144, height=Z.astype(np.float32), cover=C, top=top.astype(np.float32), strip=on)
 if __name__ == '__main__': main()

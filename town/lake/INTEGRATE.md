@@ -1,6 +1,6 @@
 # Putting Lake Wyola into the game
 
-Everything is new; no old map file changes. Coordinates are the game's: map metres, x east, **y south**, heights as in the game (USGS elevation less 95). The lake stands at **158.54**. Pictures: `../review/lake`.
+Everything is new; no old map file changes. Coordinates are the game's: map metres, x east, **y south**, heights as in the game (USGS elevation less 95). The lake stands at **158.54**. Pictures in `../review/lake`: `stretch_from_water`, `stretch_along_shore` (the place of LAKE.md), `beach`, `dam`, `boat_ramp`, `cove_with_reeds`, `road_through_wood`, `lakeview_road`, `from_the_air`, `boat_poses` (poses out of the simulation), `plan`. They come from a plain viewer (`view.py`), not from the game.
 
 ## Before anything else
 1. **The edge is not proven.** The repository has no heights or roads near y -8400, so the join is computed from the same survey the game uses. On the build Mac: cut out what `edge/REQUEST.md` lists, put it at `edge/edge.npz`, run `ground.py` (it bends the new ground to the old over 150 m) and `check.py`. Until then expect up to about 20 cm of step at y -9300.
@@ -11,7 +11,7 @@ Everything is new; no old map file changes. Coordinates are the game's: map metr
 |---|---|
 | `out/ground/height.bin` | `LKH1`, i32 cells; per cell i16 cell x, i16 cell y, 49 x 49 i16 in cm, rows southward, 3 m apart. Two triangles a square, split from north-east to south-west, as in the game. Lake bed included |
 | `out/ground/grading_add.bin` | between y -9300 and the old road end the ground exists already: these are **additions**, records as in `grading.bin` (i32 key, 48 x 48 i16 in mm). Add them where a key exists |
-| `out/ground/far.bin` | `LKF1`, i32 x0, y0, width, height, step 24, count; heights i16 in 5 cm, kind u8 (1 evergreen, 2 broadleaf, 3 water, 4 marsh), height of the wood u8 in 20 cm, then one u8 a cell: 1 = the fine strip is here, leave the square out. Hills to look at only |
+| `out/ground/far.bin` | `LKF1`, i32 x0, y0, width, height, step 24, count; heights i16 in 5 cm, kind u8 (1 evergreen, 2 broadleaf, 3 water, 4 marsh), height of the wood u8 in 20 cm, then one u8 a cell: 1 = the fine strip is here, leave the square out. Hills to look at only: draw them at height plus wood. On the border of the strip the wood is 0, so that they close on the ground |
 | `out/ground/surface.bin` | asphalt, concrete, gravel as half-metre fields, `GWK1` as in `town/geo/GEO.md` |
 | `out/ground/cover.bin` | `LKC1`, i32 cells, i32 72; per cell i16 x, i16 y, 72 x 72 u8 at 2 m: 0 wood floor, 1 meadow, 2 lawn, 3 marsh, 4 sand, 5 water, 6 yard, 7 bare |
 | `out/ground/trees.bin` | `LKT1`, i32 cells; per cell i16 x, i16 y, i32 first, i32 trees; then 12 bytes a tree: kind u8, seed u8, x and y u16 in cm from the cell's corner, height u16 cm, heading u16 (65536 a turn), rank u16 (0 the tallest). 40,488 trees, tallest first: draw the first n of a cell by distance. Kinds in the order of `cover.json` "trees", models in `town/flora/out3` |
@@ -47,7 +47,7 @@ cd town/geo && sh ../lake/rebuild.sh friend
 It moves the four houses, docks, boat, garden, path, cars and trees; hides the houses of the record that stood there; fits foundations, posts and stairs to the ground; and tests the result. The first place was chosen by a rule in `place.py` (room, slope, far from park, dam and ramp, fewest houses), **not** by comparing with real houses. The place needs about 90 m of shore and 47 m of depth. Then run `./run.sh py ../lake/boat/test_lake.py`: it tries whether the boat lies well at the new dock.
 
 ## Cost
-At most 105,000 near triangles in any 100 m square without trees (limit 120,000). A middle house has 2,800 with windows, the largest 10,800; far levels under 600. The heaviest items are reeds (412 near, 28 far): switch them at 40 m.
+At most 101,000 near triangles in any 100 m square without trees (limit 120,000). A middle house has 2,800 with windows, the largest 10,800; far levels under 600. The heaviest items are reeds (412 near, 28 far): switch them at 40 m.
 
 ## Tested, inferred, not proven
 - **Tested** (`check.py`): all 55 roads hang together; no crack against the far ground; no step or kink in the drive (steepest place 15 %); no house in water, on a road or in another; every wall reaches the ground; every dock starts dry and ends in 0.39 to 1.43 m of water; nothing stands in houses, on roads or in the lake; triangle limits; no names in the records.

@@ -32,7 +32,7 @@ def ground():
     for ax in (0, 1):
         s = np.abs(np.diff(H, axis=ax)); n = np.abs(np.diff(N, axis=ax)); m = ins[1:] & ins[:-1] if ax == 0 else ins[:, 1:] & ins[:, :-1]; w = np.argwhere(m & (s > 4) & (s > n + .8))
         for j, i in w[:4]: fail('a step in the ground', f'{s[j, i]:.1f} m in 3 m at ({X[i]:.0f}, {Y[j]:.0f})')
-    F = np.load(OUT + '/far.npz'); fh = F['height']; e = []                                                  # the rim runs straight between the 24 m vertices of the far ground
+    F = np.load(OUT + '/far.npz'); fh = F['height'] + F['top']; e = []                                                  # the rim runs straight between the 24 m vertices of the far ground
     for i, j in K:
         for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             if (i + di, j + dj) in K or (j + dj) * 144 > -9400: continue
@@ -81,7 +81,7 @@ def things(ROAD, B):
         q = Point(x, y); r = .4 if 'shrub' not in n else .1
         if len([k for k in BT.query(q.buffer(r), 'intersects')]): fail('a tree or shrub in a house', n, x, y)
         if len(RT.query(q, 'intersects')): fail('a tree or shrub on a road', n, x, y)
-        if LEVEL - g(x, y) > .35 and LAKE.buffer(-.5).contains(q): fail('a tree or shrub in the water', n, x, y)
+        if LEVEL - g(x, y) > .05 and LAKE.buffer(-.5).contains(q): fail('a tree or shrub in the water', n, x, y)
     T = np.load(OUT + '/cover.npz')['trees']; P = shapely.points(T[:, 1], T[:, 2]); hide = [Polygon(q2(p)) for p in L['clear']]; keep = ~np.any([shapely.contains(p, P) for p in hide], axis=0)
     for k, i in zip(*BT.query(P, 'dwithin', 1.2)) if len(P) else []: keep[k] and fail('a wild tree in a house', *np.round(T[k][1:3], 1), B[i][0])
     for k, i in zip(*RT.query(P, 'intersects')): keep[k] and fail('a wild tree on a road', *np.round(T[k][1:3], 1))
