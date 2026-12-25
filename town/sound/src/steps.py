@@ -18,6 +18,7 @@ HARD = {
     'wood': dict(snap=800, snapdb=-5, body=[(75, 160, 1, 55), (170, 420, 0, 38), (450, 1100, -9, 16), (1200, 2800, -19, 6)], width=2.4, grit=-28, band=(1200, 5000), specks=3, speck=(1500, 5000), few=7, creak=0.3),
     'stairs': dict(snap=1700, body=[(90, 210, -4, 13), (330, 950, -3, 9), (1100, 3600, -9, 5)], width=1.5, grit=-20, band=(1800, 7500), specks=14, speck=(2200, 7500), toe=1.0),
     'stairs_wood': dict(snap=900, snapdb=-4, body=[(95, 190, 2, 70), (200, 480, 0, 45), (520, 1300, -8, 18), (1400, 3000, -18, 6)], width=2.2, grit=-27, band=(1200, 5000), specks=3, speck=(1500, 5000), few=7, creak=0.45, toe=1.0),
+    'carpet': dict(snap=420, snapdb=-13, body=[(60, 140, 1, 24), (170, 380, -8, 12), (450, 900, -22, 5)], width=6.0, grit=-16, band=(500, 2600), specks=0, speck=(1500, 3000)),
 }
 # bits: collisions of a full step; pitch and decay (ms) of one; hush: smooth rub, dB and band; thud: the weight, dB
 LOOSE = {

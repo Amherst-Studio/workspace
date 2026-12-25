@@ -16,6 +16,20 @@
   "room":         {"rt60":0.45,"hf_ratio":0.6, "predelay_ms":3,  "tail_db":-12,"size":0.3, "low_cut_hz":120,"taps":[7,-10,-0.6, 11,-11,0.6, 17,-14,0.1],
                    "unity":{"decayTime":0.45,"decayHFRatio":0.6,"room":-900,"roomHF":-600,"reflections":-600,"reflectionsDelay":0.007,"reverb":-900,"reverbDelay":0.003,"diffusion":90,"density":100}},
   "hall":         {"rt60":2.1, "hf_ratio":0.55,"predelay_ms":20, "tail_db":-11,"size":1.35,"low_cut_hz":90, "taps":[23,-13,-0.6, 37,-14,0.6, 61,-16,0],
-                   "unity":{"decayTime":2.1,"decayHFRatio":0.55,"room":-800,"roomHF":-600,"reflections":-1000,"reflectionsDelay":0.023,"reverb":-700,"reverbDelay":0.02,"diffusion":100,"density":100}}
+                   "unity":{"decayTime":2.1,"decayHFRatio":0.55,"room":-800,"roomHF":-600,"reflections":-1000,"reflectionsDelay":0.023,"reverb":-700,"reverbDelay":0.02,"diffusion":100,"density":100}},
+  "room_tiled":  {"rt60":0.76,"hf_ratio":0.7,"predelay_ms":3,"tail_db":-10.5,"size":0.35,"low_cut_hz":130,"taps":[6, -9, -0.6, 10, -10, 0.6, 19, -13, 0.1],
+                   "unity":{"decayTime":0.76,"decayHFRatio":0.7,"room":-850,"roomHF":-600,"reflections":-650,"reflectionsDelay":0.006,"reverb":-850,"reverbDelay":0.003,"diffusion":90,"density":100}},
+  "room_books":  {"rt60":0.5,"hf_ratio":0.45,"predelay_ms":4,"tail_db":-14,"size":0.45,"low_cut_hz":120,"taps":[9, -13, -0.6, 15, -15, 0.6, 24, -18, 0.1],
+                   "unity":{"decayTime":0.5,"decayHFRatio":0.45,"room":-1100,"roomHF":-600,"reflections":-900,"reflectionsDelay":0.009,"reverb":-1100,"reverbDelay":0.004,"diffusion":90,"density":100}},
+  "room_diner":  {"rt60":0.92,"hf_ratio":0.65,"predelay_ms":4,"tail_db":-11,"size":0.5,"low_cut_hz":120,"taps":[8, -9, 0.1, 13, -12, -0.6, 27, -14, 0.6],
+                   "unity":{"decayTime":0.92,"decayHFRatio":0.65,"room":-850,"roomHF":-600,"reflections":-650,"reflectionsDelay":0.008,"reverb":-850,"reverbDelay":0.004,"diffusion":90,"density":100}},
+  "room_carpet": {"rt60":0.43,"hf_ratio":0.4,"predelay_ms":4,"tail_db":-16,"size":0.4,"low_cut_hz":120,"taps":[8, -14, 0.1, 15, -17, -0.6, 24, -19, 0.6],
+                   "unity":{"decayTime":0.43,"decayHFRatio":0.4,"room":-1300,"roomHF":-600,"reflections":-1100,"reflectionsDelay":0.008,"reverb":-1300,"reverbDelay":0.004,"diffusion":90,"density":100}},
+  "hall_dining": {"rt60":1.25,"hf_ratio":0.6,"predelay_ms":8,"tail_db":-11,"size":0.8,"low_cut_hz":110,"taps":[10, -11, 0.1, 21, -13, -0.7, 36, -15, 0.7],
+                   "unity":{"decayTime":1.25,"decayHFRatio":0.6,"room":-800,"roomHF":-600,"reflections":-600,"reflectionsDelay":0.01,"reverb":-800,"reverbDelay":0.008,"diffusion":90,"density":100}},
+  "hall_garage": {"rt60":2.1,"hf_ratio":0.65,"predelay_ms":7,"tail_db":-9,"size":0.85,"low_cut_hz":80,"taps":[11, -9, 0.1, 24, -11, -0.7, 31, -12, 0.7],
+                   "unity":{"decayTime":2.1,"decayHFRatio":0.65,"room":-700,"roomHF":-600,"reflections":-500,"reflectionsDelay":0.011,"reverb":-700,"reverbDelay":0.007,"diffusion":90,"density":100}},
+  "hall_library":{"rt60":1.05,"hf_ratio":0.45,"predelay_ms":8,"tail_db":-13,"size":0.8,"low_cut_hz":90,"taps":[13, -13, 0.1, 22, -15, -0.7, 33, -17, 0.7],
+                   "unity":{"decayTime":1.05,"decayHFRatio":0.45,"room":-1000,"roomHF":-600,"reflections":-800,"reflectionsDelay":0.013,"reverb":-1000,"reverbDelay":0.008,"diffusion":90,"density":100}}
  }
 }

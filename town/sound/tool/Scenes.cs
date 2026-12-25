@@ -12,7 +12,8 @@ static class Scenes
     public sealed class Scene{public string Name;public Action<Stage> Run;}
     public static readonly Scene[] All={
         S("01_home_street_8h",Home),S("02_downtown_noon",Downtown),S("03_alley_night",Alley),S("04_campus_between_classes",Campus),S("05_drive_home_to_downtown",Drive),
-        S("06_storm_in_the_woods",Storm),S("07_motorcycle_farm_fields",Motorcycle),S("08_cafe_from_the_rain",Cafe),S("09_pond_at_dusk",Pond),S("10_hard_drive_v8",Hard)};
+        S("06_storm_in_the_woods",Storm),S("07_motorcycle_farm_fields",Motorcycle),S("08_cafe_from_the_rain",Cafe),S("09_pond_at_dusk",Pond),S("10_hard_drive_v8",Hard),
+        S("11_boat_trip",BoatTrip),S("12_diner",Diner),S("13_garage",Garage),S("14_library",Library),S("15_traffic_jam",Jam)};
     static Scene S(string name,Action<Stage> run)=>new Scene{Name=name,Run=run};
     static Dictionary<string,float[]> routes;
     static Way Route(string name){lock(All){routes??=Json.Map(Json.Read(File.ReadAllText(Path.Combine(Folder(),"tool","routes.json")))).ToDictionary(p=>p.Key,p=>Json.List(p.Value).Select(v=>(float)(double)v).ToArray());return new Way(routes[name]);}}
@@ -180,5 +181,99 @@ static class Scenes
         var d=sim.Drive;w.Rpm=d.Box.Rpm;w.Idle=sim.T.Idle;w.Redline=sim.T.Redline;w.Load=d.Braking||d.Box.Cut>0?.03f:Dsp.Sat(MathF.Abs(d.Throttle)*.95f+.05f);w.Speed=sim.Speed;
         float f=0,b=0;for(int i=0;i<4;i++)if(i<2)f=MathF.Max(f,d.Wheels[i].Slide);else b=MathF.Max(b,d.Wheels[i].Slide);w.SlipFront=Dsp.Smooth(f,.9f,8);w.SlipRear=Dsp.Smooth(b,.9f,8);      // metres a second the rubber slides over the ground
         w.Heavy=MathF.Min(2,MathF.Pow(sim.T.Mass/1500,.35f));
+    }
+
+    // ---------- the lake ----------
+    static float[][] rides;
+    static float[][] Ride(int part){lock(All)rides??=File.ReadLines(Path.Combine(Folder(),"tool","ride.csv")).Where(l=>l[0]!='#').Select(l=>l.Split(',').Select(v=>float.Parse(v,System.Globalization.CultureInfo.InvariantCulture)).ToArray()).ToArray();return rides.Where(r=>(int)r[0]==part).ToArray();}
+    // One moment of a ride, turned by so many degrees about (fx,fy) and set down at (tx,ty).
+    static void Float(ref BoatState b,float[][] ride,float t,float turn=0,float fx=0,float fy=0,float tx=0,float ty=0){
+        float k=Dsp.Clamp(t*25-1,0,ride.Length-1.001f);int i=(int)k;float f=k-i;var p=ride[i];var q=ride[i+1];float L(int c)=>p[c]+(q[c]-p[c])*f;
+        float a=turn*MathF.PI/180,c=MathF.Cos(a),s=MathF.Sin(a),x=L(2)-fx,y=L(3)-fy;
+        b.Live=true;b.X=tx+x*c-y*s;b.Y=ty+x*s+y*c;b.Vx=L(11)*c-L(12)*s;b.Vy=L(11)*s+L(12)*c;b.Vz=L(13);b.Heading=(p[4]+turn)*MathF.PI/180;b.Rpm=L(5);b.Throttle=p[6];b.Gear=(int)p[7];b.Running=p[8]>0;b.Thrust=L(9);b.Wet=L(10);b.Aground=L(14);
+    }
+    static void BoatTrip(Stage s){
+        var w=s.W;w.District="Waterside";w.Month=10.4f;w.Fallen=.4f;w.Height=1.2f;
+        void Lake(float hour,float wind,float t){Air(s,hour,wind,t,2.6f);}
+        void InBoat(){w.X=w.Boat.X-MathF.Sin(w.Boat.Heading)*1.1f;w.Y=w.Boat.Y+MathF.Cos(w.Boat.Heading)*1.1f;w.Heading=w.Boat.Heading;}
+        // the ramp in the morning: the trailer rolls back, the boat slides off
+        const float rx=7122,ry=-11851;
+        void Ramp(float t){Lake(9.5f,2,t);w.Boat=new BoatState{Live=true,X=rx,Y=ry-1+.6f*MathF.Min(t,4.6f),Heading=0,Vy=.6f*Dsp.Sat((4.8f-t)/.8f),Trailer=t>.4f?(.6f+.25f*MathF.Sin(t*2))*Dsp.Sat((4.8f-t)/.8f):0};w.X=rx+3;w.Y=ry+1;w.Heading=-1.3f;}
+        s.Settle(Ramp);s.At(5.0f,()=>s.D.Once("boat/winch",rx,ry+1,.5f));s.At(6.3f,()=>s.D.Once("boat/launch",rx,ry+3,.1f));
+        s.Run(9,t=>{Ramp(t);Cut(s,t,0,9);});
+        // away from the friend's dock and out over the lake
+        var one=Ride(1);void Out(float t){Lake(10,6.5f,t);Float(ref w.Boat,one,t);w.Boat.Aboard=true;InBoat();}
+        s.Settle(t=>Out(0));s.Run(29,t=>{Out(t);Cut(s,t,0,29);});
+        // back: the last metres along the dock, one knock, the engine off, a foot on the boards
+        var two=Ride(2);void Back(float t){Lake(17,2.5f,t);Float(ref w.Boat,two,t+1.4f,65.7f,7302.3f,-12004,7374.02f,-12048.81f);w.Boat.Aboard=true;InBoat();}
+        s.Settle(t=>Back(0));s.At(9.6f,()=>s.D.Step("wood",Gait.Walk,1,w.X+1,w.Y,true));s.At(10.3f,()=>s.D.Step("wood",Gait.Walk,-1,w.X+1,w.Y,true));
+        s.Run(11.5f,t=>{Back(t);Cut(s,t,0,11.5f);});
+        // dusk on the dock
+        var last=w.Boat;last.Running=last.Aboard=false;last.Rpm=last.Vx=last.Vy=last.Vz=last.Thrust=last.Throttle=0;last.Gear=0;
+        void Dusk(float t){Lake(18.8f,1.6f,t);w.Boat=last;w.X=7378;w.Y=-12050.6f;w.Heading=-1.2f;w.Height=1.7f;}
+        s.Settle(Dusk);s.At(2.2f,()=>s.D.Once("lake/loon_wail",7120,-12180,.3f));s.At(6.8f,()=>s.D.Once("lake/peeper",7391,-12066,.3f));s.Run(10.5f,t=>{Dusk(t);Cut(s,t,0,10.5f);});
+    }
+    // ---------- rooms: the way in, a while inside ----------
+    static Way In(RoomInfo q,params float[] p){var o=new float[p.Length];for(int i=0;i<p.Length;i+=2)q.ToMap(p[i],p[i+1],out o[i],out o[i+1]);return new Way(o);}
+    static void Visit(Stage s,string name,float hour,float people,float[] path,Action<Stage,RoomInfo,Person> plan,float wind=2.6f){
+        var q=s.D.Rooms[name];var w=s.W;w.District="Downtown";var me=new Person{Own=true,Way=In(q,path),V=0};me.Surface=(x,y)=>q.Has(x,y)?null:"concrete";s.People.Add(me);
+        var road=In(q,-150,-9,150,-9);
+        for(int i=0;i<6;i++)s.Cars.Add(new Car{Way=(i&1)==0?road:road.Back(),S=20-i*46,V=9,Want=10+i%2,Kind=i==3?EngineKind.Six:EngineKind.Four});
+        bool now=false;float open=0;
+        void Each(float t){
+            Air(s,hour,wind,t,1.3f);Ears(s,me);bool inside=q.Has(me.X,me.Y);
+            if(inside!=now&&t>0){s.D.Door(q.DoorX,q.DoorY);open=1.6f;}now=inside;open-=Stage.Dt;w.DoorOpen=Dsp.Sat(open);
+            w.Ear=inside?Ear.Room:Ear.Outside;w.Room=inside?name:null;w.People=inside?(int)people:4;w.Talk=.7f;if(me.S>me.Way.Length-.2f)me.V=0;
+        }
+        s.At(.8f,()=>me.V=1.25f);plan(s,q,me);s.Settle(Each);s.Run(60,Each);
+    }
+    static void Diner(Stage s)=>Visit(s,"diner",9.2f,17,new[]{2f,-5,0,-2.5f,0,1,-1.4f,2.6f,.7f,3.2f},(t,q,me)=>{
+        // two others come in later; the jukebox gets a coin
+        t.At(9,()=>s.D.Run("room/griddle",40));t.At(6,()=>s.D.Run("room/jukebox",0));t.At(25,()=>s.D.Run("room/jukebox",40));t.At(40,()=>{s.D.Door(q.DoorX,q.DoorY);});
+        for(int i=0;i<2;i++){int k=i;var p=new Person{Way=In(q,-1.5f*k,-14-k,0,-1,0,1.2f,-4,2.9f,-6.2f,3),V=0,Surface=(x,y)=>q.Has(x,y)?null:"concrete"};s.People.Add(p);t.At(31,()=>p.V=1.3f);}
+    });
+    static void Garage(Stage s)=>Visit(s,"garage",10.4f,2,new[]{1.5f,-4,0,-2,0,1.2f,-1.6f,2.6f,-2.4f,4.2f},(t,q,me)=>{
+        t.At(6,()=>s.D.Run("room/compressor",0));t.At(17,()=>s.D.Run("room/compressor",16));
+        t.At(12,()=>{q.ToMap(-3.6f,5.6f,out float x,out float y);s.D.Once("room/impact",x,y,1.4f);s.D.Once("room/impact",x,y,1.4f,-1,1.9f);s.D.Once("room/clank",x,y,.1f,0,3.6f);});
+        t.At(38,()=>{q.ToMap(-3,6,out float x,out float y);s.D.Once("room/ratchet",x,y,1.3f);s.D.Once("room/ratchet",x,y,1.3f,0,1.3f);s.D.Once("room/airline",x,y,.7f,0,4);});
+        t.At(47,()=>me.V=-1);t.At(47.02f,()=>{me.Way=me.Way.Back();me.S=0;me.V=1.2f;});
+    });
+    static void Library(Stage s)=>Visit(s,"library",15.1f,9,new[]{-3f,-6,0,-2.5f,0,1.4f,-.6f,3.4f,-3.6f,4.6f},(t,q,me)=>{
+        t.At(16,()=>{q.ToMap(1.9f,4.1f,out float x,out float y);s.D.Once("room/page",x,y,.9f);});
+        t.At(34,()=>me.V=0);
+    },4.2f);
+    // ---------- a queue at a light, and somebody asleep at the green ----------
+    static void Jam(Stage s){
+        s.Walls=Walls.Of("downtown");var street=Route("downtown_through");var w=s.W;w.District="Downtown";const float line=322;const int n=13;
+        var me=new Person{Own=true,Way=Beside(street,268,330,7.8f),V=0,Surface=(x,y)=>"concrete"};s.People.Add(me);var minds=new Tempers(s.D);
+        var kinds=new[]{EngineKind.Four,EngineKind.Six,EngineKind.Four,EngineKind.Eight,EngineKind.Four,EngineKind.Diesel,EngineKind.Four,EngineKind.Six,EngineKind.Hybrid,EngineKind.Four,EngineKind.Four,EngineKind.Six,EngineKind.Four};
+        var why=new byte[n];var still=new float[n];var length=new float[n];var gone=new bool[n];float now=0;bool touched=false;
+        for(int i=0;i<n;i++){length[i]=kinds[i]==EngineKind.Diesel?11:4.7f;}
+        float at=line-2;
+        for(int i=0;i<n;i++){
+            int k=i;if(i<9){at-=0;}var c=new Car{Way=street,S=i<9?at:at-60-(i-9)*24,V=i<9?0:8,Kind=kinds[i]};at-=(i<9?length[i]+1.9f:0);still[i]=i<9?9+i*.4f:0;
+            c.Brain=me2=>{
+                bool red=now<9||now>35;float free=1e9f,ahead=0;why[k]=0;
+                for(int j=k-1;j>=0;j--)if(!gone[j]){free=s.Cars[j].S-length[j]-me2.S;ahead=s.Cars[j].V;why[k]=1;break;}
+                if(red&&me2.S<=line&&line-me2.S<free){free=line-me2.S+1.2f;ahead=0;why[k]=2;}
+                if(me2.S>line+2)gone[k]=true;
+                if(k==0&&now>=9&&now<27.5f){why[k]=0;return -3;}                 // green, and nobody at home
+                if(k==11&&now>34&&!touched&&free<40&&me2.V>.6f)return free<(me2.V-ahead)*(me2.V-ahead)/14.4f*.75f+.45f?-7.2f:me2.V<11?.8f:0;      // looks at the shop windows, then stands on the brake
+                float wish=k==11&&now>34?12.5f:9.5f,gap=MathF.Max(.3f,free-.4f),need=1.7f+me2.V*1.1f+me2.V*(me2.V-ahead)/3.6f,q=me2.V/wish,g=MathF.Max(0,need)/gap;
+                return Dsp.Clamp((kinds[k]==EngineKind.Diesel?.9f:1.7f)*(1-q*q*q*q-g*g),-6.5f,2);
+            };
+            s.Cars.Add(c);
+        }
+        var back=street.Back();for(int i=0;i<4;i++)s.Cars.Add(new Car{Way=back,S=30-i*60,V=8,Want=8.5f,Kind=i==2?EngineKind.Diesel:EngineKind.Four});
+        void Each(float t){
+            Air(s,17.2f,2.2f,t,1.9f);Ears(s,me);w.People=9;w.Talk=.5f;now=t;minds.Step(Stage.Dt);
+            for(int i=0;i<n;i++){
+                var c=s.Cars[i];still[i]=c.V<.2f?still[i]+Stage.Dt:0;int b=-1;for(int j=i-1;j>=0;j--)if(!gone[j]){b=j;break;}
+                minds.Drive(i,new DriverNow{Why=why[i],Still=still[i],V=c.V,Acc=c.A,Dec=3,Blame=why[i]==1?b:-1,BlameWhy=b>=0?why[b]:(byte)0,BlameV=b>=0?s.Cars[b].V:9,Manner=(byte)(i==1?1:i==0?4:i==4?2:0)},Stage.Dt);
+            }
+            if(!touched&&t>34){var c=s.Cars[11];var o=s.Cars[10];if(o.S-length[10]-c.S<.35f&&c.V>.3f){touched=true;float hit=c.V;c.V=0;o.V=MathF.Max(o.V,.4f);s.D.Bumped(11,Dsp.Sat(hit/7));s.D.Bumped(10,.1f);Console.WriteLine($"  bump at {t:F1} s with {hit:F1} m/s");}}
+        }
+        s.At(31,()=>me.V=1.2f);s.At(37,()=>me.V=0);
+        s.Settle(t=>Each(0));s.Run(60,Each);Console.WriteLine($"  horns: {minds.Taps} taps, {minds.Annoyeds} annoyed, {minds.Longs} long; {minds.Squeals} hard stops");
     }
 }

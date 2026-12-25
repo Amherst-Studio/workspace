@@ -14,6 +14,9 @@ import snd
 import steps
 import vehicles
 import places
+import boat
+import rooms
+import drivers
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BANK = os.path.join(HERE, '..', 'bank')
@@ -22,7 +25,7 @@ BANK = os.path.join(HERE, '..', 'bank')
 # Engine loops for other people's cars come out of the same C# synth as the player's engine (csharp/Engine.cs),
 # so near and far agree. rpm: chosen so that no loop is bent by more than about a third.
 SPEEDS = {'four': (800, 1500, 2600, 4400), 'six': (750, 1400, 2500, 4200), 'eight': (650, 1250, 2300, 4000), 'diesel': (600, 1000, 1500, 2100),
-          'twin': (1200, 2400, 4300, 7200), 'single': (1700, 3300, 5400, 7800)}
+          'twin': (1200, 2400, 4300, 7200), 'single': (1700, 3300, 5400, 7800), 'outboard': (900, 2000, 3500, 5200)}
 ENGINES = [f'engine/{k}/{v}_{l}' for k, vs in SPEEDS.items() for v in vs for l in ('off', 'on')]
 TOOL = os.path.join(HERE, '..', 'tool')
 RAW = os.path.join(TOOL, 'obj', 'engines')
@@ -35,7 +38,8 @@ def engines():
 
 def jobs():
     return [('step', f'step/{s}/{g}') for s in steps.SURFACES for g in steps.GAITS] + [('extra', 'step/wet'), ('extra', 'step/cloth')] \
-        + [('car', n) for n in vehicles.NAMES] + [('place', n) for n in places.NAMES] + [('engine', n) for n in ENGINES]
+        + [('car', n) for n in vehicles.NAMES] + [('place', n) for n in places.NAMES] \
+        + [('boat', n) for n in boat.NAMES] + [('room', n) for n in rooms.NAMES] + [('driver', n) for n in drivers.NAMES] + [('engine', n) for n in ENGINES]
 
 
 def work(job):
@@ -48,7 +52,7 @@ def work(job):
     elif kind == 'engine':
         x = np.fromfile(os.path.join(RAW, name.replace('/', '_') + '.f32'), np.float32).astype(float)
     else:
-        x = (vehicles if kind == 'car' else places).one(name)
+        x = {'car': vehicles, 'place': places, 'boat': boat, 'room': rooms, 'driver': drivers}[kind].one(name)
     return save(name, x)
 
 
@@ -64,7 +68,8 @@ def save(name, x):
     if name.startswith('bird/') or name == 'cafe/chair':     # these lean to one side; nothing below 150 Hz belongs to them
         v = [round_off(snd.eq(np.r_[q, np.zeros(960)], snd.curve([(60, -48), (150, 0), (20000, 0)]))) for q in v]
     v = [q - q.mean() * (1 if loop else np.hanning(len(q)) * 2) for q in v]      # no offset, and still zero at both ends
-    k = 0.84 / max(np.abs(q).max() for q in v)             # -1.5 dB, the same factor for all variants
+    # -1.5 dB, the same factor for all variants; beds play 30 dB down, so they are stored soft and pack smaller
+    k = (0.12 if name.startswith('bed/') else 0.84) / max(np.abs(q).max() for q in v)
     v = [q * k for q in v]
     # the loudness is measured on what is in the file: soft steps stay softer than hard ones within a set
     level = snd.lufs(np.tile(v[0], 2)) if loop else 10 * np.log10(np.mean([10 ** (snd.moment(q) / 10) for q in v]))
