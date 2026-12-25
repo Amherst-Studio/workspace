@@ -22,7 +22,7 @@ Map metres, x east, y south, as `Valley.PlayerMap`. Unity world = (x, height, �
 |---|---|
 | `X Y Heading Speed` | the player, in the vehicle or on foot |
 | `Clock Weather` | weather 0 fair, 1 overcast, 2 rain, 3 fog, as in `Valley.Weather` |
-| `Vehicle` | −1 on foot, else the index in `Book.Vehicles` (coupe 0 … bus 11, bicycle 12, motorcycle, scooter). The owner's other cars: the nearest kind |
+| `Vehicle` | −1 on foot, else the index in `Book.Vehicles` (coupe 0 … bus 11, bicycle 12, motorcycle, scooter). Names in `town/vehicles/specs.json` differ, see below |
 | `Car` | the actor number if the player sits in a vehicle **of the activity**, else −1 |
 | `Driving` | at the wheel, not a passenger of the friend |
 | `Hit` | change of speed by a collision, m/s, only in the frame it happens (from `CarFeelImpact`) |
@@ -33,6 +33,19 @@ Map metres, x east, y south, as `Valley.PlayerMap`. Unity world = (x, height, �
 | `Shot ShotHeading ShotWidth` | a picture was taken: where the camera points and its **horizontal** field of view in degrees |
 
 `Talk`, `Answer`, `Shot` and `Hit` are cleared by `Step`. Not-a-number and infinity do no harm.
+
+Vehicle names: `specs.json` → `Book.Vehicles`. Same name where it is not listed.
+
+| `specs.json` | here |
+|---|---|
+| `townbus`, `schoolbus` | `bus` |
+| `bike_town`, `bike_road`, `bike_mountain` | `bicycle` |
+| `fireengine` | `fire_engine` |
+| `wagon` | `sedan` |
+| `muscle` | `coupe` |
+| `dirtbike` | `motorcycle` |
+
+The other way round, for a vehicle an activity asks for: `bus` → `townbus`, `bicycle` → `bike_town`. The phone's Acura and Triumph: `sedan` and `motorcycle`.
 
 ### What comes out: events
 
@@ -125,9 +138,9 @@ The book: `Book.Load(places, ways, cast, activityTexts, fileNames)`, once, behin
 | for | needed | today, as far as the repository says |
 |---|---|---|
 | 10 of the 16 | own car, on foot, a standing and a riding person, markers, subtitles, photo mode, the phone or a simple message box | cars, walking and photo mode exist; people who get in and out I did not find |
-| `couch` `gourd` | `pickup` to get into | physics is there |
-| `nightbus` | `bus` to get into | physics is there |
-| `railtrail` | `bicycle` | not yet |
+| `couch` `gourd` | `pickup` to get into | physics and model are there |
+| `nightbus` | `bus` to get into | physics and model (`townbus`) are there |
+| `railtrail` | `bicycle` | physics and model (`bike_town`) are there |
 | `shortcut` `stuck` | `driver`: a car that drives to a place, or behind the player | traffic exists, this order does not |
 
 **Things** (simple models will do): couch, giant_pumpkin, tin_box, golden_spoon, long_table, lantern_lit, paper_stack, board_stack, boards_laid. **Looks**: 29 in `cast.json`, from ordinary clothes to a pumpkin suit and one goose. **Unlocks** are only words (`raincoat`, `horn_kazoo`, `cap_driver` …); until the game has them, show the word and nothing breaks.
