@@ -81,6 +81,8 @@ def design(b, rng):
     pitch = max(lo - 4, min(pitch, math.degrees(math.atan(4.8 / half))))   # a deep plan must not grow a barn roof
 
     # ---- walls and finish ----
+    period.spend(rng, 4) if rng.random() < (.55 if bungalow else .25) else period.spend(rng)
+    period.spend(rng, 3 if antique or bungalow else 5)
     wall = period.siding(b.look, .4 if bungalow else .18)
     win = period.sash(b.look)
     walls = dict(window=win, bay=rng.uniform(2.9, 3.5), margin=.7, corner_boards=period.board(b.look), rhythm='even', shutters=False,

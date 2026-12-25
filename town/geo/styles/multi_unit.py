@@ -197,6 +197,7 @@ def design(b, rng):
         if rng.random() < .4:
             finish[1] = ('brick', brick)
     else:
+        period.spend(rng)
         w = period.siding(b.look)[1]
         finish = [('clapboard', w), ('clapboard', w if three or rng.random() < .5 else c3)]
 

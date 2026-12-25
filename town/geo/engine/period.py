@@ -71,6 +71,12 @@ class Look:
         return s.rng(purpose).choices([v for v, _ in table], [w for _, w in table])[0]
 
 
+def spend(rng, n=0):
+    """Draws from a style's own rng what an older choice of colour or sash used to draw, so that the plan of the house
+    (cuts, wings, bays), which is drawn from the same rng afterwards, stays as it was matched with the scan."""
+    return rng.choice(range(n)) if n else rng.random()
+
+
 def shade(hexs, f):
     """A colour darker (f<1) or lighter (f>1)."""
     return '#' + ''.join(f'{max(0, min(255, round(int(hexs[i:i + 2], 16) * f))):02x}' for i in (1, 3, 5))

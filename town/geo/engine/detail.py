@@ -81,6 +81,7 @@ def block(m, c, ax, hx, hy, z0, z1, slot, col, top=True, bottom=False):
 
 def gutters(m, roofs, col='trim'):
     """A trough along every eave the roof really has: not on rakes, not on the high side of a shed."""
+    done = []
     for R in roofs:
         for q in R.get('boards') or []:
             if q['sloped'] or q.get('met') or len(q['high']) < 2:
@@ -95,6 +96,10 @@ def gutters(m, roofs, col='trim'):
             if up is None or up < a[2] + .03:
                 continue
             d = d / L
+            if any(e @ n > .99 and abs((mid - o) @ n) < .5 and abs((mid - o) @ d) < (L + K) / 2 - .2 and abs(h - a[2]) < .3
+                   for o, e, K, h in done):                  # two roof parts sharing one eave
+                continue
+            done.append((mid, n, L, a[2]))
             z = a[2] - .015
             P = lambda e, o, h: (*(e[:2] + n * o), z + h)
             a, b = np.array([*(a[:2] + d * .01), 0]), np.array([*(b[:2] - d * .01), 0])
@@ -160,7 +165,7 @@ def chimney(m, c, ax, z, top, look, lod):
     hx, hy, slot, col = look['half'][0], look['half'][1], look['slot'], look['color']
     z0 = z - max(hx, hy) * 1.3 - .15
     if lod:
-        block(m, c, ax, hx + .02, hy + .02, z0, top, slot, col)
+        block(m, c, ax, hx + .02, hy + .02, z0, top, slot, col, top=False)     # nobody looks down on a far one
         return
     if look['cap'] == 'corbel':
         block(m, c, ax, hx, hy, z0, top - .3, slot, col, top=False)
@@ -188,7 +193,7 @@ def outside_chimney(m, F, uc, low, shoulder, top, look, lod):
     wide = w + (.32 if look['cap'] != 'chase' else 0)
     c, ax = np.array(F.pt(uc, 0, d / 2 - .02)[:2]), np.array(F.d)
     if lod:
-        block(m, c, ax, w + .06, d / 2 + .02, low, top, slot, col)
+        block(m, c, ax, w + .06, d / 2 + .02, low, top, slot, col, top=False)
         return
     P = F.pt
     o = d - .02

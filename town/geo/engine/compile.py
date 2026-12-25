@@ -416,7 +416,7 @@ def wall_segments(masses):
     return out
 
 
-def seams(m, roofs, fin):
+def seams(m, roofs, fin, lod=0):
     """One house is often measured as two or three roof parts. Where they meet at nearly the same height there is no
     eave and no rake: the board between them is shingled over instead of standing as a white line across the roof."""
     for i, R in enumerate(roofs):
@@ -432,8 +432,9 @@ def seams(m, roofs, fin):
             if met >= max(1, len(pts) * .6):
                 for k in range(*q['faces']):
                     f = m.f[k]
-                    m.f[k] = (f[0], fin[0], fin[1], f[3])
+                    m.f[k] = None if lod and q['sloped'] else (f[0], fin[0], fin[1], f[3])
                 q['met'] = True
+    m.f[:] = [f for f in m.f if f is not None]             # far away the two halves simply touch
 
 
 def shingle_step(m, first, away, wall, fin):
@@ -944,16 +945,13 @@ def lidar_apply(b, D, R):
     pitch = main['roof'].get('pitch', 0)
     pieces = []
     for row in D.get('pieces') or []:
-        if row[0].startswith('dormer'):                    # placed by the style from its own guessed eave
-            if pitch < 33 or R.get('dormers') or main['roof']['kind'] != 'gable':
-                continue
-            row = list(row[:3]) + [round(main['eave'] + .7 * math.tan(math.radians(pitch)) + .08, 3)] + list(row[4:])
-        pieces.append(row)
+        if not row[0].startswith('dormer'):                # a measured roof has the measured dormers, not the style's guess
+            pieces.append(row)
     if 'pieces' in D:
         D['pieces'][:] = pieces                             # in place: shell() closures append to this list
     if R.get('dormers'):
         D['lidar_dormers'] = R['dormers']
-        D['dormers'] = None
+    D['dormers'] = None
 
 
 # dormer kits (kit/dormer_*.py), local metres: half width, cheek height, roof slope, and the back end of the roof
@@ -1121,7 +1119,7 @@ def compile_record(rec, want_info=False):
         if M.get('frieze') and roofed and s['L'] > .8 and (M['frieze'] == 'all' or not rake_end(M, s)):
             drop = M['roof'].get('overhang', .3) * math.tan(math.radians(M['roof'].get('pitch', 30))) * .45
             rules.setdefault('cornice', (.09, .17, 0, 'trim', min(.12, drop)))
-        rules['ground_at'] = b.site.g
+        rules.update(ground_at=b.site.g, far_merge=rec['kind'] == 'house')
         seed = rng.getrandbits(32)
         if not street and not s.get('garage') and s['under'] is None and not s['hole'] and s['L'] >= 2.4 \
                 and s is not back_seg and s is not door_seg and rules.get('window', 1) is not None \
@@ -1179,7 +1177,7 @@ def compile_record(rec, want_info=False):
                 if joint:
                     shingle_step(m, first, -unit(np.array(R['back'], float)), (M['walls'].get('slot', wall[0]), wcol), roof_fin)
             roofs.append(out)
-        seams(m, roofs, roof_fin)
+        seams(m, roofs, roof_fin, lod)
         if plain and not lod and period.gutters(b.look):
             detail.gutters(m, roofs)
         # gable windows

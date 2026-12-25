@@ -32,10 +32,11 @@ def design(b, rng):
     if not two:
         return R.design(b, rng)
     low_ring, tall_ring = two if tall_right else two[::-1]
+    period.spend(rng, 10)
     slot, wall = period.siding(b.look, .08)
     brick = ('brick', rng.choice(['#8a5344', '#7e4c40', '#96644f']))
     brick_wing = rng.random() < .7
-    win = 'win_slider' if rng.random() < .2 else period.sash(b.look)
+    win = 'win_slider' if period.spend(rng, 4) == 0 else period.sash(b.look)
     walls = dict(window=win, bay=rng.uniform(2.7, 3.3), margin=.5, corner_boards=period.board(b.look), rhythm='even', blank=.12)
     ax = (float(b.along[0]), float(b.along[1]))
     low_front = dict(window='win_picture_flank', bay=3.6)

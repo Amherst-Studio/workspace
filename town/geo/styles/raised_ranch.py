@@ -115,11 +115,12 @@ def design(b, rng):
     b.found = .15
     main_ring, adds = b.split()
     stories_h = (2.15, 2.4, 2.6)
+    period.spend(rng, 10)
     slot, wall = period.siding(b.look, .08)
     brick = rng.random() < .65
     low = ('brick', rng.choice(['#8a5344', '#7e4c40', '#96644f'])) if brick else \
-        ('wall_shingle' if rng.random() < .5 else 'board_batten', period.second(b.look, wall))
-    win = 'win_slider' if rng.random() < .2 else period.sash(b.look)
+        ('wall_shingle' if rng.random() < .5 else 'board_batten', (period.spend(rng, 3), period.second(b.look, wall))[1])
+    win = 'win_slider' if period.spend(rng, 4) == 0 else period.sash(b.look)
     walls = dict(window=win, bay=rng.uniform(2.8, 3.4), margin=.55, corner_boards=period.board(b.look), rhythm='even', blank=.15)
     front = dict(window=rng.choice([win, 'win_dh_pair', 'win_picture_flank']), bay=rng.uniform(2.9, 3.6),
                  ground='blank', shutters=rng.random() < .35)

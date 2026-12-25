@@ -7,11 +7,13 @@ def design(b, rng):
     stories = b.storeys(2)
     stories = 2.0 if stories < 1.5 else min(stories, 3.0)
     old = b.look.old
+    period.spend(rng, 4)
     win = period.sash(b.look)
-    walls = dict(window=win, bay=rng.uniform(2.3, 2.8), margin=.6, corner_boards=period.board(b.look),
+    walls = dict(window=win, bay=rng.uniform(2.3, 2.8), margin=.6, corner_boards=period.board(b.look) + 0 * period.spend(rng, 2),
                  rhythm='even', shutters=False)
     front = dict(rhythm='symmetric', shutters=rng.random() < .65, bay=rng.uniform(2.2, 2.6))
     masses = b.house_masses(stories, 'gable', 33, (24, 42), walls=walls, front=front, overhang=.3, sill=.75)
+    period.spend(rng), period.spend(rng, 8)
     slot, wall = period.siding(b.look, .04)
     scheme = period.paint(b.look, wall)
     chimneys = [dict(kit='chimney_brick', at=rng.choice([.04, .96]))]

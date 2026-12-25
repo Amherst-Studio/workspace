@@ -5,13 +5,14 @@ import period
 def design(b, rng):
     b.found = round(rng.uniform(.35, .45), 2)
     hip = rng.random() < .22
-    win = 'win_slider' if rng.random() < .15 else period.sash(b.look)
+    win = 'win_slider' if period.spend(rng, 5) == 0 else period.sash(b.look)
     walls = dict(window=win, bay=rng.uniform(2.9, 3.5), margin=.55, corner_boards=period.board(b.look), shutters=rng.random() < .3,
                  rhythm='even', blank=.15)
     front = dict(window=rng.choice([win, 'win_picture_flank', 'win_dh_pair', 'win_casement_pair']), bay=rng.uniform(3.0, 3.8))
     stories = 1.0 if b.storeys(1) < 1.75 else 2.0
     masses = b.house_masses(stories, 'hip' if hip else 'gable', 22, (14, 30), walls=walls, front=front,
                             overhang=rng.uniform(.4, .55), sill=.8)
+    period.spend(rng)
     slot, wall = period.siding(b.look, .1)
     if slot == 'clapboard' and b.look.era in ('postwar', 'seventies') and rng.random() < .1:
         slot, wall = 'board_batten', period.stain(b.look)

@@ -11,6 +11,7 @@ def design(b, rng):
     S = style_module('split_level')
     b.found = round(rng.uniform(.25, .4), 2)
     main_ring, adds = b.split()
+    period.spend(rng, 8)
     wall = period.stain(b.look)
     stories = 2 if b.storeys(2) >= 1.5 else 1
     walls = dict(window=rng.choice(['win_casement_pair', 'win_slider', 'win_dh_1x1']), bay=rng.uniform(2.9, 3.7),

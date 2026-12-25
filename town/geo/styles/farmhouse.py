@@ -86,6 +86,7 @@ def design(b, rng):
     converted = b.style == 'Family Conver.'
     stories = b.storeys(2)
     stories = 1.5 if stories < 1.5 else min(stories, 2.5)
+    period.spend(rng, 10), period.spend(rng, 3)
     slot, wall = period.siding(b.look, .05)
     win = period.sash(b.look)
     walls = dict(window=win, win_size=(.88, 1.68), bay=rng.uniform(2.6, 3.1), margin=.55, corner_boards=period.board(b.look),
