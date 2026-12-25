@@ -25,7 +25,7 @@ static class Test {
                 s.Step(Run[r,1],Run[r,2],Run[r,3]>0);step++;if(step%25!=0)continue;var c=kv.Value[row++];if(int.Parse(c[2])!=step)throw new Exception("rows");var b=s.Body;
                 var p=new Vec(N(c[3]),N(c[4]),N(c[5]));way+=(p-last).Length;last=p;place=MathF.Max(place,(b.Position-p).Length);speed=MathF.Max(speed,(b.Velocity-new Vec(N(c[6]),N(c[7]),N(c[8]))).Length);yaw=MathF.Max(yaw,Turn(Yaw(b.Rotation)-N(c[9])));
             }
-            Say($"  {h[0],-12}{(h[1]=="1"?"wet":"dry")}  {way,5:0} m driven, off by {place*100,6:0.00} cm (limit {limit*100,5:0.0}), {speed,6:0.000} m/s, {yaw,6:0.00} deg",place<limit&&speed<.3f&&yaw<2);
+            Say($"  {h[0],-14}{(h[1]=="1"?"wet":"dry")}  {way,5:0} m driven, off by {place*100,6:0.00} cm (limit {limit*100,5:0.0}), {speed,6:0.000} m/s, {yaw,6:0.00} deg",place<limit&&speed<.3f&&yaw<2);
         }
     }
     static void Today(){
@@ -52,7 +52,7 @@ static class Test {
                 s.Step(Way[r,1],Way[r,2],Way[r,3]>0,Way[r,4]>0);if(s.Down==Fall.None)lying=0;else if(++lying==1)falls++;else if(lying==150)s.Reset();if(++step%25!=0)continue;var c=rows[key][row++];if(int.Parse(c[2])!=step)throw new Exception("rows");var p=new Vec(N(c[3]),N(c[4]),N(c[5]));
                 way+=(p-last).Length;last=p;place=MathF.Max(place,(new Vec(s.X,s.Y,s.Z)-p).Length);lean=MathF.Max(lean,MathF.Abs(s.Lean*180/MathF.PI-N(c[9])));most=MathF.Max(most,MathF.Abs(N(c[9])));same&=(s.Down!=Fall.None)==(c[13]=="1");
             }
-            float a=MathF.Max(.05f,3*drift[key].Item1),b=MathF.Max(.5f,3*drift[key].Item2);Say($"  {t.Name,-12}{(wet==1?"wet":"dry")}  {way,5:0} m ridden, off by {place*100,6:0.00} cm (limit {a*100,5:0.0}), lean off by {lean:0.000} of {most:0} deg, {falls} falls",place<a&&lean<b&&same);
+            float a=MathF.Max(.05f,3*drift[key].Item1),b=MathF.Max(.5f,3*drift[key].Item2);Say($"  {t.Name,-14}{(wet==1?"wet":"dry")}  {way,5:0} m ridden, off by {place*100,6:0.00} cm (limit {a*100,5:0.0}), lean off by {lean:0.000} of {most:0} deg, {falls} falls",place<a&&lean<b&&same);
         }
     }
     static void Clock(){
@@ -60,12 +60,12 @@ static class Test {
         foreach(var t in VehicleTables.All){
             var s=new VehicleSim(t,new TestGround());for(int i=0;i<20000;i++)s.Step(1,.3f,false);
             long m=GC.GetAllocatedBytesForCurrentThread();var w=Stopwatch.StartNew();const int N=20000;for(int i=0;i<N;i++)s.Step(i%900<600?1:-1,i%700<300?.5f:-.4f,false);
-            double ms=w.Elapsed.TotalMilliseconds/N;m=GC.GetAllocatedBytesForCurrentThread()-m;Say($"  {t.Name,-12}{ms:0.00000} ms, {m} bytes in {N} steps",ms<.15&&m<200);
+            double ms=w.Elapsed.TotalMilliseconds/N;m=GC.GetAllocatedBytesForCurrentThread()-m;Say($"  {t.Name,-14}{ms:0.00000} ms, {m} bytes in {N} steps",ms<.15&&m<200);
         }
         foreach(var t in VehicleTables.Bikes){
             var s=new Bike(t,new TestGround());for(int i=0;i<20000;i++)s.Step(1,.3f,false,false);
             long m=GC.GetAllocatedBytesForCurrentThread();var w=Stopwatch.StartNew();const int N=20000;for(int i=0;i<N;i++){s.Step(i%900<600?1:-1,i%700<300?.5f:-.4f,false,false);if(s.Down!=Fall.None)s.Reset();}
-            double ms=w.Elapsed.TotalMilliseconds/N;m=GC.GetAllocatedBytesForCurrentThread()-m;Say($"  {t.Name,-12}{ms:0.00000} ms, {m} bytes in {N} steps",ms<.15&&m<200);
+            double ms=w.Elapsed.TotalMilliseconds/N;m=GC.GetAllocatedBytesForCurrentThread()-m;Say($"  {t.Name,-14}{ms:0.00000} ms, {m} bytes in {N} steps",ms<.15&&m<200);
         }
     }
     static int Main(){CultureInfo.CurrentCulture=I;Python();Rides();Today();Clock();Console.WriteLine(bad==0?"all ok":$"{bad} DIFFERENT");return bad==0?0:1;}

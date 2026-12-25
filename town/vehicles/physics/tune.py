@@ -16,7 +16,8 @@ def tune(n):
     g=c['kg']*9.81*c['wheel'][0]/4;P=c['kg']*(F['mark'][0]*MPH)**2/F['mark'][1]                # torque of 1 g; twice the mean power to the mark
     a=dict(torque=.4*g,power=P*.8,grip_x=1.,grip_y=c.get('grip',.8),lock=34.,drag=.6*c['cda']);M=lambda **x:make(n,**{**a,**x})
     a['lock']=find(lambda x:-circle(M(lock=x)),-F['turn'],22,55)
-    a['grip_x']=find(lambda x:-stop(M(grip_x=x),st[0])['feet'],-st[1],.45,1.4)
+    if 'weak' in c:a['grip_x']=c['weak']
+    k='brake' if 'weak' in c else 'grip_x';a[k]=find(lambda x:-stop(M(**{k:x}),st[0])['feet'],-st[1],.25 if k=='brake' else .45,1.4)
     if 'skid' in F:a['grip_y']=find(lambda x:skidpad(M(grip_y=x))[0],F['skid'],.45,1.5,8)
     time=lambda m,T:-launch(T,[m],70,c.get('rollout',0)).get(m,90.)
     for _ in range(4):

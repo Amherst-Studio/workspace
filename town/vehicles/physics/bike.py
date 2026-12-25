@@ -1,4 +1,4 @@
-"""Two wheels: bicycle, scooter, motorcycle. Same tyres, ground and gearbox as core.py; the C# twin is csharp/Bike.cs.
+"""Two wheels, with an engine or pedals. Same tyres, ground and gearbox as core.py; the C# twin is csharp/Bike.cs.
 
 The vehicle is one body with a heading, a lean and a pitch over two wheels on springs. Nothing holds it up: the lean is an inverted
 pendulum, and only the sideways tyre forces, that is steering, can catch it. The player's key asks for a bend; the rider in here turns that

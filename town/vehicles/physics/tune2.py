@@ -1,4 +1,4 @@
-"""Finds engine, drag and brake of the motorcycle and the scooter so that the trials reach the public figures; writes all three two-wheelers to ../specs.json."""
+"""Finds engine, drag and brake of the ones with an engine so that the trials reach the public figures; writes all two-wheelers to ../specs.json."""
 from tune import *
 import trials2 as B
 from bikes import TWO,make2
@@ -18,7 +18,7 @@ def tune2(n):
     exact={37:37.28}.get(m,m);a['brake']=find(lambda x:-B.stop(M(brake=x),{37:37.28}.get(d,d))['feet'],-ft,.4,1.4)
     for _ in range(4):
         if 'quarter' in F:
-            a['power']=find(lambda x:-B.launch(M(power=x),[],[q],30)[1].get(q,(60,))[0],-F['quarter'],2e4,8e4,9);a['drag']=find(lambda x:-top2(M(drag=x)),-F['top'],.15,.7,8)
+            a['power']=find(lambda x:-B.launch(M(power=x),[],[q],30)[1].get(q,(60,))[0],-F['quarter'],1e4,8e4,9);a['drag']=find(lambda x:-top2(M(drag=x)),-F['top'],.15,.7,8)
         else:a['power']=find(lambda x:top2(M(power=x)),F['top'],4e3,2e4,9)
         a['torque']=find(lambda x:-B.launch(M(torque=x),[exact],(),40)[0].get(exact,90),-t,60,850,10)
     return a

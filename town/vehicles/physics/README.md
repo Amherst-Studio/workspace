@@ -9,8 +9,9 @@ One driving core that takes a table of numbers per vehicle. It keeps today's tyr
 | `vehicles.py` | today's two cars, and `make()`: a row from figures one can look up |
 | `tune.py` | finds torque, power, grip and steering lock so that a vehicle reaches its figures; writes `specs.json` |
 | `trials.py`, `test_four.py` | the track tests, and the table below (`python3 test_four.py --md`) |
+| `test_shape.py` | wheelbase, track and wheel radius against the models: fails above 3 cm |
 | `today/` | today's unchanged C# files from `../reference`, compiled against a small stand-in for Unity: the yardstick |
-| `tuneall.sh` | `tune.py` for all ten at once |
+| `tuneall.sh` | `tune.py` for all at once, and `tune2.py` |
 | `test_today.py` | `core.py` against that yardstick |
 | `csharp/Vehicle.cs`, `VehicleTables.cs` | the C# core without Unity types, and the table as C# (written by `to_csharp.py`) |
 | `bike.py`, `csharp/Bike.cs` | bicycle, scooter, motorcycle: [TWO_WHEELS.md](TWO_WHEELS.md) |
@@ -35,7 +36,7 @@ cd csharp/test && dotnet run -c Release
 
 **Missing from the reference:** `Handling.cs` (body, steering, torque) was not there; it is copied unchanged from the `game` repository. Two lines of `Crash8.cs` (how the spin damping moves) are repeated in `today/GameStandIn.cs`. The rest of `Crash8.cs` and `Hooks.cs` is not used.
 
-## The ten vehicles
+## The thirteen others
 
 Numbers in brackets with ~ are my estimates from vehicles of the same class, because I found no public test. Magazine times start after one foot of rolling, as magazines measure; police and bus times start at rest. "Reached" means within 5 % (times 8 %, side grip 7 %).
 
@@ -53,14 +54,14 @@ Numbers in brackets with ~ are my estimates from vehicles of the same class, bec
 | sedan | 70-0 mph, ft | 175 | 175 | yes | 4 |
 | sedan | turning circle, ft | 37.4 | 37.4 | yes | 5 |
 | sedan | skidpad, g | 0.88 | 0.88 | yes | 4 |
-| suv | 0-60 mph, s | 8.0 | 8.01 | yes | 6 |
-| suv | 0-88 mph, s | 16.3 | 16.27 | yes | 6 |
+| suv | 0-60 mph, s | 8.0 | 8.0 | yes | 6 |
+| suv | 0-88 mph, s | 16.3 | 16.31 | yes | 6 |
 | suv | top speed, mph | (~120) | 119.7 | yes | estimate |
 | suv | 70-0 mph, ft | (~175) | 175 | yes | estimate |
 | suv | turning circle, ft | 37.4 | 37.4 | yes | 7 |
 | suv | skidpad, g | (~0.82) | 0.82 | yes | estimate |
-| pickup | 0-60 mph, s | 5.9 | 6.16 | yes | 8 |
-| pickup | 0-100 mph, s | 14.8 | 14.81 | yes | 8 |
+| pickup | 0-60 mph, s | 5.9 | 6.11 | yes | 8 |
+| pickup | 0-100 mph, s | 14.8 | 14.8 | yes | 8 |
 | pickup | top speed, mph | 103 | 103.1 | yes | 8 |
 | pickup | 70-0 mph, ft | 167 | 167 | yes | 8 |
 | pickup | turning circle, ft | 47.8 | 47.8 | yes | 9 |
@@ -71,40 +72,58 @@ Numbers in brackets with ~ are my estimates from vehicles of the same class, bec
 | van | 70-0 mph, ft | 171 | 171 | yes | 10 |
 | van | turning circle, ft | 47.8 | 47.9 | yes | 11 |
 | van | skidpad, g | 0.6 | 0.6 | yes | 10 |
-| taxi | 0-60 mph, s | 10.5 | 10.51 | yes | 12 |
-| taxi | 0-100 mph, s | 30.6 | 31.32 | yes | 12 |
+| taxi | 0-60 mph, s | 10.5 | 10.5 | yes | 12 |
+| taxi | 0-100 mph, s | 30.6 | 31.35 | yes | 12 |
 | taxi | top speed, mph | 114 | 113.9 | yes | 12 |
 | taxi | 70-0 mph, ft | 180 | 178 | yes | 12 |
 | taxi | turning circle, ft | 33.5 | 33.5 | yes | 13 |
 | taxi | skidpad, g | 0.82 | 0.82 | yes | 12 |
-| police | 0-60 mph, s | 6.26 | 6.26 | yes | 14 |
-| police | 0-100 mph, s | 14.57 | 14.57 | yes | 14 |
-| police | top speed, mph | 148 | 147.6 | yes | 14 |
-| police | 60-0 mph, ft | 129.7 | 130 | yes | 14 |
-| police | turning circle, ft | 38.9 | 38.9 | yes | 15 |
-| police | skidpad, g | (~0.86) | 0.86 | yes | estimate |
-| ambulance | 0-55 mph, s | (~13) | 13.55 | yes | estimate |
-| ambulance | 0-65 mph, s | (~19.5) | 19.5 | yes | estimate |
-| ambulance | top speed, mph | (~78) | 77.9 | yes | estimate |
-| ambulance | 60-0 mph, ft | (~165) | 165 | yes | estimate |
-| ambulance | turning circle, ft | 54.1 | 54.1 | yes | 17 |
-| ambulance | 0-55 mph, s (KKK-A-1822F) | at most 25 | 13.6 | yes | 16 |
-| ambulance | top speed, mph (KKK-A-1822F) | at least 70 | 77.9 | yes | 16 |
-| fire_engine | 0-35 mph, s | (~13) | 12.99 | yes | estimate |
-| fire_engine | 0-55 mph, s | (~32) | 31.98 | yes | estimate |
-| fire_engine | top speed, mph | 68 | 67.8 | yes | 18 |
-| fire_engine | 60-0 mph, ft | (~205) | 205 | yes | estimate |
-| fire_engine | turning circle, ft | 52.7 | 52.7 | yes | 19 |
-| fire_engine | 0-35 mph, s (NFPA 1901) | at most 25 | 13.0 | yes | 18 |
-| fire_engine | 20-0 mph, ft (NFPA 1911) | at most 35 | 22.9 | yes | 20 |
-| fire_engine | top speed, mph (NFPA 1901) | at most 68.5 | 67.8 | yes | 18 |
-| fire_engine | 60-0 mph, ft (FMVSS 121) | at most 310 | 205.0 | yes | 21 |
-| bus | 0-30 mph, s | 16.23 | 16.23 | yes | 22 |
-| bus | 0-50 mph, s | 37.96 | 38.0 | yes | 22 |
-| bus | top speed, mph | (~65) | 64.7 | yes | estimate |
-| bus | 60-0 mph, ft | (~225) | 225 | yes | estimate |
-| bus | turning circle, ft | 88 | 87.9 | yes | 23 |
-| bus | 60-0 mph, ft (FMVSS 121) | at most 280 | 225.0 | yes | 21 |
+| police | 0-60 mph, s | 7.46 | 7.46 | yes | 14 |
+| police | 0-100 mph, s | 18.72 | 18.75 | yes | 14 |
+| police | top speed, mph | 149 | 148.4 | yes | 14 |
+| police | 60-0 mph, ft | 132.7 | 133 | yes | 14 |
+| police | turning circle, ft | 38 | 38.0 | yes | 14 |
+| police | skidpad, g | (~0.85) | 0.85 | yes | estimate |
+| ambulance | 0-55 mph, s | (~9) | 8.99 | yes | estimate |
+| ambulance | 0-65 mph, s | (~12.5) | 12.44 | yes | estimate |
+| ambulance | top speed, mph | (~90) | 90.0 | yes | estimate |
+| ambulance | 60-0 mph, ft | (~150) | 150 | yes | estimate |
+| ambulance | turning circle, ft | 47.8 | 47.8 | yes | 11 |
+| ambulance | 0-55 mph, s (KKK-A-1822F) | at most 25 | 9.0 | yes | 16 |
+| ambulance | top speed, mph (KKK-A-1822F) | at least 70 | 90.0 | yes | 16 |
+| fireengine | 0-35 mph, s | (~13) | 13.0 | yes | estimate |
+| fireengine | 0-55 mph, s | (~32) | 31.98 | yes | estimate |
+| fireengine | top speed, mph | 68 | 67.8 | yes | 18 |
+| fireengine | 60-0 mph, ft | (~205) | 205 | yes | estimate |
+| fireengine | turning circle, ft | 52.7 | 52.7 | yes | 19 |
+| fireengine | 0-35 mph, s (NFPA 1901) | at most 25 | 13.0 | yes | 18 |
+| fireengine | 20-0 mph, ft (NFPA 1911) | at most 35 | 22.9 | yes | 20 |
+| fireengine | top speed, mph (NFPA 1901) | at most 68.5 | 67.8 | yes | 18 |
+| fireengine | 60-0 mph, ft (FMVSS 121) | at most 310 | 205.1 | yes | 21 |
+| townbus | 0-30 mph, s | 16.23 | 16.23 | yes | 22 |
+| townbus | 0-50 mph, s | 37.96 | 38.0 | yes | 22 |
+| townbus | top speed, mph | (~65) | 64.7 | yes | estimate |
+| townbus | 60-0 mph, ft | (~225) | 225 | yes | estimate |
+| townbus | turning circle, ft | 88 | 87.9 | yes | 23 |
+| townbus | 60-0 mph, ft (FMVSS 121) | at most 280 | 225.0 | yes | 21 |
+| schoolbus | 0-27 mph, s | 14.4 | 14.4 | yes | 17 |
+| schoolbus | 0-38 mph, s | 27.3 | 27.41 | yes | 17 |
+| schoolbus | top speed, mph | (~65) | 62.4 | yes | estimate |
+| schoolbus | 60-0 mph, ft | (~225) | 225 | yes | estimate |
+| schoolbus | turning circle, ft | 77.7 | 77.6 | yes | 24 |
+| schoolbus | 60-0 mph, ft (FMVSS 121) | at most 280 | 225.0 | yes | 21 |
+| wagon | 0-60 mph, s | 7.5 | 7.49 | yes | 15 |
+| wagon | 0-90 mph, s | 15.5 | 15.49 | yes | 15 |
+| wagon | top speed, mph | 133 | 132.6 | yes | 15 |
+| wagon | 70-0 mph, ft | 178 | 178 | yes | 15 |
+| wagon | turning circle, ft | 36.7 | 36.7 | yes | 15 |
+| wagon | skidpad, g | 0.83 | 0.83 | yes | 15 |
+| muscle | 0-60 mph, s | 5.4 | 5.4 | yes | 25 |
+| muscle | 0-104 mph, s | 13.8 | 13.77 | yes | 25 |
+| muscle | top speed, mph | 133 | 133.1 | yes | 26 |
+| muscle | 80-0 mph, ft | 272 | 267 | yes | 28 |
+| muscle | turning circle, ft | 42.0 | 42.0 | yes | 27 |
+| muscle | skidpad, g | (~0.74) | 0.74 | yes | estimate |
 
 Also tested for each: 40-0 mph in the wet, 30-0 on grass, full steering one way and the other at 30, 50 and 70 mph (no more than two wheels off the ground, straight again within half a second of letting go), a 12 cm kerb at 18 mph, full throttle in a tight bend (slide under 20 degrees, the pickup under 35), a handbrake turn, and standing on a 12 % hill (no creep). All pass. As with today's cars, a vehicle let go while already rolling downhill faster than 0.5 m/s keeps rolling.
 
@@ -128,17 +147,22 @@ Keyboard and gamepad are the same for all: W / right trigger drives, S / left tr
 | Pickup | Strong on W; the rear steps out at full throttle in a tight bend, so ease W in the bend. |
 | Van | Tall and with little side grip: brake with S before the bend, not in it. |
 | Taxi | One gear, no shifts: smooth on W, turns the tightest circle. |
-| Police car | Highest top speed of the ten, all wheels pull; Space for a quick turn-around at 35 mph. |
-| Ambulance | Heavy: S early, steer in small taps, Space swings the rear only a quarter turn. |
+| Wagon | The quicker sister of the sedan: W pulls hard through the middle, S from high speed takes a little longer. |
+| Muscle car | W is a shove, S is a wish: old brakes need a good deal more road than the sedan. Ease W in a wet bend, the rear steps out. |
+| Police car | The highest top speed of the thirteen but no rocket away from the light; flat in bends, pulled by the front wheels; Space for a quick turn-around at 35 mph. |
+| Ambulance | A loaded high-roof van: W takes its time, S early, steer in small taps. |
 | Fire engine | 20 tons: W builds speed slowly, S needs twice the room of a car; full A or D turns tighter than its length suggests. |
-| Bus | Slowest away; swing wide with A or D, the rear wheels cut the corner. |
+| Town bus | Slowest away; swing wide with A or D, the rear wheels cut the corner. |
+| School bus | As the town bus, but shorter in the turn and out of breath at 60 mph. |
 
 ## Looked up, estimated, invented
 
-- **Looked up:** weight, wheelbase, times, top speed, braking, turning circle, side grip where a source is given; track widths of sedan, bus, fire engine (front) and ambulance; the bus's weight per axle.
-- **Estimated:** centre height, weight share, ride frequency, damping, roll per g, drag area, wheel mass, remaining track widths and outer sizes, and every number marked ~. Dimensions go into `physics.sockets` and `physics.radius`; when a model has other ones, change them in `vehicles.py` and run `tune.py`.
-- **Taken from different years or versions:** the police car's turning circle is that of the 2016 model, the van's that of a 2022 Transit 150, the ambulance's that of the 2005 chassis. The bus's 44 ft radius may be to the body and not the kerb.
-- **Invented for play:** gear speeds, how much steering the keys allow at speed, the counter-steer help and slide catching (both as today). Fire engine, ambulance and bus have one wheel per side where the real rear axle has two.
+- **Looked up:** weight, times, top speed, braking, turning circle, side grip where a source is given; the town bus's weight per axle, the wagon's front share.
+- **From the models:** wheelbase, track and wheel radius, not those of the tested cars, because the player sees the wheels in their arches. `test_shape.py` compares. If a model changes: put the new size into `vehicles.py` or `bikes.py`, run `tuneall.sh`, `to_csharp.py` and the tests.
+- **Estimated:** centre height, weight share of the others, ride frequency, damping, roll per g, drag area, wheel mass, and every number marked ~.
+- **Which real vehicle stands behind the figures:** the police car is the front-driven police sedan of the 2012 Michigan test (wheelbase 2.81 m, the model 2.80). The ambulance is a high-roof van laden to 8,500 lb, my estimate between the empty van (5,423 lb) and what such vans may weigh (9,000 to 9,500 lb); its times are estimates, the federal limits are met. The school bus weighs 27,800 lb, a common rating of the buses in the Arkansas study; its times are the means of buses pulling away from schools in that study, read between its measuring points, so they are ordinary driving and not a race. The muscle car has the times of the 1970 Car and Driver test and the top speed from Car Life; the braking distance I saw only in search results. The taxi has the body of the sedan with the figures of the hybrid. The van's turning circle is that of a 2022 Transit 150. The bus's 44 ft radius may be to the body and not the kerb.
+- **Steering lock:** to turn as tightly as the real ones, the fire engine turns its wheels to 45 degrees and the taxi to 40, where their models allow 42 and 37. If the tyres cut the arches there, draw them at the model's limit.
+- **Invented for play:** gear speeds, how much steering the keys allow at speed, the counter-steer help and slide catching (both as today). Fire engine and buses have one wheel per side where the real rear axle has two.
 - **Added to today's core, off for today's two cars:** a power limit, a speed limiter, gradual brakes, and stability control (less engine in a slide) for vehicles driven by the rear wheels.
 - **Left out:** trailers (wave 2), damage, tyre wear, fuel.
 
@@ -159,13 +183,18 @@ No outside code was used. The tyre curve is the published "magic formula" shape 
 11. [Transit turning circle, AutoPadre](https://www.autopadre.com/turning-radius/ford-transit-150/2022-cargo-base-148-low-rf-8670-gvwr-2944)
 12. [Car and Driver, 2017 Prius](https://autos.yahoo.com/2017-toyota-prius-three-touring-170700912.html)
 13. [Prius turning circle, AutoPadre](https://www.autopadre.com/turning-radius/toyota-prius)
-14. [Michigan State Police, 2027 vehicle tests](https://www.michigan.gov/msp/-/media/Project/Websites/msp/training/2027-Model-Year-Police-Vehicle-Evaluation-Program-Preliminary-Results.pdf); weight and wheelbase from [J.D. Power](https://www.jdpower.com/cars/2022/ford/explorer/utility-4d-police-awd/specs) and [Ford](https://www.ford.com/content/dam/brand_ford/en_us/brand/police/legacy/FordPro_Police_MY25PIU_guide.pdf)
-15. [2016 Police Interceptor Utility, J.D. Power](https://www.jdpower.com/cars/2016/ford/explorer/utility-4d-police-awd-v6/specs)
+14. [Michigan State Police, 2012 vehicle tests](https://www.ojp.gov/pdffiles1/NLECTC/237636NCJRS.pdf), Impala 9C1 3.6L
+15. [Car and Driver sheet of the 2008 Volvo V70 3.2](https://s3.amazonaws.com/images.matthewsvolvosite.com/pdf/2008-volvo-v70-32-1.pdf)
 16. [Federal ambulance specification KKK-A-1822F](https://www.alabamapublichealth.gov/ems/assets/gsa.kkk.1822f061915.pdf)
-17. [Ford E-Series 2005, Ford-Trucks](https://www.ford-trucks.com/specs/2005-2/2005-ford-e-series-2/) (seen in search results only)
+17. [School Bus Acceleration Characteristics, Mack-Blackwell Center, 1998](https://rosap.ntl.bts.gov/view/dot/37736/dot_37736_DS1.pdf)
 18. [Fire apparatus standards, after NFPA 1901](https://miweblink.metro-inet.us/LakeElmoPublic/0/edoc/340115/Fire%20apparatus%20standards.pdf)
 19. [Pumper turning radius, Johns Creek](https://johnscreekga.gov/app/uploads/2024/02/pumper-turning-radius.pdf)
 20. [Fire Apparatus Magazine on brake tests](https://fireapparatusmagazine.com/?p=54285)
 21. [NHTSA on air brake stopping distances, FMVSS 121](https://www.nhtsa.gov/document/121stoppingdistancefrpdf)
 22. [Altoona bus test of a 40 ft New Flyer, 2010](https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/programs-and-doing-business/transit/procurement/documents/new-flyer-of-america-model-xde-40.pdf)
 23. [New Flyer XD40, CPTDB](https://cptdb.ca/wiki/index.php/New_Flyer_Industries_XD40)
+24. [Large School Bus Design Vehicle Dimensions, Mack-Blackwell Center, 1998](https://rosap.ntl.bts.gov/view/dot/14445/dot_14445_DS1.pdf): 38.85 ft kerb radius of a 65-seat bus with a hood
+25. [Car and Driver test of the 1970 Chevelle SS 454, listed by 0-60specs](https://www.0-60specs.com/chevrolet/chevelle-0-60-times)
+26. [Car Life's top speed of 1970, after SlashGear](https://www.slashgear.com/1935736/top-speed-1970-chevrolet-chevelle-ss)
+27. [1970 Chevelle SS 454, auto-data](https://www.auto-data.net/en/chevrolet-chevelle-ii-sport-coupe-facelift-1970-ss-454-7.4-turbo-jet-v8-365hp-57554): weight and turning circle
+28. [FastestLaps on the same car](https://fastestlaps.com/models/chevrolet-chevelle-ss-454-1970) (80 to 0 mph; seen in search results only)
