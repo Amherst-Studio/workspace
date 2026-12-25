@@ -22,6 +22,7 @@ masses    list of dicts, main mass first. Make them with b.mass(..) (heights sol
                        such as axis, back, max_rise, parapet}
             walls     walls.py rules for every wall of this mass (slot/color default to `wall`)
             front     rules merged on top of `walls` for street facing walls only
+            returns   True: the eave cornice turns the corner a little way across the gable ends
             frieze    True: flat trim board under the eave on eave walls (stops windows poking into the soffit);
                       'all': across the gable ends too, the Greek Revival and Italianate way
             holes     courtyard rings (flat roof only)
@@ -327,6 +328,21 @@ def outbuilding(b, rng):
 INDEX = json.load(open(G + '/styles/index.json')) if os.path.exists(G + '/styles/index.json') else {}
 
 
+def looks_like(rec):
+    """A house without a style in the record: what its measured roof and its neighbours' years suggest, None if nothing.
+    From the houses with both: 86 % of the ranches have low eaves and a low pitch; low eaves with a steep roof are capes;
+    high eaves are colonials, or farmhouses where the neighbours are older than 1905."""
+    R = lidar(rec) if rec['kind'] == 'house' and not rec.get('style') and not rec.get('stories') else None
+    if not R or R['kind'] not in ('gable', 'saltbox', 'hip') or not 55 < rec['area'] < 420:
+        return None
+    old = period.neighbours_year(rec) < 1905
+    if R['eave'] >= 4.7:
+        return 'farmhouse' if old and R['kind'] == 'gable' else 'colonial'
+    if R['pitch'] >= 33:
+        return 'farmhouse' if old and R['eave'] >= 3.7 else 'cape_cod'
+    return 'ranch' if R['eave'] < 3.7 else None
+
+
 def pick_style(rec):
     """-> (module name, design function)"""
     st = rec.get('style')
@@ -358,6 +374,9 @@ def pick_style(rec):
             return n, style_module(n).design
     if rec['kind'] == 'outbuilding':
         return 'outbuilding', outbuilding
+    n = looks_like(rec)
+    if n and style_module(n):
+        return n, style_module(n).design
     two = (rec.get('stories') or 0) >= 1.75 or (rec.get('height') or 0) >= 7.2
     n = 'colonial' if two else 'ranch'
     return n, style_module(n).design
@@ -1030,6 +1049,7 @@ def compile_record(rec, want_info=False):
     R = lidar(rec) if name not in ('arena', 'barn') else None
     if R and name == 'raised_ranch' and max(R['parts'], key=lambda p: p['area'])['eave'] < 3.5:
         name, design = 'ranch', style_module('ranch').design    # measured with one level above ground
+    b.parts = len(R['parts']) if R else 0                     # measured roof parts
     if R:
         lidar_hints(b, R)
     b.look = period.Look(b)
@@ -1163,7 +1183,8 @@ def compile_record(rec, want_info=False):
             rules = dict(rules, blank=0)                         # an end wall is not left without a window
         if street and s['under'] is None and not s.get('garage') and s['L'] >= 2.4 and rules.get('window', 1) is not None:
             rules = no_blank_front(s, rules, z0, floors, seed, front)
-        plan.append(dict(s=s, rules=rules, z0=z0, floors=floors, front=front, seed=seed, base=ground_z))
+        plan.append(dict(s=s, rules=rules, z0=z0, floors=floors, front=front, seed=seed, base=ground_z,
+                         rake=M['roof']['kind'] != 'flat' and M.get('frieze') == 'all' and rake_end(M, s)))
 
     if rec['kind'] == 'house':
         decks = deck_doors(plan, decks, house, door_seg, door_at, back_seg, D.get('back_door') or 'door_half_glass')
@@ -1182,6 +1203,11 @@ def compile_record(rec, want_info=False):
             rules = p['rules']
             if drop and not p['front']:
                 rules = dict(rules, window=None, door=None)
+            if lod and plain:                    # a water table and a gable's frieze do not show from afar
+                rules = dict(rules, base=None if rules.get('base') == WATER_TABLE else rules.get('base'),
+                             cornice=None if p.get('rake') else rules.get('cornice'))
+                if not p['front'] and s['L'] < 2.7:                    # nor the one window of a short return
+                    rules['window'] = None
             first = len(m.f)
             info = W.facade(m, pieces, s['p0'], s['p1'], p['z0'], p['floors'], rules, random.Random(p['seed']),
                             front=p['front'], lod=lod)
@@ -1214,6 +1240,15 @@ def compile_record(rec, want_info=False):
         seams(m, roofs, roof_fin, lod)
         if plain and not lod and period.gutters(b.look):
             detail.gutters(m, roofs)
+        if not lod:
+            for p in plan:
+                s = p['s']
+                M = masses[s['mass']]
+                if M.get('returns') and roofs[s['mass']]['kind_used'] == 'gable' and s['under'] is None and not s['hole'] \
+                        and s['L'] > 4 and rake_end(M, s):
+                    F = W.Wall(None, None, s['p0'], s['p1'])
+                    detail.returns(m, F, M['eave'], M['roof'].get('overhang', .3), roof_fin,
+                                   [t > 1 for t in s['turns']])
         # gable windows
         gables = []
         for p in plan:
@@ -1417,6 +1452,7 @@ def porch_skirt(m, pieces, b, D, ring, house, deep, top, lod):
                                round(math.atan2(d[1], d[0]), 5), round(L / k / 1.2, 3), round(float(h) / .6, 3)])
 
 
+WATER_TABLE = ('paint', 'trim', .16)
 STAND = 1.25                    # depth of the landing under a small portico
 
 

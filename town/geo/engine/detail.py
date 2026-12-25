@@ -331,3 +331,20 @@ def brackets(m, F, uc, e, z, d):
             t = [P(a, z, 0), P(a, z, d), P(a, z - d * .85, 0)]
             m.poly(t if a > u else t[::-1], 'paint', 'trim')
         m.poly([P(u - w, z - d * .85, 0), P(u + w, z - d * .85, 0), P(u + w, z, d), P(u - w, z, d)], 'paint', 'trim')
+
+
+def returns(m, F, eave, over, roof_fin, corner):
+    """Cornice returns: the eave's boxed cornice carried a short way across the gable end, with a sliver of roof on it.
+    corner: is the (left, right) end of the wall an outside corner?"""
+    n, o = min(.75, F.L * .12), max(.14, over - .03)
+    for i, ok in enumerate(corner):
+        if not ok:
+            continue
+        a, b = (0, n) if i == 0 else (F.L - n, F.L)
+        z = eave - .2
+        bar(m, F, a, b, z, z + .17, 0, o, 'paint', 'trim', 'lrb')
+        q = [F.pt(a, z + .17, o), F.pt(b, z + .17, o), F.pt(b, z + .3, 0), F.pt(a, z + .3, 0)]
+        m.poly(q, *roof_fin)
+        u = b if i == 0 else a
+        t = [F.pt(u, z + .17, o), F.pt(u, z + .17, 0), F.pt(u, z + .3, 0)]
+        m.poly(t if i == 0 else t[::-1], 'paint', 'trim')

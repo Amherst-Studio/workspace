@@ -94,11 +94,18 @@ def design(b, rng):
     front = dict(rhythm='symmetric', bay=rng.uniform(2.1, 2.5), shutters=rng.random() < .3)
     barn = barn_finish(rng) if rng.random() < .75 else None
     masses, info = farm_masses(b, rng, stories, 37, walls, front, .6, barn)
+    if b.look.era == 'greek' or b.look.era == 'federal' and b.look.rng('greek').random() < .4:
+        masses[0]['frieze'], masses[0]['returns'] = 'all', True      # the temple front of the Greek Revival
+    if b.look.old:
+        for M in masses:
+            M['walls'].setdefault('base', ('paint', 'trim', .16))
     a, c, n = front_wall(b, masses[0]['ring'])
     width = float(np.linalg.norm(c - a))
     porch = dict(post=rng.choice(['post_turned', 'post_square', 'post_square']),
                  rail='rail_straight' if rng.random() < .55 else None, pitch=12,
                  add=(99 if rng.random() < .8 else 3.0, rng.uniform(1.8, 2.2)))
+    if not b.style:                                          # a guessed farmhouse gets no porch nobody has seen
+        porch.pop('add')
     scheme = period.paint(b.look, wall)
     roof = period.roofing(b.look)
     chimneys = [dict(kit='chimney_brick', at=rng.choice([.35, .5, .65]))]

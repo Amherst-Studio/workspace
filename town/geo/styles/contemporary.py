@@ -91,7 +91,7 @@ def design(b, rng):
                                round(float(np.arctan2(d[1], d[0])), 5), round(L / k / 1.2, 3), 1.0])
 
     return dict(
-        scheme=rng.choices([8, 6, 11, 1, 9, 0], [5, 5, 2, 2, 2, 1])[0], masses=masses, wall=('board_batten', wall),
+        scheme=rng.choices([8, 6, 11, 1, 9, 0], [2, 5, 3, 3, 3, 2])[0], masses=masses, wall=('board_batten', wall),
         foundation=period.foundation(b.look), roof=period.roofing(b.look),
         door=rng.choice(['door_half_glass', 'door_sidelights', 'door_panel']), door_at=rng.choice([.22, .34, .68]),
         back_door='door_patio',

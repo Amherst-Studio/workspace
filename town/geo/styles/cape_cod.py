@@ -43,7 +43,8 @@ def plan(b, rng):
     v0, v1 = extent(main, b.front_n)
     width, depth = u1 - u0, v1 - v0
     # one long bar is a house plus a garage or breezeway: cut it, the far part gets its own lower roof
-    if width > 14.0 and Polygon(main).area > .7 * width * depth:
+    one_roof = not b.style and b.parts == 1                # a guessed cape under one measured roof stays in one piece
+    if width > 14.0 and not one_roof and Polygon(main).area > .7 * width * depth:
         side = rng.choice([-1, 1])
         keep = min(11.5, max(8.5, width * .6))
         cut = u0 + keep if side > 0 else u1 - keep

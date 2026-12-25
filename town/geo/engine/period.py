@@ -240,6 +240,10 @@ def chimney(look, wall):
                 cap='slab', flues=r.choice([1, 1, 2]))
 
 
+def brick(look):
+    return look.pick('brick', BRICK)
+
+
 def outside(look):
     """Does this house's end chimney stand outside the wall? Common from 1920 to 1990, never on old houses."""
     return look.year >= 1915 and look.rng('outside').random() < .6
