@@ -1,0 +1,57 @@
+{
+ "name": "elm_1",
+ "species": "Ulmus americana",
+ "height": 16.8,
+ "crown_radius": 5.91,
+ "stems": 1,
+ "triangles": [
+  {
+   "total": 6000,
+   "bark": 1900,
+   "leaves": 4100,
+   "cards": 2050,
+   "card_side_m": 0.8
+  },
+  {
+   "total": 2000,
+   "bark": 476,
+   "leaves": 1524,
+   "cards": 762,
+   "card_side_m": 1.37
+  },
+  {
+   "total": 600,
+   "bark": 76,
+   "leaves": 524,
+   "cards": 262,
+   "card_side_m": 2.33
+  }
+ ],
+ "leaf_card_area_m2": [
+  1034,
+  1034,
+  1034
+ ],
+ "leaf_area_limit_m2": 1061,
+ "lowest_leaf_m": 4.63,
+ "bounds": {
+  "min": [
+   -5.770999908447266,
+   -0.25,
+   -6.322000026702881
+  ],
+  "max": [
+   5.97599983215332,
+   16.79599952697754,
+   6.4770002365112305
+  ]
+ },
+ "leaf_atlas": "broadleaf3",
+ "bark": "bark_elm",
+ "caps": [
+  6000,
+  2000,
+  600
+ ],
+ "no_impostor": true
+}

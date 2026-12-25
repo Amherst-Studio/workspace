@@ -1,0 +1,57 @@
+{
+ "name": "white_pine_1",
+ "species": "Pinus strobus",
+ "height": 20.41,
+ "crown_radius": 5.61,
+ "stems": 1,
+ "triangles": [
+  {
+   "total": 6000,
+   "bark": 1734,
+   "leaves": 4266,
+   "cards": 2133,
+   "card_side_m": 1.32
+  },
+  {
+   "total": 2000,
+   "bark": 426,
+   "leaves": 1574,
+   "cards": 787,
+   "card_side_m": 2.42
+  },
+  {
+   "total": 600,
+   "bark": 56,
+   "leaves": 544,
+   "cards": 272,
+   "card_side_m": 4.83
+  }
+ ],
+ "leaf_card_area_m2": [
+  2085,
+  2085,
+  1501
+ ],
+ "leaf_area_limit_m2": 2322,
+ "lowest_leaf_m": 2.98,
+ "bounds": {
+  "min": [
+   -7.2230000495910645,
+   -0.25099998712539673,
+   -6.333000183105469
+  ],
+  "max": [
+   6.443999767303467,
+   20.4060001373291,
+   6.144999980926514
+  ]
+ },
+ "leaf_atlas": "conifer3",
+ "bark": "bark_pine",
+ "caps": [
+  6000,
+  2000,
+  600
+ ],
+ "no_impostor": true
+}

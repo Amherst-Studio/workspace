@@ -1,0 +1,57 @@
+{
+ "name": "red_maple_1",
+ "species": "Acer rubrum",
+ "height": 15.0,
+ "crown_radius": 4.05,
+ "stems": 1,
+ "triangles": [
+  {
+   "total": 6000,
+   "bark": 1798,
+   "leaves": 4202,
+   "cards": 2101,
+   "card_side_m": 0.67
+  },
+  {
+   "total": 2000,
+   "bark": 440,
+   "leaves": 1560,
+   "cards": 780,
+   "card_side_m": 1.08
+  },
+  {
+   "total": 600,
+   "bark": 64,
+   "leaves": 536,
+   "cards": 268,
+   "card_side_m": 1.85
+  }
+ ],
+ "leaf_card_area_m2": [
+  820,
+  820,
+  820
+ ],
+ "leaf_area_limit_m2": 846,
+ "lowest_leaf_m": 4.17,
+ "bounds": {
+  "min": [
+   -4.056000232696533,
+   -0.25,
+   -4.455999851226807
+  ],
+  "max": [
+   4.870999813079834,
+   15.00100040435791,
+   4.478000164031982
+  ]
+ },
+ "leaf_atlas": "broadleaf3",
+ "bark": "bark_maple",
+ "caps": [
+  6000,
+  2000,
+  600
+ ],
+ "no_impostor": true
+}
