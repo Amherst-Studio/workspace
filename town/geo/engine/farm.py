@@ -7,8 +7,9 @@ shape tells them apart: outline, ridge and eaves of the laser scans (records/had
   storage     rows of rented storage rooms: flat, 3.3 m high, up to 97 m long
   hall        a wide plain hall: riding, produce, machinery
   shed        a low rectangle on a farm: equipment
+  bin         round, on a farm: a grain bin. Elsewhere round is a tank (high walls) or a dome (road salt)
   barn        what is left on farm land without a house style: higher, or of several parts
-Everything else is None: really a house, a shop, a school. Such a record never reaches this file's builders (styles/farm.py)."""
+Everything else is None: really a house, a shop, a school. Such a record never reaches the builders (engine/farmbuild.py)."""
 import json, math, os, sys
 from shapely.geometry import Polygon
 
@@ -32,7 +33,36 @@ def data():
         for r in recs:                                       # sure greenhouses first: their neighbours are judged by them
             if clear(r):
                 _data['glass'][r['id']] = shape(r)
+        _data['recs'] = recs
+        _data['at'] = {}
+        for r in recs:
+            x, y = Polygon(r['ring']).centroid.coords[0]
+            _data['at'][r['id']] = (r['origin'][0] + x, y - r['origin'][1])
+        _data['all'] = {r['id']: kind(r) for r in recs}
     return _data
+
+
+def near_other(rec, ring, gap):
+    """Does a polygon (record metres) come nearer than gap to another building?"""
+    D = data()
+    ox, oy = rec['origin'][0], -rec['origin'][1]
+    q = Polygon([(float(p[0]) + ox, float(p[1]) + oy) for p in ring])
+    x, y = D['at'][rec['id']]
+    for r in D['recs']:
+        if r['id'] != rec['id'] and math.dist(D['at'][r['id']], (x, y)) < 140:
+            if q.distance(Polygon([(p[0] + r['origin'][0], p[1] - r['origin'][1]) for p in r['ring']]).buffer(0)) < gap:
+                return True
+    return False
+
+
+def towards_others(rec, reach=90):
+    """Unit vector to the middle of the buildings round it: where the farm yard is."""
+    D = data()
+    x, y = D['at'][rec['id']]
+    v = [(p[0] - x, p[1] - y) for i, p in D['at'].items() if i != rec['id'] and math.dist(p, (x, y)) < reach]
+    a, b = (sum(q[0] for q in v), sum(q[1] for q in v)) if v else (0., 1.)
+    d = math.hypot(a, b) or 1.
+    return a / d, b / d
 
 
 def shape(rec):
@@ -75,6 +105,10 @@ def _kind(rec, D):
     ridge = h.get('ridge') if h.get('q') in ('A', 'B') else f.get('ridge') or h.get('ridge')
     eave = f.get('eave') or h.get('eave')
     farm, home, store = (any(w in use for w in t) for t in (FARM, HOMES, STORE))
+    P = rec['ring']
+    if len(P) >= 7 and 4 * math.pi * rec['area'] / sum(math.dist(p, q) for p, q in zip(P, P[1:] + P[:1])) ** 2 > .92 \
+            and 20 < rec['area'] < 400 and L / W < 1.15 and not st and (ridge or 7) >= 7:
+        return 'bin' if farm else 'tank' if (eave or 0) > .6 * (ridge or 9) else 'dome'
     rect = fill >= .95 and len(rec['ring']) <= 8
     flat = h.get('roof') == 'flat' and f.get('kind') in ('flat', None)
     if rec['kind'] == 'outbuilding' or L < 18 or (rec.get('name') or '') != '':
@@ -137,7 +171,7 @@ if __name__ == '__main__':
     import collections
     recs = json.load(open(G + '/records/buildings.json'))
     K = {r['id']: kind(r) for r in recs}
-    long = {r['id'] for r in recs if usable(r) and r['area'] > 200 and shape(r)['L'] > 25} if data() else ()
+    long = {r['id'] for r in recs if data() and usable(r) and r['area'] > 200 and shape(r)['L'] > 25}
     if '--ids' in sys.argv:
         print(*[i for i, k in K.items() if k == sys.argv[-1]])
     else:
