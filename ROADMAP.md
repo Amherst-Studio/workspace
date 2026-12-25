@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-25, 3:25 PM. Kept current at every release and whenever something moves in or out of a build.
+Updated 2026-12-25, 5:25 PM. Kept current at every release and whenever something moves in or out of a build.
 Times are only given where past work gives a basis for them (see the end).
 
 ## Sprint 14: preview in Applications since 2:46 PM
@@ -16,33 +16,35 @@ New town map, new trees and new lighting. One full playthrough passed. Open befo
 
 Owner's verdict: no noticeable jump in lighting, still looks like previs.
 
-## Next: Sprint 15
+## Tasks
 
-| Order | Piece | State | What is missing |
-|---|---|---|---|
-| 1 | Phone and the maroon Highlander ride (owner's choice, Dec 25) | Merged onto Sprint 14, compiles; build and tests queued | The fixes for 12 failed checks have not run in the game yet |
-| 2 | One downtown block finished to GTA V level: the Subway and Bank of America corner. Road, brick, dirt, haze, reflections, lit windows, clutter, traffic | Not started | The owner approves the block before anything spreads to the rest of town |
-| 3 | Triumph at Cherry Lane, rideable | Model and riding physics done | Not started in the game: rider, crashes, walls |
-| 4 | Sports fields | Built | One build, three pictures, frame cost |
+The tasks live in GitHub issues, one owner each: [all open issues](https://github.com/Amherst-Studio/workspace/issues). State and details are kept there. This file keeps the order.
 
-The downtown ground (alleys, parking, sidewalks) is built and joins the block in row 2.
+### Our order
 
-## After that (order can change)
+1. Phone, rides and cars: [rides that stop early](https://github.com/Amherst-Studio/workspace/issues/42), [car on its roof](https://github.com/Amherst-Studio/workspace/issues/43), [crash freeze](https://github.com/Amherst-Studio/workspace/issues/44), [flat cars](https://github.com/Amherst-Studio/workspace/issues/41)
+2. Light: [plain light first](https://github.com/Amherst-Studio/workspace/issues/39), then [white houses](https://github.com/Amherst-Studio/workspace/issues/45)
+3. [One downtown block to GTA V level](https://github.com/Amherst-Studio/workspace/issues/40), with the [downtown ground](https://github.com/Amherst-Studio/workspace/issues/47). The owner approves it before anything spreads
+4. [Both teams' work in one game](https://github.com/Amherst-Studio/workspace/issues/61)
+5. Finished work into the game: [ordinary streets](https://github.com/Amherst-Studio/workspace/issues/48), [Hadley shops](https://github.com/Amherst-Studio/workspace/issues/50), [walk-in shops](https://github.com/Amherst-Studio/workspace/issues/51), [downtown edges and mall lots](https://github.com/Amherst-Studio/workspace/issues/49), [sports fields](https://github.com/Amherst-Studio/workspace/issues/54), [campus ground](https://github.com/Amherst-Studio/workspace/issues/53), [University Village](https://github.com/Amherst-Studio/workspace/issues/55)
+6. [Drivers and pedestrians in one mind](https://github.com/Amherst-Studio/workspace/issues/52)
+7. Later: [Lake Wyola and the boat](https://github.com/Amherst-Studio/workspace/issues/56), [other vehicles](https://github.com/Amherst-Studio/workspace/issues/57), [new people](https://github.com/Amherst-Studio/workspace/issues/58), [hand-made downtown buildings](https://github.com/Amherst-Studio/workspace/issues/59), [movement test](https://github.com/Amherst-Studio/workspace/issues/46)
+8. All the time: [faster game builds](https://github.com/Amherst-Studio/workspace/issues/60)
 
-| Piece | State | Waits for |
-|---|---|---|
-| UMass campus ground | Code ready, never run in the game | Downtown ground |
-| Locked downtown models: roofs, backs, glass | Measured, not started | Owner's go-ahead |
-| Drivers and pedestrians in one mind, traffic law | Core works outside the game; cloud work goes on | Putting the core into the game |
-| Town sound | 166 sounds and mixer done | Owner's ear on five clips; putting it into the game |
-| Things to do: 16 activities | Rules done outside the game | People, drivers and phone in the game |
-| Walk-in shops | Cafe and pizza counter built, bookshop begun | Review after the first four rooms |
-| Curbs, sidewalks, driveways, lawns | 16 streets drawn, cloud work goes on | Review |
-| Mall lots | Begun | Review of pull request 33 |
-| Lake Wyola and the boat | Ground, roads, trees done; houses half done | Map extension |
-| 19 other vehicles, the white Acura | Models or sizes done | Vehicle core in the game |
-| University Village townhouses, larger Hadley shops | Next cloud jobs | Allowance reset, 4:10 PM |
-| New people (MetaHuman) | Plan written | Test without downloads first, then owner's approval of any download |
+### Ashwin
+
+- [Graphics and lighting](https://github.com/Amherst-Studio/workspace/issues/62)
+- [Windows](https://github.com/Amherst-Studio/workspace/issues/63)
+- [Triumph](https://github.com/Amherst-Studio/workspace/issues/64)
+- [Police, car theft, health and money](https://github.com/Amherst-Studio/workspace/issues/65)
+- [16 activities as missions](https://github.com/Amherst-Studio/workspace/issues/66)
+- [Town sound](https://github.com/Amherst-Studio/workspace/issues/67)
+- [Radio, minimap and shops](https://github.com/Amherst-Studio/workspace/issues/68)
+- [Side jobs, races, stunts, hidden finds](https://github.com/Amherst-Studio/workspace/issues/69)
+- [Fourth playable person](https://github.com/Amherst-Studio/workspace/issues/70)
+- [Stock market](https://github.com/Amherst-Studio/workspace/issues/71)
+
+Lighting is worked on by both on purpose (owner, Dec 25): [ours](https://github.com/Amherst-Studio/workspace/issues/39) and [Ashwin's](https://github.com/Amherst-Studio/workspace/issues/62) are compared later.
 
 ## Waiting for the owner
 
@@ -61,7 +63,8 @@ The downtown ground (alleys, parking, sidewalks) is built and joins the block in
 | Work | Measured |
 |---|---|
 | Playable build to playable build | 3.5 to 6.5 hours (Sprints 10 to 13) |
-| One game build | 3 to 5 minutes, plus waiting |
+| Code change into the game | about 40 seconds |
+| Full game build | 2 to 3 minutes, about 14 when a shared shader changed, plus waiting |
 | Full release test round | about 27 minutes |
 | Waiting for the test slot when five jobs share it | 15 to 20 minutes each time |
 | Compiling all ordinary houses | about 25 minutes (expected, first full run on this Mac) |
