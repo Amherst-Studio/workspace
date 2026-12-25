@@ -35,12 +35,13 @@ def ground_grip(surface,wet,shape):
     if surface==SAND:return .55,2.4,1.15,.11
     return lerp(1,.66,wet),1.,shape,.013
 
-def tyre(T,vx,vy,omega,radius,load,mux,muy,px,py,shape,s,h):
-    """Combined slip on a friction ellipse with relaxation length (Drive10Pacejka). s=[x,y] is carried between steps. -> fx, fy"""
+def tyre(T,vx,vy,omega,radius,load,mux,muy,px,py,shape,s,h,camber=0.):
+    """Combined slip on a friction ellipse with relaxation length (Drive10Pacejka). s=[x,y] is carried between steps. -> fx, fy
+    camber: sideways pull of a leaning tyre as a share of the slip peak; it uses up grip like slip does (two wheels only)"""
     slide=omega*radius-vx;transport=max(abs(vx),abs(omega*radius));carried=max(0.,transport-.03)
     s[0]=(s[0]+h*slide/T['relax_x'])/(1+h*carried/T['relax_x']);s[1]=(s[1]+h*vy/T['relax_y'])/(1+h*carried/T['relax_y'])
     wide=sat(transport/6);lx,ly=lerp(px*1.6,2.5,wide),lerp(py*1.6,2.5,wide);s[0]=clamp(s[0],-lx,lx);s[1]=clamp(s[1],-ly,ly)
-    nx,ny=s[0]/px,s[1]/py;n=sqrt(nx*nx+ny*ny);fx=fy=0.
+    nx,ny=s[0]/px,s[1]/py-camber;n=sqrt(nx*nx+ny*ny);fx=fy=0.
     if n>1e-6:g=sin(shape*atan(tan(pi/(2*shape))*n))/n;fx=mux*load*g*nx;fy=-muy*load*g*ny
     rest=1-sat(transport/3)
     if rest>0:

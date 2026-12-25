@@ -1960,6 +1960,339 @@
     ],
     "reverse_top": 9.0
    }
+  },
+  "motorcycle": {
+   "physics": {
+    "load_fall": 0.08,
+    "shape": 1.42,
+    "relax_x": 0.11,
+    "relax_y": 0.2,
+    "rest_damping": 2464.0,
+    "rest_load": 755.37,
+    "peak_x": 0.11,
+    "peak_y": 0.14,
+    "camber": 0.9,
+    "shift_gap": 1.005,
+    "peak": 1.08,
+    "peak_at": 0.68,
+    "catch": 40.0,
+    "calm": 16.0,
+    "lean_speed": 5.0,
+    "hands": 260.0,
+    "edge_rate": 16.0,
+    "settle": 16.0,
+    "ahead": 20.0,
+    "help": 0.3,
+    "help_push": 0.12,
+    "aid": [
+     40.0,
+     10.0
+    ],
+    "feet": [
+     60.0,
+     14.0
+    ],
+    "pitch_damp": 2.0,
+    "scrape_grip": 0.55,
+    "stand": 7.0,
+    "rolling": 0.013,
+    "throttle_rate": 5.0,
+    "brake_rate": 6.0,
+    "coast_share": 0.5,
+    "governor": 0,
+    "spin_damping": 0,
+    "engine": true,
+    "wheelbase": 1.45,
+    "front": 0.47,
+    "height": 0.66,
+    "radius": [
+     0.319,
+     0.321
+    ],
+    "wheel_inertia": [
+     0.55,
+     0.8
+    ],
+    "travel": [
+     0.12,
+     0.12
+    ],
+    "hard": 0.045,
+    "lock": 33.0,
+    "lean_key": 36.0,
+    "lean_push": 50.0,
+    "lean_rate": 75.0,
+    "scrape": 42.0,
+    "walk": 2.2,
+    "fall_lean": 60.0,
+    "wheelie": 26.0,
+    "wheelie_speed": 14.0,
+    "pull": 0.62,
+    "brake_front": 0.7,
+    "abs": 0.14,
+    "gears": [
+     18,
+     28,
+     37,
+     46,
+     56
+    ],
+    "mass": 308,
+    "front_free": 0.53,
+    "inertia": [
+     54.3312,
+     59.6288,
+     24.1472
+    ],
+    "spring": [
+     20630.8,
+     28420.1
+    ],
+    "sag": [
+     0.0688339,
+     0.056347
+    ],
+    "damper": [
+     1555.34,
+     1938.51
+    ],
+    "brake": 1.20921,
+    "drag": 0.300558,
+    "grip_x": 1.05,
+    "grip_y": 1.08,
+    "traction_control": true,
+    "traction": 0.2,
+    "torque": 848.9,
+    "power": 37534.1,
+    "idle": 1000,
+    "redline": 7500,
+    "cruise_up": 3200,
+    "shift_cut": 0.105,
+    "fall": 0.5,
+    "launch": 0.8,
+    "reverse_top": 3.0,
+    "coast": [
+     29.0969,
+     116.387
+    ]
+   }
+  },
+  "scooter": {
+   "physics": {
+    "load_fall": 0.08,
+    "shape": 1.42,
+    "relax_x": 0.11,
+    "relax_y": 0.2,
+    "rest_damping": 1704.0,
+    "rest_load": 522.383,
+    "peak_x": 0.11,
+    "peak_y": 0.14,
+    "camber": 0.9,
+    "shift_gap": 1.005,
+    "peak": 1.08,
+    "peak_at": 0.68,
+    "catch": 40.0,
+    "calm": 16.0,
+    "lean_speed": 5.0,
+    "hands": 260.0,
+    "edge_rate": 16.0,
+    "settle": 16.0,
+    "ahead": 20.0,
+    "help": 0.3,
+    "help_push": 0.12,
+    "aid": [
+     40.0,
+     10.0
+    ],
+    "feet": [
+     60.0,
+     14.0
+    ],
+    "pitch_damp": 2.0,
+    "scrape_grip": 0.55,
+    "stand": 7.0,
+    "rolling": 0.013,
+    "throttle_rate": 5.0,
+    "brake_rate": 6.0,
+    "coast_share": 0.5,
+    "governor": 0,
+    "spin_damping": 0,
+    "engine": true,
+    "wheelbase": 1.315,
+    "front": 0.42,
+    "height": 0.62,
+    "radius": [
+     0.255,
+     0.256
+    ],
+    "wheel_inertia": [
+     0.25,
+     0.35
+    ],
+    "travel": [
+     0.09,
+     0.08
+    ],
+    "hard": 0.035,
+    "lock": 40.0,
+    "lean_key": 33.0,
+    "lean_push": 46.0,
+    "lean_rate": 85.0,
+    "scrape": 38.0,
+    "walk": 2.0,
+    "fall_lean": 56.0,
+    "wheelie": 0.0,
+    "wheelie_speed": 0.0,
+    "pull": 0.0,
+    "brake_front": 0.6,
+    "abs": 0.14,
+    "gears": [
+     34
+    ],
+    "mass": 213,
+    "front_free": 0.58,
+    "inertia": [
+     34.08,
+     37.5732,
+     14.3988
+    ],
+    "spring": [
+     15575.0,
+     25800.2
+    ],
+    "sag": [
+     0.056347,
+     0.0469736
+    ],
+    "damper": [
+     1062.36,
+     1606.79
+    ],
+    "brake": 0.729574,
+    "drag": 0.3,
+    "grip_x": 0.98,
+    "grip_y": 1.0,
+    "traction_control": false,
+    "traction": 0,
+    "torque": 110.388,
+    "power": 8177.82,
+    "idle": 1700,
+    "redline": 8500,
+    "cruise_up": 5200,
+    "shift_cut": 0.105,
+    "fall": 0.5,
+    "launch": 0.8,
+    "reverse_top": 3.0,
+    "coast": [
+     16.0476,
+     64.1904
+    ]
+   }
+  },
+  "bicycle": {
+   "physics": {
+    "load_fall": 0.08,
+    "shape": 1.42,
+    "relax_x": 0.11,
+    "relax_y": 0.2,
+    "rest_damping": 720.0,
+    "rest_load": 220.725,
+    "peak_x": 0.11,
+    "peak_y": 0.14,
+    "camber": 0.9,
+    "shift_gap": 1.005,
+    "peak": 1.08,
+    "peak_at": 0.68,
+    "catch": 34.0,
+    "calm": 18.0,
+    "lean_speed": 3.5,
+    "hands": 260.0,
+    "edge_rate": 16.0,
+    "settle": 14.0,
+    "ahead": 20.0,
+    "help": 0.3,
+    "help_push": 0.12,
+    "aid": [
+     40.0,
+     10.0
+    ],
+    "feet": [
+     60.0,
+     14.0
+    ],
+    "pitch_damp": 2.0,
+    "scrape_grip": 0.55,
+    "stand": 7.0,
+    "rolling": 0.007,
+    "throttle_rate": 5.0,
+    "brake_rate": 6.0,
+    "coast_share": 0.5,
+    "governor": 0,
+    "spin_damping": 0,
+    "engine": false,
+    "wheelbase": 1.07,
+    "front": 0.42,
+    "height": 1.05,
+    "radius": [
+     0.34,
+     0.34
+    ],
+    "wheel_inertia": [
+     0.11,
+     0.12
+    ],
+    "travel": [
+     0.03,
+     0.03
+    ],
+    "hard": 0.035,
+    "lock": 50.0,
+    "lean_key": 24.0,
+    "lean_push": 24.0,
+    "lean_rate": 80.0,
+    "scrape": 44.0,
+    "walk": 1.4,
+    "fall_lean": 48.0,
+    "wheelie": 0.0,
+    "wheelie_speed": 0.0,
+    "pull": 0.0,
+    "brake_front": 0.6,
+    "abs": 0.14,
+    "mass": 90,
+    "front_free": 0.58,
+    "inertia": [
+     14.4,
+     15.876,
+     6.084
+    ],
+    "spring": [
+     15281.0,
+     21102.3
+    ],
+    "sag": [
+     0.0242666,
+     0.0242666
+    ],
+    "damper": [
+     532.01,
+     734.68
+    ],
+    "brake": 0.62,
+    "drag": 0.372,
+    "grip_x": 0.9,
+    "grip_y": 0.92,
+    "traction_control": false,
+    "traction": 0,
+    "legs": 120.0,
+    "sprint": 650.0,
+    "stamp": 330.0,
+    "critical": 150.0,
+    "reserve": 14000.0,
+    "recover": 0.8,
+    "spin_out": 15.0,
+    "development": 5.2,
+    "gears": []
+   }
   }
  }
 }
