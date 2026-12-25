@@ -21,9 +21,9 @@ def prism(m,P,z0,z1,slot,color,under=False):
     m.poly([(*p,z1) for p in P],slot,color)
     if under:m.poly([(*p,z0) for p in P[::-1]],slot,color)
 
-def band(f,L,ops,z0,z1,d,c,slot='concrete',skip='b'):
+def band(f,L,ops,z0,z1,d,c,slot='concrete',skip='b',inset=0):
     """Horizontal band on a wall that stops at the openings it meets."""
-    a,e=getattr(f,'ends',(0,L))
+    a,e=getattr(f,'ends',(0,L));a,e=a+inset,e-inset              # inset: stop at the piers on the corners
     for x0,x1 in sorted((w['x0'],w['x1']) for w in ops if w['z0']<z1 and w['z1']>z0)+[(e,e)]:
         if x0-a>.05:bx(f,a,x0,0,d,z0,z1,c,slot,skip)
         a=max(a,x1)
@@ -35,7 +35,7 @@ def ribs(f,L,xs,w,z0,z1,d,c,slot='brick',skip='bd'):
         x0,x1=max(a,x-w/2),min(e,x+w/2)
         if x1-x0>.08:bx(f,x0,x1,0,d,z0,z1,c,slot,skip)
 
-def frame_panel(f,x,w,z0,z1,c,fill=None,d=.05,t=.14,slot='brick'):
+def frame_panel(f,x,w,z0,z1,c,fill=None,d=.08,t=.14,slot='brick'):
     """Raised brick frame round a panel: relief for a stretch of wall without windows."""
     for a,b,p,r in ((x-w/2,x+w/2,z1-t,z1),(x-w/2,x+w/2,z0,z0+t),(x-w/2,x-w/2+t,z0+t,z1-t),(x+w/2-t,x+w/2,z0+t,z1-t)):bx(f,a,b,0,d,p,r,c,slot,'b')
     if fill:q(f,x-w/2+t,x+w/2-t,z0+t,z1-t,.012,fill,slot)
