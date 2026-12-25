@@ -110,7 +110,7 @@ def main():
                 _, d, p, q = min(D_); gate(p, q); got.append(p)
     G_ = shapely.union_all(GATES) if GATES else Polygon(); allp = shapely.union_all([PAV, G_]).difference(BU)
     flare = only(shapely.union(allp, ST).buffer(1.9).buffer(-1.9).difference(shapely.union(allp, ST)).intersection(G_.buffer(3))); turnouts = shapely.union_all([p for p in polys(ST.buffer(3.6).buffer(-3.6).difference(ST).difference(MAINS.buffer(3))) if p.area < 45])        # mouths and the corners of the drives have real radii
-    PAV = shapely.union_all([allp, flare, turnouts, TRAIL.buffer(1.5, cap_style=2)]); W = shapely.union_all([g for _, g in WALKS])
+    PAV = shapely.union_all([allp, flare, turnouts, TRAIL.buffer(1.5, cap_style=2), quad(-3096.2, 3298, 351, 6.4, 9).difference(BU)]); W = shapely.union_all([g for _, g in WALKS])
     # a walk is there where something leads to it
     W = only(W.intersection(WIN).difference(shapely.union(BU, ST))); PAV = only(PAV.intersection(WIN).difference(shapely.union_all([BU, ST, W])))
     W = shapely.union_all([p for p in polys(W.buffer(-.55, join_style=2).buffer(.55, join_style=2)) if p.area > 3])

@@ -7,8 +7,9 @@ def dock(P, d, truck):
     free = next((v for v in np.arange(1, 24, .5) if int(kind(*q(0, v))) not in (PAVED, WALK)), 24)
     for s in (-1.75, 1.75): P.strip('paint_yellow', [q(s, .4), q(s, min(free - .4, 14))], .12, .0044, wear=R.uniform(.3, .6)); P.put('bollard_pipe', *q(s + math.copysign(.35, s), 1.25 if B.protected else .6), h, front=True)
     P.blot('stain_oil', *q(.3, min(free - 2, 9)), 1.1, .5); P.blot('asphalt_old', *q(0, 5), 2.2, .6, h, h=.0015)
-    for m in ('trailer_box', 'trailer_pup'):
-        if truck and free > meta(m)['size'][1] + gap and P.put(m, *q(0, gap - meta(m)['lo'][1]), h + 180, front=True, turn_=.8, tight=-.02): return 1
+    for g in (gap, .7, 1.1, 1.6, 2.2, 2.9):                                      # as near to the door as the bumpers and hoods of the building let it
+        for m in ('trailer_box', 'trailer_pup'):
+            if truck and free > meta(m)['size'][1] + g and P.put(m, *q(0, g - meta(m)['lo'][1]), h + 180, front=True, turn_=.8, tight=-.02): return 1
     return 0
 def scene(P, A, t, S, f=None):
     """A few things side by side along a wall."""

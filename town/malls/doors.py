@@ -8,18 +8,41 @@ cm.BUILD = {i: cm.Building(REC[i]) for i in IDS if i in REC}; cm.ALL = list(cm.B
 import doors as T_
 sys.path.insert(0, G + '/lib')
 def piers():
-    """Loading doors: the makers hand them over as ready-made pieces."""
-    out = {}; roofs = json.load(open(G + '/records/roofs.json')); os.chdir(G)
-    for p, i in (('mountain_farms', 'ma-113143_900839'), ('hampshire_mall', 'ma-113698_901191'), ('route9_boxes', 'ma-113334_901587')):
-        k = T_.module(f'landmarks/{p}.py'); b = dict(REC[i]); b['roof'] = roofs.get(i); m = T_.Mesh(i); got = []; k.build(b, 0, m, got); B = cm.BUILD[i]; ox, oy = b['origin']; out[i] = []
-        for q in got:
-            if q[0] != 'dock_door': continue
-            if isinstance(q[1], (tuple, list)): (x, y, *_), yaw, u = q[1], q[2], q[3]; x, y = x + math.cos(yaw) * u, y + math.sin(yaw) * u
-            else: x, y = q[1], q[2]
-            (wx, wy), h = B.wall(ox + float(x), oy - float(y)); out[i].append((wx, wy, h, 3., 0))
+    """Loading doors of the mall: its maker hands them over as ready-made pieces."""
+    i = 'ma-113698_901191'; out = {i: []}; roofs = json.load(open(G + '/records/roofs.json')); os.chdir(G)
+    k = T_.module('landmarks/hampshire_mall.py'); b = dict(REC[i]); b['roof'] = roofs.get(i); m = T_.Mesh(i); got = []; k.build(b, 0, m, got); B = cm.BUILD[i]; ox, oy = b['origin']
+    for q in got:
+        if q[0] != 'dock_door': continue
+        if isinstance(q[1], (tuple, list)): (x, y, *_), yaw, u = q[1], q[2], q[3]; x, y = x + math.cos(yaw) * u, y + math.sin(yaw) * u
+        else: x, y = q[1], q[2]
+        (wx, wy), h = B.wall(ox + float(x), oy - float(y)); out[i].append((wx, wy, h, 3., 0))
     return out
+def farms():
+    """Mountain Farms: its maker draws every pair of leaves with `leaves` and every back door with `back(..., dock)`."""
+    i = 'ma-113143_900839'; from collections import defaultdict; C = defaultdict(list); keep = {}
+    def poly(s, pts, slot, color, smooth=False):
+        f = sys._getframe(1); r = T_.first(s, pts, slot, color, smooth)
+        while f and f.f_code.co_name != 'build':
+            n = f.f_code.co_name
+            if n in ('leaves', 'back') and 'mountain_farms' in f.f_code.co_filename: k = id(f); keep[k] = (f, 'door' if n == 'leaves' else 'dock' if f.f_locals.get('dock') else 'small'); q = s.f[-1]; s.f[-1] = (q[0], q[1], q[2] + f'|D{k}', q[3]); break
+            f = f.f_back
+        return r
+    os.chdir(G); T_.Mesh.poly = poly; k = T_.module('landmarks/cloud_mountain_farms.py'); b = dict(REC[i]); b['roof'] = json.load(open(G + '/records/roofs.json')).get(i); m = T_.Mesh(i); k.build(b, 0, m, []); T_.Mesh.poly = T_.first; B = cm.BUILD[i]; ox, oy = b['origin']; out = dict(door=[], dock=[], small=[])
+    for f in m.f:
+        if '|D' in f[2]: C[int(f[2].split('|D')[1])] += [m.v[j] for j in f[0]]
+    for t, P in C.items():
+        P = np.array(P); lo, hi = P.min(0), P.max(0); (wx, wy), h = B.wall(ox + (lo[0] + hi[0]) / 2, oy - (lo[1] + hi[1]) / 2); u = np.array(vec(h + 90)); w = float(np.ptp(P[:, 0] * u[0] - P[:, 1] * u[1])); K = keep[t][1]; out[K].append((wx, wy, h, 3. if K == 'dock' else w, 0))
+    return out
+def depot():
+    """The hardware store: door places as its maker names them, in the frame of the building (turned by 9 degrees)."""
+    i = 'ma-113334_901587'; B = cm.BUILD[i]; ox, oy = B.r['origin']; c, s = math.cos(math.radians(9)), math.sin(math.radians(9))
+    def at(u, v, w):
+        x, y = ox + u * c - v * s, oy - (u * s + v * c); h = 171 if v < -30 else B.wall(x, y)[1]     # the outline takes in the canopies, so go out along the front to its edge
+        while v < -30 and B.poly.contains(Point(x, y)): x, y = turn(x, y, h, 0, .1)
+        return (*B.wall(x, y)[0], h, w, 0)
+    return [at(-19.85, -34.3, 3.9), at(-13.35, -34.3, 3.9), at(55.2, -34.3, 4.8)], [at(-61.6, 42.3 - x, 3.) for x in (2.7, 7.3, 11.6)] + [at(-37.6, 42.3, 4.)]
 def main():
-    T_.BUILD, T_.ALL = cm.BUILD, cm.ALL; T_.FN = re.compile(T_.FN.pattern[:-2] + '|door_set)$'); at = os.getcwd(); doors = T_.traced(); docks = piers(); os.chdir(at); out = []
+    T_.BUILD, T_.ALL = cm.BUILD, cm.ALL; T_.FN = re.compile(T_.FN.pattern[:-2] + '|door_set)$'); at = os.getcwd(); doors = T_.traced(); docks = piers(); F = farms(); d, k = depot(); doors.update({'ma-113143_900839': F['door'] + F['small'], 'ma-113334_901587': d}); docks.update({'ma-113143_900839': F['dock'], 'ma-113334_901587': k}); os.chdir(at); out = []
     for k, S in (('door', doors), ('dock', docks)):
         for i, L in S.items():
             got = []
