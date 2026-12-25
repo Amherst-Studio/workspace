@@ -4,6 +4,7 @@ import shapely
 r0, c0 = int((CORE[1] - 12 - Y0) * 2), int((CORE[0] - 12 - X0) * 2); r1, c1 = int((CORE[3] + 12 - Y0) * 2), int((CORE[2] + 12 - X0) * 2); K = KIND[r0:r1, c0:c1]
 NAMED = [(r[0], r[1], np.array(r[3], float).reshape(-1, 2)) for r in ROADS if r[1] >= 1]
 SHOPS = Polygon([(-420, 1400), (-300, 1400), (-265, 1470), (-262, 1600), (-420, 1700)])          # where the walks have a brick band
+def polys_near(g, q): return [p for p in g.geoms if p.intersects(q)]
 def stations(p, step=1.):
     l = LineString(p); n = max(1, int(l.length / step)); out = []
     for i in range(n + 1):
@@ -85,7 +86,7 @@ def entrance(P, i, p, q, w, deep=5.5):
     open_mouth(g); P.mouths.append([[round(a, 2) for a in c] for c in g]); P.gates.append((p, w, h)); core_ = Polygon([turn(*p, h, u, v) for u, v in ((-w / 2, -.4), (w / 2, -.4), (w / 2, L + .3), (-w / 2, L + .3))]); P.poly('asphalt', list(core_.exterior.coords)[:-1], .002)
     for a in np.arange(.2, L, .8): s_ = turn(*p, h, 0, a); CUTS.append((*s_, w / 2 + .1))
     P.keep(Polygon([turn(*p, h, u, v) for u, v in ((-w / 2, -deep), (w / 2, -deep), (w / 2, L + .3), (-w / 2, L + .3))]), 'a lot entrance')
-    for wk in region(KIND[r0:r1, c0:c1] == WALK, r0, c0, .3, .3):
+    for wk in polys_near(SURF['walk'], core_):
         t = wk.intersection(core_)
         for u in (t.geoms if hasattr(t, 'geoms') else [t]):
             if u.geom_type == 'Polygon' and u.area > 1.5: P.poly('concrete', list(u.exterior.coords)[:-1], .005, apron=True)
@@ -188,7 +189,7 @@ def furniture(P):
     del P.lost[n0:]; return n, spans
 def pieces(line, ok, step=.5):
     """The parts of a line where ok(x, y, dx, dy) holds."""
-    n = max(1, int(line.length / step)); cur = []; out = []; P_ = [line.interpolate(i * line.length / n) for i in range(n + 1)]
+    cur = []; out = []; c = list(line.coords); P_ = [Point(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for p, q in zip(c, c[1:]) for n in [max(1, int(math.dist(p, q) / step))] for i in range(n)] + [Point(c[-1])]
     for a, b in zip(P_, P_[1:]):
         L = math.hypot(b.x - a.x, b.y - a.y) or 1
         if ok((a.x + b.x) / 2, (a.y + b.y) / 2, (b.x - a.x) / L, (b.y - a.y) / L): cur = cur + [(b.x, b.y)] if cur else [(a.x, a.y), (b.x, b.y)]
@@ -196,7 +197,7 @@ def pieces(line, ok, step=.5):
             if len(cur) > 2: out.append(cur)
             cur = []
     if len(cur) > 2: out.append(cur)
-    return [list(LineString(c).simplify(.06).coords) for c in out]
+    return [list(LineString(c).simplify(.012).coords) for c in out]
 def curb_run(P, c, hi=.08, lo=.012):
     """A raised curb that comes down to the ground at open ends, as poured or cut stone does at a ramp."""
     l = LineString(c); L = l.length
@@ -204,7 +205,7 @@ def curb_run(P, c, hi=.08, lo=.012):
     if math.dist(c[0], c[-1]) < .8 or L < 2.6: P.curb(c, hi if L >= 2.6 else .04, .15); return L
     e = .8; from shapely.ops import substring; P.curb(list(substring(l, 0, e).coords), lo, .15, h1=hi); P.curb(list(substring(l, e, L - e).coords), hi, .15); P.curb(list(substring(l, L - e, L).coords), hi, .15, h1=lo); return L
 def curbs(P):
-    road = region((K == STREET) | (K == PAVED), r0, c0); nearst = ND.distance_transform_edt(K != STREET) / 2; tot = 0
+    road = shapely.union(SURF['street'], SURF['paved'], grid_size=.001); road = [p for p in (road.geoms if hasattr(road, 'geoms') else [road]) if p.area > 5]; nearst = ND.distance_transform_edt(K != STREET) / 2; tot = 0
     def test(x, y, dx, dy):
         i, o = [], []
         for s in (1, -1): k = int(kind(x - dy * .8 * s, y + dx * .8 * s)); (i if k in (STREET, PAVED) else o).append(k)
@@ -222,7 +223,7 @@ def curbs(P):
     return tot
 def joints(P):
     """Contraction joints across every walk each 1.5 m, and a long joint down the middle of the wide ones; brick band along the curb by the shops."""
-    walk = region(K == WALK, r0, c0, .3, .3); tree = shapely.STRtree(walk); tot = 0; mids = Grid(); plaza = []
+    walk = [p for p in SURF['walk'].geoms if p.area > .5]; tot = 0; mids = Grid(); plaza = []
     for g in walk:
         core_ = g.buffer(-2.7)
         if core_.area > 6: plaza.append((g, core_.buffer(2.7).intersection(g)))

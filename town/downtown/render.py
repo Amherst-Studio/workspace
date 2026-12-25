@@ -29,7 +29,7 @@ def mesh(d, name, tint=None):
     for s in u: me.materials.append(mat(SLOTS[s]))
     me.polygons.foreach_set('material_index', np.searchsorted(u, d['slot'][::3]).astype(np.int32)); me.update(); me.normals_split_custom_set(d['nrm'].tolist()); return me
 cache = {}
-def path(n): return f'{G}/out/kit/{n[4:]}.npz' if n[:4] == 'kit/' else f'{D}/out/models/{n}.npz'
+def path(n): return f'{G}/out/kit/{n[4:]}.npz' if n[:4] == 'kit/' else next((p for p in (f'{D}/../{d}/out/models/{n}.npz' for d in ('downtown', 'campus', 'malls')) if os.path.exists(p)), f'{D}/out/models/{n}.npz')
 def model(n, tint):
     k = (n, str(tint))
     if k not in cache:
