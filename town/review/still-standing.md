@@ -51,7 +51,7 @@ The verdict for each of the 130 records in `batches/still-standing.md` is in `st
 
 The same comparison was run on the other unprotected records of 250 m² and more, and on the two housing sites. `still-standing-extra.json` has 74 more records that look gone or replaced:
 
-- the North Village Apartments (50 blocks and 9 small outbuildings), now University Village
+- the North Village Apartments (51 blocks and 10 small outbuildings), now University Village
 - six more Lincoln Apartments blocks, now Fieldstone
 - toa-3522 the old Worcester Dining Commons, now a parking lot beside the new Worcester Commons
 - toa-10678 Hills House, now partly the Newman Catholic Center
