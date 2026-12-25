@@ -224,7 +224,7 @@ def block(m,b,lod,P,plan):
     G=roof_planes(P);zf=top_of(G);dv=(P['roof']['s'][1]-P['roof']['n'][1])/(P['roof']['s'][0]+P['roof']['n'][0]);ov=P['over']
     E_=S.affinity.translate(W_.buffer(ov,join_style=2),0,-dv/2);E_=S.geometry.polygon.orient(E_.simplify(.05));E=list(E_.exterior.coords)[:-1]
     pitched(m,envelope(E_,G),lod,P['shingle'],'roof_asphalt');rim(m,E,zf,lod,P['trim'],ov,gutter=P['trim'] if not lod else None)
-    F=P['floors'];foot=P['foot'];sd=P['seed'];wall_,low=P['wall'],P['low'];cement=P.get('cement');decks=[box(*k) for k in P.get('decks',())]
+    lo=P.get('lower');Fw=([lo] if lo is not None else [])+list(P['floors']);F=P['floors'];foot=P['foot'];sd=P['seed'];wall_,low=P['wall'],P['low'];cement=P.get('cement');decks=[box(*k) for k in P.get('decks',())]
     ent=P['doors'];rn=lambda *a:hsh(*a,sd)
     for i in range(n):
         p0,p1=C[i],C[(i+1)%n];L=math.dist(p0,p1);ux,uy=(p1[0]-p0[0])/L,(p1[1]-p0[1])/L;s=side(p0,p1);mid=((p0[0]+p1[0])/2,(p0[1]+p1[1])/2);ga=along(g,p0,p1);T=[(x,z-.03) for x,z in line(zf,p0,p1)];tp=min(z for _,z in T)
@@ -240,12 +240,13 @@ def block(m,b,lod,P,plan):
             c0,c1=sorted((X((u0,mid[1])),X((u1,mid[1]))));c0,c1=max(c0,.12),min(c1,L-.12)
             if c1-c0<2.2 or off(((u0+u1)/2,mid[1]))>.1 or abs(mid[1])>min(abs(v0),abs(v1))+.9:continue
             x=(c0+c1)/2;w=min(1.85,c1-c0-.4)
-            for j,z in enumerate(F):ops.append(O(x,w,z+.02,z+2.02,'slide',n=2,id=k+j*13));taken.append((x-w/2-.12,x+w/2+.12,z,z+2.1))
+            for j,z in enumerate(Fw):
+                if z<base(x-w/2,x+w/2)-.35:continue
+                ops.append(O(x,w,z+.02,z+2.02,'slide',n=2,id=k+j*13));taken.append((x-w/2-.12,x+w/2+.12,z,z+2.1))
         H=P['win'];jul=[];rh=lambda x:next((za+(zb-za)*(x-a)/(b-a) for (a,za),(b,zb) in zip(T,T[1:]) if a<=x<=b),tp);low_=lambda a,b:min([rh(a),rh(b)]+[z for x,z in T if a<x<b])
         for x,w,kind,nn in plan(L,s,mid):
-            for j,z in enumerate(F):
+            for j,z in enumerate(Fw):
                 a,c=(z+.02,z+2.02) if kind=='slide' else (z+H[0],z+H[1])
-                if kind=='slide' and j==0 and a<base(x-w/2,x+w/2)-.02:kd=None
                 if a<base(x-w/2,x+w/2)+(.15 if kind!='slide' else -.1) or c>low_(x-w/2-.1,x+w/2+.1)-.14 or x-w/2<.12 or x+w/2>L-.12:continue
                 if any(x-w/2<t[1] and x+w/2>t[0] and a<t[3] and c>t[2] for t in taken):continue
                 o=O(x,w,a,c,kind,n=nn,id=i*5+j);ops.append(o);taken.append((x-w/2-.1,x+w/2+.1,a,c))
@@ -272,8 +273,8 @@ def block(m,b,lod,P,plan):
                 for a,c in sorted((o['x0']-.1,o['x1']+.1) for o in ops if o['z0']-.1<t+h and o['z1']+.14>t)+[(e1,e1)]:
                     if a-x>.05:q(f,x,a,t,t+h,.014,tr,'paint')
                     x=max(x,c)
-            pk=max(T,key=lambda t:t[1])                         # louvre in each gable
-            for x,z in [t for k,t in enumerate(T) if 0<k<len(T)-1 and t[1]>T[k-1][1]+.5 and t[1]>T[k+1][1]+.5]:
+            pk=[t for t in T if .9<t[0]<L-.9 and t[1]>rh(t[0]-.8)+.2 and t[1]>rh(t[0]+.8)+.2]          # louvre in each gable
+            for x,z in [t for k,t in enumerate(pk) if not k or t[0]-pk[k-1][0]>.5]:
                 h=min(.95,(z-tp)*.42);w=.62 if z-tp>1.2 else .8;zc=z-.62-h;q(f,x-w/2-.08,x+w/2+.08,zc-.08,zc+h+.08,.015,tr,'paint');q(f,x-w/2,x+w/2,zc,zc+h,.022,'#8f9291','metal')
                 for r in range(4):q(f,x-w/2,x+w/2,zc+h*(r+.1)/4,zc+h*(r+.42)/4,.03,'#d9d8d2','paint')
             for o in ops:
@@ -316,8 +317,12 @@ def block(m,b,lod,P,plan):
                 f.tube((x,-.075,zb),(x,-.075,zt),.045,n=5,slot='metal',color=P['spout'],caps=False);f.tube((x,-.075,zb+.05),(x,-.42,zb),.045,n=5,slot='metal',color=P['spout'],caps=False)
         face(m,p0,p1,fn)
     for k,D in enumerate(decks):
-        c=D.centroid;gz=g(c.x,c.y);balcony(m,D,W_,F,P,lod,k+1,gz)
+        c=D.centroid;gz=g(c.x,c.y);balcony(m,D,W_,Fw if lo is not None and gz<lo+.7 else F,P,lod,k+1,gz)
     for p in P['porches']:porch(m,dict(p,g=g(p['u'],(p['v']-1)*(1 if p['side']=='N' else -1))),W_,p.get('floor',F[0]),lod,P)
+    # side stoops: floor on a block of concrete, steps along the wall towards +v
+    for u0,u1,v0,v1,z in P.get('stoops',()):
+        e=u0>0;gz=g(u1 if e else u0,v1+1);m.box(u0,u1,v0,v1,gz-1.4,z-.015,'concrete',CONC,'d');railing(m,*(((u1,v0),(u1,v1)) if e else ((u0,v1),(u0,v0))),z,lod,P['rail'],step=.3);railing(m,(u0,v0),(u1,v0),z,lod,P['rail'],step=.3)
+        face(m,(u1,v1),(u0,v1),lambda f,L:stair(f,L/2,L-.04,z-.015,gz,0,not lod,CONC,.28))
     # terrace slabs
     for (u0,u1,v0,v1,z) in P.get('terraces',()):
         t=box(u0,v0,u1,v1).difference(W_.buffer(.03))
@@ -333,6 +338,10 @@ def block(m,b,lod,P,plan):
         x=r[0]+t*.75
         for a,c in (((x,r[1],z-.2),(x,r[1],z+.8)),((x,r[1],z+.8),(x,r[1]+.6,z+.8)),((x,r[1]+.6,z+.8),(x,r[1]+.6,z-.2))):m.tube(a,c,.028,n=5,slot='metal',color=METAL,caps=False)
         if hsh(t,sd,8)<.62:bike(m,x+.16,r[1]+.3,z,math.pi/2+.12*(hsh(t,2,sd)-.5),STUFF[int(hsh(sd,t,1)*7)])
+    for k,(u,v,z) in enumerate(P.get('tables',())):            # tables on the terrace
+        table(m,u,v,z,'#6d7a72')
+        for a in range(4):
+            if hsh(k,a,sd)<.8:t=a*math.pi/2+.4*hsh(a,k,sd);chair(m,u+.8*math.sin(t),v-.8*math.cos(t),z,t+math.pi,'#4d5a55')
     for u,v,a in P.get('benches',()):
         z=g(u,v)+P.get('bz',0);k=Mesh();k.box(-.8,.8,-.22,.22,.4,.46,'wood','#7a5a3c','');k.box(-.8,.8,.2,.26,.5,.88,'wood','#7a5a3c','');[k.box(e-.04,e+.04,-.2,.22,-.2,.4,'metal',DK,'du') for e in (-.65,.65)];m.add(k,at=(u,v,z),yaw=a)
 
