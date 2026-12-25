@@ -7,6 +7,7 @@ from ground import *
 from life import *
 N=96;DT=.1;LEN=2304;NC=36
 RING=np.radians([0,18,-18,40,-40,65,-65,95,-95,130,-130,180]);REACH=5.
+LOOK=dict(late=.5,early=.2,line=.35,kerb=1.2)                                               # s, s, m, m
 PEOPLE,CARS=6,2
 NAMES=['mask','near_x','near_y','far_x','far_y','speed','wish','lane','half','last_acc','last_turn','kerb','crossing','cross_left','end','patience']+[f'ring{round(math.degrees(a))}' for a in RING]+[f'p{i}_{c}' for i in range(PEOPLE) for c in('x','y','vx','vy','close','friend')]+[f'c{i}_{c}' for i in range(CARS) for c in('x','y','vx','vy','gap','risk')]
 CH=len(NAMES)
@@ -42,6 +43,20 @@ class Yard:
             for r in(q,q[::-1]):d=np.gradient(r,axis=0);d/=np.maximum(np.hypot(*d.T),1e-6)[:,None];s.lanes.append((t,(r+np.c_[-d[:,1],d[:,0]]*HALF[t]*.45).astype(np.float32),np.arctan2(d[:,1],d[:,0]).astype(np.float32)))
         m=max(len(l[1]) for l in s.lanes);s.LP=np.zeros((len(s.lanes),m,2),np.float32);s.LH=np.zeros((len(s.lanes),m),np.float32);s.LL=np.array([len(l[1]) for l in s.lanes])
         for i,(t,p,h) in enumerate(s.lanes):s.LP[i,:len(p)]=p;s.LH[i,:len(p)]=h;s.LP[i,len(p):]=p[-1]
+        Z=[]                                                                                # where every lane meets the crossings, metres along it
+        for t,p,h in s.lanes:
+            c=[]
+            for a,b in z:
+                e=b-a;l=max(np.hypot(*e),.5);e=e/l;f=(p-a)@e;w=np.abs((p-a)@np.array([-e[1],e[0]]));ok=np.nonzero((f>-1)&(f<l+1)&(w<.8))[0]
+                if len(ok):c.append(float(ok[w[ok].argmin()]))
+            Z.append(sorted(c))
+        s.LV=np.full(s.LP.shape[:2],99.,np.float32)                                         # speed for bends: 2.5 m/s2 sideways, not under 3 m/s, braking 2.5 m/s2 before them
+        for i,(t,p,h) in enumerate(s.lanes):
+            n=len(p);d=np.array([max((abs(wrap(h[min(k+o,n-1)]-h[max(k+o-6,0)])) for o in(0,3,6)),default=0) for k in range(n)]);v=np.maximum(np.sqrt(2.5*6/np.maximum(d,.02)),3.)
+            for k in range(n-2,-1,-1):v[k]=min(v[k],math.sqrt(v[k+1]**2+5))
+            s.LV[i,:n]=v
+        s.LZ=np.full((len(Z),max(map(len,Z))+1),1e9,np.float32)
+        for i,c in enumerate(Z):s.LZ[i,:len(c)]=c
         s.flow=np.array([[.25,1,1.6,2.2,2.6][l[0]] for l in s.lanes])
     def soft(s,F,x,y):
         """Field F between cell centres."""
@@ -56,7 +71,8 @@ class Yard:
         return t
 
 class Sim:
-    def __init__(s,yard,seeds,hour=11.8,focus=None,crowd=2400,radius=115.,fresh=True):
+    def __init__(s,yard,seeds,hour=11.8,focus=None,crowd=2400,radius=115.,look=True,care=True):
+        s.look,s.care=look,care                                                             # people look for cars; drivers as in INTEGRATE.md (both False: as first delivered)
         s.y=yard;s.B=B=len(seeds);s.M=M=B*N;s.R=radius;s.seeds=seeds;z=lambda *k,t=np.float32:np.zeros((M,)+k,t)
         s.x,s.yy,s.h,s.v,s.off,s.acc,s.turn,s.pace=(z() for _ in range(8));s.sp=z();s.on=z(t=bool);s.sit=z(t=bool);s.stand=z(t=bool);s.party=[None]*M;s.mem=z(t=np.int32);s.gid=np.full(M,-1,np.int32);s.size=np.ones(M,np.int32);s.habit=z()
         s.RP=z(LEN,2);s.RH=z(LEN);s.RK=z(LEN,t=np.int8);s.RD=z(LEN);s.RS=z(LEN,t=np.int32);s.RE=z(LEN,t=np.int32);s.rn=np.ones(M,np.int32);s.ver=np.full(M,-1);s.tick=0;s.pend=z(t=bool);s.pau=z();s.w=np.repeat(np.arange(B),N);s.wait=z(t=bool);s.stuck=z();s.born=np.zeros(M,np.int64);s.aside=z();s.serial=np.zeros(M,np.int64);s.count=0
@@ -106,6 +122,7 @@ class Sim:
             if (np.hypot(s.x[k]-q[0],s.yy[k]-q[1])[s.on[k]]<(1.7 if s.tick else .9)).any():
                 if p.state==L.WALK and p in born:p.s=0
                 continue
+            if s.look and p.state==L.WALK and p.route.dk[int(p.s)]<1.5:continue                     # nobody appears on a crossing
             s.put(b,p,start or p.s>3)
     # ---- the way
     def on_way(s,i,q):
@@ -149,8 +166,12 @@ class Sim:
         sc=np.where(co,np.where(bad,gap,np.where(hit,20+tta,60+cd))+cd*.001,1e6);o2=np.argpartition(sc,CARS,1)[:,:CARS];o2=np.take_along_axis(o2,np.argsort(np.take_along_axis(sc,o2,1),1),1);t2=lambda a:np.take_along_axis(a,o2,1)
         kx,ky=loc(t2(cx),t2(cy),c[:,None],sn[:,None]);qx,qy=loc(t2(cv*cc),t2(cv*cn),c[:,None],sn[:,None]);kd=t2(cd);ks=(kd<45)&t2(co);kg=np.where(t2(bad),t2(gap),6.)
         s.danger=np.where(bad,gap,6.).min(1)
+        # look(): stand at the kerb, or in the middle of the street, unless every lane ahead can be crossed before its car comes or after it has gone
+        din=m-me-1.2;dout=m-me+1.2;pc=np.maximum(s.pace,.8)[:,None];still=(cv<.6)&(u>2.2);tin=np.maximum(din,0)/pc;tout=dout/pc;rear=(u+2.6)/np.maximum(cv,.5);wd=1.5+np.clip(.15*u,0,5);near=use[:,None]&co&(np.abs(det)<9)&(m>-wd)&(m<el[:,None]+wd)&(u>-2.6)&(u<80)&(m-me>-1.2);risk=near&~still&(tta<14)&(tta<tout+LOOK['late'])&(rear>tin-LOOK['early'])
+        far=(s.v**2/7)[:,None];soon=np.where(cross[:,None],din<LOOK['line']+far,(dk[:,None]<LOOK['kerb']+far)|(din<LOOK['line']+far));inside=(risk&(din<=0)).any(1);s.halt=(risk&soon).any(1)&~inside if s.look else np.zeros(M,bool);s.halt&=move;s.risk=risk
+        s.reason=((np.where(cross|(ce<0),9.,dk)<2.6)&(s.danger<5))|s.halt
         xl=np.where(cross,ce-s.sp,0);kerb=np.where(cross|(ce<0),9.,dk)
-        s.raw=dict(nx=nx,ny=ny,fx=fx,fy=fy,w=w,lat=lat-ln,hw=hw,ring=ring,pd=pd,px=px,py=py,ux=ux,uy=uy,fr=fr,see=see,kerb=kerb,cross=cross,left=left,gap=kg,d0=d0,cx=kx,cy=ky,cvx=qx,cvy=qy,ks=ks)
+        s.raw=dict(nx=nx,ny=ny,fx=fx,fy=fy,w=w,lat=lat-ln,hw=hw,ring=ring,pd=pd,px=px,py=py,ux=ux,uy=uy,fr=fr,see=see,kerb=kerb,cross=cross,left=left,halt=s.halt,gap=kg,d0=d0,cx=kx,cy=ky,cvx=qx,cvy=qy,ks=ks)
         I=np.zeros((M,CH),np.float32);I[:,0]=move;I[:,1]=nx/3;I[:,2]=ny/3;I[:,3]=fx/8;I[:,4]=fy/8;I[:,5]=s.v/2;I[:,6]=w/2;I[:,7]=np.clip((lat-ln)/2,-1.5,1.5);I[:,8]=np.minimum(hw,4)/4;I[:,9]=s.acc/3;I[:,10]=s.turn/3
         I[:,11]=np.clip(1-kerb/6,0,1);I[:,12]=cross;I[:,13]=np.clip(xl/14,0,1);I[:,14]=np.clip(1-left/6,0,1);I[:,15]=np.minimum(s.stuck/4,1);I[:,16:28]=1-ring/REACH
         P=np.stack([px/4,py/4,ux/2,uy/2,np.clip(1-pd/4,0,1),fr],2)*see[...,None];I[:,28:64]=P.reshape(M,-1);K=np.stack([kx/20,ky/20,qx/10,qy/10,kg/6,t2(bad)],2)*ks[...,None];I[:,64:76]=K.reshape(M,-1)
@@ -172,15 +193,25 @@ class Sim:
             b=i//N;k=slice(b*N,b*N+N);p=s.party[i]
             if not (np.hypot(s.x[k]-s.x[i],s.yy[k]-s.yy[i])[s.on[k]&(s.gid[k]!=p.id)]<1.7).any() and not (np.hypot(s.x[k]-s.x[i],s.yy[k]-s.yy[i])[s.on[k]]<.95).any():s.on[i]=True;s.pend[i]=False;s.v[i]=.6;s.born[i]=s.tick
             elif not any(s.on[j] for j in p.slots if s.party[j] is p):s.on[i]=True;s.pend[i]=False
-        s.stuck=np.where(m&(s.v<.25)&(s.pau<=0)&~((s.raw['kerb']<2.6)&(s.danger<5)),s.stuck+DT,np.maximum(s.stuck-3*DT,0)).astype(np.float32)
+        s.stuck=np.where(m&(s.v<.25)&(s.pau<=0)&~s.reason,s.stuck+DT,np.maximum(s.stuck-3*DT,0)).astype(np.float32)
         s.drive();s.tick+=1;s.arrive()
         if s.tick%10==0:s.second()
     def drive(s):
         dv=np.where(s.cv<s.cm,1.6,-1.5)*DT;sm=(s.cl[:,:,None]==s.cl[:,None,:]);ga=s.cs[:,None,:]-s.cs[:,:,None];ga=np.where(sm&(ga>0),ga,999.).min(2)-5.5;lim=np.sqrt(np.maximum(2*3.*(ga-2),0))
+        if s.care:lim=np.minimum(lim,np.maximum(s.y.LV[s.cl,np.clip(s.cs,0,s.y.LL[s.cl]-1).astype(np.int32)],s.cv-3*DT))
+        if s.care:                                                                          # keep crossings free: drive onto one only if the car ahead leaves room behind it
+            lz=s.y.LZ[s.cl];d=lz-s.cs[...,None];d=np.where(d>3.4,d,1e9).min(2);k=(ga+5.5<d+7.5)&(d<60);j=np.where(sm&(s.cs[:,None,:]>s.cs[:,:,None]),s.cs[:,None,:],1e9).argmin(2);k&=np.take_along_axis(s.cv,j,1)<3;lim=np.where(k,np.minimum(lim,np.sqrt(np.maximum(6*(d-4.2),0))),lim)
         X=s.x.reshape(s.B,1,N)-s.cp[...,0,None];Y=s.yy.reshape(s.B,1,N)-s.cp[...,1,None];f=X*s.cd[...,0,None]+Y*s.cd[...,1,None];l=-X*s.cd[...,1,None]+Y*s.cd[...,0,None]
         g=s.y.g;r,c=g.cell(s.x,s.yy);road=(s.on&(g.kind[r,c]==STREET)).reshape(s.B,1,N);wt=(s.wait&(s.raw['kerb']<1.6)).reshape(s.B,1,N)&s.pol[...,None]&(f-3>s.cv[...,None]**2/5)
-        lv=((-np.cos(s.h)*s.v).reshape(s.B,1,N)*s.cd[...,1,None]+(np.sin(s.h)*s.v).reshape(s.B,1,N)*s.cd[...,0,None])*np.sign(l);on=road&((np.abs(l)<2.1)|(np.abs(l)<7)&(lv<-.3)&(f>s.cv[...,None]**2/9+3.5));f=np.where((f>0)&(on|wt&(np.abs(l)<4.5)),f,999.).min(2)-5;need=np.where(f<900,s.cv**2/(2*np.maximum(f,.3)),0);br=(need>2.2)|(f<1.2);dv=np.where(br,-np.minimum(np.maximum(need*1.15,2.5),7.5)*DT,dv);dv=np.where((f<40)&~br,np.minimum(dv,0),dv)
-        s.cv=np.clip(np.minimum(s.cv+dv,np.maximum(lim,s.cv-7*DT)),0,None).astype(np.float32);s.cs=s.cs+s.cv*DT
+        lv=((-np.cos(s.h)*s.v).reshape(s.B,1,N)*s.cd[...,1,None]+(np.sin(s.h)*s.v).reshape(s.B,1,N)*s.cd[...,0,None])*np.sign(l);v_=s.cv[...,None];on=road&((np.abs(l)<2.1)|(np.abs(l)<7)&(lv<-.3)&((f>v_**2/9+3.5)|s.care&(v_<1.5)));on|=s.care&(s.on.reshape(s.B,1,N)&(np.abs(l)<1.5));f=np.where((f>0)&(on|wt&(np.abs(l)<4.5)),f,999.).min(2)-5
+        if s.care:f=np.where((f>d-4.2)&(f<d+3.7),d-4.2,f)                                    # stop at the line, not beside the first of several people
+        s.forman=f;need=np.where(f<900,s.cv**2/(2*np.maximum(f,.3)),0);br=(need>2.2)|(f<1.2);dv=np.where(br,-np.minimum(np.maximum(need*1.15,2.5),7.5)*DT,dv);dv=np.where((f<40)&~br,np.minimum(dv,0),dv)
+        s.cv=np.clip(np.minimum(s.cv+dv,np.maximum(lim,s.cv-7*DT)),0,None).astype(np.float32);old=s.cs;s.cs=s.cs+s.cv*DT
+        if s.care:                                                                          # turning in from another street: at most 4 m/s, and only when the first metres are free
+            for b,c in zip(*np.nonzero((old<0)&(s.cs>=0))):
+                l=s.cl[b,c];p=s.y.LP[l,0];d=np.array([np.cos(s.y.LH[l,0]),np.sin(s.y.LH[l,0])]);k=slice(b*N,b*N+N);X=s.x[k]-p[0];Y=s.yy[k]-p[1];f=X*d[0]+Y*d[1];w=np.abs(-X*d[1]+Y*d[0]);o=(s.cs[b]>=0)&(np.arange(NC)!=c)
+                if (s.on[k]&(f>-4)&(f<11)&(w<5)).any() or (np.hypot(*(s.cp[b]-p).T)[o]<9).any():s.cs[b,c]=-.01;s.cv[b,c]=0
+                else:s.cv[b,c]=min(s.cv[b,c],4.)
         for b,c in zip(*np.nonzero(s.cs>=s.y.LL[s.cl]-1)):s.car(b,c,False)
         s.carpos()
     def arrive(s):
@@ -239,7 +270,7 @@ def rules(s,k=RULE):
     front=r['see']&(px>0)&(px<2)&(np.abs(py)<.42);same=ux+v[:,None]>.25;lead=np.where(front&same,np.maximum(ux+v[:,None],0)+(px-.8)*k['gapk'],9.).min(1);w=np.minimum(w,np.maximum(lead,0));stop=(front&~same&(px<.62)).any(1);w=np.where(stop,np.minimum(w,.25),w)
     R=r['ring'];lf=np.minimum(np.minimum(R[:,2],R[:,4]),R[:,6]*1.3);rt=np.minimum(np.minimum(R[:,1],R[:,3]),R[:,5]*1.3);near=np.clip(1-np.minimum(lf,rt)/k['wall'],0,1);bend+=np.where(lf<rt,1,-1)*near*k['wallk'];w=np.where(R[:,0]<.6,np.minimum(w,.5),w)
     go=r['w']>.05;w=np.where(s.stuck>2.5,np.maximum(w,.55),w);w=np.where(go,np.maximum(w*np.clip(1.15-np.abs(want)*k['slow'],.25,1),np.minimum(k['creep'],r['w'])*(lead>.2)),w)
-    wait=(r['kerb']<1.4)&(r['gap'].min(1)<k['gap'])|~go;return np.clip((w-v)/k['tau'],-3.5,1.8),np.clip(k['gain']*wrap(want+np.clip(bend,-1.2,1.2)),-3,3),wait.astype(float)
+    wait=(r['halt'] if s.look else (r['kerb']<1.4)&(r['gap'].min(1)<k['gap']))|~go;return np.clip((w-v)/k['tau'],-3.5,1.8),np.clip(k['gain']*wrap(want+np.clip(bend,-1.2,1.2)),-3,3),wait.astype(float)
 
 class Meter:
     """The measures of check.py for one simulator (first world only is fine for B=1)."""
@@ -249,7 +280,7 @@ class Meter:
         q=s.s;m=q.move&q.on;ds=q.v*DT*m;s.km+=ds.sum()/1000;g=q.y.g;r,c=g.cell(q.x,q.yy);k=g.kind[r,c];z=q.y.zeb[r,c];s.on+=(ds*(q.y.walk[r,c]|(k==STREET)&z)).sum()/1000
         A=(q.D2<.42)&(np.arange(N)[:,None]<np.arange(N));s.pp+=int((A&~s.was).sum());s.was=(q.D2<.5)&(np.arange(N)[:,None]<np.arange(N))&(A|s.was)
         s.wall+=int((q.touch&~s.wt).sum());s.wt=q.touch;st=m&(k==STREET)&~z&(q.v>.1);s.street+=int((st&~s.st).sum());s.st=st|s.st&m&(k==STREET)
-        reason=(q.pau>0)|(q.aside>0);cw=(q.raw['kerb']<2.6)&(q.danger<5);mv=m&~reason;s.idle+=float((mv&~cw&(q.v<.15)).sum()*DT);s.waits+=float((mv&cw&(q.v<.15)).sum()*DT);s.time+=m.sum()*DT;s.slot+=q.on.sum()/q.B;s.n+=1
+        reason=(q.pau>0)|(q.aside>0);cw=q.reason;mv=m&~reason;s.idle+=float((mv&~cw&(q.v<.15)).sum()*DT);s.waits+=float((mv&cw&(q.v<.15)).sum()*DT);s.time+=m.sum()*DT;s.slot+=q.on.sum()/q.B;s.n+=1
         X=q.x.reshape(q.B,N,1)-q.cp[:,None,:,0];Y=q.yy.reshape(q.B,N,1)-q.cp[:,None,:,1];a=X*q.cd[:,None,:,0]+Y*q.cd[:,None,:,1];l=np.abs(-X*q.cd[:,None,:,1]+Y*q.cd[:,None,:,0]);ch=((np.abs(a)<2.4)&(l<1.1)&(q.cv>.5)[:,None,:]&q.con[:,None,:]).any(2).ravel()&m;s.car+=int((ch&~s.ct).sum());s.ct=ch
         up=np.arange(N)[:,None]<np.arange(N);G=q.gid.reshape(q.B,N);V=np.stack([q.v*np.cos(q.h),q.v*np.sin(q.h)],-1).reshape(q.B,N,2);rel=np.hypot(*np.moveaxis(V[:,:,None]-V[:,None],-1,0))
         nm=(q.D2<.6)&up&(G[:,:,None]!=G[:,None,:])&(rel>.8);s.near+=int((nm&~s.nw).sum());s.nw=nm|s.nw&(q.D2<.9)                 # near miss: strangers within .6 m, passing at more than .8 m/s
