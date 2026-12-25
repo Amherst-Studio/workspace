@@ -69,3 +69,24 @@ def tileribs(m,P,zf,axis,color,step=.42,r=.055,slot='roof_slate'):
 def caps(m,a,b,color,r=.13,slot='roof_slate'):
     """Round ridge or hip tiles between two points."""
     m.tube(a,b,r,n=6,slot=slot,color=color,caps=True)
+
+def tow(m,pts,d,slot,color):
+    """One flat piece, turned so that it faces the direction d."""
+    n=[0,0,0]
+    for (a,b,c),(x,y,z) in zip(pts,pts[1:]+pts[:1]):n[0]+=(b-y)*(c+z);n[1]+=(c-z)*(a+x);n[2]+=(a-x)*(b+y)
+    m.poly(pts if n[0]*d[0]+n[1]*d[1]+n[2]*d[2]>0 else pts[::-1],slot,color)
+
+def hipdormer(m,P,hw,df,ze,zr,k,back,lod,front,slot,roof,cheek,o=.22,cheekslot='roof_slate',trim='#e6e0d0',rf=None):
+    """Hip-roofed dormer. P(t,d) -> (u,v): t along the eaves, d outwards. hw half width of the front, df where the front stands, ze eaves,
+    zr ridge, k slope of its front, back(z) = d where the main roof has the height z, rf(d) the main roof's height; front(f,L) draws the front wall."""
+    up=(0,0,1);p=lambda t,d,z:(*P(t,d),z);O=P(0,0);w=hw+o;de=df+o;tip=de-(zr-ze)/k;out=(P(0,1)[0]-O[0],P(0,1)[1]-O[1],0);sd=(P(1,0)[0]-O[0],P(1,0)[1]-O[1],0)
+    for s in (1,-1):
+        S_=(s*sd[0],s*sd[1],0);tow(m,[p(s*w,de,ze),p(s*w,back(ze),ze),p(0,back(zr),zr),p(0,tip,zr)],up,slot,roof)
+        tow(m,[p(s*hw,df,rf(df)),p(s*hw,back(ze-.02),ze-.02),p(s*hw,df,ze-.02)],S_,cheekslot,cheek)
+        if not lod:tow(m,[p(s*w,de,ze-.16),p(s*w,back(ze-.16),ze-.16),p(s*w,back(ze),ze),p(s*w,de,ze)],S_,'wood',trim)
+    tow(m,[p(-w,de,ze),p(w,de,ze),p(0,tip,zr)],up,slot,roof)
+    if not lod:
+        tow(m,[p(-w,de,ze-.16),p(w,de,ze-.16),p(w,de,ze),p(-w,de,ze)],out,'wood',trim);tow(m,[p(-w,de,ze-.16),p(w,de,ze-.16),p(w,df,ze-.16),p(-w,df,ze-.16)],(0,0,-1),'wood',trim)
+    a,c=P(-hw,df),P(hw,df)
+    if (c[0]-a[0])*(-out[1])+(c[1]-a[1])*out[0]<0:a,c=c,a
+    face(m,a,c,front)
