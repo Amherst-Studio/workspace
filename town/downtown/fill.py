@@ -182,6 +182,8 @@ def lot(P, x, y, name, use='shared', clip=None, th=None, thin=3.2, blue=None, fe
             if all(reach(P, q) for q in [n_b, *near_.values()]): B = Q; break
             P.back_to(atb); G_, n_b = [], []
         print(f'    {name}: {len(full) - len(B)} of {len(full)} bays left out, they would shut in a neighbour')
+    near_ = {k: v for k, v in near_.items() if reach(P, v)}
+    def okay(): return all(reach(P, q) for q in [n_b, *near_.values()] if q)
     if B and not reach(P, n_b): print(f'    !! {name}: bays out of reach before anything else is there')
     at0 = P.here()
     # the way out
@@ -192,7 +194,7 @@ def lot(P, x, y, name, use='shared', clip=None, th=None, thin=3.2, blue=None, fe
         for sd in (1, -1):
             s = {'public': 'sign_lot', 'customers': 'sign_lot', 'staff': 'sign_permit', 'tenants': 'sign_tow', 'church': 'sign_tow', 'shared': 'sign_tow'}[use]
             if sign and any(P.put(s, *turn(wx, wy, h, sd * (w / 2 + o), -bk), h, front=True) for o in (.7, 1.2) for bk in (1.0, 2.5, 4)): break
-    if B and not reach(P, n_b): P.back_to(at0)
+    if not okay(): P.back_to(at0)
     at0 = P.here()
     # lamps every twenty-odd metres behind the noses
     lit = []
@@ -201,7 +203,7 @@ def lot(P, x, y, name, use='shared', clip=None, th=None, thin=3.2, blue=None, fe
             for f in np.arange(.5 / max(1, round(L / 24)), 1, 1 / max(1, round(L / 24))):
                 p = turn(a + (c - a) * f, b + (d - b) * f, o, 0, .65)
                 if all(math.dist(p, q) > 17 for q in lit) and P.put('lamp_lot', *p, o + 180): lit.append(p)
-    if B and not reach(P, n_b): P.back_to(at0)
+    if not okay(): P.back_to(at0)
     at0 = P.here()
     # edges: a fence, a rail or trees, one idea per side
     for a, b, c, d, o, k, L in E:
@@ -212,8 +214,10 @@ def lot(P, x, y, name, use='shared', clip=None, th=None, thin=3.2, blue=None, fe
         elif R.random() < trees:
             n = max(1, int(L / R.uniform(7, 10)))
             for i in range(n): f = (i + .5) / n; P.put('young_tree', *turn(a + (c - a) * f, b + (d - b) * f, o, 0, R.uniform(1.3, 1.9)), R.uniform(0, 360), jit=.3, scale=R.uniform(.78, 1.15), tree=True)
-    if B and not reach(P, n_b): P.back_to(at0)
+    if not okay(): P.back_to(at0)
+    at0 = P.here()
     dead_corners(P, F, name, bins if bins is not None else (1 if len(B) > 9 else 0), n_b if B else None)
+    if not okay(): P.back_to(at0)
     del P.lost[n0:]; print(f'    {name}: {len(B)} bays'); return B, W
 def green(P, F, B, on):
     """In the long rows every tenth place or so is a planted island with a tree or a lamp."""
@@ -431,3 +435,20 @@ def face(B, h, n=0):
     """The n-th longest wall of a building that faces about heading h."""
     return sorted([w for w in side_walls(B, 1.2) if abs((w[4] - h + 180) % 360 - 180) < 45], key=lambda w: -w[5])[n]
 def wall(P, i, h, n=0): return Along(P, BUILD[i], face(BUILD[i], h, n))
+def guard(f):
+    """What this does must not shut in a lot that could be reached before: then it is undone and left to finish.py, which goes one thing at a time."""
+    def g(P, *a, **k):
+        at0 = P.here(); done = f(P, *a, **k); new = P.solid.items[at0[6]:]
+        if not new or not any(np.isin(int(dkind(q.centroid.x, q.centroid.y)), (PAVED, STREET)) for q, t in new): return done
+        z = box(*shapely.union_all([q for q, t in new]).bounds).buffer(16); L = {}
+        for n, b in enumerate(P.bays[:at0[2]]):
+            if b['lot'] != 'street' and z.contains(Point(b['x'], b['y'])): L.setdefault((b['lot'], b['block']), []).append(n)
+        bad = [v for v in L.values() if not reach(P, v)]
+        if bad:
+            keep = P.here(); full = [list(q) for q in (P.items, P.flats, P.bays, P.doors, P.wires, P.lost)]; sol = [list(q.items) for q in (P.solid, P.zone, P.bayg)]; P.back_to(at0)
+            if any(reach(P, v) for v in bad): print(f'    {f.__name__} at ({z.centroid.x:.0f}, {z.centroid.y:.0f}) undone, it shut in a lot'); return done
+            for q, v in zip((P.items, P.flats, P.bays, P.doors, P.wires, P.lost), full): q[:] = v                  # it was shut in before: put everything back
+            for q, v in zip((P.solid, P.zone, P.bayg), sol): [q.add(*i) for i in v[len(q.items):]]
+        return done
+    return g
+back, yard = guard(back), guard(yard)

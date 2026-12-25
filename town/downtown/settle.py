@@ -37,6 +37,7 @@ def cars(P):
             if best[1] is None: db |= set(g)
             elif best[1][0] == 'i': di.add(best[1][1])
             else: db.add(best[1][1])
+        db and print('settle: out of reach', sorted({(P.bays[k]['block'], P.bays[k]['lot'], sum(P.bays[q]['lot'] == P.bays[k]['lot'] for q in db)) for k in db}))
         print('settle: cars, round', r, 'takes', [P.items[k][0] for k in di], 'and', len(db), 'bays'); out += len(di) + len(db); drop_bays(P, db) if not di else (drop_items(P, di), drop_bays(P, db))
     return out
 def things(P):

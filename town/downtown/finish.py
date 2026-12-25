@@ -24,6 +24,20 @@ def spot(P, x, y):
         elif o == 'tree': at0 = P.here(); q = [turn(x, y, h, u_, v_) for u_, v_ in ((-1.2, -1.9), (-.8, -2.3), (.8, -2.3), (1.2, -1.9), (1.2, 1.9), (.8, 2.3), (-.8, 2.3), (-1.2, 1.9))]; P.cuts([Polygon(q)]) or (P.island(q, tree=[(x, y)], grow=[turn(x, y, h, .4, 1.4)]), P.solid.add(Polygon(q), 'an island'))
         else: P.patch(x, y, h, R.uniform(1.6, 2.6), R.uniform(3, 6)); P.symbol('arrow', *turn(x, y, h, 0, -4), h, 1.0, wear=.6) if dkind(*turn(x, y, h, 0, -4)) == PAVED else P.put('drain', *turn(x, y, h, 1.8, 1), h, clear=False)
     del P.lost[n0:]
+def signs(P):
+    """No accessible bay without its sign, wherever there is room for the post."""
+    n0 = len(P.lost); miss = 0
+    for b in [b for b in P.bays if b['kind'] == 'accessible']:
+        nose = turn(b['x'], b['y'], b['heading'], 0, 2.6)
+        if any(i[0] == 'sign_access' and math.dist(nose, (i[1], i[2])) < 3.4 for i in P.items): continue
+        for v, u in [(v, u) for v in (.15, .35, .6, .9, 1.3, 1.8) for u in (0, .5, -.5, 1.0, -1.0, 1.35, -1.35)] + [(v, u) for v in (.1, -.2, -.5) for u in (2.6, -2.6, 2.1, -2.1, 3.2, -3.2)]:
+            at0 = P.here()
+            if P.put('sign_access', *turn(b['x'], b['y'], b['heading'], u, b['length'] / 2 + v), b['heading'] + 180, tight=0):
+                near = [k for k, q in enumerate(P.bays) if math.dist((q['x'], q['y']), nose) < 24 and q['lot'] != 'street']
+                if reach(P, near): break
+                P.back_to(at0)
+        else: miss += 1; print('    no room for a sign at', b['x'], b['y'], b['lot'])
+    del P.lost[n0:]
 def run(P):
     P.begin('finish'); t = 0
     for _ in range(12):
@@ -39,6 +53,7 @@ def run(P):
             for px, py in pts[::4]:
                 c = B.poly.exterior.interpolate(B.poly.exterior.project(Point(px, py))); o = heading(c.x, c.y, px, py)
                 for m in (s.pop() if s else ('game/wheeled_bin',)):
-                    M = meta(m); [P.put(m, *turn(c.x, c.y, o, P.R.uniform(-1.4, 1.4), (1.06 if B.protected else .12) + M['hi'][1] + e), o, turn_=5) for e in (0,)] if M['kind'] != 'wall' else None
+                    M = meta(m); [P.put(m, *turn(c.x, c.y, o, P.R.uniform(-1.4, 1.4), (1.06 + P.R.choice((0, .3, .8)) if B.protected else .12) + M['hi'][1] + e), o, turn_=5) for e in (0,)] if M['kind'] != 'wall' else None
             b += 1; del P.lost[n0:]
     print(f'finish: {t} bare spots and {b} bare backs filled')
+    signs(P)

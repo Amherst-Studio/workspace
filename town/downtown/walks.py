@@ -80,11 +80,11 @@ def drives(P):
                         CUTS.append(((q0[0] + r0_[0]) / 2, (q0[1] + r0_[1]) / 2, .9)); CUTS.append(((q1[0] + r1_[0]) / 2, (q1[1] + r1_[1]) / 2, .9))
                 i = j
     return out
-def entrance(P, i, p, q, w):
+def entrance(P, i, p, q, w, deep=5.5):
     h = heading(*p, *q); L = math.dist(p, q); g = [turn(*p, h, u, v) for u, v in ((-w / 2, -2.2), (w / 2, -2.2), (w / 2, L + 1.2), (-w / 2, L + 1.2))]
     open_mouth(g); P.mouths.append([[round(a, 2) for a in c] for c in g]); P.gates.append((p, w, h)); core_ = Polygon([turn(*p, h, u, v) for u, v in ((-w / 2, -.4), (w / 2, -.4), (w / 2, L + .3), (-w / 2, L + .3))]); P.poly('asphalt', list(core_.exterior.coords)[:-1], .002)
     for a in np.arange(.2, L, .8): s_ = turn(*p, h, 0, a); CUTS.append((*s_, w / 2 + .1))
-    P.keep(Polygon([turn(*p, h, u, v) for u, v in ((-w / 2, -5.5), (w / 2, -5.5), (w / 2, L + .3), (-w / 2, L + .3))]), 'a lot entrance')
+    P.keep(Polygon([turn(*p, h, u, v) for u, v in ((-w / 2, -deep), (w / 2, -deep), (w / 2, L + .3), (-w / 2, L + .3))]), 'a lot entrance')
     for wk in region(KIND[r0:r1, c0:c1] == WALK, r0, c0, .3, .3):
         t = wk.intersection(core_)
         for u in (t.geoms if hasattr(t, 'geoms') else [t]):
@@ -95,7 +95,7 @@ def mouths(P):
     """Lots that the map shows cut off by a walk or a verge get an entrance at the narrowest place."""
     P.gates = []; dr = DRV[r0:r1, c0:c1]; lots, n = ND.label(ND.binary_opening(KIND[r0:r1, c0:c1] == PAVED, np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.2)); size = ND.sum_labels(np.ones_like(lots), lots, range(n + 1)) / 4; made = 0; from scipy.spatial import cKDTree
     pt = lambda q: (X0 + (c0 + q[1] + .5) / 2, Y0 + (r0 + q[0] + .5) / 2); tried = set()
-    for p, q, w in (((-487.4, 1588.0), (-487.4, 1580.2), 6.0),): made += entrance(P, i := None, p, q, w)
+    for p, q, w in (((-487.4, 1588.0), (-487.4, 1580.2), 6.0),): made += entrance(P, None, p, q, w, 13)
     while True:
         dr = DRV[r0:r1, c0:c1]; ok = np.isin(dr, (STREET, PAVED)); lb, k = ND.label(ND.distance_transform_edt(ok) > 2.3); live = np.isin(lb, np.unique(lb[(dr == STREET) & (lb > 0)])) & (lb > 0); have = set(np.unique(lots[live])); todo = [i for i in range(1, n + 1) if size[i] > 58 and i not in have and i not in tried]
         if not todo: return made
