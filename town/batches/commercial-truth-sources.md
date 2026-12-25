@@ -1,0 +1,44 @@
+# Commercial buildings: sources tried, and what is left for the owner
+
+Goes with `commercial-truth.csv`. Looked up on 25 December 2026. Pictures were looked at and described; none is copied into the repository.
+
+The table covers shops, offices, hotels, restaurants, banks and services that have a model of their own. Not in it: university and school buildings, churches, museums and apartment houses. The car dealer on Route 9 is being rebuilt in the pull request for the newer buildings.
+
+`scan_match_of_model` is the share of the roof that agrees with the scan in `town/geo/scan/`. It says nothing about walls, doors or colours: a building can match at 0.98 and still be wrong to the eye, as the motel shows.
+
+## Sources that work
+| Source | What it gives |
+|---|---|
+| State aerial pictures 2009 to 2025, 0.1 m a pixel | roof colours, porches, garden yards, docks, canopies, roof units |
+| State laser scan, spring 2024 | heights and roof shapes, all of Hadley |
+| wsdevelopment.com, page of Mountain Farms | three good pictures of the real fronts |
+| gazettenet.com and amherstbulletin.com, articles | captioned pictures of the motel, the former Econo Lodge and Hampshire Mall |
+| State environmental certificates 13478 (Hampshire Mall) and 13539 (Lowe's) | sizes and parking, nothing on the look. The mall expansion described there was not built as far as the aerials show |
+| Hadley planning board minutes, single PDF files | open one by one; those of 2026 speak only of signs |
+
+## Closed, refused or empty: no need to look twice
+| Source | What happened |
+|---|---|
+| hadleyma.org, ordinary pages | bot check |
+| axisgis.com/HadleyMA, assessors' map | opens, but property cards sit behind a captcha |
+| go.boarddocs.com/ma/hadleyma | refused |
+| Leasing brochures on loopnet.com, commercialsearch.com, crexi.com, cbre.com | refused |
+| masslive.com, businesswest.com articles | refused |
+| Hotel pages of Marriott, Hilton, Choice; travelweekly.com | refused or bot check |
+| lowes.com store page, stopandshop.com store page, gardeners.com | refused or gone |
+| Flickr, the pictures themselves | the picture server blocks this machine's network. The album pages open. The Hampshire Mall album is CC BY 2.0 |
+| Mapillary | needs an account key |
+| Wikimedia Commons | too many requests from this network today; worth another try |
+| hampshiremall.com, valleyvethospital.com, visithampshirecounty.com | open, no picture of the outside |
+| Picture of a home goods shop in the Gazette, September 2025 | credited to Holyoke records, so probably not the Hadley building: not used |
+
+## For the owner
+A picture from the car park would settle each of these.
+1. Lowe's: colour and material of the front, the entrance and the drive-through at the east end.
+2. Stop & Shop plaza: the two porches with the copper-coloured roofs, and the row of shops on both sides.
+3. Mountain Farms: which shop stands where today, and the Walmart front.
+4. The Courtyard and the Comfort Inn & Suites: walls and entrance.
+5. The offices off Route 9: which walls are stone.
+6. The credit union on Westgate Center Drive, the animal hospital and the garden shop: walls and front.
+7. Self-storage rows beside the former Econo Lodge: colour of walls and roll-up doors, and whether they still stand after the conversion of the hotel.
+8. Hampshire Mall is hand-made and stays as it is. The table lists where it differs from pictures; the owner decides.
