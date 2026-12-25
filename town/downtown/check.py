@@ -139,16 +139,15 @@ def edges():
     T = {s: shapely.STRtree(E.polys(u)) for s, u in dict(U, street=st, lawn=green, wall=walls).items()}; near = lambda s, p, d: any(T[s].geometries[i].distance(p) < d for i in T[s].query(p.buffer(d)))
     n = 0
     for s, u in U.items():
-        for l in E.lines_of(u):                                                 # kinks: the turn at a point; measured over 3 cm to either side, so that a few millimetres between two points do not count
-            c = np.array(l.coords)[:-1]; c = c[np.hypot(*(c - np.roll(c, 1, 0)).T) > .004]
+        for l in E.lines_of(u):                                                 # kinks: the turn at a point; points closer than 2 cm are one
+            c = np.array(l.coords)[:-1]; c = c[np.hypot(*(c - np.roll(c, 1, 0)).T) > .02]
             if len(c) < 4: continue
-            t = np.abs(E.turns(np.vstack([c, c[:1]]), True)); run = np.r_[0, np.cumsum(np.hypot(*(np.roll(c, -1, 0) - c).T))]; o = shapely.LineString(np.vstack([c, c[:1]])); at = lambda d: np.array(o.interpolate(d % run[-1]).coords[0])
-            for k in np.flatnonzero(t > 5):                                         # the turn from 3 cm before the point to 3 cm behind it
-                a_, z_ = c[k] - at(run[k] - .03), at(run[k] + .03) - c[k]; t[k] = abs(math.degrees(math.atan2(a_[0] * z_[1] - a_[1] * z_[0], a_ @ z_)))
-            for k in np.flatnonzero(t > 15):
+            t = E.turns(np.vstack([c, c[:1]]), True); d = np.hypot(*(np.roll(c, -1, 0) - c).T); m = len(c)
+            for k in np.flatnonzero(np.abs(t) > 15):
+                if abs(t[k]) < 25 and all(d[e] < .25 and t[j] * t[k] > 0 and abs(t[j]) > .2 * abs(t[k]) for e, j in ((k - 1, k - 1), (k, (k + 1) % m))): continue          # one point of a round corner, not a kink
                 p = Point(c[k]); n += 1
                 if wl.distance(p) < .13 or bb.distance(p) < .06 or sum(near(q, p, .6) for q in T) > 2: continue          # at a wall, at the box, or where three surfaces meet: a real corner
-                fail('kink in an edge', s, f'({p.x:.1f}, {p.y:.1f}) {t[k]:.0f} degrees')
+                fail('kink in an edge', s, f'({p.x:.1f}, {p.y:.1f}) {abs(t[k]):.0f} degrees')
     held = lambda q: q.boundary.intersection(shapely.union(wl, st.boundary).buffer(.03)).length > .7 * q.length            # a slot between walls, or between a wall and the street: as wide as it is
     for s, u in list(U.items()) + [('lawn', green)]:                            # slivers
         for q in E.thin(u, .6):
