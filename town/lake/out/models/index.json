@@ -1,0 +1,1027 @@
+{
+"board_paddle": {
+"kind": "prop",
+"size": [
+1.36,
+1.222,
+3.151
+],
+"lo": [
+-0.68,
+-0.672,
+-0.08
+],
+"hi": [
+0.68,
+0.55,
+3.071
+],
+"solid": [
+[
+-0.65,
+0.65,
+-0.65,
+0.25
+]
+],
+"skirt": 0.08,
+"lie": false,
+"what": "White paddle board with a teal stripe leaning on a wooden rack.",
+"tris": [
+186,
+52
+]
+},
+"boat_row": {
+"kind": "large",
+"size": [
+3.482,
+1.451,
+0.565
+],
+"lo": [
+-1.75,
+-0.726,
+-0.02
+],
+"hi": [
+1.732,
+0.725,
+0.545
+],
+"solid": [
+[
+-1.7,
+1.7,
+-0.66,
+0.66
+]
+],
+"skirt": 0.1,
+"lie": false,
+"what": "Old dark green wooden rowing boat 3.4 m turned over on the bank.",
+"tris": [
+574,
+135
+]
+},
+"bottle_propane": {
+"kind": "prop",
+"size": [
+0.54,
+0.54,
+1.3
+],
+"lo": [
+-0.27,
+-0.27,
+-0.1
+],
+"hi": [
+0.27,
+0.27,
+1.2
+],
+"solid": [
+[
+-0.22,
+0.22,
+-0.22,
+0.22
+]
+],
+"skirt": 0.1,
+"lie": false,
+"what": "Upright white propane bottle on a small slab, with valve and collar.",
+"tris": [
+414,
+56
+]
+},
+"buoy_moor": {
+"kind": "prop",
+"size": [
+0.49,
+0.49,
+0.678
+],
+"lo": [
+-0.245,
+-0.245,
+-0.14
+],
+"hi": [
+0.245,
+0.245,
+0.538
+],
+"solid": [
+[
+-0.245,
+0.245,
+-0.245,
+0.245
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "White mooring buoy with a blue band and a ring.",
+"tris": [
+274,
+60
+]
+},
+"canoe_up": {
+"kind": "large",
+"size": [
+4.929,
+1.04,
+0.889
+],
+"lo": [
+-2.464,
+-0.52,
+-0.108
+],
+"hi": [
+2.464,
+0.52,
+0.781
+],
+"solid": [
+[
+-2.45,
+2.45,
+-0.5,
+0.5
+]
+],
+"skirt": 0.1,
+"lie": false,
+"what": "Faded green canoe 4.9 m turned upside down on two low sawhorses.",
+"tris": [
+832,
+184
+]
+},
+"chair_camp_green": {
+"kind": "prop",
+"size": [
+0.758,
+0.679,
+0.991
+],
+"lo": [
+-0.375,
+-0.298,
+-0.029
+],
+"hi": [
+0.383,
+0.381,
+0.962
+],
+"solid": [
+[
+-0.42,
+0.42,
+-0.32,
+0.34
+]
+],
+"skirt": 0.05,
+"lie": false,
+"what": "Green folding camping chair with a cup holder in one arm.",
+"tris": [
+212,
+44
+]
+},
+"chair_fold_blue": {
+"kind": "prop",
+"size": [
+0.647,
+0.698,
+1.011
+],
+"lo": [
+-0.317,
+-0.317,
+-0.044
+],
+"hi": [
+0.33,
+0.38,
+0.966
+],
+"solid": [
+[
+-0.33,
+0.33,
+-0.32,
+0.34
+]
+],
+"skirt": 0.05,
+"lie": false,
+"what": "Blue folding canvas chair with wooden arms and frame.",
+"tris": [
+164,
+40
+]
+},
+"chair_guard": {
+"kind": "prop",
+"size": [
+1.543,
+1.545,
+2.844
+],
+"lo": [
+-0.771,
+-0.827,
+-0.213
+],
+"hi": [
+0.771,
+0.719,
+2.631
+],
+"solid": [
+[
+-0.75,
+0.75,
+-0.8,
+0.7
+]
+],
+"skirt": 0.2,
+"lie": false,
+"what": "White wooden lifeguard chair with a ladder, footboard and arms.",
+"tris": [
+224,
+36
+]
+},
+"chair_metal": {
+"kind": "prop",
+"size": [
+0.528,
+0.578,
+0.936
+],
+"lo": [
+-0.264,
+-0.284,
+-0.032
+],
+"hi": [
+0.264,
+0.294,
+0.904
+],
+"solid": [
+[
+-0.26,
+0.26,
+-0.26,
+0.28
+]
+],
+"skirt": 0.05,
+"lie": false,
+"what": "Dark wire garden chair that goes with the round metal table.",
+"tris": [
+242,
+36
+]
+},
+"dock_alu": {
+"kind": "large",
+"size": [
+1.54,
+3.077,
+2.1
+],
+"lo": [
+-0.77,
+-3.057,
+-1.6
+],
+"hi": [
+0.77,
+0.02,
+0.5
+],
+"solid": [],
+"skirt": 1.6,
+"lie": false,
+"what": "Low aluminium dock section 1.22 x 3.05 m with ribbed panels, pipe legs and launch wheels.",
+"tris": [
+740,
+88
+]
+},
+"dock_gang": {
+"kind": "large",
+"size": [
+1.0,
+2.52,
+1.449
+],
+"lo": [
+-0.5,
+-2.46,
+0.225
+],
+"hi": [
+0.5,
+0.06,
+1.674
+],
+"solid": [],
+"skirt": 0.0,
+"lie": false,
+"what": "Wooden gangway 1.0 x 2.44 m from the bank down to the dock, with cross cleats and one pipe handrail.",
+"tris": [
+348,
+94
+]
+},
+"dock_wood": {
+"kind": "large",
+"size": [
+1.416,
+4.88,
+2.35
+],
+"lo": [
+-0.708,
+-4.885,
+-1.6
+],
+"hi": [
+0.708,
+-0.005,
+0.75
+],
+"solid": [],
+"skirt": 1.6,
+"lie": false,
+"what": "Straight wooden dock section 1.22 x 4.88 m on galvanised pipe posts.",
+"tris": [
+762,
+144
+]
+},
+"dock_wood_end": {
+"kind": "large",
+"size": [
+3.276,
+2.56,
+2.477
+],
+"lo": [
+-1.638,
+-2.565,
+-1.6
+],
+"hi": [
+1.638,
+-0.005,
+0.877
+],
+"solid": [],
+"skirt": 1.6,
+"lie": false,
+"what": "L or T head for the wooden dock, 3.05 x 2.44 m, with pipe posts, ladder and cleat.",
+"tris": [
+714,
+150
+]
+},
+"edging_wire": {
+"kind": "prop",
+"size": [
+1.0,
+0.014,
+0.45
+],
+"lo": [
+-0.5,
+-0.009,
+-0.15
+],
+"hi": [
+0.5,
+0.004,
+0.3
+],
+"solid": [
+[
+-0.5,
+0.5,
+-0.03,
+0.03
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "One metre of green plastic-coated wire garden edging with arched tops.",
+"tris": [
+252,
+48
+]
+},
+"fence_arch": {
+"kind": "prop",
+"size": [
+1.007,
+0.019,
+0.555
+],
+"lo": [
+-0.503,
+-0.009,
+-0.15
+],
+"hi": [
+0.503,
+0.009,
+0.405
+],
+"solid": [
+[
+-0.5,
+0.5,
+-0.03,
+0.03
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "One metre of low black border fence of overlapping round wire hoops.",
+"tris": [
+408,
+52
+]
+},
+"fence_net": {
+"kind": "prop",
+"size": [
+2.506,
+0.036,
+1.42
+],
+"lo": [
+-1.253,
+-0.018,
+-0.3
+],
+"hi": [
+1.253,
+0.018,
+1.12
+],
+"solid": [
+[
+-1.25,
+1.25,
+-0.03,
+0.03
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Two and a half metres of dark netting on thin black metal posts.",
+"tris": [
+272,
+58
+]
+},
+"fire_bowl": {
+"kind": "prop",
+"size": [
+0.81,
+0.81,
+0.541
+],
+"lo": [
+-0.405,
+-0.405,
+-0.048
+],
+"hi": [
+0.405,
+0.405,
+0.493
+],
+"solid": [
+[
+-0.4,
+0.4,
+-0.4,
+0.4
+]
+],
+"skirt": 0.08,
+"lie": false,
+"what": "Black iron fire bowl on three legs with ash and two half-burnt logs.",
+"tris": [
+463,
+44
+]
+},
+"flagpole_lawn": {
+"kind": "large",
+"size": [
+0.963,
+0.285,
+7.34
+],
+"lo": [
+-0.075,
+-0.141,
+-0.3
+],
+"hi": [
+0.888,
+0.144,
+7.04
+],
+"solid": [
+[
+-0.08,
+0.08,
+-0.08,
+0.08
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "White lawn flagpole with a gold ball and a US flag hanging in soft folds.",
+"tris": [
+1210,
+156
+]
+},
+"grill_covered": {
+"kind": "prop",
+"size": [
+1.429,
+0.664,
+1.21
+],
+"lo": [
+-0.703,
+-0.335,
+-0.01
+],
+"hi": [
+0.726,
+0.329,
+1.2
+],
+"solid": [
+[
+-0.7,
+0.7,
+-0.33,
+0.33
+]
+],
+"skirt": 0.05,
+"lie": false,
+"what": "Gas grill under a black cloth cover.",
+"tris": [
+480,
+60
+]
+},
+"kayak": {
+"kind": "large",
+"size": [
+3.2,
+0.719,
+0.444
+],
+"lo": [
+-1.6,
+-0.359,
+0.0
+],
+"hi": [
+1.6,
+0.359,
+0.444
+],
+"solid": [
+[
+-1.6,
+1.6,
+-0.36,
+0.36
+]
+],
+"skirt": 0.03,
+"lie": false,
+"what": "Orange sit-in kayak 3.2 m lying on the grass.",
+"tris": [
+702,
+122
+]
+},
+"lift_boat": {
+"kind": "large",
+"size": [
+3.058,
+6.008,
+4.3
+],
+"lo": [
+-1.55,
+-6.0,
+-1.4
+],
+"hi": [
+1.508,
+0.008,
+2.9
+],
+"solid": [
+[
+-1.47,
+-1.29,
+-1.19,
+-1.01
+],
+[
+-1.47,
+-1.29,
+-4.99,
+-4.81
+],
+[
+1.29,
+1.47,
+-1.19,
+-1.01
+],
+[
+1.29,
+1.47,
+-4.99,
+-4.81
+]
+],
+"skirt": 1.4,
+"lie": false,
+"what": "Empty aluminium boat lift with winch wheel and a faded tan canopy.",
+"tris": [
+880,
+180
+]
+},
+"pole_mooring": {
+"kind": "prop",
+"size": [
+0.09,
+0.16,
+3.05
+],
+"lo": [
+-0.045,
+-0.113,
+-1.6
+],
+"hi": [
+0.045,
+0.047,
+1.45
+],
+"solid": [
+[
+-0.05,
+0.05,
+-0.05,
+0.05
+]
+],
+"skirt": 1.6,
+"lie": false,
+"what": "White mooring post standing in the water, with a blue band and a tie ring.",
+"tris": [
+154,
+33
+]
+},
+"raft_swim": {
+"kind": "large",
+"size": [
+2.451,
+2.56,
+1.727
+],
+"lo": [
+-1.226,
+-1.345,
+-0.8
+],
+"hi": [
+1.225,
+1.215,
+0.927
+],
+"solid": [],
+"skirt": 0.9,
+"lie": false,
+"what": "Swim raft 2.44 m square on foam floats, with ladder and a strip of red carpet.",
+"tris": [
+606,
+182
+]
+},
+"rope_floats": {
+"kind": "prop",
+"size": [
+4.0,
+0.24,
+0.13
+],
+"lo": [
+-2.0,
+-0.066,
+-0.065
+],
+"hi": [
+2.0,
+0.175,
+0.065
+],
+"solid": [],
+"skirt": 0.08,
+"lie": false,
+"what": "Four metres of swim line: rope with blue and white floats lying on the water.",
+"tris": [
+536,
+48
+]
+},
+"sign_beach": {
+"kind": "large",
+"size": [
+1.2,
+0.133,
+2.03
+],
+"lo": [
+-0.6,
+-0.053,
+-0.3
+],
+"hi": [
+0.6,
+0.08,
+1.73
+],
+"solid": [
+[
+-0.6,
+0.6,
+-0.05,
+0.07
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "White beach rules board on a post: no lifeguard, swim at your own risk, no dogs.",
+"tris": [
+634,
+48
+]
+},
+"sign_closed": {
+"kind": "large",
+"size": [
+2.3,
+0.848,
+1.767
+],
+"lo": [
+-1.15,
+-0.424,
+-0.027
+],
+"hi": [
+1.15,
+0.424,
+1.74
+],
+"solid": [
+[
+-1.15,
+1.15,
+-0.35,
+0.35
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "ROAD CLOSED barricade: two A-frame legs, three striped boards and a lettered board.",
+"tris": [
+352,
+160
+]
+},
+"sign_dam": {
+"kind": "large",
+"size": [
+0.9,
+0.081,
+2.08
+],
+"lo": [
+-0.45,
+-0.019,
+-0.3
+],
+"hi": [
+0.45,
+0.062,
+1.78
+],
+"solid": [
+[
+-0.42,
+0.42,
+-0.04,
+0.06
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "White metal warning plate on a post: DANGER / DAM AHEAD / KEEP OUT.",
+"tris": [
+287,
+34
+]
+},
+"sign_park": {
+"kind": "large",
+"size": [
+2.4,
+0.22,
+2.2
+],
+"lo": [
+-1.2,
+-0.11,
+-0.3
+],
+"hi": [
+1.2,
+0.11,
+1.9
+],
+"solid": [
+[
+-1.2,
+1.2,
+-0.09,
+0.09
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Routed brown wooden park sign on two square posts: LAKE WYOLA / STATE PARK.",
+"tris": [
+292,
+52
+]
+},
+"sign_ramp": {
+"kind": "large",
+"size": [
+1.32,
+0.134,
+2.27
+],
+"lo": [
+-0.66,
+-0.044,
+-0.3
+],
+"hi": [
+0.66,
+0.09,
+1.97
+],
+"solid": [
+[
+-0.65,
+0.65,
+-0.05,
+0.08
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Brown PUBLIC BOAT RAMP sign with an arrow, and a white clean-drain-dry board below it.",
+"tris": [
+470,
+65
+]
+},
+"table_metal": {
+"kind": "prop",
+"size": [
+1.05,
+1.05,
+2.604
+],
+"lo": [
+-0.525,
+-0.525,
+-0.034
+],
+"hi": [
+0.525,
+0.525,
+2.57
+],
+"solid": [
+[
+-0.5,
+0.5,
+-0.5,
+0.5
+]
+],
+"skirt": 0.05,
+"lie": false,
+"what": "Round dark metal garden table with a closed red-brown parasol standing in it.",
+"tris": [
+386,
+42
+]
+},
+"terrace_brick": {
+"kind": "large",
+"size": [
+4.2,
+4.2,
+0.17
+],
+"lo": [
+-2.1,
+-2.1,
+-0.12
+],
+"hi": [
+2.1,
+2.1,
+0.05
+],
+"solid": [],
+"skirt": 0.12,
+"lie": false,
+"what": "Round terrace 4.2 m across of red-brown bricks laid in rings, just above the grass.",
+"tris": [
+594,
+168
+]
+},
+"vests_heap": {
+"kind": "prop",
+"size": [
+0.988,
+0.701,
+0.33
+],
+"lo": [
+-0.479,
+-0.327,
+-0.006
+],
+"hi": [
+0.509,
+0.374,
+0.324
+],
+"solid": [
+[
+-0.45,
+0.45,
+-0.35,
+0.35
+]
+],
+"skirt": 0.05,
+"lie": false,
+"what": "Heap of four orange and yellow life jackets.",
+"tris": [
+344,
+40
+]
+}
+}
