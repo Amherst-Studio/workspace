@@ -1,0 +1,71 @@
+{
+ "id": "ma-113893_902416",
+ "name": "Two office buildings joined by a covered walkway, off Route 9, Hadley (offices and a school)",
+ "looked_up": "2026-12-25",
+ "old_model": "Grey stone piers and base under tan plaster, one window in each bay, dark grey roofs, stone gables; walls and colours were guesses.",
+ "new_model": "Cream plaster with rain marks, dark red-brown brick base, tinted window bands with peach-tan panels, thin red roof edges, pale flat roofs, open entrance porch and raised gable under red ribbed metal.",
+ "features": {
+  "outline, heights, roof planes, ground": {
+   "basis": "measured",
+   "source": "laser scan 2015; the record's outline"
+  },
+  "east building, front: cream plaster, rain marks, joints, brick base with a pale cap": {
+   "basis": "seen",
+   "source": "P1"
+  },
+  "east building, front: tinted windows, peach-tan panels between and below them, plain uprights": {
+   "basis": "seen",
+   "source": "P1",
+   "note": "the number of bays is counted from the picture for the near part only; the rest carries on in the same rhythm"
+  },
+  "thin red edges on the flat roofs": {
+   "basis": "seen",
+   "source": "P1; aerials 2021 to 2025"
+  },
+  "entrance porch: open, square posts with brick below and plaster above, red ribbed metal roof, small dark window in the gable": {
+   "basis": "seen",
+   "source": "P1"
+  },
+  "raised gable behind it: plaster face, small dark window, red metal roof": {
+   "basis": "seen",
+   "source": "P1"
+  },
+  "pale flat roofs, red ridge along the east building, small red entrance roof on the west building, dark red-brown walkway roof": {
+   "basis": "seen",
+   "source": "aerials 2021 to 2025"
+  },
+  "no grey stone": {
+   "basis": "seen",
+   "source": "P1",
+   "note": "none on the side in the picture; the stone of the older model came from a sale listing"
+  },
+  "north, west and east walls of the east building": {
+   "basis": "inferred",
+   "source": "same wall as in P1"
+  },
+  "west building, all walls and its porch": {
+   "basis": "inferred",
+   "source": "P1; same owner's pair of 2002, same red roofs in the aerials"
+  },
+  "walkway walls and posts": {
+   "basis": "inferred",
+   "source": "P1 and the aerials"
+  },
+  "floors at 0 and 4.1 m, 4.05 and 8.15 m": {
+   "basis": "inferred",
+   "source": "window heights in P1; the walkway joins them"
+  },
+  "side doors, two delivery doors, lamps, meters, transformer, small roof parts": {
+   "basis": "invented"
+  }
+ },
+ "sources": {
+  "P1": "https://gazettenet.com/?p=15463 (file picture of the east building from the south-west; looked at, not copied)",
+  "laser scan 2015": "USGS 3DEP, cut in town/geo/scan",
+  "aerials": "MassGIS / USGS orthophotos 2019, 2021, 2023, 2025"
+ },
+ "for_the_owner": [
+  "Does the west building look like the east one? No picture of it was found.",
+  "Pictures of the backs of both buildings and of the walkway."
+ ]
+}
