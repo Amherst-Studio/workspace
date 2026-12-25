@@ -1,8 +1,9 @@
 """Comparison sheets from render3.py's pictures: today's tree beside the new one at 60, 15 and 5 m, front lit above, back lit below.
-usage: geo/run.sh py flora/src/sheet3.py PICDIR REVIEW tree [tree ...]"""
+Names that start with shrub_ go on shrubs-front.jpg and shrubs-back.jpg instead: 2, 10 and 40 m, each at the level the game would show.
+usage: geo/run.sh py flora/src/sheet3.py PICDIR REVIEW name [name ...]"""
 import sys
 from PIL import Image, ImageDraw, ImageFont
-P, OUT, TREES = sys.argv[1], sys.argv[2], sys.argv[3:]
+P, OUT = sys.argv[1:3]; TREES = [n for n in sys.argv[3:] if not n.startswith('shrub_')]; SHRUBS = [n for n in sys.argv[3:] if n.startswith('shrub_')]
 F = ImageFont.load_default(22)
 
 
@@ -16,6 +17,9 @@ def grid(rows, w, h, name):
     im.save(f'{OUT}/{name}.jpg', quality=90); print(name, im.size)
 
 
+for s in ('front', 'back') if SHRUBS else ():
+    grid([[(f'{n}_{m:02d}m_{s}', f"{n[6:-2].replace('_', ' ')} {m} m {s} lit") for m in (2, 10, 40)] for n in SHRUBS], 520, 416, f'shrubs-{s}')
+if not TREES: sys.exit()
 for t in TREES:
     grid([[(f'{t}_{m:02d}m_{s}_{k}', f"{'today' if k == 'old' else 'new'} {m} m {s} lit") for m in (60, 15, 5) for k in ('old', 'new')] for s in ('front', 'back')], 400, 500, f'compare-{t}')
 for m in (60, 15, 5):

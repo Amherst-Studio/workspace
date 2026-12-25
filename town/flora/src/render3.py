@@ -1,7 +1,7 @@
 """Same-camera pictures of the exported GLBs, new beside today's.
 usage: geo/run.sh blender flora/src/render3.py OUT3 PICDIR job [job ...]
 job: vs:<tree>:<metres>:<front|back>[:<new|old|both>[:<lod>]]   one picture each, same height, sun and camera
-     shrub:<name>:<metres>:<front|back>[:<lod>]   one shrub, or three hedge sections end to end
+     shrub:<name>:<metres>:<front|back>[:<lod>[:<turn>]]   one shrub, or three hedge sections end to end
      lods:<tree>:<front|back>   the three levels side by side      row:<name>:<front|back>:<tree>,<tree>...
 FLORA_ENGINE=eevee uses Blender's raster engine (needs a display: xvfb-run; about 50 s a picture without a graphics card).
 The default is Cycles set up to shade as a game does, a few seconds a picture. Plain Cycles must not be used for these
@@ -204,11 +204,12 @@ for job in JOBS:
             shoot(f'{tree}_{int(dist):02d}m_{side}_{label}', *view)
     elif kind == 'shrub':        # near level at 2 m, middle at 10, far at 40; 1.5 times the pixels a 1080 line, 60 degree game view gives it
         name, dist, side = a[0], float(a[1]), a[2]; info = json.load(open(f'{OUT}/{name}/tree.json')); sun = SUNS[side]; stage(sun); H = info['height']; step = info.get('repeat_along_x_m')
-        me = load(name, int(a[3]) if len(a) > 3 else 2 if dist >= 25 else 1 if dist >= 8 else 0, sun)
-        for x in ((-1, 0, 1) if step else (0,)): place(me, (x * step if step else 0, 0, 0), yaw=0)
-        front = max(-info['bounds']['min'][2], info['bounds']['max'][2]); d = dist + front; wide = 3.3 if not step else 5.4
-        if dist < 5: shoot(f'{name}_{int(dist):02d}m_{side}', (0, -d, 1.65), (0, 0, H * .48), 62, (900, 720))
-        else: px = wide * 935 / d * 1.5; shoot(f'{name}_{int(dist):02d}m_{side}', (0, -d, 1.65), (0, 0, H * .48), 2 * math.degrees(math.atan(wide / 2 / d)), (px, px * .8))
+        turn = math.radians(float(a[4])) if len(a) > 4 else 0; tag = f'_{a[4]}' if turn else ''
+        me = load(name, int(a[3]) if len(a) > 3 and a[3] else 2 if dist >= 25 else 1 if dist >= 8 else 0, sun)
+        for x in ((-1, 0, 1) if step else (0,)): place(me, (x * (step or 0) * math.cos(turn), x * (step or 0) * math.sin(turn), 0), yaw=turn)
+        front = max(-info['bounds']['min'][2], info['bounds']['max'][2]) if not (step and turn) else step * 1.5 * abs(math.sin(turn)) + .4; d = dist + front; wide = 3.3 if not step else 5.4
+        if dist < 5: shoot(f'{name}_{int(dist):02d}m_{side}{tag}', (0, -d, 1.65), (0, 0, H * .48), 62, (900, 720))
+        else: px = wide * 935 / d * 1.5; shoot(f'{name}_{int(dist):02d}m_{side}{tag}', (0, -d, 1.65), (0, 0, H * .48), 2 * math.degrees(math.atan(wide / 2 / d)), (px, px * .8))
     elif kind in ('lods', 'row'):
         name, side = a[0], a[1]; sun = SUNS[side]; stage(sun)
         items = [(name, l) for l in range(3)] if kind == 'lods' else [(t, 0) for t in a[2].split(',')]

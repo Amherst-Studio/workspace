@@ -42,7 +42,7 @@ def fib(n, rng):
 def hedge(rng, s):
     """clipped boxwood, a section 2 m long along X. Neighbours meet core to core, so the end leaves sink into the next section."""
     L, H, D = s['L'], s['H'], s['D']; c = V(0, H / 2, 0); cards = []; faces = [(V(0, 0, 1), L, H, D / 2), (V(0, 0, -1), L, H, D / 2), (V(0, 1, 0), L, D, H), (V(1, 0, 0), D, H, L / 2), (V(-1, 0, 0), D, H, L / 2)]
-    share = (.35, .35, .24, .03, .03); wave = lambda x, y: .022 * math.sin(6.2832 * x / L + 1) + .016 * math.sin(6.2832 * 2 * x / L + 4 * y)
+    share = (.305, .305, .19, .10, .10); wave = lambda x, y: .022 * math.sin(6.2832 * x / L + 1) + .016 * math.sin(6.2832 * 2 * x / L + 4 * y)
     for (n, w, h, off), sh in zip(faces, share):
         m = max(4, int(round(s['cards'] * sh))); ax = nz(np.cross(UP, n)) if abs(n[1]) < .5 else V(1, 0, 0); ay = UP if abs(n[1]) < .5 else V(0, 0, 1); k = (np.arange(m) + .5) / m
         spots = []
@@ -149,10 +149,10 @@ def bare(rng, s):
 
 
 SHRUBS = {
-    'shrub_hedge_1': (hedge, 1, dict(species='Buxus, clipped', bark='bark_maple', L=2.0, H=1.2, D=.75, cards=436, size=.215, grow=(1, 1.72, 3.2), wind=.25, repeat_m=2.0)),
+    'shrub_hedge_1': (hedge, 1, dict(species='Buxus, clipped', bark='bark_maple', L=2.0, H=1.2, D=.75, cards=437, size=.225, grow=(1, 1.72, 3.2), wind=.25, repeat_m=2.0)),
     'shrub_evergreen_1': (evergreen, 2, dict(species='Taxus x media, unclipped', bark='bark_hemlock', H=1.05, R=1.0, masses=36, cards=400, size=.36, grow=(1, 1.45, 2.3), wind=.6)),
     'shrub_rhododendron_1': (rhododendron, 3, dict(species='Rhododendron catawbiense', bark='bark_oak', H=1.75, R=1.05, masses=58, cards=390, size=.365, grow=(1, 1.45, 2.4), wind=.5)),
-    'shrub_burning_bush_1': (burning_bush, 4, dict(species='Euonymus alatus', bark='bark_maple', stem=(.42, .37, .32), H=2.1, R=1.15, masses=46, cards=380, size=.36, grow=(1, 1.50, 2.7), wind=.8)),
+    'shrub_burning_bush_1': (burning_bush, 4, dict(species='Euonymus alatus', bark='bark_maple', stem=(.42, .37, .32), H=2.0, R=1.15, masses=46, cards=380, size=.36, grow=(1, 1.50, 2.7), wind=.8)),
     'shrub_hydrangea_1': (hydrangea, 5, dict(species='Hydrangea macrophylla, dried heads', bark='bark_elm', H=1.25, R=.80, heads=32, head=.215, cards=225, size=.33, grow=(1, 1.35, 2.3), wind=.7)),
     'shrub_bare_1': (bare, 6, dict(species='Forsythia, leafless', bark='bark_maple', H=1.9, R=.95, canes=14, forks=3, size=.62, grow=(1, 1.25, 1.75), wind=1.0)),
 }
@@ -192,8 +192,8 @@ def build(name):
             (u0, u1, vt, vb), asp, mean = tile(nm); sz = x['size'] * g; mid = x['foot'] + x['spine'] * x['size'] / 2; side = nz(np.cross(x['spine'], x['nrm'])); w = sz * asp / 2
             if lod and not nm.startswith('twig') and fn is not hedge: mid = c + (mid - c) * (1 - (.20 if fn is burning_bush else .10) * (g - 1))          # bigger cards sit further in
             if nm.startswith('twig'): mid = x['foot'] + x['spine'] * sz / 2 - x['spine'] * (sz - x['size']) * .8
-            fl = -1 if x.get('flip', True) and rng.random() < .5 else 1; b = x.get('curl', .07) * sz; p = np.array([mid - x['spine'] * sz / 2 - side * w * fl + x['nrm'] * b, mid - x['spine'] * sz / 2 + side * w * fl - x['nrm'] * b, mid + x['spine'] * sz / 2 + side * w * fl + x['nrm'] * b, mid + x['spine'] * sz / 2 - side * w * fl - x['nrm'] * b]); total += g3.quad_area(p)
-            p[:, 1] = np.clip(p[:, 1], .015, s['H'] * 1.06); q = (p - c) / h; rr = np.linalg.norm(q, axis=1)
+            fl = -1 if x.get('flip', True) and rng.random() < .5 else 1; b = x.get('curl', .07) * sz; p = np.array([mid - x['spine'] * sz / 2 - side * w * fl + x['nrm'] * b, mid - x['spine'] * sz / 2 + side * w * fl - x['nrm'] * b, mid + x['spine'] * sz / 2 + side * w * fl + x['nrm'] * b, mid + x['spine'] * sz / 2 - side * w * fl - x['nrm'] * b])
+            p[:, 1] = np.clip(p[:, 1], .015, s['H'] * 1.06); total += (np.linalg.norm(np.cross(p[1] - p[0], p[2] - p[0])) + np.linalg.norm(np.cross(p[2] - p[0], p[3] - p[0]))) / 2; q = (p - c) / h; rr = np.linalg.norm(q, axis=1)
             if x.get('round'): N = nz((p - mid) / sz * 1.5 + x['hull'] * .75 + UP * .25)
             else:
                 face = x['nrm'] if x['nrm'] @ x['hull'] > 0 else -x['nrm']; N = nz(x['hull'] * .8 + (nz(q / h) * .4 if fn is not hedge else 0) + face * (.42, .25, .1)[lod] + UP * .22)
