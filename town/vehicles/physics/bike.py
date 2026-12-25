@@ -13,14 +13,14 @@ class Bike:
         wb=T['wheelbase'];s.a=wb*(1-T['front']);s.b=wb*T['front'];s.w=[Wheel(),Wheel()];s.stamina=1.;s.crank=0.;s.reset()
     def reset(s,speed=0.):
         """Upright again where it is."""
-        s.u,s.v,s.r,s.p,s.q,s.vy=speed,0.,0.,0.,0.,0.;s.lean=s.pitch=s.want=s.steer=s.throttle=s.braking=0.;s.down=s.hit=s.back=False;s.why='';s.foot=speed==0;s.scrape=False;s.power=s.help=0.;s.still=1.;f=(sin(s.yaw),cos(s.yaw));A,B=(s.ground(s.x+f[0]*d,s.z+f[1]*d)[0] for d in(s.a,-s.b));s.pitch=s.slope;s.y=(A*s.b+B*s.a)/(s.a+s.b)+s.T['height']
+        s.u,s.v,s.r,s.p,s.q,s.vy=speed,0.,0.,0.,0.,0.;s.lean=s.pitch=s.want=s.steer=s.throttle=s.braking=0.;s.down=s.hit=s.back=False;s.why='';s.foot=speed==0;s.scrape=False;s.power=s.help=0.;s.still=1.;s.look();s.pitch=s.slope;s.y=s.under+s.T['height']
         for w,R in zip(s.w,s.T['radius']):w.rest();w.omega=speed/R;w.force=0.;w.grounded=True
     def fall(s,why):s.down=True;s.why=why;s.throttle=s.braking=0.
     def step(s,gas=0.,way=0.,rear=False,push=False,dt=DT):
         """gas, way: -1..1 (S and A negative). rear: rear brake alone (Space). push (Shift): lean to the edge, lift the front wheel, or on a bicycle stand up and sprint."""
         T=s.T
         if s.down:return s.slide(dt)
-        u=s.u;v=abs(u);sn,cs=sin(s.lean),cos(s.lean);L=T['wheelbase'];s.throttle=toward(s.throttle,max(0.,gas),dt*T['throttle_rate']);s.still=s.still+dt if v<.5 else 0.;back=s.back=gas<0 and(s.back or u<.4 and s.still>.4)
+        s.look();u=s.u;v=abs(u);sn,cs=sin(s.lean),cos(s.lean);L=T['wheelbase'];s.throttle=toward(s.throttle,max(0.,gas),dt*T['throttle_rate']);s.still=s.still+dt if v<.5 else 0.;back=s.back=gas<0 and(s.back or u<.4 and s.still>.405)
         s.braking=toward(s.braking,-gas if gas<0 and not back else 0.,dt*T['brake_rate']);wf,wr=s.w
         grip=min(ground_grip(w.surface,s.wet,T['shape'])[0] for w in s.w)
         # ---- how far the key may lean: what this ground holds, less a margin; with push the rider trusts the player
@@ -31,7 +31,7 @@ class Bike:
         s.help=T['help_push'] if push and T['engine'] else T['help'];s.help*=G/T['height']
         slow=1-sat((v-T['walk'])/T['walk']);s.foot=v<.5 and gas<=0;rest=-T['stand']*RAD if s.foot else s.want
         # ---- the rider's hands: steer so that the tyres push the wheels under the falling body
-        h=max(.2,(s.y-s.ground(s.x,s.z)[0])/max(cs,.3));I=T['inertia'];ask=T['catch']*(s.want-s.lean)-T['calm']*(s.p-.6*rush)
+        h=max(.2,(s.y-s.under)/max(cs,.3));I=T['inertia'];ask=T['catch']*(s.want-s.lean)-T['calm']*(s.p-.6*rush)
         curve=(G*sn-ask*(h*h+I[2]/T['mass'])/h)/max(cs,.3)                                         # sideways acceleration of the tyre track that turns the lean as asked
         gf,gr=(ground_grip(w.surface,s.wet,T['shape']) for w in s.w);W=T['mass']*G;mf,mr=max(wf.load,W*T['front']*.2)*gf[0],max(wr.load,W*T['front_free']*.2)*gr[0]
         force=T['mass']*(curve+h*ask)*s.b/L+I[1]*T['settle']*(curve/max(v,2.)-s.r)/s.a                   # what the front tyre has to give
@@ -44,11 +44,12 @@ class Bike:
         if T['engine']:
             torque=min(T['torque'],T['power']*T['radius'][1]/max(v,1.))*s.throttle*s.box.pull(v)
             if T['governor']:torque*=sat((T['governor']-v)/.6)
-            if push and abs(way)<.2 and v<T['wheelie_speed'] and s.throttle>.5:                     # weight back, bars up; the throttle hand holds the angle
+            if push and abs(way)<.2 and v<T['wheelie_speed'] and s.throttle>.52:                     # weight back, bars up; the throttle hand holds the angle
                 lift=T['wheelie']*RAD-s.pitch;heave=clamp(lift*5-s.q*1.2,-.6,1)*T['mass']*G*T['pull'];torque*=clamp(.75+lift*4-s.q*.8,0,1)
             else:
                 heave=0.
-                if not push:torque*=sat((wf.load/(T['mass']*G*T['front'])-.12)/.25) if v>1 else 1                     # keeps the front wheel down
+                if not push:                                                                    # keeps the front wheel down: no more than leaves a fifth of its weight
+                    torque=min(torque,.8*T['mass']*G*max(.1,T['front']*L/T['height']-s.slope)*T['radius'][1])*(sat((wf.load/(T['mass']*G*T['front'])-.01)/.09) if v>1 else 1)
         else:heave=0.;torque=s.pedal(s.throttle,push,v,dt)
         hold=0.
         if back:                                                                                # paddling back with the feet
@@ -71,13 +72,15 @@ class Bike:
         T=s.T;hill=sat(s.slope/.05);tired=sat(s.stamina/.15);easy=T['legs']*(1+.7*hill+1.3*sat(1-v/5));P=effort*(lerp(easy,T['sprint'],tired) if sprint else easy)
         F=min(P/max(v,.6),(T['stamp'] if sprint else T['stamp']*.62)*effort);F*=sat((T['spin_out']-v)/1.5);s.power=F*max(v,.6)
         s.stamina=clamp(s.stamina-(s.power-T['critical'])*dt/T['reserve']*(1 if s.power>T['critical'] else T['recover']),0,1);return F*T['radius'][1]
-    @property
-    def slope(s):
-        f=(sin(s.yaw),cos(s.yaw));A=s.ground(s.x+f[0]*s.a,s.z+f[1]*s.a)[0];B=s.ground(s.x-f[0]*s.b,s.z-f[1]*s.b)[0];return clamp((A-B)/s.T['wheelbase'],-1,1)
+    def look(s):
+        """The ground under both wheels, once a step; between the steps it is a plane there."""
+        s.spot=[]
+        for d in(s.a,-s.b):X,Z=s.x+sin(s.yaw)*d,s.z+cos(s.yaw)*d;s.spot.append((X,Z,*s.ground(X,Z)))
+        A,B=s.spot[0][2],s.spot[1][2];s.slope=clamp((A-B)/s.T['wheelbase'],-1,1);s.under=(A*s.b+B*s.a)/s.T['wheelbase']
     def sub(s,h,torque,front,rearb,heave,slow,rest,rear,lock):
-        T=s.T;m=T['mass'];sn,cs=sin(s.lean),max(.25,cos(s.lean));fx,fz=sin(s.yaw),cos(s.yaw);tall=T['height'];FX=FY=NZ=MY=MP=ML=0.;I=T['inertia'];up=max(.2,(s.y-s.ground(s.x,s.z)[0]))
+        T=s.T;m=T['mass'];sn,cs=sin(s.lean),max(.25,cos(s.lean));fx,fz=sin(s.yaw),cos(s.yaw);tall=T['height'];FX=FY=NZ=MY=MP=ML=0.;I=T['inertia'];land=[g-(n[0]*(s.x+fx*d-X)+n[2]*(s.z+fz*d-Z))/n[1] for d,(X,Z,g,n,_) in zip((s.a,-s.b),s.spot)];up=max(.2,s.y-(land[0]*s.b+land[1]*s.a)/T['wheelbase'])
         for i,w in enumerate(s.w):
-            d=s.a if i==0 else -s.b;X,Z=s.x+fx*d,s.z+fz*d;g,n,surface=s.ground(X,Z);R=T['radius'][i];w.surface=surface
+            d=s.a if i==0 else -s.b;g=land[i];n,surface=s.spot[i][3:];R=T['radius'][i];w.surface=surface
             ext=(s.y+d*s.pitch-g)/cs;c=tall-ext;rate=0. if w.ext is None else(w.ext-ext)/h;w.ext=ext;k=T['spring'][i]
             f=k*(c+T['sag'][i])+T['damper'][i]*clamp(rate,-3,3)
             if c>T['travel'][i]:f+=k*8*(c-T['travel'][i])
@@ -101,7 +104,7 @@ class Bike:
             FX+=bx;FY+=by;NZ+=N;MY+=d*by;MP+=d*N+ax*up;ML+=N*up*sn/cs-by*up
         air=T['drag']*s.u*abs(s.u);MP+=heave*s.b*2;MY+=FX*up*sn/cs
         s.u+=h*((FX-air)/m+s.v*s.r);s.v+=h*(FY/m-s.u*s.r);s.r+=h*MY/I[1];s.q+=h*MP/I[0];s.vy+=h*(NZ/m-G)
-        aid=clamp(T['aid'][0]*(s.want-s.lean)-T['aid'][1]*s.p,-s.help,s.help)*(1-slow)*(1+m*up*up/I[2])*sat(NZ/(m*G*.5))             # the rider's body, limited: help .25 can hold what 14 degrees of missing balance pull
+        aid=clamp(T['aid'][0]*(s.want-s.lean)-T['aid'][1]*s.p,-s.help,s.help)*(1-slow)*(1+m*up*up/I[2])*sat(NZ/(m*G*.5))             # the rider's body, limited: help .3 can hold what 17 degrees of missing balance pull
         s.p+=h*(ML/I[2]*(1-slow)+aid+slow*(T['feet'][0]*(rest-s.lean)-T['feet'][1]*s.p))        # slow: body and feet hold it
         s.r+=slow*(s.u*tan(clamp(s.steer,-1.2,1.2))/T['wheelbase']-s.r)*min(1.,20*h);s.r*=1-.4*h;s.q*=1-T['pitch_damp']*h
         s.yaw+=h*s.r;s.lean+=h*s.p;s.pitch+=h*s.q;s.y+=h*s.vy;low=s.v-up*s.p;s.x+=h*(s.u*fx+low*fz);s.z+=h*(s.u*fz-low*fx);s.lateral+=FY/m/SUB2

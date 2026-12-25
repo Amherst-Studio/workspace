@@ -38,7 +38,7 @@ namespace Amherst {
         public static float Toward(float a,float b,float d)=>MathF.Abs(b-a)<=d?b:a+Sign(b-a)*d;
     }
     /// <summary>All numbers of one vehicle. Arrays are per axle, front first; the fields are explained in ../README.md.</summary>
-    public sealed class VehicleTable {
+    public class VehicleTable {
         public string Name;public float Mass;public Vec Com,Inertia;public float Damping,SpinDamping,Drag;
         public float[] Spring,Damper,Rest,Travel,Bar,WheelMass,AxleInertia,Drive,BrakeShare,Hand,SteerAxles,GripY,LoadRef,Traction,Coast,Gears,Radius,Rack;
         public float StrutHeight,Torque,ReverseTorque,Fade,ReverseFade,ThrottleRate,Brake,HandAll,Hold,SteerGain,SteerSoft,SteerExtra,SteerMin,SteerMax,Counter,Catch,Spin,GripX,LoadFall,LoadMax,PeakX,PeakY,Shape,RelaxX,RelaxY,
@@ -55,12 +55,12 @@ namespace Amherst {
                 default:grip=Num.Lerp(1,.66f,wet);peak=1;curve=shape;rolling=.013f;break;
             }
         }
-        /// <summary>Combined slip on a friction ellipse with relaxation length; sx, sy are carried between steps.</summary>
-        public static void Force(VehicleTable T,float vx,float vy,float omega,float radius,float load,float mux,float muy,float px,float py,float shape,ref float sx,ref float sy,float h,out float fx,out float fy){
+        /// <summary>Combined slip on a friction ellipse with relaxation length; sx, sy are carried between steps. camber: pull of a leaning tyre as a share of the slip peak (two wheels only).</summary>
+        public static void Force(VehicleTable T,float vx,float vy,float omega,float radius,float load,float mux,float muy,float px,float py,float shape,ref float sx,ref float sy,float h,out float fx,out float fy,float camber=0){
             float slide=omega*radius-vx,transport=MathF.Max(MathF.Abs(vx),MathF.Abs(omega*radius)),carried=MathF.Max(0,transport-.03f);
             sx=(sx+h*slide/T.RelaxX)/(1+h*carried/T.RelaxX);sy=(sy+h*vy/T.RelaxY)/(1+h*carried/T.RelaxY);
             float wide=Num.Sat(transport/6),lx=Num.Lerp(px*1.6f,2.5f,wide),ly=Num.Lerp(py*1.6f,2.5f,wide);sx=Num.Clamp(sx,-lx,lx);sy=Num.Clamp(sy,-ly,ly);
-            float nx=sx/px,ny=sy/py,n=MathF.Sqrt(nx*nx+ny*ny);fx=fy=0;
+            float nx=sx/px,ny=sy/py-camber,n=MathF.Sqrt(nx*nx+ny*ny);fx=fy=0;
             if(n>1e-6f){float g=MathF.Sin(shape*MathF.Atan(MathF.Tan(MathF.PI/(2*shape))*n))/n;fx=mux*load*g*nx;fy=-muy*load*g*ny;}
             float rest=1-Num.Sat(transport/3);
             if(rest>0){
