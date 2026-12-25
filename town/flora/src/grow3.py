@@ -36,18 +36,18 @@ TREES = {
                       profile=[.50, .82, .97, 1.0, .95, .84, .66, .36], limbs=14, wood=(1800, 440, 64))),
     'sugar_maple_2': ('sugar_maple', 23, dict(leaf='sugar', tone=.52, height=16.0, radius=5.1, crown_base=.20, dbh=.52, clumps=58, inner=12, clump_r=1.36, twigs=2,
                       profile=[.62, .92, 1.0, .98, .90, .76, .56, .30], limbs=13, wood=(1800, 440, 64))),
-    'red_oak_1': ('oak', 5, dict(leaf='oak', tone=.55, height=15.5, radius=5.5, crown_base=.21, dbh=.66, clumps=62, inner=12, clump_r=1.30, twigs=2, rough=1.2,
-                      profile=[.60, .90, 1.0, 1.0, .95, .86, .70, .42], limbs=11, crook=.09, wood=(1900, 480, 72))),
+    'red_oak_1': ('oak', 5, dict(leaf='oak', tone=.55, height=15.5, radius=5.5, crown_base=.21, dbh=.66, clumps=62, inner=12, clump_r=1.30, twigs=2, rough=2.0,
+                      profile=[.52, .84, 1.0, .98, .90, .76, .56, .30], limbs=11, crook=.09, uneven=.36, wood=(1900, 480, 72))),
     'paper_birch_1': ('paper_birch', 3, dict(leaf='birch', tone=.62, height=13.0, radius=3.1, crown_base=.30, clumps=56, inner=8, clump_r=.92, twigs=2, hang=.45, follow=.9, bark_tint=1.0,
                       profile=[.55, .86, 1.0, .96, .84, .68, .50, .28], limbs=15, spread=.8, wood=(1900, 480, 90))),
-    'red_maple_1': ('red_maple_forest', 2, dict(leaf='red', tone=.58, height=15.0, radius=4.0, crown_base=.25, dbh=.40, clumps=54, inner=10, clump_r=1.14, twigs=2, form='yard and street tree',
-                      profile=[.46, .78, .96, 1.0, .94, .80, .60, .32], limbs=13, wood=(1800, 440, 64))),
+    'red_maple_1': ('red_maple_forest', 2, dict(leaf='red', tone=.58, height=15.0, radius=4.0, crown_base=.25, dbh=.40, clumps=54, inner=10, clump_r=1.14, twigs=2, rough=1.8, form='yard and street tree',
+                      profile=[.46, .78, .96, 1.0, .94, .80, .60, .32], limbs=13, uneven=.42, wood=(1800, 440, 64))),
     'elm_1': ('elm', 29, dict(leaf='elm', tone=.60, height=17.0, radius=6.0, crown_base=.25, leader=.45, limb_top=.40, limbs=10, pitch=(46, 14), limb_len=1.4, dbh=.62, clumps=56, inner=10, clump_r=1.36, twigs=2, hang=.5, follow=.5, rough=1.2,
                       profile=[.30, .50, .72, .90, 1.0, 1.0, .88, .60], wood=(1900, 480, 80))),
-    'white_pine_1': ('white_pine', 7, dict(leaf='pine', tone=.50, height=19.5, radius=5.9, crown_base=.16, whorl=1.5, per=(4, 6), clump_r=1.12, flat=.50, area=.90, dbh=.60, spread=.8, bark_tint=1.0, hang=-.30,
-                      profile=[.86, 1.0, .90, .92, .74, .58, .36, .10], pitch=(92, 80, 48), wood=(1750, 430, 60), reach=(.96, .58))),
+    'white_pine_1': ('white_pine', 7, dict(leaf='pine', tone=.50, height=20.5, radius=5.9, crown_base=.21, whorl=1.75, per=(3, 5), clump_r=.92, flat=.42, area=.72, dbh=.62, spread=.8, bark_tint=1.0, hang=-.22,
+                      profile=[.62, .92, 1.0, .82, .98, .76, .62, .40, .17], pitch=(96, 88, 74), lift=.12, wood=(1800, 460, 60), plates=True, strip=(.46, 1.15, .30))),
     'hemlock_1': ('hemlock', 17, dict(leaf='hemlock', tone=.55, height=14.5, radius=3.5, crown_base=.07, whorl=.80, per=(4, 6), clump_r=.88, flat=.45, area=.96, spread=1.0, bark_tint=1.0, hang=.40,
-                      profile=[.92, 1.0, .90, .76, .60, .43, .25, .08], pitch=(98, 88, 60), wood=(1600, 380, 50), reach=(.88, .42))),
+                      profile=[.92, 1.0, .90, .76, .60, .43, .25, .08], pitch=(98, 88, 60), wood=(1600, 380, 50), reach=(.88, .42), strip=(.48, 1.05, .40))),
 }
 
 
@@ -82,6 +82,11 @@ def broadleaf(spec, rng):
     ph = rng.uniform(0, 6.28, 5); rough = spec.get('rough', 1.0)
     axis = lambda y: np.array([np.interp(y, bole[:, 1], bole[:, 0]), 0, np.interp(y, bole[:, 1], bole[:, 2])]) * spec.get('follow', .7)
 
+    wild = spec.get('uneven', 0); bays = [(rng.uniform(.05, .95), rng.uniform(0, 6.283), rng.uniform(.5, 1.0)) for _ in range(9)] if wild else []
+
+    def dent(f, a):        # bays bitten out of the crown, so that single boughs stand out between them
+        return max([k * math.exp(-((f - g) / .13) ** 2 - ((math.cos(a - b) - 1) / .16) ** 2) for g, b, k in bays] + [0]) - .10
+
     def R(f, a):
         lobe = 1 + rough * (.07 * math.sin(2 * a + ph[0] + 3 * f) + .06 * math.sin(3 * a + ph[1] - 5 * f) + .05 * math.sin(5 * a + ph[2] + 9 * f))
         return spec['radius'] * np.interp(f, np.linspace(0, 1, len(prof)), prof) * lobe
@@ -95,6 +100,7 @@ def broadleaf(spec, rng):
             rr = edge * rng.uniform(.90, 1.04) if shell else edge * math.sqrt(rng.random()) * .72
             if shell and f > .86: rr = edge * math.sqrt(rng.random())
             y = low + f * (top - low)
+            if shell and wild: rr *= 1 - wild * dent(f, a)
             return axis(y) + np.array([math.cos(a) * rr, y, math.sin(a) * rr])
     centres = []
     for shell, n in ((True, spec['clumps']), (False, spec['inner'])):
@@ -124,6 +130,64 @@ def broadleaf(spec, rng):
     return sk, H, centres, rad
 
 
+def pine(spec, rng):
+    """a grown white pine: whorls of long level limbs of uneven length with sky between the tiers. Each limb carries one
+    unbroken plate of foliage on its outer part; the trunk and the inner limbs stay bare."""
+    sk = grow.Skel(); H = spec['height'] * rng.uniform(.98, 1.02); cb = spec['crown_base'] * H; prof = np.array(spec['profile'], float); cr = spec['clump_r']
+    ph = rng.uniform(0, 6.28, 4); lx, lz = rng.normal(0, .12, 2)
+    axis = lambda y: np.array([(lx * y / H + .06 * (math.sin(y / H * 7 + ph[0]) - math.sin(ph[0]))) * min(1, max(y, 0)), y, (lz * y / H + .06 * (math.cos(y / H * 6 + ph[1]) - math.cos(ph[1]))) * min(1, max(y, 0))])
+    tiers = []; y = cb
+    while y < H - 1.1: tiers.append(y); y += spec['whorl'] * rng.uniform(.72, 1.25) * (1 - .52 * (y - cb) / (H - cb))
+    ys = sorted({-.25, -.05, .15, .4, .8, H - .3} | {round(t, 3) for t in tiers} | {round(v, 3) for v in np.arange(1.6, cb, 1.1)}); prev = -1; stem = {}
+    for v in ys: prev = sk.add(axis(v), prev, 0); stem[v] = prev
+    centres = [axis(H - .5), axis(H - 1.05)]; rad = [cr * .55, cr * .75]; az = rng.uniform(0, 6.28); sk.limbs = []
+    for y in tiers:
+        f = (y - cb) / (H - cb); start = stem[round(y, 3)]; full = spec['radius'] * np.interp(f, np.linspace(0, 1, len(prof)), prof)
+        nb = int(rng.integers(spec['per'][0], spec['per'][1] + 1)); weak = rng.integers(nb)
+        for b in range(nb):
+            az += 6.283 / nb + rng.uniform(-.42, .42); wind = 1 + .16 * math.cos(az - ph[2])       # longer on the lee side
+            L = max(.8, full * wind * (rng.uniform(.45, .65) if b == weak else rng.uniform(.80, 1.14)) - cr * .4)
+            pt = math.radians(np.interp(f, [0, .5, 1], spec['pitch']) + rng.uniform(-7, 7)); d = np.array([math.cos(az) * math.sin(pt), math.cos(pt), math.sin(az) * math.sin(pt)])
+            pts = grow.limb_points(rng, sk.p[start], d, L, spec['lift'], .035, step=max(.4, L / 6)); ids = sk.path(start, pts, 1); line = np.array([sk.p[start]] + pts); n = len(line)
+            at = lambda t: np.array([np.interp(t * (n - 1), np.arange(n), line[:, i]) for i in range(3)])
+            side = nz(np.cross(d, UP)); wide = min(L * .30, 1.35); sk.limbs.append((line, wide * 2 + cr * .8, len(centres)))
+            t = 1.0; first = len(centres)
+            while t > max(.34, 1.15 / L * .8) or t == 1.0:
+                centres.append(at(t) + UP * .10); rad.append(cr * (.86 if t == 1.0 else 1.0) * rng.uniform(.9, 1.1))
+                w = wide * min(1, (1.12 - t) * 3.2) * min(1, (t - .15) * 2.2)
+                if w > cr * .55 and t < .97:
+                    for s in (-1, 1):
+                        w_ = w * rng.uniform(.75, 1.15); c = at(t) + side * s * w_ + nz(d) * w_ * .55 + UP * rng.uniform(.02, .16); r = cr * rng.uniform(.72, .95)
+                        k = ids[min(n - 2, max(0, int(t * (n - 1)) - 1))]; sk.path(k, [np.array(sk.p[k]) * .45 + c * .55, c + (c - np.array(sk.p[k])) * .15], 2); centres.append(c); rad.append(r)
+                t -= cr * 1.18 / L
+    return sk, H, np.array(centres), np.array(rad)
+
+
+def far_strips(rng, spec, sk, centres, H, n):
+    """far level of a conifer: every limb is one or two long upright strips along it and shorter ones across it.
+    returns corners (foot low, tip low, tip high, foot high), tile, half, clump, for n strips, most needed first."""
+    al, tall, cr_ = spec['strip']; out = []; jobs = []
+    size = np.array([np.linalg.norm(l[-1] - l[0]) for l, _, _ in sk.limbs])
+    for i, (line, wide, c) in enumerate(sk.limbs):
+        for k, t in enumerate((None, .93, .62, None, .78, .42, 1.02)): jobs.append((k - (.9 if size[i] > np.median(size) and k > 1 else 0) + rng.random() * .3, i, k, t))
+    top = centres[0]
+    for a in np.arange(3) * 1.047 + rng.uniform(0, 1): # the leader: three upright strips through the axis
+        o = np.array([math.cos(a), 0, math.sin(a)]); h = spec['clump_r'] * 2.4; w = spec['clump_r'] * (1.25 if spec.get('plates') else .9); b = np.array([top[0], H + .12 - h * .93, top[2]])
+        out.append((np.array([b - o * w, b + o * w, b + o * w + UP * h, b - o * w + UP * h]), 'far', 0))
+    for _, i, k, t in sorted(jobs)[:n - len(out)]:
+        line, wide, c = sk.limbs[i]; L = size[i]; m = len(line); at = lambda t: np.array([np.interp(t * (m - 1), np.arange(m), line[:, j]) for j in range(3)]); o = nz((line[-1] - line[0]) * np.array([1, 0, 1]))
+        if t is None:
+            yaw = 0 if k == 0 else rng.choice([-1, 1]) * .30; q = nz(o + np.cross(o, UP) * yaw); a, b = at(.04), at(1) + q * spec['clump_r'] * .55
+            if k: b = a + q * np.linalg.norm(b - a) * .92 + UP * (b - a)[1]
+            h = min(np.linalg.norm(b - a) * al, tall * 1.5) * rng.uniform(.9, 1.12); tile = 'strip_a'
+        else:
+            q = nz(np.cross(o, UP) * rng.choice([-1, 1]) + o * rng.uniform(-.25, .25)); w = min(wide, L * .8) * (.72 if t > .85 else 1.0) * rng.uniform(.9, 1.15) / 2; p = at(min(t, 1)) + o * (.15 if t > 1 else 0); a, b = p - q * w, p + q * w
+            h = max(min(2 * w * al * 1.15, tall * 1.3), .35) * rng.uniform(.9, 1.1); tile = 'strip_b'
+        lean = nz(UP + np.cross(nz(b - a), UP) * rng.uniform(-.55, .55)); foot = cr_ * h
+        out.append((np.array([a - lean * foot, b - lean * foot, b + lean * (h - foot), a + lean * (h - foot)]), tile, c))
+    return out
+
+
 def conifer(spec, rng):
     """a straight stem, tiers of limbs, and flat plates of needles along each limb."""
     sk = grow.Skel(); H = spec['height'] * rng.uniform(.97, 1.03); cb = spec['crown_base'] * H; prof = np.array(spec['profile'], float); cr = spec['clump_r']
@@ -133,14 +197,14 @@ def conifer(spec, rng):
     while y < H - .5: tiers.append(y); y += spec['whorl'] * rng.uniform(.8, 1.2) * (1 - .45 * (y - cb) / (H - cb))
     ys = sorted({-.25, -.05, .15, .4, .8, H - .25} | {round(t, 3) for t in tiers} | {round(v, 3) for v in np.arange(1.6, cb, 1.1)}); prev = -1; stem = {}
     for v in ys: prev = sk.add(axis(v), prev, 0); stem[v] = prev
-    centres = [axis(H - .55), axis(H - 1.3)]; rad = [cr * .50, cr * .62]; az = rng.uniform(0, 6.28); ph = rng.uniform(0, 6.28, 2)
+    sk.limbs = []; centres = [axis(H - .55), axis(H - 1.3)]; rad = [cr * .50, cr * .62]; az = rng.uniform(0, 6.28); ph = rng.uniform(0, 6.28, 2)
     for y in tiers:
         f = (y - cb) / (H - cb); start = stem[round(y, 3)]; full = spec['radius'] * np.interp(f, np.linspace(0, 1, len(prof)), prof)
         nb = int(rng.integers(spec['per'][0], spec['per'][1] + 1)); nb = max(3, round(nb * (1 - .30 * f)))
         for b in range(nb):
             az += 6.283 / nb + rng.uniform(-.3, .3); L = max(.35, full * rng.uniform(.80, 1.12) * (1 + .10 * math.sin(2 * az + ph[0]) + .07 * math.sin(3 * az + ph[1])) - cr * .45)
             pt = math.radians(np.interp(f, [0, .5, 1], spec['pitch']) + rng.uniform(-6, 6)); d = np.array([math.cos(az) * math.sin(pt), math.cos(pt), math.sin(az) * math.sin(pt)])
-            pts = grow.limb_points(rng, sk.p[start], d, L, spec['lift'], .03, step=max(.4, L / 4), droop=spec['droop'] * (1 - f)); ids = sk.path(start, pts, 1); n = len(ids)
+            pts = grow.limb_points(rng, sk.p[start], d, L, spec['lift'], .03, step=max(.4, L / 4), droop=spec['droop'] * (1 - f)); ids = sk.path(start, pts, 1); n = len(ids); sk.limbs.append((np.array([sk.p[start]] + pts), min(L * .95, 1.9) + .3, len(centres)))
             for t in spec['reach'] if L > cr * 1.3 else spec['reach'][:1]:
                 k = min(n - 1, max(0, int(round(t * n)) - 1)); side = nz(np.cross(d, UP)); inner = t < .8; full_k = float(np.clip(.42 + .42 * L / cr, .5, 1.1))
                 for s in ((-1, 1) if inner and L > cr * 2.4 else (rng.choice([-1, 1]) * .5,) if inner else (0,)):
@@ -158,7 +222,7 @@ def broad_cards(rng, spec, centres, rad, n, wood):
     outer = np.linalg.norm((centres - mid) / half, axis=1)
     w = rad ** 2 * (.45 + outer); w /= w.sum()
     pick = np.concatenate([rng.permutation(len(centres)), rng.choice(len(centres), max(0, n - len(centres)), p=w)])[:n]
-    out = []; conif = spec.get('conifer', False); names = 'abc' if conif else 'ab'
+    out = []; conif = spec.get('conifer', False); names = 'ab'
     for c in pick:
         away = nz((centres[c] - mid) / half)
         while True:
@@ -209,7 +273,7 @@ TODAY = {k: glb_area(f'{FL}/today/today_{i}/lod0.glb') for k, i in (('broadleaf3
 def build(name):
     base, seed, over = TREES[name]; spec = dict(SPECIES[base][0], **over); rng = np.random.default_rng(seed)
     conif = spec.get('conifer', False); atlas = 'conifer3' if conif else 'broadleaf3'
-    sk, H, centres, rad = (conifer if conif else broadleaf)(spec, rng)
+    sk, H, centres, rad = (pine if spec.get('plates') else conifer if conif else broadleaf)(spec, rng)
     P, par, kids, load, r, cum, chains = grow.analyse(sk, spec, H)
     n = len(P); order = np.array(sk.order); sway = np.zeros(n)
     for i in range(1, n):
@@ -255,8 +319,9 @@ def build(name):
     pos = np.array([c['mid'] for c in cards]); ctone = rng.normal(0, .07, len(centres))
     T = turn(rng, spec, pos, mid, half)
     ao = occlusion([dict(base=c['mid'] - c['spine'] * S0 * .5, spine=c['spine'], size=S0 * 1.15) for c in cards])
-    far = tiles[1](cards[0]); mean = [np.array(ATLAS[atlas][tiles[0](dict(tile=t))]['mean_linear']) for t in ('abc' if conif else 'ab')] + [np.array(ATLAS[atlas][far]['mean_linear'])]
+    far = tiles[1](cards[0]); mean = [np.array(ATLAS[atlas][tiles[0](dict(tile=t))]['mean_linear']) for t in 'ab'] + [np.array(ATLAS[atlas][far]['mean_linear'])]
     for c, t in zip(cards, T):
+        if spec.get('plates'): t = max(t, .24)      # no whole bough of brown needles
         col = ramp(spec['leaf'], t + ctone[c['c']] + rng.normal(0, .06)) * rng.uniform(.90, 1.10); c['col'] = col
     # spread the picks for the far levels evenly through the crown
     cell = np.floor(pos / 1.5).astype(int); seen = {}; rk = np.zeros(len(cards)); key = rng.random(len(cards))
@@ -267,28 +332,17 @@ def build(name):
     d = f'{OUT3}/{name}'; os.makedirs(d, exist_ok=True); tris = []; areas = []
     for lod in range(3):
         wood = woods[lod][0]; pickl = order_
-        if conif and lod == 2:            # one strip for every plate first, then the rest
-            seen_ = set(); first = [i for i in order_ if cards[i]['c'] not in seen_ and not seen_.add(cards[i]['c'])]; fs = set(first); pickl = first + [i for i in order_ if i not in fs]
-        cs = [cards[i] for i in pickl[:count[lod]]]
+        cs = [] if conif and lod == 2 else [cards[i] for i in pickl[:count[lod]]]
         if lod:                           # far off you look level: cards that stand up never show as a thin slanting blade
             cs = [dict(c) for c in cs]
             for c in cs:
-                if conif and lod == 2:    # far tiers: long level strips, half along the limb and half across it
-                    ce = centres[c['c']]; o = nz((ce - mid) * np.array([1, 0, 1]) + 1e-6); along = rng.random() < .66; tip = ce[1] > H - 1.9 * spec['clump_r']; lead = c['c'] < 2
-                    sp = o if along else np.cross(o, UP) * rng.choice([-1, 1]) + o * rng.uniform(-.2, .5)
-                    c['spine'] = nz(rand_unit(rng) * .2 + UP) if lead else nz(sp + UP * (.7 if tip else rng.normal(-.3 * spec['hang'], .10))); nn = nz(np.cross(c['spine'], UP) + UP * rng.uniform(-.25, .45))
-                    c['nrm'] = nz(nn - c['spine'] * (nn @ c['spine'])); c['sq'] = .78; c['strip'] = 1 + along; c['k'] *= np.clip(1.12 - .80 * ce[1] / H, .34, 1)      # shorter up the tree
-                    continue
                 if conif: c['sq'] = .80
                 nn = nz(c['nrm'] * np.array([1, .55 if lod == 1 else .35, 1])); up = nz(c['spine'] + UP * (.3 if lod == 1 else .6)); c['spine'] = nz(up - nn * (up @ nn)); c['nrm'] = nn
-        S = S0 if lod == 0 else side_for(cs, lod, spec.get('area', .97) * (.72 if conif and lod == 2 else 1))
+        S = S0 if lod == 0 or not cs else side_for(cs, lod, spec.get('area', .97))
         wood.aux[:, 0] = np.clip(ao(wood.pos.astype(float)) * 1.05 - .10 + .45 * np.clip(1.3 - wood.pos[:, 1] / spec['crown_base'] / H, 0, 1), .03, 1); wood.col[:, :3] = spec.get('bark_tint', .72)      # wood inside the crown is in the shade
         leaves = Mesh(); total = 0
         for c in cs:
-            if 'strip' in c:
-                ce = centres[c['c']]; o = nz((ce - mid) * np.array([1, 0, 1]) + 1e-6); reach = max(0, S * c['k'] * .36 - rad[c['c']] * .6)
-                c['at'] = ce * .75 + c['mid'] * .25 - o * (reach if c['strip'] == 2 else S * c['k'] * .38 if c['c'] > 1 else 0)
-            elif lod:                     # bigger cards sit further in, so the outline stays where it was
+            if lod:                       # bigger cards sit further in, so the outline stays where it was
                 off = c['mid'] - centres[c['c']]; L = np.linalg.norm(off) + 1e-6
                 c['at'] = centres[c['c']] + off * max(.10, 1 - .40 * (S - S0) / L)
                 far_ = c['at'] - mid; c['at'] = mid + far_ * (1 - .16 * (S - S0) / half.mean())
@@ -297,7 +351,6 @@ def build(name):
             face = c['nrm'] if c['nrm'] @ (c['d'] + nz(q.mean(0)) * .5) > 0 else -c['nrm']
             if conif: kn = nz(kn + UP * .45)
             N = nz(kn * .55 + nz(q / half) * .30 + UP * .32 + face * (.16, .12, .06)[lod])
-            if 'strip' in c: N = nz(kn * .25 + nz(q / half) * .60 + UP * .50)
             Tn = nz(side - N * (N @ side)[:, None]); wsign = np.where((np.cross(N, Tn) @ c['spine']) > 0, 1.0, -1.0)
             inclump = np.linalg.norm(p - centres[c['c']], axis=1) / rad[c['c']]
             occ = np.clip(ao(p) ** (.8 if conif else 1.15) * np.clip((.55 if conif else .30) + (.50 if conif else .75) * inclump, .3, 1) * np.clip(.25 + .95 * np.linalg.norm(q, axis=1), .3, 1), .03, 1)
@@ -306,12 +359,23 @@ def build(name):
             shade = np.array([.90, .90, 1.0, 1.0])[:, None]
             leaves.add(idx, pos=p, nrm=N, tan=np.c_[Tn, wsign], uv=uv, wind=np.c_[np.clip(p[:, 1] / H, 0, 1) ** 2, np.full(4, c['sway'])],
                        flut=np.c_[np.full(4, c['phase']), [0, 0, 1, 1]], aux=np.c_[occ, np.ones(4)], col=np.c_[np.clip(col * shade, 0, 1), np.ones(4)])
+        if conif and lod == 2:
+            near = cKDTree(pos)
+            for p, tile, ci in far_strips(rng, spec, sk, centres, H, count[2]):
+                a = ATLAS[atlas][f"{spec['leaf']}_{tile}"]; u0, u1, v0, v1 = a['box']; cx, cy = a['cell']; mid_ = p.mean(0); along = tile == 'strip_a'
+                uv = np.array([((cx + u) / 4, (cy + 1 - v) / a['rows']) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]); side = nz(p[1] - p[0])
+                if not along and rng.random() < .5: uv = uv[[1, 0, 3, 2]]; side = -side; ou = nz((mid_ - mid) * np.array([1, 0, 1]) + 1e-6)
+                lift = np.array([-.10, -.10, .95, .95])[:, None]; N = nz(nz((p - mid) * np.array([1, .3, 1]) / half) * .75 + UP * lift); Tn = nz(side - N * (N @ side)[:, None])
+                wsign = np.where((np.cross(N, Tn) @ UP) > 0, 1.0, -1.0); j = near.query(mid_, 6)[1]; occ = np.clip(ao(p) ** .8, .10, 1) * np.array([.62, .62, 1, 1]) * np.clip(.45 + .75 * np.linalg.norm((p - mid) * np.array([1, 0, 1]) / half, axis=1), .4, 1)
+                col = np.mean([cards[k]['col'] for k in j], 0) * rng.uniform(.88, 1.12) / np.array(a['mean_linear']); col = col / max(1, col.max()); total += quad_area(p)
+                leaves.add(np.array([(0, 1, 2), (0, 2, 3)]), pos=p, nrm=N, tan=np.c_[Tn, wsign], uv=uv, wind=np.c_[np.clip(p[:, 1] / H, 0, 1) ** 2, np.full(4, cards[j[0]]['sway'])],
+                           flut=np.c_[np.full(4, rng.random()), [0, 1, 1, 0] if along else [.5] * 4], aux=np.c_[np.clip(occ, .03, 1), np.ones(4)], col=np.c_[np.clip(np.tile(col, (4, 1)), 0, 1), np.ones(4)])
         leaves.done(); leaves.pos[:, 1] = np.maximum(leaves.pos[:, 1], .25)
         if lod: leaves.pos[:, 1] = np.minimum(leaves.pos[:, 1], top - .1 + np.maximum(leaves.pos[:, 1] - top + .1, 0) * .3)
         bark = f"bark_{spec['bark']}"
         write_glb(f'{d}/lod{lod}.glb', [(wood, dict(name=bark, albedo=f'../textures/{bark}_albedo.png', normal=f'../textures/{bark}_normal.png', rough=.9)),
                                         (leaves, dict(name=f'leaf_{atlas}', albedo=f'../textures/{atlas}_albedo.png', normal=f'../textures/{atlas}_normal.png', rough=.65, cut=True))])
-        tris.append({'total': wood.tris + leaves.tris, 'bark': wood.tris, 'leaves': leaves.tris, 'cards': len(cs), 'card_side_m': round(S, 2)}); areas.append(round(total))
+        tris.append({'total': wood.tris + leaves.tris, 'bark': wood.tris, 'leaves': leaves.tris, 'cards': leaves.tris // 2, 'card_side_m': round(S, 2) if cs else 0}); areas.append(round(total))
         if lod == 0:
             allp = np.concatenate([wood.pos, leaves.pos]); top = float(allp[:, 1].max())
             crown = float(np.percentile(np.hypot(leaves.pos[:, 0], leaves.pos[:, 2]), 97)); lowleaf = float(np.percentile(leaves.pos[:, 1], 1))
