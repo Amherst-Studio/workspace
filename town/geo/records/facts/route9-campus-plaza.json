@@ -1,0 +1,81 @@
+{
+ "id": "ma-114506_902252",
+ "name": "Campus Plaza (Stop & Shop, T.J. Maxx and smaller shops), Route 9, Hadley",
+ "looked_up": "2026-12-25",
+ "old_model": "One flat box 6 m high with a row of invented shop fronts (pizza, nails, bank, deli and others), T.J. Maxx east of the food store, a purple portal, no pyramids.",
+ "new_model": "Six joined parts at their measured heights; two copper pyramid roofs over the food store's entrances with the long signboard between them; T.J. Maxx in the west box; separate signboards and a covered walk on the east shops; back rooms and docks where they are.",
+ "features": {
+  "heights and roof shapes of all parts": {
+   "basis": "measured",
+   "source": "laser scan 2024"
+  },
+  "two pyramid roofs cut off upright at the back": {
+   "basis": "measured",
+   "source": "laser scan 2024; aerials 2014 to 2025"
+  },
+  "copper colour of the pyramids": {
+   "basis": "seen",
+   "source": "aerials 2014 to 2025"
+  },
+  "bowed canopy under the eastern pyramid": {
+   "basis": "seen",
+   "source": "aerials 2019 to 2025; height from the laser scan"
+  },
+  "long signboard between the pyramids, top 9.5 m": {
+   "basis": "measured",
+   "source": "laser scan 2024; aerials 2021 to 2025"
+  },
+  "low dark roofs beside the pyramids": {
+   "basis": "measured",
+   "source": "laser scan 2024; aerials"
+  },
+  "white roof on the two west parts, grey-brown on the east shops": {
+   "basis": "seen",
+   "source": "aerials 2019 to 2025 (all dark until 2014)"
+  },
+  "four raised signboards on the shops east of the food store": {
+   "basis": "measured",
+   "source": "laser scan 2024; aerials 2014 to 2025"
+  },
+  "which shop is where: T.J. Maxx west, Stop & Shop in the middle": {
+   "basis": "read",
+   "source": "OpenStreetMap (src/map.json); broker's page names both"
+  },
+  "roof units, condensers, raised roof boxes": {
+   "basis": "seen",
+   "source": "aerials 2023; heights from the laser scan"
+  },
+  "dock with four slanting bays at the north-west corner": {
+   "basis": "seen",
+   "source": "record outline, aerials, laser scan"
+  },
+  "covered walk along the east shops": {
+   "basis": "inferred",
+   "source": "the kerb runs right along the roof edge, so the shop windows must stand back"
+  },
+  "doors under the pyramids and in the forward bay of the west box": {
+   "basis": "inferred",
+   "source": "crossings painted on the drive lead there (aerials)"
+  },
+  "lettering on the long board and the forward bay": {
+   "basis": "inferred",
+   "source": "names from the map; form and colour guessed"
+  },
+  "wall colours and materials, windows, posts, doors at the back": {
+   "basis": "guessed"
+  }
+ },
+ "sources": {
+  "laser scan 2024": "USGS 3DEP, MA_Western_1_B24, tile 18TYM702692, https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/ ; cut in town/geo/scan/ma-114506_902252.npz",
+  "aerials": "MassGIS / USGS orthophotos 2014, 2019, 2021, 2023, 2025",
+  "broker": "https://www.commercialcafe.com/commercial-property/us/ma/hadley/434-454-russell-street/ (names the plaza and two tenants; its only picture is an aerial map)",
+  "tenants": "https://gazettenet.com/2024/01/19/new-development-possible-next-to-hadley-shopping-center-53727183/"
+ },
+ "closed_or_empty": [
+  "rebusinessonline.com article on the plaza: no picture",
+  "nerej.com/pdf/53703: page not found"
+ ],
+ "for_the_owner": [
+  "A picture of the front: wall colour, the fields under the two copper roofs, which small shops are open today and their signs (all small boards are left blank)."
+ ]
+}

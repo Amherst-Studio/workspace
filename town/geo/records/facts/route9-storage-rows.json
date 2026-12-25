@@ -1,0 +1,46 @@
+{
+ "ids": [
+  "ma-113074_901017",
+  "ma-113048_900995",
+  "ma-113021_900974",
+  "ma-113035_900969"
+ ],
+ "name": "Self-storage rows behind the hotel of 2003, Route 9, Hadley",
+ "looked_up": "2026-12-25",
+ "old_model": "Brick rows with shops, workshops and guest rooms, chimneys, awnings and arched windows.",
+ "new_model": "Pale metal walls, red-brown roll-up doors, red-brown shingle roofs with a pale ridge vent; the lean-to with a pale metal roof.",
+ "features": {
+  "what they are": {
+   "basis": "read",
+   "source": "hotel sign in the picture; directory"
+  },
+  "heights and roof shapes": {
+   "basis": "measured",
+   "source": "laser scan 2015"
+  },
+  "roof colours, ridge strip, gutters": {
+   "basis": "seen",
+   "source": "aerials"
+  },
+  "four small red-brown doors in each west end, pale walls": {
+   "basis": "seen",
+   "source": "aerials 2019 and 2023, which look a little from the west"
+  },
+  "doors on the long sides": {
+   "basis": "inferred",
+   "source": "gravel lanes on both sides"
+  },
+  "width of those doors, wall boards, lamps": {
+   "basis": "guessed"
+  }
+ },
+ "sources": {
+  "picture": "https://www.gazettenet.com/Hadley-hotel-could-become-affordable-housing-45330047 (captioned picture of the side to Route 9, winter; looked at, not copied)",
+  "directory": "https://www.yellowpages.com/hadley-ma/mip/hadley-ez-storage-455753640",
+  "aerials": "USGS / MassGIS orthophotos 2019, 2021, 2023",
+  "laser scan 2015": "town/geo/scan/<id>.npz"
+ },
+ "for_the_owner": [
+  "Do the rows still stand after the hotel's conversion, and what colour are the long sides?"
+ ]
+}

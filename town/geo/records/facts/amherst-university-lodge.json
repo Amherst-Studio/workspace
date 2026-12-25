@@ -1,0 +1,41 @@
+{
+ "id": "toa-10307",
+ "name": "University Lodge, North Pleasant Street, Amherst",
+ "looked_up": "2026-12-25",
+ "old_model": "Red-brown brick below, cream boards above, doors in four colours, red brick office with a blank sign, a chimney, vending machines and a television mast.",
+ "new_model": "All walls white, charcoal roofs, in every bay a pair of windows between black shutters with a navy door beside it, white box with a dark pyramid and a weather vane on the ridge, white gabled office with the sign on it.",
+ "features": {
+  "outline, heights, roof slopes, box on the ridge, ground": {
+   "basis": "measured",
+   "source": "laser scan 2015"
+  },
+  "white walls, dark roofs, windows with black shutters, navy doors, air conditioners between the upper windows, posts, office gable, sign": {
+   "basis": "read",
+   "source": "visitor page picture; the same colours on the smaller picture in the Indy article"
+  },
+  "weather vane": {
+   "basis": "read",
+   "source": "visitor page picture",
+   "note": "its exact form cannot be seen"
+  },
+  "side to East Pleasant Street": {
+   "basis": "inferred",
+   "note": "made like the west side; no picture shows it"
+  },
+  "south and north ends, back of the office, lamps, meters, rails and steps": {
+   "basis": "guessed"
+  }
+ },
+ "sources": {
+  "visitor page": "https://visithampshirecounty.com/places/university-lodge/ (one picture of the west side; looked at, not copied)",
+  "Indy article": "https://amherstindy.org/2024/08/09/new-social-dormitory-proposed-for-university-lodge/",
+  "laser scan 2015": "town/geo/scan/toa-10307.npz",
+  "aerial": "MassGIS / USGS orthophoto 2025"
+ },
+ "closed_or_empty": [
+  "Gazette article of July 2024: its picture is a small square stock picture"
+ ],
+ "for_the_owner": [
+  "The town allowed student flats here in 2024. Has the outside been repainted or the sign changed since?"
+ ]
+}
