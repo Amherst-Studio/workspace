@@ -136,3 +136,13 @@ def flat_window(f,x0,x1,z0,z1,frame='#2f3437',glass='#3d5158',n=2,rail=None,hood
         c=color or frame;f.box(x0-.05,x1+.05,-hood,0,z1,z1+.06,slot,c,'b')
         for s,x in ((-1,x0-.05),(1,x1)):
             if side in(s,2):f.box(x,x+.05,-hood,0,z0,z1,slot,c,'bdu')
+
+def outline(key,origin):
+    """Outline of a building in the map, in metres round origin (map x, y), and the game's ground at its corners (scan/ground-newer-2.json)."""
+    C=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','scan','ground-newer-2.json')))[key]['corners_x_y_ground']
+    return [(round(x-origin[0],2),round(origin[1]-y,2)) for x,y,_ in C],[z for *_,z in C]
+
+def doors(f,x,z0,w=1.9,h=2.45,frame='#2c3033',glass='#4e656d',d=.05):
+    """Glass double door in front of a glass wall."""
+    f.box(x-w/2,x+w/2,-d-.2,-d,z0,z0+h,'metal',frame,'bd')
+    for a,b in ((x-w/2+.08,x-.05),(x+.05,x+w/2-.08)):f.poly([(a,-d-.21,z0+.1),(b,-d-.21,z0+.1),(b,-d-.21,z0+h-.1),(a,-d-.21,z0+h-.1)],'glass',glass)
