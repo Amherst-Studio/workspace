@@ -20,7 +20,7 @@ Owner's verdict: no noticeable jump in lighting, still looks like previs.
 
 | Order | Piece | State | What is missing |
 |---|---|---|---|
-| 1 | Phone and the maroon Highlander ride (owner's choice, Dec 25) | Preview in Applications since 3:38 PM; 105 of 111 checks pass; no measurable slowdown | Rides from Hampshire Mall and the car park stop in the lane before the pin and the car does not leave; one jump when let out early; one overlap with a person at UMass |
+| 1 | Phone and the maroon Highlander ride (owner's choice, Dec 25) | Preview in Applications since 3:38 PM; 105 of 111 checks pass; no measurable slowdown | Cars look flat next to their renders: add clear coat and reflections of the surroundings (owner, Dec 25). Rides from Hampshire Mall and the car park stop in the lane before the pin and the car does not leave; one jump when let out early; one overlap with a person at UMass |
 | 2 | One downtown block finished to GTA V level: the Subway and Bank of America corner. Road, brick, dirt, haze, reflections, lit windows, clutter, traffic | Not started | The owner approves the block before anything spreads to the rest of town |
 | 3 | Triumph at Cherry Lane, rideable | Model and riding physics done | Not started in the game: rider, crashes, walls |
 | 4 | Sports fields | Built | One build, three pictures, frame cost |
