@@ -26,11 +26,12 @@ if 'finish' in want:
     import settle, finish, wear
     BIG = shapely.union_all([L['g'] for L in LOTS.values() if L['use'] in ('big', 'back', 'far', 'yard')]).buffer(3); shapely.prepare(BIG); spot = finish.spot
     def flat_spot(P, x, y):
-        """In the great lots and truck yards only what lies in the ground: a mended place, a drain, a hatched corner. Elsewhere as downtown."""
-        if not BIG.contains(Point(x, y)): return spot(P, x, y)
+        """In the great lots, in truck yards and close to a lane only what lies in the ground: a mended place, a drain, a hatched corner. Elsewhere as downtown."""
+        if not BIG.contains(Point(x, y)) and STB.distance(Point(x, y)) > 3.4: return spot(P, x, y)
         R = P.R; h = R.uniform(0, 180); o = R.random(); P.patch(x, y, h, R.uniform(1.6, 3), R.uniform(3, 6.5), R.choice(('asphalt_patch', 'asphalt_new'))); P.put('drain' if o < .6 else 'manhole', *turn(x, y, h, R.uniform(-1, 1), 5), h, clear=False)
     finish.spot = flat_spot; finish.reach = lambda P, k: True                  # settle tests afterwards whether every car still gets in
     settle.run(P); tick('settled'); finish.run(P); tick('filled'); settle.run(P); tick('settled again'); wear.run(P); settle.run(P); tick('finish'); CACHE and pickle.dump(P, open(CACHE + '.done', 'wb'))
+P.trees[:] = [t for t in P.trees if int(kind(t[1], t[2])) not in (STREET, BUILDING, WALK)]
 for k, v in paving(P).items(): setattr(P, k, v)
 OUT = HERE + '/out/malls.json'; P.save(OUT); J = json.load(open(OUT)); J['trees'], J['shrubs'] = P.trees, P.shrubs
 J['about'].update(trees='[name in town/flora/out3, x, y, heading, height in metres, seed]: scale the model to that height', shrubs='the same', walks=J['about']['walks'].replace('It takes the place of the walk and asphalt cells of the map.', 'The map shows no walks and no lots here: this is a layout of ours, not a survey.'), lawn='empty here', beds='empty here', fill='all of `walks`: the map shows open ground there')
