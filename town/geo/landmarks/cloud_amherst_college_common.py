@@ -48,3 +48,9 @@ def belt(f,ops,x0,x1,z0,z1,d,color,slot='stone'):
     for a,b in sorted((o['x0'],o['x1']) for o in ops if o['z0']<z1+.05 and o['z1']>z0-.05)+[(x1,x1)]:
         if a-x>.05:bx(f,x,a,0,d,z0,z1,color,slot)
         x=max(x,b)
+
+def panel(f,x0,x1,z0,z1,color,w=.14,d=.05,slot='brick',keep=None):
+    """Raised frame that makes a blind panel on a wall without windows, with a stone keystone block if a colour is given."""
+    bx(f,x0,x0+w,0,d,z0,z1,color,slot,'b');bx(f,x1-w,x1,0,d,z0,z1,color,slot,'b')
+    bx(f,x0+w,x1-w,0,d,z0,z0+w,color,slot,'b');bx(f,x0+w,x1-w,0,d,z1-w,z1,color,slot,'b')
+    if keep:c=(x0+x1)/2;bx(f,c-.16,c+.16,0,d+.04,z1-.36,z1+.05,keep,'stone')
