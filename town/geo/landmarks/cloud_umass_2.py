@@ -90,3 +90,20 @@ def hipdormer(m,P,hw,df,ze,zr,k,back,lod,front,slot,roof,cheek,o=.22,cheekslot='
     a,c=P(-hw,df),P(hw,df)
     if (c[0]-a[0])*(-out[1])+(c[1]-a[1])*out[0]<0:a,c=c,a
     face(m,a,c,front)
+
+def flatwin(f,x,w,z0,z1,glass,trim,arch=False,bars=(1,2),lod=0,d=.03,slot='wood'):
+    """Window set on the face of a wall that is no rectangle (gable ends): frame, glass and bars in front of the brick."""
+    def shape(e):
+        h,r=w/2+e,w/2+e
+        if not arch:return [(x-h,z0-e),(x+h,z0-e),(x+h,z1+e),(x-h,z1+e)]
+        zs=z1-w/2;return [(x-h,z0-e),(x+h,z0-e)]+[(x+r*math.cos(math.pi*i/8),zs+r*math.sin(math.pi*i/8)) for i in range(9)]
+    I,O=shape(0),shape(.12);f.poly([(a,-d,b) for a,b in I],'glass',glass)
+    if lod:return
+    n=len(I)
+    for i in range(n):
+        j=(i+1)%n;a,b,c,e=O[i],O[j],I[j],I[i];f.poly([(a[0],-d-.04,a[1]),(b[0],-d-.04,b[1]),(c[0],-d-.04,c[1]),(e[0],-d-.04,e[1])],slot,trim)
+        f.poly([(a[0],0,a[1]),(b[0],0,b[1]),(b[0],-d-.04,b[1]),(a[0],-d-.04,a[1])],slot,trim)
+    zt=z1-(w/2 if arch else 0)
+    for i in range(1,bars[0]+1):t=x-w/2+w*i/(bars[0]+1);q(f,t-.022,t+.022,z0,zt if arch else z1,d+.02,trim,slot)
+    for i in range(1,bars[1]+1):t=z0+(zt-z0)*i/(bars[1]+(0 if arch else 1));q(f,x-w/2,x+w/2,t-.022,t+.022,d+.035,trim,slot)
+    bx(f,x-w/2-.2,x+w/2+.2,0,.14,z0-.24,z0-.12,trim,slot,'b')
