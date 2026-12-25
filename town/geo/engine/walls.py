@@ -22,6 +22,7 @@ facade(m, pieces, p0, p1, z0, floors, rules, rng, front=False, lod=0) -> info
            door_size            (w,h) of the painted door while the door kit piece does not exist
            turns                (t0,t1) outward turn of the ring at p0 and p1 in radians, default +90 deg each.
                                 Trim is mitred to it; 0 = straight or free end (square, capped).
+           keep_clear           [(u0, u1)..] stretches with nothing on them (a chimney stands there)
            shop_window, shop_bay, garage_door / garage_door2 (single / double kit), garages (max cars)
   lod=1    wall and glass rectangles only, no pieces. Give the same rng seed as for lod 0 to get the same layout.
   info     {'openings':[{u0,u1,z0,z1,kind,floor,col}], 'columns':[u..], 'top', 'length', 'margin'}
@@ -399,6 +400,8 @@ def facade(m, pieces, p0, p1, z0, floors, rules, rng, front=False, lod=0):
     w.g = rules.get('ground_at')
     L = w.L
     top = z0 + sum(f['h'] for f in floors)
+    for a, c in rules.get('keep_clear') or []:
+        w.open('kept', a, c, z0, top)
     margin = rules.get('margin', .5)
     result = dict(openings=w.openings, columns=[], top=top, length=L, margin=margin)
     if L < .02 or top - z0 < .02:

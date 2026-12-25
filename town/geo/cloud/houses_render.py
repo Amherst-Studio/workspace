@@ -42,6 +42,7 @@ def mat(slot):
     if os.path.exists(p):
         t = N.nodes.new('ShaderNodeTexImage')
         t.image = bpy.data.images.load(p)
+        t.image.colorspace_settings.name = 'Non-Color'      # mean .5 = neutral, as the game's detail maps are
         u = N.nodes.new('ShaderNodeUVMap')
         u.uv_map = 'm'
         s = N.nodes.new('ShaderNodeVectorMath')

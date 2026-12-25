@@ -314,9 +314,11 @@ def outbuilding(b, rng):
     h = b.height
     m = b.mass(b.ring, 1, 'gable' if b.area < 400 else 'flat', 28, (12, 38), storey=(2.2, 2.5, 3.4),
                walls=dict(window=None, margin=.3, corner_boards=.1), frieze=False, overhang=.2, ridge=h)
-    wall = colour(rng) if rng.random() < .65 else '#eeece4'
-    return dict(scheme=rng.choice([0, 1, 2, 4, 6, 9, 11]), masses=[m], wall=('clapboard', wall),
-                roof=('roof_asphalt', rng.choice(['#4b4c52', '#3f4145', '#5a534c'])), door=None if garage else 'door_panel',
+    home = period.home_of(b.rec) or b.look                       # most garages are painted and roofed like their house
+    look = home if b.look.rng('match').random() < .75 else b.look
+    slot, wall = period.siding(look)
+    return dict(scheme=period.paint(look, wall), masses=[m], wall=(slot, wall),
+                roof=period.roofing(look), foundation=period.foundation(b.look), door=None if garage else 'door_panel',
                 garage={'doors': 2} if garage else None, stoop=None, downspouts=False,
                 porch={})
 
@@ -432,6 +434,18 @@ def seams(m, roofs, fin):
                     f = m.f[k]
                     m.f[k] = (f[0], fin[0], fin[1], f[3])
                 q['met'] = True
+
+
+def shingle_step(m, first, away, wall, fin):
+    """The low riser between a raised back slope and the ridge in front of it is flashed and shingled, not sided."""
+    for k in range(first, len(m.f)):
+        ix, slot, col, sm = m.f[k]
+        if slot != wall[0] or col != wall[1]:
+            continue
+        P = np.array([m.v[i] for i in ix[:3]])
+        n = np.cross(P[1] - P[0], P[2] - P[0])
+        if n[:2] @ away > .9 * np.linalg.norm(n):
+            m.f[k] = (ix, fin[0], fin[1], sm)
 
 
 def ridge_joint(masses, M, R):
@@ -1122,6 +1136,12 @@ def compile_record(rec, want_info=False):
     if rec['kind'] == 'house':
         decks = deck_doors(plan, decks, house, door_seg, door_at, back_seg, D.get('back_door') or 'door_half_glass')
 
+    plain = rec['kind'] != 'large'
+    shutter = period.shutter(b.look, wall[1])
+
+    if rec['kind'] == 'house':
+        outside_place(b, D, masses, house, plan, wall, [Polygon(q) for q in b.porches + list(decks)] + b.stairs)
+
     def build(lod, drop=0):
         """drop (far shell only): 1 no glass on non-front walls, 2 also no gable glass or porch underpinning"""
         m, pieces, infos = Mesh(b.id), [], []
@@ -1134,6 +1154,8 @@ def compile_record(rec, want_info=False):
             info = W.facade(m, pieces, s['p0'], s['p1'], p['z0'], p['floors'], rules, random.Random(p['seed']),
                             front=p['front'], lod=lod)
             infos.append(info)
+            if rules.get('shutters'):
+                detail.shutters(m, first, shutter, False, lod)
             if s.get('garage'):
                 garage_front(m, first, s, info, b.look, rules.get('color', wall[1]), lod)
             if s['under'] is None:              # foundation
@@ -1145,15 +1167,21 @@ def compile_record(rec, want_info=False):
             R = dict(M['roof'])
             kind, pitch, over = R.pop('kind'), R.pop('pitch', 30), R.pop('overhang', .3)
             wcol = M['walls'].get('color', wall[1])
-            if kind == 'shed' and R.get('back') is not None and ridge_joint(masses, M, R):
+            joint = kind == 'shed' and R.get('back') is not None and ridge_joint(masses, M, R)
+            if joint:
                 R['high_over'] = .03
+            first = len(m.f)
             if M.get('holes'):
                 out = holed_flat(m, M, roof_fin, wall)
             else:
                 out = roof(m, M['ring'], kind, M['eave'], pitch, over, roof_fin[0], roof_fin[1],
                            M['walls'].get('slot', wall[0]), wcol, lod=lod, **R)
+                if joint:
+                    shingle_step(m, first, -unit(np.array(R['back'], float)), (M['walls'].get('slot', wall[0]), wcol), roof_fin)
             roofs.append(out)
         seams(m, roofs, roof_fin)
+        if plain and not lod and period.gutters(b.look):
+            detail.gutters(m, roofs)
         # gable windows
         gables = []
         for p in plan:
@@ -1171,10 +1199,11 @@ def compile_record(rec, want_info=False):
                 continue
             rules = dict(p['rules'])
             rules.pop('shutters', None)
-            if drop >= 2 or drop and not p['front']:
+            if drop >= 2 or drop and not p['front'] or abs(p.get('chimney', -9) - s['L'] / 2) < 1.6:
                 continue
             W.gable_window(m, pieces, a, c, M['eave'], z[1] - .14, rules, lod=lod)
             gables.append(s)
+            s['gable_window'] = True
         at = door_at
         for p, info in zip(plan, infos):
             if p['s'] is door_seg:
@@ -1198,14 +1227,16 @@ def compile_record(rec, want_info=False):
         if far_m.tris <= budget and far_m.tris <= .4 * near.tris:
             break
         far_m = build(1, drop)[0]
-    cores(far_m, pieces)
-    cores(near, pieces)
     if D.get('pieces'):
         pieces += D['pieces']
     pieces = seat_dormers(pieces, roofs)                  # the style's guessed ones; the measured ones are all built
     log = []
     if D.get('lidar_dormers'):
         log = dormers.build(near, far_m, pieces, D['lidar_dormers'], R['parts'], masses, roofs, wall, roof_fin)
+    if plain:
+        furnish(near, far_m, pieces, b, masses, house, plan, infos, roofs, wall, D.get('lidar_dormers'))
+    cores(far_m, pieces)
+    cores(near, pieces)
     meta = dict(name=b.id, kind='shell', ground=0, id=b.id, origin=rec['origin'], scheme=int(D.get('scheme', 0)),
                 pieces=pieces, ring=rec['ring'], front_n=[round(float(v), 4) for v in b.front_n], style=name,
                 flights=b.site.flights, dormer_log=log)
@@ -1498,6 +1529,103 @@ def porch_geometry(m, pieces, b, D, masses, house, door_seg, door_at, lod, roof_
                     m.box(p[0] - .14, p[0] + .14, p[1] - .14, p[1] + .14, low, .02, 'concrete', CONC, skip='d')
     elif portico and not lod:                                 # no room for the portico: the door still needs steps
         site.access(m, pieces, door_pt, n, z, 'stone')
+
+
+def hearth(stack):
+    """Half the width of an outside chimney at its foot, with a hand's breadth to spare."""
+    return stack['half'][0] + (.32 if stack['cap'] != 'chase' else 0) + .06
+
+
+def outside_place(b, D, masses, house, plan, wall, busy):
+    """Marks the end wall that carries the chimney on its outside, and keeps its windows off that stretch. Only where the
+    style or the laser scan puts a single stack within 1.4 m of the end of the main roof and the yard is free there."""
+    L = [c for c in D.get('chimneys') or [] if c.get('kit', 'chimney_brick') in ('chimney_brick', 'chimney_wide')]
+    main = masses[0]
+    if len(L) != 1 or len(D['chimneys']) != 1 or not period.outside(b.look) or main['roof']['kind'] not in ('gable', 'saltbox'):
+        return
+    ch, half = L[0], hearth(period.chimney(b.look, wall))
+    P = np.array(main['ring'])
+    for p in plan:
+        s = p['s']
+        if s['mass'] != 0 or s['under'] is not None or s['hole'] or s['L'] < 5 or s.get('garage') or p['rules'].get('door') \
+                or not gable_end(main, s) or s['n'] @ b.front_n > .7:
+            continue
+        F = W.Wall(None, None, s['p0'], s['p1'])
+        if ch.get('xy'):
+            c = np.array(ch['xy'], float)
+            if abs((c - F.p0) @ F.n) > 1.4:
+                continue
+            want = float((c - F.p0) @ F.d)
+        else:
+            t = P @ b.along
+            if .12 < ch.get('at', .5) < .88 or (s['n'] @ b.along > 0) != (ch['at'] > .5):
+                continue
+            want = s['L'] / 2
+        for du in sorted(np.arange(-1.5, 1.51, .25), key=abs):
+            u = want + du
+            if u - half < .5 or u + half > s['L'] - .5:
+                continue
+            pts = [np.array(F.pt(u + k, 0, .45)[:2]) for k in (-half, 0, half)]
+            if any(house.contains(Point(*q)) for q in pts) or any(y.distance(Point(*q)) < .3 for y in busy for q in pts) \
+                    or max(b.site.g(*q) for q in pts) > main['z0'] + .3:
+                continue
+            p['chimney'] = u
+            p['rules'] = dict(p['rules'], keep_clear=[(u - half, u + half)])
+            return
+
+
+def furnish(near, far, pieces, b, masses, house, plan, infos, roofs, wall, lidar_dormers=None):
+    """Chimneys drawn by period in place of the kit's one, vents on the back slope, louvres in blank gables and cellar
+    windows (detail.py). Kit rows of brick chimneys leave `pieces`; the metal flue stays a piece."""
+    look, main, R = b.look, masses[0], roofs[0]
+    yard = [Polygon(p) for p in b.porches + b.decks] + b.stairs + b.site.taken
+    foot = [np.array(q[1:3], float) for q in pieces if not q[0].startswith(('win_', 'gable', 'chimney', 'sconce'))]
+    stack = period.chimney(look, wall)
+    rows = [q for q in pieces if q[0] in ('chimney_brick', 'chimney_wide')]
+    pieces[:] = [q for q in pieces if q not in rows]
+    tall = [np.array(q[1:3], float) for q in pieces if q[0].startswith(('chimney', 'dormer', 'skylight'))]
+    tall += [np.array(q[:2], float) for q in (lidar_dormers or [])]
+    for q in rows:
+        c, z, ax = np.array(q[1:3], float), q[3], np.array([math.cos(q[4]), math.sin(q[4])])
+        top = z + 1.6 * q[6]
+        at = next(((p['s'], p['chimney']) for p in plan if p.get('chimney')), None) if len(rows) == 1 else None
+        if at:
+            s, u = at
+            F = W.Wall(None, None, s['p0'], s['p1'])
+            half = hearth(stack)
+            low = min(b.site.g(*F.pt(u + k, 0, .4)[:2]) for k in (-half, 0, half)) - .25
+            top = max(top, (R['z_at'](*F.pt(u, 0, -.3)[:2]) or top - .8) + .75)
+            for m, lod in ((near, 0), (far, 1)):
+                detail.outside_chimney(m, F, u, low, b.found + 2.1, top, stack, lod)
+            tall.append(np.array(F.pt(u, 0, 0)[:2]))
+        else:
+            detail.chimney(near, c, ax, z, top, stack, 0)
+            detail.chimney(far, c, ax, z, top, stack, 1)
+            tall.append(c)
+    if b.rec['kind'] != 'house':
+        return
+    if R['kind_used'] in ('gable', 'hip', 'saltbox', 'gambrel') and main['roof'].get('axis') is not None or R['kind_used'] == 'gable':
+        i, a, c, L, n = max(edges(main['ring']), key=lambda e: e[3])
+        ax = unit(np.array(main['roof']['axis'], float)) if main['roof'].get('axis') is not None else (c - a) / L
+        back = np.array([-ax[1], ax[0]])
+        back = back if back @ b.front_n < 0 else -back
+        detail.roof_vents(near, look, main['ring'], ax, back, roofs, tall)
+    kind = 'triangle' if look.rng('louvre').random() < .5 else 'box'
+    for p, info in zip(plan, infos):
+        s = p['s']
+        M, Rr = masses[s['mass']], roofs[s['mass']]
+        if s['hole'] or s['L'] < 2.4:
+            continue
+        F = W.Wall(near, None, s['p0'], s['p1'])
+        F.g = b.site.g
+        if s['under'] is None and not s.get('garage'):
+            clear = lambda q: not any(y.distance(Point(*q)) < .2 for y in yard) and not any(math.hypot(q[0] - f[0], q[1] - f[1]) < .9 for f in foot)
+            detail.cellar_windows(near, F, p['base'], info['openings'], clear, period.cellar(look))
+        if Rr['kind_used'] == 'gable' and gable_end(M, s) and not s.get('gable_window') and not p.get('chimney'):
+            zp = Rr['z_at'](*F.pt(s['L'] / 2, 0, -.06)[:2])
+            room = (zp or 0) - .14 - M['eave']
+            if room >= .75 and not any(r is not Rr and (r['z_at'](*F.pt(s['L'] / 2, 0, .1)[:2]) or -9) > M['eave'] + .1 for r in roofs):
+                detail.gable_vent(near, F, s['L'] / 2, M['eave'], room, s['L'] / 2, kind if room < 1.9 else 'box')
 
 
 def cores(m, pieces):

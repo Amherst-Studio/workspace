@@ -4,6 +4,7 @@ The massing helpers here are shared with victorian.py."""
 import math
 import numpy as np
 from shapely.geometry import Polygon
+import period
 from compile import ccw, parts, edges, clamp
 
 
@@ -85,10 +86,9 @@ def design(b, rng):
     converted = b.style == 'Family Conver.'
     stories = b.storeys(2)
     stories = 1.5 if stories < 1.5 else min(stories, 2.5)
-    wall = rng.choice(['#e4e2da', '#e4e2da', '#e4e2da', '#d9d2bd', '#bfc1bc', '#c9b98f', '#8e9a86', '#83443a',
-                       '#8496a0', '#a9a294'])
-    win = rng.choice(['win_dh_2x2', 'win_dh_2x2', 'win_dh_6x6'])
-    walls = dict(window=win, win_size=(.88, 1.68), bay=rng.uniform(2.6, 3.1), margin=.55, corner_boards=.18,
+    slot, wall = period.siding(b.look, .05)
+    win = period.sash(b.look)
+    walls = dict(window=win, win_size=(.88, 1.68), bay=rng.uniform(2.6, 3.1), margin=.55, corner_boards=period.board(b.look),
                  rhythm='even')
     front = dict(rhythm='symmetric', bay=rng.uniform(2.1, 2.5), shutters=rng.random() < .3)
     barn = barn_finish(rng) if rng.random() < .75 else None
@@ -98,8 +98,8 @@ def design(b, rng):
     porch = dict(post=rng.choice(['post_turned', 'post_square', 'post_square']),
                  rail='rail_straight' if rng.random() < .55 else None, pitch=12,
                  add=(99 if rng.random() < .8 else 3.0, rng.uniform(1.8, 2.2)))
-    scheme = rng.choice([0, 1, 1, 3, 4, 9]) if wall != '#e4e2da' else rng.choice([0, 1, 1, 4, 9])
-    roof = ('roof_asphalt', rng.choice(['#4a4a4c', '#55504b', '#5e574e', '#6b625a', '#4f5255']))
+    scheme = period.paint(b.look, wall)
+    roof = period.roofing(b.look)
     chimneys = [dict(kit='chimney_brick', at=rng.choice([.35, .5, .65]))]
     extras = [dict(kit='electric_meter', edge='side', near=.1), dict(kit='bulkhead_door', edge='back', near=.7),
               dict(kit='gas_meter', edge='side', near=.7), dict(kit='ac_condenser', edge='back', near=.2)]
@@ -107,8 +107,8 @@ def design(b, rng):
         extras += [dict(kit='electric_meter', edge='side', near=.2), dict(kit='mail_slotbox', edge='front', near=.5, z=1.2)]
     elif rng.random() < .35:
         extras.append(dict(kit='woodpile', edge='back', near=.4))
-    return dict(scheme=scheme, masses=masses, wall=('clapboard', wall), roof=roof,
-                foundation=('stone', '#7f7a70') if b.year is None or b.year < 1915 else ('concrete', '#99958c'),
+    return dict(scheme=scheme, masses=masses, wall=(slot, wall), roof=roof,
+                foundation=period.foundation(b.look),
                 door='door_panel' if not converted else 'door_half_glass',
                 door_at=(.25 if info['left'] else .75) if width > 5 else .5,
                 back_door='door_half_glass',

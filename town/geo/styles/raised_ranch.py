@@ -7,11 +7,9 @@ import detail
 import pavement
 import period
 import terrain
-from compile import colour, edges, ccw
+from compile import edges, ccw
 
 GLASS = '#26313a'
-ROOFS = ['#4a4a4c', '#515257', '#5c5248', '#6b625a', '#55483f']
-SIDING = ['#e4e2da', '#d8d2bf', '#c3c6c4', '#9aa0a2', '#8b9ea8', '#9aa893', '#b3a288', '#cdbf9c', '#7f4a40', '#8a7a66']
 
 
 def free_front(b, ring, others=()):
@@ -117,12 +115,12 @@ def design(b, rng):
     b.found = .15
     main_ring, adds = b.split()
     stories_h = (2.15, 2.4, 2.6)
-    wall = rng.choice(SIDING)
+    slot, wall = period.siding(b.look, .08)
     brick = rng.random() < .65
     low = ('brick', rng.choice(['#8a5344', '#7e4c40', '#96644f'])) if brick else \
-        ('wall_shingle' if rng.random() < .5 else 'board_batten', rng.choice(['#6b625a', '#77705f', '#5f6b70']))
-    win = rng.choice(['win_dh_6x6', 'win_dh_2x2', 'win_dh_1x1', 'win_slider'])
-    walls = dict(window=win, bay=rng.uniform(2.8, 3.4), margin=.55, corner_boards=.11, rhythm='even', blank=.15)
+        ('wall_shingle' if rng.random() < .5 else 'board_batten', period.second(b.look, wall))
+    win = 'win_slider' if rng.random() < .2 else period.sash(b.look)
+    walls = dict(window=win, bay=rng.uniform(2.8, 3.4), margin=.55, corner_boards=period.board(b.look), rhythm='even', blank=.15)
     front = dict(window=rng.choice([win, 'win_dh_pair', 'win_picture_flank']), bay=rng.uniform(2.9, 3.6),
                  ground='blank', shutters=rng.random() < .35)
     # two levels always show: the eave never drops below 4.4 m whatever the surveyed height says
@@ -208,8 +206,8 @@ def design(b, rng):
             f(m, lod)
 
     return dict(
-        scheme=rng.choice([0, 1, 2, 3, 4, 6, 9]), masses=masses, wall=('clapboard', wall),
-        roof=('roof_asphalt', rng.choice(ROOFS)), door=None, back_door='door_patio' if rng.random() < .6 else None,
+        scheme=period.paint(b.look, wall), masses=masses, wall=(slot, wall),
+        roof=period.roofing(b.look), foundation=period.foundation(b.look), door=None, back_door='door_patio' if rng.random() < .6 else None,
         garage={'doors': 2 if b.area > 230 else 1} if garage_wing else None,
         porch=dict(post='post_square', rail=None, pitch=10), stoop=None, shell=shell, pieces=pieces,
         chimneys=[dict(kit=rng.choice(['chimney_brick', 'chimney_metal']), at=rng.choice([.2, .8]))]

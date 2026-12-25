@@ -9,4 +9,4 @@ grep -h shells "$t"/c?; grep -h "^FAILED" "$t"/c? | head
 ./run.sh py engine/test_roofs.py > "$t/roofs" 2>&1 & ./run.sh py engine/test_walls.py > "$t/walls" 2>&1 &
 ./run.sh py lib/check.py $(printf "$a/%s.npz " "${ids[@]}") > "$t/check" 2>&1 &
 ./run.sh py cloud/houses.py limits "$b" "$a" "${ids[@]}" > "$t/limits" 2>&1 & wait
-tail -2 "$t/roofs"; tail -2 "$t/walls"; grep -c 'note:' "$t/check"; grep FAIL "$t/check" | head; tail -1 "$t/check"; cat "$t/limits"
+tail -1 "$t/roofs"; tail -2 "$t/walls"; grep -c 'note:' "$t/check"; grep FAIL "$t/check" | head; tail -1 "$t/check"; cat "$t/limits"

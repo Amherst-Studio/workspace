@@ -32,11 +32,11 @@ def design(b, rng):
     if not two:
         return R.design(b, rng)
     low_ring, tall_ring = two if tall_right else two[::-1]
-    wall = rng.choice(R.SIDING)
+    slot, wall = period.siding(b.look, .08)
     brick = ('brick', rng.choice(['#8a5344', '#7e4c40', '#96644f']))
     brick_wing = rng.random() < .7
-    win = rng.choice(['win_dh_6x6', 'win_dh_2x2', 'win_dh_1x1', 'win_slider'])
-    walls = dict(window=win, bay=rng.uniform(2.7, 3.3), margin=.5, corner_boards=.11, rhythm='even', blank=.12)
+    win = 'win_slider' if rng.random() < .2 else period.sash(b.look)
+    walls = dict(window=win, bay=rng.uniform(2.7, 3.3), margin=.5, corner_boards=period.board(b.look), rhythm='even', blank=.12)
     ax = (float(b.along[0]), float(b.along[1]))
     low_front = dict(window='win_picture_flank', bay=3.6)
     if brick_wing:
@@ -62,7 +62,7 @@ def design(b, rng):
     span = R.free_front(b, tall_ring, [r for r, *_ in adds])
     if span:
         F = R.Front(*span)
-        low_finish = brick if rng.random() < .7 else ('board_batten', '#6b625a')
+        low_finish = brick if rng.random() < .7 else ('board_batten', period.second(b.look, wall))
         draws.append(R.lower_front(F, .02, F.L - .02, b.found, b.found + h0, low_finish, garage_wing is None, pieces,
                                    terrain.around(b.rec['origin'], b.rec['ring']), period.garage_door(b.look, wall)))
 
@@ -78,8 +78,8 @@ def design(b, rng):
         k = min(.3, 1.0 / L)
         at = 1 - k if tall_right else k
     return dict(
-        scheme=rng.choice([0, 1, 2, 3, 4, 6, 9]), masses=masses, wall=('clapboard', wall),
-        roof=('roof_asphalt', rng.choice(R.ROOFS)), door=rng.choice(['door_panel', 'door_half_glass']), door_at=at,
+        scheme=period.paint(b.look, wall), masses=masses, wall=(slot, wall),
+        roof=period.roofing(b.look), foundation=period.foundation(b.look), door=rng.choice(['door_panel', 'door_half_glass']), door_at=at,
         back_door='door_patio' if rng.random() < .5 else 'door_half_glass',
         garage={'doors': 1} if garage_wing else None,
         porch=dict(post='post_square', rail=None, pitch=10), stoop='steps_stone_3', shell=shell, pieces=pieces,

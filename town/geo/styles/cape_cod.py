@@ -4,20 +4,14 @@ sash, no dormers, rear ell) and Bungalow (broad eaves, low pitch, full front por
 import math
 import numpy as np
 from shapely.geometry import Polygon, Point
+import period
 from compile import ccw, parts, unit, yaw_of, roof
 from mesh import Mesh
 
 # muted paints, nothing brighter than old white
-WHITE, CREAM = '#e4e2da', '#dcd5bf'
-NEW = [(WHITE, 28), (CREAM, 8), ('#b9bcb8', 10), ('#8f9596', 10), ('#8798a0', 9), ('#5f7283', 6), ('#8f9b86', 7),
-       ('#b4a68c', 6), ('#7d3a33', 6), ('#cdbb7e', 5)]
-OLD = [(WHITE, 30), (CREAM, 8), ('#7d3a33', 22), ('#cdb675', 10), ('#8f9596', 8), ('#4f5d52', 5)]
+WHITE = '#e4e2da'
 SHINGLE = ['#8b857a', '#9a9284', '#7b6a57', '#a08a6c']                    # weathered to fresh cedar
 ROOFS = ['#4a4a4c', '#4b4c52', '#504c49', '#47484d']                      # close to the dormer pieces' own roof
-
-
-def pick(rng, t):
-    return rng.choices([c for c, _ in t], [w for _, w in t])[0]
 
 
 def extent(ring, d):
@@ -87,15 +81,9 @@ def design(b, rng):
     pitch = max(lo - 4, min(pitch, math.degrees(math.atan(4.8 / half))))   # a deep plan must not grow a barn roof
 
     # ---- walls and finish ----
-    shingled = rng.random() < (.55 if bungalow else .25)
-    wall = ('wall_shingle', rng.choice(SHINGLE)) if shingled else ('clapboard', pick(rng, OLD if antique else NEW))
-    if antique:
-        win = rng.choice(['win_dh_12x12', 'win_dh_12x12', 'win_dh_6x6'])
-    elif bungalow:
-        win = rng.choice(['win_dh_6x1', 'win_dh_6x1', 'win_dh_1x1'])
-    else:
-        win = rng.choice(['win_dh_6x6', 'win_dh_6x6', 'win_dh_6x6', 'win_dh_6x1', 'win_dh_2x2'])
-    walls = dict(window=win, bay=rng.uniform(2.9, 3.5), margin=.7, corner_boards=.14, rhythm='even', shutters=False,
+    wall = period.siding(b.look, .4 if bungalow else .18)
+    win = period.sash(b.look)
+    walls = dict(window=win, bay=rng.uniform(2.9, 3.5), margin=.7, corner_boards=period.board(b.look), rhythm='even', shutters=False,
                  blank=.2)
     front = dict(rhythm='symmetric', bay=rng.uniform(2.3, 2.8), margin=.55,
                  shutters=not bungalow and rng.random() < (.2 if antique else .6), blank=0)
@@ -115,7 +103,7 @@ def design(b, rng):
 
     # the side wing changes material where a builder would: painted clapboard on a shingled house and vice versa
     wing_wall = wall
-    if rng.random() < .3:
+    if rng.random() < .15:
         wing_wall = ('wall_shingle', rng.choice(SHINGLE[:2])) if wall[0] == 'clapboard' else ('clapboard', WHITE)
     for ring, away, side in adds:
         area = Polygon(ring).area
@@ -138,7 +126,7 @@ def design(b, rng):
         masses.append(a)
 
     # ---- roof furniture ----
-    scheme = rng.choice([0, 1, 1, 3, 4, 5, 7, 9])
+    scheme = period.paint(b.look, wall[1])
     dormers, extra = None, []
     if bungalow:
         if rng.random() < .55:
@@ -175,8 +163,7 @@ def design(b, rng):
 
     return dict(
         scheme=scheme, masses=masses, wall=wall,
-        roof=('roof_asphalt', rng.choice(ROOFS)),
-        foundation=('stone', '#7f7a70') if antique or bungalow and (b.year or 2000) < 1925 else ('concrete', '#8f8b83'),
+        roof=period.roofing(b.look) if antique else ('roof_asphalt', rng.choice(ROOFS)), foundation=period.foundation(b.look),
         door=rng.choice(['door_panel', 'door_panel', 'door_sidelights' if not antique else 'door_panel',
                          'door_half_glass' if bungalow else 'door_panel']),
         door_at=.5, back_door='door_half_glass', garage=garage, porch=porch,
