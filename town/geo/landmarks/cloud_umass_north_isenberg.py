@@ -4,7 +4,8 @@ READ (text only): the school moved here in 1964; a rectilinear three-storey buil
  of about 2000; the copper-clad Business Innovation Hub of 2019 is later than the scan and is not modelled.
 MEASURED (2015 public laser scan): main roof 12.1 m, the raised part 13.3 m, two penthouses 15.95 m, a row of small vents, the stair
  tower at 12.1 m, the link at 4.3 m, and the folded roof of the pavilion: six gables, 5.75 m high in the middle of each side, 4.45 m at the
- corners, 6.9 m at the centre. MEASURED (record): the outline.
+ corners, 6.9 m at the centre. MEASURED (record): the outline and that of Alfond Hall,
+ which covers the south wall except for its two ends.
 INFERRED: three storeys of 4 m; windows between concrete piers; glass under the pavilion's gables.
 INVENTED: bay width, window pattern, brick panels, doors, canopies, louvres, colours, lamps, benches, the downspouts.
 """
@@ -12,6 +13,7 @@ import os,sys,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cloud_umass_north import *
 
+VS=-45.72;ALF=(-4.17,10.97)                              # the south wall stops just short of Alfond Hall, which covers it between these two
 NAME='cloud_umass_north_isenberg';IDS=['toa-10618'];A=18
 G={0:[-0.11,-0.55,-0.34,-0.54,-0.65,-0.4,-0.22,-0.5,-0.69,-0.44,-0.32,-0.56,-0.59],1:[-0.59,-0.47],2:[-0.47,-0.01],3:[-0.01,-0.08],4:[-0.08,0.01,-0.01,-0.09],5:[-0.09,-0.01,-0.06,-0.07],
    6:[-0.07,-0.31,-0.95,-1.35],7:[-1.35,-0.22,0.06],8:[0.06,0.05],9:[0.05,0.06],10:[0.06,0.02],11:[0.02,0.08],12:[0.08,0.09],13:[0.09,0.09],14:[0.09,0.14],15:[0.14,-0.05],16:[-0.05,-0.02],
@@ -22,7 +24,7 @@ FLO=(0,4.0,8.0)
 HEX=[(-25.42,28.25),(-34.1,23.45),(-34.17,13.55),(-25.54,8.54),(-17.04,13.47),(-16.97,23.31)];HC=(-25.55,18.4)
 
 def draw(m,b,lod,pieces):
-    ring=square(uv(b['ring'],A));g=slope(ring,G)
+    ring=square(uv(b['ring'],A));g=slope(ring,G);ring[0]=(ring[0][0],VS);ring[25]=(ring[25][0],VS)
     r=ring;hexa=[r[i] for i in (18,9,10,13,14,15,16,17)]
     Z=tidy(tile(ring,[('hex',hexa,4.3,dict(top=0,roof=False)),('bump',[r[13],r[10],r[11],r[12]],3.2,dict(top=.15)),('link',(-17.2,-5.45,14,22),4.2,dict(top=.14)),
         ('pa',(8,12.4,-7.1,4.6),15.92,dict(top=.1)),('pb',(8,12.4,-23.2,-12.1),15.92,dict(top=.1)),('up',(.45,8.5,-23.3,16.2),13.27,dict(top=.1)),
@@ -79,6 +81,14 @@ def draw(m,b,lod,pieces):
             x=X[-2];zg=at(x)+.05;o[:]=[w for w in o if abs((w['x0']+w['x1'])/2-x)>1 or w['z0']>zg+3]
             ex.append(lambda f,L:(rollup(f,x,2.4,zg,zg+2.7),hood(f,x,3.0,zg+2.95,1.3,CONC)))
         if out and at(0)<-1 or out and at(L)<-1:o+=[w3(x,1.6,-1.0,-.35,k,1,0) for k,x in enumerate(X) if at(x)<-1.2]
+        if out and s=='S' and L>16:                             # Alfond Hall stands against this wall: brick, with trim only at the free ends
+            x0,x1=ALF[0]-p0[0],ALF[1]-p0[0]
+            def free(f,L):
+                for a,c in ((.02,x0-.35),(x1+.05,L-.02)):
+                    bx(f,a,c,0,.2,11.55,12.0,CONC,'concrete','b')
+                    for fz in FLO:bx(f,a,c,0,.06,fz-.28,fz+.02,CONC2,'concrete','b')
+                bx(f,x1-.35,x1-.05,0,.38,-2.2,12.0,BRICK2,'brick','bd')              # closes the narrow gap at the east end
+            return dict(color=BRICK,slot='brick',ops=clear([w3(x1+(L-x1)/2,1.3,fz+1.05,fz+3.2,i,1,1) for i,fz in enumerate(FLO)],p0,p1,g,.12),extra=free if not lod else None)
         def e(f,L):
             z0_=-2.2 if out else low+.05
             ribs(f,L,[L*i/k_ for i in range(k_+1)],.4,z0_,11.55,.2,CONC,'concrete')
