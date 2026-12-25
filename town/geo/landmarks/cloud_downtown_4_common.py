@@ -62,7 +62,7 @@ def blinds(f,ops,color,kind='louvre',gap=.12,w=None,d=.045):
         ww=w or (o['x1']-o['x0'])*.5;z0,z1=o['z0'],o['z1'];dk=shade(color,.72)
         for a,s in ((o['x0']-gap-ww,1),(o['x1']+gap,-1)):
             b=a+ww
-            if a<f.ends[0]+.03 or b>f.ends[1]-.03:continue
+            if a<f.ends[0]+.03 or b>f.ends[1]-.03 or o.get('only',s)!=s:continue
             if kind=='point':
                 h=(o['x1']-o['x0'])*.6;P=[(a,z0),(b,z0),(b,z1-(.12 if s>0 else h)),(a,z1-(h if s>0 else .12))];f.poly([(x,-d,z) for x,z in P],'wood',color)
                 for p,r in zip(P,P[1:]+P[:1]):f.poly([(p[0],-d,p[1]),(p[0],0,p[1]),(r[0],0,r[1]),(r[0],-d,r[1])],'wood',dk)
@@ -393,3 +393,23 @@ def bar(f,a,b,w,d,color,t=.07,slot='wood'):
     l=math.dist(a,b);n=(-(b[1]-a[1])/l*w/2,(b[0]-a[0])/l*w/2);C=[(a[0]-n[0],a[1]-n[1]),(b[0]-n[0],b[1]-n[1]),(b[0]+n[0],b[1]+n[1]),(a[0]+n[0],a[1]+n[1])]
     f.poly([(x,-d,z) for x,z in C],slot,color);f.poly([(x,-d+t,z) for x,z in C[::-1]],slot,color)
     for s,u in zip(C,C[1:]+C[:1]):f.poly([(s[0],-d,s[1]),(s[0],-d+t,s[1]),(u[0],-d+t,u[1]),(u[0],-d,u[1])],slot,shade(color,.92))
+
+def atticlight(m,side_,c,front,z,r,color,roof,glass='#26313a',kind='port',depth=1.2):
+    """Small round attic light in a shaped wooden frame that stands on a mansard slope: port (a full circle in a scalloped frame) or eyebrow
+    (a half circle under a curved hood). front = coordinate of its face, z = its sill."""
+    a,b={'E':((front,c-1),(front,c+1)),'W':((front,c+1),(front,c-1)),'S':((c-1,front),(c+1,front)),'N':((c+1,front),(c-1,front))}[side_]
+    def fn(f,L):
+        n=16
+        if kind=='port':
+            cz=z+r+.16;H=[(1+r*math.cos(2*math.pi*i/n),cz+r*math.sin(2*math.pi*i/n)) for i in range(n)]
+            h=[(r+.34,0),(r+.34,.16),(r+.2,.26),(r+.24,.42),(r+.16,r*.9+.2),(r+.2,r*1.5+.18),(r*.72,r*2+.2),(r*.3,r*2+.34)]
+        else:
+            cz=z+.12;H=[(1+r*math.cos(math.pi*i/n),cz+r*math.sin(math.pi*i/n)) for i in range(n+1)]
+            h=[(r+.36,0),(r+.36,.14),(r+.2,.2)]+[((r+.2)*math.cos(t),.2+(r+.12)*math.sin(t)) for t in (.35,.7,1.05,1.35)]
+        O=[(1+x,z+y) for x,y in h]+[(1-x,z+y) for x,y in h[::-1]]
+        for t in shp.constrained_delaunay_triangles(Polygon(O,[H])).geoms:f.poly([(x,0,zz) for x,zz in list(shp.geometry.polygon.orient(t).exterior.coords)[:-1]],'wood',color)
+        for p,q_ in zip(O,O[1:]):f.poly([(p[0],0,p[1]),(p[0],depth,p[1]),(q_[0],depth,q_[1]),(q_[0],0,q_[1])],'metal' if p[1]>z+.3 else 'wood',roof if p[1]>z+.3 else color)
+        for p,q_ in zip(H,H[1:]+H[:1]):f.poly([(p[0],0,p[1]),(p[0],.08,p[1]),(q_[0],.08,q_[1]),(q_[0],0,q_[1])],'wood',color)
+        f.poly([(x,.08,zz) for x,zz in H],'glass',glass)
+        bx(f,1-.02,1+.02,-.07,-.05,cz-(r-.02 if kind=='port' else -.01),cz+r-.02,color,'wood','b');bx(f,1-r,1+r,-.07,-.055,cz-.02,cz+.02,color,'wood','b') if kind=='port' else None
+    face(m,a,b,fn)
