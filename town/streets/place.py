@@ -3,7 +3,7 @@ Before it: homes.py, base.py, lay.py, ways.py."""
 from yard import *
 import world
 NAMES = dict(flag='granite')
-SLACK = .045                                                                                                           # paving and colour end this far before the street: its outline is built anew on each machine and moves by up to 3 cm with the version of the geometry library
+SLACK = .045                                                                                                           # paving and colour end this far before the street: its outline is built anew on each machine and moves by up to 5 mm with the version of the geometry library
 def worn(m): return 'asphalt_old' if m == 'asphalt' else m                                                             # asphalt for feet: old, grey and dry, never the black of the road
 def rim(g):
     """The dark line of soil along an asphalt walk, 7 cm wide, one outline under the walk."""

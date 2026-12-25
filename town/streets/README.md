@@ -87,9 +87,9 @@ From `town/geo`:
 | | |
 |---|---|
 | Homes served | 7,448, each with a walk from the foot of its steps to the street |
-| Homes with a drive of their own | 7,035. 141 homes have none beside them: no room between walls, water or a protected site. The rest share one |
+| Homes with a drive of their own | 7,035. 142 homes have none beside them: no room between walls, water or a protected site. The rest share one |
 | Street sides described | 987 km: 142 km with a sidewalk, 83 km with granite curb, 118 km with an asphalt berm |
-| Things on the lots | 88,000 instances of the shared and new models, 24,000 shrubs, 16,000 yard trees |
+| Things on the lots | 88,000 instances of the shared and new models, 23,000 shrubs, 16,000 yard trees |
 
 At 35 homes the walk goes to another entrance, because a deck, a neighbour's wall or a protected site closes off the front door (`doors[].kind` is `side` there). At 41 homes the game's front door opens into the building next to it; the walk goes to another door or to the middle of a free wall.
 
@@ -107,7 +107,7 @@ At 35 homes the walk goes to another entrance, because a deck, a neighbour's wal
 - No colour area of the grass (`zones`, `lawn`) on a street, in water, on a protected site or in the finished parts. They do run on under the houses, which keeps their outlines simple.
 - Each home is reached on foot: a body 50 cm wide walks from the front steps to the street over paved ground, with every hedge, wall, fence and other solid thing in its way.
 - **One exception**: a sidewalk that is on record goes on in front of a protected house, within 6 m of the street and more than 1 m from the walls. Without that the sidewalks would have holes.
-- The outline of the streets is built anew on each machine, and moves by up to 3 cm with the version of the geometry library. So paving and colour end 4.5 cm before the street, and `check.py` fails if any is nearer than 2.5 cm. Only the curbs and the tar seams lie on the edge itself, on purpose. Tested against outlines from shapely 2.0.6, 2.1.1 and 2.2.0, and from a shifted grid: 0 overlaps.
+- The outline of the streets is built anew on each machine, and moves by up to 5 mm with the version of the geometry library (3 cm before `base.py` kept more points of it). So paving and colour end 4.5 cm before the street, and `check.py` fails if any is nearer than 2.5 cm. Only the curbs and the tar seams lie on the edge itself, on purpose. Tested against outlines from shapely 2.0.6, 2.1.1 and 2.2.0, and from a shifted grid: 0 overlaps.
 - Overlaps under 0.03 m2 are rounding to the centimetre and are not counted.
 
 The game's frame time was not measured here.

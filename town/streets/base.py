@@ -1,5 +1,5 @@
 """What the ground of the two towns is made of, outside the parts already done: streets, buildings, water, lots, sites that stay as they are.
-   from base import *        built once (about a minute), kept in out/cache/base.pkl (not committed)
+   from base import *        built once (about a minute), kept in out/cache/base_*.pkl (not committed)
 Map metres: x east, y SOUTH; heading = compass degrees the front (-Y side) of a thing faces. Helpers with the same names as in town/campus/cm.py do the same."""
 import gzip, json, math, os, pickle, random, sys, zlib
 import numpy as np, shapely, shapely.affinity
@@ -59,7 +59,7 @@ def make():
             f = [g]
             for k in N.query(b.buffer(14)):                                                                            # fillets at the junctions
                 x, y, r = node[k]; d = g.intersection(Point(x, y).buffer(r + 11)); f.append(d.buffer(r, quad_segs=8).buffer(-r, quad_segs=8).intersection(Point(x, y).buffer(r + 9)))
-            g = unary_union(f).buffer(.15).buffer(-.3).buffer(.15).simplify(.03).intersection(b); road[i, j] = parts(g)
+            g = unary_union(f).buffer(.15).buffer(-.3).buffer(.15).simplify(.004).intersection(b); road[i, j] = parts(g)
     B['road'] = [q for v in road.values() for q in v]; B['roads'] = roads; B['unpaved'] = [poly(k[1]) for k in S['road'] if k[0] != 'RD-PAV']
     # ---- buildings
     rec = []; prot = []; site = []; done = unary_union(DONE)
@@ -161,8 +161,9 @@ def sort_out(B):
                 elif w: h['door'] = min(w)[1]; h['moved'] = True
     B['left'] = left; gone = {i for v in left.values() for i in v}; B['homes'] = [h for h in H if h['id'] not in gone]; return B
 def cached(n, f):
+    if n == 'base': n = 'base_%08x' % zlib.crc32(open(D + '/base.py', 'rb').read())                                   # a change of this file makes a new one: an old outline of the streets is never used again
     p = f'{D}/out/cache/{n}.pkl'
     if os.path.exists(p): return pickle.load(open(p, 'rb'))
     v = f(); os.makedirs(D + '/out/cache', exist_ok=True); pickle.dump(v, open(p + '.tmp', 'wb'), 5); os.replace(p + '.tmp', p); return v
 if __name__ == '__main__':
-    import time; t = time.time(); f = D + '/out/cache/base.pkl'; os.path.exists(f) and os.remove(f); B = cached('base', make); print({k: len(v) for k, v in B.items()}, {k: len(v) for k, v in B['left'].items()}, 'doors moved', sum(h.get('moved', False) for h in B['homes']), 'flats', sum(h['flat'] for h in B['homes']), 'no lot', sum(h['lot'] is None for h in B['homes']), f'{time.time() - t:.0f} s')
+    import time; t = time.time(); [os.remove(D + '/out/cache/' + f) for f in os.listdir(D + '/out/cache') if f.startswith('base')] if os.path.isdir(D + '/out/cache') else 0; B = cached('base', make); print({k: len(v) for k, v in B.items()}, {k: len(v) for k, v in B['left'].items()}, 'doors moved', sum(h.get('moved', False) for h in B['homes']), 'flats', sum(h['flat'] for h in B['homes']), 'no lot', sum(h['lot'] is None for h in B['homes']), f'{time.time() - t:.0f} s')
