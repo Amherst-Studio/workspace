@@ -43,6 +43,38 @@ Width includes mirrors or bars. The last column gives usual figures for the kind
 - **Interiors, equipment, dirt, rust and the choice of colours.**
 - **Ratios and angles** in the metadata that are not sizes (steering ratio and lock, how far doors open, crumple depth) are plausible values, not measured ones.
 
+## Where the models and the physics differ
+Wheelbase, track and wheel radius of `shape` against the `physics` rows in `specs.json`, everything more than 3 cm apart. `compare.py` prints this table. Neither side was changed. Until the physics takes over the names of the models, its `fire_engine` is compared with `fireengine` and its `bus` with `townbus`.
+
+| Vehicle | | Model | Physics | Model minus physics, cm |
+|---|---|---|---|---|
+| hatchback | wheelbase | 2.480 | 2.512 | -3.2 |
+| hatchback | track, front | 1.450 | 1.513 | -6.3 |
+| hatchback | track, rear | 1.450 | 1.494 | -4.4 |
+| pickup | wheelbase | 3.520 | 3.683 | -16.3 |
+| pickup | track, front | 1.680 | 1.717 | -3.7 |
+| pickup | track, rear | 1.680 | 1.717 | -3.7 |
+| van | wheelbase | 3.660 | 3.749 | -8.9 |
+| taxi | wheelbase | 2.800 | 2.700 | +10.0 |
+| taxi | track, front | 1.575 | 1.530 | +4.5 |
+| taxi | track, rear | 1.575 | 1.540 | +3.5 |
+| police | wheelbase | 2.800 | 3.025 | -22.5 |
+| police | track, front | 1.575 | 1.700 | -12.5 |
+| police | track, rear | 1.575 | 1.700 | -12.5 |
+| police | wheel radius, front | 0.335 | 0.382 | -4.7 |
+| police | wheel radius, rear | 0.335 | 0.382 | -4.7 |
+| ambulance | wheelbase | 3.660 | 4.013 | -35.3 |
+| ambulance | track, rear | 1.740 | 1.859 | -11.9 |
+| fireengine | wheelbase | 5.000 | 4.763 | +23.7 |
+| fireengine | track, front | 2.080 | 2.181 | -10.1 |
+| fireengine | track, rear | 1.804 | 1.860 | -5.6 |
+| townbus | wheelbase | 7.100 | 7.214 | -11.4 |
+
+Within 3 cm in everything: sedan, suv.
+No physics row with wheels yet: bike_mountain, bike_road, bike_town, dirtbike, motorcycle, muscle, schoolbus, scooter, wagon.
+
+Two of these are different kinds of vehicle, not inaccuracies: the physics row `police` has the size of a police SUV (5.05 x 2.00 x 1.78 m) while the model is a sedan; the row `ambulance` is a large box ambulance (6.9 m long) while the model is a high-roof van (5.95 m). If the game takes wheel positions from the physics, wheels will stand outside their arches in these two, and visibly off in the fire engine, pickup, town bus, taxi and van. The wheel centres of the models are the pivots of `wheel_fr`, `wheel_fl`, `wheel_rr`, `wheel_rl` under `shape.parts`.
+
 ## Known limits
 - Rear twin wheels turn as one part. The springs do not move on cars; forks and swing arms do on the motorcycles.
 - On the buses the metadata names a door only for the driver; passengers use the parts `door_f1`, `door_f2` and, on the town bus, `door_m1`, `door_m2`.
@@ -74,4 +106,4 @@ Faces are one-sided. Glass needs a see-through material; `lamp` faces glow when 
 Every wheel and the steering a part of its own; a left and right hand point on the steering part and two foot points for the driver; every named door a part; `specs.json` equal to the model. Triangles per level; normals of length 1 that agree with their faces; pivots inside or beside their part; wheels touching the ground, centred on their pivot and as large as the metadata says, at every level; seats, holds, lamps inside the outline; collision boxes covering the vehicle; size within the range of the real kind; levels 1 and 2 keeping the outline.
 
 ## Shared code
-`_kit.py` shapes and the file format. `_skin.py` smooth surfaces and panels cut from them, with gaps and rims. `_car.py` cars and vans. `_big.py` buses and fire engine. `_moto.py`, `_bike.py` two wheels. `_age.py` dirt and rust. In `specs.json` these scripts write only the `shape` block of each vehicle: sizes, `parts` (every wheel, door, steering part with pivot, axis, limits), `seat_points`, `handholds`, `footpoints`, `doors`, `stand`; `seats` there is their number.
+`_kit.py` shapes and the file format. `_skin.py` smooth surfaces and panels cut from them, with gaps and rims. `_car.py` cars and vans. `_big.py` buses and fire engine. `_moto.py`, `_bike.py` two wheels. `_age.py` dirt and rust. `specs.json` has the form `vehicles.<name>.physics` and `vehicles.<name>.shape`; these scripts read and write only `shape`: sizes, `triangles`, `parts` (every wheel, door, steering part with pivot, axis, limits), `seat_points`, `handholds`, `footpoints`, `doors`, `stand`; `seats` there is their number.
