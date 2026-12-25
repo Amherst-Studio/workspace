@@ -1,7 +1,7 @@
 """Former Newman Catholic Center, UMass Amherst (toa-10595).
 
-READ (UMass and newspaper pages, text only): built 1963 as the Newman Center with a chapel, sold to the university in
- 2020; the parish has since moved to a new chapel across the street. The record calls it NEWMAN'S CENTER, year 1974.
+READ (UMass and newspaper pages, text only): built 1963 as the Newman Center with a chapel; the parish has since moved
+ to a new chapel across the street. The record calls it NEWMAN'S CENTER, year 1974.
  No page describes the outside. The name fits the position and the size.
 MEASURED (2015 public laser scan): flat roofs at 10.2 m (west block, 17 x 36 m), 11.15 m (north and east block), 10.8 m
  (north bay), 7.82 m (south middle, with a raised strip to 8.3 m along its north side), 12.0 m (south-east stair), and a
