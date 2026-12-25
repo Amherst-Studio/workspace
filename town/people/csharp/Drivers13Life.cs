@@ -34,7 +34,7 @@ namespace Amherst
         // ------------------------------------------------------------ bays
         // a bay is free (0), kept for car n or taken by it (n), or the owner's (-1: a parked car of the game stands there)
         public byte[] bayKind; public float[] bayUntil; byte[] bayDo;                         // 0 nothing, 1 somebody is on the way to it, 2 they are in it
-        readonly byte[] man = new byte[N]; readonly float[] manT = new float[N], manWait = new float[N], manYaw = new float[N], manX = new float[N], manY = new float[N]; readonly bool[] manBack = new bool[N];
+        readonly byte[] man = new byte[N]; readonly float[] manT = new float[N], manWait = new float[N], manYaw = new float[N], manX = new float[N], manY = new float[N], manSide = new float[N]; readonly bool[] manBack = new bool[N];
         int[] myBays; int myBayCount; int[] bayGoal;
         /// The bays of this area that a car can get into and out of on its lane without standing on a crossing.
         void Bays()
@@ -88,7 +88,7 @@ namespace Amherst
         void Place(int i, float q, bool leave)
         {
             int b = goalBay[i], t = roads.bayLane[b]; ref var car = ref roads.vehicle[kindOf[i]]; Curve(b, leave, out float x0, out float y0, out float ux, out float uy, out float x1, out float y1, out float wx, out float wy); if (leave) { ux = -ux; uy = -uy; wx = -wx; wy = -wy; }
-            Bezier(q, x0, y0, ux, uy, x1, y1, wx, wy, out float x, out float y, out float dx, out float dy); if (leave) { dx = -dx; dy = -dy; } float l = Math.Max((float)Math.Sqrt(dx * dx + dy * dy), 1e-3f); dx /= l; dy /= l; manX[i] = x; manY[i] = y; manYaw[i] = (float)Math.Atan2(dy, dx);
+            Bezier(q, x0, y0, ux, uy, x1, y1, wx, wy, out float x, out float y, out float dx, out float dy); if (leave) { dx = -dx; dy = -dy; } float l = Math.Max((float)Math.Sqrt(dx * dx + dy * dy), 1e-3f); dx /= l; dy /= l; if (man[i] == 1) { float o = manSide[i] * (1 - q) * (1 - q); x -= dy * o; y += dx * o; } manX[i] = x; manY[i] = y; manYaw[i] = (float)Math.Atan2(dy, dx);
             roads.At(t, roads.bayS[b], out float ax, out float ay, out float ex, out float ey); float on = (x - ax) * ex + (y - ay) * ey, off = -(x - ax) * ey + (y - ay) * ex, cos = Math.Abs(dx * ex + dy * ey), sin = Math.Abs(dx * ey - dy * ex), wide = (sin * car.length + cos * car.width) / 2, deep = (cos * car.length + sin * car.width) / 2; s[i] = Math.Min(roads.bayS[b] + on - deep + car.length, roads.len[t] - .1f); side[i] = Math.Sign(off) * Math.Max(0, Math.Abs(off) - wide + car.width / 2);
             if (man[i] == 2) { side[i] = 0; if (manBack[i]) s[i] = roads.bayS[b] - 6.5f + car.length / 2; }      // who drives off has the lane, all of what is needed
         }
@@ -197,7 +197,7 @@ namespace Amherst
         void Fresh(int i, int kind, int goal, int number)
         {
             kindOf[i] = (byte)kind; id[i] = number; at[i] = 0; claimTo[i] = 0; goalOf[i] = goal; goalS[i] = roads.goalS[goal]; goalBay[i] = -1; float pick = (float)Dice13.Rnd((uint)number, 39, seed); byte m = 0; for (byte k = 0; k < Manners.Length; k++) if ((pick -= Manners[k].share) < 0) { m = k; break; } if (kind == roads.bus) m = 5; manner[i] = m; siren[i] = Emergency(kind) && Dice13.Rnd((uint)number, 38, seed) < sirenShare; if (Emergency(kind)) manner[i] = 0;
-            hurry[i] = Manners[manner[i]].pace + Manners[manner[i]].spread * (float)(2 * Dice13.Rnd((uint)number, 40, seed) - 1); acc[i] = side[i] = sideTo[i] = wait[i] = still[i] = stopAt[i] = age[i] = went[i] = yieldFor[i] = peopleWait[i] = roomWait[i] = busWait[i] = 0; busStop[i] = passing[i] = 0; man[i] = 0; stopped[i] = held[i] = yields[i] = false; level[i] = why[i] = 0; here[i] = true; foreign[i] = false; if (kind == roads.bicycle) side[i] = sideTo[i] = 1.1f; world.now[First + i].here = false; world.now[First + i].intent = Intent13.Go;
+            hurry[i] = Manners[manner[i]].pace + Manners[manner[i]].spread * (float)(2 * Dice13.Rnd((uint)number, 40, seed) - 1); acc[i] = side[i] = sideTo[i] = wait[i] = still[i] = stopAt[i] = age[i] = went[i] = yieldFor[i] = peopleWait[i] = roomWait[i] = busWait[i] = 0; busStop[i] = passing[i] = round[i] = aroundNode[i] = 0; roundOn[i] = -1; sideRate[i] = 0; turnedAt[i] = -99; man[i] = 0; stopped[i] = held[i] = yields[i] = false; level[i] = why[i] = 0; here[i] = true; foreign[i] = false; if (kind == roads.bicycle) side[i] = sideTo[i] = 1.1f; world.now[First + i].here = false; world.now[First + i].intent = Intent13.Go;
         }
         bool Emergency(int kind) { string q = roads.vehicle[kind].name; return q == "police" || q == "ambulance" || q == "fire_engine"; }
         /// A new goal from the lane they are on: for those who have come to the end of their way in sight, and for those who are lost. The claims they have stay.

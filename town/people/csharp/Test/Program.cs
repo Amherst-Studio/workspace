@@ -19,6 +19,7 @@ namespace Amherst
             if (args.Length > 0 && args[0] == "cars") return Cars(args);
             if (args.Length > 0 && args[0] == "drive") return Drive(args);
             if (args.Length > 0 && args[0] == "junction") return Junction(args);if (args.Length > 0 && args[0] == "bays") return Bays();
+            if (args.Length > 0 && args[0] == "blocked") return Blocked(args);
             Case(); Slices(); Scenes(args.Length > 0 ? int.Parse(args[0]) : 1); Console.WriteLine(ok ? "all passed" : "SOME FAILED"); return ok ? 0 : 1;
         }
 
