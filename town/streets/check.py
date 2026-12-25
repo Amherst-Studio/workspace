@@ -1,6 +1,6 @@
 """Tests what is saved in out/streets.json and out/squares against the map.   town/geo/run.sh py ../streets/check.py [--list]      Exit 1 when anything fails. About a minute and a half, four processes.
 Must be 0: ground or things of ours in a building, on a street, in water, on a protected site, in the finished parts of the towns; a drive on another drive; ground paved twice; solid things
-in one another, on a walk or on a drive; trees nearer than 3 m to a wall; over 60,000 near triangles in any 100 m square (25 m steps, shrubs counted, trees not); a home whose door cannot be
+in one another, on a walk or on a drive; trees nearer than 3 m to a wall; over 60,000 near triangles in any 100 m square (5 m steps, shrubs counted, trees not); a home whose door cannot be
 reached on foot from the street over paved ground, with hedges, walls, fences and everything else solid in the way; missing or heavy models; a word that has no place here.
 It reads the saved files, the map, the records and the survey's water and streets (base.py), not the plans the ground was made from."""
 import re, time
@@ -52,14 +52,9 @@ def t_solid(_):
     s = [shapely.affinity.scale(g, .88, .88) if g.length > 4.5 else g for g in SOL]; o = [f'{TAG[x][0]} in {TAG[y][0]} at ({TAG[x][1]:.1f}, {TAG[x][2]:.1f})' for x, y, v in self_(s, .012)]; H_ = np.array(['hedge' in t[0] for t in TAG]); o = [q for q in o if not (q.startswith('shrub_hedge') and 'in shrub_hedge' in q)]
     o += [f'{TAG[n][0]} on a {J["walks"][0]["kind"] if 0 else "walk or drive"} at ({TAG[n][1]:.1f}, {TAG[n][2]:.1f}) {v} m2' for _, n, v in cross(SOL, 'w', WG, .035) if TAG[n][0] not in NOWALK]; tr = [Point(t[1], t[2]).buffer(.3) for t in J['trees']]; o += [f'a tree on a walk or drive at {J["trees"][n][1:3]}' for _, n, v in cross(tr, 'w', WG, .02)] + [f'a tree through {TAG[y][0]}' for y in np.unique(ST.query(tr, 'intersects')[1])]; return o
 def t_triangles(_):
-    c = {}
-    for x, y, v in [(i[1], i[2], J['models'][i[0]]['tris'][0]) for i in IT] + [(s[1], s[2], FLO[s[0]]['triangles'][0]['total']) for s in J['shrubs']]: k = (int(x // 25), int(y // 25)); c[k] = c.get(k, 0) + v
-    best = {}; 
-    for (x, y) in c:
-        for i in range(x - 3, x + 1):
-            for j in range(y - 3, y + 1):
-                if (i, j) not in best: best[i, j] = sum(c.get((i + p, j + q), 0) for p in range(4) for q in range(4))
-    top = sorted(best.items(), key=lambda v: -v[1]); print(f'near triangles in the fullest 100 m square: {top[0][1]} at ({top[0][0][0] * 25}, {top[0][0][1] * 25}); squares with something in them {len(best)}, median {int(np.median(list(best.values())))}', flush=True); return [f'{v} near triangles at {k[0] * 25}, {k[1] * 25}' for k, v in top if v > 60000]
+    """Every 100 m square, moved in steps of 5 m."""
+    P = np.array([(i[1], i[2], J['models'][i[0]]['tris'][0]) for i in IT] + [(q[1], q[2], FLO[q[0]]['triangles'][0]['total']) for q in J['shrubs']]); x0, y0 = P[:, 0].min() // 5 * 5 - 100, P[:, 1].min() // 5 * 5 - 100; I, K = ((P[:, 0] - x0) // 5).astype(int), ((P[:, 1] - y0) // 5).astype(int); A = np.zeros((K.max() + 22, I.max() + 22)); np.add.at(A, (K, I), P[:, 2]); S = np.pad(A.cumsum(0).cumsum(1), ((1, 0), (1, 0))); V = S[20:, 20:] - S[:-20, 20:] - S[20:, :-20] + S[:-20, :-20]; k = np.unravel_index(V.argmax(), V.shape)
+    print(f'near triangles in the fullest 100 m square: {int(V.max())} at ({x0 + k[1] * 5:.0f}, {y0 + k[0] * 5:.0f})', flush=True); return [f'{int(V[q])} near triangles at {x0 + q[1] * 5:.0f}, {y0 + q[0] * 5:.0f}' for q in map(tuple, np.argwhere(V > 60000))]
 def t_reach(part):
     """From the bottom of the front steps over walks and drives to the street, a body of 50 cm wide between all solid things."""
     road = shapely.STRtree(B['road']); o = []; low = [g for g, t in zip(SOL, TAG)]; HM = B['homes']; dr = {d['building']: d for d in J['doors']}

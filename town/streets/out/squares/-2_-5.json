@@ -375,12 +375,12 @@
 "stone_wall": {
 "file": "town/streets/out/models/stone_wall.npz",
 "size": [
-2.48,
-0.65,
-1.02
+3.13,
+0.63,
+0.98
 ],
 "tris": [
-590,
+560,
 55
 ],
 "solid": [

@@ -165,6 +165,7 @@ def square(k):
     for n, x, y, hd, ht, sd in P.trees:
         r = pl.FLORA[n]['crown_radius'] * ht / pl.FLORA[n]['height']; a = [R.uniform(.8, 1.1) for _ in range(9)]; Zn.append(('shade', Polygon([(x + r * a[j] * math.cos(j * .698), y + r * a[j] * math.sin(j * .698)) for j in range(9)])))
         if n[:5] not in ('white', 'hemlo') and R.random() < .5: P.R = R; P.block = 'yard'; P.blot('leaves', x + R.uniform(-1, 1), y + R.uniform(-1, 1), r * R.uniform(.7, 1.0), .85, h=.0032, n=10)
+    hg = [q for q in P.shrubs if 'hedge' in q[0]]; lone = {id(q) for q in hg if sum(math.dist(q[1:3], o[1:3]) < 2.6 for o in hg) < 3}; P.shrubs = [q for q in P.shrubs if id(q) not in lone]                      # one or two sections are no hedge
     from collections import Counter
     return dict(k=k, homes=len(ids), items=P.items, flats=P.flats, trees=P.trees, shrubs=P.shrubs, zones=[(a, [p]) for a, g in Zn for p in parts(g)], lost=Counter((m, w.split(' toa')[0].split(' had')[0][:28]) for _, m, _, _, w in P.lost).most_common(12), t=round(time.time() - t))
 if __name__ == '__main__':

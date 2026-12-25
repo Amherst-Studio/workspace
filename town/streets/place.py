@@ -29,7 +29,7 @@ def curbs(W, which):
     dt = Tree([v[0] for v in W['drive']]); by = {}; out = []; allr = B['roads']; at = shapely.STRtree([r['line'] for r in allr]); num = {id(r): k for k, r in enumerate(R1)}
     for r in ROWS: by.setdefault((r['road'], r['s']), []).append(r)
     for v in by.values(): v.sort(key=lambda r: r['a'])
-    for off, kinds, w, h, m in ((.08, ('granite', 'concrete'), .15, .13, None), (.16, ('berm',), .3, .1, 'asphalt'))[which:which + 1]:
+    for off, kinds, w, h, m in ((.08, ('granite', 'concrete'), .15, .13, None), (.14, ('berm',), .26, .08, 'asphalt'))[which:which + 1]:
         for l in edge_lines(off):
             n = max(1, int(l.length / 5)); K = []
             pts = [l.interpolate((i + .5) * l.length / n) for i in range(n)]; nr = at.query_nearest(pts, all_matches=False)[1]
@@ -129,7 +129,7 @@ def ground_rows(W):
                 for p in parts(g.intersection(RD.union(g, 2).buffer(1.9))):
                     if 2 < p.area < 60: flats += [dict(m='asphalt' if m in ('gravel', 'asphalt_old') else 'concrete' if m in ('concrete', 'brick') else 'asphalt_patch', h=.018, p=f, b='apron', apron=True) for f in pieces(p)]
         else:
-            m = NAMES.get(v[2], v[2]); m = 'concrete' if m == 'brick' and rnd('brick', H[v[1]]['id'] if v[1] >= 0 else 'shared').random() < .5 else m; walks += [dict(m=m, h=.03, edge='soldier course' if m == 'brick' else 'plain', use='walk', kind='front walk', src=v[3], p=f) for f in pieces(g)]
+            m = NAMES.get(v[2], v[2]); m = 'concrete' if m == 'brick' and rnd('brick', H[v[1]]['id'] if v[1] >= 0 else 'shared').random() < .5 else m; m = 'concrete' if m == 'brick' and any(p.area > 14 and not p.buffer(-1.2).is_empty for p in parts(g)) else m; walks += [dict(m=m, h=.03, edge='soldier course' if m == 'brick' else 'plain', use='walk', kind='front walk', src=v[3], p=f) for f in pieces(g)]
             if v[4] is not None and id(v[4]) not in seen and v[4].length > .6: seen.add(id(v[4])); paths.append(dict(w=1.2, m=m, c='front', p=flat2(v[4].coords)))
     for l, k in ((LineString(pairs(b)), a) for a, b in load('survey')['walkline'] if a == 'PWALK'):                     # the survey's own lines of the private walks that are kept
         if WKT.hit(l) and l.length > 1.5: paths.append(dict(w=1.2, m='concrete', c='front', p=flat2(l.simplify(.1).coords)))
@@ -200,6 +200,14 @@ def repair(Q, IX):
                     if (c, n) in drop or m in KEEP: continue
                     drop.add((c, n)); u = at(*(items if c == 'i' else shr)[n][1][1:3]); tri[u] -= v; s -= v
                     if s <= LIMIT: break
+    E = [(v, c, n, m, *(items if c == 'i' else shr)[n][1][1:3]) for u in cost for v, c, n, m in cost[u] if (c, n) not in drop]; P = np.array([(e[4], e[5], e[0]) for e in E], float); x0, y0 = P[:, 0].min() // 5 * 5 - 100, P[:, 1].min() // 5 * 5 - 100; I, K = ((P[:, 0] - x0) // 5).astype(int), ((P[:, 1] - y0) // 5).astype(int)
+    while True:                                                                                                        # and in every 100 m square, moved in steps of 5 m
+        A = np.zeros((K.max() + 22, I.max() + 22)); np.add.at(A, (K, I), P[:, 2]); S = np.pad(A.cumsum(0).cumsum(1), ((1, 0), (1, 0))); V = S[20:, 20:] - S[:-20, 20:] - S[20:, :-20] + S[:-20, :-20]; k = np.unravel_index(V.argmax(), V.shape); over = V.max() - LIMIT - 1000
+        if over <= 0: break
+        for j in sorted(np.flatnonzero((I >= k[1]) & (I < k[1] + 20) & (K >= k[0]) & (K < k[0] + 20) & (P[:, 2] > 0)), key=lambda j: -P[j, 2]):
+            if E[j][3] in KEEP: continue
+            drop.add(E[j][1:3]); over -= P[j, 2]; P[j, 2] = 0
+            if over <= 0: break
     print('dropped at the borders and over the budget:', len(drop)); return [i for n, (k, i) in enumerate(items) if ('i', n) not in drop], [i for n, (k, i) in enumerate(shr) if ('s', n) not in drop], [i for n, (k, i) in enumerate(tre) if ('t', n) not in drop]
 def off_the_paving(items, walks, IX):
     """Nothing solid stands on a walk or drive that was laid after the yards."""
