@@ -59,3 +59,20 @@ def skylight(m,u,v,w,l,zf,color='#6d7072'):
     for x0,x1,y0,y1 in ((a,b,c,c+.07),(a,b,d-.07,d),(a,a+.07,c+.07,d-.07),(b-.07,b,c+.07,d-.07)):m.poly([up(x0,y0,.1),up(x1,y0,.1),up(x1,y1,.1),up(x0,y1,.1)],'metal',color)
     m.poly([up(a+.07,c+.07,.085),up(b-.07,c+.07,.085),up(b-.07,d-.07,.085),up(a+.07,d-.07,.085)],'glass','#53656d')
     for p,r in (((a,c),(b,c)),((b,c),(b,d)),((b,d),(a,d)),((a,d),(a,c))):m.poly([up(*p,-.02),up(*r,-.02),up(*r,.1),up(*p,.1)],'metal',shade(color,.85))
+
+def cupola(m,u,v,z0,z1,w=1.15,color='#e6e2d6',roof='#5b5f61',lod=0,rise=.55):
+    """Louvred ventilator on a ridge: a square box with a small hipped roof."""
+    h=w/2;m.box(u-h,u+h,v-h,v+h,z0,z1,'wood',color,'du');e=h+.16;P=[(u-e,v-e,z1),(u+e,v-e,z1),(u+e,v+e,z1),(u-e,v+e,z1)];a=(u,v,z1+rise)
+    for i in range(4):m.poly([P[i],P[(i+1)%4],a],'roof_seam',roof)
+    m.poly(P[::-1],'wood',shade(color,.92))
+    if lod:return
+    for a_,b_ in (((u-h,v-h),(u+h,v-h)),((u+h,v-h),(u+h,v+h)),((u+h,v+h),(u-h,v+h)),((u-h,v+h),(u-h,v-h))):face(m,a_,b_,lambda f,L:louvre(f,L/2,L*.62,z1-.78,z1-.14))
+
+def ventboards(f,ops,x0,x1,z0,z1,color,step=1.5,w=.2):
+    """Tall narrow boards on hinges, a little open, as on the tobacco barns of the valley."""
+    x=x0+step/2
+    while x<x1:
+        if all(o['x1']<x-w or o['x0']>x+w or o['z0']>z1 or o['z1']<z0 for o in ops):
+            bx(f,x-w/2,x+w/2,0,.05,z0,z1,shade(color,.82),'wood','b')
+            for z in (z0+.25,z1-.35):bx(f,x-w/2-.02,x+w/2+.02,.05,.075,z,z+.08,'#4c4a45','metal','b')
+        x+=step
