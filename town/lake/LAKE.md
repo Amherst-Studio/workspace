@@ -10,3 +10,17 @@ What it takes:
 3. The friend's place: small dock of cream floating cubes with a bench, low aluminium dock, green wire garden edging, the boat beside it. The house after the owner's own pictures and words only. **Do not look up who owns which house, and write no name or address anywhere.**
 
 When: after the vehicles of wave 1; together with the boat physics of wave 3, for which this lake is the first test place.
+
+## The shore by the lake house, from the owner's picture
+(Late afternoon in spring, looking along the shore with the water on the left. The picture stays out of git because people are in it. Which of the houses is the friend's is not known yet.)
+
+Three houses in a row on a gentle slope, long lawns down to the water, from near to far:
+1. **Grey house with dark red shutters:** two storeys, light grey clapboard, gable to the lake. Upper gable: arched window with a grid on the left, a pair of tall windows on the right, a small square vent between. Red-brown open cupola on the ridge with a weathervane, small chimney. On the lake side a lower, wide gabled room: three large windows or glass doors, a low arched window above them, two wall lamps. Raised wooden deck on posts round it with dark red railings and stairs, covered grill and furniture. Long side: a row of small windows with red shutters on both floors, block foundation with small cellar windows, a propane bottle.
+2. **Pale pink house:** two storeys and nearly square, wide clapboard, red hipped roof with an aerial, white trim. Many large windows to the lake on both floors, a small roof between the floors, glass-sided balcony or deck. Dark tarpaulin or screened store under it, low stone wall.
+3. **Cream houses** further on: one with a red-brown roof and a deck with a closed parasol, one half hidden behind trees.
+
+Ground: grass long and unmown in front, with small white and blue wild flowers, mown further on; thin black posts with netting between the lots; a round brick terrace with metal table and chairs and an iron fire bowl; white flagpole with a flag near the water; low black arched garden fence along the bank, russet shrubs; stone-faced bank and a dock; a path up beside the grey house to parked cars.
+Trees: tall white pines behind the houses, birches, maples with new red-brown leaves on the shore. Across the water a low wooded ridge with single houses.
+Things about: a blue folding chair with wooden arms, a green camping chair with a cup holder, orange and yellow life jackets in a heap.
+
+This stretch comes first when the lake is built: houses 1 and 2 as one-off models, 3 simpler.
