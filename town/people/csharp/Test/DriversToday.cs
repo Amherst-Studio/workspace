@@ -34,7 +34,7 @@ namespace Amherst
         internal sealed class Neighbor
         {
             public Vector2 position, forward, nodePoint, lane, c0, c1, c2, c3, exitPosition; public Road road, exit; public int to, step, planAt = -1, planNode = -1, exitStep, exitTo, turnKind, uid, joinTarget, deck, holding = -1, want = -1, crash8Past = -1;
-            public string dbg=""; public bool planned, stream, curving, gone, held, playerAhead, braking; public float planDistance, along, offset, traveled, speed, waited, stuck, factor = 1, holdFor, walk12Hit; public double wantSince; public float[] arc = new float[CurveSteps + 1]; public Driver driver;
+            public string why=""; public bool planned, stream, curving, gone, held, playerAhead, braking; public float planDistance, along, offset, traveled, speed, waited, stuck, factor = 1, holdFor, walk12Hit; public double wantSince; public float[] arc = new float[CurveSteps + 1]; public Driver driver;
         }
         const int ChoiceLimit = 24, CurveSteps = 12, PathSteps = 14; const float PathStep = 3, OneLaneOffset = 1.2f, Walk12Brake = 16; const bool Crash8On = false;
         readonly MapData data = new MapData(); readonly TownData town = new TownData(); public readonly ValleyData Valley = new ValleyData(); Node[] roadNodes; Link[] roadLinks; readonly Dictionary<long, int> nodeAt = new Dictionary<long, int>(); readonly Dictionary<long, Sign> signAt = new Dictionary<long, Sign>();
@@ -406,7 +406,7 @@ namespace Amherst
             // Just struck: stand a moment before driving on.
             if(car.holdFor>0){car.holdFor-=dt;wait=true;}
             if(car.walk12Hit>0){car.walk12Hit-=dt;wait=true;}   // Walk12Hit.cs
-            float ju=Junction(car,slot,signal,0);car.dbg=wait?(car.playerAhead?"player":"wait"):Mathf.Min(desired,pace)>.3f?"free":signal<.3f?"signal":following<.3f?"following":ju<.3f?"junction":"other";
+            float ju=Junction(car,slot,signal,0);car.why=wait?(car.playerAhead?"player":"wait"):Mathf.Min(desired,pace)>.3f?"free":signal<.3f?"signal":following<.3f?"following":ju<.3f?"junction":"other";
             desired=wait||car.gone?0:Mathf.Min(desired,pace);
             SolidWaiting(car,signal,dt);
             car.braking=desired<car.speed-.31f||desired<.1f||pace<car.speed-.005f;
@@ -421,7 +421,7 @@ namespace Amherst
                     // Leave a metre of daylight behind a car going our way.
                     float margin=Vector2.Dot(dir,other.forward)>.8f&&Vector2.Dot(other.lane-lane,dir)>2?2:.2f;
                     if(Overlap(next,dir,BodyLength(car)+margin,BodyWidth(car)+.1f,other.lane,other.forward,BodyLength(other),BodyWidth(other))){
-                        meters=car.speed=0;car.braking=true;car.dbg="overlap";break;
+                        meters=car.speed=0;car.braking=true;car.why="overlap";break;
                     }
                 }
                 // Nor into the player's car, driven or parked.
@@ -521,7 +521,7 @@ namespace Amherst
             for (int i = 0; i < 96; i++) { ref var m = ref world.now[i]; Valley.Walkers[i].map = new Vector2(m.x, m.y); Valley.Walkers[i].crossing = m.here && area.KindAt(m.x, m.y) == Area13.Street; } Valley.WalkerCount = 96; trafficClock += dt; town.RoadTime += dt;
             // Two cars that met inside a junction never let go of each other in the code above. Whether the game takes such cars away is not in the
             // reference; here one that has stood 20 s without a signal or a person as the reason goes (clear = false leaves them).
-            if (clear) for (int i = traffic.Count - 1; i >= 0; i--) { var c = traffic[i]; if (c.stuck > 20 && c.dbg != "signal" && !NearPerson(c)) { bool head = c.dbg != "following" || c.curving; if (head || c.stuck > 60) { traffic.RemoveAt(i); cleared++; } } }
+            if (clear) for (int i = traffic.Count - 1; i >= 0; i--) { var c = traffic[i]; if (c.stuck > 20 && c.why != "signal" && !NearPerson(c)) { bool head = c.why != "following" || c.curving; if (head || c.stuck > 60) { traffic.RemoveAt(i); cleared++; } } }
             for (int i = traffic.Count - 1; i >= 0; i--) if (traffic[i].gone || (traffic[i].lane - new Vector2(focusX, focusY)).sqrMagnitude > 300 * 300) { traffic.RemoveAt(i); removed++; } if (traffic.Count < most) Appear(140, 260);
             for (int i = 0; i < traffic.Count; i++) { if (!traffic[i].planned && !traffic[i].curving) PlanWay(traffic[i]); TracePath(traffic[i], i); } for (int i = 0; i < traffic.Count; i++) DriveCar(traffic[i], i, dt);
         }

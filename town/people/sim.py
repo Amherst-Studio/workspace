@@ -7,7 +7,7 @@ from ground import *
 from life import *
 N=96;DT=.1;LEN=2304;NC=36
 RING=np.radians([0,18,-18,40,-40,65,-65,95,-95,130,-130,180]);REACH=5.
-LOOK=dict(late=.5,early=.2,line=.35,kerb=1.2)                                               # s, s, m, m
+LOOK=dict(late=.5,early=.5,line=.35,kerb=1.2)                                               # s, s, m, m
 PEOPLE,CARS=6,2
 NAMES=['mask','near_x','near_y','far_x','far_y','speed','wish','lane','half','last_acc','last_turn','kerb','crossing','cross_left','end','patience']+[f'ring{round(math.degrees(a))}' for a in RING]+[f'p{i}_{c}' for i in range(PEOPLE) for c in('x','y','vx','vy','close','friend')]+[f'c{i}_{c}' for i in range(CARS) for c in('x','y','vx','vy','gap','risk')]
 CH=len(NAMES)
@@ -75,7 +75,7 @@ class Sim:
         s.look,s.care=look,care                                                             # people look for cars; drivers as in INTEGRATE.md (both False: as first delivered)
         s.y=yard;s.B=B=len(seeds);s.M=M=B*N;s.R=radius;s.seeds=seeds;z=lambda *k,t=np.float32:np.zeros((M,)+k,t)
         s.x,s.yy,s.h,s.v,s.off,s.acc,s.turn,s.pace=(z() for _ in range(8));s.sp=z();s.on=z(t=bool);s.sit=z(t=bool);s.stand=z(t=bool);s.party=[None]*M;s.mem=z(t=np.int32);s.gid=np.full(M,-1,np.int32);s.size=np.ones(M,np.int32);s.habit=z()
-        s.RP=z(LEN,2);s.RH=z(LEN);s.RK=z(LEN,t=np.int8);s.RD=z(LEN);s.RS=z(LEN,t=np.int32);s.RE=z(LEN,t=np.int32);s.rn=np.ones(M,np.int32);s.ver=np.full(M,-1);s.tick=0;s.pend=z(t=bool);s.pau=z();s.w=np.repeat(np.arange(B),N);s.wait=z(t=bool);s.stuck=z();s.born=np.zeros(M,np.int64);s.aside=z();s.serial=np.zeros(M,np.int64);s.count=0
+        s.RP=z(LEN,2);s.RH=z(LEN);s.RK=z(LEN,t=np.int8);s.RD=z(LEN);s.RS=z(LEN,t=np.int32);s.RE=z(LEN,t=np.int32);s.rn=np.ones(M,np.int32);s.ver=np.full(M,-1);s.tick=0;s.pend=z(t=bool);s.pau=z();s.w=np.repeat(np.arange(B),N);s.wait=z(t=bool);s.stuck=z();s.round=z();s.room=z()+9;s.born=np.zeros(M,np.int64);s.aside=z();s.serial=np.zeros(M,np.int64);s.count=0
         s.L=[Life(yard.t,sd,hour,crowd) for sd in seeds];s.F=np.array([s.busy(l) if focus is None else focus for l in s.L]);s.rng=np.random.default_rng([int(q)&M_ for q in seeds])
         for b in range(B):s.enter(b,True)
         s.cl=np.zeros((B,NC),np.int32);s.cs,s.cv,s.cm=(np.zeros((B,NC),np.float32) for _ in range(3));s.pol=np.zeros((B,NC),bool);s.cw=[]
@@ -96,7 +96,7 @@ class Sim:
         if len(free)<p.n:return False
         p.slots=[int(b*N+i) for i in free[:p.n]];k=p.key
         for j,i in enumerate(p.slots):
-            late=j>0 and not snap and p.state==Life.WALK;s.on[i]=not late;s.pend[i]=late;s.party[i]=p;s.mem[i]=j;s.gid[i]=p.id;s.size[i]=p.n;s.pace[i]=p.pace;s.habit[i]=.45+.55*rnd(k,80);s.sit[i]=False;s.stand[i]=False;s.acc[i]=s.turn[i]=0;s.stuck[i]=0;s.wait[i]=False;s.aside[i]=0;s.count+=1;s.serial[i]=s.count;s.born[i]=s.tick
+            late=j>0 and not snap and p.state==Life.WALK;s.on[i]=not late;s.pend[i]=late;s.party[i]=p;s.mem[i]=j;s.gid[i]=p.id;s.size[i]=p.n;s.pace[i]=p.pace;s.habit[i]=.45+.55*rnd(k,80);s.sit[i]=False;s.stand[i]=False;s.acc[i]=s.turn[i]=0;s.stuck[i]=0;s.round[i]=0;s.room[i]=9;s.wait[i]=False;s.aside[i]=0;s.count+=1;s.serial[i]=s.count;s.born[i]=s.tick
             if p.state==Life.WALK:
                 s.load(i,p);q=0. if not snap else min(max(p.s-.95*j*(p.route.half[int(p.s)]<=.7+.36*(p.n-1)),0),p.route.n-1.01);s.sp[i]=q;a,d,hw,_=s.on_way(np.array([i]),np.array([q],np.float32));r=np.array([-d[0,1],d[0,0]]);o=s.lane(np.array([i]),hw)[0];s.x[i],s.yy[i]=a[0]+r*o;s.h[i]=math.atan2(d[0,1],d[0,0]);s.v[i]=p.pace if snap else .6
             else:s.seat(i,p);s.stand[i]=True;s.v[i]=0
@@ -140,16 +140,16 @@ class Sim:
             q=s.sp[:,None]+np.array([-.4,0,.15,.3,.6,1.2],np.float32);q=np.clip(q,0,(s.rn-1)[:,None]);a=q.astype(np.int32);f=(q-a)[...,None];r=al[:,None];P=s.RP[r,a]*(1-f)+s.RP[r,np.minimum(a+1,s.rn[:,None]-1)]*f
             d=np.hypot(P[...,0]-s.x[:,None],P[...,1]-s.yy[:,None]);s.sp=np.where(move,q[al,d.argmin(1)],s.sp)
         p0,d0,hw,ia=s.on_way(al,s.sp);dk=s.RD[al,ia];cross=(s.RK[al,ia]==3)&move;ce=s.RE[al,ia];cs=s.RS[al,ia];left=(s.rn-1)-s.sp
-        lat=(s.x-p0[:,0])*-d0[:,1]+(s.yy-p0[:,1])*d0[:,0];ln=s.lane(al,hw)
+        lat=(s.x-p0[:,0])*-d0[:,1]+(s.yy-p0[:,1])*d0[:,0];ln=s.lane(al,hw);rd=s.round;off=lat-ln-rd;go=(np.abs(rd)>.01)&(np.abs(off)>.5)          # round: metres aside to pass a car that stands on the crossing
         c,sn=np.cos(s.h),np.sin(s.h);loc=lambda dx,dy,c=c,sn=sn:(dx*c+dy*sn,-dx*sn+dy*c)
         def aim(ahead):
-            q=s.sp+ahead;p,d,w,_=s.on_way(al,q);o=s.lane(al,np.minimum(w,hw+.3))*np.maximum(np.clip((s.rn-1-q)/1.6,0,1),np.where(s.size>1,.8,.25));return loc(p[:,0]-d[:,1]*o-s.x,p[:,1]+d[:,0]*o-s.yy)
+            q=np.where(go,s.sp+np.clip(s.room-1.75,-1,.3),s.sp+ahead);p,d,w,_=s.on_way(al,q);o=(s.lane(al,np.minimum(w,hw+.3))+rd)*np.maximum(np.clip((s.rn-1-q)/1.6,0,1),np.where(s.size>1,.8,.25));return loc(p[:,0]-d[:,1]*o-s.x,p[:,1]+d[:,0]*o-s.yy)
         nx,ny=aim(1.5+.8*s.v);fx,fy=aim(5+1.5*s.v)
         # wished speed: own pace, keep level with friends, slow into sharp bends and the last metres, nothing while standing about
         w=s.pace.copy();g=s.size>1
         if g.any():
             k=np.nonzero(g&move)[0];key=s.w[k]*100000+s.gid[k];u,inv=np.unique(key,return_inverse=True);file=hw[k]<=.7+.36*(s.size[k]-1);sp=s.sp[k]+np.where(file,s.mem[k]*.95,0);mean=np.bincount(inv,sp)/np.bincount(inv);w[k]*=np.clip(1+.45*(mean[inv]-sp),.45,1.28)
-        w*=np.clip(.45+left/3,.4,1);s.aside=np.maximum(s.aside-DT,0);pz=s.pau>0;w=np.where(pz,np.where(np.abs(lat-ln)>.3,np.where(s.pau>2.,.5*s.pace,0),0),w);s.pau=np.maximum(s.pau-DT,0)
+        w*=np.clip(.45+left/3,.4,1);s.aside=np.maximum(s.aside-DT,0);pz=s.pau>0;w=np.where(pz,np.where(np.abs(off)>.3,np.where(s.pau>2.,.5*s.pace,0),0),w);f=c*d0[:,0]+sn*d0[:,1];w=np.where((rd!=0)&(np.abs(off)>.5)&(f>.2),np.minimum(w,.25+np.sqrt(5*np.maximum(s.room-1.7,0))/np.maximum(f,.2)),w);s.pau=np.maximum(s.pau-DT,0)
         ring=y.rays(s.x,s.yy,s.h,cross);s.dw=y.soft(y.Dw,s.x,s.yy)-.25
         # people
         X=s.x.reshape(s.B,N);Y=s.yy.reshape(s.B,N);vx=(s.v*c).reshape(s.B,N);vy=(s.v*sn).reshape(s.B,N);on=s.on.reshape(s.B,N)
@@ -160,19 +160,29 @@ class Sim:
         # cars: when does each reach the line this body crosses, and when does the body reach that spot
         cx=s.cp[...,0][s.w]-s.x[:,None];cy=s.cp[...,1][s.w]-s.yy[:,None];cc,cn=s.cd[...,0][s.w],s.cd[...,1][s.w];cv=s.cv[s.w];cd=np.hypot(cx,cy);co=s.con[s.w]
         use=move&(ce>=0)&(dk<9);a=s.RP[al,np.maximum(cs,0)];b=s.RP[al,np.maximum(ce,0)];e=b-a;el=np.maximum(np.hypot(e[:,0],e[:,1]),.5);e=e/el[:,None]
+        prog=np.where(cross,(s.x-a[:,0])*e[:,0]+(s.yy-a[:,1])*e[:,1] if s.look else s.sp-cs,-dk)[:,None];line=np.where(cross&(rd==0),lat,ln+rd) if s.look else np.zeros(M);a=a+np.stack([-e[:,1],e[:,0]],1)*line[:,None]      # the line really walked
         ax=a[:,0,None]-s.x[:,None]-cx;ay=a[:,1,None]-s.yy[:,None]-cy;det=cc*e[:,1,None]-cn*e[:,0,None];det=np.where(np.abs(det)<.25,1e9,det);u=(ax*e[:,1,None]-ay*e[:,0,None])/det;m=(ax*cn-ay*cc)/det
-        hit=use[:,None]&co&(np.abs(det)<9)&(m>-1.5)&(m<el[:,None]+1.5)&(u>-2.5)&(u<80);me=np.where(cross,s.sp-cs,-dk)[:,None];hit&=m-me>-1.2
-        tta=np.where((cv<.6)&(u>2.2),25.,np.maximum(u-2.2,0)/np.maximum(cv,.5));tp=np.maximum(m-me-1.2,0)/np.maximum(s.pace,.8)[:,None];gap=np.where(hit,np.clip(tta-tp,-6,6),6.);bad=hit&(gap>-1.3)&(tta<14)
+        hit=use[:,None]&co&(np.abs(det)<9)&(m>-1.5)&(m<el[:,None]+1.5)&(u>-2.5)&(u<80);me=prog;hit&=m-me>-1.2;ok=use[:,None]&co&(np.abs(det)<9)&(u<80)&(u>-14)&(m-me>-1.2)
+        back=np.where(cross&(rd==0)&s.look,ln-lat,0)[:,None];w2=np.abs(back)>.5;z=u-np.clip(back,-3,3)/det;u1=np.where(w2,np.minimum(u,z),u);u2=np.where(w2,np.maximum(u,z),u)              # on the way back to the own line the whole strip counts
+        tta=np.where((cv<.6)&(u>2.2),25.,np.maximum(u-2.2,0)/np.maximum(cv,.5));tta=np.where(w2&((u1<2.2)&(u2>-2.6)|(cv>=.6)),np.maximum(u1-2.2,0)/np.maximum(cv,.5),tta);tp=np.maximum(m-me-1.2,0)/np.maximum(s.pace,.8)[:,None];gap=np.where(hit,np.clip(tta-tp,-6,6),6.);bad=hit&(gap>-1.3)&(tta<14)
         sc=np.where(co,np.where(bad,gap,np.where(hit,20+tta,60+cd))+cd*.001,1e6);o2=np.argpartition(sc,CARS,1)[:,:CARS];o2=np.take_along_axis(o2,np.argsort(np.take_along_axis(sc,o2,1),1),1);t2=lambda a:np.take_along_axis(a,o2,1)
         kx,ky=loc(t2(cx),t2(cy),c[:,None],sn[:,None]);qx,qy=loc(t2(cv*cc),t2(cv*cn),c[:,None],sn[:,None]);kd=t2(cd);ks=(kd<45)&t2(co);kg=np.where(t2(bad),t2(gap),6.)
         s.danger=np.where(bad,gap,6.).min(1)
         # look(): stand at the kerb, or in the middle of the street, unless every lane ahead can be crossed before its car comes or after it has gone
-        din=m-me-1.2;dout=m-me+1.2;pc=np.maximum(s.pace,.8)[:,None];still=(cv<.6)&(u>2.2);tin=np.maximum(din,0)/pc;tout=dout/pc;rear=(u+2.6)/np.maximum(cv,.5);wd=1.5+np.clip(.15*u,0,5);near=use[:,None]&co&(np.abs(det)<9)&(m>-wd)&(m<el[:,None]+wd)&(u>-2.6)&(u<80)&(m-me>-1.2);risk=near&~still&(tta<14)&(tta<tout+LOOK['late'])&(rear>tin-LOOK['early'])
-        far=(s.v**2/7)[:,None];soon=np.where(cross[:,None],din<LOOK['line']+far,(dk[:,None]<LOOK['kerb']+far)|(din<LOOK['line']+far));inside=(risk&(din<=0)).any(1);s.halt=(risk&soon).any(1)&~inside if s.look else np.zeros(M,bool);s.halt&=move;s.risk=risk
+        din=m-me-1.2;dout=m-me+1.2;pc=np.maximum(s.pace,.8)[:,None];tin=np.maximum(din,0)/pc;tout=dout/pc;rear=(u2+2.6)/np.maximum(cv,.5);wd=1.5+np.clip(.15*u,0,5);near=ok&(m>-wd)&(m<el[:,None]+wd)&(u2>-2.6);risk=near&(tta<14)&(tta<tout+LOOK['late'])&(rear>tin-LOOK['early'])
+        far=(s.v**2/7)[:,None];soon=np.where(cross[:,None],din<LOOK['line']+far,(dk[:,None]<LOOK['kerb']+far)|(din<LOOK['line']+far));beside=(u1<2.9)&(m-me>.9)&s.look;inside=(risk&(din<=0)&~beside).any(1);s.halt=(risk&soon).any(1)&((risk&beside).any(1)|~inside) if s.look else np.zeros(M,bool);s.halt&=move;s.risk=risk
+        # a car stands across the line: which lines are shut (3.1 m each way of its middle), and the nearest open one
+        shut=ok&(cv<.3)&(m>-1.5)&(m<el[:,None]+1.5)&(m-me<3.6)&(u<14)&s.look;s.room=np.where(move,np.where(shut&(m-me>0),m-me,9.).min(1),s.room);goal=np.zeros(M)
+        for i in np.nonzero(shut.any(1)&(cross|(dk<2.6)))[0]:
+            j=np.nonzero(shut[i])[0][:8];p1=line[i]+(u[i,j]-3.1)*det[i,j];p2=line[i]+(u[i,j]+3.1)*det[i,j];lo,hi=np.minimum(p1,p2),np.maximum(p1,p2);best=1e9
+            for to in[ln[i]]+[q for z in zip(lo,hi) for q in z]:
+                q=abs(to-lat[i])+.3*abs(to)
+                if abs(to)<=5.5 and not ((to>lo+.01)&(to<hi-.01)).any() and q<best:best=q;goal[i]=to-ln[i]
+        s.round=np.where(move,goal,s.round)
         s.reason=((np.where(cross|(ce<0),9.,dk)<2.6)&(s.danger<5))|s.halt
         xl=np.where(cross,ce-s.sp,0);kerb=np.where(cross|(ce<0),9.,dk)
-        s.raw=dict(nx=nx,ny=ny,fx=fx,fy=fy,w=w,lat=lat-ln,hw=hw,ring=ring,pd=pd,px=px,py=py,ux=ux,uy=uy,fr=fr,see=see,kerb=kerb,cross=cross,left=left,halt=s.halt,gap=kg,d0=d0,cx=kx,cy=ky,cvx=qx,cvy=qy,ks=ks)
-        I=np.zeros((M,CH),np.float32);I[:,0]=move;I[:,1]=nx/3;I[:,2]=ny/3;I[:,3]=fx/8;I[:,4]=fy/8;I[:,5]=s.v/2;I[:,6]=w/2;I[:,7]=np.clip((lat-ln)/2,-1.5,1.5);I[:,8]=np.minimum(hw,4)/4;I[:,9]=s.acc/3;I[:,10]=s.turn/3
+        s.raw=dict(nx=nx,ny=ny,fx=fx,fy=fy,w=w,lat=off,hw=hw,ring=ring,pd=pd,px=px,py=py,ux=ux,uy=uy,fr=fr,see=see,kerb=kerb,cross=cross,left=left,halt=s.halt,gap=kg,d0=d0,cx=kx,cy=ky,cvx=qx,cvy=qy,ks=ks)
+        I=np.zeros((M,CH),np.float32);I[:,0]=move;I[:,1]=nx/3;I[:,2]=ny/3;I[:,3]=fx/8;I[:,4]=fy/8;I[:,5]=s.v/2;I[:,6]=w/2;I[:,7]=np.clip(off/2,-1.5,1.5);I[:,8]=np.minimum(hw,4)/4;I[:,9]=s.acc/3;I[:,10]=s.turn/3
         I[:,11]=np.clip(1-kerb/6,0,1);I[:,12]=cross;I[:,13]=np.clip(xl/14,0,1);I[:,14]=np.clip(1-left/6,0,1);I[:,15]=np.minimum(s.stuck/4,1);I[:,16:28]=1-ring/REACH
         P=np.stack([px/4,py/4,ux/2,uy/2,np.clip(1-pd/4,0,1),fr],2)*see[...,None];I[:,28:64]=P.reshape(M,-1);K=np.stack([kx/20,ky/20,qx/10,qy/10,kg/6,t2(bad)],2)*ks[...,None];I[:,64:76]=K.reshape(M,-1)
         np.clip(I,-3,3,out=I);I[~move]=0;s.I=I;s.move=move;return I
@@ -186,6 +196,11 @@ class Sim:
         y=s.y;d=y.soft(y.Dw,s.x,s.yy)-.25;s.touch=m&(d<.2);i=np.nonzero(m&(d<.18))[0]
         if len(i):
             gx=y.soft(y.Dw,s.x[i]+.3,s.yy[i])-y.soft(y.Dw,s.x[i]-.3,s.yy[i]);gy=y.soft(y.Dw,s.x[i],s.yy[i]+.3)-y.soft(y.Dw,s.x[i],s.yy[i]-.3);l=np.maximum(np.hypot(gx,gy),.05);k=np.minimum(.18-d[i],.15);s.x[i]+=gx/l*k;s.yy[i]+=gy/l*k
+        if s.look:                                                                          # a standing car is a wall
+            i=np.nonzero(m&(s.raw['cross']|(s.raw['kerb']<2)))[0];w=s.w[i]
+            for j in range(NC):
+                x=s.x[i]-s.cp[w,j,0];q=s.yy[i]-s.cp[w,j,1];cc,cn=s.cd[w,j,0],s.cd[w,j,1];f=x*cc+q*cn;l=q*cc-x*cn;p=2.6-np.abs(f);r=1.1-np.abs(l);z=s.con[w,j]&(s.cv[w,j]<=.3)&(x*x+q*q<=12)&(p>0)&(r>0);r=np.where(z&(r<p),np.minimum(r,.15)*np.sign(l),0);p=np.where(z&(r==0),np.minimum(p,.15)*np.sign(f),0)
+                s.x[i]+=(cc*p-cn*r).astype(np.float32);s.yy[i]+=(cn*p+cc*r).astype(np.float32)
         X=s.x.reshape(s.B,N);Y=s.yy.reshape(s.B,N);dx=X[:,None,:]-X[:,:,None];dy=Y[:,None,:]-Y[:,:,None];D=np.sqrt(dx*dx+dy*dy);on=s.on.reshape(s.B,N);D=np.where(on[:,None,:]&on[:,:,None],D,99.);D[:,range(N),range(N)]=99;s.D2=D
         b,i,j=np.nonzero(D<.36)
         if len(b):f=(D[b,i,j]-.36)/2/np.maximum(D[b,i,j],.05);k=b*N+i;mv=m[k];np.add.at(s.x,k,(dx[b,i,j]*f*mv).astype(np.float32));np.add.at(s.yy,k,(dy[b,i,j]*f*mv).astype(np.float32))

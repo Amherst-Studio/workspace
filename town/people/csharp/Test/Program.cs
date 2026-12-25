@@ -17,9 +17,17 @@ namespace Amherst
         {
             var d = new DirectoryInfo(AppContext.BaseDirectory); while (d != null && !File.Exists(d.FullName + "/PEOPLE.md")) d = d.Parent; Root = d == null ? "town/people" : d.FullName; habits = Habits();
             if (args.Length > 0 && args[0] == "cars") return Cars(args);
-            Case(); Scenes(args.Length > 0 ? int.Parse(args[0]) : 1); Console.WriteLine(ok ? "all passed" : "SOME FAILED"); return ok ? 0 : 1;
+            Case(); Slices(); Scenes(args.Length > 0 ? int.Parse(args[0]) : 1); Console.WriteLine(ok ? "all passed" : "SOME FAILED"); return ok ? 0 : 1;
         }
 
+        /// Loading on another thread; the same day whether the ways are planned in small slices, in large ones, or not at all between the seconds.
+        static void Slices()
+        {
+            var w = System.Diagnostics.Stopwatch.StartNew(); Area13 area = null; double read = 0, fields = 0, start = 0; People13Core first = null;
+            var t = new System.Threading.Thread(() => { area = Area("downtown"); read = w.Elapsed.TotalMilliseconds; area.Fields(new float[0], 0); fields = w.Elapsed.TotalMilliseconds - read; first = new People13Core(area, habits, 5, 11.8); start = w.Elapsed.TotalMilliseconds - read - fields; }); t.Start(); t.Join();
+            var sums = new double[3]; for (int k = 0; k < 3; k++) { var c = k == 0 ? first : new People13Core(area, habits, 5, 11.8); c.focusX = -400; c.focusY = 1450; for (int i = 0; i < 6000; i++) { c.Step(); for (int m = 0; m < 96; m++) if (c.world.now[m].here) sums[k] = sums[k] * .999 + c.world.now[m].x * 3.1 + c.world.now[m].y + c.world.now[m].heading; if (i % 10 == 9) foreach (var p in c.party) sums[k] += p.s; if (k > 0) for (int f = 0; f < 6; f++) c.Plan(k == 1 ? 20 : 2000); } }
+            Test("loading on a background thread", first != null, $"reading {read:0} ms, distance fields {fields:0} ms, the first day {start:0} ms"); Test("ten minutes are the same however the planning is sliced", sums[0] == sums[1] && sums[1] == sums[2], $"{sums[0]:0.000}");
+        }
         static float F(JsonElement e, string k) { return e.GetProperty(k).GetSingle(); }
         static int I(JsonElement e, string k) { return e.GetProperty(k).GetInt32(); }
         /// test/port-case.json: hash, fields, one tick for 14 bodies, 40 parties.
@@ -51,18 +59,18 @@ namespace Amherst
             {
                 ref var m = ref core.world.now[i]; m.here = b.GetProperty("here").GetBoolean(); m.x = F(b, "x"); m.y = F(b, "y"); m.heading = F(b, "heading"); m.speed = F(b, "speed"); int mem = I(b, "member"), size = I(b, "size"), id = I(b, "party"); core.stand[i] = !b.GetProperty("walking").GetBoolean(); core.pend[i] = false;
                 int p = -1; for (int j = 0; j < i; j++) if (slotParty[j] == id && m.here && core.bodyOf[j] >= 0) p = core.bodyOf[j]; slotParty[i] = m.here ? id : -9; if (p < 0) p = i; core.bodyOf[i] = m.here ? p : -1; core.member[i] = mem; ref var q = ref core.party[p]; if (p == i) { q.n = (byte)size; q.b0 = q.b1 = q.b2 = i; } if (mem == 0) q.b0 = i; else if (mem == 1) q.b1 = i; else q.b2 = i;
-                core.s[i] = F(b, "s"); core.pace[i] = F(b, "pace"); core.habit[i] = F(b, "habit"); core.pau[i] = F(b, "pause"); core.aside[i] = F(b, "aside"); core.stuck[i] = F(b, "stuck"); core.acc[i] = F(b, "last_acc"); core.turn[i] = F(b, "last_turn"); bool have = ways.TryGetProperty(i.ToString(), out var w); if (!have) { if (p == i) { core.wayPool.Size(p, q.rn, 0); q.rn = 0; } core.stand[i] = true; }
+                core.s[i] = F(b, "s"); core.pace[i] = F(b, "pace"); core.habit[i] = F(b, "habit"); core.pau[i] = F(b, "pause"); core.aside[i] = F(b, "aside"); core.round[i] = F(b, "round"); core.room[i] = F(b, "room"); core.stuck[i] = F(b, "stuck"); core.acc[i] = F(b, "last_acc"); core.turn[i] = F(b, "last_turn"); bool have = ways.TryGetProperty(i.ToString(), out var w); if (!have) { if (p == i) { core.wayPool.Size(p, q.rn, 0); q.rn = 0; } core.stand[i] = true; }
                 else if (p == i || q.rn == 0) { int len = w.GetProperty("half").GetArrayLength(); core.wayPool.Size(p, q.rn, len); q.rn = len; for (int k = 0; k < len; k++) { int o = core.wayPool.At(p, k); core.wx[o] = w.GetProperty("points")[k][0].GetSingle(); core.wy[o] = w.GetProperty("points")[k][1].GetSingle(); core.wh[o] = w.GetProperty("half")[k].GetSingle(); core.wk[o] = w.GetProperty("kind")[k].GetByte(); } core.Crossings(p, len); }
                 i++;
             }
             i = 0; foreach (var b in c.GetProperty("cars").EnumerateArray()) { if (b.GetProperty("here").GetBoolean()) core.world.Car(i, F(b, "x"), F(b, "y"), F(b, "heading"), F(b, "speed")); i++; }
             core.StepParts(1); core.See(); double[] big = new double[5]; string where = ""; var want = c.GetProperty("expect");
             void Near(int k, int body, int j, double a, double b) { double v = Math.Abs(a - b); if (v > 5e-3 && where == "") where = $"body {body} part {k} number {j}: {a:0.0000}, expected {b:0.0000}"; big[k] = Math.Max(big[k], v); }
-            foreach (var e in want.EnumerateArray()) { int b = I(e, "body"); Near(0, b, 0, core.s[b], F(e, "s")); for (int k = 0; k < 76; k++) Near(1, b, k, core.input[b * 76 + k], e.GetProperty("inputs")[k].GetSingle()); }
+            foreach (var e in want.EnumerateArray()) { int b = I(e, "body"); Near(0, b, 0, core.s[b], F(e, "s")); Near(0, b, 1, core.round[b], F(e, "round")); for (int k = 0; k < 76; k++) Near(1, b, k, core.input[b * 76 + k], e.GetProperty("inputs")[k].GetSingle()); }
             core.useNetwork = false; core.Steer(); foreach (var e in want.EnumerateArray()) { int b = I(e, "body"); var v = e.GetProperty("rules"); Near(2, b, 0, core.goAcc[b], v[0].GetSingle()); Near(2, b, 1, core.goTurn[b], v[1].GetSingle()); Near(2, b, 2, core.goStand[b] ? 1 : 0, v[2].GetSingle()); }
             core.useNetwork = true; core.Steer(); foreach (var e in want.EnumerateArray()) { int b = I(e, "body"); var v = e.GetProperty("network"); Near(3, b, 0, core.goAcc[b], v[0].GetSingle()); Near(3, b, 1, core.goTurn[b], v[1].GetSingle()); Near(3, b, 2, core.goStand[b] ? 1 : 0, v[2].GetSingle()); }
             core.StepParts(2); foreach (var e in want.EnumerateArray()) { int b = I(e, "body"); var v = e.GetProperty("after"); Near(4, b, 0, core.world.now[b].x, v[0].GetSingle()); Near(4, b, 1, core.world.now[b].y, v[1].GetSingle()); Near(4, b, 2, core.world.now[b].heading, v[2].GetSingle()); Near(4, b, 3, core.world.now[b].speed, v[3].GetSingle()); }
-            Test("one step of 14 bodies", big[0] < 5e-3 && big[1] < 5e-3 && big[2] < 5e-3 && big[3] < 5e-3 && big[4] < 5e-3, $"largest difference: way {big[0]:0.00000}, inputs {big[1]:0.00000}, rules {big[2]:0.00000}, network {big[3]:0.00000}, after {big[4]:0.00000} {where}");
+            Test("one step of the recorded bodies", big[0] < 5e-3 && big[1] < 5e-3 && big[2] < 5e-3 && big[3] < 5e-3 && big[4] < 5e-3, $"largest difference: way {big[0]:0.00000}, inputs {big[1]:0.00000}, rules {big[2]:0.00000}, network {big[3]:0.00000}, after {big[4]:0.00000} {where}");
         }
     }
 }

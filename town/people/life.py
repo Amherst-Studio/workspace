@@ -30,6 +30,11 @@ WHO=dict(
 MIX=dict(downtown=dict(student=.2,shopper=.25,worker=.2,jogger=.04,dog=.06,older=.12,friends=.13),umass=dict(student=.57,worker=.13,jogger=.04,dog=.02,older=.05,friends=.17,shopper=.02))
 KINDS=list(WHO);HOUR=60.
 
+def straight(p,a,b):
+    e=p[b]-p[a];l=np.hypot(*e)
+    if b-a>1 and l<.8*(b-a):return False
+    q=p[a+1:b]-p[a];return not (np.abs(q[:,0]*e[1]-q[:,1]*e[0])>.6*l).any()
+
 class Route:
     """A way cut into pieces of one metre: p points, half free half width, kind link kind, dk metres to the next crossing, ce its end."""
     def __init__(s,p,half,kind,links,to):
@@ -38,7 +43,7 @@ class Route:
         while i<s.n:
             if x[i]:
                 j=i
-                while j+1<s.n and x[j+1]:j+=1
+                while j+1<s.n and x[j+1] and straight(p,i,j+1):j+=1                      # two streets at a corner are two crossings
                 s.dk[last:i+1]=np.arange(i-last,-1,-1);s.dk[i:j+1]=0;s.cs[last:j+1]=i;s.ce[last:j+1]=j;last=j+1;i=j
             i+=1
 
