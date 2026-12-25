@@ -1,0 +1,109 @@
+        void DriveCar(Neighbor car,int slot,float dt){
+            if(Crash8Drive(car,dt))return;
+            Vector2 lane=car.lane,dir=car.forward;
+            var level=car.deck;
+            float following=float.PositiveInfinity;
+            bool wait=false;
+            int at=slot*PathSteps;
+            for(int j=0;j<traffic.Count;j++){
+                var other=traffic[j];
+                if(other==car||other.deck!=level||(other.lane-lane).sqrMagnitude>40*40||other.uid==car.crash8Past)continue;
+                for(int k=0;k<PathSteps-1;k++){
+                    var a=pathPoint[at+k];var segment=pathPoint[at+k+1]-a;
+                    float size=segment.magnitude;
+                    if(size<.1f)continue;
+                    var tangent=segment/size;
+                    var rel=other.lane-a;
+                    float along=Vector2.Dot(rel,tangent);
+                    if(along<(k==0?.05f:0)||along>size)continue;
+                    float facing=Vector2.Dot(tangent,other.forward);
+                    float side=Mathf.Abs(rel.x*tangent.y-rel.y*tangent.x);
+                    if(side>(Mathf.Abs(facing)>.8f?1.9f:2.3f))continue;
+                    float gap=k*PathStep+along;
+                    // A crossing body matters only close ahead, and a standing
+                    // tangle is resolved by whoever has waited longest.
+                    if(facing<.5f&&(gap>14||car.stuck>8&&car.uid<other.uid))break;
+                    float lead=Mathf.Max(0,other.speed*facing);
+                    following=Mathf.Min(following,QueueSpeed(gap,lead));
+                    if(gap<11&&car.speed*car.speed>lead*lead+14*Mathf.Max(0,gap-5.6f))wait=true;
+                    break;
+                }
+            }
+            // The player's car, or the player on foot in the lane.
+            car.playerAhead=false;
+            if(level==floor){
+                var rel=player-lane;
+                float ahead=Vector2.Dot(rel,dir);
+                if(ahead>0&&ahead<30&&Mathf.Abs(rel.x*dir.y-rel.y*dir.x)<1.85f){
+                    following=Mathf.Min(following,QueueSpeed(ahead+(walking?1.5f:0),0));
+                    if(ahead<9){wait=true;car.playerAhead=true;}
+                }
+            }
+            // A car left standing by someone on foot is still an obstacle.
+            if(walking&&parkFloor==level){
+                var rel=parkedMap-lane;
+                float ahead=Vector2.Dot(rel,dir);
+                if(ahead>0&&ahead<30&&Mathf.Abs(rel.x*dir.y-rel.y*dir.x)<1.85f)following=Mathf.Min(following,QueueSpeed(ahead,0));
+            }
+            // People on the carriageway ahead.
+            for(int w=0;w<Valley.WalkerCount&&w<Valley.Walkers.Length;w++){
+                if(!Valley.Walkers[w].crossing)continue;
+                var person=Valley.Walkers[w].map;
+                if((person-lane).sqrMagnitude>30*30)continue;
+                for(int k=0;k<8;k++){
+                    var rel=person-pathPoint[at+k];
+                    var tangent=pathDir[at+k];
+                    float along=Vector2.Dot(rel,tangent);
+                    if(along<0||along>PathStep||Mathf.Abs(rel.x*tangent.y-rel.y*tangent.x)>2.4f)continue;
+                    float gap=k*PathStep+along;
+                    following=Mathf.Min(following,Mathf.Sqrt(6*Mathf.Max(0,gap-4.6f)));
+                    if(gap<7)wait=true;
+                    break;
+                }
+            }
+            float signal=car.curving?float.PositiveInfinity:
+                car.driver.Limit(data.controls,lane,dir,car.speed,town.RoadTime,dt,walking&&level==floor?(Vector2?)player:null);
+            int mph=data.controls.Speed(car.road.id,lane,dir);
+            // A turn that begins inside the stop line must wait for the line.
+            // Streets.Driver's cap is sqrt(7.4*(distance to bar - 3.05)).
+            car.held=!float.IsPositiveInfinity(signal)&&signal!=4.3f&&car.planned&&!car.curving&&
+                signal*signal/7.4f+3.05f<ToNode(car)+1;
+            float top=mph>=35?15.6f:12;
+            float free=StreamPace(car,(mph>0?Mathf.Min(top,mph*.44704f):10)*car.factor);
+            float desired=Mathf.Min(signal,free);
+            float pace=Mathf.Min(following,car.curving?float.PositiveInfinity:BendLimit(car));
+            pace=Mathf.Min(pace,Junction(car,slot,signal,dt));
+            if(car.curving)pace=Mathf.Min(pace,car.turnKind==0?11:car.turnKind==1?6.5f:5);
+            else if(car.planned&&car.exit!=null&&car.turnKind!=0){
+                float corner=car.turnKind==1?6.5f:5;
+                pace=Mathf.Min(pace,Mathf.Sqrt(corner*corner+5*Mathf.Max(0,ToNode(car)-TurnEntry(car))));
+            }
+            // Just struck: stand a moment before driving on.
+            if(car.holdFor>0){car.holdFor-=dt;wait=true;}
+            if(car.walk12Hit>0){car.walk12Hit-=dt;wait=true;}   // Walk12Hit.cs
+            desired=wait||car.gone?0:Mathf.Min(desired,pace);
+            SolidWaiting(car,signal,dt);
+            car.braking=desired<car.speed-.31f||desired<.1f||pace<car.speed-.005f;
+            car.speed=Mathf.MoveTowards(car.speed,desired,dt*(car.walk12Hit>0?Walk12Brake:wait?16:desired<car.speed?7:2.6f));
+            float meters=car.speed*dt;
+            if(meters>0){
+                // Never move closer into another body.
+                var next=lane+dir*(meters+.15f);
+                for(int j=0;j<traffic.Count;j++){
+                    var other=traffic[j];
+                    if(other==car||other.deck!=level||(next-other.lane).sqrMagnitude>=(lane-other.lane).sqrMagnitude)continue;
+                    // Leave a metre of daylight behind a car going our way.
+                    float margin=Vector2.Dot(dir,other.forward)>.8f&&Vector2.Dot(other.lane-lane,dir)>2?2:.2f;
+                    if(Overlap(next,dir,BodyLength(car)+margin,BodyWidth(car)+.1f,other.lane,other.forward,BodyLength(other),BodyWidth(other))){
+                        meters=car.speed=0;car.braking=true;break;
+                    }
+                }
+                // Nor into the player's car, driven or parked.
+                if(meters>0&&SolidBlocks(car,next,dir,level)){meters=car.speed=0;car.braking=true;car.playerAhead=true;}
+            }
+            car.stuck=car.speed<.1f?car.stuck+dt:0;
+            if(Crash8On&&meters>0)meters=Crash8Limit(car,meters);
+            MoveCar(car,meters);
+            PoseCar(car);
+            if(Crash8On){Crash8Round(car);Crash8Offset(car,meters,dt);}
+        }
