@@ -1055,6 +1055,8 @@ def compile_record(rec, want_info=False):
     b.look = period.Look(b)
     D = design(b, rng)
     D['style_name'] = name
+    if rec['kind'] == 'house' and D.get('extras'):
+        D['extras'] = [e for e in D['extras'] if period.keeps(b.look, e['kit'])]
     if R:
         lidar_apply(b, D, R)
     masses = D['masses']

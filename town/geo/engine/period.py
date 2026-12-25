@@ -263,6 +263,14 @@ def cellar(look):
     return dict(gap=None if r.random() < .12 else r.choice([1, 2]), frame='trim' if r.random() < .6 else '#8a8983')
 
 
+def keeps(look, kit):
+    """Does this house have the thing its style lists beside the walls? Not every back yard has a condenser and a hatch."""
+    late = look.year >= 1985
+    share = dict(ac_condenser=.6 if late else .3, bulkhead_door=.45 if late else .7, gas_meter=.4, oil_fill=.6, woodpile=.7,
+                 hose_bib=.7).get(kit, 1)
+    return look.rng('keeps ' + kit).random() < share
+
+
 def gutters(look):
     r = look.rng('gutters')
     return r.random() < (.45 if look.old else .8)
