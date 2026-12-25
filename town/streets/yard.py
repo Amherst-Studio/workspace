@@ -142,9 +142,12 @@ def dress(P, i, W, MT, MO, TREES, TT, LINES, LT_, WD):
             if not yard.buffer(-1.5).contains(Point(q)): continue
             got += grow(*q, 'invented')
             if got >= min(2, want): break
+VERGE = []                                                                                                              # street land that has its home already, in this square
 def zones(P, i, W, WD):
     """Colour areas of one lot: mown, meadow, worn, shade."""
-    h = H[i]; g = h['g']; R = rnd('zone', h['id']); yard = h['yard']; o = []; near = g.buffer(R.uniform(20, 30) if yard.area > 1800 else 45, quad_segs=5).intersection(yard); cut = unary_union([RD.union(yard, 1).buffer(.05), WA.union(yard, 1).buffer(.8), SITE.union(yard, 1), DN.intersection(yard)]); n = near.difference(cut).buffer(-.6).buffer(.6, quad_segs=3).simplify(.35); far = yard.difference(near.buffer(.2)).difference(cut).buffer(-2).buffer(2, quad_segs=3).simplify(.6)
+    h = H[i]; g = h['g']; R = rnd('zone', h['id']); yard = h['yard']; o = []; near = g.buffer(R.uniform(20, 30) if yard.area > 1800 else 45, quad_segs=5).intersection(yard); cut = unary_union([RD.union(yard, 1).buffer(.05), WA.union(yard, 1).buffer(.8), SITE.union(yard, 1), DN.intersection(yard)]); n = near.difference(cut).buffer(-.6).buffer(.8, quad_segs=3).simplify(.3).difference(cut); land = RD.union(near, 9)
+    if not land.is_empty: n = unary_union([n, near.buffer(9.5, quad_segs=4).intersection(land.buffer(10)).difference(unary_union([cut, land.buffer(.05), *LT.near(near, 12), *VERGE, *[p.buffer(.8) for p in WA.near(near, 11)], *SITE.near(near, 11), DN])).buffer(-.3).buffer(.4)]); VERGE.append(n.difference(yard).buffer(.05)) if not n.is_empty else None; n = n.difference(land)      # the street land in front is mown with it
+    far = yard.difference(near.buffer(.2)).difference(cut).buffer(-2).buffer(2, quad_segs=3).simplify(.6)
     [o.append(('mown', p)) for p in parts(n) if p.area > 12]; [o.append(('meadow', p)) for p in parts(far) if p.area > 60]
     x, y, hd = foot(h); pv = unary_union([W['walk'][j][0] for j in WD[1].query(g, 'dwithin', 25)]); dv = unary_union([W['drive'][j][0] for j in WD[0].query(g, 'dwithin', 8)])
     for a in lines(pv.boundary.intersection(dv.buffer(.4)).buffer(.1).boundary if not pv.is_empty and not dv.is_empty else LineString())[:3]:                                          # where a walk leaves the drive people cut the corner
@@ -154,7 +157,7 @@ def zones(P, i, W, WD):
 def square(k):
     t = time.time(); W = pickle.load(open(D + '/out/cache/ways.pkl', 'rb')); pl, P = make_plan(k, W, None); S = load('survey'); inn = box(k[0] * SQ, k[1] * SQ, (k[0] + 1) * SQ, (k[1] + 1) * SQ); zz = inn.buffer(MARG)
     TREES = [p for p in pairs(S['tree']) if zz.contains(Point(p))]; TT = shapely.STRtree([Point(p) for p in TREES]); LINES = [[a, LineString(pairs(b)), None] for q in ('fence', 'wall') for a, b in S[q] if zz.contains(Point(b[:2]))]; LT_ = shapely.STRtree([l[1] for l in LINES]); MO = [m for m in cached('mouths', lambda: mouths(W)) if zz.contains(Point(m[:2]))]; MT = shapely.STRtree([Point(m[:2]) for m in MO]); WD = (shapely.STRtree([v[0] for v in W['drive']]), shapely.STRtree([v[0] for v in W['walk']]))
-    ids = [i for i, h in enumerate(H) if inn.contains(h['g'].centroid)]; ids.sort(key=lambda i: RD.dist(H[i]['g'])); Zn = []
+    ids = [i for i, h in enumerate(H) if inn.contains(h['g'].centroid)]; ids.sort(key=lambda i: RD.dist(H[i]['g'])); Zn = []; VERGE.clear()
     for i in ids:
         try: dress(P, i, W, MT, MO, TREES, TT, LINES, LT_, WD); Zn += zones(P, i, W, WD)
         except Exception as e: import traceback; print('yard', H[i]['id'], repr(e)[:160], traceback.format_exc()[-400:], flush=True)

@@ -100,8 +100,25 @@ def layers(W):
         if cut: g = g.difference(unary_union(cut)); g = g.buffer(-.05).buffer(.05, join_style=2, mitre_limit=2).intersection(g)
         C.append((k, r, unary_union([p for p in parts(g) if p.area > (.4 if k == 'drive' else .15)])))
     return C
+def close_gaps(W, C):
+    """Where cutting has parted the walk of a door from the street, a short piece joins them again."""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    P = [p for _, _, g in C for p in parts(g)]; new = []
+    for turn_ in range(3):
+        G_ = P + [n[2] for n in new]; t = shapely.STRtree(G_); a, b = t.query(G_, 'dwithin', .55); _, lab = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(len(G_),) * 2)); on = {lab[i] for i, g in enumerate(G_) if RD.near(g, .5)}; more = 0
+        good = [i for i in range(len(G_)) if lab[i] in on]; gt = shapely.STRtree([G_[i] for i in good])
+        for i, h in enumerate(H):
+            x, y, hd = W['alt'].get(i) or foot(h); F = Point(turn(x, y, hd, 0, .35)); near = t.query(F, 'dwithin', .45)
+            if RD.near(F, .5) or any(lab[j] in on for j in near): continue
+            me = unary_union([G_[j] for j in range(len(G_)) if lab[j] in {lab[k] for k in near}] or [F.buffer(.3)]); k = gt.query_nearest(me)[0]; a_, b_ = nearest_points(me, G_[good[k]]); l = LineString([a_, b_])
+            g = LineString([a_, b_]).buffer(.6) if l.length > .01 else a_.buffer(.6); g = g.difference(unary_union([q.buffer(.03) for q in BL.near(g, .1) + WA.near(g, .1) + RD.near(g, .1) + SITE.near(g, .1)] + PORCH[i] + [G_[j].buffer(.012) for j in t.query(g, 'dwithin', .1)] + [n[2].buffer(.012) for n in new[-60:] if n[2].distance(g) < .1] + [DN]))
+            p = max(parts(g), key=lambda p: p.area, default=None)
+            if l.length > 6 or p is None: print('gap not closed', h['id'], round(l.length, 1)); continue
+            new.append(('walk', (p, i, 'concrete', 'inferred', None), unary_union([p for p in parts(g) if p.area > .02]))); more += 1
+        if not more: break
+    print('gaps closed', len(new)); return C + new
 def ground_rows(W):
-    walks, paths, flats = [], [], []; C = layers(W); seen = set()
+    walks, paths, flats = [], [], []; C = close_gaps(W, layers(W)); seen = set()
     for g, m, k, l, w, src in SW:
         if id(l) not in seen and l.length > 2: seen.add(id(l)); paths.append(dict(w=w, m=m, c='sidewalk', p=flat2(l.coords)))
     for kind, v, g in C:
@@ -184,6 +201,13 @@ def repair(Q, IX):
                     drop.add((c, n)); u = at(*(items if c == 'i' else shr)[n][1][1:3]); tri[u] -= v; s -= v
                     if s <= LIMIT: break
     print('dropped at the borders and over the budget:', len(drop)); return [i for n, (k, i) in enumerate(items) if ('i', n) not in drop], [i for n, (k, i) in enumerate(shr) if ('s', n) not in drop], [i for n, (k, i) in enumerate(tre) if ('t', n) not in drop]
+def off_the_paving(items, walks, IX):
+    """Nothing solid stands on a walk or drive that was laid after the yards."""
+    t = Tree([Polygon(pairs(w['p'])) for w in walks]); o = []
+    for i in items:
+        s = [Polygon([turn(i[1], i[2], i[3], -u * i[5], -v * i[5]) for u, v in ((a, c), (b, c), (b, d), (a, d))]) for a, b, c, d in IX(i[0])['solid']]
+        if i[0] == 'pumpkins' or not any(q.intersection(g).area > .03 for q in s for g in t.near(q)): o.append(i)
+    print('things taken off the paving', len(items) - len(o)); return o
 def write(path, J):
     with open(path, 'w') as f:
         f.write('{\n'); K = list(J)
@@ -205,7 +229,7 @@ if __name__ == '__main__':
     for f, d in ((T + '/downtown', 'downtown'), (T + '/campus', 'campus'), (D, 'streets')): pl.update({k: dict(v, file=f'town/{d}/out/models/{k}.npz') for k, v in json.load(open(f + '/out/models/index.json')).items() if k not in pl})
     game = dict(kind='prop', size=[.6, .7, 1.1], lo=[-.3, -.35, 0], hi=[.3, .35, 1.1], solid=[[-.3, .3, -.35, .35]], skirt=.05, lie=False, tris=[400, 60], file=None); IX = lambda m: game if m[:5] == 'game/' else pl[m]; FL = {n: json.load(open(f'{T}/flora/out3/{n}/tree.json'))['triangles'][0]['total'] for n in os.listdir(T + '/flora/out3') if n[:5] == 'shrub'}
     with ProcessPoolExecutor(4) as X:
-        fc, fe, fg, fj, fs, fb = X.submit(curbs, W, 0), X.submit(curbs, W, 1), X.submit(ground_rows, W), X.submit(joints), X.submit(street_table), X.submit(baylines, W); items, shrubs, trees = repair(Q, IX); walks, paths, fl = fg.result(); flats = fc.result() + fe.result() + fl + fb.result() + [f for q in Q for f in q['flats']] + fj.result(); table = fs.result()
+        fc, fe, fg, fj, fs, fb = X.submit(curbs, W, 0), X.submit(curbs, W, 1), X.submit(ground_rows, W), X.submit(joints), X.submit(street_table), X.submit(baylines, W); items, shrubs, trees = repair(Q, IX); walks, paths, fl = fg.result(); items = off_the_paving(items, walks, IX); flats = fc.result() + fe.result() + fl + fb.result() + [f for q in Q for f in q['flats']] + fj.result(); table = fs.result()
     say('ground'); lawn = old_ground(W, [Polygon(pairs(w['p'])) for w in walks]); say('lawn'); M = {}
     alive = {(round(x, 2), round(y, 2)) for _, x, y, *_ in trees}; zn = [dict(m=a, p=f) for q in Q for a, g in q['zones'] for p in g for f in soft(p)]
     for m in sorted({i[0] for i in items}): v = IX(m); M[m] = dict(file=v['file'], size=[round(c, 2) for c in v['size']], tris=v['tris'], solid=v['solid'], skirt=v['skirt'], lie=v['lie'], kind=v['kind'])

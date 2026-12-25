@@ -1,0 +1,31 @@
+{
+"about": {
+"square": [
+-6000.0,
+9000.0,
+-5000.0,
+10000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Skinner State Park Road","type":1,"side":"right","p":[-5554.2,9779.5,-5551.9,9784.01,-5549.86,9789.73,-5548.06,9796.6,-5546.9,9803.6],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"recorded: none","curb_from":"recorded"},
+{"name":"Skinner State Park Road","type":1,"side":"left","p":[-5554.2,9779.5,-5551.9,9784.01,-5549.86,9789.73,-5548.06,9796.6,-5546.9,9803.6],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"recorded: none","curb_from":"recorded"},
+{"name":"Skinner State Park Road","type":1,"side":"right","p":[-5546.8,9811.0,-5546.9,9803.6],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"recorded: none","curb_from":"recorded"},
+{"name":"Skinner State Park Road","type":1,"side":"left","p":[-5546.8,9811.0,-5546.9,9803.6],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"recorded: none","curb_from":"recorded"}
+]
+}

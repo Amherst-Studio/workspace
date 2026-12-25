@@ -1,0 +1,29 @@
+{
+"about": {
+"square": [
+-4000.0,
+-6000.0,
+-3000.0,
+-5000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"North Plain Road","type":1,"side":"right","p":[-3907.5,-5427.5,-3975.1,-5531.68,-3989.98,-5565.59,-4031.4,-5647.9],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"North Plain Road","type":1,"side":"left","p":[-3907.5,-5427.5,-3975.1,-5531.68,-3989.98,-5565.59,-4031.4,-5647.9],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

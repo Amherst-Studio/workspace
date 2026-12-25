@@ -1,0 +1,31 @@
+{
+"about": {
+"square": [
+-4000.0,
+11000.0,
+-3000.0,
+12000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Lithia Springs Road","type":1,"side":"right","p":[-3845.7,11817.74,-3851.57,11794.92,-3872.66,11719.84,-3888.36,11680.9,-3895.1,11666.4],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Lithia Springs Road","type":1,"side":"left","p":[-3845.7,11817.74,-3851.57,11794.92,-3872.66,11719.84,-3888.36,11680.9,-3895.1,11666.4],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Skinnerwoods Way","type":1,"side":"right","p":[-3118.0,11782.3,-3108.3,11777.16,-3099.67,11774.83,-3087.75,11774.63,-3083.9,11775.4,-3080.2,11776.83,-3075.73,11779.02,-3071.67,11781.85,-3022.83,11824.5],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Skinnerwoods Way","type":1,"side":"left","p":[-3118.0,11782.3,-3108.3,11777.16,-3099.67,11774.83,-3087.75,11774.63,-3083.9,11775.4,-3080.2,11776.83,-3075.73,11779.02,-3071.67,11781.85,-3022.83,11824.5],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

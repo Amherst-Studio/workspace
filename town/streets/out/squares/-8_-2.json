@@ -1,0 +1,37 @@
+{
+"about": {
+"square": [
+-8000.0,
+-2000.0,
+-7000.0,
+-1000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Cronin Hill Road","type":1,"side":"right","p":[-7212.4,-1840.9,-7203.79,-1853.18,-7193.0,-1863.6],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Cronin Hill Road","type":1,"side":"left","p":[-7212.4,-1840.9,-7203.79,-1853.18,-7193.0,-1863.6],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Cronin Hill Road","type":1,"side":"right","p":[-7352.6,-1513.5,-7343.88,-1533.89,-7301.86,-1622.3,-7289.46,-1647.37,-7281.14,-1665.52,-7267.94,-1696.81,-7222.4,-1810.9,-7212.4,-1840.9,-7213.61,-1847.85,-7215.24,-1852.58,-7217.76,-1856.9,-7222.4,-1862.2],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Cronin Hill Road","type":1,"side":"left","p":[-7352.6,-1513.5,-7343.88,-1533.89,-7301.86,-1622.3,-7289.46,-1647.37,-7281.14,-1665.52,-7267.94,-1696.81,-7222.4,-1810.9,-7212.4,-1840.9,-7213.61,-1847.85,-7215.24,-1852.58,-7217.76,-1856.9,-7222.4,-1862.2],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Straits Road","type":1,"side":"right","p":[-7720.1,-1257.8,-7738.11,-1316.11,-7755.22,-1366.29,-7770.19,-1405.55,-7776.04,-1419.36,-7780.46,-1428.33,-7791.88,-1449.45,-7816.36,-1488.41,-7830.28,-1511.56,-7859.63,-1565.06,-7910.57,-1655.78,-7985.08,-1780.24,-8013.34,-1823.91,-8039.3,-1860.67,-8059.02,-1891.99,-8068.32,-1908.56,-8077.14,-1926.51,-8090.4,-1957.84,-8096.84,-1975.71,-8105.93,-2008.48,-8108.5,-2020.21,-8110.45,-2032.05,-8111.49,-2041.99,-8111.85,-2051.99,-8110.78,-2077.96,-8108.16,-2097.79,-8103.11,-2123.3,-8076.71,-2274.69,-8065.3,-2345.0],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Straits Road","type":1,"side":"left","p":[-7720.1,-1257.8,-7738.11,-1316.11,-7755.22,-1366.29,-7770.19,-1405.55,-7776.04,-1419.36,-7780.46,-1428.33,-7791.88,-1449.45,-7816.36,-1488.41,-7830.28,-1511.56,-7859.63,-1565.06,-7910.57,-1655.78,-7985.08,-1780.24,-8013.34,-1823.91,-8039.3,-1860.67,-8059.02,-1891.99,-8068.32,-1908.56,-8077.14,-1926.51,-8090.4,-1957.84,-8096.84,-1975.71,-8105.93,-2008.48,-8108.5,-2020.21,-8110.45,-2032.05,-8111.49,-2041.99,-8111.85,-2051.99,-8110.78,-2077.96,-8108.16,-2097.79,-8103.11,-2123.3,-8076.71,-2274.69,-8065.3,-2345.0],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Cronin Hill Road","type":1,"side":"right","p":[-7356.7,-1503.2,-7352.6,-1513.5],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Cronin Hill Road","type":1,"side":"left","p":[-7356.7,-1503.2,-7352.6,-1513.5],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Cronin Hill Road","type":1,"side":"right","p":[-7368.0,-1365.4,-7369.95,-1396.41,-7369.95,-1436.49,-7365.42,-1469.24,-7361.76,-1485.88,-7356.7,-1503.2],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Cronin Hill Road","type":1,"side":"left","p":[-7368.0,-1365.4,-7369.95,-1396.41,-7369.95,-1436.49,-7365.42,-1469.24,-7361.76,-1485.88,-7356.7,-1503.2],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

@@ -1,0 +1,37 @@
+{
+"about": {
+"square": [
+-6000.0,
+-6000.0,
+-5000.0,
+-5000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Ferry Road","type":1,"side":"right","p":[-5641.0,-5088.1,-5520.7,-5064.9],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Ferry Road","type":1,"side":"left","p":[-5641.0,-5088.1,-5520.7,-5064.9],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"River Road","type":3,"side":"right","p":[-5460.3,-5490.2,-5522.1,-5586.7,-5566.71,-5658.98,-5609.49,-5726.49],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"River Road","type":3,"side":"left","p":[-5460.3,-5490.2,-5522.1,-5586.7,-5566.71,-5658.98,-5609.49,-5726.49],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Howard Hepburn Drive","type":1,"side":"right","p":[-5412.0,-5412.7,-5395.89,-5422.76,-5389.54,-5425.58,-5384.69,-5426.65,-5377.74,-5427.34,-5371.75,-5427.37,-5366.82,-5426.78,-5351.56,-5422.08,-5323.83,-5410.67,-5305.68,-5405.03,-5289.26,-5400.64,-5282.42,-5399.21,-5233.01,-5391.59,-5211.42,-5387.37,-5187.19,-5381.21,-5180.6,-5378.91,-5157.54,-5369.26,-5127.66,-5355.26,-5119.34,-5351.87,-5113.56,-5350.33,-5106.64,-5349.32,-5098.68,-5348.72,-5092.71,-5349.02,-5085.78,-5349.91,-5079.03,-5351.68,-5071.58,-5354.56,-5065.39,-5357.79,-5060.42,-5361.14,-5055.12,-5365.68,-5044.03,-5378.53,-5037.02,-5389.44,-5033.39,-5397.65,-5024.39,-5426.26,-5019.7,-5445.7],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Howard Hepburn Drive","type":1,"side":"left","p":[-5412.0,-5412.7,-5395.89,-5422.76,-5389.54,-5425.58,-5384.69,-5426.65,-5377.74,-5427.34,-5371.75,-5427.37,-5366.82,-5426.78,-5351.56,-5422.08,-5323.83,-5410.67,-5305.68,-5405.03,-5289.26,-5400.64,-5282.42,-5399.21,-5233.01,-5391.59,-5211.42,-5387.37,-5187.19,-5381.21,-5180.6,-5378.91,-5157.54,-5369.26,-5127.66,-5355.26,-5119.34,-5351.87,-5113.56,-5350.33,-5106.64,-5349.32,-5098.68,-5348.72,-5092.71,-5349.02,-5085.78,-5349.91,-5079.03,-5351.68,-5071.58,-5354.56,-5065.39,-5357.79,-5060.42,-5361.14,-5055.12,-5365.68,-5044.03,-5378.53,-5037.02,-5389.44,-5033.39,-5397.65,-5024.39,-5426.26,-5019.7,-5445.7],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Ferry Road","type":1,"side":"right","p":[-5520.7,-5064.9,-5140.2,-4980.4],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Ferry Road","type":1,"side":"left","p":[-5520.7,-5064.9,-5140.2,-4980.4],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Hadley Road","type":1,"side":"right","p":[-5460.3,-5490.2,-5449.23,-5502.88,-5443.54,-5510.95,-5439.06,-5519.75,-5434.4,-5532.8,-5424.81,-5575.2,-5411.4,-5641.1,-5396.53,-5717.58],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Hadley Road","type":1,"side":"left","p":[-5460.3,-5490.2,-5449.23,-5502.88,-5443.54,-5510.95,-5439.06,-5519.75,-5434.4,-5532.8,-5424.81,-5575.2,-5411.4,-5641.1,-5396.53,-5717.58],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

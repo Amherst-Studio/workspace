@@ -1,0 +1,33 @@
+{
+"about": {
+"square": [
+-2000.0,
+10000.0,
+-1000.0,
+11000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Old Mill Lane","type":1,"side":"right","p":[-1445.2,10262.6,-1402.69,10247.64,-1363.27,10236.14,-1356.42,10235.28,-1345.84,10236.32,-1344.72,10243.94,-1339.05,10302.76,-1336.44,10315.48,-1335.19,10319.16,-1331.0,10323.05,-1327.35,10324.35,-1320.5,10325.7],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Old Mill Lane","type":1,"side":"left","p":[-1445.2,10262.6,-1402.69,10247.64,-1363.27,10236.14,-1356.42,10235.28,-1345.84,10236.32,-1344.72,10243.94,-1339.05,10302.76,-1336.44,10315.48,-1335.19,10319.16,-1331.0,10323.05,-1327.35,10324.35,-1320.5,10325.7],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Amherst Road","type":3,"side":"right","p":[-1247.3,10158.3,-1233.93,10134.85,-1092.12,9872.8,-1083.18,9854.92,-1071.5,9827.3],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.3,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Amherst Road","type":3,"side":"left","p":[-1247.3,10158.3,-1233.93,10134.85,-1092.12,9872.8,-1083.18,9854.92,-1071.5,9827.3],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.3,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Amherst Road","type":3,"side":"right","p":[-1338.6,10630.8,-1337.86,10599.81,-1329.77,10396.0,-1326.16,10357.18,-1320.5,10325.7,-1310.55,10289.14,-1297.73,10254.55,-1277.3,10212.37,-1247.3,10158.3],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Amherst Road","type":3,"side":"left","p":[-1338.6,10630.8,-1337.86,10599.81,-1329.77,10396.0,-1326.16,10357.18,-1320.5,10325.7,-1310.55,10289.14,-1297.73,10254.55,-1277.3,10212.37,-1247.3,10158.3],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

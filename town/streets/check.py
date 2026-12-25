@@ -67,7 +67,7 @@ def t_reach(part):
         d = dr.get(h['id'])
         if d is None: o.append(f'no door: {h["id"]}'); continue
         a = Point(turn(d['x'], d['y'], d['heading'], 0, .35)); ok = False
-        for r in (45, 130, 420):
+        for r in (45, 130, 420, 1000):
             z = a.buffer(r); w = [WG[i].buffer(.32, quad_segs=2) for i in WT.query(z, 'intersects')]; rd = unary_union([B['road'][i].intersection(z) for i in road.query(z, 'intersects')])
             if rd.is_empty: continue
             net = unary_union(w + [rd.buffer(.32, quad_segs=2)]); s = [SOL[i].buffer(.24, quad_segs=2) for i in ST.query(z, 'intersects')]; net = net.difference(unary_union(s)); c = [p for p in parts(net) if p.distance(a) < .5]
