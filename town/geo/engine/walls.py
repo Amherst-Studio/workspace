@@ -22,6 +22,8 @@ facade(m, pieces, p0, p1, z0, floors, rules, rng, front=False, lod=0) -> info
            door_size            (w,h) of the painted door while the door kit piece does not exist
            turns                (t0,t1) outward turn of the ring at p0 and p1 in radians, default +90 deg each.
                                 Trim is mitred to it; 0 = straight or free end (square, capped).
+           far_merge            True: in the far shell a group of windows is one pane
+           keep_clear           [(u0, u1) or (u0, u1, z0, z1)..] nothing goes there (a chimney, the roof of a wing)
            shop_window, shop_bay, garage_door / garage_door2 (single / double kit), garages (max cars)
   lod=1    wall and glass rectangles only, no pieces. Give the same rng seed as for lod 0 to get the same layout.
   info     {'openings':[{u0,u1,z0,z1,kind,floor,col}], 'columns':[u..], 'top', 'length', 'margin'}
@@ -92,6 +94,7 @@ class Wall:
         s.n = np.array([s.d[1], -s.d[0]])
         s.yaw = math.atan2(s.d[1], s.d[0])
         s.openings = []
+        s.merge = False                         # see far_merge
         s.g = None                              # ground height at a local (x, y), where the yard meets this wall
 
     def ground(s, u0, u1):
@@ -194,6 +197,10 @@ def paint_window(w, spec, uc, zs, sx, sz, k):
     ww, h = info['w'] * sx, info['h'] * sz
     pitch = 2 * info['half'] * sx + .004
     casing = clamp(info['half'] * sx - ww / 2, 0, .08)
+    if w.lod and w.merge and k > 1:                      # far away a group is one pane
+        half = (k - 1) / 2 * pitch + ww / 2
+        w.quad(uc - half, uc + half, zs, zs + h, PANE, 'glass', GLASS)
+        return
     for i in range(k):
         c = uc + (i - (k - 1) / 2) * pitch
         if not w.lod:
@@ -397,8 +404,11 @@ def columns(w, rules, spec, lo_u, hi_u, rhythm, odd, rng):
 def facade(m, pieces, p0, p1, z0, floors, rules, rng, front=False, lod=0):
     w = Wall(m, pieces, p0, p1, lod)
     w.g = rules.get('ground_at')
+    w.merge = rules.get('far_merge', False)
     L = w.L
     top = z0 + sum(f['h'] for f in floors)
+    for a, c, *z in rules.get('keep_clear') or []:
+        w.open('kept', a, c, *(z or (z0, top)))
     margin = rules.get('margin', .5)
     result = dict(openings=w.openings, columns=[], top=top, length=L, margin=margin)
     if L < .02 or top - z0 < .02:

@@ -2,3 +2,5 @@ geo/out/shots/
 geo/out/tmp/
 geo/.locks/
 __pycache__/
+geo/out/ground.bin
+geo/out/shells*/

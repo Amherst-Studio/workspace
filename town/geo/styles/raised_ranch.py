@@ -3,13 +3,13 @@ with the garage under. The lower front is drawn here (compile leaves it blank); 
 import math
 import numpy as np
 from shapely.geometry import Polygon, Point
+import detail
 import pavement
+import period
 import terrain
-from compile import colour, edges, ccw
+from compile import edges, ccw
 
 GLASS = '#26313a'
-ROOFS = ['#4a4a4c', '#515257', '#5c5248', '#6b625a', '#55483f']
-SIDING = ['#e4e2da', '#d8d2bf', '#c3c6c4', '#9aa0a2', '#8b9ea8', '#9aa893', '#b3a288', '#cdbf9c', '#7f4a40', '#8a7a66']
 
 
 def free_front(b, ring, others=()):
@@ -63,8 +63,9 @@ class Front:
         return [name, round(x, 3), round(y, 3), round(float(z), 3), s.yaw, round(sx, 3), round(sz, 3)]
 
 
-def lower_front(F, u0, u1, z0, z1, finish, garage, pieces, ground=None):
-    """Veneer from z0 to z1 between u0 and u1 with a garage door or two small windows. -> draw(m, lod)"""
+def lower_front(F, u0, u1, z0, z1, finish, garage, pieces, ground=None, door=None):
+    """Veneer from z0 to z1 between u0 and u1 with a garage door or two small windows. -> draw(m, lod)
+    door: period.garage_door(..), the look of the garage door"""
     W = u1 - u0
     holes = []                                   # (a, b, bottom, top, kind)
     if garage and W >= 2.6:
@@ -79,8 +80,6 @@ def lower_front(F, u0, u1, z0, z1, finish, garage, pieces, ground=None):
             garage = False
     if garage and W >= 2.6:
         holes.append((c - w / 2, c + w / 2, z0 if sill == .05 else sill, top + sill - .05, 'garage'))
-        pieces.append(F.piece('garage_two' if two else 'garage_one', c, sill, .03, w / (4.9 if two else 2.45),
-                              (top - .05) / 2.1))
     elif W >= 1.6 and not (garage and W >= 2.6):
         n = 2 if W >= 3.4 else 1
         for i in range(n):
@@ -99,14 +98,12 @@ def lower_front(F, u0, u1, z0, z1, finish, garage, pieces, ground=None):
             if lo > z0:
                 F.quad(m, a, b, z0, lo, .03, *finish)
             F.quad(m, a, b, hi, z1, .03, *finish)
-            if not lod:
-                F.quad(m, a - .08, b + .08, lo if kind == 'garage' else lo - .08, hi + .09, .038, 'paint', 'trim')
+            if not lod and kind == 'window':
+                F.quad(m, a - .08, b + .08, lo - .08, hi + .09, .038, 'paint', 'trim')
             F.quad(m, a, b, lo, hi, .044, 'glass' if kind == 'window' else 'paint',
-                   GLASS if kind == 'window' else 'sash')
-            if kind == 'garage' and not lod:
-                for j in range(1, 4):
-                    z = lo + (hi - lo) * j / 4
-                    F.quad(m, a + .06, b - .06, z - .012, z + .012, .052, 'paint', '#a8a8a2')
+                   GLASS if kind == 'window' else door['color'] if door else 'sash')
+            if kind == 'garage' and not lod and door:
+                detail.garage_door(m, F, a, b, lo, hi, .044, door)
             u = b
         F.quad(m, u, u1, z0, z1, .03, *finish)
         if not lod:                              # floor-line board where the material changes
@@ -118,13 +115,15 @@ def design(b, rng):
     b.found = .15
     main_ring, adds = b.split()
     stories_h = (2.15, 2.4, 2.6)
-    wall = rng.choice(SIDING)
+    period.spend(rng, 10)
+    slot, wall = period.siding(b.look, .08)
     brick = rng.random() < .65
     low = ('brick', rng.choice(['#8a5344', '#7e4c40', '#96644f'])) if brick else \
-        ('wall_shingle' if rng.random() < .5 else 'board_batten', rng.choice(['#6b625a', '#77705f', '#5f6b70']))
-    win = rng.choice(['win_dh_6x6', 'win_dh_2x2', 'win_dh_1x1', 'win_slider'])
-    walls = dict(window=win, bay=rng.uniform(2.8, 3.4), margin=.55, corner_boards=.11, rhythm='even', blank=.15)
-    front = dict(window=rng.choice([win, 'win_dh_pair', 'win_picture_flank']), bay=rng.uniform(2.9, 3.6),
+        ('wall_shingle' if rng.random() < .5 else 'board_batten', (period.spend(rng, 3), period.second(b.look, wall))[1])
+    win = 'win_slider' if period.spend(rng, 4) == 0 else period.sash(b.look)
+    walls = dict(window=win, bay=rng.uniform(2.8, 3.4), margin=.55, corner_boards=period.board(b.look), rhythm='even', blank=.15)
+    period.spend(rng, 3)
+    front = dict(window=win, bay=rng.uniform(2.9, 3.6),
                  ground='blank', shutters=rng.random() < .35)
     # two levels always show: the eave never drops below 4.4 m whatever the surveyed height says
     eave = min(max((b.height or 6.2) - 1.45, b.found + 4.45), b.found + 4.75)
@@ -148,6 +147,7 @@ def design(b, rng):
         masses.append(a)
 
     pieces, draws = [], []
+    door = period.garage_door(b.look, wall)
     ground = terrain.around(b.rec['origin'], b.rec['ring'])
     span = free_front(b, main_ring, [r for r, *_ in adds])
     if span:
@@ -172,8 +172,14 @@ def design(b, rng):
             pieces.append(F.piece('win_awning_low', c, wz, face, 1.3, 1.2))
             left = rng.random() < .5
             garage = garage_wing is None
-            draws.append(lower_front(F, .02, c - half, b.found, z_floor, low, garage and left, pieces, ground))
-            draws.append(lower_front(F, c + half, F.L - .02, b.found, z_floor, low, garage and not left, pieces, ground))
+            built = [Polygon(r) for r in b.porches + b.decks] + list(b.stairs)
+            free = lambda u0, u1: not any(q.distance(Point(*F.pt(u0 + (u1 - u0) * t, 0, .8)[:2])) < .5
+                                          for q in built for t in (.2, .5, .8))
+            sides = free(.02, c - half), free(c + half, F.L - .02)      # no garage behind a deck or a flight of steps
+            left = left if sides[0] == sides[1] else sides[0]
+            garage = garage and any(sides)
+            draws.append(lower_front(F, .02, c - half, b.found, z_floor, low, garage and left, pieces, ground, door))
+            draws.append(lower_front(F, c + half, F.L - .02, b.found, z_floor, low, garage and not left, pieces, ground, door))
             def entry(m, lod, F=F, c=c, zd=zd, face=face, wz=wz, sw=sw):
                 hw = .46 + sw * .72
                 F.quad(m, c - hw - .09, c + hw + .09, zd, zd + 2.15, face + .008, 'paint', 'trim')
@@ -202,9 +208,10 @@ def design(b, rng):
             f(m, lod)
 
     return dict(
-        scheme=rng.choice([0, 1, 2, 3, 4, 6, 9]), masses=masses, wall=('clapboard', wall),
-        roof=('roof_asphalt', rng.choice(ROOFS)), door=None, back_door='door_patio' if rng.random() < .6 else None,
+        scheme=period.paint(b.look, wall), masses=masses, wall=(slot, wall),
+        roof=period.roofing(b.look), foundation=period.foundation(b.look), door=None, back_door='door_patio' if rng.random() < .6 else None,
         garage={'doors': 2 if b.area > 230 else 1} if garage_wing else None,
+        feature=dict(window=period.feature(b.look).replace('win_bay', 'win_picture_flank'), mass=0),
         porch=dict(post='post_square', rail=None, pitch=10), stoop=None, shell=shell, pieces=pieces,
         chimneys=[dict(kit=rng.choice(['chimney_brick', 'chimney_metal']), at=rng.choice([.2, .8]))]
         if rng.random() < .7 else [],

@@ -5,6 +5,7 @@ import os, math, importlib.util
 import numpy as np
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
+import period
 from compile import ccw, parts, clamp, edges
 from mesh import Mesh
 from roofs import roof
@@ -151,7 +152,7 @@ def design(b, rng):
     D = dict(scheme=scheme, masses=masses, wall=('clapboard', wall), shell=shell,
                 roof=('roof_slate', '#55565c') if rng.random() < .4 else
                      ('roof_asphalt', rng.choice(['#4a4a4c', '#57504a', '#6b625a'])),
-                foundation=('brick', '#7d5448') if rng.random() < .4 else ('stone', '#7f7a70'),
+                foundation=period.foundation(b.look),
                 door='door_double_vic' if italian or rng.random() < .4 else 'door_half_glass',
                 door_at=.27 if left else .73, back_door='door_half_glass', garage=None, porch=porch,
                 stoop='steps_wood_5', chimneys=chimneys, extras=extras)

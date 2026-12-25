@@ -13,12 +13,14 @@ roof(m, ring, kind, eave_z, pitch_deg, overhang, slot, color, wall_slot, wall_co
   axis      ridge direction of the main roof: (dx,dy) or an angle in radians. Default: long side.
 
 Optional k: back=(dx,dy) rear of the house (saltbox long slope, shed low side; default +y), drop=0 saltbox rear
-eave lowered by this much (caller must then stop the rear wall at eave_z-drop), max_rise=6, parapet=0.6,
+eave lowered by this much (caller must then stop the rear wall at eave_z-drop), max_rise=6, high_over (shed: overhang on the high side), parapet=0.6,
 lower_deg (gambrel 62, mansard 70), upper_deg, break (gambrel: run of the lower slope),
 frac=0.38 (saltbox: front slope's share of the width), mansard_rise=2.2, trim='trim', lod=0|1 (1: no soffit, no thin fascia).
 
 Returns {'ridge_z': highest point, 'planes': [[(x,y,z),..],..] top surfaces counter-clockwise from above,
-         'kind_used': kind actually built, 'z_at': f(x,y) -> height of the roof top there, or None}
+         'kind_used': kind actually built, 'z_at': f(x,y) -> height of the roof top there, or None,
+         'boards': the fascia and rake boards: [{'faces': (first, end) in m.f, 'low', 'high': 3D points along the run,
+                   'n': outward unit (x,y), 'sloped': rake?}]}   (not for flat roofs)
 
 Method: the roof is the upper envelope (max) of convex "wings", each the min of a few planes. Wings are
 rectangles of the squared-up ring. Hidden parts are clipped away exactly, height jumps get a vertical face,
@@ -978,7 +980,7 @@ def _emit(m, wings, P, e, style):
     segs = np.array([(*a, *b) for _, Q in tops for a, b in zip(Q, Q[1:] + Q[:1])], float)
     ring_segs = np.array([(*a, *b) for a, b in zip(P, P[1:] + P[:1])], float)
     cuts = np.concatenate([segs, ring_segs])
-    planes = []
+    planes, boards = [], []
     zf = lambda p, x, y: p[0] * x + p[1] * y + p[2]
     for p, Q in tops:
         pts = [to(x, y, zf(p, x, y) + TH) for x, y in Q]
@@ -1010,11 +1012,17 @@ def _emit(m, wings, P, e, style):
                         run = [((q[0] + nx * off, q[1] + ny * off), t, bb) for q, t, bb in run]
                         low = [to(q[0], q[1], bb) for q, _, bb in run]
                         high = [to(q[0], q[1], t) for q, t, _ in reversed(run)]
+                        first = len(m.f)
                         _poly(m, low + high, wslot if wall else 'paint', wcol if wall else trim)
                         if step and drop > TH and not indoors and not lod:
                             # beside a lower roof, under this overhang: the same gap seen from the other side
                             back = [to(q[0], q[1], max(t - TH, bb)) for q, t, bb in run]
                             _poly(m, back + low[::-1], 'paint', trim)
+                        if not wall:
+                            w = to(mx + nx, my + ny, 0)
+                            w0 = to(mx, my, 0)
+                            boards.append(dict(faces=(first, len(m.f)), low=low, high=high[::-1], sloped=sloped,
+                                               n=(w[0] - w0[0], w[1] - w0[1])))
                 run, kind = [], None
 
             for t0, t1 in zip(ts, ts[1:]):
@@ -1104,7 +1112,7 @@ def _emit(m, wings, P, e, style):
                 run = [(t, z)]
         close()
     ridge = max(z for pl in planes for _, _, z in pl)
-    return ridge, planes
+    return ridge, planes, boards
 
 
 def _flat(m, P, eave_z, style, k):
@@ -1246,19 +1254,22 @@ def roof(m, ring, kind, eave_z, pitch_deg=35.0, overhang=0.3, slot='roof_asphalt
                 sl = min(e['tan'], e['max_rise'] / span)
                 box = (grid.x[0], grid.x[-1], grid.y[0], grid.y[-1])
                 plane = _side(box, 2 * d + (1 if hi else 0), e['z'], sl)
-                wings = [_Wing(_rect_poly(r, (e['o'],) * 4), [plane]) for r in grid.maximal()]
+                over = [e['o']] * 4
+                over[2 * d + (0 if hi else 1)] = k.get('high_over', e['o'])
+                wings = [_Wing(_rect_poly(r, over), [plane]) for r in grid.maximal()]
             else:
                 wings = _ridged_wings(grid, kind, e, ax, bk)
         if not _covers(wings, Pl):
             return None
         rise, area = (0.0, 0.0) if kind == 'shed' else _wedge(wings, Pl, e)
         tmp = type(m)()
-        ridge, planes = _emit(tmp, wings, Pl, e, dict(style, to=to))
+        ridge, planes, boards = _emit(tmp, wings, Pl, e, dict(style, to=to))
 
         def z_at(x, y):
             z = _envelope(wings, *fwd(x, y))
             return None if z is None else z + TH
-        r = {'ridge_z': ridge, 'planes': planes, 'kind_used': used, 'z_at': z_at, 'wings': (wings, Pl, e)}
+        r = {'ridge_z': ridge, 'planes': planes, 'kind_used': used, 'z_at': z_at, 'wings': (wings, Pl, e),
+             'boards': boards}
         return tmp, r, (rise > 0.45 or area > 0.5, area)
 
     # the squared-up roof first (clean gables); if it leaves wall standing above the eave, fit the real outline
@@ -1281,6 +1292,9 @@ def roof(m, ring, kind, eave_z, pitch_deg=35.0, overhang=0.3, slot='roof_asphalt
         if best and not best[2][0]:
             break
     if best:
+        at = len(m.f)
         m.add(best[0])
+        for q in best[1]['boards']:
+            q['faces'] = (q['faces'][0] + at, q['faces'][1] + at)
         return best[1]
     return _flat(m, P, eave_z, style, k)
