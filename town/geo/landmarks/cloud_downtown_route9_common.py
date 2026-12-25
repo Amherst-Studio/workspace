@@ -208,6 +208,7 @@ def stand(m,zones,lod,foot,look,cope=WHITE,g=None):
         if nb is None or nb['o'].get('open') or nb['o'].get('void'):low=[[(0,foot),(L,foot)]];nb_=None if nb is None or nb['o'].get('void') else nb
         else:
             nb_=nb;low=[[(0,nb['deck']-.05),(L,nb['deck']-.05)]] if nb['o'].get('par') is not None else profile(nb['b'],(p0[0]+(p1[1]-p0[1])/L*.06,p0[1]-(p1[0]-p0[0])/L*.06),(p1[0]+(p1[1]-p0[1])/L*.06,p1[1]-(p1[0]-p0[0])/L*.06),-.08)
+        low=[[(x,max(h,foot)) for x,h in q_] for q_ in low]            # no roof next door: the wall goes to the ground
         if all(a[1]<at(low,a[0])+.05 and b[1]<at(low,b[0],False)+.05 for a,b in top):continue
         k=look(z,nb_,L,side(p0,p1),p0,p1)
         if k is None:continue
@@ -216,6 +217,8 @@ def stand(m,zones,lod,foot,look,cope=WHITE,g=None):
         def fn(f,L):
             e=z['poly'].buffer(.01);ux,uy=(p1[0]-p0[0])/L,(p1[1]-p0[1])/L
             f.ends=(.1 if e.contains(Point(p0[0]-ux*.05+uy*.05,p0[1]-uy*.05-ux*.05)) else 0,L-(.1 if e.contains(Point(p1[0]+ux*.05+uy*.05,p1[1]+uy*.05-ux*.05)) else 0));f.top=top;f.low=low
+            seam=lambda x,y,k:e.contains(Point(x+k*ux*.05-uy*.05,y+k*uy*.05+ux*.05)) and not e.contains(Point(x+k*ux*.05+uy*.05,y+k*uy*.05-ux*.05))
+            f.seam=(seam(*p0,-1),seam(*p1,1))                         # the same wall goes on past this end
             o=upwall(f,low,top,k['color'],ops,lod,k.get('slot','brick'),k.get('base'))
             if k.get('extra'):k['extra'](f,L,o)
             if par is not None and not lod and par>.1:bx(f,f.ends[0],f.ends[1],0,.06,z['deck']+par-.2,z['deck']+par+.004,cope,z['o'].get('copeslot','metal'))
@@ -248,8 +251,8 @@ def trimmed(f,L,ops,color=WHITE,z0=.5,corner=True):
     """Corner boards and a water table board for a clapboard wall."""
     a,b=f.ends;t0,t1=at(f.top,0)-.02,at(f.top,L,False)-.02;l0,l1=max(z0,at(f.low,0)),max(z0,at(f.low,L,False))
     if corner:
-        if t0>l0+.3:bx(f,a+.002,a+.13,0,.03,l0,t0,color,'wood','bdu')
-        if t1>l1+.3:bx(f,b-.13,b-.002,0,.03,l1,t1,color,'wood','bdu')
+        if t0>l0+.3 and not f.seam[0]:bx(f,a+.002,a+.13,0,.03,l0,t0,color,'wood','bdu')
+        if t1>l1+.3 and not f.seam[1]:bx(f,b-.13,b-.002,0,.03,l1,t1,color,'wood','bdu')
     if min(at(f.low,x) for x in (0,L/2,L))<z0-.1:
         x=a
         for g0,g1 in sorted((o['x0']-.12,o['x1']+.12) for o in ops if o['z0']<z0+.1)+[(b,b)]:
