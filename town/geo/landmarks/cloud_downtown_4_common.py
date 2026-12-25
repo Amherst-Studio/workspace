@@ -464,6 +464,6 @@ def returns(f,color,h=.42,d=.34,w=.62,z=None,roof='#57554f'):
     """Greek Revival gable: the eaves turn the corner for a short way (box, moulding and a small sloping lid) at both feet of the gable."""
     a,b=f.ends
     for x0,s in ((a,1),(b,-1)):
-        zz=(at(f.top,x0+s*.02,s>0) if z is None else z)-.16;p,q_=sorted((x0,x0+s*w));bx(f,p,q_,0,d,zz-h,zz-.06,color,'wood','');p2,q2=sorted((x0,x0+s*(w+.07)));bx(f,p2,q2,0,d+.07,zz-.058,zz,color,'wood','')
+        zz=(at(f.top,x0+s*.02,s>0) if z is None else z)-.16;x0+=s*.025;p,q_=sorted((x0,x0+s*w));bx(f,p,q_,0,d,zz-h,zz-.06,color,'wood','');p2,q2=sorted((x0-s*.012,x0+s*(w+.07)));bx(f,p2,q2,0,d+.07,zz-.058,zz,color,'wood','')
         f.poly([(p2,-d-.07,zz+.002),(q2,-d-.07,zz+.002),(q2,0,zz+.2),(p2,0,zz+.2)],'metal',roof)
         e=x0+s*(w+.07);T=[(e,-d-.07,zz+.002),(e,0,zz+.002),(e,0,zz+.2)];f.poly(T if s>0 else T[::-1],'metal',roof)
