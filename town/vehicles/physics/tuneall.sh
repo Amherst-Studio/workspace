@@ -1,7 +1,7 @@
 #!/bin/sh
-# tune.py for all ten at once, each in its own folder, then the results into specs.json
-S=$(mktemp -d); for n in hatchback sedan suv pickup van taxi police ambulance fire_engine bus; do mkdir -p $S/$n/physics; cp *.py $S/$n/physics/; (cd $S/$n/physics && python3 tune.py $n) & done; wait
-python3 tune.py coupe roadster
+# tune.py for all four-wheelers at once, each in its own folder, then the results into specs.json
+S=$(mktemp -d); for n in hatchback sedan suv pickup van taxi police ambulance fireengine townbus schoolbus wagon muscle; do mkdir -p $S/$n/physics; cp *.py $S/$n/physics/; (cd $S/$n/physics && python3 tune.py $n) & done; wait
+python3 tune.py coupe roadster; python3 tune2.py
 python3 - $S <<'P'
 import json,sys,glob
 p='../specs.json';J=json.load(open(p))
