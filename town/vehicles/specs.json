@@ -490,9 +490,799 @@
      85
     ],
     "reverse_top": 9.0
+   },
+   "shape": {
+    "triangles": [
+     34678,
+     4667,
+     469
+    ],
+    "length": 4.847,
+    "width": 2.001,
+    "height": 1.437,
+    "wheelbase": 2.8,
+    "track": 1.575,
+    "wheel_radius": 0.335,
+    "tyre_width": 0.215,
+    "seats": 4,
+    "seat_height": 0.5,
+    "ground_clearance": 0.17,
+    "front_axle_y": 1.4,
+    "rear_axle_y": -1.4,
+    "source": "usual mid-size sedans: 4.8 to 4.9 m long, 1.83 to 1.86 m wide without mirrors, 1.45 m high, 2.78 to 2.83 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -37,
+       37
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.7875,
+       -1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -37,
+       37
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.7875,
+       -1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.37,
+       0.42,
+       0.84
+      ],
+      "axis": [
+       0.0,
+       -0.91355,
+       0.40674
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -480,
+       480
+      ]
+     },
+     "door_fr": {
+      "pivot": [
+       0.8814,
+       0.78,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_fl": {
+      "pivot": [
+       -0.8814,
+       0.78,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_rr": {
+      "pivot": [
+       0.8821,
+       -0.3,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_rl": {
+      "pivot": [
+       -0.8821,
+       -0.3,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "trunk": {
+      "pivot": [
+       0.0,
+       -1.86,
+       0.99
+      ],
+      "axis": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       70
+      ]
+     },
+     "hood": {
+      "pivot": [
+       0.0,
+       1.05,
+       0.93
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       58
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.37,
+       -0.05,
+       0.5
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": true
+     },
+     {
+      "name": "front",
+      "point": [
+       0.37,
+       -0.05,
+       0.5
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_1",
+      "point": [
+       -0.353,
+       -0.88,
+       0.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_2",
+      "point": [
+       0.353,
+       -0.88,
+       0.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.544,
+       0.443,
+       0.891
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.196,
+       0.443,
+       0.891
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.26,
+       0.8,
+       0.32
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.53,
+       0.78,
+       0.29
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_fl"
+     },
+     {
+      "seat": "front",
+      "part": "door_fr"
+     },
+     {
+      "seat": "back_1",
+      "part": "door_rl"
+     },
+     {
+      "seat": "back_2",
+      "part": "door_rr"
+     }
+    ],
+    "stand": {
+     "left": [
+      -1.365,
+      0.05,
+      0.0
+     ],
+     "right": [
+      1.365,
+      0.05,
+      0.0
+     ]
+    }
    }
   },
   "wagon": {
+   "shape": {
+    "triangles": [
+     34314,
+     4585,
+     467
+    ],
+    "length": 4.842,
+    "width": 2.003,
+    "height": 1.479,
+    "wheelbase": 2.8,
+    "track": 1.575,
+    "wheel_radius": 0.335,
+    "tyre_width": 0.215,
+    "seats": 4,
+    "seat_height": 0.5,
+    "ground_clearance": 0.17,
+    "front_axle_y": 1.4,
+    "rear_axle_y": -1.4,
+    "source": "usual mid-size wagons: 4.7 to 4.85 m long, 1.76 to 1.85 m wide without mirrors, 1.47 to 1.53 m high with rails, 2.65 to 2.8 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -37,
+       37
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.7875,
+       -1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -37,
+       37
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.7875,
+       -1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.37,
+       0.42,
+       0.84
+      ],
+      "axis": [
+       0.0,
+       -0.91355,
+       0.40674
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -480,
+       480
+      ]
+     },
+     "door_fr": {
+      "pivot": [
+       0.8814,
+       0.78,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_fl": {
+      "pivot": [
+       -0.8814,
+       0.78,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_rr": {
+      "pivot": [
+       0.8821,
+       -0.3,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_rl": {
+      "pivot": [
+       -0.8821,
+       -0.3,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "hatch": {
+      "pivot": [
+       0.0,
+       -1.88,
+       1.4
+      ],
+      "axis": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       82
+      ]
+     },
+     "hood": {
+      "pivot": [
+       0.0,
+       1.05,
+       0.93
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       58
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.37,
+       -0.05,
+       0.5
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": true
+     },
+     {
+      "name": "front",
+      "point": [
+       0.37,
+       -0.05,
+       0.5
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_1",
+      "point": [
+       -0.353,
+       -0.88,
+       0.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_2",
+      "point": [
+       0.353,
+       -0.88,
+       0.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.544,
+       0.443,
+       0.891
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.196,
+       0.443,
+       0.891
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.26,
+       0.8,
+       0.32
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.53,
+       0.78,
+       0.29
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_fl"
+     },
+     {
+      "seat": "front",
+      "part": "door_fr"
+     },
+     {
+      "seat": "back_1",
+      "part": "door_rl"
+     },
+     {
+      "seat": "back_2",
+      "part": "door_rr"
+     }
+    ],
+    "stand": {
+     "left": [
+      -1.365,
+      0.05,
+      0.0
+     ],
+     "right": [
+      1.365,
+      0.05,
+      0.0
+     ]
+    }
+   },
    "physics": {
     "mass": 1839.02,
     "com": [
@@ -815,6 +1605,401 @@
      58
     ],
     "reverse_top": 9.0
+   },
+   "shape": {
+    "triangles": [
+     31932,
+     4240,
+     451
+    ],
+    "length": 4.035,
+    "width": 1.817,
+    "height": 1.394,
+    "wheelbase": 2.48,
+    "track": 1.45,
+    "wheel_radius": 0.295,
+    "tyre_width": 0.175,
+    "seats": 4,
+    "seat_height": 0.47,
+    "ground_clearance": 0.17,
+    "front_axle_y": 1.24,
+    "rear_axle_y": -1.24,
+    "source": "usual compacts of the period: 3.9 to 4.1 m long, 1.66 to 1.70 m wide without mirrors, 1.40 m high, 2.45 to 2.50 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       0.725,
+       1.24,
+       0.295
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -38,
+       38
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       0.725,
+       1.24,
+       0.295
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.725,
+       -1.24,
+       0.295
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -0.725,
+       1.24,
+       0.295
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -38,
+       38
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -0.725,
+       1.24,
+       0.295
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.725,
+       -1.24,
+       0.295
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.34,
+       0.345,
+       0.83
+      ],
+      "axis": [
+       0.0,
+       -0.90631,
+       0.42262
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -480,
+       480
+      ]
+     },
+     "door_fr": {
+      "pivot": [
+       0.8123,
+       0.74,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_fl": {
+      "pivot": [
+       -0.8123,
+       0.74,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_rr": {
+      "pivot": [
+       0.813,
+       -0.32,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_rl": {
+      "pivot": [
+       -0.813,
+       -0.32,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "hatch": {
+      "pivot": [
+       0.0,
+       -1.43,
+       1.34
+      ],
+      "axis": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       80
+      ]
+     },
+     "hood": {
+      "pivot": [
+       0.0,
+       1.0,
+       0.89
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       58
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.34,
+       -0.1,
+       0.47
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": true
+     },
+     {
+      "name": "front",
+      "point": [
+       0.34,
+       -0.1,
+       0.47
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_1",
+      "point": [
+       -0.319,
+       -0.84,
+       0.49
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_2",
+      "point": [
+       0.319,
+       -0.84,
+       0.49
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.509,
+       0.368,
+       0.879
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.171,
+       0.368,
+       0.879
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.23,
+       0.7,
+       0.31
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.5,
+       0.68,
+       0.28
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_fl"
+     },
+     {
+      "seat": "front",
+      "part": "door_fr"
+     },
+     {
+      "seat": "back_1",
+      "part": "door_rl"
+     },
+     {
+      "seat": "back_2",
+      "part": "door_rr"
+     }
+    ],
+    "stand": {
+     "left": [
+      -1.295,
+      0.0,
+      0.0
+     ],
+     "right": [
+      1.295,
+      0.0,
+      0.0
+     ]
+    }
    }
   },
   "suv": {
@@ -980,9 +2165,763 @@
      85
     ],
     "reverse_top": 9.0
+   },
+   "shape": {
+    "triangles": [
+     34747,
+     4663,
+     463
+    ],
+    "length": 4.696,
+    "width": 2.064,
+    "height": 1.686,
+    "wheelbase": 2.7,
+    "track": 1.6,
+    "wheel_radius": 0.365,
+    "tyre_width": 0.235,
+    "seats": 4,
+    "seat_height": 0.68,
+    "ground_clearance": 0.24,
+    "front_axle_y": 1.35,
+    "rear_axle_y": -1.35,
+    "source": "usual compact and mid-size crossovers: 4.6 to 4.8 m long, 1.83 to 1.88 m wide without mirrors, 1.68 to 1.75 m high, 2.66 to 2.75 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       0.8,
+       1.35,
+       0.365
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -36,
+       36
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       0.8,
+       1.35,
+       0.365
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.8,
+       -1.35,
+       0.365
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -0.8,
+       1.35,
+       0.365
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -36,
+       36
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -0.8,
+       1.35,
+       0.365
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.8,
+       -1.35,
+       0.365
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.38,
+       0.43,
+       0.985
+      ],
+      "axis": [
+       0.0,
+       -0.89879,
+       0.43837
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -480,
+       480
+      ]
+     },
+     "door_fr": {
+      "pivot": [
+       0.8954,
+       0.8,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_fl": {
+      "pivot": [
+       -0.8954,
+       0.8,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_rr": {
+      "pivot": [
+       0.896,
+       -0.29,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_rl": {
+      "pivot": [
+       -0.896,
+       -0.29,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "hatch": {
+      "pivot": [
+       0.0,
+       -1.8,
+       1.62
+      ],
+      "axis": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       84
+      ]
+     },
+     "hood": {
+      "pivot": [
+       0.0,
+       1.12,
+       1.045
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       56
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.38,
+       -0.06,
+       0.68
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": true
+     },
+     {
+      "name": "front",
+      "point": [
+       0.38,
+       -0.06,
+       0.68
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_1",
+      "point": [
+       -0.37,
+       -0.88,
+       0.7
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_2",
+      "point": [
+       0.37,
+       -0.88,
+       0.7
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.554,
+       0.454,
+       1.035
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.206,
+       0.454,
+       1.035
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.27,
+       0.82,
+       0.45
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.54,
+       0.8,
+       0.42
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_fl"
+     },
+     {
+      "seat": "front",
+      "part": "door_fr"
+     },
+     {
+      "seat": "back_1",
+      "part": "door_rl"
+     },
+     {
+      "seat": "back_2",
+      "part": "door_rr"
+     }
+    ],
+    "stand": {
+     "left": [
+      -1.38,
+      0.04,
+      0.0
+     ],
+     "right": [
+      1.38,
+      0.04,
+      0.0
+     ]
+    }
    }
   },
   "muscle": {
+   "shape": {
+    "triangles": [
+     33384,
+     4898,
+     587
+    ],
+    "length": 4.977,
+    "width": 1.921,
+    "height": 1.319,
+    "wheelbase": 2.84,
+    "track": 1.55,
+    "wheel_radius": 0.342,
+    "tyre_width": 0.235,
+    "seats": 4,
+    "seat_height": 0.43,
+    "ground_clearance": 0.19,
+    "front_axle_y": 1.42,
+    "rear_axle_y": -1.42,
+    "source": "usual big coupes of 1968 to 1973: 4.75 to 5.05 m long, 1.88 to 1.95 m wide without mirrors, 1.29 to 1.35 m high, 2.74 to 2.92 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       0.775,
+       1.42,
+       0.342
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -36,
+       36
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       0.775,
+       1.42,
+       0.342
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.775,
+       -1.42,
+       0.342
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -0.775,
+       1.42,
+       0.342
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -36,
+       36
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -0.775,
+       1.42,
+       0.342
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.775,
+       -1.42,
+       0.342
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.37,
+       0.26,
+       0.775
+      ],
+      "axis": [
+       0.0,
+       -0.91355,
+       0.40674
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -480,
+       480
+      ]
+     },
+     "door_fr": {
+      "pivot": [
+       0.8976,
+       0.58,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_fl": {
+      "pivot": [
+       -0.8976,
+       0.58,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "trunk": {
+      "pivot": [
+       0.0,
+       -1.95,
+       0.92
+      ],
+      "axis": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       70
+      ]
+     },
+     "hood": {
+      "pivot": [
+       0.0,
+       0.8,
+       0.87
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       55
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.37,
+       -0.2,
+       0.43
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": true
+     },
+     {
+      "name": "front",
+      "point": [
+       0.37,
+       -0.2,
+       0.43
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_1",
+      "point": [
+       -0.308,
+       -0.92,
+       0.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_2",
+      "point": [
+       0.308,
+       -0.92,
+       0.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.549,
+       0.283,
+       0.827
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.191,
+       0.283,
+       0.827
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.26,
+       0.68,
+       0.32
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.53,
+       0.66,
+       0.29
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_fl"
+     },
+     {
+      "seat": "front",
+      "part": "door_fr"
+     },
+     {
+      "seat": "back_1",
+      "part": "door_fl"
+     },
+     {
+      "seat": "back_2",
+      "part": "door_fr"
+     }
+    ],
+    "stand": {
+     "left": [
+      -1.405,
+      -0.1,
+      0.0
+     ],
+     "right": [
+      1.405,
+      -0.1,
+      0.0
+     ]
+    }
+   },
    "physics": {
     "mass": 1855.8,
     "com": [
@@ -1307,6 +3246,346 @@
      70
     ],
     "reverse_top": 9.0
+   },
+   "shape": {
+    "triangles": [
+     30085,
+     3889,
+     454
+    ],
+    "length": 5.684,
+    "width": 2.214,
+    "height": 1.857,
+    "wheelbase": 3.52,
+    "track": 1.68,
+    "wheel_radius": 0.39,
+    "tyre_width": 0.255,
+    "seats": 3,
+    "seat_height": 0.83,
+    "ground_clearance": 0.4,
+    "front_axle_y": 1.76,
+    "rear_axle_y": -1.76,
+    "source": "usual full-size regular cab long bed trucks of the 1990s and 2000s: 5.6 to 5.9 m long, 2.0 m wide without mirrors, 1.85 to 1.92 m high, 3.4 to 3.6 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       0.84,
+       1.76,
+       0.39
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -36,
+       36
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       0.84,
+       1.76,
+       0.39
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.84,
+       -1.76,
+       0.39
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -0.84,
+       1.76,
+       0.39
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -36,
+       36
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -0.84,
+       1.76,
+       0.39
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.84,
+       -1.76,
+       0.39
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.4,
+       0.6,
+       1.13
+      ],
+      "axis": [
+       0.0,
+       -0.86603,
+       0.5
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -480,
+       480
+      ]
+     },
+     "door_fr": {
+      "pivot": [
+       0.9551,
+       0.96,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_fl": {
+      "pivot": [
+       -0.9551,
+       0.96,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "tailgate": {
+      "pivot": [
+       0.0,
+       -2.86,
+       0.735
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       90
+      ]
+     },
+     "hood": {
+      "pivot": [
+       0.0,
+       1.13,
+       1.2
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       55
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.42,
+       0.02,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "truck",
+      "driver": true
+     },
+     {
+      "name": "middle",
+      "point": [
+       0.06,
+       0.02,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "truck",
+      "driver": false
+     },
+     {
+      "name": "front",
+      "point": [
+       0.48,
+       0.02,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "truck",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.579,
+       0.628,
+       1.179
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.221,
+       0.628,
+       1.179
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.29,
+       1.02,
+       0.59
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.56,
+       1.0,
+       0.56
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_fl"
+     },
+     {
+      "seat": "front",
+      "part": "door_fr"
+     },
+     {
+      "seat": "middle",
+      "part": "door_fr"
+     }
+    ],
+    "stand": {
+     "left": [
+      -1.44,
+      0.12,
+      0.0
+     ],
+     "right": [
+      1.44,
+      0.12,
+      0.0
+     ]
+    }
    }
   },
   "van": {
@@ -1470,6 +3749,391 @@
      70
     ],
     "reverse_top": 9.0
+   },
+   "shape": {
+    "triangles": [
+     31066,
+     3860,
+     487
+    ],
+    "length": 5.947,
+    "width": 2.376,
+    "height": 2.539,
+    "wheelbase": 3.66,
+    "track": 1.74,
+    "wheel_radius": 0.36,
+    "tyre_width": 0.235,
+    "seats": 2,
+    "seat_height": 0.93,
+    "ground_clearance": 0.26,
+    "front_axle_y": 1.83,
+    "rear_axle_y": -1.83,
+    "source": "usual full-size high-roof vans: 5.9 to 6.0 m long, 2.02 to 2.06 m wide without mirrors, 2.5 to 2.7 m high, 3.66 to 3.75 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       0.87,
+       1.83,
+       0.36
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -38,
+       38
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       0.87,
+       1.83,
+       0.36
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.87,
+       -1.83,
+       0.36
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -0.87,
+       1.83,
+       0.36
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -38,
+       38
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -0.87,
+       1.83,
+       0.36
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.87,
+       -1.83,
+       0.36
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.46,
+       1.32,
+       1.24
+      ],
+      "axis": [
+       0.0,
+       -0.78801,
+       0.61566
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -480,
+       480
+      ]
+     },
+     "door_fr": {
+      "pivot": [
+       0.973,
+       1.6,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_fl": {
+      "pivot": [
+       -0.973,
+       1.6,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_sr": {
+      "pivot": [
+       0.97,
+       -0.03,
+       0.8
+      ],
+      "axis": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "slide",
+      "lim": [
+       0,
+       1.22
+      ],
+      "out": [
+       0.1,
+       0,
+       0
+      ]
+     },
+     "door_sl": {
+      "pivot": [
+       -0.97,
+       -0.03,
+       0.8
+      ],
+      "axis": [
+       -0.0,
+       -1.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "slide",
+      "lim": [
+       0,
+       1.22
+      ],
+      "out": [
+       -0.1,
+       0,
+       0
+      ]
+     },
+     "back_r": {
+      "pivot": [
+       0.93,
+       -3.09,
+       1.2
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -170,
+       0
+      ]
+     },
+     "back_l": {
+      "pivot": [
+       -0.93,
+       -3.09,
+       1.2
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       170
+      ]
+     },
+     "hood": {
+      "pivot": [
+       0.0,
+       2.13,
+       1.2
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       50
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.46,
+       0.84,
+       0.93
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "truck",
+      "driver": true
+     },
+     {
+      "name": "front",
+      "point": [
+       0.46,
+       0.84,
+       0.93
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "truck",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.648,
+       1.357,
+       1.287
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.272,
+       1.357,
+       1.287
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.35,
+       1.78,
+       0.61
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.62,
+       1.76,
+       0.58
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_fl"
+     },
+     {
+      "seat": "front",
+      "part": "door_fr"
+     }
+    ],
+    "stand": {
+     "left": [
+      -1.47,
+      0.94,
+      0.0
+     ],
+     "right": [
+      1.47,
+      0.94,
+      0.0
+     ]
+    }
    }
   },
   "taxi": {
@@ -1628,6 +4292,401 @@
      80
     ],
     "reverse_top": 9.0
+   },
+   "shape": {
+    "triangles": [
+     34792,
+     4457,
+     487
+    ],
+    "length": 4.846,
+    "width": 2.001,
+    "height": 1.582,
+    "wheelbase": 2.8,
+    "track": 1.575,
+    "wheel_radius": 0.335,
+    "tyre_width": 0.215,
+    "seats": 4,
+    "seat_height": 0.5,
+    "ground_clearance": 0.17,
+    "front_axle_y": 1.4,
+    "rear_axle_y": -1.4,
+    "source": "usual mid-size sedans: 4.8 to 4.9 m long, 1.83 to 1.86 m wide without mirrors, 1.45 m high plus the roof sign",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -37,
+       37
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.7875,
+       -1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -37,
+       37
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.7875,
+       -1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.37,
+       0.42,
+       0.84
+      ],
+      "axis": [
+       0.0,
+       -0.91355,
+       0.40674
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -480,
+       480
+      ]
+     },
+     "door_fr": {
+      "pivot": [
+       0.8814,
+       0.78,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_fl": {
+      "pivot": [
+       -0.8814,
+       0.78,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_rr": {
+      "pivot": [
+       0.8821,
+       -0.3,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_rl": {
+      "pivot": [
+       -0.8821,
+       -0.3,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "trunk": {
+      "pivot": [
+       0.0,
+       -1.86,
+       0.99
+      ],
+      "axis": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       70
+      ]
+     },
+     "hood": {
+      "pivot": [
+       0.0,
+       1.05,
+       0.93
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       58
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.37,
+       -0.05,
+       0.5
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": true
+     },
+     {
+      "name": "front",
+      "point": [
+       0.37,
+       -0.05,
+       0.5
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_1",
+      "point": [
+       -0.353,
+       -0.88,
+       0.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_2",
+      "point": [
+       0.353,
+       -0.88,
+       0.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.544,
+       0.443,
+       0.891
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.196,
+       0.443,
+       0.891
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.26,
+       0.8,
+       0.32
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.53,
+       0.78,
+       0.29
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_fl"
+     },
+     {
+      "seat": "front",
+      "part": "door_fr"
+     },
+     {
+      "seat": "back_1",
+      "part": "door_rl"
+     },
+     {
+      "seat": "back_2",
+      "part": "door_rr"
+     }
+    ],
+    "stand": {
+     "left": [
+      -1.365,
+      0.05,
+      0.0
+     ],
+     "right": [
+      1.365,
+      0.05,
+      0.0
+     ]
+    }
    }
   },
   "police": {
@@ -1791,6 +4850,401 @@
      100
     ],
     "reverse_top": 9.0
+   },
+   "shape": {
+    "triangles": [
+     34916,
+     4677,
+     531
+    ],
+    "length": 4.943,
+    "width": 2.001,
+    "height": 1.544,
+    "wheelbase": 2.8,
+    "track": 1.575,
+    "wheel_radius": 0.335,
+    "tyre_width": 0.215,
+    "seats": 4,
+    "seat_height": 0.5,
+    "ground_clearance": 0.17,
+    "front_axle_y": 1.4,
+    "rear_axle_y": -1.4,
+    "source": "usual police sedans: 4.8 to 5.1 m long, 1.83 to 1.93 m wide without mirrors, 1.45 m high plus 0.1 m of light bar",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -38,
+       38
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.7875,
+       -1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -38,
+       38
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -0.7875,
+       1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.7875,
+       -1.4,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.37,
+       0.42,
+       0.84
+      ],
+      "axis": [
+       0.0,
+       -0.91355,
+       0.40674
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -480,
+       480
+      ]
+     },
+     "door_fr": {
+      "pivot": [
+       0.8814,
+       0.78,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_fl": {
+      "pivot": [
+       -0.8814,
+       0.78,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_rr": {
+      "pivot": [
+       0.8821,
+       -0.3,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_rl": {
+      "pivot": [
+       -0.8821,
+       -0.3,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "trunk": {
+      "pivot": [
+       0.0,
+       -1.86,
+       0.99
+      ],
+      "axis": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       70
+      ]
+     },
+     "hood": {
+      "pivot": [
+       0.0,
+       1.05,
+       0.93
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       58
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.37,
+       -0.05,
+       0.5
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": true
+     },
+     {
+      "name": "front",
+      "point": [
+       0.37,
+       -0.05,
+       0.5
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_1",
+      "point": [
+       -0.353,
+       -0.88,
+       0.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "back_2",
+      "point": [
+       0.353,
+       -0.88,
+       0.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.544,
+       0.443,
+       0.891
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.196,
+       0.443,
+       0.891
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.26,
+       0.8,
+       0.32
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.53,
+       0.78,
+       0.29
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_fl"
+     },
+     {
+      "seat": "front",
+      "part": "door_fr"
+     },
+     {
+      "seat": "back_1",
+      "part": "door_rl"
+     },
+     {
+      "seat": "back_2",
+      "part": "door_rr"
+     }
+    ],
+    "stand": {
+     "left": [
+      -1.365,
+      0.05,
+      0.0
+     ],
+     "right": [
+      1.365,
+      0.05,
+      0.0
+     ]
+    }
    }
   },
   "ambulance": {
@@ -1954,9 +5408,954 @@
      70
     ],
     "reverse_top": 9.0
+   },
+   "shape": {
+    "triangles": [
+     34652,
+     4646,
+     575
+    ],
+    "length": 5.947,
+    "width": 2.376,
+    "height": 2.672,
+    "wheelbase": 3.66,
+    "track": 1.74,
+    "wheel_radius": 0.36,
+    "tyre_width": 0.235,
+    "seats": 3,
+    "seat_height": 0.93,
+    "ground_clearance": 0.26,
+    "front_axle_y": 1.83,
+    "rear_axle_y": -1.83,
+    "source": "usual high-roof van ambulances: 5.9 to 6.0 m long, 2.02 to 2.06 m wide without mirrors, 2.65 to 2.85 m high with lights, 3.66 to 3.75 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       0.87,
+       1.83,
+       0.36
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -38,
+       38
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       0.87,
+       1.83,
+       0.36
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.87,
+       -1.83,
+       0.36
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -0.87,
+       1.83,
+       0.36
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -38,
+       38
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -0.87,
+       1.83,
+       0.36
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.87,
+       -1.83,
+       0.36
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.46,
+       1.32,
+       1.24
+      ],
+      "axis": [
+       0.0,
+       -0.78801,
+       0.61566
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -480,
+       480
+      ]
+     },
+     "door_fr": {
+      "pivot": [
+       0.973,
+       1.6,
+       0.6
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_fl": {
+      "pivot": [
+       -0.973,
+       1.6,
+       0.6
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       66
+      ]
+     },
+     "door_sr": {
+      "pivot": [
+       0.97,
+       -0.03,
+       0.8
+      ],
+      "axis": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "slide",
+      "lim": [
+       0,
+       1.22
+      ],
+      "out": [
+       0.1,
+       0,
+       0
+      ]
+     },
+     "door_sl": {
+      "pivot": [
+       -0.97,
+       -0.03,
+       0.8
+      ],
+      "axis": [
+       -0.0,
+       -1.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "slide",
+      "lim": [
+       0,
+       1.22
+      ],
+      "out": [
+       -0.1,
+       0,
+       0
+      ]
+     },
+     "back_r": {
+      "pivot": [
+       0.93,
+       -3.09,
+       1.2
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -170,
+       0
+      ]
+     },
+     "back_l": {
+      "pivot": [
+       -0.93,
+       -3.09,
+       1.2
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       170
+      ]
+     },
+     "hood": {
+      "pivot": [
+       0.0,
+       2.13,
+       1.2
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       50
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.46,
+       0.84,
+       0.93
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "truck",
+      "driver": true
+     },
+     {
+      "name": "front",
+      "point": [
+       0.46,
+       0.84,
+       0.93
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "truck",
+      "driver": false
+     },
+     {
+      "name": "medic",
+      "point": [
+       0.6,
+       -1.42,
+       1.02
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "truck",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.648,
+       1.357,
+       1.287
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.272,
+       1.357,
+       1.287
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.35,
+       1.78,
+       0.61
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.62,
+       1.76,
+       0.58
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_fl"
+     },
+     {
+      "seat": "front",
+      "part": "door_fr"
+     },
+     {
+      "seat": "medic",
+      "part": "door_sr"
+     }
+    ],
+    "stand": {
+     "left": [
+      -1.47,
+      0.94,
+      0.0
+     ],
+     "right": [
+      1.47,
+      0.94,
+      0.0
+     ]
+    }
    }
   },
   "fireengine": {
+   "shape": {
+    "triangles": [
+     38635,
+     6863,
+     749
+    ],
+    "length": 9.88,
+    "width": 3.01,
+    "height": 3.155,
+    "wheelbase": 5.0,
+    "track": 2.08,
+    "wheel_radius": 0.52,
+    "tyre_width": 0.3,
+    "seats": 6,
+    "seat_height": 1.52,
+    "ground_clearance": 0.5,
+    "front_axle_y": 2.5,
+    "rear_axle_y": -2.5,
+    "source": "usual pumpers: 9.1 to 10.1 m long, 2.49 to 2.54 m wide without mirrors, 3.0 to 3.3 m high, 4.7 to 5.3 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       1.04,
+       2.5,
+       0.52
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -42,
+       42
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       1.04,
+       2.5,
+       0.52
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.902,
+       -2.5,
+       0.52
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -1.04,
+       2.5,
+       0.52
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -42,
+       42
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -1.04,
+       2.5,
+       0.52
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.902,
+       -2.5,
+       0.52
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.68,
+       3.88,
+       1.74
+      ],
+      "axis": [
+       0.0,
+       -0.64279,
+       0.76604
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -720,
+       720
+      ]
+     },
+     "door_fr": {
+      "pivot": [
+       1.2157,
+       4.0198,
+       1.64
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       72
+      ]
+     },
+     "door_rr": {
+      "pivot": [
+       1.2289,
+       2.02,
+       1.64
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       72
+      ]
+     },
+     "door_fl": {
+      "pivot": [
+       -1.2157,
+       4.0198,
+       1.64
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       72
+      ]
+     },
+     "door_rl": {
+      "pivot": [
+       -1.2289,
+       2.02,
+       1.64
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       72
+      ]
+     },
+     "locker_a_r": {
+      "pivot": [
+       1.23,
+       0.1,
+       1.43
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       100
+      ]
+     },
+     "locker_a_l": {
+      "pivot": [
+       -1.23,
+       0.1,
+       1.43
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       100
+      ]
+     },
+     "locker_b_r": {
+      "pivot": [
+       1.23,
+       -2.5,
+       2.18
+      ],
+      "axis": [
+       -0.0,
+       -1.0,
+       -0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       100
+      ]
+     },
+     "locker_b_l": {
+      "pivot": [
+       -1.23,
+       -2.5,
+       2.18
+      ],
+      "axis": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       100
+      ]
+     },
+     "locker_c_r": {
+      "pivot": [
+       1.23,
+       -3.24,
+       1.43
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       100
+      ]
+     },
+     "locker_c_l": {
+      "pivot": [
+       -1.23,
+       -3.24,
+       1.43
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       100
+      ]
+     },
+     "locker_back": {
+      "pivot": [
+       0.0,
+       -4.42,
+       1.72
+      ],
+      "axis": [
+       -1.0,
+       -0.0,
+       -0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       100
+      ]
+     },
+     "deck_gun": {
+      "pivot": [
+       0.0,
+       0.52,
+       2.62
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -170,
+       170
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.68,
+       3.28,
+       1.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "truck",
+      "driver": true
+     },
+     {
+      "name": "front",
+      "point": [
+       0.68,
+       3.28,
+       1.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "crew_1",
+      "point": [
+       -0.84,
+       1.42,
+       1.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "crew_2",
+      "point": [
+       -0.28,
+       1.42,
+       1.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "crew_3",
+      "point": [
+       0.28,
+       1.42,
+       1.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "crew_4",
+      "point": [
+       0.84,
+       1.42,
+       1.52
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.892,
+       3.828,
+       1.697
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.469,
+       3.828,
+       1.697
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.56,
+       4.02,
+       1.09
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.85,
+       3.99,
+       1.09
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_fl"
+     },
+     {
+      "seat": "front",
+      "part": "door_fr"
+     },
+     {
+      "seat": "crew_1",
+      "part": "door_rl"
+     },
+     {
+      "seat": "crew_2",
+      "part": "door_rl"
+     },
+     {
+      "seat": "crew_3",
+      "part": "door_rr"
+     },
+     {
+      "seat": "crew_4",
+      "part": "door_rr"
+     }
+    ],
+    "stand": {
+     "left": [
+      -1.8,
+      3.5,
+      0
+     ],
+     "right": [
+      1.8,
+      3.5,
+      0
+     ]
+    }
+   },
    "physics": {
     "mass": 20411.5,
     "com": [
@@ -2119,6 +6518,863 @@
    }
   },
   "townbus": {
+   "shape": {
+    "triangles": [
+     32959,
+     4112,
+     639
+    ],
+    "length": 12.507,
+    "width": 3.07,
+    "height": 3.358,
+    "wheelbase": 7.1,
+    "track": 2.16,
+    "wheel_radius": 0.485,
+    "tyre_width": 0.285,
+    "seats": 38,
+    "seat_height": 0.92,
+    "ground_clearance": 0.26,
+    "front_axle_y": 3.55,
+    "rear_axle_y": -3.55,
+    "source": "usual 40-foot low-floor buses: 12.2 to 12.5 m long, 2.59 m wide without mirrors, 3.1 to 3.3 m high, 7.1 to 7.2 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       1.08,
+       3.55,
+       0.485
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -48,
+       48
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       1.08,
+       3.55,
+       0.485
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.9579,
+       -3.55,
+       0.485
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -1.08,
+       3.55,
+       0.485
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -48,
+       48
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -1.08,
+       3.55,
+       0.485
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.9579,
+       -3.55,
+       0.485
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.62,
+       4.8,
+       1.19
+      ],
+      "axis": [
+       0.0,
+       -0.46947,
+       0.88295
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -720,
+       720
+      ]
+     },
+     "door_f1": {
+      "pivot": [
+       1.26,
+       5.24,
+       1.4
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       88
+      ]
+     },
+     "door_f2": {
+      "pivot": [
+       1.26,
+       4.2,
+       1.4
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -88,
+       0
+      ]
+     },
+     "door_m1": {
+      "pivot": [
+       1.26,
+       -0.06,
+       1.4
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       88
+      ]
+     },
+     "door_m2": {
+      "pivot": [
+       1.26,
+       -1.32,
+       1.4
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -88,
+       0
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.62,
+       4.22,
+       0.92
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "truck",
+      "driver": true
+     },
+     {
+      "name": "seat_1",
+      "point": [
+       -0.995,
+       2.55,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_2",
+      "point": [
+       -0.565,
+       2.55,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_3",
+      "point": [
+       -0.995,
+       1.75,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_4",
+      "point": [
+       -0.565,
+       1.75,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_5",
+      "point": [
+       -0.995,
+       0.95,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_6",
+      "point": [
+       -0.565,
+       0.95,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_7",
+      "point": [
+       -0.995,
+       0.15,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_8",
+      "point": [
+       -0.565,
+       0.15,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_9",
+      "point": [
+       0.565,
+       2.55,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_10",
+      "point": [
+       0.995,
+       2.55,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_11",
+      "point": [
+       0.565,
+       1.75,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_12",
+      "point": [
+       0.995,
+       1.75,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_13",
+      "point": [
+       0.565,
+       0.95,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_14",
+      "point": [
+       0.995,
+       0.95,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_15",
+      "point": [
+       -0.995,
+       -0.75,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_16",
+      "point": [
+       -0.565,
+       -0.75,
+       0.83
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_17",
+      "point": [
+       -0.995,
+       -2.62,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_18",
+      "point": [
+       -0.565,
+       -2.62,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_19",
+      "point": [
+       0.565,
+       -2.62,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_20",
+      "point": [
+       0.995,
+       -2.62,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_21",
+      "point": [
+       -0.995,
+       -3.45,
+       1.42
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_22",
+      "point": [
+       -0.565,
+       -3.45,
+       1.42
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_23",
+      "point": [
+       0.565,
+       -3.45,
+       1.42
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_24",
+      "point": [
+       0.995,
+       -3.45,
+       1.42
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_25",
+      "point": [
+       -0.995,
+       -4.28,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_26",
+      "point": [
+       -0.565,
+       -4.28,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_27",
+      "point": [
+       0.565,
+       -4.28,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_28",
+      "point": [
+       0.995,
+       -4.28,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_29",
+      "point": [
+       -0.995,
+       -5.1,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_30",
+      "point": [
+       -0.565,
+       -5.1,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_31",
+      "point": [
+       0.565,
+       -5.1,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_32",
+      "point": [
+       0.995,
+       -5.1,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_33",
+      "point": [
+       -0.94,
+       -5.98,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_34",
+      "point": [
+       -0.47,
+       -5.98,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_35",
+      "point": [
+       0.0,
+       -5.98,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_36",
+      "point": [
+       0.47,
+       -5.98,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_37",
+      "point": [
+       0.94,
+       -5.98,
+       1.25
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.832,
+       4.74,
+       1.158
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.408,
+       4.74,
+       1.158
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.5,
+       5.02,
+       0.42
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.79,
+       4.99,
+       0.42
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_f1"
+     }
+    ],
+    "stand": {
+     "right": [
+      1.75,
+      4.7,
+      0
+     ],
+     "left": [
+      -1.75,
+      4.7,
+      0
+     ]
+    }
+   },
    "physics": {
     "mass": 15766.8,
     "com": [
@@ -2282,6 +7538,1004 @@
    }
   },
   "schoolbus": {
+   "shape": {
+    "triangles": [
+     34116,
+     5066,
+     682
+    ],
+    "length": 11.431,
+    "width": 2.99,
+    "height": 3.198,
+    "wheelbase": 6.8,
+    "track": 2.06,
+    "wheel_radius": 0.5,
+    "tyre_width": 0.27,
+    "seats": 45,
+    "seat_height": 1.46,
+    "ground_clearance": 0.46,
+    "front_axle_y": 3.4,
+    "rear_axle_y": -3.4,
+    "source": "usual full-size school buses with a hood: 10.8 to 11.8 m long, 2.44 m wide without mirrors, 3.0 to 3.3 m high, 6.4 to 7.0 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "hub_fr": {
+      "pivot": [
+       1.03,
+       3.4,
+       0.5
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -45,
+       45
+      ]
+     },
+     "wheel_fr": {
+      "pivot": [
+       1.03,
+       3.4,
+       0.5
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fr",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rr": {
+      "pivot": [
+       0.9038,
+       -3.4,
+       0.5
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "hub_fl": {
+      "pivot": [
+       -1.03,
+       3.4,
+       0.5
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -45,
+       45
+      ]
+     },
+     "wheel_fl": {
+      "pivot": [
+       -1.03,
+       3.4,
+       0.5
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "hub_fl",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_rl": {
+      "pivot": [
+       -0.9038,
+       -3.4,
+       0.5
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "steering": {
+      "pivot": [
+       -0.66,
+       2.32,
+       1.72
+      ],
+      "axis": [
+       0.0,
+       -0.52992,
+       0.84805
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -720,
+       720
+      ]
+     },
+     "hood": {
+      "pivot": [
+       0.0,
+       4.32,
+       0.7
+      ],
+      "axis": [
+       -1.0,
+       -0.0,
+       -0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       60
+      ]
+     },
+     "door_f1": {
+      "pivot": [
+       1.2,
+       2.4,
+       1.5
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       86
+      ]
+     },
+     "door_f2": {
+      "pivot": [
+       1.2,
+       1.62,
+       1.5
+      ],
+      "axis": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -86,
+       0
+      ]
+     },
+     "door_back": {
+      "pivot": [
+       0.45,
+       -6.62,
+       1.8
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       95
+      ]
+     },
+     "gate": {
+      "pivot": [
+       1.1,
+       4.6,
+       0.64
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       90
+      ]
+     },
+     "stop_sign": {
+      "pivot": [
+       -1.25,
+       2.21,
+       1.4
+      ],
+      "axis": [
+       -0.0,
+       -0.0,
+       -1.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       90
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "driver",
+      "point": [
+       -0.66,
+       1.8,
+       1.46
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "truck",
+      "driver": true
+     },
+     {
+      "name": "seat_1",
+      "point": [
+       0.905,
+       0.98,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_2",
+      "point": [
+       0.425,
+       0.98,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_3",
+      "point": [
+       -0.905,
+       0.98,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_4",
+      "point": [
+       -0.425,
+       0.98,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_5",
+      "point": [
+       0.905,
+       0.305,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_6",
+      "point": [
+       0.425,
+       0.305,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_7",
+      "point": [
+       -0.905,
+       0.305,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_8",
+      "point": [
+       -0.425,
+       0.305,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_9",
+      "point": [
+       0.905,
+       -0.37,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_10",
+      "point": [
+       0.425,
+       -0.37,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_11",
+      "point": [
+       -0.905,
+       -0.37,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_12",
+      "point": [
+       -0.425,
+       -0.37,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_13",
+      "point": [
+       0.905,
+       -1.045,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_14",
+      "point": [
+       0.425,
+       -1.045,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_15",
+      "point": [
+       -0.905,
+       -1.045,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_16",
+      "point": [
+       -0.425,
+       -1.045,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_17",
+      "point": [
+       0.905,
+       -1.72,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_18",
+      "point": [
+       0.425,
+       -1.72,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_19",
+      "point": [
+       -0.905,
+       -1.72,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_20",
+      "point": [
+       -0.425,
+       -1.72,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_21",
+      "point": [
+       0.905,
+       -2.395,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_22",
+      "point": [
+       0.425,
+       -2.395,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_23",
+      "point": [
+       -0.905,
+       -2.395,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_24",
+      "point": [
+       -0.425,
+       -2.395,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_25",
+      "point": [
+       0.905,
+       -3.07,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_26",
+      "point": [
+       0.425,
+       -3.07,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_27",
+      "point": [
+       -0.905,
+       -3.07,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_28",
+      "point": [
+       -0.425,
+       -3.07,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_29",
+      "point": [
+       0.905,
+       -3.745,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_30",
+      "point": [
+       0.425,
+       -3.745,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_31",
+      "point": [
+       -0.905,
+       -3.745,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_32",
+      "point": [
+       -0.425,
+       -3.745,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_33",
+      "point": [
+       0.905,
+       -4.42,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_34",
+      "point": [
+       0.425,
+       -4.42,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_35",
+      "point": [
+       -0.905,
+       -4.42,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_36",
+      "point": [
+       -0.425,
+       -4.42,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_37",
+      "point": [
+       0.905,
+       -5.095,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_38",
+      "point": [
+       0.425,
+       -5.095,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_39",
+      "point": [
+       -0.905,
+       -5.095,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_40",
+      "point": [
+       -0.425,
+       -5.095,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_41",
+      "point": [
+       0.905,
+       -5.77,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_42",
+      "point": [
+       0.425,
+       -5.77,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_43",
+      "point": [
+       -0.905,
+       -5.77,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     },
+     {
+      "name": "seat_44",
+      "point": [
+       -0.425,
+       -5.77,
+       1.44
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "chair",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.872,
+       2.263,
+       1.684
+      ],
+      "part": "steering"
+     },
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.449,
+       2.263,
+       1.684
+      ],
+      "part": "steering"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "driver",
+      "point": [
+       -0.54,
+       2.5,
+       1.02
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "driver",
+      "point": [
+       -0.83,
+       2.47,
+       1.02
+      ],
+      "part": "body"
+     }
+    ],
+    "doors": [
+     {
+      "seat": "driver",
+      "part": "door_f1"
+     }
+    ],
+    "stand": {
+     "right": [
+      1.75,
+      2.0,
+      0
+     ],
+     "left": [
+      -1.8,
+      2.0,
+      0
+     ]
+    }
+   },
    "physics": {
     "mass": 12609.8,
     "com": [
@@ -2444,6 +8698,276 @@
    }
   },
   "motorcycle": {
+   "shape": {
+    "triangles": [
+     17963,
+     2688,
+     286
+    ],
+    "length": 2.085,
+    "width": 0.82,
+    "height": 1.278,
+    "wheelbase": 1.45,
+    "track": 0,
+    "wheel_radius": 0.318,
+    "wheel_radius_front": 0.315,
+    "tyre_width": 0.145,
+    "tyre_width_front": 0.115,
+    "seats": 2,
+    "seat_height": 0.79,
+    "head_angle": 63.5,
+    "trail": 0.1068,
+    "fork_travel": 0.12,
+    "ground_clearance": 0.16,
+    "source": "usual standards of the 1990s: 2.1 to 2.2 m long, 0.75 to 0.80 m wide, seat 0.78 to 0.80 m high, 1.43 to 1.47 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "steer": {
+      "pivot": [
+       0.0,
+       0.4616,
+       0.7424
+      ],
+      "axis": [
+       0.0,
+       -0.4462,
+       0.89493
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -38,
+       38
+      ]
+     },
+     "fork_lower": {
+      "pivot": [
+       0.0,
+       0.725,
+       0.315
+      ],
+      "axis": [
+       0.0,
+       -0.4462,
+       0.89493
+      ],
+      "parent": "steer",
+      "kind": "slide",
+      "lim": [
+       0,
+       0.12
+      ]
+     },
+     "wheel_f": {
+      "pivot": [
+       0.0,
+       0.725,
+       0.315
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "fork_lower",
+      "kind": "spin",
+      "lim": null
+     },
+     "swing": {
+      "pivot": [
+       0.0,
+       -0.235,
+       0.375
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -8,
+       14
+      ]
+     },
+     "wheel_r": {
+      "pivot": [
+       0.0,
+       -0.725,
+       0.318
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "swing",
+      "kind": "spin",
+      "lim": null
+     },
+     "stand": {
+      "pivot": [
+       -0.13,
+       -0.1,
+       0.27
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       95
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "rider",
+      "point": [
+       0.0,
+       -0.23,
+       0.79
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "ride",
+      "driver": true
+     },
+     {
+      "name": "pillion",
+      "point": [
+       0.0,
+       -0.56,
+       0.835
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "ride",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "rider",
+      "point": [
+       -0.325,
+       0.285,
+       1.035
+      ],
+      "part": "steer"
+     },
+     {
+      "name": "right",
+      "seat": "rider",
+      "point": [
+       0.325,
+       0.285,
+       1.035
+      ],
+      "part": "steer"
+     },
+     {
+      "name": "left",
+      "seat": "pillion",
+      "point": [
+       -0.13,
+       -0.72,
+       0.8
+      ],
+      "part": "body"
+     },
+     {
+      "name": "right",
+      "seat": "pillion",
+      "point": [
+       0.13,
+       -0.72,
+       0.8
+      ],
+      "part": "body"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "rider",
+      "point": [
+       0.25,
+       -0.1,
+       0.335
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "rider",
+      "point": [
+       -0.25,
+       -0.1,
+       0.335
+      ],
+      "part": "body"
+     },
+     {
+      "name": "right",
+      "seat": "pillion",
+      "point": [
+       0.25,
+       -0.42,
+       0.43
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "pillion",
+      "point": [
+       -0.25,
+       -0.42,
+       0.43
+      ],
+      "part": "body"
+     }
+    ],
+    "stand": {
+     "left": [
+      -0.5,
+      -0.23,
+      0
+     ],
+     "right": [
+      0.5,
+      -0.23,
+      0
+     ]
+    }
+   },
    "physics": {
     "load_fall": 0.08,
     "shape": 1.42,
@@ -2560,6 +9084,221 @@
    }
   },
   "dirtbike": {
+   "shape": {
+    "triangles": [
+     16782,
+     2419,
+     298
+    ],
+    "length": 2.23,
+    "width": 0.859,
+    "height": 1.42,
+    "wheelbase": 1.46,
+    "track": 0,
+    "wheel_radius": 0.335,
+    "wheel_radius_front": 0.347,
+    "tyre_width": 0.12,
+    "tyre_width_front": 0.085,
+    "seats": 1,
+    "seat_height": 0.915,
+    "head_angle": 62.5,
+    "trail": 0.1355,
+    "fork_travel": 0.27,
+    "ground_clearance": 0.32,
+    "source": "usual 250 enduro machines: 2.1 to 2.2 m long, 0.80 to 0.84 m wide, 1.2 to 1.28 m high at the bars (mirrors stand 0.15 to 0.2 m higher), seat 0.89 to 0.95 m, 1.42 to 1.48 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "steer": {
+      "pivot": [
+       0.0,
+       0.4082,
+       0.8785
+      ],
+      "axis": [
+       0.0,
+       -0.46175,
+       0.88701
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -44,
+       44
+      ]
+     },
+     "fork_lower": {
+      "pivot": [
+       0.0,
+       0.73,
+       0.347
+      ],
+      "axis": [
+       0.0,
+       -0.46175,
+       0.88701
+      ],
+      "parent": "steer",
+      "kind": "slide",
+      "lim": [
+       0,
+       0.27
+      ]
+     },
+     "wheel_f": {
+      "pivot": [
+       0.0,
+       0.73,
+       0.347
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "fork_lower",
+      "kind": "spin",
+      "lim": null
+     },
+     "swing": {
+      "pivot": [
+       0.0,
+       -0.2,
+       0.43
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -8,
+       14
+      ]
+     },
+     "wheel_r": {
+      "pivot": [
+       0.0,
+       -0.73,
+       0.335
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "swing",
+      "kind": "spin",
+      "lim": null
+     },
+     "stand": {
+      "pivot": [
+       -0.1,
+       -0.1,
+       0.38
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       100
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "rider",
+      "point": [
+       0.0,
+       -0.2,
+       0.915
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "ride",
+      "driver": true
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "rider",
+      "point": [
+       -0.345,
+       0.235,
+       1.205
+      ],
+      "part": "steer"
+     },
+     {
+      "name": "right",
+      "seat": "rider",
+      "point": [
+       0.345,
+       0.235,
+       1.205
+      ],
+      "part": "steer"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "rider",
+      "point": [
+       0.21,
+       -0.1,
+       0.375
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "rider",
+      "point": [
+       -0.21,
+       -0.1,
+       0.375
+      ],
+      "part": "body"
+     }
+    ],
+    "stand": {
+     "left": [
+      -0.5,
+      -0.2,
+      0
+     ],
+     "right": [
+      0.5,
+      -0.2,
+      0
+     ]
+    }
+   },
    "physics": {
     "load_fall": 0.08,
     "shape": 1.42,
@@ -2677,6 +9416,294 @@
    }
   },
   "scooter": {
+   "shape": {
+    "triangles": [
+     14435,
+     2055,
+     298
+    ],
+    "length": 1.919,
+    "width": 0.76,
+    "height": 1.253,
+    "wheelbase": 1.28,
+    "track": 0,
+    "wheel_radius": 0.222,
+    "wheel_radius_front": 0.222,
+    "tyre_width": 0.1,
+    "tyre_width_front": 0.095,
+    "seats": 2,
+    "seat_height": 0.775,
+    "head_angle": 63,
+    "trail": 0.0738,
+    "fork_travel": 0.07,
+    "ground_clearance": 0.13,
+    "source": "usual small scooters: 1.75 to 1.90 m long, 0.68 to 0.74 m wide, seat 0.76 to 0.79 m high, 1.25 to 1.33 m wheelbase",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "steer": {
+      "pivot": [
+       0.0,
+       0.4726,
+       0.4734
+      ],
+      "axis": [
+       0.0,
+       -0.45399,
+       0.89101
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -42,
+       42
+      ]
+     },
+     "fork_lower": {
+      "pivot": [
+       0.0,
+       0.64,
+       0.222
+      ],
+      "axis": [
+       0.0,
+       -0.45399,
+       0.89101
+      ],
+      "parent": "steer",
+      "kind": "slide",
+      "lim": [
+       0,
+       0.07
+      ]
+     },
+     "wheel_f": {
+      "pivot": [
+       0.0,
+       0.64,
+       0.222
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "fork_lower",
+      "kind": "spin",
+      "lim": null
+     },
+     "swing": {
+      "pivot": [
+       0.0,
+       -0.27,
+       0.28
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -8,
+       14
+      ]
+     },
+     "wheel_r": {
+      "pivot": [
+       0.0,
+       -0.64,
+       0.222
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "swing",
+      "kind": "spin",
+      "lim": null
+     },
+     "stand": {
+      "pivot": [
+       0.0,
+       -0.36,
+       0.2
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       100
+      ]
+     },
+     "lid": {
+      "pivot": [
+       0.0,
+       -0.12,
+       0.74
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -75,
+       0
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "rider",
+      "point": [
+       0.0,
+       -0.365,
+       0.775
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "upright",
+      "driver": true
+     },
+     {
+      "name": "pillion",
+      "point": [
+       0.0,
+       -0.7,
+       0.79
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "ride",
+      "driver": false
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "seat": "rider",
+      "point": [
+       -0.305,
+       0.235,
+       1.0
+      ],
+      "part": "steer"
+     },
+     {
+      "name": "right",
+      "seat": "rider",
+      "point": [
+       0.305,
+       0.235,
+       1.0
+      ],
+      "part": "steer"
+     },
+     {
+      "name": "left",
+      "seat": "pillion",
+      "point": [
+       -0.12,
+       -0.93,
+       0.77
+      ],
+      "part": "body"
+     },
+     {
+      "name": "right",
+      "seat": "pillion",
+      "point": [
+       0.12,
+       -0.93,
+       0.77
+      ],
+      "part": "body"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "seat": "rider",
+      "point": [
+       0.13,
+       0.06,
+       0.305
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "rider",
+      "point": [
+       -0.13,
+       0.06,
+       0.305
+      ],
+      "part": "body"
+     },
+     {
+      "name": "right",
+      "seat": "pillion",
+      "point": [
+       0.2,
+       -0.52,
+       0.315
+      ],
+      "part": "body"
+     },
+     {
+      "name": "left",
+      "seat": "pillion",
+      "point": [
+       -0.2,
+       -0.52,
+       0.315
+      ],
+      "part": "body"
+     }
+    ],
+    "stand": {
+     "left": [
+      -0.5,
+      -0.365,
+      0
+     ],
+     "right": [
+      0.5,
+      -0.365,
+      0
+     ]
+    }
+   },
    "physics": {
     "load_fall": 0.08,
     "shape": 1.42,
@@ -2789,6 +9816,225 @@
    }
   },
   "bike_town": {
+   "shape": {
+    "triangles": [
+     8948,
+     1418,
+     196
+    ],
+    "length": 1.821,
+    "width": 0.612,
+    "height": 1.041,
+    "wheelbase": 1.105,
+    "track": 0,
+    "wheel_radius": 0.348,
+    "tyre_width": 0.042,
+    "seats": 1,
+    "seat_height": 0.944,
+    "bottom_bracket_height": 0.29,
+    "crank_length": 0.17,
+    "gear_ratio": 2.28,
+    "head_angle": 69.5,
+    "trail": 0.0639,
+    "source": "ISO 4210 city bicycles; 700C x 40 tyre",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "steer": {
+      "pivot": [
+       0.0,
+       0.3596,
+       0.6869
+      ],
+      "axis": [
+       0.0,
+       -0.35021,
+       0.93667
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -65,
+       65
+      ]
+     },
+     "wheel_f": {
+      "pivot": [
+       0.0,
+       0.5525,
+       0.348
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "steer",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_r": {
+      "pivot": [
+       0.0,
+       -0.5525,
+       0.348
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "crank": {
+      "pivot": [
+       0.0,
+       -0.1012,
+       0.29
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "pedal_r": {
+      "pivot": [
+       0.066,
+       0.0671,
+       0.3137
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "crank",
+      "kind": "spin",
+      "lim": null
+     },
+     "pedal_l": {
+      "pivot": [
+       -0.066,
+       -0.2696,
+       0.2663
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "crank",
+      "kind": "spin",
+      "lim": null
+     },
+     "stand": {
+      "pivot": [
+       -0.075,
+       -0.37,
+       0.295
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       0,
+       78
+      ]
+     }
+    },
+    "seat_points": [
+     {
+      "name": "rider",
+      "point": [
+       0.0,
+       -0.352,
+       0.944
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "upright",
+      "driver": true
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "point": [
+       -0.281,
+       0.179,
+       1.015
+      ],
+      "part": "steer"
+     },
+     {
+      "name": "right",
+      "point": [
+       0.281,
+       0.179,
+       1.015
+      ],
+      "part": "steer"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "point": [
+       0.12,
+       0.067,
+       0.326
+      ],
+      "part": "pedal_r"
+     },
+     {
+      "name": "left",
+      "point": [
+       -0.12,
+       -0.27,
+       0.278
+      ],
+      "part": "pedal_l"
+     }
+    ],
+    "stand": {
+     "right": [
+      0.32,
+      -0.15100000000000002,
+      0
+     ],
+     "left": [
+      -0.32,
+      -0.15100000000000002,
+      0
+     ]
+    }
+   },
    "physics": {
     "load_fall": 0.08,
     "shape": 1.42,
@@ -2894,6 +10140,207 @@
    }
   },
   "bike_road": {
+   "shape": {
+    "triangles": [
+     8989,
+     1260,
+     190
+    ],
+    "length": 1.662,
+    "width": 0.453,
+    "height": 0.983,
+    "wheelbase": 0.99,
+    "track": 0,
+    "wheel_radius": 0.336,
+    "tyre_width": 0.026,
+    "seats": 1,
+    "seat_height": 0.98,
+    "bottom_bracket_height": 0.266,
+    "crank_length": 0.1725,
+    "gear_ratio": 4.29,
+    "head_angle": 73,
+    "trail": 0.0557,
+    "source": "UCI rules: 1.85 m at most; usual 56 cm frames; 700C x 25 tyre",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "steer": {
+      "pivot": [
+       0.0,
+       0.3432,
+       0.6786
+      ],
+      "axis": [
+       0.0,
+       -0.29237,
+       0.9563
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -60,
+       60
+      ]
+     },
+     "wheel_f": {
+      "pivot": [
+       0.0,
+       0.495,
+       0.336
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "steer",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_r": {
+      "pivot": [
+       0.0,
+       -0.495,
+       0.336
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "crank": {
+      "pivot": [
+       0.0,
+       -0.091,
+       0.266
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "pedal_r": {
+      "pivot": [
+       0.066,
+       0.0815,
+       0.266
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "crank",
+      "kind": "spin",
+      "lim": null
+     },
+     "pedal_l": {
+      "pivot": [
+       -0.066,
+       -0.2635,
+       0.266
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "crank",
+      "kind": "spin",
+      "lim": null
+     }
+    },
+    "seat_points": [
+     {
+      "name": "rider",
+      "point": [
+       0.0,
+       -0.303,
+       0.98
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "low",
+      "driver": true
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "point": [
+       -0.206,
+       0.495,
+       0.911
+      ],
+      "part": "steer"
+     },
+     {
+      "name": "right",
+      "point": [
+       0.206,
+       0.495,
+       0.911
+      ],
+      "part": "steer"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "point": [
+       0.12,
+       0.081,
+       0.278
+      ],
+      "part": "pedal_r"
+     },
+     {
+      "name": "left",
+      "point": [
+       -0.12,
+       -0.264,
+       0.278
+      ],
+      "part": "pedal_l"
+     }
+    ],
+    "stand": {
+     "right": [
+      0.32,
+      -0.14100000000000001,
+      0
+     ],
+     "left": [
+      -0.32,
+      -0.14100000000000001,
+      0
+     ]
+    }
+   },
    "physics": {
     "load_fall": 0.08,
     "shape": 1.42,
@@ -2999,6 +10446,225 @@
    }
   },
   "bike_mountain": {
+   "shape": {
+    "triangles": [
+     8841,
+     1140,
+     182
+    ],
+    "length": 1.917,
+    "width": 0.763,
+    "height": 1.017,
+    "wheelbase": 1.175,
+    "track": 0,
+    "wheel_radius": 0.37,
+    "tyre_width": 0.057,
+    "seats": 1,
+    "seat_height": 0.983,
+    "bottom_bracket_height": 0.312,
+    "crank_length": 0.175,
+    "gear_ratio": 2.87,
+    "head_angle": 67.5,
+    "trail": 0.1013,
+    "source": "usual size L hardtails; 29 x 2.25 tyre",
+    "parts": {
+     "body": {
+      "pivot": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": null,
+      "kind": "fixed",
+      "lim": null
+     },
+     "steer": {
+      "pivot": [
+       0.0,
+       0.3518,
+       0.8136
+      ],
+      "axis": [
+       0.0,
+       -0.38268,
+       0.92388
+      ],
+      "parent": "body",
+      "kind": "turn",
+      "lim": [
+       -70,
+       70
+      ]
+     },
+     "fork_lower": {
+      "pivot": [
+       0.0,
+       0.5875,
+       0.37
+      ],
+      "axis": [
+       0.0,
+       -0.38268,
+       0.92388
+      ],
+      "parent": "steer",
+      "kind": "slide",
+      "lim": [
+       0,
+       0.12
+      ]
+     },
+     "wheel_f": {
+      "pivot": [
+       0.0,
+       0.5875,
+       0.37
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "fork_lower",
+      "kind": "spin",
+      "lim": null
+     },
+     "wheel_r": {
+      "pivot": [
+       0.0,
+       -0.5875,
+       0.37
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "crank": {
+      "pivot": [
+       0.0,
+       -0.1513,
+       0.312
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "body",
+      "kind": "spin",
+      "lim": null
+     },
+     "pedal_r": {
+      "pivot": [
+       0.066,
+       0.0237,
+       0.312
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "crank",
+      "kind": "spin",
+      "lim": null
+     },
+     "pedal_l": {
+      "pivot": [
+       -0.066,
+       -0.3263,
+       0.312
+      ],
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "parent": "crank",
+      "kind": "spin",
+      "lim": null
+     }
+    },
+    "seat_points": [
+     {
+      "name": "rider",
+      "point": [
+       0.0,
+       -0.35,
+       0.983
+      ],
+      "facing": [
+       0,
+       1,
+       0
+      ],
+      "pose": "bent",
+      "driver": true
+     }
+    ],
+    "handholds": [
+     {
+      "name": "left",
+      "point": [
+       -0.315,
+       0.303,
+       0.997
+      ],
+      "part": "steer"
+     },
+     {
+      "name": "right",
+      "point": [
+       0.315,
+       0.303,
+       0.997
+      ],
+      "part": "steer"
+     }
+    ],
+    "footpoints": [
+     {
+      "name": "right",
+      "point": [
+       0.12,
+       0.024,
+       0.324
+      ],
+      "part": "pedal_r"
+     },
+     {
+      "name": "left",
+      "point": [
+       -0.12,
+       -0.326,
+       0.324
+      ],
+      "part": "pedal_l"
+     }
+    ],
+    "stand": {
+     "right": [
+      0.32,
+      -0.201,
+      0
+     ],
+     "left": [
+      -0.32,
+      -0.201,
+      0
+     ]
+    }
+   },
    "physics": {
     "load_fall": 0.08,
     "shape": 1.42,
