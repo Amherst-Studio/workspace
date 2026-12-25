@@ -1,6 +1,6 @@
 # Amherst detail pass: foundation contract
 
-Project: `/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/detail-pass`. `A/` = `Assets/Amherst/`. Compile-checked only; nothing here has been run.
+Project: `W/detail-pass`, or `Unity/` in a clone of the repository (`W` = the folder that holds tools/ and geo/). `A/` = `Assets/Amherst/`. Compile-checked only; nothing here has been run.
 
 ## 1. Rules
 - The game is `Homecoming` (partial MonoBehaviour, private state); the world renderer is `Neighborhood` (partial). Implement hooks in a NEW file: `namespace Amherst{public sealed partial class Homecoming{ partial void NightStart(){...} }}`. There you can use every private field (`data`, `town`, `lens`, `sun`, `car`, `walker`, `player`, `heading`, `speed`, `floor`, `walking`, `page`, `chassis`, `tires[]`, `traffic`). Other classes reach the game via `Homecoming.Game` (null until the first frame).
@@ -181,7 +181,7 @@ Keys: `Tap(Key)`, `Held(Key)` (`A/Homecoming.cs:46-47`); analog axes via `PlayIn
 - Traffic: `Valley.Cars`; private list `traffic` in `A/Traffic.cs`; spawn cap `Valley.TrafficCap` (:34).
 
 ## 9. ShotTour (`A/ShotTour.cs`)
-`Amherst -amherstTest -shotTour` with `AMHERST_SHOTS=<csv>` and `AMHERST_OUTPUT=<folder>`; add `-classic` for a before picture, `-shotHud` to capture the screen with HUD, `-no<system>` to isolate. List: `/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/tools/shots.csv` (14 shots).
+`Amherst -amherstTest -shotTour` with `AMHERST_SHOTS=<csv>` and `AMHERST_OUTPUT=<folder>`; add `-classic` for a before picture, `-shotHud` to capture the screen with HUD, `-no<system>` to isolate. List: `W/tools/shots.csv` (14 shots).
 ```
 name,eyeX,eyeZ,aimX,aimZ,eyeHeightAboveGround,fovDegrees,hour,weather,mode,settleSeconds
 ```

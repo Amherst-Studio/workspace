@@ -2,14 +2,16 @@
 OpenGL +Y up in the image), translucency. Also atlas.json with a tight 3-row outline per tile.
 Broadleaf albedo is pale and neutral: the leaf colour comes from vertex colour.
 usage: geo/run.sh py flora/src/leaves.py OUTDIR"""
-import sys, json, math
+import os, sys, json, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 from scipy.optimize import linprog
 
 OUT = sys.argv[1]
-PH = '/Volumes/2TB_SFP/Amherst-Studio/Model-Sources/PolyHaven'
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../geo/lib'))
+import places
+PH = places.MODELS + '/PolyHaven'
 C = 1024          # tile work size, saved at 512
 S = 200           # leaf template size
 

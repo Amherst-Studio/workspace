@@ -1,5 +1,6 @@
+import os,sys;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../geo/lib'));import places
 import sys,os,json,numpy as np,laspy,time
-W='/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/';sys.path.insert(0,W+'geo/out/tmp/lidar')
+W=places.TOWN+'/';sys.path.insert(0,W+'tools/lidar')
 from common import *
 src=f'{EXT}/{PROJECT}/ept-data';out=f'{EXT}/extract-bespoke';os.makedirs(out,exist_ok=True)
 nodes=json.load(open(W+'/nodes.json'));e=json.load(open(f'{EXT}/{PROJECT}/ept.json'))

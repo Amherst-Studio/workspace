@@ -7,7 +7,8 @@ import numpy as np
 import terrain
 from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree
-ROUTES = os.path.join(HERE, '..', '..', 'detail-pass/Assets/StreamingAssets/Amherst/routes.bin')
+import places
+ROUTES = places.STREAM + '/routes.bin'
 
 
 def roads(path=ROUTES):

@@ -1,13 +1,13 @@
 #!/bin/bash
 # checkpr.sh <branch> <batch>: measure a cloud branch's building models against the scan with this Mac's own tools.
-R=/Users/adityapatel/Documents/GitHub/gta-amherst; W=$R/_worktrees; B=origin/claude/$1; N=$2; T=$W/review/pr-$N; mkdir -p $T; cd $R; git fetch -q
+. "$(dirname "$0")/places.sh"; B=origin/claude/$1; N=$2; T=$W/review/pr-$N; mkdir -p $T; cd $R; git fetch -q
 U=${N//-/_}
 echo "outside the batch's own files:"; git diff --name-only origin/main...$B | grep -vE "^town/geo/landmarks/cloud_$U|^town/geo/out/landmarks/|^town/review/$N/"
 git diff --name-only --diff-filter=DM origin/main...$B | sed 's/^/CHANGED OR DELETED: /'
 for f in $(git diff --name-only origin/main...$B | grep -E 'out/landmarks/.*npz$|review/.*(png|jpg)$'); do git show $B:$f > $T/$(basename $f); done
 git show origin/main:town/batches/$N.md | grep -oE '^\| (toa|ma)-[0-9_]+' | cut -c3- > $T/ids.txt
 cd $W; geo/run.sh py - $T <<'PY'
-import sys,os;T=sys.argv[1];sys.path.insert(0,'/private/tmp/claude-501/s/715817039994/scratchpad')
+import sys,os;T=sys.argv[1];sys.path.insert(0,'tools')
 from mkscan import *
 ids=open(T+'/ids.txt').read().split()
 for f in sorted(x[:-4] for x in os.listdir(T) if x.endswith('.npz')):

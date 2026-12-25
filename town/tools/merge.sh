@@ -5,9 +5,9 @@
 # otherwise merged three ways (main, start, lab); a conflicted file is left untouched and reported.
 # Only text sources are merged; anything else the lab changed (build-generated assets) is listed.
 set -uo pipefail
-W=/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees
+. "$(dirname "$0")/places.sh"
 name=${1:?lab}; dry=${2:-}
-L=$W/labs/$name; B=$L/base-Assets; S=$L/proj/Assets; M=$W/detail-pass/Assets
+L=$W/labs/$name; B=$L/base-Assets; S=$L/proj/Assets; M=$GAME/Assets
 [ -d "$S" ] && [ -d "$B" ] || { echo "no lab $name"; exit 2; }
 added=0; copied=0; merged=0; conflicts=0; skipped=0
 while IFS= read -r rel; do

@@ -1,7 +1,7 @@
 #!/bin/bash
 # s10-final.sh <lab> [build|swap|none] [run ...]: the whole release test for a combined lab.
 # With run names only those are repeated. The lab goes before the other teams while this runs.
-W=/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees; cd $W
+. "$(dirname "$0")/places.sh"; cd $W
 L=${1:?lab}; how=${2:-none}; shift; shift; only=" $* "; R=review/$L; mkdir -p $R
 echo $L > labs/.first; trap 'rm -f labs/.first' EXIT
 again() { local log=$1; shift; "$@" > $log 2>&1; local r=$?; while [ $r = 75 ]; do tools/lab.sh wait $L >> $log 2>&1; r=$?; done; return $r; }

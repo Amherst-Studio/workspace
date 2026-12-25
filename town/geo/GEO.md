@@ -1,6 +1,6 @@
 # Amherst geometry: the shared rules
 Goal: replace stretched stock houses, blank large buildings and lobed ground patches with geometry built from public records. Bar: a big-budget open-world game of the PS3 era seen from a car at 40 km/h and on foot at 2 m. The game is original: no brand logos or real shop names on new geometry.
-`G` = this folder, /Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/geo. Work ONLY on the files your job names. Never touch git, other people's files, or anything under the repository's scripts/, Unity/ or .source-versions/ (reading is fine).
+`G` = this folder (`town/geo` in the repository). Work ONLY on the files your job names. Never touch git, other people's files, or anything under the repository's scripts/, Unity/ or .source-versions/ (reading is fine).
 
 ## Tools (the Mac is shared: always go through run.sh, never start Blender or a heavy script directly)
 - `./run.sh py file.py args` Python 3.12 with numpy scipy shapely pyproj pyogrio pillow. Keep each run under a minute.

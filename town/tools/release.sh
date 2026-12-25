@@ -1,6 +1,6 @@
 #!/bin/bash
 # release.sh <lab> "<App name>": turn a lab player into a playable app in builds/ and /Applications. Never overwrites.
-W=/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees; B="$W/builds/$2.app"; A="/Applications/$2.app"
+. "$(dirname "$0")/places.sh"; B="$W/builds/$2.app"; A="/Applications/$2.app"
 [ -e "$B" ] || [ -e "$A" ] && { echo "already exists: $2"; exit 1; }
 # A build that covers a hand-made building with a generated one never ships.
 "$W/geo/run.sh" py "$W/tools/bespoke_guard.py" "$W/labs/$1/Amherst Bridges.app/Contents/Resources/Data/StreamingAssets/Amherst" || { echo "NOT RELEASED: a hand-made building is covered"; exit 1; }

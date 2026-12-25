@@ -1,7 +1,8 @@
 # For every record building the new town draws: how much original geometry stood there, and what kind.
+import os,sys;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../geo/lib'));import places
 import json,zlib,struct,math,os,collections,numpy as np
-G='/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/geo'
-D='/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/detail-pass/Assets/StreamingAssets/Amherst/'
+G=places.GEO
+D=places.GAME+'/Assets/StreamingAssets/Amherst/'
 import shapely as s
 R=json.load(open(G+'/records/buildings.json'));M={f[:-4] for f in os.listdir(G+'/out/landmarks') if f.endswith('.npz')}
 REP=M|{'toa-10192','toa-10509','toa-10646'}

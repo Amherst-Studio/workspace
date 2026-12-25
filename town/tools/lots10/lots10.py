@@ -3,13 +3,14 @@ Run: geo/run.sh py labs/s10lots/lots10.py [--png name:x0,y0,x1,y1 ...]   (map me
 Reads only: ground.bin pages (what is drawn as asphalt), the ground cache (buildings, walks, drives),
 the town parking layer and map lot areas (outlines), routes.bin + RoadRules (lanes), world.bin
 (cars and props already placed), paint.bin (markings already painted)."""
+import os,sys;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../geo/lib'));import places
 import sys, os, json, struct, zlib, math, pickle, argparse, base64
 import numpy as np
 import shapely as s
 from shapely.ops import unary_union
 from PIL import Image, ImageDraw
 
-W = '/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/'
+W = places.TOWN+'/'
 LAB = W + 'labs/s10lots/'
 ASSETS = LAB + 'proj/Assets/'
 STREAM = ASSETS + 'StreamingAssets/Amherst/'

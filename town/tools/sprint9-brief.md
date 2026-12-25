@@ -1,6 +1,6 @@
 # Sprint 9 builders: shared rules
 
-W = /Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees. Read W/tools/CONTRACT.md first (hooks, helpers, pitfalls), then the header of W/tools/lab.sh.
+W = the folder that holds tools/ and geo/. Read W/tools/CONTRACT.md first (hooks, helpers, pitfalls), then the header of W/tools/lab.sh.
 - Work ONLY in your own lab: `W/tools/lab.sh new <lab>`; edit `W/labs/<lab>/proj/Assets`. Never edit W/detail-pass, another lab, /Applications or anything else. No git commands. No downloads. Do not delete anything outside your lab.
 - Never start Unity or the game except through lab.sh (one build and one game run at a time across everybody; it queues, and it pauses while the owner is playing). Exit "busy"/"still running" means use `lab.sh wait <lab>`.
 - Disk is tight (about 21 GB free, shared by three labs). Rebuild in place; keep one player and only the pictures you need. If `df -h /System/Volumes/Data` shows under 7 GB free, stop and report.

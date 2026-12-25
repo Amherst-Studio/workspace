@@ -5,18 +5,19 @@ Sources: Amherst 2009 survey, MassGIS building outlines and assessor parcels,
 the game's buildings (to replace) and its hand-made content (to protect).
 No owner names, sale data or house numbers are read into the output.
 """
-import collections, glob, json, math, os, re, struct, time, zlib
+import collections, glob, json, math, os, re, struct, sys, time, zlib
 import numpy as np, pyogrio, pyproj, shapely as s
 from shapely.geometry.polygon import orient
 from PIL import Image, ImageDraw
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../lib'))
+import places
 
 T0 = time.time()
-G = '/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/geo/'
-R = '/Users/adityapatel/Documents/GitHub/gta-amherst/'
-S = R + '.source-versions/linden-brook-02/'
-LIVE = R + '_worktrees/detail-pass/Assets/StreamingAssets/Amherst/'
-D = '/Volumes/2TB_SFP/Amherst-Studio/Geographic-Data/Public-Records-20261223'
-GDB = '/vsizip/{' + R + '.cache/alignment/Amherst_MA_Basemap_2009.lpk}/data/TOA_2009_Landbase.gdb'
+G = places.GEO + '/'
+S = places.SOURCE + '/'
+LIVE = places.STREAM + '/'
+D = places.RECORDS
+GDB = '/vsizip/{' + places.SURVEY + '}/data/TOA_2009_Landbase.gdb'
 FT, SQFT = .3048, .09290304
 
 

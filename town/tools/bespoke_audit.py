@@ -1,5 +1,6 @@
+import os,sys;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../geo/lib'));import places
 import json,os,sys,collections
-G='/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/geo'
+G=places.GEO
 R=json.load(open(G+'/records/buildings.json'))
 M={f[:-4] for f in os.listdir(G+'/out/landmarks') if f.endswith('.npz')}
 S={'toa-10192','toa-10509','toa-10646'}

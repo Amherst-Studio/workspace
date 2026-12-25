@@ -1,6 +1,6 @@
 #!/bin/bash
 # Sprint 7 rebuilt with the people fix: street pictures, the five walks, then the paced drive once nobody is using the Mac
-W=/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees; cd $W || exit 1; L=sprint7
+. "$(dirname "$0")/places.sh"; cd $W || exit 1; L=sprint7
 tools/lab.sh build $L > review/sprint7-rebuild.log 2>&1; r=$?; while [ $r = 75 ]; do tools/lab.sh wait $L >> review/sprint7-rebuild.log 2>&1; r=$?; done
 [ $r = 0 ] || { echo "BUILD FAILED $r"; tail -5 review/sprint7-rebuild.log; exit 1; }; echo "$(date +%T) built"
 tools/lab.sh shots $L $W/tools/sprint7-folk.csv folk > review/sprint7-folk.log 2>&1; r=$?; while [ $r = 75 ]; do tools/lab.sh wait $L >> review/sprint7-folk.log 2>&1; r=$?; done

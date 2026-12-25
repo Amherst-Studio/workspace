@@ -2,7 +2,7 @@
 # tools/swap.sh <lab>: put this lab's current C# into a finished player in about a minute, instead of a 20-minute Unity build.
 # Works for code and for StreamingAssets files: any other new or changed shader, texture, resource, scene or project setting still needs lab.sh build.
 set -uo pipefail
-W=/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees; name=${1:?lab}; L=$W/labs/$name; P=$L/proj; APP="$L/Amherst Bridges.app"; BASE="${SWAP_BASE:-$W/labs/s9b/Amherst Bridges.app}"
+. "$(dirname "$0")/places.sh"; name=${1:?lab}; L=$W/labs/$name; P=$L/proj; APP="$L/Amherst Bridges.app"; BASE="${SWAP_BASE:-$W/labs/s9b/Amherst Bridges.app}"
 U=/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app/Contents/Resources/Scripting/DotNetSdk
 [ -d "$P/Assets" ] || { echo "no lab $name"; exit 2; }
 pgrep -f "$L/Amherst Bridges.app/Contents/MacOS/" >/dev/null && { echo "this lab's player is running: wait for it to end"; exit 75; }

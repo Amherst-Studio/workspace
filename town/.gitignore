@@ -4,3 +4,5 @@ geo/.locks/
 __pycache__/
 geo/out/ground.bin
 geo/out/shells*/
+labs/
+builds/

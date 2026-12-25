@@ -16,8 +16,8 @@
 # frozen, test games are closed and rerun from the start afterwards, and compile checks use the low-power cores.
 # To hold everything by hand: touch labs/.hold   To let it go on: rm labs/.hold
 set -uo pipefail
-W=/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees
-MAIN=$W/detail-pass
+. "$(dirname "$0")/places.sh"
+MAIN=$GAME
 UNITY=/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app/Contents/MacOS/Unity
 cmd=${1:?command}; name=${2:?lab name}; shift 2
 [[ "$name" =~ ^[a-z0-9-]+$ ]] || { echo "lab name: lower-case letters, digits, dashes"; exit 2; }
@@ -25,7 +25,7 @@ L=$W/labs/$name; P=$L/proj; APP="$L/Amherst Bridges.app"; LOCKS=$W/labs/.locks
 mkdir -p "$LOCKS"
 held=; tree=
 # Playing means the game is open AND busy: left open behind other windows it idles near 0% and nothing waits for it.
-playing() { [ -e "$W/labs/.hold" ] || [ -n "$(ps -Axo pcpu=,comm= | grep '\.app/Contents/MacOS/Amherst$' | grep -v '/_worktrees/labs/' | awk '$1>12')" ]; }
+playing() { [ -e "$W/labs/.hold" ] || [ -n "$(ps -Axo pcpu=,comm= | grep '\.app/Contents/MacOS/Amherst$' | grep -v '/labs/' | awk '$1>12')" ]; }
 yield_to_owner() { # returns when the owner has not been playing for 20 s
   playing || return 0
   echo "PAUSED $(date +%H:%M:%S): the owner is playing"

@@ -5,7 +5,7 @@
 #   tools/compile-check.sh            all errors (runtime + editor scripts)
 #   tools/compile-check.sh Foo.cs ... only diagnostics mentioning those files
 set -uo pipefail
-P=${AMHERST_PROJ:-/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/detail-pass}
+P=${AMHERST_PROJ:-$GAME}
 U=/Applications/Unity/Hub/Editor/6000.7.0f1/Unity.app/Contents/Resources/Scripting/DotNetSdk
 cd "$P"
 T=$(mktemp -d "${TMPDIR:-/tmp}/amherst-cc.XXXXXX")

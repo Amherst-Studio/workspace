@@ -1,6 +1,7 @@
 # Original geometry kept in separate model files, inside the footprints of buildings the new town draws.
+import os,sys;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../geo/lib'));import places
 import json,struct,os,numpy as np,shapely as s
-W='/Users/adityapatel/Documents/GitHub/gta-amherst/_worktrees/';G=W+'geo';Q=W+'detail-pass/Assets/Resources/'
+W=places.TOWN+'/';G=W+'geo';Q=places.GAME+'/Assets/Resources/'
 R=json.load(open(G+'/records/buildings.json'));M={f[:-4] for f in os.listdir(G+'/out/landmarks') if f.endswith('.npz')}
 REP=M|{'toa-10192','toa-10509','toa-10646'}
 new=[r for r in R if not r['protected'] or r['id'] in REP]
@@ -14,7 +15,7 @@ def seq(path):
 def rows():
     for f in ('Places','College','SchoolDistance'):
         for k,a in seq(Q+f+'.bytes'):yield f'{f}[{k}]',a
-    a=np.fromfile(W+'detail-pass/Assets/StreamingAssets/Amherst/garage.bin','<f4').reshape(-1,3);yield 'garage',a
+    a=np.fromfile(places.GAME+'/Assets/StreamingAssets/Amherst/garage.bin','<f4').reshape(-1,3);yield 'garage',a
 for name,f in rows():
     h=len(f)//2;v=f[:h].reshape(-1,3,3);c=f[h:].reshape(-1,3,3).mean(1).round(2);q=v.mean(1)
     a,b=tree.query(s.points(q[:,0],q[:,2]),'dwithin',distance=.8)
