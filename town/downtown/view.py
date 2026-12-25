@@ -22,7 +22,7 @@ def paint(J, x0, y0, x1, y1, res, out):
     if J.get('walks'):                                                          # the clean ground, over what the map says of street and grass
         cls[np.isin(cls, (3, 4)) & (xs[None, :] > dt.CORE[0]) & (xs[None, :] < dt.CORE[2]) & (ys[:, None] > dt.CORE[1]) & (ys[:, None] < dt.CORE[3])] = 0
         im = Image.fromarray(cls); D_ = ImageDraw.Draw(im)
-        for k, L in ((2, [f[1] for f in J['fill'] if f[0] == 'street']), (3, [w[3] for w in J['walks'] if w[0] == 'asphalt']), (4, [w[3] for w in J['walks'] if w[0] == 'concrete'])):
+        for k, L in ((2, [f['p'] for f in J['fill'] if f['m'] == 'street']), (3, [w['p'] for w in J['walks'] if w['m'] == 'asphalt']), (4, [w['p'] for w in J['walks'] if w['m'] == 'concrete'])):
             for p in L:
                 if max(p[::2]) > x0 and min(p[::2]) < x1 and max(p[1::2]) > y0 and min(p[1::2]) < y1: D_.polygon([((a - x0) / res - .5, (b - y0) / res - .5) for a, b in zip(p[::2], p[1::2])], fill=k)
         cls = np.asarray(im)

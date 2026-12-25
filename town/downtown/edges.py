@@ -444,7 +444,7 @@ def joined(A, B, ST, tol=.012):
     for f in F:
         c = f.representative_point(); k = next((k for k in ('B', 'S', WALK, PAVED, LAWN) for i in T[k][0].query(c, 'within')), LAWN); C.setdefault(k, []).append(f)
     K = [k for k in C if k in A]; q = shapely.coverage_simplify(np.array([only(shapely.union_all(C[k], grid_size=.002)) for k in K]), tol, simplify_boundary=False); return dict(zip(K, eased([only(shapely.make_valid(g)) if not g.is_valid else g for g in q])))
-def eased(G, lo=14, hi=48, cut=.09):
+def eased(G, lo=14, hi=48, cut=.09, skip=None):
     """A last blunt corner in a curve is cut into two halves, or dropped beside a very short side, the same way in every area that has it."""
     key = lambda c: (round(c[0], 4), round(c[1], 4))
     for turn_ in range(8):
@@ -459,7 +459,7 @@ def eased(G, lo=14, hi=48, cut=.09):
                 short = np.hypot(*(r - np.roll(r, 1, 0)).T) < .05
                 for k in np.flatnonzero(((t > lo) & (t < hi)) | (short & (t < hi))):
                     a, b, c = r[k - 1], r[k], r[(k + 1) % len(r)]; la, lc = np.hypot(*(a - b)), np.hypot(*(c - b))
-                    if len(near[key(b)]) != 2 or key(a) in new or key(c) in new: continue
+                    if len(near[key(b)]) != 2 or key(a) in new or key(c) in new or skip is not None and len(skip.query(Point(b).buffer(.03), 'intersects')): continue
                     new[key(b)] = {key(a): None, key(c): None} if min(la, lc) < .05 else {key(q): b + (q - b) * min(cut / l, .4) for q, l in ((a, la), (c, lc))}
         if not new: break
         def ring(r):
@@ -480,6 +480,42 @@ def swept(A, least=.3):
         for o, v in to.items():
             if v: A[o] = safe(shapely.union, A[o], only(shapely.union_all(v, grid_size=.001)))
     return A
+def mend(A, hid, wide=(1.3, .8, .5)):
+    """A step left where two windows of work met: a straight line across it, between the two surfaces that have it."""
+    n = 0
+    for turn_ in range(3):
+        M = []
+        for k in (WALK, PAVED):
+            for l in lines_of(A[k]):
+                c = np.array(l.coords); d = np.hypot(*(np.roll(c[:-1], 1, 0) - c[:-1]).T); keep = d > .02; c = c[:-1][keep]
+                if len(c) < 4: continue
+                t = np.abs(turns(np.vstack([c, c[:1]]), True)); M += [tuple(p) for p in c[t > 48]]
+        if not M: break
+        T = shapely.STRtree(L := polys(hid)); done = []; change = 0
+        for p in M:
+            c = Point(p)
+            if any(math.dist(p, q) < 2.7 for q in done): continue
+            for r in wide:
+                z = c.buffer(r)
+                if len(T.query(z, 'intersects')): continue
+                q = {k: shapely.intersection(A[k], z, grid_size=.001) for k in A}; on = [k for k in q if q[k].area > .002 * r * r]
+                if len(on) != 2: continue
+                a, b = on; j = q[a].boundary.intersection(q[b].buffer(.004)); ends = [e for e in polys(z.boundary.buffer(.01).intersection(j.buffer(.01)))]
+                if len(ends) != 2: continue
+                u, v = [np.array(e.centroid.coords[0]) for e in ends]; w = (v - u) / (np.hypot(*(v - u)) or 1); cut = LineString([u - w * r * 2, v + w * r * 2]); from_ = [g for g in shapely.ops.split(z, cut).geoms]
+                if len(from_) != 2: continue
+                first = from_[0].intersection(q[a]).area / from_[0].area > from_[1].intersection(q[a]).area / from_[1].area; za, zb = from_ if first else from_[::-1]
+                A[a] = safe(shapely.union, safe(shapely.difference, A[a], z), za); A[b] = safe(shapely.union, safe(shapely.difference, A[b], z), zb); done.append(p); change += 1; break
+        n += change
+        if not change: break
+    print('steps mended', n); return dict(zip(A, eased(list(A.values()), hi=62, cut=.45, skip=T if n else None))) if n else A
+def grid(g, size=48):
+    """The same area cut along a grid."""
+    out = []
+    for p in polys(g):
+        a, b, c, d = [int(math.floor(v / size)) for v in p.bounds]
+        out += [p] if a == c and b == d else [q for i in range(a, c + 1) for j in range(b, d + 1) for q in polys(safe(shapely.intersection, p, box(i * size, j * size, (i + 1) * size, (j + 1) * size)))]
+    return out
 def parts(g, least=.004):
     """An area as polygons without holes. The cuts are seams: straight, and with the same surface on both sides."""
     out = []; st = [p for p in polys(g)]

@@ -7,12 +7,13 @@ from shapely.geometry import Polygon, LineString, Point, box
 from shapely import affinity
 from scipy import ndimage as ND
 D = os.path.dirname(os.path.abspath(__file__)); G = D + '/../geo'
-CORE = (-620, 1280, -120, 1830); HALF = [2.85, 4.3, 5, 5.9, 7]
-Z = np.load(D + '/../map/downtown.npz'); KIND, BLD, IDS, HGT = Z['kind'], Z['bld'], [str(i) for i in Z['ids']], Z['height']; X0, Y0 = float(Z['x0']), float(Z['y0']); ROADS = json.loads(str(Z['roads']))
+SITE = os.environ.get('SITE', 'downtown'); HERE = D if SITE == 'downtown' else os.path.abspath(f'{D}/../{SITE}')         # the same tools lay out downtown and the malls
+CORE = dict(downtown=(-620, 1280, -120, 1830), malls=(-3500, 3200, -2400, 4350))[SITE]; HALF = [2.85, 4.3, 5, 5.9, 7]
+Z = np.load(f'{D}/../map/{SITE}.npz'); KIND, BLD, IDS, HGT = Z['kind'], Z['bld'], [str(i) for i in Z['ids']], Z['height']; X0, Y0 = float(Z['x0']), float(Z['y0']); ROADS = json.loads(str(Z['roads']))
 REC = {r['id']: r for r in json.load(open(G + '/records/buildings.json'))}
 OPEN, BUILDING, STREET, PAVED, WALK = range(5)
 RAW = KIND                                                                        # the cells as surveyed; KIND is the same with the clean edges of ground.py inside the core
-if os.path.exists(D + '/out/ground.npz') and not os.environ.get('RAW_GROUND'): _z = np.load(D + '/out/ground.npz'); KIND = _z['kind']; SURF = {k: shapely.from_wkb(_z[k].tobytes()) for k in ('walk', 'paved', 'lawn', 'street')}      # and the clean areas themselves
+if os.path.exists(HERE + '/out/ground.npz') and not os.environ.get('RAW_GROUND'): _z = np.load(HERE + '/out/ground.npz'); KIND = _z['kind']; SURF = {k: shapely.from_wkb(_z[k].tobytes()) for k in ('walk', 'paved', 'lawn', 'street')}      # and the clean areas themselves
 
 def ground(x, y):
     """Terrain height, straight lines between the 4 m samples."""
@@ -69,7 +70,9 @@ def region(mask, r0=0, c0=0, smooth=.6, tol=.35):
     g = shapely.union_all(B); g = g.buffer(-.02).buffer(.02 + smooth, join_style=1).buffer(-2 * smooth, join_style=1).buffer(smooth, join_style=1).simplify(tol)
     return [p for p in (g.geoms if hasattr(g, 'geoms') else [g]) if p.area > .5]
 
-INDEX = json.load(open(D + '/out/models/index.json'))
+INDEX = json.load(open(D + '/out/models/index.json')); OWN = {}                     # OWN: models of another folder -> that folder
+for _d in ('campus', 'malls') if SITE == 'malls' else ():
+    if os.path.exists(f'{D}/../{_d}/out/models/index.json'): _i = {k: v for k, v in json.load(open(f'{D}/../{_d}/out/models/index.json')).items() if k not in INDEX}; INDEX.update(_i); OWN.update({k: _d for k in _i})
 # What the game already has: outline (width, depth, height). Named 'game/...' in the file.
 GAME = dict(hydrant=(.4, .4, .8), mailbox=(.3, .5, 1.2), collection_box=(.6, .6, 1.3), wheeled_bin=(.6, .7, 1.1), crate=(.6, .45, .4), bench=(1.8, .6, .85), litter_bin=(.55, .55, 1.0), meter=(.2, .2, 1.4), bike_rack=(1.6, .5, .85),
             bollard=(.2, .2, 1.0), planter=(.9, .9, .9), news_boxes=(1.3, .5, 1.2), cabinet=(.9, .5, 1.3), cafe_set=(1.5, 1.5, .8), a_frame=(.6, .6, 1.0))
@@ -327,13 +330,14 @@ class Plan:
     def data(s): return dict(placements=s.items, flats=s.flats, bays=s.bays, doors=s.doors, mouths=s.mouths, models={i[0]: dict(tris=meta(i[0])['tris']) for i in s.items})
     def save(s, path):
         used = sorted({i[0] for i in s.items}); M = {}
-        for m in used: k = meta(m); M[m] = dict(file=None if m[:5] == 'game/' else ('town/geo/out/kit/' + m[4:] if m[:4] == 'kit/' else 'town/downtown/out/models/' + m) + '.npz', size=[round(v, 2) for v in k['size']], tris=k['tris'], solid=k['solid'], skirt=k['skirt'], lie=k['lie'], kind=k['kind'])
-        import ground as clean; clean.fields(s)
+        for m in used: k = meta(m); M[m] = dict(file=None if m[:5] == 'game/' else ('town/geo/out/kit/' + m[4:] if m[:4] == 'kit/' else f'town/{OWN.get(m, "downtown")}/out/models/' + m) + '.npz', size=[round(v, 2) for v in k['size']], tris=k['tris'], solid=k['solid'], skirt=k['skirt'], lie=k['lie'], kind=k['kind'])
+        
+        if SITE == 'downtown': import ground as clean; clean.fields(s)
         J = dict(about=dict(units='metres; x grows east, y grows SOUTH, as in town/map/MAP.md', heading='compass degrees the front (-Y side) of a model faces; for a bay, where the nose of the car points', height='above the terrain at (x, y)', placement='[model, x, y, heading, height, scale, seed, flags]',
                  flags='front: stands before a shop, drop it where the game places its own; wall: record id of the building it hangs on; lie: tilt it with the terrain, everything else stands upright; accent: colour for the role accent; tree: may be swapped for one of the game\'s trees; block: which block it belongs to',
                  flat='{m: material, h: height above ground, w: strip width (missing for a filled polygon), p: [x, y, x, y, ...], wear: share of the paint worn away, curb: a solid edge h high (h1: its height at the far end), raised: planted bed}; draped on the terrain, higher h on top', wires='[x, y, h, x, y, h, sag, radius]', mouths='outlines of lot entrances that cross a walk or verge of the map: drivable, and the game\'s own curb is to be left out there; `walks` has them cut in already',
-                 walks='[surface, edge type, height of the edge, [x, y, ...]]: all paving behind the curb line of the streets, inside the box, with clean edges. It takes the place of the walk and asphalt cells of the map. The paving lies on the terrain; the height is that of the edge above it. Edge granite: a raised curb runs along the open sides, it is already in `flats` (curb), do not build it twice; flush: none. Where two polygons of one surface touch, the line between them is a seam, not an edge',
-                 lawn='[what grows there (grass or bed), [x, y, ...]]: paved cells of the map that are now green', fill='[surface, [x, y, ...]]: open cells of the map that are now paved (or, at rounded street corners, street); inside `walks`, except for the street ones', seed=s.seed), models=M, placements=s.items, flats=s.flats, bays=s.bays, doors=s.doors, areas=s.areas, mouths=s.mouths, wires=s.wires, walks=s.walks, lawn=s.lawn, fill=s.fill)
+                 walks='{m: surface, h: height of the surface above the terrain, edge: curb or plain, eh: height of the curb above the surface, use: walk or drive (lots, alleys, service drives), p: outline without holes, cut on a 48 m grid}, as in town/campus: all paving behind the curb line of the streets, inside the box, with clean edges. It takes the place of the walk and asphalt cells of the map. The curb itself is already in `flats` (curb), do not build it twice. Where two outlines of one surface touch, the line between them is a seam, not an edge',
+                 lawn='outlines: old paved ground of the map that is green now', beds='the outlines of `lawn` that are narrow strips along a wall: a planted bed rather than grass', fill='{m: surface, p: outline}: open cells of the map that are paved now (or, at rounded street corners, street); inside `walks`, except for the street ones', seed=s.seed), models=M, placements=s.items, flats=s.flats, bays=s.bays, doors=s.doors, areas=s.areas, mouths=s.mouths, wires=s.wires, walks=s.walks, lawn=s.lawn, beds=s.beds, fill=s.fill)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w') as f:
             f.write('{\n'); K = list(J)

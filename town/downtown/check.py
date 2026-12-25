@@ -131,7 +131,7 @@ def empty():
 def edges():
     """The clean ground of part 1: straight, round, wide enough, without gaps, and still leading everywhere it led."""
     import edges as E; b = box(*CORE); W = {}; pol = lambda p: Polygon(list(zip(p[::2], p[1::2])))
-    for s, _, _, p in J['walks']:
+    for s, p in ((w['m'], w['p']) for w in J['walks']):
         q = pol(p)
         if not q.is_valid: fail('paving outline crosses itself', *np.round(q.centroid.coords[0], 1)); q = q.buffer(0)
         W.setdefault(s, []).append(q)
@@ -144,7 +144,8 @@ def edges():
             if len(c) < 4: continue
             t = E.turns(np.vstack([c, c[:1]]), True); d = np.hypot(*(np.roll(c, -1, 0) - c).T); m = len(c)
             for k in np.flatnonzero(np.abs(t) > 15):
-                if abs(t[k]) < 25 and all(d[e] < .25 and t[j] * t[k] > 0 and abs(t[j]) > .2 * abs(t[k]) for e, j in ((k - 1, k - 1), (k, (k + 1) % m))): continue          # one point of a round corner, not a kink
+                side = lambda e: next((sum(t[j] for j in J) for J in [[j % m for j, w in zip(range(k + e, k + 6 * e, e), np.cumsum([d[(k + (i if e > 0 else -1 - i)) % m] for i in range(5)])) if w < .3]]), 0)
+                if abs(t[k]) < 25 and min(side(-1) * np.sign(t[k]), side(1) * np.sign(t[k])) > 3 or abs(t[k]) < 20 and max(side(-1) * np.sign(t[k]), side(1) * np.sign(t[k])) > 8: continue          # one point, or the first, of a round corner: the edge goes on turning the same way
                 p = Point(c[k]); n += 1
                 if wl.distance(p) < .13 or bb.distance(p) < .06 or sum(near(q, p, .6) for q in T) > 2: continue          # at a wall, at the box, or where three surfaces meet: a real corner
                 fail('kink in an edge', s, f'({p.x:.1f}, {p.y:.1f}) {abs(t[k]):.0f} degrees')

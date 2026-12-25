@@ -98,7 +98,7 @@ def with_mouths(M):
     if M:
         B = shapely.union_all([b.poly for b in dt.near_buildings(WIN.bounds)], grid_size=.001); off = shapely.union(B, ST); m = shapely.union_all([Polygon(q) for q in M]).difference(off); near = m.buffer(3); road = shapely.union(A[PAVED], ST).intersection(near.buffer(4)).union(m)
         add = only(road.buffer(1.2).buffer(-1.2).intersection(near).union(m).difference(off, grid_size=.001)); A[PAVED] = only(A[PAVED].union(add, grid_size=.001)); A[WALK] = only(A[WALK].difference(add, grid_size=.001)); A[LAWN] = only(A[LAWN].difference(add, grid_size=.001)); far_, w = m.buffer(12), m.buffer(6); A0 = polish(slivers({k: only(g.intersection(far_)) for k, g in A.items()}), only(B.intersection(far_)), only(ST.intersection(far_))); A = {k: safe(shapely.union, safe(shapely.difference, A[k], w), safe(shapely.intersection, A0[k], w)) for k in A}
-        A = swept(A); A = swept(dict(zip(A, eased(list(A.values())))))
+        A = mend(swept(A), shapely.union(B, ST, grid_size=.001)); A = swept(dict(zip(A, eased(list(A.values())))))
     return A, ST
 def fields(P):
     """P.walks, P.lawn, P.fill for out/downtown.json."""
@@ -112,12 +112,15 @@ def fields(P):
     r = lambda p: [round(float(v), 3) for c in list(p.exterior.coords)[:-1] for v in c]; P.walks, P.lawn, P.fill = [], [], []
     walls = shapely.union_all([b.poly for b in dt.near_buildings(CORE)]).buffer(.06); curb = shapely.STRtree(C := [LineString(list(zip(f['p'][::2], f['p'][1::2]))).buffer(.2) for f in P.flats if f.get('curb') and f['h'] >= .06])
     for k, name in ((WALK, 'concrete'), (PAVED, 'asphalt')):
-        for p in [q for t in parts(A[k].intersection(BOX)) for q in whole(t)]:
-            e = p.exterior.difference(walls); c = sum(e.intersection(C[i]).length for i in curb.query(p)); P.walks.append([name, 'granite', .08, r(p)] if e.length and c > .2 * e.length else [name, 'flush', 0, r(p)])
+        area = A[k].intersection(BOX); wide = shapely.STRtree(polys(area.buffer(-1.6).buffer(1.65)))
+        for t in grid(area):
+            for p in [q for h in parts(t) for q in whole(h)]:
+                e = p.exterior.difference(walls); c = sum(e.intersection(C[i]).length for i in curb.query(p)); up = e.length and c > .2 * e.length; broad = sum(wide.geometries[i].intersection(p).area for i in wide.query(p))
+                P.walks.append(dict(m=name, h=0, edge='curb' if up else 'plain', eh=.08 if up else 0, use='drive' if name == 'asphalt' and broad > .4 * p.area else 'walk', p=r(p)))
     r0, c0 = int((CORE[1] - Y0) * 2), int((CORE[0] - X0) * 2); R = dt.RAW[r0:r0 + int((CORE[3] - CORE[1]) * 2), c0:c0 + int((CORE[2] - CORE[0]) * 2)]
     def old(want, area, big):
         g = only(cells(np.isin(R, want), r0, c0).buffer(.02).intersection(area)); g = only(g.buffer(-.26, quad_segs=2).buffer(.3, quad_segs=2)); return [q for p in polys(g) if p.area > big for q in parts(only(only(p.buffer(.6, quad_segs=2).buffer(-.5, quad_segs=2).simplify(.15)).intersection(area).simplify(.03)))]
-    P.lawn = [['bed' if p.area < 14 and p.boundary.intersection(walls).length > .25 * p.length else 'grass', r(p)] for p in old((WALK_, PAVED_, STREET_), A[LAWN].intersection(BOX), .3) if p.area > .2]
-    for a, name in ((A[WALK], 'concrete'), (A[PAVED], 'asphalt'), (ST, 'street')): P.fill += [[name, r(p)] for p in old((OPEN_,) if name != 'street' else (OPEN_, WALK_, PAVED_), a.intersection(BOX), .3) if p.area > .2]
-    print(f'ground: {len(P.walks)} pieces of paving, {sum(Polygon(list(zip(w[3][::2], w[3][1::2]))).area for w in P.walks):.0f} m2, {len(P.lawn)} old paved pieces now green, {len(P.fill)} green pieces now paved')
+    G_ = [p for p in old((WALK_, PAVED_, STREET_), A[LAWN].intersection(BOX), .3) if p.area > .2]; P.lawn = [r(p) for p in G_]; P.beds = [r(p) for p in G_ if p.area < 14 and p.boundary.intersection(walls).length > .25 * p.length]
+    for a, name in ((A[WALK], 'concrete'), (A[PAVED], 'asphalt'), (ST, 'street')): P.fill += [dict(m=name, p=r(p)) for p in old((OPEN_,) if name != 'street' else (OPEN_, WALK_, PAVED_), a.intersection(BOX), .3) if p.area > .2]
+    print(f'ground: {len(P.walks)} pieces of paving, {sum(Polygon(list(zip(w['p'][::2], w['p'][1::2]))).area for w in P.walks):.0f} m2, {len(P.lawn)} old paved pieces now green, {len(P.fill)} green pieces now paved')
 if __name__ == '__main__': main()
