@@ -369,6 +369,7 @@ def woodstair(f,x0,x1,z0,z1,d0=.02,w=1.0,color='#9a8f7d',rail=True,post_=True,la
         for e in (.92,.5):f.tube((xa,-d1+.05,za+e),(xb,-d1+.05,zb+e),.03,n=4,slot='wood',color=color,caps=False)
         k=max(2,round(abs(xb-xa)/.5))
         for i in range(k+1):x=xa+(xb-xa)*i/k;z=za+(zb-za)*i/k;f.tube((x,-d1+.05,z),(x,-d1+.05,z+.92),.02,n=4,slot='wood',color=color,caps=False)
+    if land<.3:return
     far=b if s>0 else a
     for p,r in (((a,d1-.05),(b,d1-.05)),((far-s*.05,d0+.05),(far-s*.05,d1-.05))):
         for e in (.95,.52,.1):f.tube((p[0],-p[1],z1+e),(r[0],-r[1],z1+e),.028,n=4,slot='wood',color=color,caps=False)
@@ -413,3 +414,18 @@ def atticlight(m,side_,c,front,z,r,color,roof,glass='#26313a',kind='port',depth=
         f.poly([(x,.08,zz) for x,zz in H],'glass',glass)
         bx(f,1-.02,1+.02,-.07,-.05,cz-(r-.02 if kind=='port' else -.01),cz+r-.02,color,'wood','b');bx(f,1-r,1+r,-.07,-.055,cz-.02,cz+.02,color,'wood','b') if kind=='port' else None
     face(m,a,b,fn)
+
+def lancet(f,o,color,dark,rise=.95,w=.09,d=.05,n=7):
+    """Crown of a square-headed window: a pointed wooden fan with louvre ribs that spread from the middle of its foot."""
+    a,b,z=o['x0']-w,o['x1']+w,o['z1']+.09;c=(a+b)/2;h=(b-a)/2;r=rise/ (h*math.sqrt(3))
+    arc=[(b-2*h*math.cos(math.pi/3*i/4),z+2*h*math.sin(math.pi/3*i/4)*r) for i in range(5)];P=arc+[(2*c-x,y) for x,y in arc[-2::-1]]
+    f.poly([(x,-d,y) for x,y in P[::-1]],'wood',dark);f.poly([(a,-d,z),(b,-d,z),(b,0,z),(a,0,z)][::-1],'wood',color)
+    Q=[(c+(x-c)*1.14,z+(y-z)*1.09) for x,y in P]
+    for p,r_,s,t in zip(P,P[1:],Q,Q[1:]):
+        f.poly([(p[0],-d-.04,p[1]),(s[0],-d-.04,s[1]),(t[0],-d-.04,t[1]),(r_[0],-d-.04,r_[1])][::-1],'wood',color);f.poly([(s[0],-d-.04,s[1]),(s[0],0,s[1]),(t[0],0,t[1]),(t[0],-d-.04,t[1])][::-1],'wood',color)
+    for i in range(n):
+        t=math.pi*(i+1)/(n+1);dx,dz=math.cos(t),math.sin(t);L=0.
+        S=Polygon(P)
+        while L<3 and S.contains(shp.Point(c+dx*(L+.05),z+.001+dz*(L+.05))):L+=.05
+        if L>.15:f.poly([(c+dx*.1+dz*.018,-d-.02,z+dz*.1-dx*.018),(c+dx*L+dz*.036,-d-.02,z+dz*L-dx*.036),(c+dx*L-dz*.036,-d-.02,z+dz*L+dx*.036),(c+dx*.1-dz*.018,-d-.02,z+dz*.1+dx*.018)],'wood',color)
+    bx(f,a-.06,b+.06,0,d+.09,o['z1']+.0,z,color,'wood','b')
