@@ -69,8 +69,8 @@
   ]
  ],
  "budget": {
-  "triangles": 36517,
-  "of_the_room": 29455,
+  "triangles": 36667,
+  "of_the_room": 29605,
   "models": {
    "jar~e0d0a8~0.2": 124,
    "can~0.15~label_08~0.05": 50,
@@ -2014,7 +2014,7 @@
    "x": 2.41,
    "y": 3.82,
    "z": 0,
-   "yaw": 90,
+   "yaw": 270,
    "who": "staff",
    "does": "till"
   },
@@ -2023,7 +2023,7 @@
    "x": 2.42,
    "y": 2.2,
    "z": 0,
-   "yaw": 90,
+   "yaw": 270,
    "who": "staff",
    "does": "coffee"
   },
@@ -2032,7 +2032,7 @@
    "x": 4.7,
    "y": 4.6,
    "z": 0,
-   "yaw": 270,
+   "yaw": 90,
    "who": "staff",
    "does": "cook"
   },
@@ -2041,7 +2041,7 @@
    "x": 0.55,
    "y": 3.95,
    "z": 0,
-   "yaw": 275,
+   "yaw": 85,
    "who": "customer",
    "does": "order"
   },
@@ -2050,7 +2050,7 @@
    "x": 0.5,
    "y": 3.0,
    "z": 0,
-   "yaw": 300,
+   "yaw": 60,
    "who": "customer",
    "does": "queue"
   },
@@ -2059,7 +2059,7 @@
    "x": 0.4,
    "y": 2.1,
    "z": 0,
-   "yaw": 320,
+   "yaw": 40,
    "who": "customer",
    "does": "queue"
   }
@@ -2069,7 +2069,7 @@
    "do": "buy",
    "x": 0.95,
    "y": 4.19,
-   "yaw": 270,
+   "yaw": 90,
    "label": "coffee, cider, doughnuts",
    "goods": [
     [
@@ -2094,7 +2094,7 @@
    "do": "talk",
    "x": 0.58,
    "y": 4.75,
-   "yaw": 275,
+   "yaw": 85,
    "label": "Agnes, if the stool is taken"
   },
   {
@@ -2116,21 +2116,21 @@
    "do": "read",
    "x": 0.95,
    "y": 1.35,
-   "yaw": 315,
+   "yaw": 45,
    "label": "the goose notice"
   },
   {
    "do": "look",
    "x": -1.45,
    "y": 8.05,
-   "yaw": 150,
+   "yaw": 210,
    "label": "the painting on the easel"
   },
   {
    "do": "read",
    "x": 2.3,
    "y": 8.1,
-   "yaw": 270,
+   "yaw": 90,
    "label": "the shelf of left-behind books"
   }
  ],

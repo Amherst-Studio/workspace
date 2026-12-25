@@ -254,8 +254,8 @@ class Room:
             if sk:
                 for a,b in free(0,sk[1]):m.run([(0,0),(-.02,0),(-.02,sk[1]-.03),(-.012,sk[1]),(0,sk[1])],a,b,'paint',sk[0],caps=False)
             if dd:
-                for a,b in free(dd[2]-.03,dd[2]+.03):m.run([(0,dd[2]-.03),(-.012,dd[2]-.03),(-.035,dd[2]+.005),(-.035,dd[2]+.025),(0,dd[2]+.03)],a,b,'paint',dd[3],caps=False)
-            if cr:m.run([(0,H_),(0,H_-cr[1]),(-.02,H_-cr[1]),(-cr[1]*.8,H_-.03),(-cr[1]*.8,H_)],0,w.L,'paint',cr[0],caps=False)
+                for a,b in free(dd[2]-.03,dd[2]+.03):m.run([(0,dd[2]-.03),(-.012,dd[2]-.03),(-.035,dd[2]+.005),(-.035,dd[2]+.025),(0,dd[2]+.03)],a,b,'paint',dd[3],caps=True)
+            if cr:m.run([(0,H_),(0,H_-cr[1]),(-.02,H_-cr[1]),(-cr[1]*.8,H_-.03),(-cr[1]*.8,H_)],0,w.L,'paint',cr[0],caps=True)
             w.add(m)
         x0,y0,x1,y1=s.poly.bounds;nx,ny=max(1,round((x1-x0)/cell)),max(1,round((y1-y0)/cell))
         k2=max(1,round(1/cell))

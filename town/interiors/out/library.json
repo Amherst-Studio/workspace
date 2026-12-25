@@ -52,8 +52,8 @@
   ]
  ],
  "budget": {
-  "triangles": 30246,
-  "of_the_room": 15690,
+  "triangles": 30312,
+  "of_the_room": 15756,
   "models": {
    "bookcase~(1,1,1,0.6,1,1)~2.45~4~5a3620": 728,
    "bookcase~(1,0.9,1,1,1,0.7)~2.45~3~5a3620": 720,
@@ -1802,7 +1802,7 @@
    "x": 2.75,
    "y": 1.75,
    "z": 0,
-   "yaw": 270,
+   "yaw": 90,
    "who": "customer",
    "does": "desk"
   },
@@ -1829,7 +1829,7 @@
    "x": 5.2,
    "y": 5.6,
    "z": 0,
-   "yaw": 270,
+   "yaw": 90,
    "who": "customer",
    "does": "browse"
   },
@@ -1848,7 +1848,7 @@
    "do": "return",
    "x": 2.75,
    "y": 1.95,
-   "yaw": 270,
+   "yaw": 90,
    "label": "a book at the desk; this is where Hattie's book goes back",
    "activity": "overdue"
   },
@@ -1871,14 +1871,14 @@
    "do": "read",
    "x": 5.2,
    "y": 6.0,
-   "yaw": 270,
+   "yaw": 90,
    "label": "a book from the shelf; time passes"
   },
   {
    "do": "take",
    "x": 0.1,
    "y": 4.9,
-   "yaw": 270,
+   "yaw": 90,
    "label": "the missing piece of the jigsaw, under the table",
    "item": "jigsaw piece"
   },
@@ -1886,21 +1886,21 @@
    "do": "place",
    "x": -4.0,
    "y": 2.6,
-   "yaw": 150,
+   "yaw": 315,
    "label": "the last piece of the town"
   },
   {
    "do": "look",
    "x": -4.75,
    "y": 5.0,
-   "yaw": 90,
+   "yaw": 270,
    "label": "the fire"
   },
   {
    "do": "talk",
    "x": 2.75,
    "y": 1.45,
-   "yaw": 270,
+   "yaw": 90,
    "label": "whoever sits at the desk"
   }
  ],

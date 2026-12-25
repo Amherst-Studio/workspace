@@ -74,7 +74,14 @@ A closed room should still show a lit window or none; what a passer-by sees is u
     ./run.sh py ../interiors/check.py                    # all rooms: limits, overlaps, reach, facing, doors
     ./run.sh blender ../interiors/render.py view lookout /tmp/%.jpg door 1600 64 day    # or - for all four, or night
 
-CHECKTABLE
+The last run:
+
+    antonios    18202 triangles  33 groups  17.5 MB  8 lights  11 seats   17.1 m2 to walk  door fade, on the surveyed outline, off by 0.00 m
+       note  32 faces of the neighbour toa-9583 reach into the room around x 2.7, y 8.4, z 2.6: hide them while the player is inside
+    books       38156 triangles  31 groups  17.5 MB  8 lights   5 seats   67.2 m2 to walk  door fade, on the surveyed outline, off by 0.00 m
+    library     30312 triangles  29 groups  15.4 MB  8 lights  17 seats   60.6 m2 to walk  door fade, on the surveyed outline, off by 0.00 m
+    lookout     36667 triangles  26 groups  15.4 MB  8 lights  20 seats   29.9 m2 to walk  door fade, outer door -0.84..0.84 m, wall plane -0.03 m
+    all good
 
 Megabytes are reckoned, not measured: BC4 for grey, BC7 for the rest, with mip maps. Surfaces are shared, so four rooms together need far less than the sum.
 

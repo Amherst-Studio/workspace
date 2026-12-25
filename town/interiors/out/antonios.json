@@ -56,8 +56,8 @@
   ]
  ],
  "budget": {
-  "triangles": 18172,
-  "of_the_room": 15020,
+  "triangles": 18202,
+  "of_the_room": 15050,
   "models": {
    "can~0.17~label_08~0.075": 50,
    "stool~6b4526": 232,
@@ -1283,7 +1283,7 @@
    "x": 2.37,
    "y": 4.4,
    "z": 0,
-   "yaw": 90,
+   "yaw": 270,
    "who": "staff",
    "does": "till"
   },
@@ -1310,7 +1310,7 @@
    "x": 1.02,
    "y": 4.65,
    "z": 0,
-   "yaw": 270,
+   "yaw": 90,
    "who": "customer",
    "does": "order"
   },
@@ -1319,7 +1319,7 @@
    "x": 0.9,
    "y": 3.6,
    "z": 0,
-   "yaw": 300,
+   "yaw": 60,
    "who": "customer",
    "does": "queue"
   },
@@ -1328,7 +1328,7 @@
    "x": 0.85,
    "y": 2.6,
    "z": 0,
-   "yaw": 300,
+   "yaw": 60,
    "who": "customer",
    "does": "queue"
   }
@@ -1338,7 +1338,7 @@
    "do": "buy",
    "x": 1.02,
    "y": 4.4,
-   "yaw": 270,
+   "yaw": 90,
    "label": "a slice, a whole pie, a drink",
    "goods": [
     [
@@ -1367,14 +1367,14 @@
    "do": "read",
    "x": 0.95,
    "y": 6.9,
-   "yaw": 90,
+   "yaw": 270,
    "label": "the wall of plates"
   },
   {
    "do": "draw",
    "x": 0.8,
    "y": 5.0,
-   "yaw": 90,
+   "yaw": 270,
    "label": "a plate of your own",
    "item": "paper plate"
   },
@@ -1389,14 +1389,14 @@
    "do": "look",
    "x": 1.05,
    "y": 2.0,
-   "yaw": 270,
+   "yaw": 90,
    "label": "the reserved slice"
   },
   {
    "do": "take",
    "x": 2.0,
    "y": 8.05,
-   "yaw": 270,
+   "yaw": 90,
    "label": "a drink from the cooler",
    "item": "soda"
   }
