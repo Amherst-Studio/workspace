@@ -1,0 +1,53 @@
+{
+ "name": "shrub_bare_1",
+ "species": "Forsythia, leafless",
+ "height": 1.86,
+ "radius": 1.47,
+ "stems": 9,
+ "triangles": [
+  {
+   "total": 888,
+   "bark": 608,
+   "leaves": 280,
+   "cards": 140
+  },
+  {
+   "total": 300,
+   "bark": 132,
+   "leaves": 168,
+   "cards": 84
+  },
+  {
+   "total": 80,
+   "bark": 36,
+   "leaves": 44,
+   "cards": 22
+  }
+ ],
+ "leaf_card_area_m2": [
+  27.7,
+  26.1,
+  14.3
+ ],
+ "bounds": {
+  "min": [
+   -1.3250000476837158,
+   -0.06599999964237213,
+   -1.406000018119812
+  ],
+  "max": [
+   1.4670000076293945,
+   1.8609999418258667,
+   1.409000039100647
+  ]
+ },
+ "leaf_atlas": "shrub3",
+ "bark": "bark_maple",
+ "caps": [
+  900,
+  300,
+  80
+ ],
+ "no_impostor": true,
+ "solid_core": false
+}

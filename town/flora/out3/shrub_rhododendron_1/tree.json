@@ -1,0 +1,53 @@
+{
+ "name": "shrub_rhododendron_1",
+ "species": "Rhododendron catawbiense",
+ "height": 1.86,
+ "radius": 1.31,
+ "stems": 9,
+ "triangles": [
+  {
+   "total": 900,
+   "bark": 204,
+   "leaves": 696,
+   "cards": 348
+  },
+  {
+   "total": 300,
+   "bark": 42,
+   "leaves": 258,
+   "cards": 129
+  },
+  {
+   "total": 79,
+   "bark": 9,
+   "leaves": 70,
+   "cards": 35
+  }
+ ],
+ "leaf_card_area_m2": [
+  48.4,
+  37.0,
+  26.1
+ ],
+ "bounds": {
+  "min": [
+   -1.2710000276565552,
+   -0.07999999821186066,
+   -1.100000023841858
+  ],
+  "max": [
+   1.3109999895095825,
+   1.8550000190734863,
+   1.0670000314712524
+  ]
+ },
+ "leaf_atlas": "shrub3",
+ "bark": "bark_oak",
+ "caps": [
+  900,
+  300,
+  80
+ ],
+ "no_impostor": true,
+ "solid_core": true
+}

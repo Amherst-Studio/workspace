@@ -1,0 +1,53 @@
+{
+ "name": "shrub_evergreen_1",
+ "species": "Taxus x media, unclipped",
+ "height": 1.11,
+ "radius": 1.01,
+ "stems": 9,
+ "triangles": [
+  {
+   "total": 900,
+   "bark": 204,
+   "leaves": 696,
+   "cards": 348
+  },
+  {
+   "total": 300,
+   "bark": 42,
+   "leaves": 258,
+   "cards": 129
+  },
+  {
+   "total": 79,
+   "bark": 9,
+   "leaves": 70,
+   "cards": 35
+  }
+ ],
+ "leaf_card_area_m2": [
+  28.7,
+  23.3,
+  14.7
+ ],
+ "bounds": {
+  "min": [
+   -0.9950000047683716,
+   -0.07900000363588333,
+   -0.828000009059906
+  ],
+  "max": [
+   1.0069999694824219,
+   1.1130000352859497,
+   0.9190000295639038
+  ]
+ },
+ "leaf_atlas": "conifer3",
+ "bark": "bark_hemlock",
+ "caps": [
+  900,
+  300,
+  80
+ ],
+ "no_impostor": true,
+ "solid_core": true
+}

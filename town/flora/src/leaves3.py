@@ -280,6 +280,33 @@ def hemlock(seed, needle, n, reach, sub, far=False):
     return cv.done()
 
 
+def strips(seed, kind):
+    """far level: two whole boughs seen from the side, 2 to 1. Upper half: one bough, foot at the left, tip at the right.
+    Lower half: a tier seen end on, both ends free. Light tufts on top, dark ones below, so that a tier still reads at 60 m."""
+    rng = np.random.default_rng(seed); cv = Needles(rng); pine_ = kind == 'pine'
+    for half in (0, 1):
+        y0 = half * 512; mid = y0 + (330 if pine_ else 215); xs = np.linspace(8 if half == 0 else 76, 944 if half == 0 else 948, 40); u = (xs - xs[0]) / (xs[-1] - xs[0])
+        rise = (-70 * u ** 2 if half == 0 else -50 * (2 * u - 1) ** 2) if pine_ else (95 * u ** 2 if half == 0 else 120 * (2 * u - 1) ** 2)
+        limb = np.c_[xs, mid + rise + 8 * np.sin(u * 9 + seed)]; cv.twig(limb, 15 if half == 0 else 9, 4)
+        full = np.clip(np.minimum(u * 3.2 - .35, (1 - u) * 3.4 + .10), 0, 1) if half == 0 else np.clip(np.minimum(u, 1 - u) * 3.6 + .12, 0, 1)      # bare wood at the foot
+        tufts = []; up = 235 if pine_ else 85; down = 60 if pine_ else 170; m = 7 if pine_ else 9
+        for c in range(m):                # a bough is a string of clumps of uneven size and height, with notches of sky between
+            k0 = np.clip((c + rng.uniform(.25, .75)) / m * (.80 if half == 0 else .92) + (.16 if half == 0 else .04), .05, .97); f = np.interp(k0, u, full); big = (rng.uniform(.38, .62) if c % 2 else rng.uniform(.85, 1.15)) if pine_ else rng.uniform(.55, 1.0) if c % 2 else rng.uniform(.8, 1.15)
+            cx = np.interp(k0, u, limb[:, 0]); cy = np.interp(k0, u, limb[:, 1]) + rng.normal(0, 16); rx = (62 if pine_ else 74) * big * (1 if pine_ else .95); depth = rng.random() * .35
+            for _ in range(int((24 if pine_ else 46) * big)):
+                a = rng.uniform(0, 6.283); q = rng.random() ** .6; h = .5 - .5 * math.sin(a) * q; e = (up if math.sin(a) < 0 else down) * max(f, .25) * big * .92
+                tufts.append((h * .5 + rng.random() * .4 + depth, cx + math.cos(a) * q * rx, cy + math.sin(a) * q * e, h, k0))
+        for _, x, y, h, k in sorted(tufts):
+            side = (k * 2 - 1) if half else .75; base = green(rng, (188, 205, 168) if pine_ else (176, 200, 160), True) * (.60 + .46 * h) * rng.uniform(.88, 1.12)
+            a = side * (.9 if pine_ else 1.5) + rng.normal(0, .5); L = rng.uniform(44, 62) if pine_ else 40; p = np.array([x, y]); cv.shade(p + np.array([0, 18]), 40, .20)
+            for q in range(34 if pine_ else 30):
+                if pine_: b = a + rng.normal(0, .75); o = p
+                else: t = q / 30; o = p + np.array([math.sin(a), -math.cos(a) + .4]) * 58 * (t - .5); b = a + rng.choice([-1, 1]) * rng.uniform(.7, 1.2)
+                l = L * rng.uniform(.7, 1.1) * (1 if pine_ else .55); e = o + np.array([math.sin(b), -math.cos(b)]) * l
+                if y0 + 14 < e[1] < y0 + 498 and y0 + 14 < o[1] < y0 + 498: cv.stroke(o, e, 5.2 if pine_ else 5.8, base * rng.uniform(.86, 1.12), (math.sin(b) * .4, (h - .5) * -.8))
+    return cv.done()
+
+
 # ---------------------------------------------------------------- the two sheets
 # name -> (function, arguments, leaf length as a share of the tile)
 BROAD = {
@@ -302,11 +329,11 @@ BROAD = {
 CONE = {
     'pine_a': (pine, dict(seed=21, needle=104, n=8, gap=62)),
     'pine_b': (pine, dict(seed=22, needle=98, n=9, gap=60)),
-    'pine_c': (pine, dict(seed=23, needle=108, n=7, gap=64)),
+    'pine_strip': (strips, dict(seed=23, kind='pine')),
     'pine_far': (pine, dict(seed=24, needle=74, n=14, gap=46, per=50, far=True)),
     'hemlock_a': (hemlock, dict(seed=25, needle=19, n=15, reach=430, sub=7)),
     'hemlock_b': (hemlock, dict(seed=26, needle=18, n=17, reach=420, sub=7)),
-    'hemlock_c': (hemlock, dict(seed=27, needle=19, n=14, reach=450, sub=8)),
+    'hemlock_strip': (strips, dict(seed=27, kind='hemlock')),
     'hemlock_far': (hemlock, dict(seed=28, needle=17, n=22, reach=450, sub=9, far=True)),
 }
 SHEETS = {'broadleaf3': (BROAD, 4), 'conifer3': (CONE, 2)}      # tiles, rows of 512 px
@@ -338,6 +365,12 @@ def save(name, spec, rows, pool):
         meta[key] = {'cell': [cx, cy], 'rows': rows, 'box': box, 'fill': round(float((A > .5).sum() / T ** 2 / ((x1 - x0) * (y1 - y0))), 3),
                      'leaf': spec[key][1].get('leaf_px', spec[key][1].get('needle', 0)) / 1024,
                      'mean_linear': [round(float(x), 4) for x in (((col[sl] / 255) ** 2.2)[A > .5]).mean(0)]}
+        if key.endswith('_strip'):         # two cards in one cell
+            for half, tag in enumerate('ab'):
+                B = np.zeros_like(A, bool); B[half * T // 2:(half + 1) * T // 2] = A[half * T // 2:(half + 1) * T // 2] > .4; ys, xs = np.nonzero(B)
+                x0, x1 = np.percentile(xs, (.1, 99.9)) / T; y0, y1 = np.percentile(ys, (.1, 99.9)) / T
+                meta[key + '_' + tag] = dict(meta[key], box=[float(x0), float(x1), float(1 - y1), float(1 - y0)], fill=round(float(B.sum() / T ** 2 / ((x1 - x0) * (y1 - y0))), 3),
+                                             mean_linear=[round(float(x), 4) for x in (((col[sl] / 255) ** 2.2)[B]).mean(0)])
     solid = al > .5
     # carry leaf colour into the clear texels so that mips do not darken the edge
     _, (iy, ix) = ndimage.distance_transform_edt(~solid, return_indices=True)

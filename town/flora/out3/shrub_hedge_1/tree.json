@@ -1,0 +1,54 @@
+{
+ "name": "shrub_hedge_1",
+ "species": "Buxus, clipped",
+ "height": 1.27,
+ "radius": 1.17,
+ "stems": 9,
+ "triangles": [
+  {
+   "total": 892,
+   "bark": 18,
+   "leaves": 874,
+   "cards": 437
+  },
+  {
+   "total": 300,
+   "bark": 18,
+   "leaves": 282,
+   "cards": 141
+  },
+  {
+   "total": 80,
+   "bark": 18,
+   "leaves": 62,
+   "cards": 31
+  }
+ ],
+ "leaf_card_area_m2": [
+  23.5,
+  21.4,
+  15.9
+ ],
+ "bounds": {
+  "min": [
+   -1.159000039100647,
+   -0.05999999865889549,
+   -0.527999997138977
+  ],
+  "max": [
+   1.1670000553131104,
+   1.2719999551773071,
+   0.5490000247955322
+  ]
+ },
+ "leaf_atlas": "shrub3",
+ "bark": "bark_maple",
+ "caps": [
+  900,
+  300,
+  80
+ ],
+ "no_impostor": true,
+ "solid_core": true,
+ "repeat_along_x_m": 2.0
+}
