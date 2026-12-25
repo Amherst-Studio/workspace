@@ -131,3 +131,10 @@ def barn_door(f,x,w,z0,h,color,trim,track=0,d=.09):
         for s in (1,-1):
             P=[(a+.13,z0+.14),(a+.27,z0+.14),(b-.13,z0+h-.14),(b-.27,z0+h-.14)];P=P if s>0 else [(a+b-u,z) for u,z in P[::-1]];f.poly([(u,-d-(.02 if s>0 else .025),z) for u,z in P],'wood',trim)
     if track:bx(f,x-w/2-.2,x+w/2+track,0,d+.05,z0+h+.02,z0+h+.16,'#4a4a48','metal','b')
+def boards(f,L,ops,color,z0):
+    """Like trimmed(), but no corner board at an inside corner, and none that stands higher than the roof over it."""
+    trimmed(f,L,ops,color,z0,corner=False);a,b=f.ends
+    for x0,x1,e,seam in ((a+.002,a+.13,a<.05,f.seam[0]),(b-.13,b-.002,L-b<.05,f.seam[1])):
+        if not e or seam:continue
+        lo=max(z0,at(f.low,x0),at(f.low,x1));hi=min(at(f.top,x0),at(f.top,x1))-.02
+        if hi>lo+.3:bx(f,x0,x1,0,.03,lo,hi,color,'wood','bdu')
