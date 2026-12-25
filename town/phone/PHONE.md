@@ -26,3 +26,12 @@ A Toyota Highlander in maroon after the owner's pictures: right generation, trim
 
 ## Limits
 0.2 ms per frame with the phone down, 0.5 ms with it up, no memory per frame. Off switch `-nophone14`. Saved state in one small file.
+
+## Whose is what
+- **Red and cream Triumph Bonneville T100: the player's own.** It stands at the Cherry Lane home beside the player's cars, is one of the vehicles the player can choose, and can be brought from the phone ("My vehicles") like the cars. First motorcycle to be made ridable.
+- **White Acura 3.2 TL:** a friend's, who comes in it when called or met. Name only in the owner's own file.
+- **Maroon Highlander:** the friend who gives rides.
+- **Aluminium boat:** another friend's. The lake is not known, so it lies at a dock on the Connecticut River.
+- Interior pictures of the cars may follow; until then interiors go by public pictures of the type.
+
+Real names stay in `friends.local.json`, which the game reads after `friends.json` and which never goes into git.
