@@ -26,4 +26,6 @@ for n, f in WANT.items():
                 if best is None or sc > best[0]: best = (sc, i, round(q.x, 1), round(q.y, 1))
     if best is None: print(n, len(I), 'nothing'); continue
     _, i, ex, ey = best; dx, dy, dh = H[i]['door']; out[n] = dict(eye=[ex, ey], at=[round(dx, 1), round(dy, 1)], aim=1.2); used.append(C[i]); print(n, len(I), round(best[0], 1), H[i]['year'], H[i]['style'], out[n])
+# two places chosen by eye, where the search misses the point of the picture: the stone wall, and the green in front of the houses
+out['farm_road_stone_wall'] = dict(eye=[975.0, 5305.7], at=[992.9, 5334.6], aim=1.2); out['hadley_common'] = dict(eye=[-6707.0, 5624.2], at=[-6662.8, 5605.9], aim=1.4)
 open(D + '/views.json', 'w').write('{' + ',\n '.join(f'{json.dumps(k)}: {json.dumps(v)}' for k, v in out.items()) + '}\n')

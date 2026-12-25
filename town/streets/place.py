@@ -95,7 +95,7 @@ def layers(W):
     L = [('sidewalk', p, p[0]) for p in SW] + [('drive', v, v[0]) for v in W['drive']] + [('walk', v, v[0]) for v in W['walk']]; t = shapely.STRtree([g for _, _, g in L]); C = []
     for a, (k, r, g) in enumerate(L):
         if k == 'sidewalk': C.append((k, r, g)); continue                                                              # tidy() of ways.py has done this for them
-        cut = [p.buffer(.03) for p in BL.near(g, .03) + WA.near(g, .03) + RD.near(g, .03)] + [C[j][2].buffer(.012) for j in t.query(g, 'dwithin', .02) if j < a]
+        cut = [p.buffer(.03) for p in BL.near(g, .03) + WA.near(g, .03)] + [p.buffer(.011) for p in RD.near(g, .03)] + [C[j][2].buffer(.012) for j in t.query(g, 'dwithin', .02) if j < a]
         cut += [p.buffer(.02) for p in SITE.near(g, .02)] + [DN]
         if cut: g = g.difference(unary_union(cut)); g = g.buffer(-.05).buffer(.05, join_style=2, mitre_limit=2).intersection(g)
         C.append((k, r, unary_union([p for p in parts(g) if p.area > (.4 if k == 'drive' else .15)])))
@@ -111,7 +111,7 @@ def close_gaps(W, C):
             x, y, hd = W['alt'].get(i) or foot(h); F = Point(turn(x, y, hd, 0, .35)); near = t.query(F, 'dwithin', .45)
             if RD.near(F, .5) or any(lab[j] in on for j in near): continue
             me = unary_union([G_[j] for j in range(len(G_)) if lab[j] in {lab[k] for k in near}] or [F.buffer(.3)]); k = gt.query_nearest(me)[0]; a_, b_ = nearest_points(me, G_[good[k]]); l = LineString([a_, b_])
-            g = LineString([a_, b_]).buffer(.6) if l.length > .01 else a_.buffer(.6); g = g.difference(unary_union([q.buffer(.03) for q in BL.near(g, .1) + WA.near(g, .1) + RD.near(g, .1) + SITE.near(g, .1)] + PORCH[i] + [G_[j].buffer(.012) for j in t.query(g, 'dwithin', .1)] + [n[2].buffer(.012) for n in new[-60:] if n[2].distance(g) < .1] + [DN]))
+            g = LineString([a_, b_]).buffer(.6) if l.length > .01 else a_.buffer(.6); g = g.difference(unary_union([q.buffer(.03) for q in BL.near(g, .1) + WA.near(g, .1) + SITE.near(g, .1)] + [q.buffer(.011) for q in RD.near(g, .1)] + PORCH[i] + [G_[j].buffer(.012) for j in t.query(g, 'dwithin', .1)] + [n[2].buffer(.012) for n in new[-60:] if n[2].distance(g) < .1] + [DN]))
             p = max(parts(g), key=lambda p: p.area, default=None)
             if l.length > 6 or p is None: print('gap not closed', h['id'], round(l.length, 1)); continue
             new.append(('walk', (p, i, 'concrete', 'inferred', None), unary_union([p for p in parts(g) if p.area > .02]))); more += 1
