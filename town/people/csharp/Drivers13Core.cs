@@ -120,7 +120,7 @@ namespace Amherst
         bool Leads(int i, int k) { int b = i * Way; for (int m = at[i]; m <= k; m++) { int t = way[b + m]; if (roads.kind[t] == Roads13.Lane) for (int q = trackHead[t]; q >= 0; q = trackNext[q]) { int j = trackCar[q]; if (j != i && way[j * Way + at[j]] == t && (m > at[i] || trackFront[q] > s[i] || trackFront[q] == s[i] && id[j] < id[i]) && !(m == k && claimTo[j] > at[j] + 1) && !(i == sirenCar && aside[j] && Beside(i, j)) && !((Rounds(i, j) || foreign[j]) && Math.Abs(side[i] - trackSide[q]) > (roads.vehicle[kindOf[i]].width + roads.vehicle[kindOf[j]].width) / 2 + .15f)) { blame[i] = j; return false; } } } return true; }
         /// Gives a claim back that car i has not used yet, and those of the cars behind it on lane t, who can not go before it does.
         void GiveBack(int i, int t, int k)
-        {
+        { if (aroundNode[i] != 0 && Math.Abs(side[i]) < .5f) { round[i] = aroundNode[i] = 0; roundOn[i] = -1; sideTo[i] = 0; }
             Drop(i, k); for (int j = 0; j < N; j++) if (j != i && Relies(j, i, t)) GiveBack(j, way[j * Way + at[j]], at[j]);
         }
         /// Car j has a claim that ends on or leads over lane t, behind car i.
