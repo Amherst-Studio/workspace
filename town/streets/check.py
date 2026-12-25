@@ -41,6 +41,11 @@ def t_ground(name):
 def t_zones(name):
     r = [(z['m'], z['p']) for z in J['zones']] + [('old paving', z['p'] if isinstance(z, dict) else z) for z in J['lawn']]; Z = [Polygon(pairs(p)).buffer(0) for _, p in r]
     return [f'colour {r[n][0]} in {name}: {v} m2 at {r[n][1][:2]}' for _, n, v in cross(Z, name, FORB[name], TOL)]
+def t_slack(_):
+    """The outline of the streets moves by up to 3 cm with the version of the geometry library: nothing of ours is nearer than 2.5 cm."""
+    r = [(z['m'], z['p']) for z in J['zones']] + [('old paving', z['p'] if isinstance(z, dict) else z) for z in J['lawn']] + [('rim', f['p']) for f in J['flats'] if f.get('rim')]; Z = list(WG) + [Polygon(pairs(p)).buffer(0) for _, p in r]; T_ = [w['kind'] for w in J['walks']] + [a for a, _ in r]; P_ = [w['p'] for w in J['walks']] + [p for _, p in r]
+    return [f'{T_[n]} under 2.5 cm from the street: {v} m2 at {P_[n][:2]}' for _, n, v in cross(Z, 'street', [g.buffer(.025) for g in B['road']], TOL)]
+def t_looks(_): return [f'a walk of road asphalt at {w["p"][:2]}' for w in J['walks'] if w['use'] == 'walk' and w['m'] in ('asphalt', 'asphalt_new')] + [f'no lightness for {m}' for m in sorted({w['m'] for w in J['walks']} - set(json.load(open(D + '/out/streets.json'))['about']['surfaces']))]
 def t_things(name):
     F = FORB[name]; o = [f'{TAG[n][0]} in {name} at ({TAG[n][1]:.1f}, {TAG[n][2]:.1f}) {v} m2' for _, n, v in cross(SOL, name, F, .02)]
     if name == 'building':
@@ -100,7 +105,7 @@ def t_seats(_):
     return o
 def run(a): t = time.time(); f, x = a; r = globals()['t_' + f](x); return f, x, r, time.time() - t
 if __name__ == '__main__':
-    jobs = [('reach', k) for k in range(4)] + [('solid', 0), ('twice', 0)] + [('ground', k) for k in FORB] + [('things', k) for k in FORB] + [('zones', k) for k in FORB if k != 'building'] + [('triangles', 0), ('files', 0), ('words', 0), ('seats', 0)]; bad = 0; res = {}
+    jobs = [('reach', k) for k in range(4)] + [('solid', 0), ('twice', 0)] + [('ground', k) for k in FORB] + [('things', k) for k in FORB] + [('zones', k) for k in FORB if k != 'building'] + [('slack', 0), ('looks', 0), ('triangles', 0), ('files', 0), ('words', 0), ('seats', 0)]; bad = 0; res = {}
     print(f'read {len(J["walks"])} surfaces, {len(IT)} things, {len(J["shrubs"])} shrubs, {len(J["trees"])} trees, {len(J["doors"])} homes in {time.time() - T0:.0f} s', flush=True)
     with ProcessPoolExecutor(4) as X:
         for f, x, r, t in X.map(run, jobs): n = f if x == 0 and f != 'reach' or f == 'reach' else f'{f} in {x}'; res.setdefault(n, []).extend(r)

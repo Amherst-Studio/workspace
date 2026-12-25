@@ -3,6 +3,13 @@ Before it: homes.py, base.py, lay.py, ways.py."""
 from yard import *
 import world
 NAMES = dict(flag='granite')
+SLACK = .045                                                                                                           # paving and colour end this far before the street: its outline is built anew on each machine and moves by up to 3 cm with the version of the geometry library
+def worn(m): return 'asphalt_old' if m == 'asphalt' else m                                                             # asphalt for feet: old, grey and dry, never the black of the road
+def rim(g):
+    """The dark line of soil along an asphalt walk, 7 cm wide, one outline under the walk."""
+    q = g.buffer(.07, quad_segs=2).simplify(.02); no = [p.buffer(SLACK) for p in RD.near(q, SLACK)] + [p.buffer(.02) for T in (WA, SITE, BL) for p in T.near(q, .02)]
+    if DN.intersects(q): no.append(DN.intersection(q.buffer(1)))
+    q = q.difference(unary_union(no)) if no else q; return [dict(m='dirt', h=.01, p=f, b='rim', rim=True) for p in parts(q) if p.area > .05 for f in pieces(p)]
 def surface(v, h):
     """Drives by age and size of the house: resealed, plain or worn grey asphalt; else as planned."""
     if v[2] != 'asphalt' or v[1] < 0: return NAMES.get(v[2], v[2])
@@ -71,7 +78,7 @@ def soft(p, s=96, bar=False):
             for q in parts(p.intersection(box(i * s, j * s, (i + 1) * s, (j + 1) * s))):
                 q = q.simplify(.25)
                 if q.area < 1: continue
-                no = [g for T in (RD, WA, SITE) for g in T.near(q, .05)] if bar else []; d = 1
+                no = [g for T in (WA, SITE) for g in T.near(q, .05)] + [g.buffer(SLACK - .02) for g in RD.near(q, .15)] if bar else []; d = 1
                 if bar and DN.intersects(q): no.append(DN.intersection(q.buffer(1)))
                 if no: q = q.difference(unary_union(no).buffer(.02)); d = 2
                 for u in [u for w_ in parts(q) if w_.area > .5 for u in halves(w_)]:
@@ -97,8 +104,9 @@ def layers(W):
     """All paved ground in order (sidewalks, drives, front walks), each cut back from the streets, walls and water and from what was laid before it: [(kind, row, clean outline)]"""
     L = [('sidewalk', p, p[0]) for p in SW] + [('drive', v, v[0]) for v in W['drive']] + [('walk', v, v[0]) for v in W['walk']]; t = shapely.STRtree([g for _, _, g in L]); C = []
     for a, (k, r, g) in enumerate(L):
-        if k == 'sidewalk': C.append((k, r, g)); continue                                                              # tidy() of ways.py has done this for them
-        cut = [p.buffer(.03) for p in BL.near(g, .03) + WA.near(g, .03)] + [p.buffer(.011) for p in RD.near(g, .03)] + [C[j][2].buffer(.012) for j in t.query(g, 'dwithin', .02) if j < a]
+        if k == 'sidewalk':
+            no = RD.near(g, SLACK); C.append((k, r, unary_union([p for p in parts(g.difference(unary_union(no).buffer(SLACK))) if p.area > .15]) if no else g)); continue                                                              # tidy() of ways.py has done this for them
+        cut = [p.buffer(.03) for p in BL.near(g, .03) + WA.near(g, .03)] + [p.buffer(SLACK) for p in RD.near(g, SLACK)] + [C[j][2].buffer(.012) for j in t.query(g, 'dwithin', .02) if j < a]
         cut += [p.buffer(.02) for p in SITE.near(g, .02)] + [DN]
         if cut: g = g.difference(unary_union(cut)); g = g.buffer(-.05).buffer(.05, join_style=2, mitre_limit=2).intersection(g)
         C.append((k, r, unary_union([p for p in parts(g) if p.area > (.4 if k == 'drive' else .15)])))
@@ -114,7 +122,7 @@ def close_gaps(W, C):
             x, y, hd = W['alt'].get(i) or foot(h); F = Point(turn(x, y, hd, 0, .35)); near = t.query(F, 'dwithin', .45)
             if RD.near(F, .5) or any(lab[j] in on for j in near): continue
             me = unary_union([G_[j] for j in range(len(G_)) if lab[j] in {lab[k] for k in near}] or [F.buffer(.3)]); k = gt.query_nearest(me)[0]; a_, b_ = nearest_points(me, G_[good[k]]); l = LineString([a_, b_])
-            g = LineString([a_, b_]).buffer(.6) if l.length > .01 else a_.buffer(.6); g = g.difference(unary_union([q.buffer(.03) for q in BL.near(g, .1) + WA.near(g, .1) + SITE.near(g, .1)] + [q.buffer(.011) for q in RD.near(g, .1)] + PORCH[i] + [G_[j].buffer(.012) for j in t.query(g, 'dwithin', .1)] + [n[2].buffer(.012) for n in new[-60:] if n[2].distance(g) < .1] + [DN]))
+            g = LineString([a_, b_]).buffer(.6) if l.length > .01 else a_.buffer(.6); g = g.difference(unary_union([q.buffer(.03) for q in BL.near(g, .1) + WA.near(g, .1) + SITE.near(g, .1)] + [q.buffer(SLACK) for q in RD.near(g, .1)] + PORCH[i] + [G_[j].buffer(.012) for j in t.query(g, 'dwithin', .1)] + [n[2].buffer(.012) for n in new[-60:] if n[2].distance(g) < .1] + [DN]))
             p = max(parts(g), key=lambda p: p.area, default=None)
             if l.length > 6 or p is None: print('gap not closed', h['id'], round(l.length, 1)); continue
             new.append(('walk', (p, i, 'concrete', 'inferred', None), unary_union([p for p in parts(g) if p.area > .02]))); more += 1
@@ -123,16 +131,18 @@ def close_gaps(W, C):
 def ground_rows(W):
     walks, paths, flats = [], [], []; C = close_gaps(W, layers(W)); seen = set()
     for g, m, k, l, w, src in SW:
-        if id(l) not in seen and l.length > 2: seen.add(id(l)); paths.append(dict(w=w, m=m, c='sidewalk', p=flat2(l.coords)))
+        if id(l) not in seen and l.length > 2: seen.add(id(l)); paths.append(dict(w=w, m=worn(m), c='sidewalk', p=flat2(l.coords)))
     for kind, v, g in C:
-        if kind == 'sidewalk': walks += [dict(m=v[1], h=.03, edge='plain', use='walk', kind='sidewalk', src=v[2], p=f) for f in pieces(g)]
+        if kind == 'sidewalk':
+            if v[1] == 'asphalt': flats += rim(g)
+            walks += [dict(m=worn(v[1]), h=.03, edge='plain', use='walk', kind='sidewalk', src=v[2], p=f) for f in pieces(g)]
         elif kind == 'drive':
             m = surface(v, H[v[1]] if v[1] >= 0 else None); lot = v[3] == 'recorded lot'; walks += [dict(m=m, h=.015, edge='curb' if lot else 'soldier course' if m == 'brick' else 'plain', use='drive', kind='lot' if lot else 'drive', src=v[3].split()[0], p=f) for f in pieces(g)]
             if not lot and RD.near(g, 2):                                                                              # the apron: what the town paves, back to the line of the sidewalk
                 for p in parts(g.intersection(RD.union(g, 2).buffer(1.9))):
                     if 2 < p.area < 60: flats += [dict(m='asphalt' if m in ('gravel', 'asphalt_old') else 'concrete' if m in ('concrete', 'brick') else 'asphalt_patch', h=.018, p=f, b='apron', apron=True) for f in pieces(p)]
         else:
-            m = NAMES.get(v[2], v[2]); m = 'concrete' if m == 'brick' and rnd('brick', H[v[1]]['id'] if v[1] >= 0 else 'shared').random() < .5 else m; m = 'concrete' if m == 'brick' and any(p.area > 14 and not p.buffer(-1.2).is_empty for p in parts(g)) else m; walks += [dict(m=m, h=.03, edge='soldier course' if m == 'brick' else 'plain', use='walk', kind='front walk', src=v[3], p=f) for f in pieces(g)]
+            m = NAMES.get(v[2], v[2]); m = 'concrete' if m == 'brick' and rnd('brick', H[v[1]]['id'] if v[1] >= 0 else 'shared').random() < .5 else m; m = 'concrete' if m == 'brick' and any(p.area > 14 and not p.buffer(-1.2).is_empty for p in parts(g)) else m; flats += rim(g) if m == 'asphalt' else []; m = worn(m); walks += [dict(m=m, h=.03, edge='soldier course' if m == 'brick' else 'plain', use='walk', kind='front walk', src=v[3], p=f) for f in pieces(g)]
             if v[4] is not None and id(v[4]) not in seen and v[4].length > .6: seen.add(id(v[4])); paths.append(dict(w=1.2, m=m, c='front', p=flat2(v[4].coords)))
     for l, k in ((LineString(pairs(b)), a) for a, b in load('survey')['walkline'] if a == 'PWALK'):                     # the survey's own lines of the private walks that are kept
         if WKT.hit(l) and l.length > 1.5: paths.append(dict(w=1.2, m='concrete', c='front', p=flat2(l.simplify(.1).coords)))
@@ -224,7 +234,7 @@ def write(path, J):
         f.write('{\n'); K = list(J)
         for k in K: v = J[k]; f.write(json.dumps(k) + ': '); f.write('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in v) + '\n]' if isinstance(v, list) and v else json.dumps(v, indent=0) if v else '[]' if isinstance(v, list) else json.dumps(v)); f.write(',\n' if k != K[-1] else '\n')
         f.write('}\n')
-ABOUT = dict(format='as town/campus/out/campus.json; zones and streets are new, and so are the keys src, kind, apron and berm', units='metres; x grows east, y grows SOUTH, as in town/map/MAP.md', heading='compass degrees the front (-Y side) of a model faces', height='above the terrain at (x, y)', placement='[model, x, y, heading, height, scale, seed, flags]', flags='lie: tilt it with the terrain, everything else stands upright',
+ABOUT = dict(surfaces=dict(concrete=.33, concrete_curb=.33, granite=.35, asphalt_old=.18, asphalt=.08, asphalt_new=.05, asphalt_patch=.06, gravel=.27, brick=.10, dirt=.06), surfaces_note='how light each surface should look in the game: linear reflectance, 0 black to 1 white. The road is 0.08. Walks are never of the material asphalt: those of asphalt are asphalt_old, lighter and more worn than the road', format='as town/campus/out/campus.json; zones and streets are new, and so are the keys src, kind, apron and berm', units='metres; x grows east, y grows SOUTH, as in town/map/MAP.md', heading='compass degrees the front (-Y side) of a model faces', height='above the terrain at (x, y)', placement='[model, x, y, heading, height, scale, seed, flags]', flags='lie: tilt it with the terrain, everything else stands upright',
     flat='{m: material, h: height above ground, w: strip width (missing for a filled polygon), p: [x, y, ...], wear, curb: a solid edge h high, street: the edge of a street (leave it out where the game has its own curb), berm: a rounded lip of asphalt, flush: let down at a drive or a walk, apron: the part of a drive that lies in the street land, bed: soil of a bed}; draped on the terrain, higher h on top',
     walks='{m: surface, h, edge, use: walk|drive, kind: sidewalk|drive|lot|front walk, src: recorded|inferred|invented, p: outline without holes, cut on a 48 m grid}; draped. They take the place of the drives, private walks and sidewalks the game has now', paths='{w: width, m: surface, c: sidewalk|front, p: centre line}: for people to walk along', lawn='old paved ground of the game that is grass now: paint before walks', zones='{m: mown|meadow|worn|shade, p: outline}: colour of the grass. Order: mown and meadow, then shade, then worn; under everything paved',
     trees='[name in town/flora/out3, x, y, heading, height in metres, seed]: scale the model to that height; where the game has a tree of its own nearer than 4 m, keep one of the two', shrubs='the same', streets='{name, type, side: seen along p, p: centre line, road_half, sidewalk: width in metres or 0, surface, strip: grass between curb and sidewalk, curb: granite|concrete|berm|null, homes_per_100m, sidewalk_from, curb_from}',
