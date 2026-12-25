@@ -1070,11 +1070,20 @@ def compile_record(rec, want_info=False):
     segs = wall_segments(masses)
     if D.get('garage'):
         segs = plan_garage(b, masses, segs, D['garage']['doors'], rng)
+    b.site = stairs.Site(b, house)
+    plain_segs, plain_at = segs, D.get('door_at')
     if D.get('feature') and rec['kind'] == 'house':
         segs = plan_feature(b, D, masses, segs)
-    b.site = stairs.Site(b, house)
     free_segs = [s for s in segs if not s.get('feature')]
     door_seg, porch_at = pick_door(b, free_segs, masses) if D.get('door') else (None, None)
+    if D.get('door') and len(free_segs) < len(segs):          # the large window must not drive the door off the street front
+        first = pick_door(b, plain_segs, masses)
+        street = lambda s: s is not None and s['n'] @ b.front_n > .7
+        if street(first[0]) and not street(door_seg):
+            for s in plain_segs:
+                s.pop('feature', None)
+            segs = free_segs = plain_segs
+            D['door_at'], (door_seg, porch_at) = plain_at, first
     if D.get('door') and D.get('door_near'):   # the style built an entrance: the door goes on that wall, at that point
         q = np.array(D['door_near'], float)
         near = [s for s in free_segs if s['under'] is None and not s['hole'] and not s.get('garage') and s['L'] >= 1.9
@@ -1733,6 +1742,12 @@ def furnish(near, far, pieces, b, masses, house, plan, infos, roofs, wall, lidar
     pieces[:] = [q for q in pieces if q not in rows]
     tall = [np.array(q[1:3], float) for q in pieces if q[0].startswith(('chimney', 'dormer', 'skylight'))]
     tall += [np.array(q[:2], float) for q in (lidar_dormers or [])]
+    def clear_of(c):
+        """Two feet above every roof within ten feet, the rule of the building codes."""
+        zs = [r['z_at'](c[0] + d * math.cos(t), c[1] + d * math.sin(t)) for r in roofs for d in (0, 1., 2., 3.)
+              for t in np.arange(8) * math.pi / 4]
+        return max((v for v in zs if v is not None), default=-9) + .6
+
     for q in rows:
         c, z, ax = np.array(q[1:3], float), q[3], np.array([math.cos(q[4]), math.sin(q[4])])
         top = z + 1.6 * q[6]
@@ -1742,11 +1757,12 @@ def furnish(near, far, pieces, b, masses, house, plan, infos, roofs, wall, lidar
             F = W.Wall(None, None, s['p0'], s['p1'])
             half = hearth(stack)
             low = min(b.site.g(*F.pt(u + k, 0, .4)[:2]) for k in (-half, 0, half)) - .25
-            top = max(top, (R['z_at'](*F.pt(u, 0, -.3)[:2]) or top - .8) + .75)
+            top = max(top, (R['z_at'](*F.pt(u, 0, -.3)[:2]) or top - .8) + .75, clear_of(F.pt(u, 0, 0)))
             for m, lod in ((near, 0), (far, 1)):
                 detail.outside_chimney(m, F, u, low, b.found + 2.1, top, stack, lod)
             tall.append(np.array(F.pt(u, 0, 0)[:2]))
         else:
+            top = max(top, clear_of(c))
             detail.chimney(near, c, ax, z, top, stack, 0)
             detail.chimney(far, c, ax, z, top, stack, 1)
             tall.append(c)

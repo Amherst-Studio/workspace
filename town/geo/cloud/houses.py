@@ -62,6 +62,22 @@ def pick():
             print(part, k.ljust(17), ' '.join(f"{R[i]['town'][0]}{decade(R[i]) or '?'}" for i in v))
 
 
+def pick_more(name, seed):
+    """Another ten of each main style that no sample holds yet, added to the samples under this name."""
+    import compile as C
+    out = json.load(open(SAMPLES))
+    if name in out:
+        sys.exit(f'{name} exists already')
+    used = {i for v in out.values() for i in (v if isinstance(v, list) else [k for g in v.values() for k in g])}
+    recs, rng, new = [r for r in ordinary(records()) if r['id'] not in used and r['area'] >= 60], random.Random(int(seed)), {}
+    for group, (module, styles) in GROUPS.items():
+        pool = [r for r in recs if r['style'] in styles and (r['style'] or C.pick_style(r)[0] == module)]
+        pool.sort(key=lambda r: (r['town'], decade(r), zlib.crc32(r['id'].encode())))
+        new[group] = [pool[int((i + rng.random()) * len(pool) / 10)]['id'] for i in range(10)]
+    json.dump({**out, name: new}, open(SAMPLES, 'w'), indent=1)
+    print(new)
+
+
 def names(args):
     s = json.load(open(SAMPLES))
     out = []
@@ -307,6 +323,8 @@ if __name__ == '__main__':
     k = a.pop(0) if a else ''
     if k == 'pick':
         pick()
+    elif k == 'more':
+        pick_more(*a[:2])
     elif k == 'merge':
         merge(a[0], a[1], names(a[2:]))
     elif k == 'sheet':
