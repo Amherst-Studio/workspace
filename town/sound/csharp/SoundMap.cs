@@ -6,14 +6,14 @@ namespace Amherst.TownSound
     // How much of each layer a place has, 0..1. The order of the numbers in mix.json "districts" and map.json "layers".
     public enum Layer{Leaves,Bare,Pine,Open,Road,People,Insects,Birds,Curb}
 
-    // map.json: areas change the layers and the reverb, points hold a sound, lines are roads and the railway. x east, y south, metres.
+    // map.json: areas change the layers and the reverb, points hold a sound, lines are roads, the railway, brooks and shores. x east, y south, metres.
     public sealed class SoundMap
     {
         public const int Layers=9;
         public sealed class Area{public string Id,Space;public float[] P;public float R,Edge,X0,Y0,X1,Y1;public float[] Layer=new float[Layers];public bool[] Has=new bool[Layers];}
-        public sealed class Point{public string Id,Sound,Event;public int Index=-1;public float X,Y,H,Gain,From,To=24,Late;}
-        public sealed class Line{public string Id,Kind;public float[] P,At;public float Weight,Length,X0,Y0,X1,Y1;}
-        public readonly List<Area> Areas=new List<Area>();public readonly List<Point> Points=new List<Point>();public readonly List<Line> Roads=new List<Line>();
+        public sealed class Point{public string Id,Sound,Event;public int Index=-1;public float X,Y,H,Gain,From,To=24,Late,Every=1,Clock;}
+        public sealed class Line{public string Id,Kind;public float[] P,At;public float Weight,Gain,Length,X0,Y0,X1,Y1,D=1e9f,PX,PY;}      // D, PX, PY: nearest point to the listener, kept fresh for water
+        public readonly List<Area> Areas=new List<Area>();public readonly List<Point> Points=new List<Point>();public readonly List<Line> Roads=new List<Line>(),Waters=new List<Line>();
         public Line Rail;public float[] Crossings=new float[0];
         public SoundMap(string json){
             var m=Json.Map(Json.Read(json));
@@ -25,14 +25,14 @@ namespace Amherst.TownSound
             foreach(var o in Json.List(m["points"])){
                 var a=Json.Map(o);var h=Json.Nums(a,"hours");
                 Points.Add(new Point{Id=Json.Str(a,"id"),Sound=Json.Str(a,"sound"),Event=Json.Str(a,"event",null),X=Json.Num(a,"x"),Y=Json.Num(a,"y"),H=Json.Num(a,"h"),Gain=Json.Num(a,"gain"),
-                    From=h!=null?h[0]:0,To=h!=null?h[1]:24,Late=Json.Num(a,"late")});
+                    From=h!=null?h[0]:0,To=h!=null?h[1]:24,Late=Json.Num(a,"late"),Every=Json.Num(a,"every",1)});
             }
             foreach(var o in Json.List(m["lines"])){
-                var a=Json.Map(o);var line=new Line{Id=Json.Str(a,"id"),Kind=Json.Str(a,"kind"),P=Json.Nums(a,"p"),Weight=Json.Num(a,"weight",1)};
+                var a=Json.Map(o);var line=new Line{Id=Json.Str(a,"id"),Kind=Json.Str(a,"kind"),P=Json.Nums(a,"p"),Weight=Json.Num(a,"weight",1),Gain=Json.Num(a,"gain")};
                 line.At=new float[line.P.Length/2];
                 for(int i=1;i<line.At.Length;i++)line.At[i]=line.At[i-1]+Far(line.P[2*i]-line.P[2*i-2],line.P[2*i+1]-line.P[2*i-1]);
                 line.Length=line.At[line.At.Length-1];Box(line.P,0,out line.X0,out line.Y0,out line.X1,out line.Y1);
-                if(line.Kind=="rail"){Rail=line;Crossings=Json.Nums(a,"crossings")??Crossings;}else Roads.Add(line);
+                if(line.Kind=="rail"){Rail=line;Crossings=Json.Nums(a,"crossings")??Crossings;}else if(line.Kind=="road")Roads.Add(line);else Waters.Add(line);
             }
         }
         static float Far(float x,float y)=>MathF.Sqrt(x*x+y*y);

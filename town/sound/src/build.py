@@ -6,6 +6,7 @@ gain = wanted loudness - this figure, so no level is hidden in a file.
 """
 import json
 import os
+import subprocess
 import sys
 from multiprocessing import Pool
 import numpy as np
@@ -18,9 +19,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BANK = os.path.join(HERE, '..', 'bank')
 
 
+# Engine loops for other people's cars come out of the same C# synth as the player's engine (csharp/Engine.cs),
+# so near and far agree. rpm: chosen so that no loop is bent by more than about a third.
+SPEEDS = {'four': (800, 1500, 2600, 4400), 'six': (750, 1400, 2500, 4200), 'eight': (650, 1250, 2300, 4000), 'diesel': (600, 1000, 1500, 2100),
+          'twin': (1200, 2400, 4300, 7200), 'single': (1700, 3300, 5400, 7800)}
+ENGINES = [f'engine/{k}/{v}_{l}' for k, vs in SPEEDS.items() for v in vs for l in ('off', 'on')]
+TOOL = os.path.join(HERE, '..', 'tool')
+RAW = os.path.join(TOOL, 'obj', 'engines')
+
+
+def engines():
+    os.makedirs(RAW, exist_ok=True)
+    subprocess.run(['dotnet', 'run', '-c', 'Release', '--project', TOOL, '--', 'engines', RAW] + ENGINES, check=True)
+
+
 def jobs():
     return [('step', f'step/{s}/{g}') for s in steps.SURFACES for g in steps.GAITS] + [('extra', 'step/wet'), ('extra', 'step/cloth')] \
-        + [('car', n) for n in vehicles.NAMES] + [('place', n) for n in places.NAMES]
+        + [('car', n) for n in vehicles.NAMES] + [('place', n) for n in places.NAMES] + [('engine', n) for n in ENGINES]
 
 
 def work(job):
@@ -30,6 +45,8 @@ def work(job):
         x = [steps.one(s, g, i) for i in range(steps.GAITS[g])]
     elif kind == 'extra':
         x = steps.extra(name)
+    elif kind == 'engine':
+        x = np.fromfile(os.path.join(RAW, name.replace('/', '_') + '.f32'), np.float32).astype(float)
     else:
         x = (vehicles if kind == 'car' else places).one(name)
     return save(name, x)
@@ -38,8 +55,8 @@ def work(job):
 def save(name, x):
     loop = not isinstance(x, list)
     v = [x] if loop else x
-    v = [q - q.mean() if loop else q for q in v]
-    k = 0.89 / max(np.abs(q).max() for q in v)             # -1 dB, the same factor for all variants
+    v = [q - q.mean() * (1 if loop else np.hanning(len(q)) * 2) for q in v]      # no offset, and still zero at both ends
+    k = 0.84 / max(np.abs(q).max() for q in v)             # -1.5 dB, the same factor for all variants
     v = [q * k for q in v]
     # the loudness is measured on what is in the file: soft steps stay softer than hard ones within a set
     level = snd.lufs(np.tile(v[0], 2)) if loop else 10 * np.log10(np.mean([10 ** (snd.moment(q) / 10) for q in v]))
@@ -54,11 +71,12 @@ def main(only):
     path = os.path.join(BANK, 'bank.json')
     old = json.load(open(path))['sounds'] if os.path.exists(path) else {}
     todo = [j for j in jobs() if j[1].startswith(only)]
+    if any(j[0] == 'engine' for j in todo):
+        engines()
     with Pool() as p:
         new = dict(p.imap_unordered(work, sorted(todo, key=lambda j: j[0] != 'place'), 1))
     names = {j[1] for j in jobs()}
-    # engine loops are written by the C# tool (csharp voices, one synth for near and far) and stay as they are
-    keep = {k: v for k, v in old.items() if (k in names or k.startswith('engine/')) and k not in new}
+    keep = {k: v for k, v in old.items() if k in names and k not in new}
     write({**keep, **new})
     size = sum(os.path.getsize(os.path.join(BANK, v['file'])) for v in {**keep, **new}.values())
     print(f'{len(new)} sounds made, {len(keep) + len(new)} in the bank, {size / 1e6:.1f} MB')

@@ -18,7 +18,7 @@ namespace Amherst.TownSound
             Eight=new EngineKind{Name="eight",Fire=Even(8),Pipe=new[]{0,1,1,0,1,0,0,1},PipeLength=3.0f,Muffle=640,Body=95,Idle=-31,Full=-15,Rasp=.34f,Uneven=.16f,Echo=.5f},
             Diesel=new EngineKind{Name="diesel",Fire=Even(6),Pipe=new[]{0,0,0,0,0,0},PipeLength=4.5f,Muffle=480,Body=82,Idle=-28,Full=-16,Rasp=.25f,Clatter=.2f,Knock=.5f,Whistle=.08f,Uneven=.1f,Rough=.006f},
             // Parallel twin with a 270 degree crank: fires at 0 and 270, then waits 450.
-            Twin=new EngineKind{Name="twin",Fire=new[]{0f,.375f},Pipe=new[]{0,0},PipeLength=1.5f,Muffle=1100,Body=150,Idle=-29,Full=-13,Rasp=.4f,Intake=.3f,Clatter=.16f,Uneven=.14f,Rough=.02f},
+            Twin=new EngineKind{Name="twin",Fire=new[]{0f,.375f},Pipe=new[]{0,0},PipeLength=1.5f,Muffle=1100,Body=150,Idle=-29,Full=-16.5f,Rasp=.4f,Intake=.3f,Clatter=.16f,Uneven=.14f,Rough=.02f},
             Single=new EngineKind{Name="single",Fire=new[]{0f},Pipe=new[]{0},PipeLength=1.0f,Muffle=1250,Body=210,Idle=-34,Full=-18,Rasp=.3f,Intake=.25f,Clatter=.22f,Uneven=.12f,Rough=.02f};
         public static readonly EngineKind[] All={Four,Six,Eight,Diesel,Twin,Single};
         // Names from town/vehicles/specs.json, and the two that are not in it yet.
@@ -33,10 +33,10 @@ namespace Amherst.TownSound
         const int Table=1024,Pipes=2,Delay=2048;
         static readonly float[] push=Push();
         // Targets, written by the game.
-        public float Rpm=800,Load,Idle=800,Redline=6500,Inside,Gain=1;public bool On;
+        public float Rpm=800,Load,Idle=800,Redline=6500,Inside,Gain=1;public bool On,Steady;   // Steady: no wander of the speed, for writing loops
         EngineKind kind;Rng noise;
         readonly float[] was=new float[8],power=new float[8],pipe=new float[Pipes*Delay],low=new float[Pipes],damp=new float[Pipes];
-        int at;float phase,rpm,load,on,inside,gain,muff,muff2,mean=1e-3f,level,hp,hpIn,heavy,knock,wander,whistle,cabin,cabin2;
+        int at;float phase,rpm,load,on,inside,gain,muff,muff2,mean=1e-3f,quick,level,hp,hpIn,heavy,knock,wander,whistle,cabin,cabin2;
         Svf boom,gear,suck,rattle;
         static float[] Push(){
             // fast rise as the valve opens, a fall, then the wave that sucks back
@@ -59,7 +59,7 @@ namespace Amherst.TownSound
             float want=On?MathF.Max(Rpm,Idle*.6f):0;
             rpm+=(want-rpm)*Dsp.Ease(On?.035f:.25f,dt);
             load+=(Load-load)*Dsp.Ease(.05f,dt);inside+=(Inside-inside)*Dsp.Ease(.12f,dt);
-            wander+=(noise.White()-wander)*.02f;
+            wander+=(noise.White()-wander)*.02f;if(Steady)wander=0;
             float speed=Dsp.Sat((rpm-Idle)/MathF.Max(1,Redline-Idle)),resting=1-Dsp.Smooth(rpm,Idle*1.05f,Idle*1.9f);
             float turn=MathF.Max(20,rpm)*(1+wander*(kind.Rough*8*resting+.004f))/120f/Dsp.Rate;
             int cylinders=kind.Fire.Length;
@@ -69,13 +69,13 @@ namespace Amherst.TownSound
             boom.Set(kind.Body*(1+.25f*speed),1.6f);gear.Set(2300+1500*speed,.9f);suck.Set(330+rpm*.13f,1.1f);rattle.Set(1750,1.6f);
             int d0=(int)(kind.PipeLength*2/440f*Dsp.Rate),d1=(int)(d0*1.17f);      // hot gas: about 440 m/s
             float noisy=kind.Rasp*(.35f+.9f*load),induct=kind.Intake*load*load*(.3f+.7f*speed),mech=kind.Clatter*(.35f+.65f*speed);
-            float knocks=kind.Knock*(.6f+.4f*load)*(1-.45f*speed);
+            float knocks=kind.Knock*Dsp.Lerp(.12f+.88f*load,.6f,resting)*(1-.45f*speed);       // no fuel, no knock
             // Loudness aims at a curve, whatever the resonances do.
             float aim=Dsp.Db(kind.Idle+(kind.Full-kind.Idle)*Dsp.Sat(.52f*load*(.45f+.55f*speed)+.48f*MathF.Pow(speed,.75f)));
             float target=aim*on*gain/MathF.Sqrt(mean),slope=(target-level)/n,power2=0;
             if(level==0)level=target*.2f;
             float whine=rpm*kind.Fire.Length*.62f/Dsp.Rate;
-            float aCab=Dsp.Coef(Dsp.Lerp(17000,520,inside)),keep=Dsp.Lerp(1,.5f,inside);
+            float aCab=Dsp.Coef(Dsp.Lerp(17000,680,inside)),keep=Dsp.Lerp(1,.5f,inside);
             for(int i=0;i<n;i++){
                 phase+=turn;if(phase>=1)phase-=1;
                 float p0=0,p1=0,hits=0,valves=0;
@@ -86,7 +86,7 @@ namespace Amherst.TownSound
                     float x=p*Table;int j=(int)x;float v=(push[j]+(push[j+1]-push[j])*(x-j))*power[c]*push0;
                     if(kind.Pipe[c]==0)p0+=v;else p1+=v;
                     hits+=v>0?v:0;
-                    float w=p<.5f?p:p-.5f;if(w<.012f)valves+=1-w*83;
+                    float w=p<.5f?p:p-.5f;if(w<.036f)valves+=w<.006f?w*83:(.036f-w)*16.7f;
                 }
                 float white=noise.White();
                 float rush=white*noisy*(.12f+hits);
@@ -111,7 +111,7 @@ namespace Amherst.TownSound
                 cabin+=(y-cabin)*aCab;cabin2+=(cabin-cabin2)*aCab;y=(cabin2+inside*.7f*heavy*level)*keep;
                 left[i]+=y;right[i]+=y;
             }
-            mean+=(power2/n-mean)*Dsp.Ease(.25f,dt);
+            power2/=n;mean+=(power2-mean)*Dsp.Ease(.25f,dt);quick+=(power2-quick)*Dsp.Ease(.04f,dt);if(mean<.4f*quick)mean=.4f*quick;      // or a foot put down would shout
             if(mean<1e-6f)mean=1e-6f;
         }
     }

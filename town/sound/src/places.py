@@ -468,10 +468,10 @@ def rain(where, r, seconds=8):
     return bubbles(n, seconds, 700, r, 1100, 7500, x, 1.5)
 
 
-def drip(r):
+def drip(r, i=0):
     """One drop from a branch or a gutter into a puddle."""
     n = int(SR * 0.25)
-    f = float(spread(r, 700, 2600, 1)[0])
+    f = 640 * 1.19 ** i * float(spread(r, 0.96, 1.04, 1)[0])       # every drop finds another puddle
     x = grains(n, [0.004], 2600, 0.0008, 0.5)
     return grains(n, [0.012 + 0.012 * r.random()], f, 14 / f, 1.0, bend=0.07, attack=0.002, out=x)
 
@@ -520,6 +520,14 @@ def stream(r, seconds=8):
     return bubbles(n, seconds, 60, r, 210, 700, x, 1.2, slow(n, 0.7, r, 0.1, 1))
 
 
+def falls(r, seconds=8):
+    """Water over a low dam: a broad rush, lumps in it, bubbles below."""
+    n = int(SR * seconds)
+    x = noise(n, curve([(60, -9), (180, -1), (500, 0), (1500, -3), (5000, -10), (14000, -22)]), r) * slow(n, 3.0, r, 0.75, 1)
+    x += 0.5 * noise(n, curve([(90, -4), (240, 0), (700, -10)]), r) * slow(n, 6.0, r, 0.2, 1)
+    return bubbles(n, seconds, 160, r, 260, 1400, x, 1.5, slow(n, 1.0, r, 0.4, 1))
+
+
 def shore(r, seconds=11):
     """Small waves on sand and roots: run up, sigh back, a few bubbles."""
     n = int(SR * seconds)
@@ -542,7 +550,7 @@ def shore(r, seconds=11):
 
 ONCE = {  # name: (function, count, arguments, trim floor dB)
     'leaves/curb': (curb_leaves, 6, (), -42), 'cafe/cup': (cup, 8, (), -50), 'cafe/steam': (steam, 2, (), -50), 'cafe/grinder': (grinder, 1, (), -50),
-    'cafe/chair': (chair, 4, (), -50), 'door/shop_bell': (shop_bell, 4, (), -52), 'door/wood': (door, 3, ('wood',), -52), 'door/glass': (door, 3, ('glass',), -52),
+    'cafe/chair': (chair, 4, (), -50), 'door/shop_bell': (shop_bell, 3, (), -52), 'door/wood': (door, 3, ('wood',), -52), 'door/glass': (door, 3, ('glass',), -52),
     'bird/crow': (crow, 8, (), -50), 'bird/goose': (goose, 12, (), -46), 'bird/jay': (jay, 4, (), -50), 'bird/nuthatch': (nuthatch, 4, (), -50), 'bird/wings': (wings, 3, (), -46),
     'weather/drip': (drip, 8, (), -50), 'weather/thunder_near': (thunder, 2, ('near',), -55), 'weather/thunder_mid': (thunder, 2, ('mid',), -55), 'weather/thunder_far': (thunder, 2, ('far',), -55),
     'train/horn': (train_horn, 1, (), -60)}
@@ -551,7 +559,7 @@ LOOPS = {
     'road/far': (road_far, ()), 'people/campus': (murmur, ('campus',)), 'cafe/room': (murmur, ('room',)),
     'insects/field': (crickets, ()), 'machine/leaf_blower': (leaf_blower, ()), 'machine/condenser': (fan, ('condenser',)), 'machine/kitchen': (fan, ('kitchen',)),
     'machine/transformer': (fan, ('transformer',)), 'machine/cooler': (fan, ('cooler',)), 'train/roll': (train_roll, ()),
-    'rain/leaves': (rain, ('leaves',)), 'rain/roof': (rain, ('roof',)), 'rain/car': (rain, ('car',)), 'rain/ground': (rain, ('ground',)), 'water/stream': (stream, ()), 'water/shore': (shore, ())}
+    'rain/leaves': (rain, ('leaves',)), 'rain/roof': (rain, ('roof',)), 'rain/car': (rain, ('car',)), 'rain/ground': (rain, ('ground',)), 'water/stream': (stream, ()), 'water/falls': (falls, ()), 'water/shore': (shore, ())}
 
 
 def one(name):
@@ -561,7 +569,7 @@ def one(name):
     if name.startswith('bell/'):
         return [trim(bell(name[5:], rng(name)), -58)]
     fn, count, a, floor = ONCE[name]
-    return [trim(fn(*a, rng(name, i)), floor) for i in range(count)]
+    return [trim(fn(*a, rng(name, i), **({'i': i} if fn is drip else {})), floor) for i in range(count)]
 
 
 NAMES = list(LOOPS) + ['bell/' + k for k in BELLS] + list(ONCE)

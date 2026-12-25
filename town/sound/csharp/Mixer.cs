@@ -52,6 +52,23 @@ namespace Amherst.TownSound
             Active=active;
             Reverb.Render(send,bus[4],bus[5],n);
         }
+        readonly float[] tone=new float[Dsp.Block];
+        // Reads n samples at this rate into tone; fewer if a single sound ends.
+        int Fill(ReadOnlySpan<short> p,ref double from,float step,bool loop,ref bool done,int n){
+            double at=from;int length=p.Length;var o=new Span<float>(tone,0,n);
+            if(at+n*(double)step+2<length){for(int i=0;i<o.Length;i++){int j=(int)at;float f=(float)(at-j),x=p[j];o[i]=x+(p[j+1]-x)*f;at+=step;}from=at;return n;}
+            for(int i=0;i<o.Length;i++){
+                int j=(int)at,k=j+1;if(k>=length){if(!loop){done=true;from=at;return i;}k-=length;}
+                float x=p[j];o[i]=x+(p[k]-x)*(float)(at-j);at+=step;if(at>=length&&loop)at-=length;
+            }
+            from=at;return n;
+        }
+        void Dull(int n,float a,bool open,ref float low,ref float low2){
+            if(open||n==0){if(n>0)low=low2=tone[n-1];return;}
+            float x=low,y=low2;var o=new Span<float>(tone,0,n);
+            for(int i=0;i<o.Length;i++){x+=(o[i]-x)*a;y+=(x-y)*a;o[i]=y;}
+            low=x+1e-20f;low2=y+1e-20f;
+        }
         bool One(ref Slot v,float[][] bus,int n){
             int start=Volatile.Read(ref v.start);
             if(start!=v.started){
@@ -71,35 +88,18 @@ namespace Amherst.TownSound
             float gl0=v.gl*fade0,gr0=v.gr*fade0,gs0=v.gs*fade0;
             v.gl+=(v.left-v.gl)*k;v.gr+=(v.right-v.gr)*k;v.gs+=(v.send-v.gs)*k;v.step+=(v.rate-v.step)*k;v.cut+=(Dsp.Coef(v.hz)-v.cut)*k;
             float dl=(v.gl*v.fade-gl0)*inv,dr=(v.gr*v.fade-gr0)*inv,ds=(v.gs*v.fade-gs0)*inv;
-            float[] l=bus[v.bus*2],r=bus[v.bus*2+1];short[] p=v.pcm;
+            // Spans of exactly the right length: the compiler then leaves the range checks out.
+            var l=new Span<float>(bus[v.bus*2],0,n);var r=new Span<float>(bus[v.bus*2+1],0,n);var to=new Span<float>(send,0,n);var p=new ReadOnlySpan<short>(v.pcm,v.from,v.length);
             const float unit=1f/32767f;
-            float a=v.cut,low=v.low,low2=v.low2;int from=v.from,length=v.length;double at=v.at;float step=v.step;
-            bool done=false;
-            for(int i=0;i<n;i++){
-                int j=(int)at;float f=(float)(at-j);
-                int j1=j+1;
-                if(j1>=length){if(v.loop)j1-=length;else{done=true;break;}}
-                float x=(p[from+j]+(p[from+j1]-p[from+j])*f)*unit;
-                low+=(x-low)*a;low2+=(low-low2)*a;
-                at+=step;if(at>=length&&v.loop)at-=length;
-                gl0+=dl;gr0+=dr;gs0+=ds;
-                l[i]+=low2*gl0;
-                if(!v.two){r[i]+=low2*gr0;send[i]+=low2*gs0;}
-                else send[i]+=low2*gs0;
-            }
-            v.at=at;v.low=low+1e-20f;v.low2=low2+1e-20f;
+            float a=v.cut;int length=p.Length;float step=v.step;bool done=false,open=v.hz>=17000&&a>.85f;
+            int m=Fill(p,ref v.at,step,v.loop,ref done,n);
+            Dull(m,a,open,ref v.low,ref v.low2);
+            for(int i=0;i<m;i++){float x=tone[i]*unit;gl0+=dl;gs0+=ds;l[i]+=x*gl0;to[i]+=x*gs0;}
             if(v.two){
                 // the other ear hears the same bed elsewhere, a touch slower, so the two never line up again
-                at=v.at2;low=v.rlow;low2=v.rlow2;gr0=v.gr*v.fade-dr*n;step*=.983f;
-                for(int i=0;i<n;i++){
-                    int j=(int)at;float f=(float)(at-j);int j1=j+1;if(j1>=length)j1-=length;
-                    float x=(p[from+j]+(p[from+j1]-p[from+j])*f)*unit;
-                    low+=(x-low)*a;low2+=(low-low2)*a;
-                    at+=step;if(at>=length)at-=length;
-                    gr0+=dr;r[i]+=low2*gr0;
-                }
-                v.at2=at;v.rlow=low+1e-20f;v.rlow2=low2+1e-20f;
+                Fill(p,ref v.at2,step*.983f,true,ref done,n);Dull(n,a,open,ref v.rlow,ref v.rlow2);
             }
+            for(int i=0;i<m;i++){gr0+=dr;r[i]+=tone[i]*unit*gr0;}
             if(done||v.fade<=0&&v.fadeTo==0){v.playing=false;v.ended=v.started;}
             return true;
         }
@@ -114,7 +114,7 @@ namespace Amherst.TownSound
         const int Look=96;                                  // 2 ms ahead, so a bang is turned down before it comes out
         public float Least=1;
         public void Render(float[][] bus,float[] left,float[] right,int n){
-            const float limit=.86f;
+            const float limit=.82f;
             for(int i=0;i<n;i++){
                 float l=(bus[0][i]+bus[2][i]+bus[4][i]+bus[6][i])*Gain,r=(bus[1][i]+bus[3][i]+bus[5][i]+bus[7][i])*Gain;
                 float a=l-inL+.9985f*outL,b=r-inR+.9985f*outR;inL=l;inR=r;outL=a+1e-20f;outR=b+1e-20f;
@@ -127,6 +127,6 @@ namespace Amherst.TownSound
             }
         }
         float aim=1;
-        static float Soft(float x){float a=MathF.Abs(x);if(a<=.8f)return x;float o=(a-.8f)/.1f;a=.8f+.1f*(o/(1+o));return x<0?-a:a;}
+        static float Soft(float x){float a=MathF.Abs(x);if(a<=.76f)return x;float o=(a-.76f)/.1f;a=.76f+.1f*(o/(1+o));return x<0?-a:a;}
     }
 }

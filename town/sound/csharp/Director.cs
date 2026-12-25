@@ -49,10 +49,10 @@ namespace Amherst.TownSound
         readonly float[] layers=new float[SoundMap.Layers],want=new float[SoundMap.Layers];
         readonly int[,] steps;readonly int[,] engines;readonly float[,] engineRpm;
         static readonly string[] stepNames={"asphalt","concrete","brick","tile","wood","stairs","stairs_wood","gravel","grass","leaves_dry","leaves_wet"};
-        readonly int wetStep,cloth,starter,tick,wiper,cooling,passDry,passWet,passGravel,scrapeMetal,scrapeHedge,goose,curb,trainRoll,trainHorn,leafBlower,drip;
+        readonly int wetStep,cloth,starter,tick,wiper,cooling,passDry,passWet,passGravel,scrapeMetal,scrapeHedge,goose,curb,trainRoll,trainHorn,leafBlower,drip,stream,shore;
         readonly int[] thunder=new int[3],bumps=new int[3];readonly Dictionary<string,int> horns=new Dictionary<string,int>();
         Rng r=new Rng(4207);
-        float layerClock,pickClock,roadPan,roadLevel=-80,roadTo=-80,busy,lull,nextLull=70,lullNow,lastHour=-1,time,loud=-60,duck,tickClock,wiperClock,startClock,coolClock=-1,cool,flockClock=150,flockLeft,flockCall,fx,fy,fvx,fvy,trainAt=-1,fallClock;
+        float layerClock,pickClock,roadPan,roadLevel=-80,roadTo=-80,busy,lull,nextLull=70,lullNow,lastHour=-1,time,loud=-60,duck,tickClock,wiperClock,startClock,coolClock=-1,cool,flockClock=150,flockLeft,flockCall,fx,fy,fvx,fvy,trainAt=-1000,fallClock;
         int tickSide,trainNext;bool wasOn;
         public Space Place;public int Playing,Culled,Refused;public float Duck=>duck;public IReadOnlyList<float> LayerValues=>layers;
         public static readonly float[] TrainHours={5.6f,9.4f,13.2f,17.1f,20.4f,23.2f};
@@ -81,11 +81,11 @@ namespace Amherst.TownSound
             }
             wetStep=bank.Id("step/wet");cloth=bank.Id("step/cloth");starter=bank.Id("car/starter");tick=bank.Id("car/tick");wiper=bank.Id("car/wiper");cooling=bank.Id("car/cooling");
             passDry=bank.Id("pass/asphalt");passWet=bank.Id("pass/wet");passGravel=bank.Id("pass/gravel");scrapeMetal=bank.Id("car/scrape_metal");scrapeHedge=bank.Id("car/scrape_hedge");
-            goose=bank.Id("bird/goose");curb=bank.Id("leaves/curb");trainRoll=bank.Id("train/roll");trainHorn=bank.Id("train/horn");leafBlower=bank.Id("machine/leaf_blower");drip=bank.Id("weather/drip");
+            goose=bank.Id("bird/goose");curb=bank.Id("leaves/curb");trainRoll=bank.Id("train/roll");trainHorn=bank.Id("train/horn");leafBlower=bank.Id("machine/leaf_blower");drip=bank.Id("weather/drip");stream=bank.Id("water/stream");shore=bank.Id("water/shore");
             thunder[0]=bank.Id("weather/thunder_near");thunder[1]=bank.Id("weather/thunder_mid");thunder[2]=bank.Id("weather/thunder_far");
             bumps[0]=bank.Id("car/bump_soft");bumps[1]=bank.Id("car/bump_mid");bumps[2]=bank.Id("car/bump_hard");
             foreach(var h in new[]{"small","car","big","bus","air","motorcycle","scooter"})horns[h]=bank.Id("horn/"+h);
-            foreach(var p in map.Points)p.Index=p.Sound=="machine/leaf_blower"||p.Event!=null||p.Sound.Length==0?p.Sound.Length==0?-1:bank.Id(p.Sound):bank.Id(p.Sound);
+            foreach(var p in map.Points){p.Index=bank.Id(p.Sound);p.Clock=r.Unit()*p.Every;}
             for(int i=0;i<held.Length;i++)held[i].key=-1;
         }
 
@@ -119,8 +119,15 @@ namespace Amherst.TownSound
             int k=strength<.3f?0:strength<.7f?1:2;
             Once(bumps[k],world.X,world.Y,.5f,8*(strength-(k==0?.15f:k==1?.5f:.85f)),0,r.Range(.94f,1.06f),true);
         }
+        // A door of a shop, cafe or house has been opened: the bell above it, if the map hangs one there, then the leaf itself.
+        public void Door(float x,float y,bool glass=true){
+            SoundMap.Point best=null;float near=4;
+            foreach(var p in map.Points)if(p.Event=="door"){float d=MathF.Abs(p.X-x)+MathF.Abs(p.Y-y);if(d<near){near=d;best=p;}}
+            if(best!=null)Once(best.Index,best.X,best.Y,best.H,best.Gain,.12f);
+            Once(bank.Id(glass?"door/glass":"door/wood"),x,y,1);
+        }
         // After a teleport nothing old may ring on.
-        public void Reset(){waiting=0;for(int i=0;i<held.Length;i++)if(held[i].key>=0)mix.Stop(i);layerClock=pickClock=0;roadLevel=roadTo;flockLeft=0;trainAt=-1;lastHour=-1;snap=true;}
+        public void Reset(){waiting=0;for(int i=0;i<held.Length;i++)if(held[i].key>=0)mix.Stop(i);layerClock=pickClock=0;roadLevel=roadTo;flockLeft=0;trainAt=-1000;lastHour=-1;snap=true;}
         bool snap=true;
 
         // ---------- once per frame ----------
@@ -161,12 +168,16 @@ namespace Amherst.TownSound
             foreach(var l in map.Roads){
                 float gx=MathF.Max(0,MathF.Max(l.X0-w.X,w.X-l.X1)),gy=MathF.Max(0,MathF.Max(l.Y0-w.Y,w.Y-l.Y1));if(gx*gx+gy*gy>4e6f)continue;
                 float d=SoundMap.Nearest(l,w.X,w.Y,out float x,out float y,out _);
-                // a line of cars falls 3 dB per doubling, plus what the air takes; close by, single cars take over
-                float p=l.Weight*Dsp.Db(-10*MathF.Log10(MathF.Max(d,60)/100)*2-.012f*d);power+=p;
+                // a line of cars falls 3 dB per doubling, plus what the air takes; closer than 130 m the single cars take over
+                float p=l.Weight*100/MathF.Max(d,130)*MathF.Pow(10,-.0011f*d);power+=p;
                 float side=d<1?0:((x-w.X)*MathF.Cos(w.Heading)+(y-w.Y)*MathF.Sin(w.Heading))/d;px+=p*side;
             }
+            foreach(var l in map.Waters){
+                float gx=MathF.Max(0,MathF.Max(l.X0-w.X,w.X-l.X1)),gy=MathF.Max(0,MathF.Max(l.Y0-w.Y,w.Y-l.Y1));
+                l.D=gx*gx+gy*gy>8100?1e9f:SoundMap.Nearest(l,w.X,w.Y,out l.PX,out l.PY,out _);
+            }
             float traffic=-13+13*Dsp.Sat(Dsp.Hours(w.Hour,6.2f,19.5f)+.45f*Dsp.Hours(w.Hour,19.5f,23.5f)+.35f*Dsp.Smooth(w.Hour,15.5f,16.5f)*(1-Dsp.Smooth(w.Hour,18,18.7f)));
-            roadTo=power<1e-5f?-80:10*MathF.Log10(power)+traffic+2.5f*w.Wet;roadPan=power<1e-5f?0:px/power*.55f;
+            roadTo=power<1e-5f?-80:-37+10*MathF.Log10(power)+traffic+2.5f*w.Wet;roadPan=power<1e-5f?0:px/power*.55f;
         }
         // Silence is a sound too: now and then outside the centre everything takes a breath for some seconds.
         void Lulls(float dt){
@@ -194,8 +205,8 @@ namespace Amherst.TownSound
             Set(7,-38,L(Layer.Insects)*dusk,-12*w.Rain-6*Dsp.Smooth(now,4,9)-2*lullNow,dt,2);
             bool shut=w.Ear==Ear.Car||room;
             float pour=w.Rain>.02f?16*MathF.Log10(w.Rain):-90;
-            Set(8,-25+pour,MathF.Max(leaf,.35f*lay),0,dt,1);
-            Set(9,-27+pour,1-.6f*L(Layer.Leaves),0,dt,1);
+            Set(8,-28+pour,MathF.Max(leaf,.35f*lay),0,dt,1);
+            Set(9,-29+pour,1-.6f*L(Layer.Leaves),0,dt,1);
             Set(10,w.Kind!=null&&(w.Ear==Ear.Car||w.Ear==Ear.CarOpen)?(w.Ear==Ear.Car?-25:-33)+pour:-90,1,0,dt,.4f);
             Set(11,room?-33+pour:-90,1,0,dt,.5f);
             Set(12,room&&w.Room=="cafe"?-30+10*MathF.Log10(MathF.Max(.05f,.25f+.75f*Dsp.Hours(hour,8,21))):-90,1,0,dt,.5f);
@@ -210,7 +221,7 @@ namespace Amherst.TownSound
             float to=share<.004f||level<-85?-90:level+more+(i<9?-duck*.8f:0)+20*MathF.Log10(share);
             if(snap)bedGain[i]=to;
             // glide in loudness, but do not crawl up from nothing
-            if(bedGain[i]<-70&&to>-70)bedGain[i]=-70;
+            float least=i>=10?to-15:-66;if(bedGain[i]<least&&to>least)bedGain[i]=least;
             bedGain[i]+=(to-bedGain[i])*Dsp.Ease(seconds,dt);
         }
         void Vehicle(float dt){
@@ -244,7 +255,7 @@ namespace Amherst.TownSound
             int h=(int)MathF.Floor(w.Hour);
             if(lastHour>=0&&h!=(int)lastHour&&MathF.Abs(w.Hour-lastHour)<.5f||lastHour>23.5f&&w.Hour<.5f){
                 int strokes=h%12==0?12:h%12;
-                foreach(var p in map.Points)if(p.Event=="hour"&&h>=p.From&&h<=p.To&&Dist(p.X,p.Y)<1700)
+                foreach(var p in map.Points)if(p.Event=="hour"&&h%(int)p.Every==0&&h>=p.From&&h<=p.To&&Dist(p.X,p.Y)<1700)
                     for(int i=0;i<strokes;i++)Once(p.Index,p.X,p.Y,p.H,p.Gain+.8f*r.White(),p.Late+i*2.45f);
                 for(int i=0;i<TrainHours.Length;i++)if(TrainHours[i]>=h&&TrainHours[i]<h+1)trainNext=i+1;
             }
@@ -256,6 +267,12 @@ namespace Amherst.TownSound
             if(flockLeft>0){
                 flockLeft-=dt;fx+=fvx*dt;fy+=fvy*dt;flockCall-=dt;
                 if(flockCall<=0){flockCall=r.Wait(4.2f)+.05f;Once(goose,fx+r.Range(-25,25),fy+r.Range(-25,25),70,2.5f*r.White(),0,r.Range(.9f,1.12f));}
+            }
+            foreach(var p in map.Points){
+                if(p.Event!="now and then")continue;
+                float dx=p.X-w.X,dy=p.Y-w.Y;if(dx*dx+dy*dy>160*160||(p.Clock-=dt*Dsp.Hours(w.Hour,p.From,p.To))>0)continue;
+                p.Clock=p.Every*r.Range(.35f,1.6f);int calls=1+(int)(r.Unit()*r.Unit()*5);
+                for(int i=0;i<calls;i++)Once(p.Index,p.X+r.Range(-6,6),p.Y+r.Range(-6,6),p.H,p.Gain+r.Range(-4,1),i*r.Range(.35f,.9f),r.Range(.92f,1.1f));
             }
             // a gust runs down the street and takes the leaves along
             fallClock-=dt*Dsp.Smooth(w.Wind*(.5f+w.Gust),2.2f,7)*(1-w.Wet)*L(Layer.Curb)*(.4f+w.Fallen);
@@ -316,7 +333,7 @@ namespace Amherst.TownSound
         }
         void Shell(ref float level,ref float hz){
             switch(world.Ear){
-                case Ear.Car:level-=15;hz=MathF.Min(hz,900);break;
+                case Ear.Car:level-=14;hz=MathF.Min(hz,1100);break;
                 case Ear.CarOpen:level-=4;hz=MathF.Min(hz,6500);break;
                 case Ear.Bike:level-=6;hz=MathF.Min(hz,4200);break;
                 case Ear.Room:level-=22;hz=MathF.Min(hz,650);break;
@@ -332,9 +349,9 @@ namespace Amherst.TownSound
         void Collect(){
             count=0;var w=world;
             for(int i=0;i<Beds;i++){
-                if(bedSound[i]<0||bedGain[i]<-62)continue;
-                float level=bedGain[i],hz=20000;if(i<10&&!(i==9&&false))Shell(ref level,ref hz);
-                if(level<Floor)continue;
+                if(bedSound[i]<0||bedGain[i]<-66)continue;
+                float level=bedGain[i],hz=20000;if(i<10)Shell(ref level,ref hz);
+                if(level<Floor-8)continue;
                 list[count++]=new Candidate{key=i,sound=bedSound[i],gain=bedGain[i],rate=1,own=i>=10,score=level+bank.Sounds[bedSound[i]].Order};
             }
             for(int i=0;i<w.Movers.Length;i++){
@@ -349,7 +366,7 @@ namespace Amherst.TownSound
                     int best=0;float off=9;
                     for(int j=0;j<8&&engineRpm[kind,j]>0;j++){float q=MathF.Abs(MathF.Log(m.Rpm/engineRpm[kind,j]));if(Known2(MoverKeys+4*i+1,engines[kind,2*j]))q-=.08f;if(q<off){off=q;best=j;}}
                     bool pull=m.Load>(Known2(MoverKeys+4*i+1,engines[kind,2*best+1])?.28f:.42f);
-                    Add(MoverKeys+4*i+1,engines[kind,2*best+(pull?1:0)],m.X,m.Y,.4f,m.Gain+10*m.Load-4+(m.Kind==EngineKind.Hybrid?-7:0),shift*Dsp.Clamp(m.Rpm/engineRpm[kind,best],.6f,1.7f));
+                    Add(MoverKeys+4*i+1,engines[kind,2*best+(pull?1:0)],m.X,m.Y,.4f,m.Gain+10*m.Load-4+7*MathF.Log(m.Rpm/1500)+(m.Kind==EngineKind.Hybrid?-7:0),shift*Dsp.Clamp(m.Rpm/engineRpm[kind,best],.6f,1.7f));
                 }
                 if(m.Horn)Add(MoverKeys+4*i+2,horns[m.Kind==EngineKind.Diesel?"bus":m.Kind==EngineKind.Twin?"motorcycle":m.Kind==EngineKind.Single?"scooter":(i&1)==0?"car":"small"],m.X,m.Y,.8f,0,shift);
             }
@@ -364,6 +381,10 @@ namespace Amherst.TownSound
                 if(p.Index==leafBlower)open*=Blowing(i)*(1-Dsp.Sat(w.Rain*4));
                 if(open<.02f)continue;
                 Add(PointKeys+i,p.Index,p.X,p.Y,p.H,p.Gain+20*MathF.Log10(open),1);
+            }
+            for(int i=0;i<map.Waters.Count;i++){
+                var l=map.Waters[i];if(l.D>85)continue;
+                bool runs=l.Kind=="stream";Add(PointKeys+2000+i,runs?stream:shore,l.PX,l.PY,0,l.Gain+(runs?0:20*MathF.Log10(.4f+w.Wind*w.Gust*.35f)),1);
             }
             if(trainAt>-900){
                 // nearest part of 700 m of wagons
