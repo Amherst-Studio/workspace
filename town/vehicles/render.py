@@ -85,9 +85,11 @@ for q in opt['views'].split(','):
     elif q == 'rail': ppl.hide_render = True; s = next(s for s in META['seats'] if s.get('driver')); p = moved(s['point'], s.get('part')); look(p + [0, -.12, .60], p + [1.0, .35, .85], 60)
     elif q == 'top': ppl.hide_render = True; look((.01, 0, R * 1.6), (0, 0, 0), 44)
     elif q == 'drive': p = np.array(META['wheels'][-1]['centre']); look(p + [.75, .5, .35], p + [0, .22, -.02], 50)
+    elif q == 'load': ppl.hide_render = True; look((-.25, lo[1] - 1.6, 1.75), (0, lo[1] + 2, 1.35), 62)
+    elif q == 'rear': ppl.hide_render = True; s = next(s for s in META['seats'] if s.get('driver')); p = np.array(s['point']); look(p + [.3, .55, .62], p + [.35, -1.6, .25], 80)
     elif q == 'nose': look((.9, hi[1] + 1.1, 1.2), (0, hi[1] - .3, .75), 50)
     lamp_ = None
-    if not small and q in ('seat', 'post', 'rail'): lamp_ = bpy.data.objects.new('in', bpy.data.lights.new('in', 'POINT')); lamp_.data.energy = 9; lamp_.data.shadow_soft_size = .25; s = next(s for s in META['seats'] if s.get('driver')); lamp_.location = (0, s['point'][1] - .1, s['point'][2] + .62); sc.collection.objects.link(lamp_)
+    if not small and q in ('seat', 'post', 'rail', 'rear', 'load'): lamp_ = bpy.data.objects.new('in', bpy.data.lights.new('in', 'POINT')); lamp_.data.energy = 9; lamp_.data.shadow_soft_size = .25; s = next(s for s in META['seats'] if s.get('driver')); lamp_.location = (0, s['point'][1] - .1, s['point'][2] + .62) if q != 'load' else (0, lo[1] + 1.6, 2.2); sc.collection.objects.link(lamp_)
     sc.render.filepath = f'{tmp}_{q}.png'; files.append(sc.render.filepath); bpy.ops.render.render(write_still=True)
     if lamp_: bpy.data.objects.remove(lamp_)
     for o in rid: bpy.data.objects.remove(o)

@@ -217,5 +217,107 @@
    "rear_axle_y": -3.55,
    "source": "usual 40-foot low-floor buses: 12.2 to 12.5 m long, 2.59 m wide without mirrors, 3.1 to 3.3 m high, 7.1 to 7.2 m wheelbase"
   }
+ },
+ "police": {
+  "shape": {
+   "length": 4.943,
+   "width": 2.001,
+   "height": 1.544,
+   "wheelbase": 2.8,
+   "track": 1.575,
+   "wheel_radius": 0.335,
+   "tyre_width": 0.215,
+   "seats": 4,
+   "seat_height": 0.5,
+   "ground_clearance": 0.17,
+   "front_axle_y": 1.4,
+   "rear_axle_y": -1.4,
+   "source": "usual police sedans: 4.8 to 5.1 m long, 1.83 to 1.93 m wide without mirrors, 1.45 m high plus 0.1 m of light bar"
+  }
+ },
+ "taxi": {
+  "shape": {
+   "length": 4.846,
+   "width": 2.001,
+   "height": 1.582,
+   "wheelbase": 2.8,
+   "track": 1.575,
+   "wheel_radius": 0.335,
+   "tyre_width": 0.215,
+   "seats": 4,
+   "seat_height": 0.5,
+   "ground_clearance": 0.17,
+   "front_axle_y": 1.4,
+   "rear_axle_y": -1.4,
+   "source": "usual mid-size sedans: 4.8 to 4.9 m long, 1.83 to 1.86 m wide without mirrors, 1.45 m high plus the roof sign"
+  }
+ },
+ "wagon": {
+  "shape": {
+   "length": 4.842,
+   "width": 2.003,
+   "height": 1.479,
+   "wheelbase": 2.8,
+   "track": 1.575,
+   "wheel_radius": 0.335,
+   "tyre_width": 0.215,
+   "seats": 4,
+   "seat_height": 0.5,
+   "ground_clearance": 0.17,
+   "front_axle_y": 1.4,
+   "rear_axle_y": -1.4,
+   "source": "usual mid-size wagons: 4.7 to 4.85 m long, 1.76 to 1.85 m wide without mirrors, 1.47 to 1.53 m high with rails, 2.65 to 2.8 m wheelbase"
+  }
+ },
+ "ambulance": {
+  "shape": {
+   "length": 5.947,
+   "width": 2.376,
+   "height": 2.672,
+   "wheelbase": 3.66,
+   "track": 1.74,
+   "wheel_radius": 0.36,
+   "tyre_width": 0.235,
+   "seats": 3,
+   "seat_height": 0.93,
+   "ground_clearance": 0.26,
+   "front_axle_y": 1.83,
+   "rear_axle_y": -1.83,
+   "source": "usual high-roof van ambulances: 5.9 to 6.0 m long, 2.02 to 2.06 m wide without mirrors, 2.65 to 2.85 m high with lights, 3.66 to 3.75 m wheelbase"
+  }
+ },
+ "schoolbus": {
+  "shape": {
+   "length": 11.431,
+   "width": 2.99,
+   "height": 3.198,
+   "wheelbase": 6.8,
+   "track": 2.06,
+   "wheel_radius": 0.5,
+   "tyre_width": 0.27,
+   "seats": 45,
+   "seat_height": 1.46,
+   "ground_clearance": 0.46,
+   "front_axle_y": 3.4,
+   "rear_axle_y": -3.4,
+   "source": "usual full-size school buses with a hood: 10.8 to 11.8 m long, 2.44 m wide without mirrors, 3.0 to 3.3 m high, 6.4 to 7.0 m wheelbase"
+  }
+ },
+ "fireengine": {
+  "shape": {
+   "length": 9.88,
+   "width": 3.01,
+   "height": 3.155,
+   "wheelbase": 5.0,
+   "track": 2.08,
+   "wheel_radius": 0.52,
+   "tyre_width": 0.3,
+   "seats": 6,
+   "seat_height": 1.52,
+   "ground_clearance": 0.5,
+   "front_axle_y": 2.5,
+   "rear_axle_y": -2.5,
+   "source": "usual pumpers: 9.1 to 10.1 m long, 2.49 to 2.54 m wide without mirrors, 3.0 to 3.3 m high, 4.7 to 5.3 m wheelbase"
+  }
  }
 }

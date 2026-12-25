@@ -5,10 +5,10 @@ def boxplan(w, y0, y1, r0=.22, r1=.12, bow=.10, tail=.03):
     """Outline of a big box from the middle of its nose y0 to the middle of its tail y1. w: half width; r0, r1: corners; bow, tail: how far the ends bulge."""
     P = [(0, y0), (w * .35, y0 - bow * .12), (w - r0 * 1.3, y0 - bow * .75), (w - r0 * .45, y0 - bow - r0 * .30), (w - r0 * .06, y0 - bow - r0 * 1.0), (w, y0 - bow - r0 * 1.9)]; n = max(2, int((y0 - y1) / .8)); a, b = y0 - bow - r0 * 1.9 - .15, y1 + tail + r1 * 1.9 + .15; P += [(w, y) for y in np.linspace(a, b, n)]
     return P + [(w, y1 + tail + r1 * 1.9), (w - r1 * .06, y1 + tail + r1), (w - r1 * .45, y1 + tail + r1 * .30), (w - r1 * 1.3, y1 + tail * .75), (w * .35, y1 + tail * .12), (0, y1)]
-def boxshell(half, y0, y1, z0, zt, front, rear, side, roll=.16, crown=.05, r0=.22, r1=.12, bow=.10, tail=.03, seg=1.6, C=None, deckround=.30):
+def boxshell(half, y0, y1, z0, zt, front, rear, side, roll=.16, crown=.05, r0=.22, r1=.12, bow=.10, tail=.03, seg=1.6, C=None, deckround=.30, top=None, lb=None, crowns=None):
     """Shell of a box; its lines are dense at the corners and wide apart on the flat."""
-    c = dict(C or {}, plan=boxplan(half, y0, y1, r0, r1, bow, tail), side=side, front=front, rear=rear, top=[(y0, zt), (y1, zt)], crown=[(y0, crown), (y1, crown)], roll=roll, deckround=deckround); S = Shell(c); w = half; L = S.L; k0, k1 = float(S.ua(y0 - bow - r0 * 2)), float(S.ua(y1 + tail + r1 * 2))
-    a = np.r_[np.linspace(0, w * .75, 4)[:-1], np.linspace(w * .75, k0, 9), np.linspace(k0, k1, max(2, int((k1 - k0) / seg)))[1:-1], np.linspace(k1, L - w * .8, 7), np.linspace(L - w * .8, L, 4)[1:]]; S.body.la = np.r_[-a[:0:-1], a, (2 * L - a[::-1])[1:]]; S.body.lb = np.r_[np.arange(z0, zt - roll, .55)[1:], zt - roll + roll * np.array([0, .25, .45, .62, .76, .88, .96])]
+    c = dict(C or {}, plan=boxplan(half, y0, y1, r0, r1, bow, tail), side=side, front=front, rear=rear, top=top or [(y0, zt), (y1, zt)], crown=crowns or [(y0, crown), (y1, crown)], roll=roll, deckround=deckround); S = Shell(c); ym, zm = (y0 + y1) / 2, z0 + (zt - z0) * .4; S.body.away = v(0, ym, zm); S.body.orient(float(S.ua(ym)), zm); S.deck.orient(.1, ym); w = half; L = S.L; k0, k1 = float(S.ua(y0 - bow - r0 * 2)), float(S.ua(y1 + tail + r1 * 2))
+    a = np.r_[np.linspace(0, w * .75, 4)[:-1], np.linspace(w * .75, k0, 9), np.linspace(k0, k1, max(2, int((k1 - k0) / seg)))[1:-1], np.linspace(k1, L - w * .8, 7), np.linspace(L - w * .8, L, 4)[1:]]; S.body.la = np.r_[-a[:0:-1], a, (2 * L - a[::-1])[1:]]; S.body.lb = np.asarray(lb, float) if lb is not None else np.r_[np.arange(z0, zt - roll, .55)[1:], zt - roll + roll * np.array([0, .25, .45, .62, .76, .88, .96])]
     e = np.array([-1, -.9, -.8, -.68, -.5, 0, .5, .68, .8, .9, 1]) * half; S.deck.la = e; S.deck.lb = np.r_[y1 + np.array([.0, .06, .13, .24, .4]), np.arange(y1 + .4, y0 - .5, 2.2)[1:], y0 - np.array([.5, .32, .2, .1, .04])]; return S
 class Big(Car):
     """K.S is the main shell. ap(y): length along the outline on the right side; the left side is negative."""
@@ -69,6 +69,17 @@ class Big(Car):
         """Lit sign behind glass."""
         S = S or s.S; m = s.m(part, lod); S.body.panel(m, g, 'plastic', '#0b0c0d', lod, gap=0, edge=0, off=-.035 if lod == 0 else 0, inner=(.03, 'plastic', '#8b8f92') if lod == 0 else None)
         if lod == 0: S.body.panel(m, g, 'plastic', '#141516', 0, gap=0, edge=.035, outer=False, flip=True); c = g.centroid; s.number(m, text, S.body, c.x, c.y - h * .02, h, color, slot='lamp', off=.0)
+    def flap(s, lod, name, g, S=None, hinge='front', skin=('carpaint', 'accent'), win=None, card='#3a3d40', handle=None, th=.045, open_=80, left=False):
+        """Hinged door or hatch cut from a side surface. g: outline on the right side (positive lengths); left: the same on the left. hinge: front, rear, top."""
+        S = S or s.S; q = s.left(g) if left else g; sx = -1 if left else 1; a0, z0, a1, z1 = g.bounds; am = {'front': a0, 'rear': a1, 'top': (a0 + a1) / 2}[hinge]; zm = z1 if hinge == 'top' else (z0 + z1) / 2; p = S.body.P(am, zm)[0]; ax = {'front': Z * sx, 'rear': -Z * sx, 'top': Y * -sx}[hinge]
+        n = s.part(name, (sx * (p[0] - .02), p[1], p[2]), ax, None, lim=[0, open_]); m = s.m(n, lod); f = q if win is None else q.difference(s.left(win) if left else win); S.body.panel(m, f, *skin, lod, gap=.005 if lod == 0 else 0, edge=th if lod == 0 else 0, inner=(th, 'plastic', card) if lod == 0 else None)
+        if win is not None and lod < 2: s.pane(lod, s.left(win) if left else win, n, S)
+        if handle and lod == 0:
+            y, z = handle; e, k = S.body.P(sx * float(S.ua(y)), z)[0], S.body.N(sx * float(S.ua(y)), z)[0]; rbox(m, *sorted((e[0] + k[0] * .004, e[0] + k[0] * .034)), e[1] - .07, e[1] + .07, z - .016, z + .016, .01, 'metal', '#8d9194', along='y', k=1)
+        return n
+    def stripes(s, lod, g, S, slot, color, off=.003, part='body', both=True):
+        off = (off, .008, .02)[lod]
+        for q in ((g, s.left(g)) if both else (g,)): S.body.panel(s.m(part, lod), q, slot, color, lod, gap=0, edge=0, off=off)
     def finish(s, **kw):
         """Parts, seats and boxes from kw, everything else from the spec."""
         C, V = s.C, s.V; r, w = C['wheel']; tr = C['track'] / 2; R = lambda p: [round(float(q), 3) for q in p]; have = [n for n in V.parts]; V.parts = {'body': V.parts['body']}
@@ -79,13 +90,13 @@ class Big(Car):
             handholds=[dict(name=n, seat='driver', point=R(wa + X * sx * rr * .94 - up * rr * .3), part='steering') for n, sx in (('left', -1), ('right', 1))] + kw.get('holds', []), footpoints=[dict(name='right', seat='driver', point=R(v(dx + .12, *ped)), part='body'), dict(name='left', seat='driver', point=R(v(dx - .17, ped[0] - .03, ped[1])), part='body')], door_side=kw.get('door_side', 'right'), doors=kw.get('doors', []), stand=kw['stand'], passengers=len(seats) - 1, standing=kw.get('standing', 0), lamps=s.lamps, plate=getattr(V, 'plate', None), exhaust=kw['exhaust'], collision=[dict(name=n, lo=R(np.maximum(a, lo)), hi=R(np.minimum(b, hi))) for n, a, b in kw['boxes']],
             crumple=[dict(name='front', lo=R((-C['half'], hi[1] - .7, C['z0'])), hi=R((C['half'], hi[1], 1.4)), depth=.35, parts=kw.get('front_parts', [])), dict(name='rear', lo=R((-C['half'], lo[1], C['z0'])), hi=R((C['half'], lo[1] + .6, 1.4)), depth=.25, parts=[])], **kw.get('more', {}))
         V.shape = dict(wheelbase=round(C['axles'][0] - C['axles'][1], 3), track=C['track'], wheel_radius=r, tyre_width=w, seats=len(seats), seat_height=R(seats[0]['point'])[2], ground_clearance=C['z0'], front_axle_y=C['axles'][0], rear_axle_y=C['axles'][1]); return V
-def bench(m, x, y, z, w, lod, shell='#2f3a45', cloth='#3f5c78', back=.52, ang=8, high=False, rail=True):
+def bench(m, x, y, z, w, lod, shell='#2f3a45', cloth='#3f5c78', back=.52, ang=8, high=False, rail=True, cush=None):
     """Bus seat for one or two: a shell on a leg with thin cushions. Hip point (x, y, z)."""
     h = w / 2; a = math.radians(ang); d, n = v(0, -math.sin(a), math.cos(a)), v(0, math.cos(a), math.sin(a)); o = v(x, y - .16, z - .02)
     if lod: m.box(x - h, x + h, y - .2, y + .24, z - .10, z - .01, 'fabric', cloth); loft(m, [[o + X * i * h + d * t + n * j for t, j in ((0, .0), (back, 0), (back, -.06), (0, -.06))] for i in (-1, 1)], 'fabric', cloth, smooth=False); return
     pr = [(-.21, -.055), (-.10, -.035), (.10, -.03), (.23, -.02), (.25, -.05), (.10, -.085), (-.20, -.10)]; loft(m, [[v(x + i * h, y + p, z + q) for p, q in pr] for i in (-1, 1)], 'plastic', shell, smooth=False)
     pr = [(0, 0), (.25, .018), (back - .05, .0), (back, -.03), (back - .02, -.055), (.2, -.045), (-.04, -.05)]; loft(m, [[o + X * i * h + d * p + n * q for p, q in pr] for i in (-1, 1)], 'plastic', shell, smooth=False)
-    k = 2 if w > .7 else 1
+    k = cush or (2 if w > .7 else 1)
     for i in range(k):
         c = x - h + (i + .5) * w / k; e = w / k / 2 - .025; loft(m, [[v(c + s * e, y + p, z + q) for s in (-1, 1)][::1] + [v(c + e * .9, y + p, z - .03), v(c - e * .9, y + p, z - .03)] for p, q in ((-.14, -.012), (-.1, 0), (.12, .002), (.215, -.018))], 'fabric', cloth, smooth=False)
         loft(m, [[o + X * (c - x + s * e) + d * p + n * q for s in (-1, 1)] + [o + X * (c - x + e * .9) + d * p, o + X * (c - x - e * .9) + d * p] for p, q in ((.08, .012), (.12, .026), (back - .12, .022), (back - .07, .006))], 'fabric', cloth, smooth=False)

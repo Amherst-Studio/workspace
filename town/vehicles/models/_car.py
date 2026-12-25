@@ -50,7 +50,7 @@ def _dist(R, x, y):
 def road_wheel(m, c, r, w, rim, style, lod, sx, hub=None, rimc='#b9bdc0', deep=.045, cap=None):
     """Tyre and rim; sx: +1 when the outside looks to +X. rim: its radius; style: function rim -> list of holes in the (y, z) disc."""
     c = np.asarray(c, float); h = w / 2; seg = (30, 12, 8)[lod]
-    if lod == 2: turned(m, c, [(-h * .9, r), (h * .9, r), (h * .9, min(r * .8, rim))], seg, 'rubber', TYRE, inside=(-h * .5, r * .7)); disc(m, c + X * sx * h * .92, min(r * .82, rim * 1.08), X * sx, seg, 'metal', rimc); return
+    if lod == 2: turned(m, c, [(-sx * h * .9, r), (sx * h * .9, r), (sx * h * .9, min(r * .8, rim))], seg, 'rubber', TYRE, inside=(-sx * h * .5, r * .7)); disc(m, c + X * sx * h * .92, min(r * .82, rim * 1.08), X * sx, seg, 'metal', rimc); return
     s = r - rim; P = [(-h * .80, rim - .002), (-h * .97, rim + s * .30), (-h, rim + s * .55), (-h * .93, r - s * .16), (-h * .80, r - .004), (-h * .45, r), (0, r + .0005), (h * .45, r), (h * .80, r - .004), (h * .93, r - s * .16), (h, rim + s * .55), (h * .97, rim + s * .30), (h * .80, rim - .002)]
     turned(m, c, P if lod == 0 else [P[0], P[2], P[4], P[8], P[10], P[12]], seg, 'rubber', TYRE, inside=(0, rim + s / 2))
     if lod == 0:
@@ -192,7 +192,7 @@ class Car:
         else: up = w.buffer(frame, join_style='mitre', mitre_limit=2); b0 = -.06; up = unary_union([up, shapely.box(w.bounds[0] - frame, b0, w.bounds[2] + frame, w.bounds[1] + .02)]).intersection(box(-9, b0, 99, S.H - s.C.get('rail', .034)))
         if seam is not None: up = up.intersection(seam)
         s.holes.append(('cab', up)); s.win = getattr(s, 'win', []) + ([w] if w is not None else []); 
-        S.body.panel(mr, g, 'carpaint', 'accent', lod, edge=.075 if lod == 0 else 0, mirror=True, twin=ml); S.cab.panel(mr, up.difference(w) if w is not None else up, 'carpaint', 'accent', lod, edge=.032 if lod == 0 else 0, mirror=True, twin=ml, edgec=('rubber', SEAL) if lod == 0 else None, inner=(.034, 'plastic', s.C['inside'][3]) if lod == 0 else None); s.glass(lod, S.cab, w, R, True, L) if w is not None else None
+        s.door_g = getattr(s, 'door_g', {}); s.door_g[name] = (g, up); S.body.panel(mr, g, *s.C.get('door_skin', ('carpaint', 'accent')), lod, edge=.075 if lod == 0 else 0, mirror=True, twin=ml); S.cab.panel(mr, up.difference(w) if w is not None else up, *s.C.get('door_skin', ('carpaint', 'accent')), lod, edge=.032 if lod == 0 else 0, mirror=True, twin=ml, edgec=('rubber', SEAL) if lod == 0 else None, inner=(.034, 'plastic', s.C['inside'][3]) if lod == 0 else None); s.glass(lod, S.cab, w, R, True, L) if w is not None else None
         if lod: return g, w
         # inner card, armrest, pull, switches, speaker
         S.body.panel(mr, g.intersection(box(-9, -9, 99, top - .02)), 'plastic', card[0], 0, gap=.010, edge=0, off=-.074, outer=False, inner=(0.001, 'plastic', card[0]), mirror=True, twin=ml); c = g.bounds; ym, zm = (y0 + y1) / 2, top - .235; half = (y0 - y1) * .30; X0 = float(S.body.P(S.ua(ym), zm)[0, 0]) - .076
@@ -229,6 +229,32 @@ def coarse(m, surf, A, B, pick, sides=(1, -1)):
             a = np.array([A[i], A[i + 1], A[i + 1], A[i]]); b = np.array([zz(A[i], B[j]), zz(A[i + 1], B[j]), zz(A[i + 1], B[j + 1]), zz(A[i], B[j + 1])]); p, n = surf.P(a, b), surf.N(a, b)
             for sx in sides: F = np.array([sx, 1, 1.]); [m.tri(p[t] * F, n[t] * F, *k) for t in ([0, 1, 2], [0, 2, 3])]
 
+def band(K, lod, g, slot, color, sides=True):
+    """Painted stripe g (length along the outline, height) on both sides; what lies on a door moves with it."""
+    S = K.S.body; g = g.difference(K.arches(.012)); off = (.0028, .010, .024)[lod]; kw = dict(gap=0, edge=0, off=off, mirror=True)
+    if lod == 2: lay(K, S, g, slot, color, off=off, mirror=True, step=(1.3, 9)); return
+    for n, (d, _) in K.door_g.items(): S.panel(K.m(f'door_{n}r', lod), g.intersection(d.buffer(-.004)), slot, color, lod, twin=K.m(f'door_{n}l', lod), **kw)
+    for q in getattr(g.difference(unary_union([d for d, _ in K.door_g.values()]).buffer(.004)), 'geoms', [g.difference(unary_union([d for d, _ in K.door_g.values()]).buffer(.004))]): S.panel(K.m('body', lod), q, slot, color, lod, **kw)
+def words(K, text, y, z, h, color, part='body', slot='paint', cab=False, style='sans', off=.005):
+    """The same words on both sides, readable from each; part: a door name without its side letter."""
+    S = K.S
+    for sx, q in ((1, 'r'), (-1, 'l')):
+        F = v(sx, 1, 1); a = S.ab(y, z)[0] if cab else (float(S.ua(y)), z); su = S.cab if cab else S.body; p, n = su.P(*a)[0] * F, su.N(*a)[0] * F; r = unit(np.cross(Z, n)); label(K.m(part if part == 'body' else part + q, 0), text, p + n * off, r, np.cross(n, r), h, color, slot, style, gap=0)
+def mirrored_words(m, text, p, n, h, color, slot='paint'):
+    """Letters the wrong way round, to be read in a mirror."""
+    import letters
+    n = unit(n); r = -unit(np.cross(Z, n)); u = np.cross(r, n) ; u = u if u[2] > 0 else -u; W, pos, _ = letters._layout(text, 'sans'); o = np.asarray(p, float) - r * W * h / 2 - u * h / 2
+    for ch, x in pos:
+        for t in letters.glyph(ch, 'sans')[1]: face(m, [o + r * (x + px) * h + u * pz * h for px, pz in t], n, slot, color)
+def lightbar(K, lod, y, w=.56, z=None, kinds=('red', 'red', 'white', 'blue', 'blue'), d=.13, h=.085, part='body'):
+    """Flashing lights across the roof at y; each kind is a lamp of its own in the metadata."""
+    b = K.m(part, lod); zr = float(K.S.roof.P(0, y)[0, 2]) if z is None else z; ze = float(K.S.roof.P(w * .9, y)[0, 2]) if z is None else z; n = len(kinds)
+    if lod == 2: [b.box(-w + 2 * w * i / n, -w + 2 * w * (i + 1) / n, y - d, y + d, zr + .02, zr + .02 + h, 'lamp', LAMP[k], 'd' + ('l' if i else '') + ('r' if i < n - 1 else '')) for i, k in enumerate(kinds)]; return
+    rbox(b, -w, w, y - d * 1.04, y + d * 1.04, zr + .022, zr + .042, .01, 'plastic', '#17181a', along='x', k=1)
+    for i, k in enumerate(kinds):
+        x0, x1 = -w + 2 * w * i / n + .004, -w + 2 * w * (i + 1) / n - .004; rbox(b, x0, x1, y - d, y + d, zr + .042, zr + .022 + h, .025, 'lamp', LAMP[k], along='x', k=2 if lod == 0 else 1)
+        if lod == 0: K.lamps.append(dict(kind=k, point=[round((x0 + x1) / 2, 3), round(y, 3), round(zr + h * .7, 3)], dir=[0, 1, 0], part=part, flash=i % 2))
+    for sx in (1, -1): b.box(*sorted((sx * w * .82, sx * w * .90)), y - .05, y + .05, ze - .012, zr + .024, 'metal', '#5c6064', 'du')
 # ---- the whole car
 def skin(K, lod):
     """Painted body, glass and openings from the spec. Works for a car with a trunk lid, a hatch or a tailgate."""
@@ -266,7 +292,7 @@ def skin(K, lod):
     sh = P.difference(unary_union([hood, cowl, lid2, belt.buffer(-.03)]))
     if C.get('deckcut'): sh = sh.difference(C['deckcut'](S))
     for d in C['doors']:                                                                                             # the ledge under the windows belongs to the doors
-        n, ya, yb = d[0][:3]; g = sh.intersection(box(.3, yb, 2, ya)); sh = sh.difference(unary_union([box(.3, yb, 2, ya), box(-2, yb, -.3, ya)])); D.panel(K.m(f'door_{n}r', lod), g, *paint, lod, gap=.004, edge=.03 if lod == 0 else 0, mirror=True, twin=K.m(f'door_{n}l', lod), step=(.2, .2) if lod == 0 else None)
+        n, ya, yb = d[0][:3]; g = sh.intersection(box(.3, yb, 2, ya)); sh = sh.difference(unary_union([box(.3, yb, 2, ya), box(-2, yb, -.3, ya)])); D.panel(K.m(f'door_{n}r', lod), g, *C.get('door_skin', paint), lod, gap=.004, edge=.03 if lod == 0 else 0, mirror=True, twin=K.m(f'door_{n}l', lod), step=(.2, .2) if lod == 0 else None)
     for g in getattr(sh, 'geoms', [sh]): D.panel(b, g, *paint, lod, gap=.003, edge=.012 if lod == 0 else 0, step=(.12, .16) if lod == 0 else None)
     # cabin: pillars, screens, roof
     back = rr.get('cabpart') if not half else None; cabpart = K.m(back, lod) if back else None; rub = ('rubber', SEAL) if lod == 0 else None; opened = [ws, cabcut] + ([bl] if bl is not None else []); strip_ = shapely.box(-.002, -.05, LC + .002, S.H + .002); hat = rr['hatch'](S) if rr.get('hatch') else None; extra = C.get('sideglass', [])

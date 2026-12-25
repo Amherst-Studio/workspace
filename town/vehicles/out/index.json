@@ -1,4 +1,18 @@
 {
+ "ambulance": {
+  "what": "Ambulance: the high-roof van with a stretcher, a bench, cabinets and lights all round. Invented livery; only the town's name is real.",
+  "kind": "car",
+  "tris": [
+   34702,
+   4646,
+   575
+  ],
+  "size": [
+   2.376,
+   5.947,
+   2.672
+  ]
+ },
  "bike_mountain": {
   "what": "Mountain bicycle: fat knobbed tyres, a sprung fork, disc brakes, wide flat bars. For the woods and the hills.",
   "kind": "bicycle",
@@ -55,6 +69,20 @@
    1.42
   ]
  },
+ "fireengine": {
+  "what": "Fire engine: a pumper with a four-door cab, pump panel, lockers on both sides, hose bed, ladders and a deck gun. Invented livery; only the town's name is real.",
+  "kind": "truck",
+  "tris": [
+   38595,
+   6863,
+   749
+  ],
+  "size": [
+   3.01,
+   9.88,
+   3.155
+  ]
+ },
  "hatchback": {
   "what": "Old hatchback: small, boxy, black bumpers, five doors. The car of students.",
   "kind": "car",
@@ -95,6 +123,34 @@
    2.214,
    5.684,
    1.857
+  ]
+ },
+ "police": {
+  "what": "Police car: the sedan in dark blue with white doors, light bar, push bar, spotlight and a cage behind the front seats. The livery is invented; only the town's name is real.",
+  "kind": "car",
+  "tris": [
+   34902,
+   4677,
+   531
+  ],
+  "size": [
+   2.001,
+   4.943,
+   1.544
+  ]
+ },
+ "schoolbus": {
+  "what": "School bus: long hood, yellow body, high green benches, a stop sign that swings out and a gate on the bumper. The district's name is real, the numbers are invented.",
+  "kind": "bus",
+  "tris": [
+   34090,
+   5066,
+   682
+  ],
+  "size": [
+   2.99,
+   11.431,
+   3.198
   ]
  },
  "scooter": {
@@ -139,6 +195,20 @@
    1.686
   ]
  },
+ "taxi": {
+  "what": "Taxi: the sedan in yellow with a checker band, a lit sign on the roof and a meter. The company is invented.",
+  "kind": "car",
+  "tris": [
+   34960,
+   4457,
+   487
+  ],
+  "size": [
+   2.001,
+   4.846,
+   1.582
+  ]
+ },
  "townbus": {
   "what": "Town bus: twelve metres, low floor, two doors on the right. Runs between the campus, the town centre and the malls; free for students.",
   "kind": "bus",
@@ -165,6 +235,20 @@
    2.376,
    5.947,
    2.539
+  ]
+ },
+ "wagon": {
+  "what": "Station wagon: long roof, five doors, roof rails, a dog or a kayak in the back. The professors' car.",
+  "kind": "car",
+  "tris": [
+   34300,
+   4585,
+   467
+  ],
+  "size": [
+   2.003,
+   4.842,
+   1.479
   ]
  }
 }

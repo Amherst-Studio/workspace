@@ -51,7 +51,9 @@ class Surf:
             for sx in ((1, -1) if mirror else (1,)):
                 M = m if sx == 1 or twin is None else twin; F = np.array([sx, 1, 1.]); p, n = P * F, N * F; q = p + n * off
                 if outer: [M.tri(q[k:k + 3], n[k:k + 3], slot, color) for k in range(0, len(q), 3)]
-                if inner: w = p + n * (off - inner[0]); [M.tri(w[k:k + 3], -n[k:k + 3], inner[1], inner[2]) for k in range(0, len(w), 3)]
+                if inner:                                                                                            # a skin deeper than a corner is round folds over: those slivers are left out
+                    w = p + n * (off - inner[0]); G = np.cross(w[1::3] - w[::3], w[2::3] - w[::3]); H0 = np.cross(p[1::3] - p[::3], p[2::3] - p[::3]); keep = (G * H0).sum(1) > .3 * np.linalg.norm(G, axis=1) * np.linalg.norm(H0, axis=1) - 1e-14
+                    [M.tri(w[k:k + 3], -n[k:k + 3], inner[1], inner[2]) for k in range(0, len(w), 3) if keep[k // 3]]
                 if edge:
                     for r in rings:
                         rp, rn = s.P(r[:, 0], r[:, 1]) * F, s.N(r[:, 0], r[:, 1]) * F; o, d = rp + rn * off, rp + rn * (off - edge)
