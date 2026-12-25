@@ -47,7 +47,7 @@ class Plan:
             if (mn,ms)==key and w/2+.1<X(c)<L-w/2-.1:o=free(o,(X(c)-w/2-.15,X(c)+w/2+.15,z0-.2,z1+.2));o.append(win(X(c),z0,z1,w,br))
         if s.low and nb is None and n in s.low:                          # cellar windows where the ground is low enough
             zt=s.low[n];o+=[W(x,.85,max(G(x)+.24,zt-.55),zt,bars=(1,0),frame=s.TR,depth=.08,sill=False,head=None) for x in xs if zt-G(x)>.6 and not any(abs(x-d[0])<d[1]/2+1.6 for d in s.dx)]
-        s.X=X;s.G=G
+        s.X=X;s.G=G;s.on=lambda c,q=.3:q<X(c)<L-q
         return o
 
 def pillar(m,u,v,z0,z1,r=.34,color=WHITE,lod=0,square_=False,n=12):
@@ -84,3 +84,38 @@ def entab(f,o,z,color=WHITE,h=.5,dent=.32,d=.08):
     if dent and c-a>1:
         k=int((c-a-.2)/dent)
         for i in range(k):x=(a+c)/2+(i-(k-1)/2)*dent;bx(f,x-dent*.24,x+dent*.24,d,d+.07,z-.19,z-.06,color,'wood','b')
+
+def verandah(m,P,z0,z1,lod,gaps=(),color=WHITE,r=.09,kind='post',rail=True,step=2.4,ends=(True,True),brk=True,beam_=.3,h=.85):
+    """Open porch front along the points P (posts at every point and evenly between them): posts, a beam under the roof at z1, rails,
+    small corner brackets. gaps: [(a,b)] distances along the line left without a rail, for the steps."""
+    s0=0;Q=[]
+    for i,(a,b) in enumerate(zip(P,P[1:])):
+        L=math.dist(a,b);k=max(1,round(L/step));last=i==len(P)-2
+        t=[j/k for j in range(k+1)];X=[(a[0]+(b[0]-a[0])*x,a[1]+(b[1]-a[1])*x) for x in t]
+        for j,x in enumerate(X):
+            if j==k and not last:continue
+            if (i==0 and j==0 and not ends[0]) or (last and j==k and not ends[1]):continue
+            if kind=='column':pillar(m,*x,z0,z1-beam_,r,color,lod,n=10)
+            elif lod:m.box(x[0]-r,x[0]+r,x[1]-r,x[1]+r,z0,z1-beam_,'wood',color,'du')
+            else:
+                m.box(x[0]-r,x[0]+r,x[1]-r,x[1]+r,z0,z1-beam_,'wood',color,'du')
+                for q0,q1,e in ((z0,z0+.95,.035),(z1-beam_-.42,z1-beam_-.32,.05)):m.box(x[0]-r-e,x[0]+r+e,x[1]-r-e,x[1]+r+e,q0,q1,'wood',color,'d' if q0==z0 else '')
+        f=Mesh();e0=.07 if i else 0
+        f.box(-.11+e0*3,L+.11,-.1,.1,z1-beam_+(.004 if i%2 else 0),z1-.01,'wood',color,'u')
+        if not lod:
+            for x0,x1 in zip(t,t[1:]):
+                x0,x1=x0*L,x1*L
+                if brk:
+                    for x,d in ((x0+r,1),(x1-r,-1)):
+                        q0=(x,z1-beam_-.4);q1=(x+d*.4,z1-beam_-.002);w=.03
+                        for y in (-w,w):
+                            T=[(x,y,z1-beam_-.42),(x+d*.36,y,z1-beam_-.002),(x,y,z1-beam_-.002)];f.poly(T if (d>0)==(y<0) else T[::-1],'wood',color)
+                        T=[(x,-w,z1-beam_-.42),(x+d*.36,-w,z1-beam_-.002),(x+d*.36,w,z1-beam_-.002),(x,w,z1-beam_-.42)];f.poly(T if d<0 else T[::-1],'wood',color)
+        m.add(f,at=(a[0],a[1],0),yaw=math.atan2(b[1]-a[1],b[0]-a[0]))
+        if rail and not lod:
+            at_=lambda x:(a[0]+(b[0]-a[0])*x/L,a[1]+(b[1]-a[1])*x/L)
+            for x0,x1 in zip(t,t[1:]):
+                x0,x1=x0*L+r,x1*L-r;cut=[(x0,x1)]
+                for g0,g1 in gaps:cut=[(p,q_) for c0,c1 in cut for p,q_ in ((c0,min(c1,g0-s0)),(max(c0,g1-s0),c1)) if q_-p>.25]
+                for c0,c1 in cut:balustrade(m,at_(c0),at_(c1),z0+.04,h,color)
+        s0+=L
