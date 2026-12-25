@@ -1,0 +1,3 @@
+using System;using System.Linq;
+namespace Amherst{ internal static partial class Program{ static int Bays(){ foreach(var nm in new[]{"downtown","umass-core"}){var ar=Ready(nm);var g=Streets(nm,ar); for(int k=g.gates;k<g.gates+g.bayGoals;k++){int t=g.goalLane[k]; Console.WriteLine($"{nm} lane {t} len {g.len[t]:0} bar {g.bar[t]:0} service {g.service[g.a[t]]} lanes {g.lanes[g.a[t]]} crossings "+string.Join(" ",Enumerable.Range(g.onFirst[t],g.onFirst[t+1]-g.onFirst[t]).Select(q=>g.onS[q].ToString("0")))+" bays "+string.Join(" ",Enumerable.Range(0,g.bays).Where(b=>g.bayLane[b]==t).Select(b=>$"{g.bayS[b]:0}/{g.baySide[b]:0.0}@{g.bayX[b]:0},{g.bayY[b]:0}")));}}
+ return 0;}}}

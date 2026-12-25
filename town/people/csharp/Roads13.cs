@@ -26,7 +26,7 @@ namespace Amherst
         public int[] touchFirst, touchWay; public float[] p0, p1, q0, q1; public bool[] merge, wide;      // wide: they only touch when one of the two is a long vehicle
         public int lamps; public float[] lampX, lampY;
         public int bays; public float[] bayX, bayY, bayH, bayS, baySide; public int[] bayLane;
-        public int stops; public int[] stopLane; public float[] stopS; public int[] stopFirst;
+        public int stops; public int[] stopLane; public float[] stopS;
         public Vehicle13[] vehicle; public int bus, bicycle, van, ambulance;
         // crossings for people, of one area (Crossings)
         public int cross; public float[] cax, cay, cbx, cby, cl; public short[] crossLamp; public int[] onFirst, onCross; public float[] onS, onU, bar, clearFrom; const int Cell = 16; int gw, gh; float gx, gy; int[] cellFirst, cellList;

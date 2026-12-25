@@ -18,7 +18,7 @@ namespace Amherst
             var d = new DirectoryInfo(AppContext.BaseDirectory); while (d != null && !File.Exists(d.FullName + "/PEOPLE.md")) d = d.Parent; Root = d == null ? "town/people" : d.FullName; habits = Habits();
             if (args.Length > 0 && args[0] == "cars") return Cars(args);
             if (args.Length > 0 && args[0] == "drive") return Drive(args);
-            if (args.Length > 0 && args[0] == "junction") return Junction(args);
+            if (args.Length > 0 && args[0] == "junction") return Junction(args);if (args.Length > 0 && args[0] == "bays") return Bays();
             Case(); Slices(); Scenes(args.Length > 0 ? int.Parse(args[0]) : 1); Console.WriteLine(ok ? "all passed" : "SOME FAILED"); return ok ? 0 : 1;
         }
 
