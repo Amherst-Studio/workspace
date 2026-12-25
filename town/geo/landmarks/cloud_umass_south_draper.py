@@ -5,7 +5,8 @@ READ (text only, campus history pages and the campus magazine): built 1903 as th
  the east side once matched the west side. The one-storey annex to the north is another record.
 MEASURED (2015 public laser scan): two wings and a south bar with ridges at 12.3 to 12.6 m and eaves at 9.45 m round a court that is filled
  at 5.8 m; the side pavilions; the south pavilion with eaves at 10.35 m; four long shed dormers, ten gabled dormers, two tall
- bulkheads (12.8 m), two chimneys (13.9 and 13.6 m); the landings at 1.95 m; the unit beside the west wing (2.6 m).
+ bulkheads (12.8 m), two chimneys (13.9 and 13.6 m); the landings at 1.95 m; the unit beside the west wing (2.6 m);
+ the ground north of the east wing's landing, which is free up to the annex, so its steps go down to the east.
 MEASURED (record): the outline, which is the eave line, the porches and the steps.
 INFERRED: walls .45 m inside the eaves; first floor at 1.95 m over a basement; the front entrance is under the south gable, where the record
  has the widest steps, and its balcony stands in a recess there; the small balcony over the steps in the east corner.
@@ -185,14 +186,14 @@ def draw(m,b,lod,pieces):
             for t in (.28,.72):
                 x,y=(u0+(u1-u0)*t,(v0+v1)/2) if u1-u0>v1-v0 else ((u0+u1)/2,v0+(v1-v0)*t);m.tube((x,y,z+.05),(x,y,z+.32),.17,n=8,slot='brick',color='#a8674f')
     # ---- landings, steps, the unit on the west side
-    for x0,x1,y0,y1,s in ((-15.9,-12.55,2.8,5.5,'n'),(12.85,16.1,2.9,4.7,'e'),(12.85,14.7,11.2,14.5,'n')):
+    for x0,x1,y0,y1,s in ((-15.9,-12.55,2.8,5.5,'n'),(12.85,16.1,2.9,4.7,'e'),(12.85,14.7,11.2,14.5,'f')):
         m.box(x0,x1,y0,y1,-1.2,1.95,'brick',BRICK2,'d')
         a,c=((x1,y1),(x0,y1)) if s=='n' else ((x1,y0),(x1,y1));zg=g((a[0]+c[0])/2,(a[1]+c[1])/2);L=math.dist(a,c);W_=1.3
-        face(m,a,c,lambda f,L:stair(f,W_/2+(.4 if x0<0 else .05) if s=='n' else L/2,W_,1.95,zg,0,not lod,LIME))
+        face(m,a,c,lambda f,L:stair(f,W_/2+.4 if s=='n' else .72 if s=='f' else L/2,W_,1.95,zg,0,not lod,LIME))
         if not lod:
             m.box(x0,x1+.06 if x0>0 else x1,y0-.06,y1+.06,1.95,2.03,'stone',LIME,'')
             if s=='n' and x0<0:railing(m,[(x0+.08,y0+.05),(x0+.08,y1-.08),(x1-1.4,y1-.08)],2.03)
-            elif s=='n':railing(m,[(x0,y0+.08),(x1-.08,y0+.08),(x1-.08,y1-.08)],2.03)
+            elif s=='f':railing(m,[(x1-.08,y0+1.45),(x1-.08,y1-.08),(x0,y1-.08)],2.03);railing(m,[(x0,y0+.08),(x1-.08,y0+.08)],2.03)
             else:railing(m,[(x0,y0+.08),(x1-.08,y0+.08)],2.03);railing(m,[(x1-.08,y1-.08),(x0,y1-.08)],2.03)
     for p0,p1,x in (((-16.0,-7.55),(-12.5,-7.55),2.0),((12.6,-7.55),(16.3,-7.55),1.8),((-15.95,-5.3),(-15.95,-7.4),1.05)):
         zg=g((p0[0]+p1[0])/2,(p0[1]+p1[1])/2)
