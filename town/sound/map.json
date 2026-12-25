@@ -251,7 +251,7 @@
  ],
  "points": [
   {"id":"falls below the pond","source":"game","sound":"water/falls","x":-355,"y":-2857,"h":1,"gain":0},
-  {"id":"college chapel","source":"real: automatic bell, strikes the hour by day","sound":"bell/college","x":-350,"y":2064,"h":24,"gain":0,"event":"hour","late":0,"hours":[7,22]},
+  {"id":"college chapel","source":"real: automatic bell, strikes the hour by day","sound":"bell/college","x":-245.1,"y":2126.1,"h":26,"gain":0,"event":"hour","late":0,"hours":[7,22]},
   {"id":"campus old chapel","source":"inferred: a real carillon, hourly strike not confirmed","sound":"bell/chapel","x":-1067.6,"y":113.0,"h":30,"gain":0,"event":"hour","late":6,"hours":[8,21]},
   {"id":"church by the common","source":"invented: that it strikes","sound":"bell/grace","x":-280.0,"y":1660.5,"h":28,"gain":-2,"event":"hour","late":11,"hours":[9,18],"every":3},
   {"id":"church on Main Street","source":"invented: that it strikes","sound":"bell/main_street","x":-117.0,"y":1625.3,"h":26,"gain":-2,"event":"hour","late":4,"hours":[9,18],"every":3},

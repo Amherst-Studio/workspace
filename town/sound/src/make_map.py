@@ -140,7 +140,7 @@ point('falls below the pond', 'game', 'water/falls', -355, -2857, 1)
 
 # ---------- bells ----------
 def tower(id, src, sound, rec, h, late, gain=0, **more): o = REC[rec]['origin']; point(id, src, sound, o[0], o[1], h, gain, event='hour', late=late, **more)
-points.append({'id': 'college chapel', 'source': 'real: automatic bell, strikes the hour by day', 'sound': 'bell/college', 'x': -350, 'y': 2064, 'h': 24, 'gain': 0, 'event': 'hour', 'late': 0, 'hours': [7, 22]})
+tower('college chapel', 'real: automatic bell, strikes the hour by day', 'bell/college', 'toa-17040', 26, 0, 0, hours=[7, 22])
 tower('campus old chapel', 'inferred: a real carillon, hourly strike not confirmed', 'bell/chapel', 'toa-10709', 30, 6, 0, hours=[8, 21])
 tower('church by the common', 'invented: that it strikes', 'bell/grace', 'toa-9413', 28, 11, -2, hours=[9, 18], every=3)
 tower('church on Main Street', 'invented: that it strikes', 'bell/main_street', 'toa-9464', 26, 4, -2, hours=[9, 18], every=3)

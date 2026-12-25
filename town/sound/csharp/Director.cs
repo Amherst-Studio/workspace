@@ -304,7 +304,7 @@ namespace Amherst.TownSound
                 ref readonly var s=ref spots[i];
                 bool inside=s.layer==(int)Layer.People;                     // the cafe's own noises stand under People
                 if(inside!=(w.Ear==Ear.Room))continue;
-                float rate=s.rate*Dsp.Hours(w.Hour,s.from,s.to)*(inside?1:layers[s.layer]*(1-.93f*w.Rain))*(s.wind>0?Dsp.Smooth(w.Wind*w.Gust,s.wind*.6f,s.wind*1.4f):1)*(1-lullNow);
+                float rate=s.rate*Dsp.Hours(w.Hour,s.from,s.to)*(inside?1:layers[s.layer]*(1-Dsp.Sat(w.Rain*2.5f)))*(s.wind>0?Dsp.Smooth(w.Wind*w.Gust,s.wind*.6f,s.wind*1.4f):1)*(1-lullNow);
                 spotClock[i]-=dt*rate;
                 if(spotClock[i]>0)continue;
                 // If much has just happened, this one waits: events come in ones and twos with air between.

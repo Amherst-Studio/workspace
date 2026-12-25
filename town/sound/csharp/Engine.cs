@@ -27,6 +27,20 @@ namespace Amherst.TownSound
             "roadster"=>Eight,"ambulance"=>Eight,"bus"=>Diesel,"fire_engine"=>Diesel,"motorcycle"=>Twin,"scooter"=>Single,_=>Four};
     }
 
+    // Engine speed and load of somebody else's car, of which only speed and acceleration are known. One per vehicle; no memory taken.
+    public struct Gears
+    {
+        static readonly float[] car={255,150,102,76,59,47},bus={330,205,140,100,78,64},bike={520,360,280,232,200,178};     // engine turns a minute for one metre a second
+        float rpm;int gear;
+        public void Step(EngineKind kind,float speed,float accel,float dt,out float turns,out float load){
+            bool heavy=kind==EngineKind.Diesel,two=kind==EngineKind.Twin||kind==EngineKind.Single;if(gear<1)gear=1;
+            var g=heavy?bus:two?bike:car;float idle=heavy?600:kind==EngineKind.Twin?1200:two?1700:760,up=(heavy?1500:two?4200:1900)+1100*Dsp.Sat(accel/2);
+            if(speed*g[gear-1]>up&&gear<g.Length)gear++;else if(gear>1&&speed*g[gear-2]<up*.62f)gear--;
+            float to=MathF.Max(idle,speed*g[gear-1]);rpm=rpm<1?to:rpm+(to-rpm)*Dsp.Ease(.12f,dt);
+            turns=rpm;load=accel<-.3f?0:Dsp.Sat(.12f+.42f*MathF.Max(0,accel)+speed*speed*.0007f);
+        }
+    }
+
     // One running engine from engine speed and load. Every firing is one push into a pipe that echoes.
     public sealed class EngineVoice
     {

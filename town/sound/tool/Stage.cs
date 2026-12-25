@@ -42,16 +42,13 @@ sealed class Way
 // Other people's cars and feet, simple enough for a test: they follow a way at a speed.
 sealed class Car
 {
-    public Way Way;public float S,V,Want,Side=1.8f;public EngineKind Kind=EngineKind.Four;public bool Horn;public float StopAt=-1,StopFor;float gearRpm;int gear=1;public float Leave=-1;
-    static readonly float[] car={255,150,102,76,59,47},bus={330,205,140,100,78,64},bike={520,360,280,232,200,178};
+    public Way Way;public float S,V,Want,Side=1.8f;public EngineKind Kind=EngineKind.Four;public bool Horn;public float StopAt=-1,StopFor;Gears gears;
     public void Step(float dt,ref World.Mover m){
         float want=Want;if(StopAt>=0){float left=StopAt-S;if(left<0){if(StopFor>0){want=0;V=0;StopFor-=dt;}else StopAt=-1;}else want=MathF.Min(Want,MathF.Sqrt(MathF.Max(0,2*1.9f*left))+.15f);}
         float a=Dsp.Clamp((want-V)*.8f,-3.2f,Kind==EngineKind.Diesel?1.0f:1.9f);V=MathF.Max(0,V+a*dt);S+=V*dt;
-        var g=Kind==EngineKind.Diesel?bus:Kind==EngineKind.Twin||Kind==EngineKind.Single?bike:car;float up=(Kind==EngineKind.Diesel?1500:Kind==EngineKind.Twin||Kind==EngineKind.Single?4200:1900)+1100*Dsp.Sat(a/2),idle=Kind==EngineKind.Diesel?600:Kind==EngineKind.Twin?1200:Kind==EngineKind.Single?1700:760;
-        if(V*g[gear-1]>up&&gear<g.Length)gear++;else if(gear>1&&V*g[gear-2]<up*.62f)gear--;
-        float to=MathF.Max(idle,V*g[gear-1]);gearRpm=gearRpm<1?to:gearRpm+(to-gearRpm)*Dsp.Ease(.12f,dt);
+        gears.Step(Kind,V,a,dt,out m.Rpm,out m.Load);
         Way.At_(S,out float x,out float y,out float h);x+=MathF.Cos(h)*Side;y+=MathF.Sin(h)*Side;
-        m.Live=S<Way.Length&&S>=0;m.Kind=Kind;m.X=x;m.Y=y;m.Vx=MathF.Sin(h)*V;m.Vy=-MathF.Cos(h)*V;m.Rpm=gearRpm;m.Load=Dsp.Sat(.12f+.42f*MathF.Max(0,a)+V*V*.0007f)*(a<-.3f?0:1);m.Ground=Ground.Asphalt;m.Horn=Horn;
+        m.Live=S<Way.Length&&S>=0;m.Kind=Kind;m.X=x;m.Y=y;m.Vx=MathF.Sin(h)*V;m.Vy=-MathF.Cos(h)*V;m.Ground=Ground.Asphalt;m.Horn=Horn;
     }
 }
 sealed class Person

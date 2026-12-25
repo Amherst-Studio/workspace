@@ -218,7 +218,7 @@ def check_map(names):
     wrong = [p['id'] for p in free if house(p['x'], p['y'], 1.5)]
     say('map: nothing inside a building', not wrong, f'{len(wrong)} of {len(free)} more than 1.5 m inside a wall' + ''.join(', ' + w for w in wrong[:8]))
     bells = [(p['id'], house(p['x'], p['y'])) for p in m['points'] if p.get('event') == 'hour']
-    say('map: bells hang in buildings', sum(b is not None for _, b in bells) >= 3, ', '.join(f'{a} in {b or "no record"}' for a, b in bells))
+    say('map: bells hang in buildings', len(bells) == 4 and all(b for _, b in bells), ', '.join(f'{a} in {b or "no record"}' for a, b in bells))
     src = {}
     for k in ('areas', 'points', 'lines'):
         for p in m[k]:

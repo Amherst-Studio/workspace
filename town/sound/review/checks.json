@@ -73,7 +73,7 @@
   {
    "check": "scene 02_downtown_noon",
    "ok": true,
-   "found": "-28.3 LUFS (wanted -26), quietest and loudest 3 s -31 / -26, true peak -7.7 dB, 0 clicks (planted clicks found: 100 %)"
+   "found": "-28.4 LUFS (wanted -26), quietest and loudest 3 s -31 / -26, true peak -7.7 dB, 0 clicks (planted clicks found: 100 %)"
   },
   {
    "check": "scene 03_alley_night",
@@ -93,7 +93,7 @@
   {
    "check": "scene 06_storm_in_the_woods",
    "ok": true,
-   "found": "-24.4 LUFS (wanted -23), quietest and loudest 3 s -30 / -18, true peak -2.1 dB, 0 clicks (planted clicks found: 100 %)"
+   "found": "-24.1 LUFS (wanted -23), quietest and loudest 3 s -30 / -18, true peak -2.1 dB, 0 clicks (planted clicks found: 100 %)"
   },
   {
    "check": "scene 07_motorcycle_farm_fields",
@@ -128,7 +128,7 @@
   {
    "check": "cost under 3 % of one core",
    "ok": true,
-   "found": "1.93 % (slowest of three runs 1.94) with 32 voices, 1.05 % on foot; own engine 0.25 %, road and wind 0.28 %; game thread 0.017 ms a frame (measured here, not on the target machine)"
+   "found": "1.92 % (slowest of three runs 1.96) with 32 voices, 1.07 % on foot; own engine 0.26 %, road and wind 0.29 %; game thread 0.018 ms a frame (measured here, not on the target machine)"
   },
   {
    "check": "no memory per block",
@@ -188,7 +188,7 @@
   {
    "check": "map: bells hang in buildings",
    "ok": true,
-   "found": "college chapel in no record, campus old chapel in toa-10709, church by the common in toa-9413, church on Main Street in toa-9464"
+   "found": "college chapel in toa-17040, campus old chapel in toa-10709, church by the common in toa-9413, church on Main Street in toa-9464"
   }
  ],
  "scenes": [
@@ -207,15 +207,15 @@
   },
   {
    "name": "02_downtown_noon",
-   "lufs": -28.3470761819486,
+   "lufs": -28.36478192021976,
    "peak": -7.717655946798615,
    "seconds": 60.0,
-   "range": 3.8540814812419626,
-   "quiet": -30.812444839792033,
-   "loud": -25.56972375693293,
+   "range": 3.8624131777846955,
+   "quiet": -30.812444621363227,
+   "loud": -25.582346329075914,
    "odd": [],
    "hit": 1.0,
-   "side": -3.21000246597892,
+   "side": -3.181938530704606,
    "clip": 0
   },
   {
@@ -259,15 +259,15 @@
   },
   {
    "name": "06_storm_in_the_woods",
-   "lufs": -24.438998857740028,
+   "lufs": -24.088936378934026,
    "peak": -2.1127023613347373,
    "seconds": 60.0,
-   "range": 7.601985302305941,
-   "quiet": -30.100478851994772,
-   "loud": -18.439938372920434,
+   "range": 9.390234631919984,
+   "quiet": -30.10047885199481,
+   "loud": -18.439938372920427,
    "odd": [],
    "hit": 1.0,
-   "side": -2.329524557091263,
+   "side": -3.1877667287909843,
    "clip": 0
   },
   {
