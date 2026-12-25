@@ -26,8 +26,6 @@ namespace Amherst
                 float r = 0; for (int k = f; k < f + c; k++) r = Math.Max(r, (roads.px[k] - x) * (roads.px[k] - x) + (roads.py[k] - y) * (roads.py[k] - y)); nearTrack[nearTracks] = t; nearTX[nearTracks] = x; nearTY[nearTracks] = y; nearTR[nearTracks++] = (float)Math.Sqrt(r);
             }
         }
-        public string Lets(int i) { return $"asks {letLane[i]} {letFrom[i]:0}-{letTo[i]:0} {clock - letAt[i]:0.0}"; } public int g2(int i) { int t = way[i * Way + at[i]], e = roads.a[t]; return roads.kind[t] == Roads13.Lane && roads.twin[e] >= 0 ? roads.lane0[roads.twin[e]] : -1; }
-        public string RoundOf(int i) { return round[i] + "/" + roundOn[i] + "/" + roundEnd[i].ToString("0.0"); }
         /// For the tests: one of the tracks around the player.
         public int SomeTrack(int k) { return nearTrack[k % Math.Max(1, nearTracks)]; }
         /// Where a body stands on track t: `on` metres along it, `off` metres to the right, and how much of it lies along (deep) and across (wide), both from its middle. False if it is not on it.
@@ -76,29 +74,29 @@ namespace Amherst
         bool Rounds(int i, int j) { return round[i] == j + 1; }
         float Room(float x, float y, float dx, float dy) { float r = 0; while (r < 9 && area.KindAt(x + dx * r, y + dy * r) == Area13.Street) r += .25f; return r; }
         // Car j (entry q of track t) has stood in the way of car i for a fair time: past it, if there is room and nobody comes.
-        public readonly int[] no = new int[N], noBy = new int[N]; void GoRound(int i, int t, int q, float gap)
+        void GoRound(int i, int t, int q, float gap)
         {
-            int j = trackCar[q]; if (round[i] != 0 || passing[i] != 0 || !foreign[j] || trackV[q] > .1f || still[j] < Fair || still[i] < Fair || gap < .8f || gap > 14) { no[i] = 1; return; }
+            int j = trackCar[q]; if (round[i] != 0 || passing[i] != 0 || !foreign[j] || trackV[q] > .1f || still[j] < Fair || still[i] < Fair || gap < .8f || gap > 14) return;
             if (goalBay[i] >= 0 && at[i] == n[i] - 1 && goalS[i] < trackFront[q] + roads.vehicle[kindOf[i]].length + 3) { Elsewhere(i, (int)(Chance() * roads.gates)); return; }      // it stands before the bay I want
             float L = roads.vehicle[kindOf[i]].length, W = roads.vehicle[kindOf[i]].width, wj = roads.vehicle[kindOf[j]].width, front = trackFront[q], far = front + L + 2.5f - s[i]; roads.At(t, Math.Max(0, Math.Min(roads.len[t], (trackFront[q] + trackRear[q]) / 2)), out float x, out float y, out float dx, out float dy);
             // the first in the row goes first, and there has to be room to get back in behind it
-            float back = 1e9f; for (int w = trackHead[t]; w >= 0; w = trackNext[w]) { int k = trackCar[w]; if (k == i || k == j || foreign[k] && Math.Abs(trackSide[w] - side[i]) > (wj + W) / 2 + .15f) continue; if (trackRear[w] > s[i] - .5f && trackRear[w] < front && !(round[k] != 0 && v[k] > .5f)) { no[i] = 13; noBy[i] = k; return; } if (trackRear[w] > s[i] - .5f && trackRear[w] < front) back = Math.Min(back, roads.bar[t] - roads.vehicle[kindOf[k]].length); if (trackRear[w] >= front && trackRear[w] + v[k] * v[k] / 7 < back) { back = trackRear[w] + v[k] * v[k] / 7; noBy[i] = k; } }
-            if (back < front + L + 8) { no[i] = 14; return; }
+            float back = 1e9f; for (int w = trackHead[t]; w >= 0; w = trackNext[w]) { int k = trackCar[w]; if (k == i || k == j || foreign[k] && Math.Abs(trackSide[w] - side[i]) > (wj + W) / 2 + .15f) continue; if (trackRear[w] > s[i] - .5f && trackRear[w] < front && !(round[k] != 0 && v[k] > .5f)) return; if (trackRear[w] > s[i] - .5f && trackRear[w] < front) back = Math.Min(back, roads.bar[t] - roads.vehicle[kindOf[k]].length); if (trackRear[w] >= front && trackRear[w] + v[k] * v[k] / 7 < back) { back = trackRear[w] + v[k] * v[k] / 7; } }
+            if (back < front + L + 8) return;
             // to the right, if there is room between it and the kerb
-            float right = trackSide[q] + (wj + W) / 2 + .6f, left = trackSide[q] - (wj + W) / 2 - .6f; if (right < Room(x, y, -dy, dx) - W / 2 - .3f && right < 3) { Begin(i, j, t, -1, right, s[i] + far); { no[i] = 2; return; } }
-            if (-left > Room(x, y, dy, -dx) - W / 2 - .2f) { no[i] = 3; return; } int e = roads.a[t]; bool past = front + L + 5.5f > roads.bar[t]; if (past && roads.rule[e] == Rule13.Signal && at[i] + 1 < n[i] && Light(e, roads.kind[way[i * Way + at[i] + 1]] == Roads13.Left) != 0) { no[i] = 4; return; }
-            if (still[i] < Courtesy) for (int k = roads.onFirst[t]; k < roads.onFirst[t + 1]; k++) if (roads.onS[k] > s[i] && roads.onS[k] < s[i] + far && crossCount[roads.onCross[k]] > 0) { no[i] = 5; return; }
-            int u = roads.b[t] > 0 ? t - 1 : roads.twin[e] >= 0 ? roads.lane0[roads.twin[e]] : -1; bool same = roads.b[t] > 0; float secs = far / 3 + 2.5f; if (u < 0) { Begin(i, j, t, -1, left, s[i] + far); { no[i] = 6; return; } }
+            float right = trackSide[q] + (wj + W) / 2 + .6f, left = trackSide[q] - (wj + W) / 2 - .6f; if (right < Room(x, y, -dy, dx) - W / 2 - .3f && right < 3) { Begin(i, j, t, -1, right, s[i] + far); return; }
+            if (-left > Room(x, y, dy, -dx) - W / 2 - .2f) return; int e = roads.a[t]; bool past = front + L + 5.5f > roads.bar[t]; if (past && roads.rule[e] == Rule13.Signal && at[i] + 1 < n[i] && Light(e, roads.kind[way[i * Way + at[i] + 1]] == Roads13.Left) != 0) return;
+            if (still[i] < Courtesy) for (int k = roads.onFirst[t]; k < roads.onFirst[t + 1]; k++) if (roads.onS[k] > s[i] && roads.onS[k] < s[i] + far && crossCount[roads.onCross[k]] > 0) return;
+            int u = roads.b[t] > 0 ? t - 1 : roads.twin[e] >= 0 ? roads.lane0[roads.twin[e]] : -1; bool same = roads.b[t] > 0; float secs = far / 3 + 2.5f; if (u < 0) { Begin(i, j, t, -1, left, s[i] + far); return; }
             bool asks = still[i] > Courtesy; float from = same ? s[i] * roads.len[u] / Math.Max(1, roads.len[t]) : roads.len[u] - s[i] * roads.len[u] / Math.Max(1, roads.len[t]);
             if (asks && !same) Please(i, u, from - far, from); for (int k = 0; k < N; k++)
             {
                 if (k == i || !here[k] || foreign[k] || man[k] >= 3) continue; float d = To2(k, u); if (d > 1e8f) continue; float nose = -d, tail = nose - roads.vehicle[kindOf[k]].length;
-                if (same) { if (tail < from + far && nose > from - L - 4 - Math.Max(0, v[k] - 2) * 4) { no[i] = 7; return; } } else if (tail < from + 2 && nose > from - far - (asks ? v[k] * v[k] / 3.2f + .5f : Math.Max(v[k], v[k] < .3f ? 0 : 6) * secs + 6)) { no[i] = 8; noBy[i] = k; return; }
+                if (same) { if (tail < from + far && nose > from - L - 4 - Math.Max(0, v[k] - 2) * 4) return; } else if (tail < from + 2 && nose > from - far - (asks ? v[k] * v[k] / 3.2f + .5f : Math.Max(v[k], v[k] < .3f ? 0 : 6) * secs + 6)) return;
             }
-            for (int w = trackHead[u]; w >= 0; w = trackNext[w]) if (foreign[trackCar[w]] && trackCar[w] != j && Math.Abs(trackSide[w]) < 1.6f && (same ? trackFront[w] > from - L && trackRear[w] < from + far : trackFront[w] > from - far && trackRear[w] < from + L)) { no[i] = 9; return; }
-            if (Owed(i, u, same ? from - L - 4 : from - far)) { no[i] = 10; return; }
+            for (int w = trackHead[u]; w >= 0; w = trackNext[w]) if (foreign[trackCar[w]] && trackCar[w] != j && Math.Abs(trackSide[w]) < 1.6f && (same ? trackFront[w] > from - L && trackRear[w] < from + far : trackFront[w] > from - far && trackRear[w] < from + L)) return;
+            if (Owed(i, u, same ? from - L - 4 : from - far)) return;
             // past the line on the other half: the junction has to be mine first, or I would meet somebody who comes out of it there
-            if (past && !same) { int node = roads.to[e]; if (NodeHeld(node, i)) { no[i] = 11; noBy[i] = blame[i]; return; } aroundNode[i] = node + 1; aroundAsk[i] = (float)clock; if (!Empty(i, node)) { no[i] = 12; noBy[i] = blame[i]; return; } }
+            if (past && !same) { int node = roads.to[e]; if (NodeHeld(node, i)) return; aroundNode[i] = node + 1; aroundAsk[i] = (float)clock; if (!Empty(i, node)) return; }
             Begin(i, j, t, u, left, s[i] + far);
         }
         // who has stood for long asks those who come towards it to leave the stretch free; for 150 s, then 15 s not, so that nobody waits for ever for one who can not go
@@ -152,7 +150,7 @@ namespace Amherst
         /// Is there room beside the car that stands on way c, the first of the junction?
         bool Around(int i, int k, float far, int node)
         {
-            int c = way[i * Way + k], j = blame[i]; if (!foreign[j] || still[j] < Fair || still[i] < Fair || round[i] != 0 || far > 3) { no[i] = 21; return false; } float W = roads.vehicle[kindOf[i]].width, wj = roads.vehicle[kindOf[j]].width, L = roads.vehicle[kindOf[i]].length, before = To(i, k);
+            int c = way[i * Way + k], j = blame[i]; if (!foreign[j] || still[j] < Fair || still[i] < Fair || round[i] != 0 || far > 3) return false; float W = roads.vehicle[kindOf[i]].width, wj = roads.vehicle[kindOf[j]].width, L = roads.vehicle[kindOf[i]].length, before = To(i, k);
             for (int q = trackHead[c]; q >= 0; q = trackNext[q])
             {
                 if (trackCar[q] != j) continue; float free = still[i] > 45 ? .25f : .5f, right = trackSide[q] + (wj + W) / 2 + free, left = trackSide[q] - (wj + W) / 2 - free, best = 1e9f;
@@ -162,17 +160,17 @@ namespace Amherst
                     for (float g = Math.Max(0, trackRear[q] - 1); g <= Math.Min(roads.len[c], trackFront[q] + L) && ok; g += 1) { roads.At(c, g, out float x, out float y, out float dx, out float dy); x -= dy * to; y += dx * to; float w = W / 2 + .15f; ok = area.KindAt(x - dy * w, y + dx * w) == Area13.Street && area.KindAt(x + dy * w, y - dx * w) == Area13.Street; for (int f = 0; f < N && ok; f++) if (f != j && foreign[f] && here[f]) { float ex = world.now[First + f].x - x, ey = world.now[First + f].y - y; ok = ex * ex + ey * ey > 12; } }
                     if (ok) best = to;
                 }
-                if (best > 1e8f) { no[i] = 22; return false; } aroundOn[i] = -1;
+                if (best > 1e8f) return false; aroundOn[i] = -1;
                 if (roads.kind[c] == Roads13.Lane && best < 0)
                 {
                     // right behind the junction, on the other half of the street: nobody may stand or come there
                     int e = roads.a[c], u = roads.b[c] > 0 ? c - 1 : roads.twin[e] >= 0 ? roads.lane0[roads.twin[e]] : -1; float need = trackFront[q] + L + 5; aroundOn[i] = u; bool asks = still[i] > Courtesy; if (asks && u >= 0 && roads.b[c] == 0) Please(i, u, roads.len[u] - need, roads.len[u]);
-                    if (u >= 0) for (int f = 0; f < N; f++) { if (f == i || !here[f] || foreign[f] || man[f] >= 3) continue; float d = To2(f, u); if (d > 1e8f) continue; float nose = -d, tail = nose - roads.vehicle[kindOf[f]].length; if (roads.b[c] > 0 ? tail < need : tail < roads.len[u] && nose > roads.len[u] - need - (asks ? v[f] * v[f] / 3.2f + .5f : v[f] * 7)) { blame[i] = f; { no[i] = 23; return false; } } }
+                    if (u >= 0) for (int f = 0; f < N; f++) { if (f == i || !here[f] || foreign[f] || man[f] >= 3) continue; float d = To2(f, u); if (d > 1e8f) continue; float nose = -d, tail = nose - roads.vehicle[kindOf[f]].length; if (roads.b[c] > 0 ? tail < need : tail < roads.len[u] && nose > roads.len[u] - need - (asks ? v[f] * v[f] / 3.2f + .5f : v[f] * 7)) { blame[i] = f; return false; } }
                 }
-                if (aroundOn[i] >= 0 && Owed(i, aroundOn[i], roads.len[aroundOn[i]] - trackFront[q] - L - 5)) { no[i] = 24; return false; }
+                if (aroundOn[i] >= 0 && Owed(i, aroundOn[i], roads.len[aroundOn[i]] - trackFront[q] - L - 5)) return false;
                 swing[i] = still[i] > 45 ? 1 : .6f; aroundCar[i] = j; aroundTo[i] = best; aroundEnd[i] = trackFront[q] + L + 1; aroundFrom[i] = trackRear[q]; aroundWay[i] = c; return true;
             }
-            { no[i] = 25; return false; }
+            return false;
         }
 
         // ------------------------------------------------------------ another way

@@ -798,6 +798,7 @@ namespace Amherst
         // ---- what they do
         public readonly float[] goAcc = new float[N], goTurn = new float[N]; public readonly bool[] goStand = new bool[N];
         public void Steer() { for (int i = 0; i < N; i++) if (Moves(i)) { if (useNetwork) Network(i); else Rules(i); } }
+        public Soft13 soft;      // optional: one small network for walkers and drivers, for pace and swerving only
         void Rules(int i)
         {
             var k = habits; float v = world.now[i].speed, want = (float)Math.Atan2(nearY[i], nearX[i]), bend = 0, top = 0, lead = 9, w = wish[i]; bool soon = false, stop = false;
@@ -808,7 +809,12 @@ namespace Amherst
                 float side = Math.Abs(my) < k.right ? (ux < -.6f * v - .3f ? 1 : y > 0 ? -1 : 1) : my > 0 ? -1 : 1; bend += risk * side; if (risk > top) top = risk;
                 if (x > 0 && x < 2 && Math.Abs(y) < .42f) { if (ux + v > .25f) lead = Math.Min(lead, Math.Max(ux + v, 0) + (x - .8f) * k.gapk); else if (x < .62f) stop = true; }
             }
-            bend *= k.bend; w *= 1 - k.brake * Math.Min(soon ? top : 0, 1); w = Math.Min(w, Math.Max(lead, 0)); if (stop) w = Math.Min(w, .25f);
+            float bendBy = 1; if (soft != null && !halt[i])
+            {
+                var q = soft.x; q[0] = 0; q[1] = v / 2; q[2] = w / 2; q[3] = Math.Min(lead, 3) / 3; q[4] = crossing[i] ? 1 : 0; q[5] = soon ? 1 : 0; q[6] = top; q[7] = Math.Min(stuck[i], 3) / 3; q[8] = Math.Min(kerb[i], 10) / 10; q[9] = acc[i] / 3; q[10] = Math.Min(ring[i * 12], 5) / 5; q[11] = Clamp(bend, -1, 1); q[12] = Clamp(want, -1, 1); q[13] = member[i] == 0 ? 0 : 1;
+                soft.Think(); if (!crossing[i]) w *= soft.y[4]; bendBy = soft.y[5];
+            }
+            bend *= k.bend * bendBy; w *= 1 - k.brake * Math.Min(soon ? top : 0, 1); w = Math.Min(w, Math.Max(lead, 0)); if (stop) w = Math.Min(w, .25f);
             int r = i * 12; float lf = Math.Min(Math.Min(ring[r + 2], ring[r + 4]), ring[r + 6] * 1.3f), rt = Math.Min(Math.Min(ring[r + 1], ring[r + 3]), ring[r + 5] * 1.3f); bend += (lf < rt ? 1 : -1) * Clamp(1 - Math.Min(lf, rt) / k.wall, 0, 1) * k.wallk; if (ring[r] < .6f) w = Math.Min(w, .5f);
             if (stuck[i] > 2.5f) w = Math.Max(w, .55f); bool go = wish[i] > .05f; if (go) w = Math.Max(w * Clamp(1.15f - Math.Abs(want) * k.slow, .25f, 1), lead > .2f ? Math.Min(k.creep, wish[i]) : 0);
             goAcc[i] = Clamp((w - v) / k.tau, -3.5f, 1.8f); goTurn[i] = Clamp(k.gain * Wrap(want + Clamp(bend, -1.2f, 1.2f)), -3, 3); goStand[i] = halt[i] || !go;

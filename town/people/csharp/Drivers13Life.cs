@@ -12,7 +12,6 @@ namespace Amherst
         public float gap;                                           // seconds more than needed before they pull out
         public float roll;                                          // m/s at which they take a stop sign for done (0.12: a full stop). Lapse: 1.3 m/s is 3 mph
         public float signal;                                        // metres before a turn at which they signal; the manual asks for 100 feet (30 m). Lapse: later
-        public float astray;                                        // chance at each street that they change their mind about where to go
     }
 
     internal sealed partial class Drivers13Core
@@ -24,7 +23,7 @@ namespace Amherst
             new Manner13 { name = "hurried", share = .16f, pace = 1, spread = 0, headway = .85f, gap = -.3f, roll = 1.3f, signal = 12 },
             new Manner13 { name = "careful", share = .14f, pace = .87f, spread = .04f, headway = 1.25f, gap = 1, roll = .12f, signal = 45 },
             new Manner13 { name = "new licence", share = .06f, pace = .84f, spread = .06f, headway = 1.35f, gap = 1.6f, roll = .12f, signal = 50 },
-            new Manner13 { name = "lost", share = .05f, pace = .8f, spread = .06f, headway = 1.1f, gap = .6f, roll = .12f, signal = 10, astray = .12f },
+            new Manner13 { name = "lost", share = .05f, pace = .8f, spread = .06f, headway = 1.1f, gap = .6f, roll = .12f, signal = 10 },
             new Manner13 { name = "at work", share = .03f, pace = .93f, spread = .03f, headway = 1.15f, gap = .3f, roll = .12f, signal = 40 },     // buses, always
         };
         public readonly byte[] manner = new byte[N]; public readonly bool[] siren = new bool[N]; public float parkShare = .3f, sirenShare = .25f;
