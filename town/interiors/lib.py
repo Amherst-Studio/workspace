@@ -48,6 +48,12 @@ class Mesh:
                         t=[0,0,0];t[a]=i;t[c]=j;n=[0,0,0];n[a]=sg(i);n[c]=sg(j);q=[]
                         for k,ax in((0,a),(1,a),(1,c),(0,c)):t[r]=k;q.append(P(*t,ax))
                         face(q,n)
+            if b>=.012:                                                 # the eight small corners; on thinner chamfers nobody sees them
+                for i in(0,1):
+                    for j in(0,1):
+                        for k in(0,1):
+                            if (0,i) in no or (1,j) in no or (2,k) in no:continue
+                            face([P(i,j,k,0),P(i,j,k,1),P(i,j,k,2)],(sg(i),sg(j),sg(k)))
             return
         F=dict(l=[(x0,y1,z0),(x0,y0,z0),(x0,y0,z1),(x0,y1,z1)],r=[(x1,y0,z0),(x1,y1,z0),(x1,y1,z1),(x1,y0,z1)],f=[(x0,y0,z0),(x1,y0,z0),(x1,y0,z1),(x0,y0,z1)],
           b=[(x1,y1,z0),(x0,y1,z0),(x0,y1,z1),(x1,y1,z1)],d=[(x0,y1,z0),(x1,y1,z0),(x1,y0,z0),(x0,y0,z0)],u=[(x0,y0,z1),(x1,y0,z1),(x1,y1,z1),(x0,y1,z1)])
@@ -298,9 +304,10 @@ class Room:
     def block(s,x0,x1,y0,y1,z0,z1,of='block'):s.boxes.append(dict(of=of,x=(x0+x1)/2,y=(y0+y1)/2,hx=abs(x1-x0)/2,hy=abs(y1-y0)/2,z0=z0,z1=z1,yaw=0))
     def light(s,x,y,z,K=2700,lm=600,size=.05,range=6,shadow=False,cone=None,aim=None,of='bulb',color=None):
         s.lights.append(dict(of=of,x=x,y=y,z=z,color=color or [round(.45+.55*c,3) for c in kelvin(K)],kelvin=K,lumen=lm,size=size,range=range,shadow=shadow,cone=cone,aim=aim))
-    def spot(s,kind,x,y,yaw,who='customer',**k):s.spots.append(dict(kind=kind,x=x,y=y,z=0,yaw=yaw%360,who=who,**k))
-    def act(s,what,x,y,yaw,label,**k):s.acts.append(dict(do=what,x=x,y=y,yaw=yaw%360,label=label,**k))
-    def reach(s,x,y,yaw,of):s.acts.append(dict(do='reach',x=x,y=y,yaw=yaw%360,label=of))
+    # facing in spot, act and reach: written in the rooms as degrees CLOCKWISE from -Y; stored like every other yaw, counter-clockwise
+    def spot(s,kind,x,y,yaw,who='customer',**k):yaw=-yaw;s.spots.append(dict(kind=kind,x=x,y=y,z=0,yaw=yaw%360,who=who,**k))
+    def act(s,what,x,y,yaw,label,**k):yaw=-yaw;s.acts.append(dict(do=what,x=x,y=y,yaw=yaw%360,label=label,**k))
+    def reach(s,x,y,yaw,of):yaw=-yaw;s.acts.append(dict(do='reach',x=x,y=y,yaw=yaw%360,label=of))
     def view(s,name,eye,aim,fov=62):s.views.append(dict(name=name,eye=list(eye),aim=list(aim),fov=fov))
     def story(s,text,x,y,z):s.stories.append(dict(text=text,x=x,y=y,z=z))
     def decal(s,name,x,y,w,d=None,turn=0,color='#ffffff',z=.004):s.m.flat(x-w/2,x+w/2,y-(d or w)/2,y+(d or w)/2,z,'decal',color,Sheet('decal')[name],turn)
@@ -350,9 +357,10 @@ def pierced(m,u0,u1,z0,z1,holes,slot,co,cell=.5):
                 k=max(1,round((t-z)/1.1))
                 for i in range(k):m.quad(a,b,z+(t-z)*i/k,z+(t-z)*(i+1)/k,0,slot,co)
             z=max(z,h[3])
+_B={}
 def building(i):
-    for b in json.load(open(GEO+'/records/buildings.json')):
-        if b['id']==i:return b
+    if not _B:_B.update({b['id']:b for b in json.load(open(GEO+'/records/buildings.json'))})
+    return _B.get(i)
 def frame(record,door,inward):
     """door: point of the building's own frame (x east, y north, metres from its origin); inward: compass degrees. -> map origin, and a function building -> room."""
     o=record['origin'];a=math.radians(inward);f=np.array([math.sin(a),math.cos(a)]);r=np.array([math.cos(a),-math.sin(a)]);d=np.array(door,float)

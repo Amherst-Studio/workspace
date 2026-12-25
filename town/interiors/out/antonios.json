@@ -56,15 +56,15 @@
   ]
  ],
  "budget": {
-  "triangles": 18056,
-  "of_the_room": 15000,
+  "triangles": 18172,
+  "of_the_room": 15020,
   "models": {
    "can~0.17~label_08~0.075": 50,
    "stool~6b4526": 232,
    "napkins": 38,
    "shaker": 95,
    "shaker~d8c890": 95,
-   "booth~8a2a20~1.15": 202,
+   "booth~8a2a20~1.15": 226,
    "sack": 110
   },
   "groups": 33,

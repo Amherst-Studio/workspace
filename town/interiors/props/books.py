@@ -3,7 +3,7 @@ import math,random
 from lib import prop,Mesh,Sheet,shade,mix,shelf_z,PROPS
 from core import P,bend,shelf,books,book_stack,open_book
 @prop()
-def bookcase(m,w=1.0,h=2.1,d=.28,n=6,wood='#6b4526',seed=1,full=(1,1,1,1,1,1),step=1.25,sign=None,top=False):
+def bookcase(m,w=1.0,h=2.1,d=.28,n=6,wood='#6b4526',seed=1,full=(1,1,1,1,1,1),step=1.5,sign=None,top=False):
     """A bookcase with its books, one model. sign: name in the room's sheet, over the top."""
     shelf(m,w,h,d,n,wood)
     for i,z in enumerate(shelf_z(h,n)):
@@ -82,7 +82,7 @@ def fireplace(m,w=1.9,h=1.3,d=.5,wood='#5a3620',stone='#8f8574',lit=True):
     for x in(-.25,.25):m.box(x-.012,x+.012,-.16,.12,.05,.08,'metal','#1c1b1b');m.tube((x,-.17,.03),(x,-.17,.3),.012,.012,6,'metal','#1c1b1b')
     if lit:
         r=random.Random(2)
-        for i in range(9):x,y=r.uniform(-.2,.2),r.uniform(-.06,.06);z=r.uniform(.12,.34);m.poly([(x-.05,y,.14),(x+.05,y,.14),(x+.025,y,.14+z*.55),(x+r.uniform(-.03,.03),y,.14+z)],'glow',r.choice(['#ff9a2a','#ffb84a','#ff6a1a']))
+        for i in range(9):x,y=r.uniform(-.2,.2),r.uniform(-.06,.06);z=r.uniform(.12,.34);m.poly([(x-.05,y,.14),(x+.05,y,.14),(x+.025,y,.14+z*.55),(x+r.uniform(-.03,.03),y,.14+z)],'glow',r.choice(['#e86a10','#f08a1c','#cc4408']))
         m.box(-.24,.24,-.08,.08,.05,.09,'glow','#d8401a','d')
 @prop()
 def desk(m,L=2.4,d=.8,h=1.05,wood='#6b3f22',top='#8a5a34'):

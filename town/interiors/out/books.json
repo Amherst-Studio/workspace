@@ -60,14 +60,14 @@
   ]
  ],
  "budget": {
-  "triangles": 41754,
-  "of_the_room": 14758,
+  "triangles": 38120,
+  "of_the_room": 14854,
   "models": {
-   "bookcase~(1,1,0.55,1,1,1)~2.35~4~6b4526": 834,
-   "bookcase~(0.9,1,1,1,0.7,1)~2.35~3~6b4526": 840,
-   "bookcase~(1,1,1,0.8,1,1)~2.35~2~6b4526": 842,
-   "bookcase~(1,1,0.92,1,1,0.6)~2.35~1~6b4526": 884,
-   "bookcase~(1,0.9,1)~1.25~3~7~6b4526": 510
+   "bookcase~(1,1,0.55,1,1,1)~2.35~4~6b4526": 736,
+   "bookcase~(0.9,1,1,1,0.7,1)~2.35~3~6b4526": 722,
+   "bookcase~(1,1,1,0.8,1,1)~2.35~2~6b4526": 724,
+   "bookcase~(1,1,0.92,1,1,0.6)~2.35~1~6b4526": 740,
+   "bookcase~(1,0.9,1)~1.25~3~7~6b4526": 444
   },
   "groups": 31,
   "textures": [
@@ -2052,7 +2052,7 @@
     0.639
    ],
    "kelvin": 2700,
-   "lumen": 900,
+   "lumen": 1300,
    "size": 0.06,
    "range": 6.5,
    "shadow": true,
@@ -2070,7 +2070,7 @@
     0.639
    ],
    "kelvin": 2700,
-   "lumen": 900,
+   "lumen": 1300,
    "size": 0.06,
    "range": 6.5,
    "shadow": false,
@@ -2088,7 +2088,7 @@
     0.639
    ],
    "kelvin": 2700,
-   "lumen": 650,
+   "lumen": 1000,
    "size": 0.06,
    "range": 6.5,
    "shadow": false,
@@ -2106,7 +2106,7 @@
     0.639
    ],
    "kelvin": 2700,
-   "lumen": 620,
+   "lumen": 900,
    "size": 0.06,
    "range": 6.5,
    "shadow": true,
@@ -2124,7 +2124,7 @@
     0.639
    ],
    "kelvin": 2700,
-   "lumen": 850,
+   "lumen": 1500,
    "size": 0.06,
    "range": 6.5,
    "shadow": false,
@@ -2142,7 +2142,7 @@
     0.639
    ],
    "kelvin": 2700,
-   "lumen": 800,
+   "lumen": 1500,
    "size": 0.06,
    "range": 6.5,
    "shadow": false,
@@ -2160,9 +2160,9 @@
     0.601
    ],
    "kelvin": 2500,
-   "lumen": 380,
+   "lumen": 650,
    "size": 0.08,
-   "range": 4,
+   "range": 5,
    "shadow": false,
    "cone": null,
    "aim": null

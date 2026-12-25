@@ -2,11 +2,11 @@
 import sys,os,json,math,glob,numpy as np
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H)
 from lib import OUT,GEO,NAMES,SLOTS,building
-from shapely.geometry import Polygon,Point,box
+from shapely.geometry import Polygon,Point,LineString,box
 from shapely.affinity import rotate,translate
 from PIL import Image
 LIMIT=dict(triangles=40000,groups=60,megabytes=24,lights=8,shadows=2)
-SEATS=('chair','plain_chair','stool','bench','armchair');TABLES=('table','round_table','counter','desk')
+SEATS=('oak_chair','chair','plain_chair','stool','bench','armchair');TABLES=('table','round_table','counter','desk','reading_table')
 kind=lambda b:b['of'].split('~')[0].split('@')[0]
 def texture_mb(names):
     """As the build machine would pack them: grey BC4 (half a byte a pixel), detail and coloured sheets BC7 (one byte), a third more for the mip chain."""
@@ -54,6 +54,15 @@ def check(name):
         elif t>.03:say(s['kind'],'spot at',s['x'],s['y'],'cannot be reached, nearest floor',round(t,2),'m')
     for a in d['actions']:
         if far(a['x'],a['y'])>.03:say('action',a['do'],a['label'],'stands',round(far(a['x'],a['y']),2),'m off the floor')
+    look=lambda s:(math.sin(math.radians(s['yaw'])),-math.cos(math.radians(s['yaw'])))
+    for s in [q for q in d['spots'] if q['kind']=='stand' and q.get('does')!='queue']+d['actions']:                         # something to look at in front
+        q=LineString([(s['x'],s['y']),(s['x']+1.9*look(s)[0],s['y']+1.9*look(s)[1])])
+        if out.contains(q) and not any(p.intersects(q) for b,p in F):say(s.get('does') or s.get('label'),'at',s['x'],s['y'],'looks at nothing')
+    A=[s for s in d['spots'] if s.get('does') in('till','desk') and s['who']=='staff'];C=[s for s in d['spots'] if s.get('does') in('order','desk') and s['who']!='staff']+[a for a in d['actions'] if a['do'] in('buy','return')]
+    for s in A:
+        for c in C:
+            v=np.array([c['x']-s['x'],c['y']-s['y']]);v=v/np.hypot(*v)
+            if v@look(s)<.4 or v@look(c)>-.4:say('staff at',s['x'],s['y'],'and customer at',c['x'],c['y'],'do not face each other')
     for b,p in F:
         if kind(b) in('shelf','bookcase','book_table','counter','pastry_case') and w.distance(p)>.75:say(kind(b),'at',b['x'],b['y'],'cannot be reached')
     if far(d['spawn']['x'],d['spawn']['y'])>.01:say('spawn point is blocked')

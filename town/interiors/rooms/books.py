@@ -1,7 +1,7 @@
 """3  Amherst Books, Main Street, in toa-9583. The name is on the map; the room is invented. The outer model is a hand-made original that is not here."""
 import sys,os,math;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'));from lib import *;sys.path.insert(0,H+'/tex')
 from ink import Pack,paper,hand,text;from PIL import ImageDraw
-GREEN,CREAM,WOOD,DARK='#4c6152','#e2d8bf','#6b4526','#4a2f1c'
+GREEN,CREAM,WOOD,DARK='#6d8470','#e2d8bf','#6b4526','#4a2f1c'
 SECT=['FICTION','MAPS & LIARS','TRUE, MOSTLY','COOKERY','POETRY (BE BRAVE)','WEATHER','LOCAL GHOSTS','BOATS']
 def signs():
     p=Pack('sign_books',1024,512,back='#4a3a2a')
@@ -17,7 +17,7 @@ def build():
         access=dict(way='fade',why='The building is a hand-made original that is not in this repository; its door must be compared on the build machine.'),sun=200)
     r.info['door']=dict(width=1.14,height=2.3,wall=.25);F=r.wall(0,.25);W=r.wall(-3.84,6);K=r.wall(0,12.4);R1=r.wall(7.96,4);R2=r.wall(3.3,10);J=r.wall(6,7.3);fr='#33463d'
     r.door(F,F.u(0),1.14,3.1,'glass',.25,fr,'#2b3f37',1,floor='#6d5a44',transom=.8);r.window(F,F.u(-2.2),2.7,.6,3.1,.13,(2,1),fr,sill=False);r.window(F,F.u(4.25),6.7,.6,3.1,.13,(5,1),fr,sill=False)
-    r.shell(('plaster',GREEN),('boards','#6f4a2c'),('tin','#cfc6ac'),(DARK,.18),None,('#cfc6ac',.12),turn=True,looks={W.i:dict(wall=('brick','#8f5341'))})
+    r.shell(('plaster',GREEN),('boards','#6f4a2c'),('tin','#e0d8c0'),(DARK,.18),None,('#e0d8c0',.12),turn=True,looks={W.i:dict(wall=('brick','#8f5341'))})
     # ---- cases round the walls: six different ones, repeated
     V=[dict(seed=1,full=(1,1,.92,1,1,.6)),dict(seed=2,full=(1,1,1,.8,1,1)),dict(seed=3,full=(.9,1,1,1,.7,1)),dict(seed=4,full=(1,1,.55,1,1,1))];n=[0]
     def case(x,y,yaw,**k):n[0]+=1;v=V[(n[0]*7+n[0]//4)%4];r.put('bookcase',x,y,yaw,h=2.35,wood=WOOD,**v)
@@ -54,8 +54,8 @@ def build():
     for q,X,Y,w in(('path',0,1.6,1.4),('path',1.0,3.5,1.6),('path',-1.5,5.4,1.5),('path',-1.6,8.0,1.5),('scuff',.3,1.4,1.3),('scuff',-1.4,4.0,1.2),('scuff',4.0,3.9,1.2)):r.decal(q,X,Y,w,w*(1.4 if q=='path' else 1),z=.004+.0015*(q!='path'))
     r.smear(W,W.u(1.0),.18,1.1,.5);r.shadows()
     # ---- light
-    for i,(X,Y,z) in enumerate(((2.2,2.4,2.35),(5.0,2.5,2.35),(-1.9,2.7,2.25),(5.7,5.1,1.85),(-1.4,6.0,2.5),(-1.0,8.7,2.55))):r.put('pendant',X,Y,0,3.7,drop=round(3.7-z,2),shade_='#e6dcc0' if i!=3 else '#6e2f2a',r=.2);r.light(X,Y,z-.06,2700,[900,900,650,620,850,800][i],.06,6.5,i in(0,3),of='pendant')
-    r.light(1.0,11.5,.98,2500,380,.08,4,of='table lamp');r.light(3.35,4.85,1.75,2500,260,.08,3.5,of='table lamp')
+    for i,(X,Y,z) in enumerate(((2.2,2.4,2.35),(5.0,2.5,2.35),(-1.9,2.7,2.25),(5.7,5.1,1.85),(-1.4,6.0,2.5),(-1.0,8.7,2.55))):r.put('pendant',X,Y,0,3.7,drop=round(3.7-z,2),shade_='#e6dcc0' if i!=3 else '#6e2f2a',r=.2);r.light(X,Y,z-.06,2700,[1300,1300,1000,900,1500,1500][i],.06,6.5,i in(0,3),of='pendant')
+    r.light(1.0,11.5,.98,2500,650,.08,5,of='table lamp');r.light(3.35,4.85,1.75,2500,260,.08,3.5,of='table lamp')
     r.info['spawn']=dict(x=0,y=1.05,yaw=180);r.spot('stand',-3.1,1.95,-90,'staff',does='till');r.spot('stand',-1.75,2.2,90,does='order');r.spot('stand',2.2,1.55,180,does='browse');r.spot('stand',5.0,3.35,0,does='browse');r.spot('stand',-2.9,6.0,90,does='browse');r.spot('stand',7.1,3.5,-90,does='browse')
     r.act('buy',-1.75,2.5,90,'books and town maps',goods=[['a novel, dry',9],['a novel, damp',5],['town map',4],['postcard',1]]);r.act('read',-2.9,8.1,90,'a book from the shelf; time passes');r.act('look',5.6,4.35,180,'the chess game; the pieces stay where they are');r.act('take',-.6,7.4,180,'a very damp book, free',item='damp novel');r.act('look',4.9,1.35,-70,'the cat in the window');r.act('talk',-1.75,1.9,90,'whoever stands at the till')
     r.view('door',(.25,.7,1.64),(1.0,8.4,1.2),76);r.view('window',(6.95,6.45,1.62),(1.6,.6,1.15),72);r.view('drip',(-1.75,6.6,1.6),(.6,11.6,1.35),74);r.view('till',(1.3,3.7,1.6),(-3.6,2.1,1.35),70);return r
