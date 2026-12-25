@@ -1,27 +1,31 @@
 # Roadmap
 
-Updated 2026-12-25, 1:50 PM. Kept current at every release and whenever something moves in or out of a build.
+Updated 2026-12-25, 3:25 PM. Kept current at every release and whenever something moves in or out of a build.
 Times are only given where past work gives a basis for them (see the end).
 
-## Sprint 14: aimed at about 4:00 PM today
+## Sprint 14: preview in Applications since 2:46 PM
 
-| Piece | State | Must be true to ship |
-|---|---|---|
-| New town map: Home Depot, Mountain Farms, Lowe's, Big Y, Stop & Shop, Fieldstone, new house styles, Hadley heights | Houses compiling, 8,092 of about 12,000 | No hand-made building replaced; no roof worse than before |
-| Lighting: sky, exposure, contact and far shadows, cloud shadows | Shaded streets good; noon downtown and golden hour still weak | Visible at a glance; 1 ms per frame or less; no stutter |
-| New trees and shrubs | Built; three checks open | Crash, solid and movement checks pass by 2:30 |
+New town map, new trees and new lighting. One full playthrough passed. Open before the final version:
 
-Steps: 2:15 map packed · 2:45 cutoff · 3:00 combined build · 3:10 to 3:45 full test and comparison with GTA V · 4:00 in Applications.
-If lighting or trees miss the cutoff, the map ships without them.
+| Fault | Found by |
+|---|---|
+| Car stays on its roof after scraping three walls (passed in Sprint 11) | Crash test |
+| A freeze of 1.4 seconds in one crash | Log of the owner's own play |
+| Movement test: some checks fail | Movement test |
+| Most new houses look white | Pictures |
+
+Owner's verdict: no noticeable jump in lighting, still looks like previs.
 
 ## Next: Sprint 15
 
 | Order | Piece | State | What is missing |
 |---|---|---|---|
-| 1 | Phone and the maroon Highlander ride | Ride works at all six places | 12 failed checks; about 5 ms per frame unexplained; car sticks behind the player's own car |
-| 2 | Downtown ground: alleys, parking, sidewalks | Built | Frame cost not proven (0.5 to 2 ms); dark alleys |
-| 3 | Sports fields | Built | One build, three pictures, frame cost |
-| 4 | Triumph at Cherry Lane, rideable | Model and riding physics done | Not started in the game: rider, crashes, walls |
+| 1 | Phone and the maroon Highlander ride (owner's choice, Dec 25) | Merged onto Sprint 14, compiles; build and tests queued | The fixes for 12 failed checks have not run in the game yet |
+| 2 | One downtown block finished to GTA V level: the Subway and Bank of America corner. Road, brick, dirt, haze, reflections, lit windows, clutter, traffic | Not started | The owner approves the block before anything spreads to the rest of town |
+| 3 | Triumph at Cherry Lane, rideable | Model and riding physics done | Not started in the game: rider, crashes, walls |
+| 4 | Sports fields | Built | One build, three pictures, frame cost |
+
+The downtown ground (alleys, parking, sidewalks) is built and joins the block in row 2.
 
 ## After that (order can change)
 
