@@ -53,5 +53,7 @@ p=t+k*dist
 if v=='street':p.z=m.get('ground',lo[2])+1.65
 cam.location=p;cam.rotation_euler=(t-p).to_track_quat('-Z','Y').to_euler();cam.data.clip_end=5000
 sc.render.engine='BLENDER_EEVEE' if 'BLENDER_EEVEE' in [e.identifier for e in sc.render.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE_NEXT'
-sc.eevee.taa_render_samples=16;sc.view_settings.view_transform='AgX' if False else 'Standard';sc.view_settings.exposure=-.35;sc.render.resolution_x,sc.render.resolution_y=w,h;sc.render.filepath=os.path.abspath(out);sc.render.image_settings.file_format='PNG' if out.endswith('png') else 'JPEG'
+if os.environ.get('PREVIEW_CPU'):sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=24;sc.cycles.use_denoising=False;sc.cycles.max_bounces=3
+else:sc.eevee.taa_render_samples=16
+sc.view_settings.view_transform='AgX' if False else 'Standard';sc.view_settings.exposure=-.35;sc.render.resolution_x,sc.render.resolution_y=w,h;sc.render.filepath=os.path.abspath(out);sc.render.image_settings.file_format='PNG' if out.endswith('png') else 'JPEG'
 bpy.ops.render.render(write_still=True);print('saved',os.path.abspath(out))

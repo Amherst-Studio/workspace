@@ -1,0 +1,4 @@
+geo/out/shots/
+geo/out/tmp/
+geo/.locks/
+__pycache__/

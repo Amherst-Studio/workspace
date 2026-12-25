@@ -1,6 +1,7 @@
 #!/bin/bash
 # geo/run.sh blender <script.py> [args]   headless Blender, at most 2 at once, low priority
 # geo/run.sh py <script.py> [args]        Python 3.12 with numpy scipy shapely pyproj pyogrio pillow, at most 3 at once
+[ "$(uname)" = Linux ] && exec "$(dirname "$0")/cloud/run.sh" "$@"
 set -u; G=$(cd "$(dirname "$0")" && pwd); W=$(dirname "$G"); kind=$1; script=$2; shift 2
 case $kind in blender) slots=1;; py) slots=3;; *) echo "blender or py" >&2; exit 2;; esac
 L=$G/.locks; mkdir -p "$L"; got=
