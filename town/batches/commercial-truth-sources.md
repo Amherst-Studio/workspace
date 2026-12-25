@@ -42,7 +42,7 @@ The table covers shops, offices, hotels, restaurants, banks and services that ha
 A picture from the car park would settle each of these.
 1. Lowe's: colour and material of the front, the entrance and the drive-through at the east end.
 2. Stop & Shop plaza: the two porches with the copper-coloured roofs, and the row of shops on both sides; where Liquors 44 is.
-3. Mountain Farms: the fronts of Walmart, Barnes & Noble, Ulta, Old Navy, HomeGoods, Michaels and Marshalls, and which shops are in the two small units left blank.
+3. Mountain Farms: the present fronts of Old Navy, Ulta, Michaels and Marshalls, whether Walmart's pickup canopy stands, and which shops are in the two small units left blank.
 4. The Courtyard and the Comfort Inn & Suites: walls and entrance.
 5. The offices off Route 9: which walls are stone.
 6. The credit union on Westgate Center Drive, the animal hospital and the garden shop: walls and front.

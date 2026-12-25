@@ -1,4 +1,4 @@
-"""Mountain Farms on Russell Street (Route 9), Hadley (ma-113143_900839): the open-air row of shops with Whole Foods and Walmart.
+"""Mountain Farms on Route 9, Hadley (ma-113143_900839): the open-air row of shops with Whole Foods and Walmart.
 Replaces mountain_farms.py. Every main feature with its source: records/facts/route9-mountain-farms.json.
 
 MEASURED  state laser scan of spring 2024 (tiles 18TYM700690 and 700692), heights above the middle of the ground round the building:
@@ -10,10 +10,17 @@ SEEN      owner's page, two pictures of the real fronts. Grocer: green ribbed ro
           white edges. Corner shops: tan plaster over brown split-face block, thick pale cornice, arched parapet with a dark green
           field, striped awning, big planters, link with a round-headed upright and its disc, white window frames.
           State aerials 2014 to 2025: white roofs of the grocer and Walmart, dark roofs elsewhere, dark shingles of the porches, roof units.
+          Two pictures of 2007 (Wikimedia Commons). Barnes & Noble: bowed caramel front, pale stepped cornices, lighter flanks with a dark
+          square, brick piers with lanterns, two round columns, flat-arched windows. Gabled unit: cream, stepped gable, two small dark
+          windows, square posts, pale ribbed roof. Famous Footwear: brown field under a bowed white cornice. White cornice of the Ulta unit.
+          Newspaper picture of August 2021. Walmart: tan peaked front with a blue field, split-face piers with a green diamond in a white
+          square, terracotta fascia, shingled porches with plastered dormers, doors in the side of the entrance block.
+          Every one of these shapes agrees with the scan of 2024, apart from Old Navy: its glass arch is gone, the front is flat at 9.9 m.
 READ      which shop stands where: the centre's own directory map; which are open: its shop list (25 Dec 2026).
-INFERRED  HomeGoods in the large unit without a name on the map; plaster over block on the fronts no picture shows.
-GUESSED   colours of those fronts, Walmart's walls, windows and doors except on the two pictures, letters except on the two pictures,
-          back doors. Two small units with no known shop today have blank boards.
+INFERRED  HomeGoods in the large unit without a name on the map, its letters in the place of the older shop's; plaster over block on the
+          fronts no picture shows; Walmart's side walls, second pair of doors, Pickup and Subway signs (small in the picture).
+GUESSED   Marshalls, Michaels, today's front of Old Navy, Ulta's letters, back doors. Two small units with no known shop today have
+          blank walls. A pickup canopy approved for Walmart in 2026 is left out: whether it stands is not known.
 """
 import math,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -21,8 +28,10 @@ from old_campus_common import *
 from letters import sign,width
 NAME='cloud_mountain_farms';IDS=['ma-113143_900839'];A=17.04;B=60.5
 
-TAN='#c8b695';TAN2='#b9a582';PALE='#dcd7c9';BLK='#8f7c67';BLK2='#776753';WHT='#ebe8df';CREAM='#ddd5bd';BRK='#8d4c3b';BRD='#bba27e'
-GRN='#86a894';GRN2='#3f6b57';AWN='#17593f';FIELD='#46583a';GLS='#2f3a3a';STL='#dadbd6';DK='#3b3d3e';SHG='#5d5751';DARK='#565a5d';MEM='#e4e3dd';FOOT=-1.7
+TAN='#cbc0aa';TAN2='#b9a78b';PALE='#dcd7c9';BLK='#8d7a68';BLK2='#776753';WHT='#ebe8df';CREAM='#ddd5bd';BRK='#98594a';BRD='#bba27e'
+GRN='#86a894';GRN2='#3f6b57';AWN='#17593f';FIELD='#475c3b';GLS='#2f3a3a';STL='#dadbd6';DK='#3b3d3e';SHG='#5d5751';DARK='#565a5d';MEM='#e4e3dd';FOOT=-1.7
+CRM='#cfc5b1';TBL='#a28d78';CARA='#a6876c';FLNK='#b6a083';COR='#d6cdb9'         # as on the two pictures of 2007
+WTN='#b2916a';WBL='#97705d';FAS='#8b5d4b';BLU='#2f74c0';SPK='#e3a12d';GDI='#4d8872'   # as on the picture of 2021
 JT=4.0                                                                         # joint between block and plaster
 sg=lambda t,x,z,h,c='#f1ede2',s='sans':dict(t=t,x=x,z=z,h=h,c=c,s=s)
 
@@ -41,7 +50,7 @@ def awning(f,a,b,z0,z1,out,color=AWN,lod=0,stripes=None):
     if lod:return
     f.poly([(a,-.03,z0),(b,-.03,z0),(b,-out,z0),(a,-out,z0)],'paint',shade(color,.6))
     for x0,x1,c in stripes or ():
-        n=.02;f.poly([(x0,-out-n,z0-.22),(x1,-out-n,z0-.22),(x1,-out-n,z0),(x0,-out-n,z0)],'paint',c);f.poly([(x0,-out-n,z0),(x1,-out-n,z0),(x1,-.03-n,z1),(x0,-.03-n,z1)],'paint',c)
+        n=.02 if c!='#6f9a80' else .035;f.poly([(x0,-out-n,z0-.22),(x1,-out-n,z0-.22),(x1,-out-n,z0),(x0,-out-n,z0)],'paint',c);f.poly([(x0,-out-n,z0),(x1,-out-n,z0),(x1,-.03-n,z1),(x0,-.03-n,z1)],'paint',c)
 def cornice_(f,L,top,h=.85):
     bx(f,0,L,0,.12,top-h,top-.32,PALE,'stucco','b');bx(f,0,L,0,.3,top-.32,top,WHT,'stucco','')
 def shop(m,p0,p1,top,g,lod,ops=(),extra=None,signs=(),up=TAN,low=BLK,cor=.85,panels=(),jt=JT,slot='stucco',foot=FOOT,lowslot='block'):
@@ -94,6 +103,26 @@ def planter(m,u,v,z,r=.75):
     for k in range(4):
         c=[(-1,-1),(1,-1),(1,1),(-1,1)];a,b=c[k],c[(k+1)%4];m.poly([(u+a[0]*r*.75,v+a[1]*r*.75,z-.1),(u+b[0]*r*.75,v+b[1]*r*.75,z-.1),(u+b[0]*r,v+b[1]*r,z+.95),(u+a[0]*r,v+a[1]*r,z+.95)],'concrete','#a99c88')
     m.tube((u,v,z+.95),(u,v,z+2.1),.5,.08,n=7,slot='wood',color='#3f5a34',caps=False)
+
+def rows(f,x0,x1,top,steps):
+    """Stepped cornice: (height, how far it stands out) from the top down."""
+    z=top
+    for h,d in steps:bx(f,x0-d,x1+d,0,d,z-h,z,COR,'stucco','b');z-=h
+def segment(f,c,w,z0,zs,rise,glass_=GLS,wallc=BRK,bars=2):
+    """Window with a flat arch: the opening is square, the brick corners and the pale arch lie before its head."""
+    n=8;X=[c-w/2+w*i/n for i in range(n+1)];Z=[zs+rise*(1-((x-c)/(w/2))**2) for x in X];zt=zs+rise
+    for i in range(n):
+        if max(zt-Z[i],zt-Z[i+1])>.02:f.poly([(X[i],.0,Z[i]),(X[i+1],.0,Z[i+1])]+([(X[i+1],.0,zt)] if zt-Z[i+1]>.01 else [])+([(X[i],.0,zt)] if zt-Z[i]>.01 else []),'brick',wallc)
+        k=lambda x,z,g_:(c+(x-c)*(1+g_/(w/2)),-.05,z+g_);f.poly([k(X[i],Z[i],0),k(X[i+1],Z[i+1],0),k(X[i+1],Z[i+1],.24),k(X[i],Z[i],.24)],'stucco',COR)
+    for i in range(1,bars+1):q(f,c-w/2+w*i/(bars+1)-.03,c-w/2+w*i/(bars+1)+.03,z0,zs+rise*.6,-.085,DK,'metal')
+def lantern(f,x,z,d):
+    f.tube((x,-d-.16,z),(x,-d-.16,z+.62),.13,n=8,slot='metal',color='#24433a');f.tube((x,-d-.16,z+.62),(x,-d-.16,z+.74),.14,n=8,slot='lit_glass',color='#e9e2c4');f.tube((x,-d-.16,z-.1),(x,-d-.16,z),.14,n=8,slot='lit_glass',color='#e9e2c4')
+def marks(f,L,z,seed,color,step=1.3,x0=0):
+    """Rain marks under a coping."""
+    import random
+    r=random.Random(seed);x=x0+r.random()
+    while x<L-.3:
+        w=.05+r.random()*.16;h=.3+r.random()**2*1.2;q(f,x,x+w,z-h,z,.019,shade(color,.92+r.random()*.05),'stucco');x+=w+step*(.25+r.random()*1.5)
 
 # ------------------------------------------------------------------ west part, frame of the grocer's front
 F=.9
@@ -160,22 +189,51 @@ def west(m,lod):
     for c_,w in ((-1,11),(-73.5,13),(-92,13)):O+=store(x(c_),w);lv.append(x(c_))
     O+=[glass(x(u),w,.65,2.95,n,1) for u,w,n in ((-33.5,6,4),(-42,5,3))]
     S=[sg('The Paper Store',x(-.6),5.15,1.0,'#2c4a3c','serif'),sg('J.CREW FACTORY',x(-92.3),5.3,.95,'#2b3442')]
-    shop(m,(7.6,F),(-102,F),8.5,g,lod,O,signs=S,panels=[(x(-65.5),x(-81.5),5.05,6.65)],extra=lambda f,L:[leaves(f,t,g) for t in lv]+[bx(f,x(u)-.45,x(u)+.45,0,.18,FOOT,8.2,TAN2,'stucco','b') for u in (-7.9 if 0 else -45.2,-64.6,-82.7)])
+    def row(f,L):
+        for t in lv:leaves(f,t,g)
+        for u in (-64.75,-82.7,-101.2):                                        # flat uprights that stand above the parapet
+            bx(f,x(u)-.42,x(u)+.42,0,.3,FOOT,9.0,CRM,'stucco','bd');bx(f,x(u)-.5,x(u)+.5,-.3,.38,9.0,9.14,WHT,'metal','')
+        marks(f,L,7.62,3,CRM)
+    shop(m,(7.6,F),(-102,F),8.5,g,lod,O,signs=S,extra=row,up=CRM,low=TBL,jt=3.25,cor=.7)
     shop(m,(7.6,-8.6),(7.6,F),8.5,.12,lod,panels=[(1.2,8.2,5.2,7.0)]);capped(m,(7.6,-8.6),(7.6,F),8.5,7,.5);capped(m,(7.1,F),(-101.6,F),8.5,7.1,.8)
-    # HomeGoods: gable over the entrance
-    a,b,fv=-45.0,-64.0,4.4;c=-54.5;h=9.5;s=(10.35-7.4)/h
-    shop(m,(a,fv),(b,fv),7.38,g,lod,store(h,9,4,3.1),cor=0,extra=lambda f,L:leaves(f,h,g,4),signs=[sg('HomeGoods',h,5.4,1.5,'#8c2433','serif')])
-    m.poly([(a,fv,7.38),(b,fv,7.38),(c,fv,10.35)],'stucco',TAN);m.poly([(b,F-.4,7.0),(a,F-.4,7.0),(a,F-.4,7.4),(c,F-.4,10.35),(b,F-.4,7.4)],'stucco',TAN2)
-    for d in (1,-1):
-        e=c+d*h;P=[(c,F-.4,10.35),(e,F-.4,7.4),(e,fv,7.4),(c,fv,10.35)];m.poly(P[::-1] if d>0 else P,'metal',WHT)
-        plain(m,[(e,F),(e,fv)] if d>0 else [(e,fv),(e,F)],7.4,lod,TAN,'stucco',coping=False)
-        if not lod:
-            P=[(e,fv+.18,6.85),(c,fv+.18,9.8),(c,fv+.18,10.4),(e,fv+.18,7.45)];m.poly(P if d>0 else P[::-1],'stucco',WHT);P=[(e,fv,7.45),(c,fv,10.4),(c,fv+.18,10.4),(e,fv+.18,7.45)];m.poly(P[::-1] if d>0 else P,'metal',WHT);P=[(e,fv,6.85),(c,fv,9.8),(c,fv+.18,9.8),(e,fv+.18,6.85)];m.poly(P if d>0 else P[::-1],'stucco',PALE)
-    # Old Navy: a plain high front on the wall
+    gabled(m,g,lod)
+    # Old Navy: a plain high front on the wall. The glass arch of the picture of 2007 is gone: flat at 9.9 m in the scan of 2024, straight shadow in the aerials since 2019
     a,b,fv=-7.2,-28.5,4.2;L_=a-b
-    shop(m,(a,fv),(b,fv),9.9,g,lod,[*store(L_/2,8,4,3.1),glass(3.6,4,.65,2.95,3,1),glass(L_-3.6,4,.65,2.95,3,1)],signs=[sg('OLD NAVY',L_/2,6.1,1.6,'#1f3a63')],extra=lambda f,L:leaves(f,L/2,g,4))
+    shop(m,(a,fv),(b,fv),9.9,g,lod,up=CRM,low=TBL,ops=[*store(L_/2,8,4,3.1),glass(3.6,4,.65,2.95,3,1),glass(L_-3.6,4,.65,2.95,3,1)],signs=[sg('OLD NAVY',L_/2,6.1,1.6,'#1f3a63')],extra=lambda f,L:leaves(f,L/2,g,4))
     capped(m,(a,fv),(b,fv),9.9,7.1,.9);roof(m,[(b,F),(a,F),(a,fv-.9),(b,fv-.9)],7.16,DARK)
-    plain(m,[(a,F),(a,fv)],9.9,lod,TAN,'stucco');plain(m,[(b,fv),(b,F)],9.9,lod,TAN,'stucco')
+    plain(m,[(a,F),(a,fv)],9.9,lod,CRM,'stucco');plain(m,[(b,fv),(b,F)],9.9,lod,CRM,'stucco')
+
+def gabled(m,g,lod):
+    """The unit with the gable (HomeGoods today): cream front with two small dark windows, stepped gable on square posts, pale ribbed metal roof, glass set back."""
+    a,b,fv=-45.0,-64.0,4.4;c=-54.5;h=6.8;ze=7.75;zr=10.35;s=(zr-ze)/h;j=4.35;SEAM='#c9c4b8';o=.35
+    z=lambda x:zr-s*abs(x-9.5)
+    def front(f,L):
+        q(f,0,L,j,ze,0,CRM,'stucco');f.poly([(9.5-h,0,ze),(9.5+h,0,ze),(9.5,0,zr)],'stucco',CRM)
+        stamp(f,sg('HomeGoods',9.5,5.0,1.35,'#8c2433','serif'),.03,lod)
+        if lod:return
+        for x in (1.45,17.55):bx(f,x-.72,x+.72,0,.05,5.3,6.55,DK,'metal','b');[q(f,x+p,x+p+.6,5.36+r,5.9+r,.056,GLS,'glass') for p in (-.66,.06) for r in (0,.6)]
+        for x0,x1 in ((0,9.5-h),(9.5+h,L)):bx(f,x0,x1,0,.22,ze-.3,ze,COR,'stucco','lr');bx(f,x0,x1,0,.1,ze-.62,ze-.3,COR,'stucco','ulr')
+        for w,p,d,r in ((h+.3,.0,.42,.42),(h-.35,.42,.26,.3),(h-1.0,.95,.1,.22)):                 # three steps of the raking cornice
+            for e in (-1,1):
+                x0=9.5+e*w;P=[(x0,z(x0)-p-r),(9.5,zr-p-r),(9.5,zr-p),(x0,z(x0)-p)];P=P if e<0 else P[::-1];f.poly([(t,-d,y) for t,y in P],'stucco',COR)
+                E=[(x0,-.0,z(x0)-p-r),(9.5,-.0,zr-p-r),(9.5,-d,zr-p-r),(x0,-d,z(x0)-p-r)];f.poly(E if e<0 else E[::-1],'stucco',shade(COR,.82))
+                E=[(x0,0,z(x0)-p-r),(x0,-d,z(x0)-p-r),(x0,-d,z(x0)-p),(x0,0,z(x0)-p)];f.poly(E if e<0 else E[::-1],'stucco',COR)
+        bx(f,4.2,14.8,0,.06,j+.02,j+.2,COR,'stucco','b');marks(f,2.4,ze-.66,5,CRM);marks(f,L-.2,ze-.66,6,CRM,x0=16.6)
+    face(m,(a,fv),(b,fv),front)
+    U=lambda x:a-x;w0=fv-2.6                                                    # the glass stands 2.6 m back
+    for x0,x1,co,sl in ((.03,1.0,CRM,'stucco'),(4.5,5.5,CRM,'stucco'),(8.6,9.6,CRM,'stucco'),(12.7,13.7,CRM,'stucco'),(18.0,18.97,CRM,'stucco'),(13.7,18.0,TBL,'block')):
+        d=.02 if sl=='block' else 0;m.box(U(x1),U(x0),fv-(.5 if sl=='block' else .95),fv-d,FOOT,j,sl,co,'du')
+        if sl!='block' and not lod:m.box(U(x1)-.05,U(x0)+.05,fv-1.0,fv+.05,g-.6,g+.55,'block',TBL,'d')
+    face(m,(U(1.0),w0),(U(13.7),w0),lambda f,L:(wall(f,L,FOOT,j,CRM,[W(L/2+t,3.7,g+.05,j-.35,bars=(2,2),head=None,sill=False,frame=STL,glass=GLS,depth=.1) for t in (-4.1,0,4.1)],lod,'stucco'),None if lod else [leaves(f,L/2+t,g+.03,2,2.25,-.06) for t in (-4.1,0)]))
+    m.poly([(b,F,j),(a,F,j),(a,fv,j),(b,fv,j)][::-1],'stucco',shade(CRM,.9))
+    for p,r in (((a,F),(a,fv)),((b,fv),(b,F))):plain(m,[p,r],ze,lod,CRM,'stucco',coping=False)
+    for u0,u1 in ((c+h,a),(b,c-h)):roof(m,[(u0,F-.1,),(u1,F-.1),(u1,fv,),(u0,fv)],ze+.003,WHT,'metal')
+    m.poly([(c-h,F-.4,7.0),(c+h,F-.4,7.0),(c+h,F-.4,ze),(c,F-.4,zr),(c-h,F-.4,ze)][::-1],'stucco',TAN2)
+    for e in (1,-1):
+        P=[(c,F-.4,zr+.06),(c+e*(h+o),F-.4,ze-s*o+.06),(c+e*(h+o),fv+.44,ze-s*o+.06),(c,fv+.44,zr+.06)];m.poly(P[::-1] if e>0 else P,'metal_panel',SEAM)
+        if lod:continue
+        for i in range(1,14):x=c+e*(h+o)*i/14;zz=zr-s*abs(x-c)+.06;m.poly([(x-.025,F-.38,zz+.04),(x+.025,F-.38,zz+.04),(x+.025,fv+.42,zz+.04),(x-.025,fv+.42,zz+.04)],'metal',shade(SEAM,1.05 if i%2 else .93))
+        x=c+e*(h+o);E=[(x,F-.4,ze-s*o-.1),(x,fv+.44,ze-s*o-.1),(x,fv+.44,ze-s*o+.06),(x,F-.4,ze-s*o+.06)];m.poly(E[::-1] if e>0 else E,'metal',WHT)
 
 def grocer(m,lod):
     """Green gable roof along the front, porch below it: as on the owner's picture."""
@@ -232,48 +290,93 @@ def middle(m,Q,lod):
     plain(m,[W1,Q[73],Q[74],S1],6.25,lod);plain(m,[S1,Q[75],Q[76],Q[77],Q[78],(102.7,-102.2)],6.72,lod)
     if not lod:
         face(m,Q[74],Q[75],lambda f,L:[back(f,t,-.2,d) for t,d in ((8,0),(20,1),(25,0),(38,0),(50,1),(62,0),(75,0))]);face(m,Q[76],Q[77],lambda f,L:[back(f,t,.05,d) for t,d in ((5,0),(16,0))]);face(m,Q[78],(102.7,-102.2),lambda f,L:[back(f,t,.5,d) for t,d in ((7,0),(22,0),(30,1))])
-    # Barnes & Noble: bow front with an arch
-    g=.55;P=[(100.9,-24.6),(95.6,-23.5),(93,-22.7),(90.4,-21.7),(87.6,-20.9),(84.9,-20.45),(82.2,-20.2),(79.5,-20.15),(76.8,-20.1),(71,-19.1)]
-    top=lambda u:9.15 if u>95.5 or u<76.9 else 10.1+.95*(1-((u-86.2)/9.4)**2)
-    I=[(p[0],p[1]-4.3) for p in P]
-    for k,(p,r) in enumerate(zip(P,P[1:])):
-        arch=0<k<8;L=math.dist(p,r);ops=[glass(L/2,L-.5,.65,3.05,1 if arch else 3,1)] if k not in (4,5) else [W(L/2,L-.12,.02,3.05,bars=(1,1),head=None,sill=False,frame=STL,glass=GLS,depth=.12)]
-        shop(m,p,r,9.13,g,lod,ops,up='#3f5748' if arch else TAN,cor=0 if arch else .85)
-        a,b=(top(p[0]),top(r[0])) if arch else (9.15,9.15)
-        if k==1:a=10.1
-        if k==7:b=10.1
-        if arch:
-            m.poly([(*p,9.13),(*r,9.13),(*r,b),(*p,a)],'stucco','#3f5748');m.poly([(I[k+1][0],I[k+1][1]+3.4,b),(*r,b),(*p,a),(I[k][0],I[k][1]+3.4,a)],'metal',WHT);m.poly([(I[k+1][0],I[k+1][1]+3.4,9.0),(I[k][0],I[k][1]+3.4,9.0),(I[k][0],I[k][1]+3.4,a),(I[k+1][0],I[k+1][1]+3.4,b)],'stucco',TAN2)
-            if not lod:
-                nx,ny=(r[1]-p[1])/L*.22,-(r[0]-p[0])/L*.22;o=lambda s_:(s_[0]+nx,s_[1]+ny)
-                m.poly([(*o(p),a-.8),(*o(r),b-.8),(*o(r),b),(*o(p),a)],'stucco',WHT);m.poly([(*p,a-.8),(*r,b-.8),(*o(r),b-.8),(*o(p),a-.8)],'stucco',PALE);m.poly([(*r,b),(*o(r),b),(*o(p),a),(*p,a)],'metal',WHT)
-        roof(m,[I[k+1],r,p,I[k]] if not arch else [I[k+1],(I[k+1][0],I[k+1][1]+3.4),(I[k][0],I[k][1]+3.4),I[k]],9.0,DARK);m.poly([(*I[k+1],zH-.05),(*I[k],zH-.05),(*I[k],9.0),(*I[k+1],9.0)],'stucco',TAN2)
-    for u,s in ((1,1),(7,-1)):                                                 # ends of the arch where it stands over the shoulders
-        p=P[u] if s>0 else P[8];z=10.1;E=[(*p,9.1),(p[0],p[1]-.9,9.1),(p[0],p[1]-.9,z),(*p,z)];m.poly(E[::-1] if s>0 else E,'stucco',TAN2)
-    plain(m,[I[0],P[0]],9.15,lod,TAN,'stucco');plain(m,[P[-1],I[-1]],9.15,lod,TAN,'stucco')
-    if not lod:face(m,P[4],P[5],lambda f,L:leaves(f,L/2,g));face(m,P[5],P[6],lambda f,L:leaves(f,L/2,g))
-    p,r=(91.6,-22.05),(80.0,-20.0);yaw=math.atan2(r[1]-p[1],r[0]-p[0])
-    sign(m,'BARNES & NOBLE',85.9,-20.25,5.75,1.15,yaw,.13,'paint','#efe6c9','serif',lod)
-    face(m,(102.7,-27),P[0],lambda f,L:q(f,0,L,FOOT,8.0,0,TAN,'stucco'))
+    books(m,zH,lod)
     # Ulta: wing 8.1 and the higher front beside it
     g=.45;Q[21]=(71.05,Q[21][1]);L=math.dist(Q[21],Q[22])
-    shop(m,Q[21],Q[22],8.1,g,lod,[glass(L/2,9,.65,2.95,6,1)],panels=[(1.5,L-1.5,g+4.5,6.8)]);capped(m,Q[21],Q[22],8.1,zL,.7);plain(m,[Q[22],Q[23]],9,lod,TAN,'stucco')
+    shop(m,Q[21],Q[22],8.1,g,lod,[W(c_,3.2,.5,3.0,bars=(0,1),head=None,sill=False,frame=DK,glass=GLS,depth=.14) for c_ in (2.6,6.7,10.2)],up=FLNK,low=BRK,lowslot='brick',jt=3.5,cor=1.1,
+         extra=lambda f,L:([segment(f,c_,3.2,g+.5,g+2.45,.55) for c_ in (2.6,6.7,10.2)],bx(f,0,L,.07,.1,g+3.5,g+4.0,COR,'stucco','b'),bx(f,L-1.3,L-.1,0,.45,FOOT,3.55,BRK,'brick','bdu'),[bx(f,L-1.3-d,L-.1+d*0,0,.45+d,z0,z1,COR,'stucco','b') for z0,z1,d in ((3.55,4.15,.05),(4.15,4.5,.18),(4.5,4.85,.32))],lantern(f,L-.7,2.35,.45),marks(f,L-1.5,7.0,9,FLNK)));capped(m,Q[21],Q[22],8.1,zL,.7);plain(m,[Q[22],Q[23]],9,lod,TAN,'stucco')
     p,r=Q[23],Q[24];L=math.dist(p,r);c=6.2
     shop(m,p,r,7.35,.2,lod,store(c,9.5,2),cor=0,extra=lambda f,L:leaves(f,c,.2));capped(m,p,r,7.35,zL,.5)
-    face(m,p,r,lambda f,L:(f.box(0,12.3,-.45,.7,4.3,9.0,'stucco',TAN,''),stamp(f,sg('ULTA BEAUTY',c,6.0,1.15,'#cf5a28'),.47,lod),None if lod else (bx(f,0,12.3,.45,.6,8.2,8.7,PALE,'stucco','b'),bx(f,-.1,12.4,.45,.75,8.7,9.02,WHT,'stucco',''))))
+    face(m,p,r,lambda f,L:(f.box(0,12.3,-.45,.7,4.3,9.0,'stucco',TAN,''),stamp(f,sg('ULTA BEAUTY',c,6.0,1.15,'#cf5a28'),.47,lod),None if lod else (bx(f,0,12.3,.45,.52,7.75,8.25,WHT,'stucco','b'),bx(f,0,12.3,.45,.64,8.25,8.7,WHT,'stucco','b'),bx(f,-.1,12.4,.45,.85,8.7,9.02,WHT,'stucco',''))))
     plain(m,[Q[24],Q[25]],7.35,lod,TAN,'stucco')
     # Famous Footwear
     p,r=Q[25],Q[26];L=math.dist(p,r);c=L/2+.5
     shop(m,p,r,7.3,.1,lod,store(c,10,2),cor=0,extra=lambda f,L:leaves(f,c,.1));capped(m,p,r,7.3,zL,.5)
-    face(m,p,r,lambda f,L:(f.box(1.6,L-.9,-.7,.6,4.1,8.6,'stucco',TAN2,''),stamp(f,sg('FAMOUS FOOTWEAR',c-.1,5.9,1.0,'#a3262c'),.72,lod),None if lod else (bx(f,1.6,L-.9,.7,.85,7.8,8.3,PALE,'stucco','b'),bx(f,1.5,L-.8,.7,1.0,8.3,8.62,WHT,'stucco',''))))
+    def bowed(f,L):
+        """Famous Footwear: brown field under a bowed white cornice, white letters (picture of 2007; the bow is in the scan of 2024)."""
+        x0,x1=1.6,L-.9;N=6 if lod else 12;X=[x0+(x1-x0)*i/N for i in range(N+1)];top=lambda x:8.35+.8*(1-((x-(x0+x1)/2)/(x1-x0)*2)**2);BR='#8d7560'
+        for a,b in zip(X,X[1:]):
+            f.poly([(a,-.6,4.1),(b,-.6,4.1),(b,-.6,top(b)),(a,-.6,top(a))],'stucco',BR);f.poly([(b,.7,5.6),(a,.7,5.6),(a,.7,top(a)),(b,.7,top(b))],'stucco',TAN2);f.poly([(a,-.6,top(a)),(b,-.6,top(b)),(b,.7,top(b)),(a,.7,top(a))],'metal',WHT)
+            if lod:continue
+            for z0,z1,d in ((-.85,-.32,.72),(-.32,0,.92)):
+                f.poly([(a,-d,top(a)+z0),(b,-d,top(b)+z0),(b,-d,top(b)+z1),(a,-d,top(a)+z1)],'stucco',WHT);f.poly([(a,-.6,top(a)+z0),(b,-.6,top(b)+z0),(b,-d,top(b)+z0),(a,-d,top(a)+z0)],'stucco',shade(WHT,.85));f.poly([(a,-d,top(a)+z1),(b,-d,top(b)+z1),(b,-.6,top(b)+z1),(a,-.6,top(a)+z1)],'stucco',WHT) if z1<0 else f.poly([(a,-d,top(a)),(b,-d,top(b)),(b,-.6,top(b)),(a,-.6,top(a))],'metal',WHT)
+        f.poly([(x0,0,4.1),(x1,0,4.1),(x1,-.6,4.1),(x0,-.6,4.1)],'stucco',shade(BR,.8))
+        for x,e in ((x0,-1),(x1,1)):P=[(x,.7,5.6),(x,0,5.6),(x,0,4.1),(x,-.6,4.1),(x,-.6,top(x)),(x,.7,top(x))];f.poly(P if e<0 else P[::-1],'stucco',BR)
+        stamp(f,sg('Famous Footwear',c-.1,5.75,1.05,'#f0ece0'),.62,lod)
+    face(m,p,r,bowed)
     shop(m,Q[26],Q[27],7.2,.1,lod);capped(m,Q[26],Q[27],7.2,zL,.5)
     panera(m,Q,lod,zL);corner(m,Q,lod,zL)
+
+def books(m,zH,lod):
+    """Barnes & Noble as on the picture of 2007: bowed caramel front with pale stepped cornice, lighter flanks, a beam on brick piers and two round
+    columns, brick wall with flat-arched windows 2.2 m behind."""
+    g=.55;P=[(100.9,-24.6),(95.6,-23.5),(93,-22.7),(90.4,-21.7),(87.6,-20.9),(84.9,-20.45),(82.2,-20.2),(79.5,-20.15),(76.8,-20.1),(71,-19.1)];zb,zc=3.95,4.65;bow=lambda u:10.35+.7*(1-((u-86.2)/9.4)**2)
+    I=[(p[0],p[1]-4.3) for p in P];n=len(P)-1
+    def out(k,d):
+        """Point k of the front moved d metres outward, square to both walls that meet there."""
+        N=[]
+        for a,b in ((P[max(k-1,0)],P[max(k,1)]),(P[min(k,n-1)],P[min(k+1,n)])):L=math.dist(a,b);N.append(((b[1]-a[1])/L*-1,(b[0]-a[0])/L))
+        x,y=-(N[0][0]+N[1][0]),-(N[0][1]+N[1][1]);t=2*d/(x*x+y*y);return (P[k][0]+x*t,P[k][1]+y*t)
+    for k,(p,r) in enumerate(zip(P,P[1:])):
+        arch=0<k<8;ta,tb=(bow(p[0]),bow(r[0])) if arch else (9.15,9.15);co=CARA if arch else FLNK
+        m.poly([(*p,zb),(*r,zb),(*r,tb),(*p,ta)],'stucco',co)
+        J=lambda i,arch=arch:(I[i][0],I[i][1]+(3.4 if arch else 3.6))
+        m.poly([(*J(k+1),zH-.05),(*J(k),zH-.05),(*J(k),ta),(*J(k+1),tb)],'stucco',TAN2);m.poly([(*J(k+1),tb),(*r,tb),(*p,ta),(*J(k),ta)],'metal',COR)
+        for z0,z1,d in () if lod else ((zb,zc,.07),(-1.25,-.72,.06),(-.72,-.3,.2),(-.3,0,.4)) if arch else ((zb,zc,.07),(-1.45,-.85,.08),(-.85,-.32,.2),(-.32,0,.38)):
+            q0,q1=out(k,d),out(k+1,d);a0,a1,b0,b1=(z0,z1,z0,z1) if z0>0 else (ta+z0,ta+z1,tb+z0,tb+z1)
+            m.poly([(*q0,a0),(*q1,b0),(*q1,b1),(*q0,a1)],'stucco',COR);m.poly([(*p,a0),(*r,b0),(*q1,b0),(*q0,a0)],'stucco',shade(COR,.85));m.poly([(*r,b1),(*q1,b1),(*q0,a1),(*p,a1)][::-1] if 0 else [(*q0,a1),(*q1,b1),(*r,b1),(*p,a1)],'stucco',COR)
+        m.poly([(*p,zb),(*r,zb),(r[0],r[1]-2.6,zb),(p[0],p[1]-2.6,zb)][::-1],'stucco',shade(COR,.8))
+    for k,s in ((1,1),(8,-1)):                                                 # ends of the bow over the flanks
+        p=P[k];z=bow(p[0]);E=[(*p,9.0),(p[0],p[1]-.9,9.0),(p[0],p[1]-.9,z),(*p,z)];m.poly(E[::-1] if s>0 else E,'stucco',CARA)
+        if not lod:
+            for z0,z1,d in ((-1.25,-.72,.06),(-.72,-.3,.2),(-.3,0,.4)):x,y=out(k,d);E=[(*p,z+z0),(x,y,z+z0),(x,y,z+z1),(*p,z+z1)];m.poly(E if s>0 else E[::-1],'stucco',COR)
+    roof(m,[I[0],P[0],P[1],I[1]][::-1] if 0 else [I[1],P[1],P[0],I[0]],9.0,DARK);roof(m,[I[9],P[9],P[8],I[8]],9.0,DARK)
+    plain(m,[I[0],P[0]],9.15,lod,FLNK,'stucco',foot=zb);plain(m,[P[-1],I[-1]],9.15,lod,FLNK,'stucco',foot=zb)
+    # brick wall behind the piers
+    B_=[(p[0],p[1]-2.2) for p in (P[0],P[1],P[3],P[6],P[8],P[9])]
+    for k,(p,r) in enumerate(zip(B_,B_[1:])):
+        def back_(f,L):
+            C=[(L/2,3.3)] if k!=2 else [(1.12,1.4),(L/2,3.5),(L-1.12,1.4)];zs,ri=g+2.45,.55
+            wall(f,L,FOOT,zb,BRK,[W(c,w,g+(.02 if k==2 and i==1 else .5),zs+ri,bars=(0,1),head=None,sill=False,frame=DK,glass=GLS,depth=.14) for i,(c,w) in enumerate(C)],lod,'brick')
+            if lod:return
+            for c,w in C:segment(f,c,w,g+.5,zs,ri,bars=1 if w<3 else 2)
+            if k==2:leaves(f,L/2,g,2,2.2,-.05)
+        face(m,p,r,back_)
+    for p,r in ((I[0],P[0]),(P[9],I[9])):plain(m,[p,r],zb,lod,BRK,'brick',coping=False)
+    for i,k in enumerate((0,1,8,9)):
+        a,b=P[max(k-1,0)],P[min(k+1,n)];yaw=math.atan2(b[1]-a[1],b[0]-a[0]);t=Mesh();h=.72;y=.62 if k in(0,9) else 0
+        t.box(-h+y*(1 if k==0 else -1),h+y*(1 if k==0 else -1),-.16,.95,FOOT,3.62,'brick',BRK,'du')
+        if not lod:
+            x=y*(1 if k==0 else -1)
+            for z0,z1,d in ((3.62,4.25,.06),(4.25,4.6,.2),(4.6,4.95,.36)):t.box(x-h-d,x+h+d,-.16-d,.3,z0,z1,'stucco',COR,'b')
+            t.box(x-h-.04,x+h+.04,-.2,.99,FOOT,g+.3,'concrete','#a79a86','d');lantern(t,x,2.35,.16)
+        m.add(t,at=(*P[k],0),yaw=yaw)
+    for u in (89.4,82.6):
+        v=-20.2-.35-(.8 if u>85 else 0);m.tube((u,v-.35,FOOT),(u,v-.35,zb),.36,n=8 if lod else 14,slot='stucco',color=COR)
+        if not lod:m.tube((u,v-.35,g-.3),(u,v-.35,g+.3),.46,n=14,slot='stucco',color=COR);m.tube((u,v-.35,zb-.22),(u,v-.35,zb-.01),.46,n=14,slot='stucco',color=COR)
+    yaw=math.atan2(-20.2+20.9,82.2-87.6);c=(85.9,-20.42);nrm=(-math.sin(yaw),math.cos(yaw))
+    w=lambda d:(c[0]-0*nrm[0],c[1]+d)
+    sign(m,'BARNES & NOBLE',c[0],c[1]+.12,6.95,1.3,yaw,.14,'paint','#f0ece0','sans',lod);sign(m,'BOOKSELLERS',c[0],c[1]+.12,5.85,.72,yaw,.12,'paint','#f0ece0','serif',lod)
+    if lod:return
+    t=Mesh();t.box(-2.3,2.3,.24,.6,zc-.01,5.1,'stucco',COR,'bd');m.add(t,at=(c[0],c[1],0),yaw=yaw)       # raised middle of the beam
+    for k in (0,8):face(m,P[k],P[k+1],lambda f,L:(bx(f,L/2-.7,L/2+.7,0,.03,5.75,7.15,'#8f7355','stucco','b'),marks(f,L,7.65,k+2,FLNK)))
+    for k in range(1,8):face(m,P[k],P[k+1],lambda f,L:marks(f,L,9.0,k+20,CARA))
 
 def panera(m,Q,lod,zL):
     p,r=Q[27],Q[28];L=math.dist(p,r);g=.1;c=L/2;h=4.6;sh=8.55;zt=9.85
     top=lambda x:sh if abs(x-c)>=h else sh+(zt-sh)*(1-((x-c)/h)**2)
     ST=[];x=c-4.9;pal=('#d9a45c','#4a3558')
-    for i in range(9):ST.append((x,x+1.09,pal[(i+1)%2]));x+=1.09
+    for i in range(9):ST.append((x,x+1.09,pal[(i+1)%2]));ST+=[(x+1.0,x+1.12,'#6f9a80')] if i<8 and i%2==0 else [];x+=1.09
     N=6 if lod else 10;X=[0]+[c-h+2*h*i/N for i in range(N+1)]+[L]
     def fn(f,L_):
         O=[dict(o,z0=o['z0']+g,z1=o['z1']+g) for o in store(c,10,2,2.9)];wall(f,L,FOOT,g+3.95,BLK,O,lod,'block');q(f,0,L,g+3.95,sh-1,0,FIELD,'stucco')
@@ -318,56 +421,104 @@ def corner(m,Q,lod,zL):
     O=store(L2/2+.2,8.8,2);shop(m,Q[31],Q[32],8.1,g,lod,O,panels=[(.7,L2-.6,4.7,6.5)],extra=lambda f,L:leaves(f,L2/2+.2,g));capped(m,Q[31],Q[32],8.1,zL,.5)
     face(m,Q[31],Q[32],lambda f,L:(stamp(f,sg('EMS',L2/2+.4,5.5,.95,'#2f8a3c'),.05,lod),None if lod else (bx(f,L2/2-2.4,L2/2+2.7,.04,.12,4.85,5.25,'#22302a','paint','b'),stamp(f,sg('EASTERN MOUNTAIN SPORTS',L2/2+.15,4.93,.25,'#4fae55'),.12,lod))))
 
-def porch(m,u0,u1,lod,ends=(1,1),dormer=None,vf=-23.5,vw=-27.9,ze=4.62,zw=7.35,g=.65,posts=True,first=0):
-    """Sloping shingled roof before Walmart's wall."""
-    m.poly([(u1,vf,ze),(u0,vf,ze),(u0,vw,zw),(u1,vw,zw)],'roof_asphalt',SHG);m.box(u0,u1,vf-.3,vf,ze-.55,ze,'stucco',WHT,'u'+('' if ends[0] else 'l')+('' if ends[1] else 'r'))
+def diamond(f,x,z,d,r=.31):
+    """White square with a green diamond, on the head of every pier."""
+    q(f,x-r,x+r,z-r,z+r,d+.02,WHT,'paint');f.poly([(x,-d-.045,z-r*.86),(x+r*.68,-d-.045,z),(x,-d-.045,z+r*.86),(x-r*.68,-d-.045,z)],'paint',GDI)
+def pier(m,u0,u1,v0,v1,z1,lod,g=.68):
+    """Square pier of split-face block with a wider foot; its front looks to +v."""
+    m.box(u0,u1,v0,v1,-.4,z1,'block',WBL,'du')
+    if not lod:m.box(u0-.1,u1+.1,v0-.1,v1+.1,-.4,g+.32,'block',shade(WBL,.93),'d');face(m,(u1,v1),(u0,v1),lambda f,L:diamond(f,L/2,z1-.55,0))
+
+def spark(t,x,z,d,r):
+    """Six yellow rays round a point; r is their outer reach."""
+    for i in range(6):
+        a=math.pi/2+i*math.pi/3;c,s=math.cos(a),math.sin(a);w0,w1=r*.1,r*.15;P=[(r*.38,w0),(r*.38,-w0),(r*.93,-w1),(r,0),(r*.93,w1)]
+        Q_=[(x+c*p-s*y,z+s*p+c*y) for p,y in P];t.poly([(u,-d-.1,v) for u,v in Q_],'paint',SPK)
+        for (u0,z0),(u1,z1) in zip(Q_,Q_[1:]+Q_[:1]):t.poly([(u0,-d,z0),(u1,-d,z1),(u1,-d-.1,z1),(u0,-d-.1,z0)],'paint',shade(SPK,.8))
+
+def porch(m,u0,u1,lod,ends=(1,1),dormer=None,vf=-23.5,vw=-27.9,ze=4.62,zw=7.35,g=.68,first=0,last=0,peak=7.05,fb=1.0):
+    """Porch before Walmart's wall: shingled slope, terracotta fascia, block piers, plastered dormer with a white gridded window."""
+    m.poly([(u1,vf,ze),(u0,vf,ze),(u0,vw,zw),(u1,vw,zw)],'roof_asphalt',SHG);m.box(u0,u1,vf-.55,vf-.03,ze-fb,ze-.02,'stucco',FAS,'u'+('' if ends[0] else 'l')+('' if ends[1] else 'r'))
+    if not lod:m.box(u0-.05*ends[0],u1+.05*ends[1],vf-.03,vf+.1,ze-.14,ze+.01,'metal',shade(FAS,1.15),'b'+('' if ends[0] else 'l')+('' if ends[1] else 'r'))
     for u,s in ((u0,-1),(u1,1)):
-        if ends[s>0]:P=[(u,vw,ze-.55),(u,vf-.3,ze-.55),(u,vf-.3,ze+.1),(u,vw,zw)];m.poly(P[::-1] if s>0 else P,'stucco',PALE)
-    m.poly([(u0,vw,ze-.55),(u0,vf-.3,ze-.55),(u1,vf-.3,ze-.55),(u1,vw,ze-.55)][::-1],'stucco',WHT)
+        if ends[s>0]:P=[(u,vw,ze-fb),(u,vf-.55,ze-fb),(u,vf-.55,ze+.55*(zw-ze)/(vf-vw)-.01),(u,vw,zw)];m.poly(P[::-1] if s>0 else P,'stucco',WTN)
+    m.poly([(u0,vw,ze-.3),(u0,vf-.55,ze-.3),(u1,vf-.55,ze-.3),(u1,vw,ze-.3)][::-1],'stucco','#6d655c')
     if dormer is not None:
-        h=1.7;f0=vf-.75;zt=6.72;z0=ze+.75*(zw-ze)/(vf-vw);b=vw+(zw-zt)*(vf-vw)/(zw-ze)
-        m.poly([(dormer+h,f0,z0),(dormer-h,f0,z0),(dormer,f0,zt)],'stucco',WHT)
-        for s in (1,-1):P=[(dormer,b,zt),(dormer,f0+.12,zt),(dormer+s*(h+.1),f0+.12,z0-.05),(dormer+s*(h+.1),f0-.1,z0+.05)];m.poly(P if s<0 else P[::-1],'roof_asphalt',SHG)
-    if posts:
-        n=max(1,round((u1-u0)/5.6))
-        for i in range(first,n+1):
-            u=u0+.4+(u1-u0-.8)*i/n;m.box(u-.24,u+.24,vf-.52,vf-.04,g+.9,ze-.55,'stucco',WHT,'ud');m.box(u-.34,u+.34,vf-.62,vf+.05,-.4,g+.92,'block',BLK,'d')
+        k=(zw-ze)/(vf-vw);h=1.25;f0=vf-1.2;zt=peak-.72;zr=lambda v:ze+k*(vf-v);bk=lambda z:vf-(z-ze)/k;z0=zr(f0);W_=shade(WTN,1.06)
+        m.poly([(dormer+h,f0,z0),(dormer-h,f0,z0),(dormer-h,f0,zt),(dormer,f0,peak),(dormer+h,f0,zt)],'stucco',W_)
+        for s in (1,-1):
+            x=dormer+s*h;P=[(x,bk(zt),zt),(x,f0,z0),(x,f0,zt)];m.poly(P if s>0 else P[::-1],'stucco',WTN)
+            a,b=.72/h,.18;P=[(dormer,max(vw,bk(peak)),peak+.03),(dormer,f0+b,peak+.03),(x+s*b,f0+b,zt-a*b+.03),(x+s*b,bk(zt-a*b),zt-a*b+.03)];m.poly(P if s<0 else P[::-1],'roof_asphalt',SHG)
+            if not lod:P=[(dormer,f0+b,peak-.14),(dormer,f0+b,peak+.03),(x+s*b,f0+b,zt-a*b+.03),(x+s*b,f0+b,zt-a*b-.14)];m.poly(P[::-1] if s<0 else P,'stucco',W_)
+        if not lod:
+            def win(f,L):
+                c=L/2;b,t=z0+.28,zt-.02;w=.5;bx(f,c-w-.1,c+w+.1,0,.05,b-.1,t+.1,shade(WTN,1.12),'stucco','b');q(f,c-w,c+w,b,t,.056,'#3b474c','glass')
+                for i in range(4):q(f,c-w+2*w*i/3-.02,c-w+2*w*i/3+.02,b,t,.07,WHT,'wood')
+                for i in range(5):q(f,c-w,c+w,b+(t-b)*i/4-.02,b+(t-b)*i/4+.02,.08,WHT,'wood')
+            face(m,(dormer+h,f0),(dormer-h,f0),win)
+    n=max(1,round((u1-u0)/4.7))
+    for i in range(first,n+1-last):u=u0+.5+(u1-u0-1.0)*i/n;pier(m,u-.45,u+.45,vf-.98,vf-.06,ze-fb,lod,g)
 
 def walmart(m,lod):
-    g=.68;a,b,vf,vb=102.7,224.4,-27.9,-105.8;z=lambda u,v:6.6+.0079*(v+28)
+    """Walmart. Front as on the newspaper picture of August 2021, heights from the scan of 2024."""
+    g=.68;a,b,vf,vb=102.7,224.4,-27.9,-105.8;z=lambda u,v:6.6+.0079*(v+28);CAP='#8d7860'
     P=[(a,vf),(a,-118.4),(111.8,-118.4),(111.8,vb),(209.9,vb),(209.9,-59.3),(b,-59.3),(b,vf)]
-    roof(m,P,z,MEM);W1_,W2_=TAN,BLK
+    roof(m,P,z,MEM)
     for p,r in zip(P,P[1:]):
-        face(m,p,r,lambda f,L:(q(f,0,L,FOOT,2.4,0,BLK,'block'),q(f,0,L,2.4,8.5,0,TAN,'block'),None if lod else bx(f,0,L,0,.06,8.25,8.5,WHT,'metal','b')));capped(m,p,r,8.5,z((p[0]+r[0])/2,(p[1]+r[1])/2)-.2,.4)
-    cx=121.3
+        face(m,p,r,lambda f,L:(q(f,0,L,FOOT,3.0,0,WBL,'block'),q(f,0,L,3.0,8.5,0,WTN,'stucco'),None if lod else (bx(f,0,L,0,.06,8.3,8.5,CAP,'metal','b'),marks(f,L,8.28,L,WTN,2.4))));capped(m,p,r,8.5,z((p[0]+r[0])/2,(p[1]+r[1])/2)-.2,.4,top=CAP)
+    cx=121.2;e0,e1=113.5,128.9;v0=-21.2;x=lambda u:b-u;zt=lambda u:9.45+1.65*(1-abs(u-cx)/7.7)
     def fn(f,L):
-        x=lambda u:b-u
-        O=[W(x(cx),7.4,g+.02,g+3.1,bars=(5,0),head=None,sill=False,frame=STL,glass=GLS,depth=.3),W(x(216.5),4.2,g+.02,g+2.9,bars=(3,0),head=None,sill=False,frame=STL,glass=GLS,depth=.2),W(x(180.8),4.2,g+.02,g+2.9,bars=(3,0),head=None,sill=False,frame=STL,glass=GLS,depth=.2)]
+        O=[W(x(u),4.2,g+.02,g+2.9,bars=(3,0),head=None,sill=False,frame=STL,glass=GLS,depth=.2) for u in (216.5,180.8)]
         O+=[glass(x(u),3.4,g+.8,g+2.9,2,0) for u in (109.5,133.3,142.5,151)]
-        wall(f,L,FOOT,2.4+.6,BLK,[dict(o,z1=min(o['z1'],3.0)) for o in O],lod,'block');wall(f,L,3.0,8.5,TAN,[dict(o,z0=3.0) for o in O if o['z1']>3.0],lod,'stucco')
+        wall(f,L,FOOT,3.0,WBL,[dict(o,z1=min(o['z1'],3.0)) for o in O],lod,'block');wall(f,L,3.0,8.5,WTN,[dict(o,z0=3.0) for o in O if o['z1']>3.0],lod,'stucco')
+        for u,w in ((130.7,4.8),(108.1,10.8)):bx(f,x(u)-w/2,x(u)+w/2,-.4,0,8.5,9.1,WTN,'stucco','bfd');q(f,x(u)-w/2,x(u)+w/2,8.5,9.1,0,WTN,'stucco')
+        stamp(f,sg('Pickup',x(164),6.35,.62,'#f3f1ea'),.02,lod)
         if lod:return
-        for u,n in ((cx,6),(216.5,3),(180.8,3)):leaves(f,x(u),g,n,2.2,-.12)
-        bx(f,0,L,0,.1,8.1,8.5,WHT,'stucco','b')
-        for u in (160,165,170,193,198,203):bx(f,x(u)-1.4,x(u)+1.4,0,.05,4.9,6.4,PALE,'stucco','b')
-    face(m,(b,vf),(a,vf),fn);capped(m,(b-.4,vf),(a+.4,vf),8.5,6.6,.4)
-    # entrance: arched white front between two sloping roofs
-    porch(m,105.1,113.5,lod,(1,0),108.6,-21.5,posts=True);porch(m,128.9,137.6,lod,(0,1),133.8,-21.5,posts=True)
-    e0,e1=113.5,128.9;N=6 if lod else 12;X=[e1-(e1-e0)*i/N for i in range(N+1)];top=lambda u:9.35+1.75*(1-((u-(e0+e1)/2)/(e1-e0)*2)**2);v0=-21.2
-    for s0,s1 in ((e0,e0+2.6),(e1-2.6,e1)):m.box(s0,s1,v0-1.2,v0,FOOT,4.3,'block',BLK,'du')
-    for p,r in zip(X,X[1:]):
-        m.poly([(p,v0,4.3),(r,v0,4.3),(r,v0,top(r)),(p,v0,top(p))],'stucco',WHT);m.poly([(r,v0-1.2,top(r)),(r,v0,top(r)),(p,v0,top(p)),(p,v0-1.2,top(p))],'metal',WHT);m.poly([(r,v0-1.2,6.6),(p,v0-1.2,6.6),(p,v0-1.2,top(p)),(r,v0-1.2,top(r))],'stucco',PALE)
-        if not lod:m.poly([(p,v0+.14,top(p)-.5),(r,v0+.14,top(r)-.5),(r,v0+.14,top(r)),(p,v0+.14,top(p))],'stucco',PALE);m.poly([(p,v0,top(p)-.5),(r,v0,top(r)-.5),(r,v0+.14,top(r)-.5),(p,v0+.14,top(p)-.5)],'stucco',PALE);m.poly([(r,v0,top(r)),(r,v0+.14,top(r)),(p,v0+.14,top(p)),(p,v0,top(p))],'metal',WHT)
-    for u,s in ((e0,-1),(e1,1)):
-        E=[(u,v0-1.2,4.3),(u,v0,4.3),(u,v0,9.35),(u,v0-1.2,9.35)];m.poly(E[::-1] if s>0 else E,'stucco',WHT);E=[(u,vf,4.0),(u,v0-1.2,4.0),(u,v0-1.2,6.72),(u,vf,6.72)];m.poly(E[::-1] if s>0 else E,'stucco',WHT)
-    roof(m,[(e0,vf),(e1,vf),(e1,v0-1.2),(e0,v0-1.2)],6.7,MEM);m.poly([(e0,vf,4.3),(e1,vf,4.3),(e1,v0,4.3),(e0,v0,4.3)][::-1],'stucco',WHT)
-    sign(m,'Walmart',cx,v0,6.15,1.75,math.pi,.14,'paint','#1f5fa8','sans',lod)
+        for u in (216.5,180.8):leaves(f,x(u),g,3,2.2,-.12)
+        bx(f,0,x(e1),0,.07,8.28,8.5,CAP,'metal','b');marks(f,x(e1),8.26,4,WTN,1.6)
+        t=Mesh();spark(t,x(166.6),6.62,.03,.34);f.add(t)
+    face(m,(b,vf),(a,vf),fn);capped(m,(b-.4,vf),(a+.4,vf),8.5,6.6,.4,top=CAP)
+    # the porches beside the entrance climb steeper than the others
+    porch(m,105.1,e0,lod,(1,0),108.8,-21.5,ze=4.35,zw=8.72,last=1,peak=7.45);porch(m,e1,137.6,lod,(0,1),133.9,-21.5,ze=4.35,zw=8.72,first=1,peak=7.55)
+    # entrance block: shallow peaked front, closed below
+    def front(f,L):
+        y=lambda t:e1-t;j=3.95;H=L/2
+        O=[W(2.85,3.6,g+1.45,g+3.05,bars=(2,0),head=None,sill=False,frame=STL,glass=GLS,depth=.12),W(6.75,1.35,g+1.45,g+3.05,bars=(0,0),head=None,sill=False,frame=STL,glass=GLS,depth=.12),W(8.05,1.05,g+.02,g+3.05,bars=(0,0),head=None,sill=False,frame=STL,glass=GLS,depth=.12),
+           W(9.1,.85,g+1.45,g+3.05,bars=(0,0),head=None,sill=False,frame=STL,glass=GLS,depth=.12),W(12.5,3.7,g+1.45,g+3.05,bars=(2,0),head=None,sill=False,frame=STL,glass=GLS,depth=.12)]
+        wall(f,L,FOOT,j,WBL,O,lod,'block');q(f,0,L,j,9.45,0,WTN,'stucco');f.poly([(0,0,9.45),(L,0,9.45),(H,0,11.1)],'stucco',WTN)
+        F_=[(.75,-.05,4.6),(L-.75,-.05,4.6),(L-.75,-.05,zt(y(.75))-1.35),(H,-.05,11.1-1.35),(.75,-.05,zt(y(.75))-1.35)];f.poly(F_,'paint',BLU)
+        stamp(f,sg('Walmart',5.9,5.75,1.75,'#f3f1ea'),.07,lod);t=Mesh();spark(t,12.0,6.55,.07,1.35);f.add(t)
+        if lod:return
+        bx(f,7.6,8.5,-.08,-.03,g+2.15,g+2.25,STL,'metal','b');bx(f,8.36,8.41,-.08,.0,g+.95,g+1.3,STL,'metal','b')
+        for p,r in ((0,.95),(4.75,6.0),(9.62,10.6),(L-1.0,L)):bx(f,p,r,0,.16,FOOT,j-.02,WBL,'block','bd');diamond(f,(p+r)/2,j-.62,.16)
+        x0=0
+        for p,r in ((.95,4.75),(6.0,7.5),(8.6,9.62),(10.6,L-1.0)):bx(f,p,r,0,.07,g+1.27,g+1.43,shade(WBL,1.12),'concrete','b');bx(f,p,r,0,.1,FOOT,g+.3,shade(WBL,.93),'block','bd')
+        f.poly([(H+.62*math.cos(i*math.pi/8),-.062,8.75+.62*math.sin(i*math.pi/8)) for i in range(16)],'metal','#35506b')
+        for i in range(-2,3):w=(.6**2-(i*.2)**2)**.5;q(f,H-w,H+w,8.75+i*.2-.02,8.75+i*.2+.02,.07,'#1f3346','metal')
+        for s in (0,1):                                                        # darker coping and a groove below it
+            for d0,d1,d,co in ((0,.2,.12,CAP),(.86,.93,.03,shade(WTN,.8))):
+                E=[(0,9.45),(H,11.1)] if not s else [(H,11.1),(L,9.45)];(p,zp),(r,zr)=E;f.poly([(p,-d,zp-d1),(r,-d,zr-d1),(r,-d,zr-d0),(p,-d,zp-d0)],'stucco' if d1>.5 else 'metal',co)
+                if d1<.5:f.poly([(p,0,zp-d1),(r,0,zr-d1),(r,-d,zr-d1),(p,-d,zp-d1)],'metal',shade(co,.8));f.poly([(p,-d,zp),(r,-d,zr),(r,0,zr),(p,0,zp)],'metal',co)
+        marks(f,L,4.58,7,WTN)
+    face(m,(e1,v0),(e0,v0),front)
+    for p,r in (((e0,v0),(e0,vf)),((e1,vf),(e1,v0))):                           # side walls, with the sliding doors under the porches
+        def side_(f,L):
+            c=2.75 if p[0]==e0 else L-2.75;O=[W(c,3.6,g+.02,g+2.95,bars=(3,1),head=None,sill=False,frame='#77797a',glass=GLS,depth=.12)]
+            wall(f,L,FOOT,3.95,WBL,O,lod,'block');q(f,0,L,3.95,9.4,0,WTN,'stucco')
+            if not lod:leaves(f,c,g,2,2.2,-.05);bx(f,0,L,0,.08,9.2,9.4,CAP,'metal','b');q(f,L*.3,L*.3+.03,7,9.2,.006,shade(WTN,.8),'stucco')
+        face(m,p,r,side_);capped(m,p,r,9.4,6.65,.35,top=CAP)
+    for u0,u1 in ((e0,cx),(cx,e1)):                                             # back and top of the peaked wall
+        P=[(u1,v0,zt(u1)),(u0,v0,zt(u0)),(u0,v0-1.0,zt(u0)),(u1,v0-1.0,zt(u1))];m.poly(P,'metal',CAP);m.poly([(u0,v0-1.0,6.6),(u1,v0-1.0,6.6),(u1,v0-1.0,zt(u1)),(u0,v0-1.0,zt(u0))],'stucco',TAN2)
+    for u,s in ((e0,-1),(e1,1)):E=[(u,v0-1.0,9.4),(u,v0,9.4),(u,v0,9.45),(u,v0-1.0,9.45)];m.poly(E if s<0 else E[::-1],'stucco',WTN)
+    roof(m,[(e0,vf),(e1,vf),(e1,v0-1.0),(e0,v0-1.0)],6.7,MEM)
     porch(m,137.6,156,lod,(0,1),first=1);porch(m,172.1,189.4,lod,(1,1),180.8);porch(m,205.6,b,lod,(1,1),214.3)
+    face(m,(137.6,-21.5),(e1,-21.5),lambda f,L:(stamp(f,sg('SUB',L-3.55,3.62,.46,'#f3f1ea'),0,lod),stamp(f,sg('WAY',L-2.25,3.62,.46,'#e8b62c'),0,lod)))
     # flat canopy on the garden side
-    m.box(b,228.4,-59.3,-23.5,4.1,4.55,'metal_panel',SHG,'l')
-    for v in (-58.7,-50,-41.3,-32.6,-24):m.box(227.8,228.2,v-.2,v+.2,-.4,4.1,'stucco',WHT,'ud')
+    m.box(b,228.4,-59.3,-23.5,4.1,4.55,'metal_panel',FAS,'l')
+    for v in (-58.7,-50,-41.3,-32.6,-24):m.box(227.7,228.3,v-.3,v+.3,-.4,4.1,'block',WBL,'ud')
     # lower pieces on the north-east side
-    m.box(209.9,213.7,vb,-95.3,FOOT,7.8,'block',TAN,'ld');roof(m,[(209.9,vb),(213.7,vb),(213.7,-95.3),(209.9,-95.3)],7.82,MEM)
-    m.poly([(213.7,-95.3,4.6),(213.7,-81,4.6),(209.9,-81,6.9),(209.9,-95.3,6.9)],'roof_asphalt',SHG);m.box(209.9,213.5,-95.3,-81.1,FOOT,4.1,'block',TAN,'luf');m.box(213.4,213.7,-95.3,-81,4.1,4.6,'stucco',WHT,'fu');m.poly([(209.9,-81,4.1),(209.9,-81,6.9),(213.7,-81,4.6),(213.7,-81,4.1)],'stucco',WHT)
+    m.box(209.9,213.7,vb,-95.3,FOOT,7.8,'block',WTN,'ld');roof(m,[(209.9,vb),(213.7,vb),(213.7,-95.3),(209.9,-95.3)],7.82,MEM)
+    m.poly([(213.7,-95.3,4.6),(213.7,-81,4.6),(209.9,-81,6.9),(209.9,-95.3,6.9)],'roof_asphalt',SHG);m.box(209.9,213.5,-95.3,-81.1,FOOT,4.1,'block',WBL,'luf');m.box(213.4,213.7,-95.3,-81,4.1,4.6,'stucco',FAS,'fu');m.poly([(209.9,-81,4.1),(209.9,-81,6.9),(213.7,-81,4.6),(213.7,-81,4.1)],'stucco',WHT)
     h=1.6;f0=213.0;z0=5.02;m.poly([(f0,-88.9-h,z0),(f0,-88.9+h,z0),(f0,-88.9,6.85)],'stucco',WHT)
     for s in (1,-1):P=[(210.0,-88.9,6.85),(f0+.1,-88.9,6.85),(f0+.1,-88.9+s*(h+.1),z0-.05)];m.poly(P if s<0 else P[::-1],'roof_asphalt',SHG)
     if lod:return
