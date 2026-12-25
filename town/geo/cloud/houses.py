@@ -1,6 +1,7 @@
 """Review tools for the ordinary houses (HOUSES.md). Run through run.sh py from town/geo:
 
   cloud/houses.py pick                              writes cloud/houses_samples.json: tune (60), check (60), scan (200)
+  cloud/houses.py more <name> <seed>                adds a sample of 60 homes that no other sample holds
   cloud/houses.py merge <shells dir> <out dir> ids  one npz per house: shell + kit pieces + the game's ground round it,
                                                     street front to -Y, for cloud/houses_render.py
   cloud/houses.py sheet <out.jpg> <before dir> <after dir|-> ids      pictures side by side (street, three)

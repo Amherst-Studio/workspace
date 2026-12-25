@@ -32,6 +32,7 @@ Sixty houses were looked at from the street and in three-quarter view (`tune` in
 - `engine/period.py` (new): everything that depends on the year. `Look(b)` holds the year, the era and a random generator per purpose, seeded by id and purpose. The same house always comes out the same, and changing one choice does not shift another.
 - `engine/detail.py` (new): the drawn parts, as plain triangles in the shell: garage doors, gutters, vents, louvres, chimneys, cellar windows, shutters, entrances, cornice returns. No new textures.
 - `engine/compile.py`: joins roof parts, places chimneys, entrances, vents and cellar windows where nothing is in the way, gives a ranch front one large window, keeps windows out of a wing's roof, and colours a garage or shed like its house in three cases of four.
+- Chimneys end at least two feet above every roof within ten feet, the rule of the building codes.
 - `engine/walls.py`, `engine/roofs.py`: only new options. Their defaults are as before, because landmark scripts use them.
 - `styles/`: new `georgian`, `antique`, `dutch_colonial` and `saltbox`, which are variants of `colonial.py` (`KINDS`). The other house styles take colours, roof, foundation, sash and trim from `period`.
 - A house without a style in the record (1,380) got a colonial or a ranch by height alone. With a measured roof it now gets the style that fits its eaves, pitch and the age of its neighbours (`looks_like`).
@@ -57,7 +58,24 @@ To change how common something is, edit the weights in `engine/period.py`.
 
 ## Limits and results
 
-Pending: the compile of all houses is still running, and the figures come from it.
+Measured on the frozen kit from before the work and the kit now, on a cloud machine. The game itself was not run.
+
+| Limit | Allowed | Result |
+|---|---|---|
+| Near house, median triangles, shell only (7,574 houses) | +25 % | 650 → 782, +20.3 % |
+| Near house with its kit pieces | +25 % | 5,662 → 5,023, −11.3 % |
+| Far version, median | no rise | 161 → 160; all far shells together −1.0 % |
+| New textures | 4 of 1024 px | none |
+| Compile time (301 buildings, two runs each) | 1.5 × | 1.13 × |
+| `test_roofs.py`, `test_walls.py` | pass | 0 failed |
+| Match with the scan, 200 houses | none worse by more than 2 points | worst −2.0; median .830 → .830, mean .763 → .765 |
+| All 12,033 buildings | | 0 failed to compile |
+
+The far limit holds for the median and the sum, not for every single house: 1,850 have more far triangles than before (67 of them by more than 40), 4,715 have fewer.
+
+`lib/check.py` over all 12,033 shells fails 52, as many as before: six were cured and six are new. Five of the new ones are ends of an eave board at the joint between two parts of one house (ma-109730_899417, ma-110244_900450, ma-110634_901508, ma-110970_904452, ma-111591_898372); one is a 10 m² shed (toa-16398).
+
+Pictures before and after are in `town/review/houses/`: `holdout-*.jpg` are 60 homes first seen when the work was finished, `tuning-*.jpg` the 60 looked at while working. Judged by eye, ranches, capes and colonials gain most, raised ranches and farmhouses moderately, contemporaries least.
 
 ## Tools
 
@@ -67,7 +85,7 @@ cloud/houses_gate.sh <shells before> <shells after>   compiles tune and scan sam
 cloud/houses_sheets.sh <shells> <pictures> tune       pictures; then: ./run.sh py cloud/houses.py sheet ...
 ```
 
-`cloud/houses_samples.json` holds three samples: `tune` (60, looked at while working), `check` (60 others, first looked at when everything was finished) and `scan` (200 for the match with the scan). `cloud/houses_render.py` reads the grey detail textures as plain values, as the game does. `lib/preview.py` reads them as colours, which makes walls darker and stronger than in the game.
+`cloud/houses_samples.json` holds four samples: `tune` (60, looked at while working), `check` (60 others), `scan` (200 for the match with the scan) and `final` (60). `check` was meant as the last look, but it showed two faults that were then repaired (split levels whose front door had left the street side, chimneys barely above the ridge). It counts as used, so `final` was drawn afterwards with a fixed seed and nothing was changed after looking at it. `cloud/houses_render.py` reads the grey detail textures as plain values, as the game does. `lib/preview.py` reads them as colours, which makes walls darker and stronger than in the game.
 
 ## Sources
 
@@ -80,4 +98,8 @@ Text only; no pictures were copied.
 
 ## Open
 
-Pending: written after the hold-out sample has been looked at.
+- Contemporaries changed mostly in colour, trim and doors. Their window patterns are still alike.
+- Very long buildings without a style in the record (barns, halls and greenhouses entered as houses) still look like barracks with rows of windows.
+- Some undated or altered houses get a style that fits the record but not the look of the measured shape, for example a "Dutch Colonial" whose measured roof is a plain gable.
+- No garrison overhang, and the wall behind a window is still flat; depth comes from the kit pieces and the drawn boards.
+- A photograph or a walk past would settle colours, chimneys and entrances. The records cannot.
