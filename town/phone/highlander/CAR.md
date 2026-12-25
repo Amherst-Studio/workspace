@@ -15,3 +15,19 @@ Seen in the picture:
 Not seen, so taken from public pictures of the type: back, left side, interior, roof. The owner may send more.
 
 The licence plate is Massachusetts style with a made-up number, never the one in the picture.
+
+## Interior, from the owner's second picture
+(From the middle of the back seat, looking forward, bright day; stays out of git because people are in it. This is the view the player has on most rides, so it counts most.)
+
+- Dashboard light silver-grey in two tones: dark soft top, silver band across, lighter grey below; a **"TRD" emblem** with its red mark stuck on the silver band before the passenger
+- Centre stack: a silver frame widening upward, two tall dark air vents left and right, small display on top with a button on each side; **reddish-brown glossy burl wood** panel with the climate control (two big round knobs, small display, rows of buttons)
+- Radio: not the original but a single-height **aftermarket set with bright blue light**, an open dark tray below it; a **red cable** plugged into its front and hanging down to the console
+- Gear lever on the lower part of the stack: black leather boot and knob in a burl wood plate, letters P R N D 3 2 L, a round 12-volt socket on each side; cup holder with a dark drinking bottle
+- Steering wheel dark grey, four spokes, leather worn shiny, maker's badge, stalks; two large round dials in a silver surround, a red tag on the key
+- Phone holder with a suction cup at the left of the windscreen, a second small holder at the left vent
+- Windscreen with a strong turquoise band at the top; inspection sticker in the lower right corner; dark mirror with a small green compass letter at its right
+- Large open sunroof with a black frame; light grey cloth roof lining; overhead console with two lamps, switches and a glasses box; two grey sun visors with yellow and white warning labels; grab handle on the right
+- Door card grey with a wood panel, window switches, chrome handle
+- Seats grey leather, a little shiny, with seams; rounded shoulders seen from behind
+
+Not seen: back seats, boot, dials from close, driver's door card.
