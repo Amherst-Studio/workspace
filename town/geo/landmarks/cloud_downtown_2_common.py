@@ -278,7 +278,7 @@ def stack(m,u,v,z0,z1,w=.8,d=.6,lod=0,color='#8a4f3f',pots=1):
 
 def trimmed(f,L,ops,color=WHITE,z0=.5,corner=True):
     """Corner boards and a water table board for a clapboard wall."""
-    a,b=f.ends;t0,t1=at(f.top,0)-.02,at(f.top,L,False)-.02;l0,l1=max(z0,at(f.low,0)),max(z0,at(f.low,L,False))
+    a,b=f.ends;w=min(.16,L/3);t0,t1=min(at(f.top,0),at(f.top,w))-.03,min(at(f.top,L,False),at(f.top,L-w,False))-.03;l0,l1=max(z0,at(f.low,0)),max(z0,at(f.low,L,False))
     if corner:
         if t0>l0+.3 and not f.seam[0]:bx(f,a+.002,a+.13,0,.03,l0,t0,color,'wood','bdu')
         if t1>l1+.3 and not f.seam[1]:bx(f,b-.13,b-.002,0,.03,l1,t1,color,'wood','bdu')
