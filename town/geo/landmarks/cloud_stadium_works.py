@@ -1,14 +1,14 @@
 """Long brick hall with a curved roof and truck bays, off South Pleasant Street, Amherst (toa-16244).
 
-READ (public pages, text only): by its place it is the town's public works building. That began as a trolley barn of 1916 (one page
+READ (public pages, text only): its place fits the town's public works building. That began as a trolley barn of 1916 (one page
  says 1917), was changed in the 1940s, is of brick with cracks in the masonry, and has a metal building joined to it with five
  double-wide bays for ten trucks. Still in use in 2026 while a new one is planned. The record has no name, year or use.
 MEASURED (2015 public laser scan): curved roof over the middle, 9.95 m at the top and 6.0 to 5.8 m at its edges; lower roof along the
  whole south side, 5.7 to 3.8 m; lower roof on the north side, 55 m long, 6.0 to 3.9 m; the ground.
 MEASURED (record): the outline.
-INFERRED: the name of the use, from the place; the north strip is the metal building with the five double bays, because its length fits
+INFERRED: that this is the public works building (from the place only); the north strip is the metal building with the five double bays, because its length fits
  five of them; bowed timber or steel trusses under the curved roof.
-INVENTED: all windows, doors and their places, colours, lamps, bollards, meters, roof fans. No signs or names.
+INVENTED: all windows, doors and their places, colours, lamps, bollards, meters, the chimney, roof fans, pipes and roof unit. No signs or names.
 """
 import os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

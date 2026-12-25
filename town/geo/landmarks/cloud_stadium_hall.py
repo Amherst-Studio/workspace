@@ -7,7 +7,7 @@ MEASURED (2015 public laser scan): one gable roof 78 m long, 8.4 m at the ridge,
  runs on over the lean-to on the west side down to 3.6 m; seven small raised vents along the ridge, about 11 m apart; the ground.
 MEASURED (record): the outline. The low building that touches the east side is a record of its own and is not drawn.
 INFERRED: a steel-clad riding hall or livestock barn of the usual kind, from its size, slope, place and vents.
-INVENTED: cladding, colours, light strips under the eaves, all doors and windows, posts, lamps. No signs or names.
+INVENTED: cladding, colours, light strips under the eaves, all doors and windows, the rails beside the lean-to, lamps. No signs or names.
 """
 import os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

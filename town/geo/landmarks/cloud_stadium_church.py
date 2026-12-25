@@ -7,7 +7,7 @@ MEASURED (2015 public laser scan): two crossed roofs as steep as 45 degrees, rid
  slope easing near the edge; west wing, ridge 8.85 m, eaves 3.4 m; flat strip 3.4 m along its south side; the ground.
 MEASURED (record): the outline, which is the edge of the roofs; the walls stand 0.35 m behind it.
 INFERRED: the lantern has windows, because it stands over the crossing; clerestory windows between the upper and the lower roofs.
-INVENTED: clapboards and stone foot, colours, all windows and doors, which side the entrances are on, canopies, lamps, meters. No signs,
+INVENTED: clapboards and stone foot, colours, all windows and doors, which side the entrances are on, canopies, lamps, meters, roof units. No signs,
  names or crosses.
 """
 import os,sys
