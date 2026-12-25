@@ -109,3 +109,15 @@ def hatch(m,u,v,z):
 def split(poly,planes,*a,**k):
     """One Body for each separate piece of an outline."""
     return [Body(p,planes,*a,**k) for p in parts(poly)]
+def pyramid(cx,cy,half,deg,eave,rise,**k):
+    """Four-sided roof on a square that is turned by deg; eave is the height at the edge, half the distance to it."""
+    P=[];t0=math.radians(deg)
+    for i in range(4):
+        t=t0+i*math.pi/2;a,b=math.cos(t),math.sin(t);P.append((-rise*a,-rise*b,eave+rise*(half+a*cx+b*cy)))
+    c=[(cx+half*math.sqrt(2)*math.cos(t0+math.pi/4+i*math.pi/2),cy+half*math.sqrt(2)*math.sin(t0+math.pi/4+i*math.pi/2)) for i in range(4)]
+    return Body(c,P,**k)
+def cased(f,ops,color,w=.13,d=.045,slot='stucco'):
+    """Raised plaster frames round windows."""
+    for o in ops:
+        if o.get('door') or o['x1']-o['x0']<.5:continue
+        x0,x1,z0,z1=o['x0'],o['x1'],o['z0'],o['z1'];bx(f,x0-w,x0-.004,0,d,z0,z1,color,slot,'bdu');bx(f,x1+.004,x1+w,0,d,z0,z1,color,slot,'bdu');bx(f,x0-w,x1+w,0,d+.03,z1+.004,z1+.004+w,color,slot,'b');bx(f,x0-w-.03,x1+w+.03,0,d+.05,z0-w*.9,z0-.004,color,slot,'b')
