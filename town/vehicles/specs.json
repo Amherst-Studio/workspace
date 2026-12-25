@@ -55,5 +55,90 @@
    "trail": 0.0639,
    "source": "ISO 4210 city bicycles; 700C x 40 tyre"
   }
+ },
+ "sedan": {
+  "shape": {
+   "length": 4.847,
+   "width": 2.001,
+   "height": 1.437,
+   "wheelbase": 2.8,
+   "track": 1.575,
+   "wheel_radius": 0.335,
+   "tyre_width": 0.215,
+   "seats": 4,
+   "seat_height": 0.5,
+   "ground_clearance": 0.17,
+   "front_axle_y": 1.4,
+   "rear_axle_y": -1.4,
+   "source": "usual mid-size sedans: 4.8 to 4.9 m long, 1.83 to 1.86 m wide without mirrors, 1.45 m high, 2.78 to 2.83 m wheelbase"
+  }
+ },
+ "pickup": {
+  "shape": {
+   "length": 5.684,
+   "width": 2.214,
+   "height": 1.857,
+   "wheelbase": 3.52,
+   "track": 1.68,
+   "wheel_radius": 0.39,
+   "tyre_width": 0.255,
+   "seats": 3,
+   "seat_height": 0.83,
+   "ground_clearance": 0.4,
+   "front_axle_y": 1.76,
+   "rear_axle_y": -1.76,
+   "source": "usual full-size regular cab long bed trucks of the 1990s and 2000s: 5.6 to 5.9 m long, 2.0 m wide without mirrors, 1.85 to 1.92 m high, 3.4 to 3.6 m wheelbase"
+  }
+ },
+ "hatchback": {
+  "shape": {
+   "length": 4.035,
+   "width": 1.817,
+   "height": 1.394,
+   "wheelbase": 2.48,
+   "track": 1.45,
+   "wheel_radius": 0.295,
+   "tyre_width": 0.175,
+   "seats": 4,
+   "seat_height": 0.47,
+   "ground_clearance": 0.17,
+   "front_axle_y": 1.24,
+   "rear_axle_y": -1.24,
+   "source": "usual compacts of the period: 3.9 to 4.1 m long, 1.66 to 1.70 m wide without mirrors, 1.40 m high, 2.45 to 2.50 m wheelbase"
+  }
+ },
+ "suv": {
+  "shape": {
+   "length": 4.696,
+   "width": 2.064,
+   "height": 1.686,
+   "wheelbase": 2.7,
+   "track": 1.6,
+   "wheel_radius": 0.365,
+   "tyre_width": 0.235,
+   "seats": 4,
+   "seat_height": 0.68,
+   "ground_clearance": 0.24,
+   "front_axle_y": 1.35,
+   "rear_axle_y": -1.35,
+   "source": "usual compact and mid-size crossovers: 4.6 to 4.8 m long, 1.83 to 1.88 m wide without mirrors, 1.68 to 1.75 m high, 2.66 to 2.75 m wheelbase"
+  }
+ },
+ "van": {
+  "shape": {
+   "length": 5.947,
+   "width": 2.376,
+   "height": 2.539,
+   "wheelbase": 3.66,
+   "track": 1.74,
+   "wheel_radius": 0.36,
+   "tyre_width": 0.235,
+   "seats": 2,
+   "seat_height": 0.93,
+   "ground_clearance": 0.26,
+   "front_axle_y": 1.83,
+   "rear_axle_y": -1.83,
+   "source": "usual full-size high-roof vans: 5.9 to 6.0 m long, 2.02 to 2.06 m wide without mirrors, 2.5 to 2.7 m high, 3.66 to 3.75 m wheelbase"
+  }
  }
 }

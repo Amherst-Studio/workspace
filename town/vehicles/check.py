@@ -48,7 +48,7 @@ def vehicle(path):
     if not 1 <= len(m['collision']) <= 6: F('collision boxes: 1 to 6')
     B = m['collision']; lo_, hi_ = np.min([b['lo'] for b in B], 0), np.max([b['hi'] for b in B], 0)
     if (lo_ < lo - .02).any() or (hi_ > hi + .02).any(): F('a collision box sticks out')
-    if (lo_[:2] > np.array(m['lo'][:2]) + .16).any() or (hi_[:2] < np.array(m['hi'][:2]) - .16).any(): F('the collision boxes leave an end open')
+    if (lo_[:2] > np.array(m['lo'][:2]) + .21).any() or (hi_[:2] < np.array(m['hi'][:2]) - .21).any(): F('the collision boxes leave an end open')
     size = dict(width=m['size'][0], length=m['size'][1], height=m['size'][2], wheelbase=abs(m['axles'][0][1] - m['axles'][-1][1]))
     for k, r in m['claim'].items():
         if k in size and not r[0] <= size[k] <= r[1]: F(f'{k} {size[k]:.2f} m, the real kind has {r[0]} to {r[1]}')

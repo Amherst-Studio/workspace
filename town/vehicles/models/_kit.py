@@ -17,18 +17,19 @@ def rot(p, c, ax, deg):
     p = np.asarray(p, float) - c; k = unit(ax); a = math.radians(deg); return p * math.cos(a) + np.cross(k, p) * math.sin(a) + np.outer(p @ k, k).reshape(p.shape) * (1 - math.cos(a)) + c
 
 class Vehicle:
+    mesh = Mesh
     def __init__(s, name, what): s.name = name; s.what = what; s.parts = {}; s.lod = [{}, {}, {}]; s.meta = {}; s.part('body')
     def part(s, name, pivot=(0, 0, 0), axis=(1, 0, 0), parent=None, kind='turn', lim=None):
         """kind: fixed, spin (wheels), turn (lim in degrees), slide (lim in metres along the axis). A positive turn follows the right hand round the axis."""
         s.parts[name] = dict(pivot=[round(float(c), 4) for c in pivot], axis=[round(float(c), 5) for c in unit(axis)], parent=None if name == 'body' else parent or 'body', kind='fixed' if name == 'body' else kind, lim=lim)
     def m(s, part, lod):
         assert part in s.parts, part
-        return s.lod[lod].setdefault(part, Mesh(part))
+        return s.lod[lod].setdefault(part, s.mesh(part))
     def save(s, path):
         import json
         d = {}; T = []; order = list(s.parts)
         for i, L in enumerate(s.lod):
-            A = [(order.index(n), L[n].arrays()) for n in order if n in L and L[n].f]; cols = sorted({c for _, a in A for c in a['colors'].tolist()}); id_ = {c: k for k, c in enumerate(cols)}
+            A = [(order.index(n), L[n].arrays()) for n in order if n in L and (L[n].f or getattr(L[n], 'ex', None))]; cols = sorted({c for _, a in A for c in a['colors'].tolist()}); id_ = {c: k for k, c in enumerate(cols)}
             for k in ('pos', 'nrm', 'uv', 'slot'): d[f'{k}{i}'] = np.concatenate([a[k] for _, a in A])
             d[f'color{i}'] = np.concatenate([np.array([id_[c] for c in a['colors'].tolist()], np.uint16)[a['color']] for _, a in A]); d[f'colors{i}'] = np.array(cols); d[f'part{i}'] = np.concatenate([np.full(len(a['pos']), k, np.uint8) for k, a in A]); T.append(len(d[f'pos{i}']) // 3)
         P = d['pos0']; s.meta.update(name=s.name, what=s.what, lods=3, tris=T, lo=[round(float(c), 3) for c in P.min(0)], hi=[round(float(c), 3) for c in P.max(0)], size=[round(float(c), 3) for c in P.max(0) - P.min(0)], parts=s.parts, slots=mesh.SLOTS, lamp_colors={c: k for k, c in LAMP.items()})

@@ -29,7 +29,7 @@ for i, n in enumerate(names):
     for c in chain(n):
         if c in turn:
             p = META['parts'][c]
-            if p['kind'] == 'slide': P[q] += np.array(p['axis']) * turn[c]
+            if p['kind'] == 'slide': P[q] += np.array(p['axis']) * turn[c] + np.array(p.get('out', [0, 0, 0])) * min(1, turn[c] * 20)
             else: P[q] = rot(P[q], np.array(p['pivot']), p['axis'], turn[c]); N_[q] = rot(N_[q], np.zeros(3), p['axis'], turn[c])
 obj(P, N_, z['slot' + L], z['color' + L], z['colors' + L].tolist(), name)
 def moved(p, part):
@@ -80,10 +80,16 @@ for q in opt['views'].split(','):
         if small: rid = [seated(s) for s in META['seats']]; look((R * .85 + .3, R * .85, 1.45), (0, .05, .9), 54)
         else: s = next(s for s in META['seats'] if s.get('driver')); p = moved(s['point'], s.get('part')); look(p + [0, -.12, .70], p + [.12 * (-1 if p[0] > 0 else 1), 1.2, .36], 86)
     elif q == 'cabin': ppl.hide_render = True; rid = [seated(s) for s in META['seats']]; s = META['seats'][0]['point']; look((-R * .9, R * .45, 1.6), (0, s[1], s[2] + .3), 34)
+    elif q == 'open': ppl.hide_render = True; look((-R * .62, R * .30, 1.5), (0, -.1, .7), 50)
+    elif q == 'post': ppl.hide_render = True; s = next(s for s in META['seats'] if s.get('driver')); p = moved(s['point'], s.get('part')); look(p + [.1, -.12, .62], p + [-.42, .7, .1], 60)
+    elif q == 'rail': ppl.hide_render = True; s = next(s for s in META['seats'] if s.get('driver')); p = moved(s['point'], s.get('part')); look(p + [0, -.12, .60], p + [1.0, .35, .85], 60)
     elif q == 'top': ppl.hide_render = True; look((.01, 0, R * 1.6), (0, 0, 0), 44)
     elif q == 'drive': p = np.array(META['wheels'][-1]['centre']); look(p + [.75, .5, .35], p + [0, .22, -.02], 50)
     elif q == 'nose': look((.9, hi[1] + 1.1, 1.2), (0, hi[1] - .3, .75), 50)
+    lamp_ = None
+    if not small and q in ('seat', 'post', 'rail'): lamp_ = bpy.data.objects.new('in', bpy.data.lights.new('in', 'POINT')); lamp_.data.energy = 9; lamp_.data.shadow_soft_size = .25; s = next(s for s in META['seats'] if s.get('driver')); lamp_.location = (0, s['point'][1] - .1, s['point'][2] + .62); sc.collection.objects.link(lamp_)
     sc.render.filepath = f'{tmp}_{q}.png'; files.append(sc.render.filepath); bpy.ops.render.render(write_still=True)
+    if lamp_: bpy.data.objects.remove(lamp_)
     for o in rid: bpy.data.objects.remove(o)
 I = []
 for f in files: im = bpy.data.images.load(f); a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); I.append(a.reshape(h, w, 4)[::-1])

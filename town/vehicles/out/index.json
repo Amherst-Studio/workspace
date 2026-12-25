@@ -40,5 +40,75 @@
    1.821,
    1.041
   ]
+ },
+ "hatchback": {
+  "what": "Old hatchback: small, boxy, black bumpers, five doors. The car of students.",
+  "kind": "car",
+  "tris": [
+   31920,
+   4240,
+   589
+  ],
+  "size": [
+   1.817,
+   4.035,
+   1.394
+  ]
+ },
+ "pickup": {
+  "what": "Work pickup: two doors, a bench for three, a long bed with a tailgate. Plain, a little tired, everywhere in the valley.",
+  "kind": "car",
+  "tris": [
+   30097,
+   3889,
+   543
+  ],
+  "size": [
+   2.214,
+   5.684,
+   1.857
+  ]
+ },
+ "sedan": {
+  "what": "Family sedan: four doors and a trunk, the most common car in town. Base of the taxi and the police car.",
+  "kind": "car",
+  "tris": [
+   34666,
+   4667,
+   585
+  ],
+  "size": [
+   2.001,
+   4.847,
+   1.437
+  ]
+ },
+ "suv": {
+  "what": "Sport utility: tall five-door with roof rails and grey plastic round the wheels. School runs, ski racks, muddy boots.",
+  "kind": "car",
+  "tris": [
+   34771,
+   4663,
+   597
+  ],
+  "size": [
+   2.064,
+   4.696,
+   1.686
+  ]
+ },
+ "van": {
+  "what": "Delivery van: high roof, sliding doors on both sides, barn doors at the back, racks and parcels inside. Invented courier livery.",
+  "kind": "car",
+  "tris": [
+   31088,
+   3860,
+   541
+  ],
+  "size": [
+   2.376,
+   5.947,
+   2.539
+  ]
  }
 }
