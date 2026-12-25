@@ -6,6 +6,7 @@ import sys,json,math,struct,zlib
 import numpy as np
 from math import cos,sin,atan2,hypot,sqrt,pi
 HERE=__file__.rsplit('/',1)[0] if '/' in __file__ else '.'
+LOOK=json.load(open(HERE+'/out/life.json'))['look']
 RING=[0,18,-18,40,-40,65,-65,95,-95,130,-130,180]
 clamp=lambda v,a,b:a if v<a else b if v>b else v
 wrap=lambda a:(a+pi)%(2*pi)-pi
@@ -74,7 +75,7 @@ def inputs(i,B,ways,cars,g):
         if k==i or not o['here']:continue
         x,y=o['x']-b['x'],o['y']-b['y'];d=hypot(x,y);f,r=loc(x,y);vf,vr=loc(o['speed']*cos(o['heading'])-b['speed']*C,o['speed']*sin(o['heading'])-b['speed']*S);N.append((d*(1.7 if f<-.2 else 1),d,f,r,vf,vr,o['party']==b['party']))
     N=sorted(N)[:6];N+=[(99,99,0,0,0,0,False)]*(6-len(N))
-    K=[]
+    K=[];inside=stop=False;walk=max(b['pace'],.8);brake=b['speed']**2/7;Q=LOOK
     for c in cars:
         if not c['here']:continue
         x,y=c['x']-b['x'],c['y']-b['y'];d=hypot(x,y);cc,cn=cos(c['heading']),sin(c['heading']);bad=hit=False;gap=6.;tta=0
@@ -82,6 +83,14 @@ def inputs(i,B,ways,cars,g):
             a,e=W.p[cs],W.p[ce];ex,ey=e[0]-a[0],e[1]-a[1];L=max(hypot(ex,ey),.5);ex/=L;ey/=L;ax,ay=a[0]-c['x'],a[1]-c['y'];det=cc*ey-cn*ex
             if abs(det)>=.25:
                 u=(ax*ey-ay*ex)/det;m=(ax*cn-ay*cc)/det;me=b['s']-cs if cross else -dk       # u: metres of the car to the line, m: where on the line, me: where the body is
+                if c['speed']<.6 and u>2.2:tta=25.
+                else:tta=max(u-2.2,0)/max(c['speed'],.5)
+                wide=1.5+clamp(.15*u,0,5)
+                if -wide<m<L+wide and -2.6<u<80 and m-me>-1.2 and tta<14 and tta<25:                   # look: can the lane be crossed before the car comes, or after it has gone?
+                    din=m-me-1.2;tin=max(din,0)/walk;tout=(m-me+1.2)/walk;rear=(u+2.6)/max(c['speed'],.5)
+                    if tta<tout+Q['late'] and rear>tin-Q['early']:
+                        if din<=0:inside=True                                                         # already in that lane: do not stop here
+                        if din<Q['line']+brake or not cross and dk<Q['kerb']+brake:stop=True
                 if -1.5<m<L+1.5 and -2.5<u<80 and m-me>-1.2:
                     hit=True;tta=25. if c['speed']<.6 and u>2.2 else max(u-2.2,0)/max(c['speed'],.5);gap=clamp(tta-max(m-me-1.2,0)/max(b['pace'],.8),-6,6);bad=gap>-1.3 and tta<14
         K.append(((gap if bad else 20+tta if hit else 60+d)+d*.001,d,*loc(x,y),*loc(c['speed']*cc,c['speed']*cn),gap if bad else 6.,bad))
@@ -89,14 +98,14 @@ def inputs(i,B,ways,cars,g):
     I+=[1-t/5 for t in ring]
     for _,d,f,r,vf,vr,fr in N:I+=[f/4,r/4,vf/2,vr/2,clamp(1-d/4,0,1),float(fr)] if d<8 else [0.]*6
     for _,d,f,r,vf,vr,gp,bad in K:I+=[f/20,r/20,vf/10,vr/10,gp/6,float(bad)] if d<45 else [0.]*6
-    return [clamp(v,-3,3) for v in I],dict(near=(nx,ny),wish=wish,ring=ring,people=N,kerb=kerb,gap=min(K[0][6],K[1][6]),danger=danger)
+    return [clamp(v,-3,3) for v in I],dict(near=(nx,ny),wish=wish,ring=ring,people=N,kerb=kerb,gap=min(K[0][6],K[1][6]),danger=danger,halt=stop and not inside)
 
-def network(I,net):
+def network(I,net,halt):
     x=I
     for l,(w,bias) in enumerate(net):
         x=[sum(x[i]*w[i][j] for i in range(len(x)))+bias[j] for j in range(len(bias))]
         if l<len(net)-1:x=[max(v,0.) for v in x]
-    return x[0]*3,x[1]*3,1. if x[2]>0 else 0.
+    return x[0]*3,x[1]*3,1. if x[2]>0 or halt else 0.
 
 def rules(b,r,k):
     want=atan2(r['near'][1],r['near'][0]);v=b['speed'];bend=0.;top=0.;soon=False;lead=9.;stop=False
@@ -116,7 +125,7 @@ def rules(b,r,k):
     if b['stuck']>2.5:w=max(w,.55)
     go=r['wish']>.05
     if go:w=max(w*clamp(1.15-abs(want)*k['slow'],.25,1),min(k['creep'],r['wish'])*(lead>.2))
-    return clamp((w-v)/k['tau'],-3.5,1.8),clamp(k['gain']*wrap(want+clamp(bend,-1.2,1.2)),-3,3),float(r['kerb']<1.4 and r['gap']<k['gap'] or not go)
+    return clamp((w-v)/k['tau'],-3.5,1.8),clamp(k['gain']*wrap(want+clamp(bend,-1.2,1.2)),-3,3),float(r['halt'] or not go)
 
 def step(b,acc,turn,stand,g):
     a=-min(b['speed']/.1,3.5) if stand>.5 else clamp(acc,-3.5,1.8);v=clamp(b['speed']+a*.1,0,3.6);m=1.1+1.7/max(v,.45);w=clamp(turn,-m,m)
@@ -132,8 +141,8 @@ def make():
     for t in range(4000):
         r=getattr(S,'raw',None)
         if t>250 and r is not None:
-            ok=lambda m:np.nonzero(S.move&S.on&(r['left']>8)&m)[0].tolist();G=[ok(S.size==3),ok(S.pau>1),ok(r['cross']),ok((r['kerb']<4)&(S.danger<4)),ok(r['pd'][:,0]<1),ok(S.dw<.6),ok(S.stuck>.2)]
-            if all(G[:4]) and sum(map(bool,G))>=6:break
+            ok=lambda m:np.nonzero(S.move&S.on&(r['left']>8)&m)[0].tolist();G=[ok(S.size==3),ok(S.pau>1),ok(r['cross']),ok((r['kerb']<4)&(S.danger<4)),ok(S.halt),ok(r['pd'][:,0]<1),ok(S.dw<.6),ok(S.stuck>.2)]
+            if all(G[:5]) and sum(map(bool,G))>=6:break
         S.wishes();S.step(*mv(S))
     pick=[]
     for q in G:pick+=[i for i in q if i not in pick][:3]
@@ -150,12 +159,12 @@ def check():
     for q in c['fields']:E['field']=max(E['field'],abs(g.soft(g.Dw,*q['at'])-q['wall']),abs(g.soft(g.Ds,*q['at'])-q['street']))
     for i,w in ways.items():follow(B[i],w)
     for e in c['expect']:
-        b=B[e['body']];I,r=inputs(e['body'],B,ways,c['cars'],g);N=network(I,net);R=rules(b,r,K);A=step(b,*N,g);E['way']=max(E['way'],abs(b['s']-e['s']))
+        b=B[e['body']];I,r=inputs(e['body'],B,ways,c['cars'],g);N=network(I,net,r['halt']);R=rules(b,r,K);A=step(b,*N,g);E['way']=max(E['way'],abs(b['s']-e['s']))
         for n,u,v in(('inputs',I,e['inputs']),('rules',R,e['rules']),('network',N,e['network']),('after',A,e['after'])):
             d=[abs(p-q) for p,q in zip(u,v)]
             if max(d)>5e-3 and bad is None:bad=(e['body'],n,d.index(max(d)),max(d))
             E[n]=max(E[n],max(d))
-    print(len(c['expect']),'bodies; largest differences:',{k:float(f'{v:.1e}') for k,v in E.items()},bad or '');return max(E.values())<5e-3
+    print(len(c['expect']),'bodies; largest differences:',{k:float(f'{v:.1e}') for k,v in E.items()},bad or '');print('of these waiting for a car:',sum(inputs(e['body'],B,ways,c['cars'],g)[1]['halt'] for e in c['expect']));return max(E.values())<5e-3
 if __name__=='__main__':
     if 'make' in sys.argv:make()
     sys.exit(not check())

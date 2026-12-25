@@ -184,7 +184,7 @@ class Life:
         r=p.route;t=s.t;a=None;d=0.;n=None
         if r.n-p.s<25 or p.kind in('jogger','dog'):return False
         # the first node at least 4 m ahead
-        q=0.;L=r.links;A,B=t.links[L[0]][:2];n=A if len(L)>1 and B in t.links[L[1]][:2] else (A if len(L)>1 else (A if np.hypot(*(t.N[A]-r.p[0]))<np.hypot(*(t.N[B]-r.p[0])) else B))
+        q=0.;L=r.links;A,B=t.links[L[0]][:2];n=(A if B in t.links[L[1]][:2] else B) if len(L)>1 else (A if np.hypot(*(t.N[A]-r.p[0]))<np.hypot(*(t.N[B]-r.p[0])) else B)
         for i,k in enumerate(L):
             A,B=t.links[k][:2];n=B if n==A else A;q+=t.links[k][5]
             if q>p.s+4 and t.lk[k]!=3:break
