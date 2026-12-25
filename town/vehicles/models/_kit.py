@@ -33,7 +33,9 @@ class Vehicle:
             for k in ('pos', 'nrm', 'uv', 'slot'): d[f'{k}{i}'] = np.concatenate([a[k] for _, a in A])
             d[f'color{i}'] = np.concatenate([np.array([id_[c] for c in a['colors'].tolist()], np.uint16)[a['color']] for _, a in A]); d[f'colors{i}'] = np.array(cols); d[f'part{i}'] = np.concatenate([np.full(len(a['pos']), k, np.uint8) for k, a in A]); T.append(len(d[f'pos{i}']) // 3)
         P = d['pos0']; s.meta.update(name=s.name, what=s.what, lods=3, tris=T, lo=[round(float(c), 3) for c in P.min(0)], hi=[round(float(c), 3) for c in P.max(0)], size=[round(float(c), 3) for c in P.max(0) - P.min(0)], parts=s.parts, slots=mesh.SLOTS, lamp_colors={c: k for k, c in LAMP.items()})
-        d['meta'] = np.array(json.dumps(s.meta)); os.makedirs(os.path.dirname(path), exist_ok=True); np.savez_compressed(path, **d); return s.meta
+        import _age
+        for i in range(3): d[f'age{i}'] = _age.wear(d[f'pos{i}'], d[f'nrm{i}'], d[f'slot{i}'], d[f'part{i}'], order, mesh.SLOTS, s.meta)
+        s.meta.update(ages=_age.AGES, dirt_color=_age.DIRT, rust_color=_age.RUST); d['meta'] = np.array(json.dumps(s.meta)); os.makedirs(os.path.dirname(path), exist_ok=True); np.savez_compressed(path, **d); return s.meta
 
 # ---- shapes
 def quads(m, R, slot, color, smooth=True, close=True, inside=None, flip=None):

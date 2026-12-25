@@ -7,7 +7,7 @@ check = module(D + '/check.py')                                                 
 if __name__ == '__main__':
     F = [f'{D}/models/{a}.py' for a in sys.argv[1:]] or sorted(p for p in glob.glob(D + '/models/*.py') if os.path.basename(p)[0] != '_'); ip = D + '/out/index.json'; sp = D + '/specs.json'; I = json.load(open(ip)) if os.path.exists(ip) else {}; fail = 0
     for p in F:
-        k = module(p); V = k.vehicle(); V.meta['colors'] = [dict(name=n, accent=a, trim=t) for n, a, t in k.COLORS]; V.meta['claim'] = k.CLAIM; out = f'{D}/out/{k.NAME}.npz'; m = V.save(out)
+        k = module(p); V = k.vehicle(); V.meta['colors'] = [dict(name=n, accent=a, trim=t, age=2 if any(w in n for w in ('old', 'tired', 'unfinished', 'faded')) else 1) for n, a, t in k.COLORS]; V.meta['claim'] = k.CLAIM; out = f'{D}/out/{k.NAME}.npz'; m = V.save(out)
         S = json.load(open(sp)) if os.path.exists(sp) else {}; e = S.setdefault(k.NAME, {}); e['shape'] = dict(length=m['size'][1], width=m['size'][0], height=m['size'][2], **V.shape, source=k.CLAIM['source']); json.dump(S, open(sp, 'w'), indent=1)       # job B keeps its own block beside 'shape'
         bad = check.vehicle(out); fail += bool(bad); I[k.NAME] = dict(what=m['what'], kind=m['kind'], tris=m['tris'], size=m['size']); print('FAIL' if bad else 'ok  ', k.NAME, m['tris'], m['size'], *['\n     | ' + b for b in bad])
     json.dump(dict(sorted(I.items())), open(ip, 'w'), indent=1); sys.exit(fail > 0)

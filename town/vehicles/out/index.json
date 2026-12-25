@@ -87,7 +87,7 @@
   "what": "Old hatchback: small, boxy, black bumpers, five doors. The car of students.",
   "kind": "car",
   "tris": [
-   31920,
+   31942,
    4240,
    451
   ],
@@ -111,11 +111,25 @@
    1.278
   ]
  },
+ "muscle": {
+  "what": "Muscle car of the early 1970s: long hood with a scoop, short tail, two doors, four round headlamps, chrome bumpers, stripes. Its shape is our own.",
+  "kind": "car",
+  "tris": [
+   33484,
+   4898,
+   587
+  ],
+  "size": [
+   1.921,
+   4.977,
+   1.319
+  ]
+ },
  "pickup": {
   "what": "Work pickup: two doors, a bench for three, a long bed with a tailgate. Plain, a little tired, everywhere in the valley.",
   "kind": "car",
   "tris": [
-   30097,
+   30119,
    3889,
    454
   ],

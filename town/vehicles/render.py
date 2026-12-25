@@ -1,9 +1,9 @@
-"""Four pictures of a vehicle on one sheet: front, back, side and seat, with a 1.8 m person.   town/geo/run.sh blender ../vehicles/render.py <name> [--color 0] [--lod 0] [--samples 40] [--turn part=deg,part=deg] [--views front,back,side,seat] [--out file]"""
+"""Four pictures of a vehicle on one sheet: front, back, side and seat, with a 1.8 m person.   town/geo/run.sh blender ../vehicles/render.py <name> [--color 0] [--lod 0] [--samples 40] [--age 0..3] [--turn part=deg,part=deg] [--views front,back,side,seat] [--out file]"""
 import bpy, sys, math, json, os, numpy as np, mathutils
 D = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [D + '/models', D + '/../geo/lib']
 from _kit import *
 D = os.path.dirname(os.path.abspath(__file__))                                                                          # the kit has a D of its own
-A = sys.argv[sys.argv.index('--') + 1:]; name = A.pop(0); opt = dict(color='0', lod='0', samples='40', turn='', views='front,back,side,seat', out='', size='1000x700')
+A = sys.argv[sys.argv.index('--') + 1:]; name = A.pop(0); opt = dict(color='0', lod='0', samples='40', turn='', views='front,back,side,seat', out='', size='1000x700', age='')
 while A: k = A.pop(0); opt[k[2:]] = A.pop(0)
 z = np.load(f'{D}/out/{name}.npz', allow_pickle=False); META = json.loads(str(z['meta'])); L = opt['lod']; tint = META['colors'][int(opt['color']) % len(META['colors'])]; ROLE = dict(accent=tint['accent'], trim=tint['trim'], door='#333333', sash='#333333')
 lin = lambda h: [((c / 12.92) if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for c in (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))]
@@ -16,9 +16,13 @@ def mat(slot):
     g = N.nodes.new('ShaderNodeNewGeometry'); tr = N.nodes.new('ShaderNodeBsdfTransparent'); mx = N.nodes.new('ShaderNodeMixShader'); o = N.nodes['Material Output']; last = b.outputs[0]
     if slot == 'glass': gl = N.nodes.new('ShaderNodeMixShader'); t2 = N.nodes.new('ShaderNodeBsdfTransparent'); t2.inputs[0].default_value = (.62, .7, .68, 1); fr = N.nodes.new('ShaderNodeFresnel'); fr.inputs[0].default_value = 1.5; ad = N.nodes.new('ShaderNodeMath'); ad.inputs[1].default_value = .06; N.links.new(fr.outputs[0], ad.inputs[0]); N.links.new(ad.outputs[0], gl.inputs[0]); N.links.new(t2.outputs[0], gl.inputs[1]); gs = N.nodes.new('ShaderNodeBsdfGlossy'); gs.inputs['Roughness'].default_value = .03; N.links.new(gs.outputs[0], gl.inputs[2]); last = gl.outputs[0]
     N.links.new(g.outputs['Backfacing'], mx.inputs[0]); N.links.new(last, mx.inputs[1]); N.links.new(tr.outputs[0], mx.inputs[2]); N.links.new(mx.outputs[0], o.inputs[0]); mats[slot] = m; return m        # back faces are invisible, as in the game
-def obj(pos, nrm, slot, color, colors, name):
+AGE = META['ages'][int(opt['age'])] if opt['age'] else META['ages'][tint['age']]
+def obj(pos, nrm, slot, color, colors, name, age=None):
     n = len(pos) // 3; me = bpy.data.meshes.new(name); me.vertices.add(n * 3); me.vertices.foreach_set('co', (pos + nrm * .0003).astype(np.float32).ravel()); me.loops.add(n * 3); me.loops.foreach_set('vertex_index', np.arange(n * 3)); me.polygons.add(n); me.polygons.foreach_set('loop_start', np.arange(n) * 3); me.polygons.foreach_set('loop_total', np.full(n, 3))
-    C = np.array([lin(ROLE.get(c, c)) for c in colors], np.float32); col = np.ones((n * 3, 4), np.float32); col[:, :3] = C[color]; me.color_attributes.new('c', 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', col.ravel()); u = np.unique(slot)
+    C = np.array([lin(ROLE.get(c, c)) for c in colors], np.float32); col = np.ones((n * 3, 4), np.float32); col[:, :3] = C[color]
+    if age is not None:                                                                                               # as the game's shader should: paint fades, then rust, then dirt
+        a = age / 255.; k = (slot == mesh.SLOTS.index('carpaint'))[:, None] * AGE['fade']; g = col[:, :3].mean(1, keepdims=True) * .75 + .12; c3 = col[:, :3] * (1 - k) + g * k; q = np.clip(a[:, 1:] * AGE['rust'] * 1.2, 0, 1); c3 = c3 * (1 - q) + np.array(lin(META['rust_color'])) * q; q = np.clip(a[:, :1] * AGE['dirt'], 0, .9); col[:, :3] = c3 * (1 - q) + np.array(lin(META['dirt_color'])) * q
+    me.color_attributes.new('c', 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', col.ravel()); u = np.unique(slot)
     for s in u: me.materials.append(mat(mesh.SLOTS[s]))
     me.polygons.foreach_set('material_index', np.searchsorted(u, slot[::3]).astype(np.int32)); me.update(); me.normals_split_custom_set(nrm.tolist()); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); return o
 # ---- the vehicle, with parts turned if asked
@@ -31,7 +35,7 @@ for i, n in enumerate(names):
             p = META['parts'][c]
             if p['kind'] == 'slide': P[q] += np.array(p['axis']) * turn[c] + np.array(p.get('out', [0, 0, 0])) * min(1, turn[c] * 20)
             else: P[q] = rot(P[q], np.array(p['pivot']), p['axis'], turn[c]); N_[q] = rot(N_[q], np.zeros(3), p['axis'], turn[c])
-obj(P, N_, z['slot' + L], z['color' + L], z['colors' + L].tolist(), name)
+obj(P, N_, z['slot' + L], z['color' + L], z['colors' + L].tolist(), name, z['age' + L].astype(np.float32))
 def moved(p, part):
     p = np.array(p, float)
     for c in chain(part or 'body'):

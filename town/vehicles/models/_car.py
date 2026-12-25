@@ -122,7 +122,8 @@ def dashboard(m, C, lod, y1, z, hw, sx=-1, color=DARK, accent=GREY, screen=True)
         for x0, w in ((-hw * .92, .13), (hw * .92 - .13, .13), (-.115, .105), (.01, .105)):                           # air vents
             q = v(x0, y1 - .002 + .06 * (abs(x0 + w / 2) / hw) ** 2, z - .088); m.box(x0, x0 + w, q[1] - .004, q[1] + .03, q[2] - .032, q[2] + .032, 'plastic', '#0b0c0d'); [m.box(x0 + .005, x0 + w - .005, q[1] - .010, q[1] - .004, q[2] + e - .003, q[2] + e + .003, 'plastic', '#3a3d40', 'b') for e in (-.02, -.0067, .0067, .02)]
         if screen: rbox(m, -.105, .105, y1 - .012, y1 + .02, z - .225, z - .13, .006, 'plastic', '#0b0c0d', along='y'); face(m, [v(a, y1 - .0125, b) for a, b in ((-.096, z - .217), (.096, z - .217), (.096, z - .138), (-.096, z - .138))], -Y, 'lamp', '#22424e')
-        else: m.box(-.09, .09, y1 - .006, y1 + .02, z - .185, z - .135, 'plastic', '#0b0c0d'); [rod(m, v(q, y1 - .02, z - .16), v(q, y1, z - .16), .012, 10, 'chrome', STEEL) for q in (-.075, .075)]
+        else:                                                                                                         # an old car has a radio with two knobs, and a clock
+            rbox(m, -.09, .09, y1 - .010, y1 + .02, z - .20, z - .145, .006, 'chrome', '#8d9194', along='y'); face(m, [v(a, y1 - .0105, b) for a, b in ((-.05, z - .19), (.05, z - .19), (.05, z - .155), (-.05, z - .155))], -Y, 'lamp', '#3a3a26'); [turned(m, v(a, y1 - .008, z - .172), [(0, .013), (.022, .011), (.022, 0)], 10, 'chrome', '#c3c8cb', axis=-Y, inside=(0, 0)) for a in (-.072, .072)]
         for q in (-.07, 0, .07): rod(m, v(q, y1 - .004, z - .262), v(q, y1 + .03, z - .262), .019, 14, 'plastic', '#3a3d40')
         gx = -dx; face(m, [v(gx + a, y1 + .018 + (.045 if b < -.2 else .0) - .006, z + b) for a, b in ((-.19, -.285), (.19, -.285), (.19, -.15), (-.19, -.15))], v(0, -1, -.1), 'plastic', accent); m.box(gx - .03, gx + .03, y1 + .004, y1 + .012, z - .178, z - .165, 'plastic', BLACK, 'b')
 def console(m, C, lod, y0, y1, z0, z1, lever='auto', w=.11, color=DARK):
@@ -334,7 +335,7 @@ def cabin(K, lod):
     face(b, [v(-hx, y1, zf), v(hx, y1, zf), v(hx, y1 + .02, hb - .02), v(-hx, y1 + .02, hb - .02)], -Y, 'fabric', '#1b1c1e')
     dash = C['dash']; dashboard(b, C, lod, dash[0], dash[1], hx - .035, color=tr, screen=C.get('screen', True), accent=C.get('dash_accent', GREY)); K.axis = steering(K.V, C, lod, C['wheel_at'], C.get('wheel_r', .185), C.get('tilt', 24)); pedals(b, C, lod, y1 - .14, zf)
     if C.get('console'): console(b, C, lod, *C['console'], color=tr)
-    for s in C['seats']: seat(b, *s[1:5], lod, cl, bench=s[5] == 'bench', back=C.get('seatback', .60), rec=s[6] if len(s) > 6 else 24)
+    for s in C['seats']: seat(b, *s[1:5], lod, cl, bench=s[5] == 'bench', back=C.get('seatback', .60), rec=s[6] if len(s) > 6 else 24, head=s[5] != 'bench' or C.get('rear_heads', True))
     if lod: return
     rod(b, v(0, y1 - .02, zf + .0), v(0, y0 + .1, zf + .0), .11, 10, 'fabric', fl)                                    # tunnel
     ax = C['axles']

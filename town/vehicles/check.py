@@ -3,7 +3,7 @@ import sys, os, glob, json
 import numpy as np
 D = os.path.dirname(os.path.abspath(__file__))
 BUDGET = dict(bicycle=(9000, 1500, 200), motorcycle=(18000, 3000, 300), scooter=(18000, 3000, 300), car=(35000, 5000, 600), bus=(45000, 7000, 900), truck=(45000, 7000, 900))
-NEED = 'kind wheels axles steering seats handholds footpoints door_side passengers lamps plate exhaust collision crumple parts slots colors claim'.split()
+NEED = 'kind wheels axles steering seats handholds footpoints door_side passengers lamps plate exhaust collision crumple parts slots colors ages claim'.split()
 def vehicle(path):
     z = np.load(path, allow_pickle=False); m = json.loads(str(z['meta'])); bad = []; F = bad.append; N = list(m['parts']); L = []
     for k in NEED:
@@ -14,6 +14,7 @@ def vehicle(path):
         if len(P) > b: F(f'level {i}: {len(P)} triangles, limit {b}')
         if not np.isfinite(P).all() or not np.isfinite(n).all(): F(f'level {i}: broken numbers')
         if abs(np.linalg.norm(n, axis=2) - 1).max() > .01: F(f'level {i}: {int((abs(np.linalg.norm(n, axis=2) - 1) > .01).sum())} normals not of length 1')
+        if z[f'age{i}'].shape != (len(P) * 3, 2): F(f'level {i}: dirt and rust missing')
         g = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); a = np.linalg.norm(g, axis=1) / 2; ok = a > 1e-9; w = (g[ok] / (2 * a[ok])[:, None] * n[ok].mean(1)).sum(1)
         if (w < .2).sum(): F(f'level {i}: {int((w < .2).sum())} faces whose normals point the other way')
         if (~ok).sum() > len(P) * .002: F(f'level {i}: {int((~ok).sum())} triangles without area')
