@@ -68,8 +68,8 @@ def save(name, x):
     v = [q * k for q in v]
     # the loudness is measured on what is in the file: soft steps stay softer than hard ones within a set
     level = snd.lufs(np.tile(v[0], 2)) if loop else 10 * np.log10(np.mean([10 ** (snd.moment(q) / 10) for q in v]))
-    file = name.replace('/', '_') + '.wav'
-    snd.write_wav(os.path.join(BANK, file), np.concatenate(v))
+    file = name.replace('/', '_') + '.flac'
+    snd.write(os.path.join(BANK, file), np.concatenate(v))
     at = np.cumsum([0] + [len(q) for q in v])
     return name, {'file': file, 'loop': loop, 'lufs': round(float(level), 2), 'at': [int(q) for a, b in zip(at, map(len, v)) for q in (a, b)]}
 

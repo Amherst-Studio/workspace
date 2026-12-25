@@ -7,7 +7,7 @@ The game repository could be read, so names below are the game's own. Nothing th
 | From | To | Note |
 |---|---|---|
 | `csharp/*.cs` (not the `.csproj`) | `Assets/Amherst/TownSound/` | C# 9, no Unity types, namespace `Amherst.TownSound`. `EngineVoice`, `RoadVoice`, `Dsp` and `Ground` exist there and in the game; the namespaces keep them apart |
-| `bank/*.wav`, `bank/bank.json` | `Assets/StreamingAssets/Sound/bank/` | read as bytes, so no import setting can change a loop. 54 MB on disk and in memory |
+| `bank/*.flac`, `bank/bank.json` | `Assets/StreamingAssets/Sound/bank/` | read as bytes, so no import setting can change a loop. 28 MB on disk, 54 MB in memory |
 | `mix.json`, `map.json`, `reverb.json` | `Assets/StreamingAssets/Sound/` | text |
 
 Set **Project Settings > Audio > System Sample Rate to 48000** (it is 0 now, meaning whatever the device has). All synths and files here are 48 kHz.
@@ -77,7 +77,7 @@ namespace Amherst
     {
         readonly T.Director d;readonly T.Gears[] gears=new T.Gears[48];readonly float[] was=new float[48];readonly int[] who=new int[48];
         static readonly string[] places=System.Enum.GetNames(typeof(Valley.District));
-        // Reads 54 MB: call it on a worker thread behind the loading card, then set MixBus.town=audio.Mixer.
+        // Reads 28 MB and unpacks it to 54 MB (one second): call it on a worker thread behind the loading card, then set MixBus.town=audio.Mixer.
         public TownAudio(string folder){
             string Text(string f)=>File.ReadAllText(Path.Combine(folder,f));
             var bank=new T.Bank(Text("bank/bank.json"),Text("mix.json"),f=>File.ReadAllBytes(Path.Combine(folder,"bank",f)));

@@ -3,6 +3,7 @@
 Runs the C# tool (scenes, probes, bench), then looks at the bank, the scenes, the reverbs, the engines and the map.
 Prints one line per check, writes review/checks.json and exits with 1 if one fails. src/pictures.py draws what was heard.
 """
+import hashlib
 import json
 import math
 import os
@@ -83,7 +84,7 @@ def like(a, b):
 
 def bank_one(item):
     name, m = item
-    x = snd.read_wav(os.path.join(BANK, m['file']))
+    x = snd.read(os.path.join(BANK, m['file']))
     v = [x[a:a + n] for a, n in zip(m['at'][::2], m['at'][1::2])]
     o = {'name': name, 'loop': m['loop'], 'count': len(v), 'peak': db(true_peak(x)), 'flat': int((np.abs(x) > 0.985).sum()), 'dc': db(abs(x.mean())), 'whole': sum(map(len, v)) == len(x)}
     if m['loop']:
@@ -240,8 +241,11 @@ def main():
     ogg = [os.path.join(HOME, 'scenes', f) for f in os.listdir(os.path.join(HOME, 'scenes')) if f.endswith('.ogg')]
     a, b = sum(map(os.path.getsize, files)) / 1e6, sum(map(os.path.getsize, ogg)) / 1e6
     say('size', a + b <= 60, f'{len(files)} files in the bank {a:.1f} MB + {len(ogg)} scenes {b:.1f} MB = {a + b:.1f} of 60 MB')
-    stray = set(f for f in os.listdir(BANK) if f.endswith('.wav')) - {m['file'] for m in bank.values()}
+    stray = set(f for f in os.listdir(BANK) if f.endswith('.flac')) - {m['file'] for m in bank.values()}
     say('files', not stray and all(s['whole'] for s in S), f'48 kHz, 16 bit, mono; every sample belongs to a variant; {len(stray)} files without an entry')
+    got = {l.split()[0]: l.split()[1:] for l in open(os.path.join(WAV, 'files.txt')) if '.flac' in l}
+    wrong = [m['file'] for m in bank.values() if got.get(m['file'], ['', ''])[1] != hashlib.md5(snd.pcm(os.path.join(BANK, m['file'])).tobytes()).hexdigest()]
+    say('the core reads every file exactly', not wrong, f"{len(got)} FLAC files, every sample the same as ffmpeg reads; {len(wrong)} differ")
     q = max(S, key=lambda s: s['peak'])
     say('no clipping in the bank', q['peak'] < -0.1 and not any(s['flat'] for s in S), f"highest true peak {q['peak']:.2f} dB ({q['name']}), no sample at full scale")
     say('no DC', max(s['dc'] for s in S) < -45, f"worst {max(s['dc'] for s in S):.0f} dB")

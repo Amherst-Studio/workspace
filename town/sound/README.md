@@ -10,7 +10,7 @@ Everything one hears in Amherst and Hadley on an autumn day, made by the code in
 
 | File | What it is |
 |---|---|
-| `bank/` | 166 sounds in 48 kHz, 16 bit, mono WAV (54.5 MB), and `bank.json` with loops, variants and loudness |
+| `bank/` | 166 sounds in 48 kHz, 16 bit, mono FLAC (28 MB, lossless), and `bank.json` with loops, variants and loudness |
 | `scenes/` | ten minutes to listen to, one per scene, OGG stereo (5.1 MB) |
 | `mix.json`, `map.json`, `reverb.json` | levels and rules; 247 areas, 197 places, 112 lines; eight spaces |
 | `csharp/` | the core for the game: C# 9, no Unity types. Mixer, director, engine, tyres, reverb |

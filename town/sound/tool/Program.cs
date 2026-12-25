@@ -12,6 +12,7 @@ using Amherst.TownSound;
 // scenes [names]             the proof scenes into ../wav, with a log of what played
 // probes                     a click in every reverb and a sweep of every engine, into ../wav
 // bench                      cost and memory per block
+// files                      what the core reads out of each file of the bank, as a checksum, and how long all of them take
 static class Tools{public static Director NewDirector(World w)=>Program.NewDirector(w);}
 static class Program
 {
@@ -32,6 +33,7 @@ static class Program
             case "scenes":return RunScenes(a.Skip(1).ToArray());
             case "bench":return Bench();
             case "probes":return Probes();
+            case "files":return Files();
             default:Console.WriteLine("engines | scenes | probes | bench");return 1;
         }
     }
@@ -55,6 +57,14 @@ static class Program
             Console.WriteLine(stage.Summary());
         });
         return 0;
+    }
+    static int Files(){
+        var text=new StringBuilder();double ms=0;using var md5=System.Security.Cryptography.MD5.Create();
+        foreach(var path in Directory.GetFiles(Path.Combine(Root,"bank"),"*.flac").OrderBy(p=>p,StringComparer.Ordinal)){
+            var b=File.ReadAllBytes(path);var watch=Stopwatch.StartNew();var x=Flac.Read(b);ms+=watch.Elapsed.TotalMilliseconds;
+            text.Append(Path.GetFileName(path)+" "+x.Length+" "+Convert.ToHexString(md5.ComputeHash(System.Runtime.InteropServices.MemoryMarshal.AsBytes(x.AsSpan()).ToArray())).ToLowerInvariant()+"\n");
+        }
+        File.WriteAllText(Path.Combine(Root,"wav","files.txt"),text+"ms "+ms.ToString("F0",CultureInfo.InvariantCulture)+"\n");Console.WriteLine($"{ms:F0} ms");return 0;
     }
     static void Raw(string name,List<float> l,List<float> r){var x=new float[l.Count*2];for(int i=0;i<l.Count;i++){x[2*i]=l[i];x[2*i+1]=r[i];}var b=new byte[x.Length*4];Buffer.BlockCopy(x,0,b,0,b.Length);File.WriteAllBytes(Path.Combine(Root,"wav",name+".f32"),b);}
     static int Probes(){
