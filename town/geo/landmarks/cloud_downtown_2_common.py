@@ -100,7 +100,8 @@ def roof(m,bodies,lod,soffit=True):
                 m.poly([(*a,z(*a)-b.thick),(*c,z(*c)-b.thick),(*c,z(*c)),(*a,z(*a))],'wood',b.trim)
         if soffit and b.own is not None and (not lod or b.own.area<.1):
             s_=g.difference(b.own.buffer(-.01))
-            if s_.area>.05:flat(m,s_,lambda u,v:z(u,v)-b.thick,'wood',b.trim,up=False)
+            if s_.area>.05:                                               # porch ceilings with a house corner in them are cut into clean triangles
+                for t in ([q_ for p_ in parts(s_) for q_ in shp.constrained_delaunay_triangles(p_.simplify(.005)).geoms if q_.area>1e-4] if b.own.area<.1 else [s_]):flat(m,t,lambda u,v:z(u,v)-b.thick,'wood',b.trim,up=False)
 
 def profile(bodies,p0,p1,off=0.):
     """Roof height along a wall: [(x, z)], exact at every bend. None where no body covers it."""
