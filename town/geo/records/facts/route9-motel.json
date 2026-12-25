@@ -1,0 +1,30 @@
+{
+ "id": "ma-113990_901591",
+ "name": "Motel on Route 9, Hadley (a Howard Johnson until 2025, now extended-stay lodging)",
+ "looked_up": "2026-12-25",
+ "old_model": "Cream plaster over a red brick base, brown shingled roof edges, dark shingles on the long wing, small windows with air conditioners, a canopy on the east side of the lobby that was in truth the crown of a tree.",
+ "new_model": "Pinkish-tan brick with flat piers and recessed panels, ribbed dark metal on all sloping roofs, white flat roofs, the big drive-in canopy on the north side, and open balconies between plum-coloured cross walls on the long wing.",
+ "features": {
+  "heights and roof shapes": {"basis": "measured", "source": "laser scan 2015"},
+  "drive-in canopy: place, 10.5 m square, eaves 6.3 m, rim 8.0 m, sunken middle": {"basis": "measured", "source": "laser scan 2015; aerials 2021, 2023"},
+  "canopy: brick posts and beams, ribbed metal hip": {"basis": "seen", "source": "P1"},
+  "north wing: brick colour, piers, recessed panels, tall dark windows": {"basis": "seen", "source": "P1", "note": "the number of bays is counted roughly: the canopy hides part of the wall"},
+  "north wing, east end: two tall windows a floor": {"basis": "seen", "source": "P1, P2"},
+  "lobby: one storey, brick, metal hip, dark windows": {"basis": "seen", "source": "P1, P2"},
+  "door hood under the canopy": {"basis": "seen", "source": "P1"},
+  "long wing, east side, north half: eight balcony bays, white rails, glass doors, lamps, plum walls": {"basis": "seen", "source": "P2"},
+  "middle part of the long wing: dark red brick": {"basis": "seen", "source": "P2, the edge of it only"},
+  "white roofs": {"basis": "seen", "source": "aerials 2021, 2023"},
+  "long wing, west side and south half": {"basis": "inferred", "source": "same rooms, same eaves"},
+  "north wing, west and south windows": {"basis": "inferred", "source": "P2 shows few and narrow windows on the south"},
+  "balcony depth 1.35 m": {"basis": "inferred", "source": "P2"},
+  "south end of the long wing, small west door canopy": {"basis": "guessed"}
+ },
+ "sources": {
+  "P1": "https://amherstbulletin.com/2025/07/15/howard-johnson-hotel-in-hadley-under-new-ownership-transitioning-to-extended-stay-lodging-62179066/ (captioned picture of the front, taken 2021; looked at, not copied)",
+  "P2": "https://www.gazettenet.com/Prominent-aging-Hadley-hotel-could-be-razed-to-make-way-for-office-building-43112384 (captioned picture of the east side, 2021; looked at, not copied)",
+  "aerials": "MassGIS / USGS orthophotos 2021 and 2023",
+  "laser scan 2015": "town/geo/scan/ma-113990_901591.npz"
+ },
+ "for_the_owner": ["What does the sign say today? The letters on the pictures belong to the former name, so the model has none.", "Has the brick been painted since the change of 2025?"]
+}
