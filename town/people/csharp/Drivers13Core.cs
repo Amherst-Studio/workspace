@@ -134,7 +134,6 @@ namespace Amherst
         }
         /// Somebody has claimed a way on from lane t: nobody may come before that car now.
         bool Promised(int i, int t) { for (int j = 0; j < N; j++) if (j != i && here[j] && !foreign[j]) for (int k = at[j]; k + 1 < claimTo[j]; k++) if (way[j * Way + k] == t) return true; return false; }
-        /// For the test: a claim nobody holds.
         /// For the tests: a claim on a way that nobody is on any more.
         public string Lost() { for (int c = 0; c < claimHead.Length; c++) for (int e = claimHead[c]; e >= 0; e = claimNext[e]) { int i = claimCar[e], k = claimAt[e]; if (!here[i] || way[i * Way + k] != c || claim[i * Way + k] == 0 || k >= claimTo[i] && k >= at[i]) return $"way {c} slot {i} at {at[i]} claimAt {k} claimTo {claimTo[i]} number {claim[i * Way + k]} here {here[i]} way there {way[i * Way + k]}"; } return null; }
         void Drop(int i, int k) { int b = i * Way; for (int m = k + 1; m < claimTo[i]; m++) if (claim[b + m] > 0) Unclaim(i, m); if (claimTo[i] > k + 1) claimTo[i] = k + 1; }
@@ -189,8 +188,8 @@ namespace Amherst
         {
             int e = roads.a[lane]; float mph = roads.mph[e]; if (roads.school[e] && (hourNow > 7.5f && hourNow < 8.7f || hourNow > 14 && hourNow < 15.5f)) mph = Math.Min(mph, 20); float top = mph * .44704f; if (roads.lanes[e] == 1 && !roads.oneWay[e] && roads.half[e] < 3) top = Math.Min(top, 8); return Math.Min(top * Math.Min(hurry[i], 1), roads.vehicle[kindOf[i]].top);
         }
-        /// Three crossings in a row are hardly ever empty at the same moment. Who has waited long and has the turn at all of them starts when the near ones are empty:
-        /// at the far one he is there only seconds later, and stops for whoever is still on it.
+        /// Three crossings in a row are hardly ever empty at the same moment. Those who have waited long and have the turn at all of them start when the near ones are empty:
+        /// at the far one they are there only seconds later, and stop for whoever is still on it.
         bool FarTurn(int i, int c, float d) { return d > 12 && wait[i] > 2 * Patience && crossTurn[c] > 0; }
         /// People on a crossing right behind the junction that begins at place k of the way: who goes in now would stand in the junction, or on its first crossing.
         bool Blocked(int i, int k, float far)

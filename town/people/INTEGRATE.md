@@ -5,19 +5,8 @@ decides. Over 200 simulated minutes the network had nearly half the near misses 
 calmer turns, but bumps were not clearly fewer (0.34 against 0.49 per km, within the noise) and it left 8 people stuck for more than 8 seconds, the rules none.
 Full table: `review/comparison.txt`.
 
-**Cars.** Tried with a copy of the game's drivers of today (`csharp/Test/DriversToday.cs`), 60 unseen scenes of 10 minutes per area, 96 people, the simple rules:
-
-| | as first delivered | now |
-|---|---|---|
-| touches of a moving car per 1,000 crossings, downtown / campus | 5.8 / 5.1 | 0.4 / 0.4 |
-| the same per person-hour | 0.19 / 0.12 | 0.01 / 0.01 |
-| people who walked through a standing car | 2,111 / 600 | 6 / 15 |
-| standing at the kerb for a car, s per person-hour | 8 / 14 | 64 / 98 |
-| standing in the street for a car, s per person-hour | 3 / 7 | 24 / 48 |
-| wait at a kerb, median and worst, s | 1.0, 24 / 1.9, 109 | 2.2, 429 / 5.3, 467 |
-| speed of the people, m/s | 1.11 / 1.23 | 1.08 / 1.18 |
-
-The long waits are the price, and the worst ones happen where cars jam on a crossing: see "What the drivers must do". Full output: `review/cars.txt`.
+**Cars.** The drivers are a part of their own now: [`DRIVERS.md`](DRIVERS.md), with the measures for both together (`review/cars.txt`). Use them; the long waits at the
+kerb that the people had with the game's drivers of today (worst 504 s) are gone with them (worst 54 s).
 
 **The C# is ready: `csharp/People13Core.cs`**, next section. The rest of this page says what it does. `port.py` is the same body step in plain Python loops and `life.py` the day.
 Where this page and the code differ, the code is right.
@@ -50,6 +39,8 @@ for (int i = 0; i < World13.People; i++) {
 - **One world**: people are 0..95 and cars 96..159 of the same `Mover13`: x, y, heading, speed, length, width, id, role, intent, here. People write their intent (Go, Wait, StepOut, Cross, Stop). Cars may write theirs: **a car with `Yield` is trusted**, people walk in front of it without waiting for it to stand.
 - **Room for the drivers**: cars are plain records in the same arrays, so a driver step can run right after `Step` on the same `World13`, reading `now` and writing the car half. The people never write that half.
 - **Clock**: the town clock decides opening hours and stays; pauses, chats and walking run in real seconds. After a jump of the clock by more than some minutes call `Start()` (0.1 to 0.3 s, may run in the background while no step runs).
+- **In and out of cars**: `FromCar(x, y)` lets somebody get out there and walk on, `ToCar(x, y, bay)` sends somebody from a house nearby; `gotIn` has the bays whose driver has arrived. `Drivers13Core` calls them.
+- **Who circles** round a sharp turn of the way without getting farther goes on to the point after it.
 - **Planning** in slices never changes what happens: ten minutes are the same to the last bit with small slices, large ones or none. What is not finished within the second is finished at the start of the next. Not on another thread while `Step` runs.
 - **Extra walls** must be known when `Fields` runs. For a new wall make the fields again in the background on a second `Area13` and start a new core.
 - **Memory**, measured: 11 to 12 MB for one area, 9 MB for the people and their ways (a pool of 6,000 pieces of 64 m). If the pool is ever empty the party goes inside for two minutes, a body with it; `lost` counts this (0 in the tests). Nothing is asked for after the constructor: 0 bytes in the test.
@@ -65,7 +56,7 @@ Time on one core of the cloud machine (.NET 8, not Unity's Mono or IL2CPP, not a
 So the rules keep to 1 ms in all but a few steps in a thousand; **the network does not**, in plain loops on one thread.
 
 `dotnet run -c Release --project town/people/csharp/Test` checks it all in about a minute: the recorded case, the hash, the 40 parties, the slices, ten minutes per area with the measures of `check.py`, time and memory.
-`-- 4` takes four scenes each. `-- cars 3000 60 rules now` makes the table of touches; `before` gives the people as first delivered, `network` the network, `-jam` leaves cars that hold each other for good, `-w seed tick x y` prints what happened around a spot.
+`-- 4` takes four scenes each. `-- cars 3000 60 rules now` makes the table of touches; `before` gives the people as first delivered, `network` the network of the people, `-new` the new drivers, `-jam` leaves cars that hold each other for good, `-w seed tick x y` prints what happened around a spot.
 `dotnet build town/people/csharp/Core` compiles the file alone as C# 9 for .NET Standard 2.1 with warnings as errors.
 
 ### The binary files
@@ -155,7 +146,8 @@ w = clamp(turn, -limit, limit)
 heading += w * 0.1;  x += v * cos(heading) * 0.1;  y += v * sin(heading) * 0.1
 d = Dw(x, y, between cell centres) - 0.25;  if d < 0.18: push out along the slope of Dw by min(0.18 - d, 0.15)
 last_acc = a;  last_turn = w
-on or within 2 m of a crossing: push out of any car slower than 0.3 m/s (its body and 0.2 m), at most 0.15 m, by the nearer side
+push out of any standing car (its body and 0.2 m), at most 0.15 m, by the nearer side; who walks against it slides round it to the nearer corner
+a car drives past nearer than 0.55 m: a step back from it, at most 0.11 m
 ```
 
 **Arrival**: less than 2.4 m of way left and (nearer than 1.05 m to its end, or less than 0.9 m left and nearer than 1.8 m).
@@ -167,28 +159,25 @@ At a bench or bus stop the body stays in sight and turns to `facing`; on a bench
 For a person on a crossing or within 9 m of one, for every car:
 
 - **The line** is the one the person really walks: parallel to the crossing, through the place they stand (at the kerb: through their lane). u = metres of the car to the line, m - me = metres of the person to the car's lane.
-- The person is in the way from `tin` = (m - me - 1.2) / pace to `tout` = (m - me + 1.2) / pace. The car reaches the line in (u - 2.2) / speed and has passed after (u + 2.6) / speed. A car slower than 0.6 m/s that has not reached the line does not count, nor one with the intent Yield.
+- The person is in the way from `tin` = (m - me - 1.2) / pace to `tout` = (m - me + 1.2) / pace. The car reaches the line in (u - 2.2) / speed and has passed after (u + 2.6) / speed. A car slower than 0.6 m/s that has not reached the line does not count, nor one with the intent Yield; one with `MyTurn` does, for those still at the kerb. (2.2 and 2.6 m are for a car of 4.8 m: half its length - 0.2 m, and 0.4 m more.) A car that gains speed is reckoned with it.
 - **Danger** if the car comes before `tout` + 0.5 s and is not past before `tin` - 0.5 s. Then the person stands at the kerb (1.2 m before it) or before that lane (0.35 m before the strip, both plus speed^2 / 7).
 - Someone already in the strip walks on and does not stop there, unless they stand beside the car's body.
-- **A car that stands across the line** (slower than 0.3 m/s): lines within 3.1 m of its middle are shut. The person takes the nearest open line, at most 5.5 m off, steps aside first, keeping 1.75 m from the car, and then walks on; `round` holds this.
+- **A car that stands across the line** (slower than 0.3 m/s): lines within half its length + 0.7 m of its middle are shut. The person takes the nearest open line, at most 5.5 m off, steps aside first, keeping 1.75 m from the car, and then walks on; `round` holds this.
 - A crossing that bends (two streets at a corner) is cut into straight pieces.
 
 Why: the people of the first delivery looked once, at the kerb, and asked for 0.36 s between them and a car until they *enter* its lane, though they need 2 s to leave it. After that they never looked again. With the game's drivers **268 of 269 touches were a person walking into a car on a crossing, nearly always into its side, and three quarters of these cars did less than 2 m/s**: typically the driver had stopped for somebody, with the car across the crossing, and just drove on. In all but one the person had the last chance.
 
 ## What the drivers must do
 
-Tried in the Python simulator with its own simple cars (`care` in `sim.py`; `python3 cars.py 3000 10 rules people` and `... both`), the people of now, 20 scenes:
-drivers without these rules 56 touches in 8,198 crossings, with them **0 in 8,218**. Standing at the kerb fell downtown (49 to 21 s per person-hour) and rose on campus (75 to 108 s).
-Rules 5 and 8 were not part of that trial. Distances are from the middle of a car 4.5 m long.
+`Drivers13Core` does all of this. For any other code that moves cars:
 
-1. **Never stand on a crossing.** Today a driver stops at once when a person is less than 7 m ahead, often with the car across the crossing; people must then walk round it. Drive onto a crossing only if the car ahead is at least 7.5 m past its middle or faster than 3 m/s.
-2. **Waiting line**: 4.2 m before the middle of the crossing, so the bumper stands about 2 m before the middle. Stop there also when the person is on the far part of it, not beside the first of several people.
-3. **Look at the kerb, not only at the road.** Today people count only on the street and within 2.4 m of the car's path. Count also people on the street within 7 m of the path who walk towards it, and people who wait within 1.6 m of the kerb (intent Wait). In the trial 60 % of the drivers stopped for the waiting ones; the law asks for more, see `TRAFFIC.md`.
-4. **Brake early**: stop for somebody who waits if they are farther than speed^2 / 5 + 3 m (27 m at 11 m/s, 13 m at 7 m/s), else drive on; for somebody walking towards the path if farther than speed^2 / 9 + 3.5 m. Begin when 2.2 m/s^2 would do; in need up to 7.5.
-5. **Say so**: set the intent Yield as soon as you brake for somebody. People then walk at once instead of waiting until the car stands.
-6. **Drive on** only when nobody ahead of the middle of the car is within 2.1 m of its path, or within 7 m and walking towards it. Most of today's touches are a car driving off beside a person.
-7. **Turning**: at most 4 m/s into the new street, and only when nobody is on its first 11 m.
-8. **Do not lock up.** In the code of today a car takes a junction after 9 s of waiting even if another holds it. Two such cars can meet in the middle and hold each other for good; the queues then fill the crossings. One must go back or be taken away.
+1. **Never stand on a crossing**: drive onto one only if there is room for the whole car behind it.
+2. **Wait 2.8 m before its middle** (the bumper), also when the person is on the far part of it.
+3. **Look at the kerb, not only at the road**: people who step out, and people who wait (intent Wait).
+4. **Say so**: set `Yield` as soon as you brake for somebody, and as long as you stand for them. People then walk at once.
+5. **Ask for a turn**: after 9 s of standing for people set `MyTurn`. People who are still at the kerb then let you go, those in the street finish crossing.
+6. **Give length and width** in the car's record: people keep to them, and walk round a car that stands in their way.
+7. **Do not lock up**: enter a junction only when the way through and the room behind it are yours.
 
 ## Random numbers
 

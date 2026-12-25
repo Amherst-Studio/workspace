@@ -200,7 +200,7 @@ namespace Amherst
             hurry[i] = Manners[manner[i]].pace + Manners[manner[i]].spread * (float)(2 * Dice13.Rnd((uint)number, 40, seed) - 1); acc[i] = side[i] = sideTo[i] = wait[i] = still[i] = stopAt[i] = age[i] = went[i] = yieldFor[i] = peopleWait[i] = roomWait[i] = busWait[i] = 0; busStop[i] = passing[i] = round[i] = aroundNode[i] = 0; roundOn[i] = -1; sideRate[i] = 0; turnedAt[i] = -99; man[i] = 0; stopped[i] = held[i] = yields[i] = false; level[i] = why[i] = 0; here[i] = true; foreign[i] = false; if (kind == roads.bicycle) side[i] = sideTo[i] = 1.1f; world.now[First + i].here = false; world.now[First + i].intent = Intent13.Go;
         }
         bool Emergency(int kind) { string q = roads.vehicle[kind].name; return q == "police" || q == "ambulance" || q == "fire_engine"; }
-        /// A new goal from the lane they are on: for those who have come to the end of their way in sight, and for those who are lost. The claims they have stay.
+        /// A new goal from the lane they are on: for those who have come to the end of their way in sight or whose bay is blocked. The claims they have stay.
         bool Elsewhere(int i, int goal)
         {
             int b = i * Way, k = Math.Max(claimTo[i], at[i]); while (k < n[i] && roads.kind[way[b + k]] != Roads13.Lane) k++; if (k >= n[i] || k > Way - 60) return false; int lane = way[b + k], old = goalOf[i], had = n[i]; if (roads.sign[goal][lane] == Roads13.NoWay) return false; if (!Trace(i, k, lane, goal)) { Trace(i, k, lane, old); return false; }
