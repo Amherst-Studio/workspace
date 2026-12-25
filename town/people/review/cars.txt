@@ -1,0 +1,61 @@
+downtown, 60 x 10 minutes, rules, people as first delivered: 175 touches in 30381 crossings = 5.8 per 1000, 0.19 per person-hour
+  where: on a crossing 175 | car: straight on 113, turning left 25, through a junction 21, turning right 16 | lot or drive 0
+  car speed: 0.5-2 m/s 142, 2-5 m/s 33 | person walks 175 | side of the car 173, front of the car 2
+  on the street for: longer 142, 1-3 s 30, under 1 s 3 | last chance: the person 175
+  waiting at the kerb 8 s, in the street 3 s per person-hour; waits median 1.0 s, worst 24 s; trips 94751, 1.11 m/s; cars 52 on the map, 21.3 km/h, standing 29 %, stood over a minute 76, taken away 636; walked through a standing car 2111 (3 away from a crossing of their way)
+umass-core, 60 x 10 minutes, rules, people as first delivered: 94 touches in 18282 crossings = 5.1 per 1000, 0.12 per person-hour
+  where: on a crossing 93, beside the street 1 | car: straight on 88, turning right 5, turning left 1 | lot or drive 6
+  car speed: 0.5-2 m/s 60, 2-5 m/s 28, over 5 m/s 6 | person walks 93, stands 1 | side of the car 90, front of the car 4
+  on the street for: longer 65, 1-3 s 24, under 1 s 4, not on it 1 | last chance: the person 93, the driver 1
+  waiting at the kerb 14 s, in the street 7 s per person-hour; waits median 1.9 s, worst 109 s; trips 78361, 1.23 m/s; cars 51 on the map, 27.1 km/h, standing 14 %, stood over a minute 68, taken away 1021; walked through a standing car 600 (1 away from a crossing of their way)
+downtown, 60 x 10 minutes, rules, people now: 11 touches in 29612 crossings = 0.4 per 1000, 0.01 per person-hour
+  where: on a crossing 8, on the street elsewhere 3 | car: straight on 7, turning left 3, through a junction 1 | lot or drive 1
+  car speed: 0.5-2 m/s 6, 2-5 m/s 5 | person walks 11 | side of the car 11
+  on the street for: longer 10, 1-3 s 1 | last chance: the person 11
+  waiting at the kerb 64 s, in the street 24 s per person-hour; waits median 2.2 s, worst 429 s; trips 94565, 1.08 m/s; cars 52 on the map, 20.0 km/h, standing 33 %, stood over a minute 493, taken away 991; walked through a standing car 6 (3 away from a crossing of their way)
+umass-core, 60 x 10 minutes, rules, people now: 7 touches in 18255 crossings = 0.4 per 1000, 0.01 per person-hour
+  where: on a crossing 5, on the street elsewhere 1, beside the street 1 | car: straight on 6, turning right 1 | lot or drive 1
+  car speed: 0.5-2 m/s 4, 2-5 m/s 2, over 5 m/s 1 | person walks 5, stands 2 | side of the car 7
+  on the street for: longer 6, not on it 1 | last chance: the person 6, the driver 1
+  waiting at the kerb 98 s, in the street 48 s per person-hour; waits median 5.3 s, worst 467 s; trips 78163, 1.18 m/s; cars 51 on the map, 24.6 km/h, standing 21 %, stood over a minute 1057, taken away 1320; walked through a standing car 15 (11 away from a crossing of their way)
+downtown, 24 x 10 minutes, network, people as first delivered: 79 touches in 12105 crossings = 6.5 per 1000, 0.22 per person-hour
+  where: on a crossing 78, on the street elsewhere 1 | car: straight on 42, turning left 18, through a junction 16, turning right 3 | lot or drive 0
+  car speed: 0.5-2 m/s 60, 2-5 m/s 18, over 5 m/s 1 | person walks 79 | side of the car 78, front of the car 1
+  on the street for: longer 59, 1-3 s 20 | last chance: the person 79
+  waiting at the kerb 7 s, in the street 4 s per person-hour; waits median 0.9 s, worst 19 s; trips 37917, 1.13 m/s; cars 52 on the map, 21.4 km/h, standing 29 %, stood over a minute 6, taken away 269; walked through a standing car 1113 (2 away from a crossing of their way)
+umass-core, 24 x 10 minutes, network, people as first delivered: 36 touches in 7686 crossings = 4.7 per 1000, 0.12 per person-hour
+  where: on a crossing 36 | car: straight on 36 | lot or drive 0
+  car speed: 0.5-2 m/s 18, 2-5 m/s 18 | person walks 36 | side of the car 34, front of the car 2
+  on the street for: longer 22, 1-3 s 13, under 1 s 1 | last chance: the person 36
+  waiting at the kerb 13 s, in the street 11 s per person-hour; waits median 1.7 s, worst 26 s; trips 31210, 1.25 m/s; cars 51 on the map, 26.6 km/h, standing 15 %, stood over a minute 40, taken away 445; walked through a standing car 291 (1 away from a crossing of their way)
+downtown, 24 x 10 minutes, network, people now: 7 touches in 11821 crossings = 0.6 per 1000, 0.02 per person-hour
+  where: on a crossing 6, on the street elsewhere 1 | car: turning right 3, straight on 2, through a junction 2 | lot or drive 0
+  car speed: 0.5-2 m/s 7 | person walks 6, stands 1 | side of the car 7
+  on the street for: longer 5, 1-3 s 2 | last chance: the person 7
+  waiting at the kerb 49 s, in the street 22 s per person-hour; waits median 2.1 s, worst 167 s; trips 37882, 1.11 m/s; cars 52 on the map, 19.6 km/h, standing 34 %, stood over a minute 222, taken away 369; walked through a standing car 5 (3 away from a crossing of their way)
+umass-core, 24 x 10 minutes, network, people now: 1 touches in 7766 crossings = 0.1 per 1000, 0.00 per person-hour
+  where: on a crossing 1 | car: turning right 1 | lot or drive 1
+  car speed: 0.5-2 m/s 1 | person walks 1 | side of the car 1
+  on the street for: longer 1 | last chance: the person 1
+  waiting at the kerb 46 s, in the street 22 s per person-hour; waits median 4.9 s, worst 97 s; trips 31194, 1.23 m/s; cars 51 on the map, 26.5 km/h, standing 16 %, stood over a minute 38, taken away 419; walked through a standing car 2 (0 away from a crossing of their way)
+Cars that hold each other for good are left standing (-jam):
+downtown, 24 x 10 minutes, rules, people as first delivered: 45 touches in 11940 crossings = 3.8 per 1000, 0.12 per person-hour
+  where: on a crossing 45 | car: straight on 31, through a junction 7, turning left 5, turning right 2 | lot or drive 0
+  car speed: 0.5-2 m/s 37, 2-5 m/s 8 | person walks 45 | side of the car 44, front of the car 1
+  on the street for: longer 39, 1-3 s 6 | last chance: the person 45
+  waiting at the kerb 6 s, in the street 5 s per person-hour; waits median 0.9 s, worst 19 s; trips 37862, 1.11 m/s; cars 52 on the map, 12.6 km/h, standing 58 %, stood over a minute 1097, taken away 0; walked through a standing car 1229 (2 away from a crossing of their way)
+umass-core, 24 x 10 minutes, rules, people as first delivered: 25 touches in 7495 crossings = 3.3 per 1000, 0.08 per person-hour
+  where: on a crossing 25 | car: straight on 22, turning left 2, turning right 1 | lot or drive 3
+  car speed: 0.5-2 m/s 18, 2-5 m/s 7 | person walks 25 | side of the car 25
+  on the street for: longer 15, 1-3 s 9, under 1 s 1 | last chance: the person 25
+  waiting at the kerb 14 s, in the street 5 s per person-hour; waits median 1.8 s, worst 19 s; trips 31176, 1.23 m/s; cars 52 on the map, 20.9 km/h, standing 36 %, stood over a minute 591, taken away 0; walked through a standing car 244 (0 away from a crossing of their way)
+downtown, 24 x 10 minutes, rules, people now: 2 touches in 10471 crossings = 0.2 per 1000, 0.01 per person-hour
+  where: on a crossing 2 | car: turning left 1, straight on 1 | lot or drive 0
+  car speed: 0.5-2 m/s 2 | person walks 1, stands 1 | side of the car 2
+  on the street for: longer 2 | last chance: the person 1, nobody within 8 s 1
+  waiting at the kerb 306 s, in the street 85 s per person-hour; waits median 2.2 s, worst 434 s; trips 37508, 0.98 m/s; cars 52 on the map, 11.4 km/h, standing 62 %, stood over a minute 980, taken away 0; walked through a standing car 2 (2 away from a crossing of their way)
+umass-core, 24 x 10 minutes, rules, people now: 1 touches in 7405 crossings = 0.1 per 1000, 0.00 per person-hour
+  where: on a crossing 1 | car: straight on 1 | lot or drive 0
+  car speed: 0.5-2 m/s 1 | person walks 1 | side of the car 1
+  on the street for: longer 1 | last chance: the person 1
+  waiting at the kerb 170 s, in the street 42 s per person-hour; waits median 4.4 s, worst 431 s; trips 31072, 1.15 m/s; cars 52 on the map, 18.3 km/h, standing 44 %, stood over a minute 672, taken away 0; walked through a standing car 3 (3 away from a crossing of their way)

@@ -39,9 +39,9 @@ class Net:
         for p in s.W+s.b:p[...]=v[i:i+p.size].reshape(p.shape);i+=p.size
         return s
 def mover(net,half=False):
-    """The network as a mover for sim.run, exactly as the game uses it."""
+    """The network as a mover for sim.run, exactly as the game uses it. Looking for cars (halt) is not left to it."""
     f=net.half if half else net
-    def go(s):o=f(s.I);return o[:,0]*3,o[:,1]*3,np.where(o[:,2]>0,1.,0.)
+    def go(s):o=f(s.I);return o[:,0]*3,o[:,1]*3,np.where((o[:,2]>0)|s.halt,1.,0.)
     return go
 def read(path=HERE+'/out/mind.npz'):
     z=np.load(path);n=Net(sizes=[int(v) for v in z['sizes']]);n.W=[z[f'w{i}'].astype(np.float32) for i in range(len(n.W))];n.b=[z[f'b{i}'].astype(np.float32) for i in range(len(n.b))];return n
