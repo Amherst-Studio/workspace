@@ -86,7 +86,7 @@ def wallshape(f,z0=None,z1=None,x0=None,x1=None,inset=0.):
     """The wall itself as a flat shape (x,z), cut to a height range."""
     P=[]
     for a,b in f.top:P.append(Polygon([(a[0],-9),(b[0],-9),(b[0],b[1]-inset),(a[0],a[1]-inset)]))
-    lo=[Polygon([(a[0],-20),(b[0],-20),(b[0],b[1]),(a[0],a[1])]) for a,b in f.low];s=shp.ops.unary_union(P).difference(shp.ops.unary_union(lo).buffer(.004))
+    lo=[Polygon([(a[0],-20),(b[0],-20),(b[0],b[1]),(a[0],a[1])]) for a,b in f.low];s=shp.unary_union(P).difference(shp.unary_union(lo).buffer(.004))
     a,b=f.ends;return s.intersection(box(a+.004 if x0 is None else x0,-20 if z0 is None else z0,b-.004 if x1 is None else x1,40 if z1 is None else z1))
 
 def skin(f,ops,shape,color,slot,d=.03,pad=.12,edge=True):
@@ -179,9 +179,10 @@ def scroll(f,x,z,d=.45,h=.45,color=WHITE,w=.1,slot='wood'):
     for (y0,q0),(y1,q1) in zip(P,P[1:4]):f.poly([(x-w,-y0,q0),(x+w,-y0,q0),(x+w,-y1,q1),(x-w,-y1,q1)],slot,shade(color,.94))
     f.poly([(x-w,-d,z-h*.25),(x+w,-d,z-h*.25),(x+w,-d,z),(x-w,-d,z)],slot,color)
 
-def eaves(f,color,h=.42,d=.06,kind=None,step=.9,out=.42,x0=None,x1=None,z=None,pair=.26,bh=.42):
-    """Frieze board under a level eave, with brackets (kind='bracket'), modillion blocks ('block') or beads ('bead')."""
-    a,b=f.ends;a=a if x0 is None else x0;b=b if x1 is None else x1;z=min(at(f.top,a+.02),at(f.top,b-.02,False))-.2 if z is None else z
+def eaves(f,color,h=.42,d=.06,kind=None,step=.9,out=.42,x0=None,x1=None,z=None,pair=.26,bh=.42,rise=0.):
+    """Frieze board under a level eave, with brackets (kind='bracket'), modillion blocks ('block') or beads ('bead'). rise: slope of the
+    roof, so that brackets stay under it."""
+    a,b=f.ends;a=a if x0 is None else x0;b=b if x1 is None else x1;z=min(at(f.top,a+.02),at(f.top,b-.02,False))-.2-rise*out if z is None else z
     if b-a<.3:return
     bx(f,a,b,0,d,z-h,z,color,'wood','bu');bx(f,a,b,0,d+.03,z-h-.05,z-h,color,'wood','b')
     if kind=='bracket':
@@ -283,14 +284,14 @@ def lattice(m,P,zg,z1,color=WHITE,dark='#3b3a36',step=.3):
         L=math.dist(a,b);g0,g1=zg(*a),zg(*b);lo=min(g0,g1)
         if z1-lo<.22:continue
         def fn(f,L_):
-            q(f,0,L,lo-.3,z1,-.05,dark,'wood');h=z1-lo+.02;n=max(1,int((L+h)/step))
+            q(f,0,L,lo-.3,z1,.006,dark,'wood');h=z1-lo+.02;n=max(1,int((L+h)/step))
             for i in range(n+1):
                 for s in (1,-1):
                     x=i*step-(h if s>0 else 0);p,r=(x,lo-.02),(x+h,z1)
                     if s<0:p,r=(x+h-h,z1),(x+h,lo-.02)
                     t0=max(0,(0-p[0])/h);t1=min(1,(L-p[0])/h)
                     if t1-t0<.05:continue
-                    A=(p[0]+h*t0,p[1]+(r[1]-p[1])*t0);B=(p[0]+h*t1,p[1]+(r[1]-p[1])*t1);w=.026;y=.0 if s>0 else .008
+                    A=(p[0]+h*t0,p[1]+(r[1]-p[1])*t0);B=(p[0]+h*t1,p[1]+(r[1]-p[1])*t1);w=.026;y=.013 if s>0 else .021
                     f.poly([(A[0],-y,A[1]-w),(B[0],-y,B[1]-w),(B[0],-y,B[1]+w),(A[0],-y,A[1]+w)],'wood',color)
             for x0,x1 in ((0,.09),(L-.09,L)):bx(f,x0,x1,0,.03,lo-.3,z1,color,'wood','b')
         face(m,a,b,fn)
@@ -371,7 +372,7 @@ def woodstair(f,x0,x1,z0,z1,d0=.02,w=1.0,color='#9a8f7d',rail=True,post_=True,la
     far=b if s>0 else a
     for p,r in (((a,d1-.05),(b,d1-.05)),((far-s*.05,d0+.05),(far-s*.05,d1-.05))):
         for e in (.95,.52,.1):f.tube((p[0],-p[1],z1+e),(r[0],-r[1],z1+e),.028,n=4,slot='wood',color=color,caps=False)
-        for q0 in (p,r):f.tube((q0[0],-q0[1],z1),(q0[0],-q0[1],z1+1.0),.04,n=4,slot='wood',color=color)
+        f.tube((r[0] if p[1]==r[1] and s>0 else p[0],-p[1],z1),(r[0] if p[1]==r[1] and s>0 else p[0],-p[1],z1+1.0),.04,n=4,slot='wood',color=color)
 
 def solar(m,zf,u0,u1,v0,v1,nu,nv,up=.12,color='#1f2a38'):
     """Panels lying on the roof plane zf(u,v)."""
