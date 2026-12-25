@@ -1,0 +1,40 @@
+{
+ "id": "stuck", "rank": 9, "kind": "favour", "title": "A Short Cut, Briefly",
+ "blurb": "Gil has driven into a field. It was on purpose, until it wasn't.",
+ "giver": "gil", "hours": [17, 23], "hour": 18.5, "weather": "rain", "cash": 45, "unlock": ["boots_rubber"],
+ "needs": ["driver"],
+ "offer": {"by": "phone", "count": 2, "message": "Hello, it's Gil. We haven't met. I'm in the field on Russellville Road. Not beside it. I found a short cut and it found me. Do you have a moment and possibly boots?", "yes": "Don't move.", "no": "I'm in my socks."},
+ "actors": [{"id": "gil", "person": "gil", "at": "field_walk"}, {"id": "car", "vehicle": "hatchback", "driver": "gil", "at": "field_car"}, {"id": "boards", "thing": "board_stack", "at": "mill_boards"}, {"id": "ramp", "thing": "boards_laid", "at": "field_car", "gone": true}],
+ "barks": {
+  "hit": [["gil", "Was that you? It's hard to tell. Everything out here goes thud."]],
+  "again": [["gil", "I've gone back into the same hole. It knows me now."]],
+  "late": [["gil", "The water has reached the radio. It's playing something slow."]]
+ },
+ "hurt": "Gil is fine. He says that was also a short cut.",
+ "wreck": "Gil's car has become part of the field.",
+ "steps": [
+  {"id": "find", "goal": "Drive to the field on Russellville Road", "need": [{"is": "at", "place": "field", "radius": 12, "stop": true}]},
+  {"id": "gil", "goal": "Talk to Gil", "checkpoint": true, "say": [["gil", "Over here! Follow the sound of regret!"]], "need": [{"is": "foot"}, {"is": "talk", "actor": "gil"}]},
+  {"id": "mill", "goal": "Fetch boards from the Mill District",
+   "say": [["gil", "It only needs something under the wheels. I tried my coat. I miss my coat."], ["gil", "There's a stack of old boards over at the Mill District. The sign says \"take some\". I'd go, but, well."],
+    ["gil", "I'll keep the lights on so you find me again. I'll also sing.", 30], ["gil", "The map said it was a road. The map was a place mat.", 70]],
+   "need": [{"is": "foot"}, {"is": "near", "actor": "boards", "max": 4, "hold": 3}]},
+  {"id": "return", "goal": "Bring the boards to Gil", "checkpoint": true, "set": {"boards": "gone"},
+   "say": [["gil", "Do you have them? I've sung everything I know. There were two.", 12]],
+   "need": [{"is": "at", "place": "field", "radius": 12, "stop": true}],
+   "fail": [{"is": "time", "seconds": 600, "text": "The rain got there first. Gil has moved to the roof, and then to a neighbour."}]},
+  {"id": "lay", "goal": "Lay the boards under the wheels", "checkpoint": true, "need": [{"is": "foot"}, {"is": "near", "actor": "car", "max": 4, "hold": 4}]},
+  {"id": "push", "goal": "Push!", "set": {"ramp": "stand", "gil": "gone"},
+   "say": [["gil", "I'm in! I'm steering! I'm steering very well, for something standing still!"], ["gil", "Now! Push! Not with your back! With your heart! And your back!"]],
+   "need": [{"is": "foot"}, {"is": "near", "actor": "car", "max": 4, "hold": 9}, {"is": "heard"}]},
+  {"id": "free", "goal": "Get back to your car", "checkpoint": true, "weather": "fog", "set": {"car": "stand", "ramp": "gone"},
+   "say": [["gil", "We're out! You have some field on you. All of it, I think."], ["gil", "One thing. My lights just went out. Could I follow yours? I'm at a friend's, Hobart Lane."]],
+   "need": [{"is": "drive", "types": ["car"]}, {"is": "heard"}]},
+  {"id": "lead", "goal": "Lead Gil to Hobart Lane. Don't lose him", "checkpoint": true, "set": {"car": "follow"},
+   "say": [["gil", "I see two red lights! I'll assume they're you!", 6], ["gil", "I could show you a quicker way. No? No. That's fair.", 40], ["gil", "You drive like someone who has never met a field.", 85]],
+   "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "hobart", "radius": 14, "stop": true}, {"is": "near", "actor": "car", "max": 40}],
+   "fail": [{"is": "near", "actor": "car", "min": 110, "hold": 7, "warn": "Gil can't see your lights", "text": "Gil lost you and took the first left. There was no first left. He's in another field."}]}
+ ],
+ "ending": [["gil", "Home! Well, near one. Thank you. I'll never take a short cut again."], ["gil", "I'll take you the quick way next time."]],
+ "bonus": [{"text": "First try", "fails": 0}, {"text": "Nothing was hit", "hits": 0}]
+}

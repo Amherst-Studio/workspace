@@ -1,0 +1,41 @@
+{
+ "id": "hunt", "rank": 15, "kind": "mission", "title": "Three Campuses, One Spoon",
+ "blurb": "Cosmo Dandelion's annual scavenger hunt. Forty clues over the years, no winners, one small prize.",
+ "giver": "cosmo", "hours": [8, 17], "hour": 15.5, "weather": "fair", "cash": 100, "unlock": ["spoon_golden"],
+ "offer": {"by": "phone", "count": 4, "message": "Greetings, seeker! Cosmo Dandelion's 26th Annual Hunt begins today at Old Chapel. Previous winners: none. Previous players: my cousin. Bring a camera, a car and a doubtful mind.", "yes": "I doubt it. I'm in.", "no": "I seek other things."},
+ "actors": [{"id": "cosmo", "person": "cosmo", "at": "chapel"}, {"id": "box", "thing": "tin_box", "at": "octagon", "gone": true}, {"id": "spoon", "thing": "golden_spoon", "at": "kern", "gone": true}],
+ "barks": {
+  "wrong": [["cosmo", "Ooh. No. But I like how you got there."], ["cosmo", "My cousin said that, too. We went home after that."], ["cosmo", "Wrong! Wonderfully wrong! Again!"]],
+  "again": [["cosmo", "I have put everything back where it was. It took ages. Go!"]],
+  "late": [["cosmo", "The sun is packing its things!"]]
+ },
+ "timer": "The sun has gone home and so has Cosmo. The spoon stays hidden for a twenty-sixth year.",
+ "steps": [
+  {"id": "meet", "goal": "Find Cosmo at Old Chapel", "need": [{"is": "foot"}, {"is": "talk", "actor": "cosmo"}]},
+  {"id": "first", "goal": "Solve the first riddle", "checkpoint": true,
+   "say": [["cosmo", "Welcome, seeker! Three campuses, three riddles, one spoon. Here is the first."], ["cosmo", "\"I hold a chapel upside down. I ripple, but I never frown. Ducks walk on me when I am cold. What am I?\""]],
+   "need": [{"is": "near", "actor": "cosmo", "max": 10}, {"is": "heard"}, {"is": "answer", "options": ["The library", "The pond", "The bell"], "right": 2}]},
+  {"id": "pond", "goal": "Photograph Old Chapel across the campus pond", "checkpoint": true,
+   "say": [["cosmo", "Yes! Go around to the far side and take its picture. I will wave. You will not see it. I will know."]],
+   "need": [{"is": "foot"}, {"is": "photo", "place": "sight_pond"}]},
+  {"id": "second", "goal": "Solve the second riddle", "checkpoint": true,
+   "say": [["cosmo", "Splendid. It is a little crooked. So is the chapel, if you ask the ducks."], ["cosmo", "\"I have more corners than a square, but not so many as a chair has when it is two chairs. I sit upon the college hill. Count my walls. Then count them still.\" How many?"]],
+   "need": [{"is": "heard"}, {"is": "answer", "options": ["Six", "Seven", "Eight"], "right": 3}]},
+  {"id": "octagon", "goal": "Go to the Octagon at Amherst College", "checkpoint": true, "timer": 660, "set": {"box": "stand:octagon", "cosmo": "gone"},
+   "say": [["cosmo", "Eight! So, to the Octagon, over on the college hill! Mind the time, the spoon only shines until sunset."],
+    ["cosmo", "I started the hunt in the year I lost my keys. The first prize was my keys.", 40], ["cosmo", "My cousin came second once. Nobody came first. It was a strange afternoon.", 85], ["cosmo", "There was a clue in a swan one year. We don't do swans now.", 135]],
+   "need": [{"is": "foot"}, {"is": "near", "actor": "box", "max": 3, "hold": 2}]},
+  {"id": "third", "goal": "Solve the third riddle", "checkpoint": true, "timer": 0, "set": {"box": "gone"},
+   "say": [["cosmo", "You have the tin! Inside there is a note, and possibly a sandwich. The sandwich is from last year."], ["cosmo", "\"Go south, past pumpkins, corn and kale, until the hills stand like a sail. There is a school that gives no grade. Look for the sun, there, and not the shade.\" Which way?"]],
+   "need": [{"is": "heard"}, {"is": "answer", "options": ["Hampshire College", "The mall in Hadley", "Puffer's Pond"], "right": 1}]},
+  {"id": "south", "goal": "Go to the Kern Center at Hampshire College before sunset", "checkpoint": true, "timer": 840, "set": {"spoon": "stand:kern"},
+   "say": [["cosmo", "South, seeker! Down the 116, with the hills in your windscreen!"],
+    ["cosmo", "I should tell you, I'm not sure I remember where I put it. I'm sure YOU will know.", 35], ["cosmo", "People ask me, why a spoon? I ask them, why not a spoon? Then they leave.", 80],
+    ["cosmo", "I'm coming too, on the bus. The driver knows me. He sighed.", 130], ["cosmo", "The light is going gold. That's the best time for finding things. Everything looks like a prize.", 190], ["cosmo", "If you win, I will have to think of something to do next October. I hadn't planned for this.", 250]],
+   "need": [{"is": "foot"}, {"is": "near", "actor": "spoon", "max": 3, "hold": 2}]},
+  {"id": "win", "goal": "Show Cosmo the spoon", "checkpoint": true, "timer": 0, "set": {"spoon": "gone", "cosmo": "stand:kern"},
+   "say": [["cosmo", "You... you found it. Somebody found it."]], "need": [{"is": "foot"}, {"is": "talk", "actor": "cosmo"}]}
+ ],
+ "ending": [["cosmo", "Twenty-six years. I always wondered what I'd say. I think it's \"oh\"."], ["cosmo", "Keep the spoon. Stir something important. Next year YOU hide it, and I'll be the one who doubts."]],
+ "bonus": [{"text": "Done in fifteen minutes", "seconds": 900}, {"text": "No retry needed", "fails": 0}]
+}

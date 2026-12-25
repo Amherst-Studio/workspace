@@ -1,0 +1,37 @@
+{
+ "id": "rides", "rank": 11, "kind": "job", "title": "You're Not My Ride",
+ "blurb": "Three passengers from the ride board. Nobody is waiting for you in particular. That's the charm.",
+ "giver": "tansy", "again": 6, "cash": 30, "tip": 45,
+ "pick": {"stop": {"from": ["fare_mullins", "fare_haigis", "fare_post", "fare_college", "fare_east", "fare_amity"], "count": 5}},
+ "offer": {"by": "phone", "count": 1, "message": "You've been added to YOU'RE NOT MY RIDE, the ride board for people who got into the wrong car and liked it. Three pickups near you. Accept?", "yes": "Accept.", "no": "Not now."},
+ "actors": [{"id": "fern", "person": "fern", "at": "@stop.1"}, {"id": "mortimer", "person": "mortimer", "at": "@stop.2"}, {"id": "tansy", "person": "tansy", "at": "@stop.4"}],
+ "cargo": {"id": "manners", "name": "Ride quality", "bump": [2.5, 0.07], "lean": [0.5, 0.2]},
+ "barks": {
+  "hit": [["tansy", "A review is being typed. I can see the three dots."], ["tansy", "That was the kerb. The kerb is not on the route."]],
+  "lean": [["tansy", "Somebody has written \"whee\" on the board. It's not clear how they mean it."]],
+  "again": [["tansy", "Everybody gets a second first impression."]]
+ },
+ "steps": [
+  {"id": "one", "goal": "Pick up Fern at {stop.1}", "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "@stop.1", "radius": 9, "stop": true}]},
+  {"id": "one_in", "goal": "Wait for Fern", "set": {"fern": "ride"}, "say": [["fern", "Are you my ride? You're not my ride. Perfect."]], "need": [{"is": "aboard", "actor": "fern"}]},
+  {"id": "one_go", "goal": "Take Fern to {stop.2}", "checkpoint": true, "cargo": "load",
+   "say": [["fern", "Mind the bag. It's soup. No, it's not in anything. It's a very good bag.", 5], ["fern", "I'm going to see a friend who doesn't know she's hungry yet.", 28], ["fern", "Do you ever drive past your own house and think, oh, somebody's home?", 60]],
+   "need": [{"is": "aboard", "actor": "fern"}, {"is": "at", "place": "@stop.2", "radius": 9, "stop": true}],
+   "fail": [{"is": "cargo", "below": 0.1, "text": "Your ride quality is now \"walking\"."}, {"is": "near", "actor": "fern", "min": 80, "hold": 10, "warn": "Your passenger is back there", "text": "You left without your passenger. That is not a ride. That is a drive."}]},
+  {"id": "two_in", "goal": "Swap Fern for Mortimer", "checkpoint": true, "set": {"fern": "gone", "mortimer": "ride"},
+   "say": [["mortimer", "Good day. I have an interview. How is my tie? Don't look. Watch the road."]], "need": [{"is": "aboard", "actor": "mortimer"}]},
+  {"id": "two_go", "goal": "Take Mortimer to {stop.3}", "checkpoint": true,
+   "say": [["mortimer", "Ask me my greatest weakness. Interviews. You see the problem.", 6], ["mortimer", "They want five years of experience in something invented last spring.", 30], ["mortimer", "I once waited in the wrong lobby for two years. They gave me a mug.", 62]],
+   "need": [{"is": "aboard", "actor": "mortimer"}, {"is": "at", "place": "@stop.3", "radius": 9, "stop": true}],
+   "fail": [{"is": "cargo", "below": 0.1, "text": "Your ride quality is now \"walking\"."}, {"is": "near", "actor": "mortimer", "min": 80, "hold": 10, "warn": "Your passenger is back there", "text": "You left without your passenger. That is not a ride. That is a drive."}]},
+  {"id": "three", "goal": "Pick up the last passenger at {stop.4}", "checkpoint": true, "set": {"mortimer": "gone"},
+   "say": [["mortimer", "This is it. Wish me luck. It's a bakery. I can't bake."]], "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "@stop.4", "radius": 9, "stop": true}]},
+  {"id": "three_in", "goal": "Wait for your passenger", "set": {"tansy": "ride"}, "say": [["tansy", "Hi. It's me. I'm the board. This is a check. Drive normally. Nobody ever can, after I say that."]], "need": [{"is": "aboard", "actor": "tansy"}]},
+  {"id": "three_go", "goal": "Take Tansy to {stop.5}. Normally", "checkpoint": true,
+   "say": [["tansy", "I started this after I got into a stranger's car by mistake. We're having dinner on Sunday. His mother is lovely.", 8], ["tansy", "Mm-hm. Writing that down. Don't worry about what I'm writing down.", 34], ["tansy", "It says \"has hands\". That's good. You'd be surprised.", 60]],
+   "need": [{"is": "aboard", "actor": "tansy"}, {"is": "at", "place": "@stop.5", "radius": 9, "stop": true}],
+   "fail": [{"is": "cargo", "below": 0.1, "text": "Tansy has closed her notebook. Slowly."}, {"is": "near", "actor": "tansy", "min": 80, "hold": 10, "warn": "Your passenger is back there", "text": "You left the ride board itself at the side of the road."}]}
+ ],
+ "ending": [["tansy", "Passed. Your profile now says \"not my ride, but could be\"."], ["mortimer", "I got the job! I start as the bread!"]],
+ "bonus": [{"text": "Ride quality above 85 percent", "cargo": 0.85}, {"text": "First try", "fails": 0}]
+}

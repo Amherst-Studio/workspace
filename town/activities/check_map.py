@@ -49,4 +49,9 @@ if __name__ == '__main__':
     for name, p in places.items():
         bad, note = check(T, name, p); fails += bool(bad)
         if bad or '-v' in sys.argv: print('FAIL' if bad else 'ok  ', name, p['x'], p['y'], note, '; '.join(bad))
-    print(f'{len(places)} places, {fails} failed'); sys.exit(fails > 0)
+    print(f'{len(places)} places, {fails} failed')
+    path = os.path.join(HERE, 'review', 'stands.txt'); spots = 0                       # where the engine has people, things and vehicles stand: written by csharp/test
+    for line in open(path) if os.path.exists(path) else ():
+        story, actor, x, y = line.split(); x, y = float(x), float(y); spots += 1; b = T.building(x, y, .4)
+        if b or T.wet(x, y): fails += 1; print('FAIL', story, actor, x, y, 'stands in or against', b or 'water')
+    print(f'{spots} spots where somebody or something stands, tested against walls and water'); sys.exit(fails > 0)

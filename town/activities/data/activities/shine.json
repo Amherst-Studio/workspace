@@ -1,0 +1,32 @@
+{
+ "id": "shine", "rank": 8, "kind": "favour", "title": "Slow Is a Speed",
+ "blurb": "The kazoo band washes your car. Then you show it to the whole town, at the speed of a compliment.",
+ "giver": "nell", "hours": [10, 17], "hour": 13, "weather": "fair", "cash": 20, "tip": 40, "unlock": ["horn_kazoo"],
+ "offer": {"by": "phone", "count": 2, "weather": ["fair", "overcast"], "message": "Nell Snickerby, kazoo band, nineteen strong. We are washing cars at the high school drive to buy a twentieth kazoo. Yours has been seen. Please come.", "yes": "It has been a long autumn.", "no": "The dirt is structural."},
+ "actors": [{"id": "nell", "person": "nell", "at": "school_walk"}],
+ "cargo": {"id": "shine", "name": "Shine", "bump": [1.5, 0.12], "lean": [0.6, 0.05]},
+ "barks": {
+  "hit": [["nell", "That was the good side!"], ["nell", "Nineteen children gasped. On kazoo."]],
+  "again": [["nell", "Buckets! Positions! From the top!"]],
+  "found": [["nell", "They waved! Wave back! Small wave! Like a mayor!"], ["nell", "A man took his hat off! It was windy, but still!"], ["nell", "Somebody said \"ooh\". I have it on tape."]],
+  "late": [["nell", "I feel drops! I feel individual drops!"]]
+ },
+ "timer": "It rains. It rains on the shine, and it rains on nineteen kazoos.",
+ "steps": [
+  {"id": "arrive", "goal": "Drive to the car wash at the high school", "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "school", "radius": 10, "stop": true}]},
+  {"id": "wash", "goal": "Hold still while the band washes your car", "checkpoint": true,
+   "say": [["nell", "Windows up! Sponges, on three!"], ["nell", "You will hear \"When the Saints\". It helps with the wheels."], ["nell", "Done! You could eat off that. Timothy did."]],
+   "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "school", "radius": 10, "stop": true, "hold": 12}, {"is": "heard"}]},
+  {"id": "parade", "goal": "Show the car to the town, below 25 mph", "checkpoint": true, "cargo": "load",
+   "say": [["nell", "Now the tour. Triangle Street, Main Street, Town Hall, the common, Spring Street. Slow is a speed. It is the best one."],
+    ["nell", "There is a sign on your back window. It says who washed it. It is mostly spelled right.", 25], ["nell", "Look proud, but as if you had not noticed.", 60]],
+   "need": [{"is": "drive", "types": ["car"]}, {"is": "collect", "places": ["show_triangle", "show_main", "show_hall", "show_common", "show_spring"], "order": true, "radius": 11}],
+   "fail": [{"is": "speed", "min": 27, "hold": 5, "warn": "Too fast to admire", "text": "Nobody saw the car. They saw a wind."}, {"is": "cargo", "below": 0.15, "text": "The car is dirtier than before. Nell would like the kazoo solo back."}]},
+  {"id": "rain", "goal": "Rain! Get under the garage on Boltwood Walk", "checkpoint": true, "weather": "rain", "timer": 100,
+   "say": [["nell", "RAIN! There is a garage on Boltwood Walk! Forget slow! Slow is over!"]],
+   "need": [{"is": "drive", "types": ["car"]}, {"is": "at", "place": "cover", "radius": 12, "stop": true}],
+   "fail": [{"is": "cargo", "below": 0.1, "text": "The car is dirtier than before. Nell would like the kazoo solo back."}]}
+ ],
+ "ending": [["nell", "Dry! Mostly dry! We sold eleven washes while you were driving, and one to a dog."], ["nell", "That is a twentieth kazoo. You may press the horn. We changed your horn."]],
+ "bonus": [{"text": "Shine above 85 percent", "cargo": 0.85}, {"text": "First try", "fails": 0}]
+}

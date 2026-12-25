@@ -1,0 +1,31 @@
+{
+ "id": "professor", "rank": 10, "kind": "favour", "title": "The History of Getting Lost",
+ "blurb": "Professor Brack is walking to her lecture. Her notes are on a bench. Her lecture is somewhere else.",
+ "giver": "quill", "hours": [8, 18], "hour": 10, "cash": 30, "unlock": ["scarf_tweed"],
+ "offer": {"by": "person", "at": "chapel", "message": "Are you busy? Professor Brack has left her notes on that bench and is about to walk off thinking. You must not interrupt her. Last time it cost us a chapter.", "yes": "I'll go after her.", "no": "I'm lost myself."},
+ "actors": [{"id": "quill", "person": "quill", "at": "chapel"}, {"id": "prof", "person": "ottoline", "at": "prof_start"}, {"id": "notes", "thing": "paper_stack", "at": "prof_bench"}],
+ "barks": {"again": [["quill", "She has come back for her other glove. Try again."]], "wrong": [["ottoline", "No, no. Think. Or better, don't, and see what comes."]]},
+ "hurt": "Professor Brack is unhurt and has a new footnote. You are in it.",
+ "steps": [
+  {"id": "notes", "goal": "Pick up the notes from the bench", "need": [{"is": "foot"}, {"is": "near", "actor": "notes", "max": 2.5, "hold": 1}]},
+  {"id": "follow", "goal": "Follow Professor Brack, and let her think", "checkpoint": true, "set": {"notes": "gone", "prof": "walk:professor"},
+   "say": [["quill", "There she goes. Not too close, not too far. Like a polite moon."],
+    ["ottoline", "Now, the first person ever to be lost had a great advantage. There was nowhere he was supposed to be.", 14],
+    ["ottoline", "The compass did not end getting lost. It only let us do it in a straight line.", 38],
+    ["ottoline", "Good morning, tree. No. You were on the left yesterday.", 60],
+    ["ottoline", "Sailors, when lost, looked up. Farmers, when lost, looked down. And professors, when lost, give a lecture.", 80],
+    ["ottoline", "Remember the three signs. The bakery you pass twice. The dog that knows you. And the friend who says \"it's just around here\".", 108],
+    ["ottoline", "I had notes on this. They must be with the glove.", 140],
+    ["ottoline", "To be found, one needs only one thing. Somebody who is looking.", 165]],
+   "need": [{"is": "foot"}, {"is": "arrived", "actor": "prof"}, {"is": "near", "actor": "prof", "max": 45}],
+   "fail": [{"is": "near", "actor": "prof", "min": 50, "hold": 8, "warn": "You are losing the professor", "text": "You have lost Professor Brack. She has not noticed yet."},
+    {"is": "near", "actor": "prof", "max": 3, "hold": 3, "warn": "Too close. She is thinking", "text": "\"Yes?\" says Professor Brack, and a whole chapter falls out of her head."}]},
+  {"id": "arrive", "goal": "Give the professor her notes", "checkpoint": true, "set": {"prof": "stand:prof_end"},
+   "say": [["ottoline", "Here we are. Lecture hall. It has become very airy."]], "need": [{"is": "talk", "actor": "prof"}]},
+  {"id": "quiz", "goal": "Answer the professor", "checkpoint": true,
+   "say": [["ottoline", "My notes! So you were listening the whole way. Then tell me: what does one need to be found?"]],
+   "need": [{"is": "near", "actor": "prof", "max": 8}, {"is": "answer", "options": ["A compass", "Somebody who is looking", "A bakery"], "right": 2}]}
+ ],
+ "ending": [["ottoline", "Exactly. Full marks. Now, where are all my students?"], ["quill", "In the right building. I'll bring them over. It's quicker."]],
+ "bonus": [{"text": "She never lost a thought: first try", "fails": 0}, {"text": "Done in seven minutes", "seconds": 420}]
+}
