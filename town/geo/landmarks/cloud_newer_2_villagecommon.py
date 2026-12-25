@@ -65,6 +65,7 @@ def clad(f,L,z0,z1,c,ops,lod,slot,base=None,top=False):
 WS=[0.]
 def rnd():WS[0]+=1;return hsh(WS[0],WS[0]*.37,7.1)
 def mix(a,b,t):return '#'+''.join(f'{int(int(a[i:i+2],16)*(1-t)+int(b[i:i+2],16)*t):02x}' for i in (1,3,5))
+def dice(seed,*a):return hsh(seed*1.31+.7,sum(x*(1+.618*i) for i,x in enumerate(a)),a[0]*.53+len(a))
 MUD,MOSS='#4d463b','#4c5341'
 def gaps(L,O,z0,z1,e=.13):
     """Stretches of a wall between the openings that reach into z0 to z1."""
@@ -92,7 +93,7 @@ def weather(f,L,z0,z1,c,ops,slot,base,top=False):
     done=[]
     for i in range(max(1,int(L*(z1-z0)/4.2))):                              # boards replaced or bleached: whole courses, low contrast
         w=.9+2.4*rnd();h=.18*(1+int(1.6*rnd()));x=rnd()*max(.01,L-w);z=z0+.1+rnd()*max(.01,z1-z0-h-.2);w=min(w,L-x)
-        t=rnd();cc=mix(c,'#d6d2c4',.05+.07*rnd()) if t<.5 else mix(c,MUD,.05+.09*rnd())
+        t=rnd();cc=mix(c,'#d6d2c4',.04+.05*rnd()) if t<.5 else mix(c,MUD,.04+.07*rnd())
         if any(x<X1 and X0<x+w and z<Z1_ and Z0_<z+h for X0,X1,Z0_,Z1_ in done):continue
         done.append((x,x+w,z,z+h))
         for a,b in gaps(L,ops,z-.13,z+h+.13):
@@ -118,12 +119,22 @@ def plinth(f,L,z0,z1,lod):
     if lod or L<.3:return
     h=z1+.02;ragged(f,0,L,-.12,h+.06,.005,mix(CONC,MOSS,.22),'concrete',step=.24);ragged(f,0,L,-.12,h*.75+.06,.008,mix(CONC,MUD,.38),'concrete',step=.2)
     for i in range(int(L/2.6)):x=(i+.15+.7*rnd())*L/int(L/2.6);streak(f,x,z1,.1+.15*rnd(),z1*.8,.012+i*.0006,mix(CONC,MUD,.3),'concrete')
+def hull(P):
+    """Convex outline of points at one height, anticlockwise: a patch without folded triangles."""
+    P=sorted(set(P));o=[]
+    for Q in (P,P[::-1]):
+        k=len(o)
+        for p in Q:
+            while len(o)>k+1 and (o[-1][0]-o[-2][0])*(p[1]-o[-2][1])-(o[-1][1]-o[-2][1])*(p[0]-o[-2][0])<=1e-5:o.pop()
+            o.append(p)
+        o.pop()
+    return o
 def worn(m,u0,u1,v0,v1,z,n=3,c=None):
     """Trodden and stained patches on level concrete, and a crack."""
     c=c or CONC;u0,u1=sorted((u0,u1));v0,v1=sorted((v0,v1));a,b=u1-u0,v1-v0
     for i in range(n):                                                      # each in its own band, so none lies on another
         l,h=u0+a*(i+.04)/n,u0+a*(i+.96)/n;x,y=(l+h)/2,v0+b*(.35+.3*rnd());cc=mix(c,MUD,.07+.12*rnd()) if rnd()<.75 else mix(c,'#c9c5b8',.14)
-        m.poly([(min(h,max(l,x+(h-l)*(.3+.25*rnd())*math.cos(k*math.pi/6))),min(v1-.01,max(v0+.01,y+b*(.2+.4*rnd())*math.sin(k*math.pi/6))),z+.0025) for k in range(12)],'concrete',cc)
+        m.poly(hull([(min(h,max(l,x+(h-l)*(.3+.25*rnd())*math.cos(k*math.pi/6))),min(v1-.01,max(v0+.01,y+b*(.2+.4*rnd())*math.sin(k*math.pi/6))),z+.0025) for k in range(12)]),'concrete',cc)
     e=.1;zz=z+.0055
     m.poly([(u0,v0,zz),(u1,v0,zz),(u1-e*rnd(),v0+.05+e*rnd(),zz),(u0+a*.5,v0+.03+.06*rnd(),zz),(u0+e*rnd(),v0+.05+e*rnd(),zz)],'concrete',mix(c,MUD,.24))
     m.poly([(u1,v1,zz),(u0,v1,zz),(u0+e*rnd(),v1-.05-e*rnd(),zz),(u0+a*.5,v1-.03-.06*rnd(),zz),(u1-e*rnd(),v1-.05-e*rnd(),zz)],'concrete',mix(c,MUD,.24))
@@ -257,9 +268,9 @@ def stuff(m,u,v,s,g,k,deep):
     elif r<.26:pot(m,u-.35,v,z,int(k*91));pot(m,u+.3,v,z,int(k*37),.25)
     elif r<.38:grill(m,u,v,z) if s<0 else pot(m,u,v,z,int(k*71),.3)
     elif r<.52:chair(m,u-.45,v,z,0 if s<0 else math.pi,col);chair(m,u+.45,v,z,(0 if s<0 else math.pi)+.4,col)
-    elif r<.62:table(m,u,v,z,col);chair(m,u-.75,v,z,1.4,col)
+    elif r<.62:table(m,u,v-s*.1,z,col);w=v+s*.62;chair(m,u+.1,w,g(u,w),(0 if s>0 else math.pi)+.3*(k-.57)*10,col)
     elif r<.70:                                                            # ride-on toy
-        m.box(u-.3,u+.3,v-.14,v+.14,z+.16,z+.34,'paint',('#8f4f45','#4f6f86','#a18a55')[int(k*89)%3],'');[m.tube((u+a,v+b,z+.12),(u+a,v+b+.05,z+.12),.12,n=7,slot='paint',color='#2e3032') for a in (-.22,.22) for b in (-.2,.15)];m.box(u+.1,u+.14,v-.16,v+.16,z+.55,z+.59,'metal','#2e3032','');m.box(u+.1,u+.14,v-.02,v+.02,z+.34,z+.55,'metal','#2e3032','du')
+        m.box(u-.3,u+.3,v-.14,v+.14,z+.16,z+.34,'paint',('#7d5750','#5c676e','#8d8060')[int(k*389)%3],'');[m.tube((u+a,v+b,z+.12),(u+a,v+b+.05,z+.12),.12,n=7,slot='paint',color='#2e3032') for a in (-.22,.22) for b in (-.2,.15)];m.box(u+.1,u+.14,v-.16,v+.16,z+.55,z+.59,'metal','#2e3032','');m.box(u+.1,u+.14,v-.02,v+.02,z+.34,z+.55,'metal','#2e3032','du')
     elif r<.80:m.box(u-.32,u+.32,v-.3,v+.3,z,z+.95,'paint',('#3b5a44','#38506b','#4a4d4e')[int(k*61)%3],'d');m.box(u-.35,u+.35,v-.34,v+.34,z+.95,z+1.02,'paint','#2f3234','')
 
 def tidy(m,u,v,sv,look,g):
@@ -268,7 +279,7 @@ def tidy(m,u,v,sv,look,g):
 
 def row(m,lod,c,look,seed,g,n=5,wings=False):
     """The two-storey row of 2n homes, middle at u=0. look: 0 to 3, porches and the way the colours change."""
-    R=lambda *a:hsh(*a,seed);E=n*U;V=6.05;lo=-.8;ze=5.83
+    R=lambda *a:dice(seed,*a);E=n*U;V=6.05;lo=-.8;ze=5.83
     def colors(i):                                                         # ground floor, upper floor of home i (0 = at the middle)
         A=(c[2],c[4]);B=(c[0],'clapboard');C=(c[1],'clapboard')
         return ((B,C),(B,C) if i%2 else (C,C),(A,A) if i<2 else (B,B) if i%2 else (C,C),(B,A) if i in(2,4) else (B,C))[look]
@@ -300,7 +311,8 @@ def row(m,lod,c,look,seed,g,n=5,wings=False):
             if look==3 or (look==1 and R(i,sg,5)<.5):
                 for u in (s0+.06,s1-.06):rail(m,(u,V+.05),(u,V+1.33),FL-.03)
             if two and look in(0,2):
-                w=sg*4.2;m.box(w-.04,w+.04,-V-1.45,-V-.004,FL-.03,2.1,'wood','#a98d68' if look else TR,'db')           # screen between the two patios
+                w=sg*4.2;K='#84786a' if look else '#b3b0a5';m.box(w-.04,w+.04,-V-1.45,-V-.004,FL-.03,2.1,'wood',K,'db')
+                for e in (-1,1):face(m,*(((w+.04,-V-1.45),(w+.04,-V-.01)) if e>0 else ((w-.04,-V-.01),(w-.04,-V-1.45))),lambda f,L:(ragged(f,0,L,FL,.42,.004,mix(K,MUD,.2),'wood'),ragged(f,0,L,FL,.18,.008,mix(K,MUD,.42),'wood'),ragged(f,0,L,2.09,.2,.004,mix(K,MUD,.18),'wood',up=-1)))           # screen between the two patios
         if not lod:
             for u in ((sg*(E-.15),) if not wings else ())+((sg*2*U,) if n>4 else (sg*2*U,)):
                 for sv in (1,-1):
@@ -318,7 +330,7 @@ def row(m,lod,c,look,seed,g,n=5,wings=False):
 
 def wing(m,lod,c,look,seed,g,s,E=17.0):
     """Home on one floor at the end of a row."""
-    e0,e1=sorted((s*E,s*25.55));v0,v1=-4.25,7.95;lo=-.8;R=lambda *a:hsh(*a,seed);cc,sl=((c[2],c[4]) if look in(0,3) else (c[0],'clapboard'));zt=3.02
+    e0,e1=sorted((s*E,s*25.55));v0,v1=-4.25,7.95;lo=-.8;R=lambda *a:dice(seed,*a);cc,sl=((c[2],c[4]) if look in(0,3) else (c[0],'clapboard'));zt=3.02
     def front(f,L,X):
         plinth(f,L,lo,.24,lod);clad(f,L,.24,zt,cc,[door(X(s*18.4),0,DOORS[(seed+(s>0))%6],z0=.33),win(X(s*20.9),1.75,1.05,2.5,2,R(1,s)),win(X(s*23.7),1.3,1.05,2.5,2,R(2,s))],lod,sl)
     def back(f,L,X):

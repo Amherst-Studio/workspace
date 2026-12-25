@@ -52,10 +52,10 @@ def draw(m,lod):
     for u,v,s in ((E0+.35,V1,1),(P1+.2,V1,1),(E0+.35,V0,-1),(E1-.35,V0,-1)):spout(m,u,v,s,ze(b)-.02)
     tidy(m,9.25,V1,1,0,g);tidy(m,3.2,V1,1,0,g);tidy(m,2.1,V0,-1,0,g);slab(m,.6,2.2,V0,-1,1.6,.1,g,step=False);m.box(E1+.003,E1+1.7,-1.2,.5,LO,.1,'concrete',CONC,'dl')
     for u in (9.4,2.9):                                                    # benches under the eave
-        m.box(u-.55,u+.55,V1+.3,V1+.7,.52,.58,'wood','#a5794a','');[m.box(u+i-.04,u+i+.04,V1+.33,V1+.67,.12,.52,'metal',DK,'du') for i in (-.45,.45)]
+        m.box(u-.55,u+.55,V1+.3,V1+.7,.52,.58,'wood','#7c6a55','');[m.box(u+i-.04,u+i+.04,V1+.33,V1+.67,.12,.52,'metal',DK,'du') for i in (-.45,.45)]
     for i in range(4):                                                     # bicycle rack beside the entrance
         u=-1.6-i*.8;z=g(u,8.2);m.tube((u,7.8,z-.1),(u,7.8,z+.8),.025,n=5,slot='metal',color='#8d9291',caps=False);m.tube((u,8.6,z-.1),(u,8.6,z+.8),.025,n=5,slot='metal',color='#8d9291',caps=False);m.tube((u,7.8,z+.8),(u,8.6,z+.8),.025,n=5,slot='metal',color='#8d9291')
         if i!=1:bike(m,u+.14,8.2,z,math.pi/2+.08*(i-1),STUFF[(i*2+1)%7])
-    for u in (2.0,10.5):pot(m,u,c+.1,g(u,c),int(u),.3)
+    for u in (1.7,10.7):pot(m,u,c+.1,g(u,c),int(u),.3)
     for u in (-4.2,6.1):pump(m,u,V0,-1,g,3.2)
 build=placed(draw,A)
