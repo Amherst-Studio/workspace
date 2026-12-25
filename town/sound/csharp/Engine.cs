@@ -36,7 +36,7 @@ namespace Amherst.TownSound
         public float Rpm=800,Load,Idle=800,Redline=6500,Inside,Gain=1;public bool On,Steady;   // Steady: no wander of the speed, for writing loops
         EngineKind kind;Rng noise;
         readonly float[] was=new float[8],power=new float[8],pipe=new float[Pipes*Delay],low=new float[Pipes],damp=new float[Pipes];
-        int at;float phase,rpm,load,on,inside,gain,muff,muff2,mean=1e-3f,quick,level,hp,hpIn,heavy,knock,wander,whistle,cabin,cabin2;
+        int at;float phase,rpm,load,on,inside,gain,muff,muff2,mean=1e-2f,quick,level,hp,hpIn,heavy,knock,wander,whistle,cabin,cabin2;
         Svf boom,gear,suck,rattle;
         static float[] Push(){
             // fast rise as the valve opens, a fall, then the wave that sucks back
@@ -68,11 +68,13 @@ namespace Amherst.TownSound
             float aHeavy=Dsp.Coef(170);
             boom.Set(kind.Body*(1+.25f*speed),1.6f);gear.Set(2300+1500*speed,.9f);suck.Set(330+rpm*.13f,1.1f);rattle.Set(1750,1.6f);
             int d0=(int)(kind.PipeLength*2/440f*Dsp.Rate),d1=(int)(d0*1.17f);      // hot gas: about 440 m/s
-            float noisy=kind.Rasp*(.35f+.9f*load),induct=kind.Intake*load*load*(.3f+.7f*speed),mech=kind.Clatter*(.35f+.65f*speed);
+            float noisy=kind.Rasp*(.35f+.9f*load),induct=kind.Intake*load*load*(.3f+.7f*speed),mech=kind.Clatter*(.35f+.65f*speed)*(.4f+.6f*MathF.Max(load,resting));      // foot off: the exhaust pops, the valves do not drown it
             float knocks=kind.Knock*Dsp.Lerp(.12f+.88f*load,.6f,resting)*(1-.45f*speed);       // no fuel, no knock
             // Loudness aims at a curve, whatever the resonances do.
             float aim=Dsp.Db(kind.Idle+(kind.Full-kind.Idle)*Dsp.Sat(.52f*load*(.45f+.55f*speed)+.48f*MathF.Pow(speed,.75f)));
-            float target=aim*on*gain/MathF.Sqrt(mean),slope=(target-level)/n,power2=0;
+            // What load adds is known beforehand, so that a foot put down does not shout for one beat before the measure follows.
+            float drive=push0*(1+.6f*load);
+            float target=aim*on*gain/(drive*MathF.Sqrt(mean)),slope=(target-level)/n,power2=0;
             if(level==0)level=target*.2f;
             float whine=rpm*kind.Fire.Length*.62f/Dsp.Rate;
             float aCab=Dsp.Coef(Dsp.Lerp(17000,680,inside)),keep=Dsp.Lerp(1,.5f,inside);
@@ -111,7 +113,7 @@ namespace Amherst.TownSound
                 cabin+=(y-cabin)*aCab;cabin2+=(cabin-cabin2)*aCab;y=(cabin2+inside*.7f*heavy*level)*keep;
                 left[i]+=y;right[i]+=y;
             }
-            power2/=n;mean+=(power2-mean)*Dsp.Ease(.25f,dt);quick+=(power2-quick)*Dsp.Ease(.04f,dt);if(mean<.4f*quick)mean=.4f*quick;      // or a foot put down would shout
+            power2/=n*drive*drive;mean+=(power2-mean)*Dsp.Ease(.25f,dt);quick+=(power2-quick)*Dsp.Ease(.04f,dt);if(mean<.4f*quick)mean=.4f*quick;
             if(mean<1e-6f)mean=1e-6f;
         }
     }

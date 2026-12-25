@@ -36,6 +36,14 @@ def style(ax, title, small=8):
     ax.tick_params(labelsize=small - 1, length=2)
 
 
+def keep(fig, name, dpi):
+    """Saved with 256 colours: a third of the size, and nobody can see it."""
+    from PIL import Image
+    path = os.path.join(OUT, name + '.png')
+    fig.savefig(path, dpi=dpi)
+    Image.open(path).convert('RGB').quantize(256).save(path, optimize=True)
+
+
 def scenes(_):
     fig, ax = plt.subplots(10, 1, figsize=(15, 26), layout='constrained')
     for a, name in zip(ax, sorted(WANT)):
@@ -56,7 +64,7 @@ def scenes(_):
             done.add(s)
             last = float(t)
             a.text(float(t), 143, s.split('/')[1].replace('_', ' '), color='w', fontsize=6.5, rotation=0, va='top')
-    fig.savefig(os.path.join(OUT, 'scenes.png'), dpi=75)
+    keep(fig, 'scenes', 75)
 
 
 def variants(m, name):
@@ -74,7 +82,7 @@ def steps(bank):
             gap = np.zeros(2400)
             spec(a, np.concatenate([np.r_[q, gap] for q in v]), n=512, low=60, span=60)
             style(a, f'{g}, {gait}: {len(v)} variants')
-    fig.savefig(os.path.join(OUT, 'steps.png'), dpi=70)
+    keep(fig, 'steps', 70)
 
 
 def engines(_):
@@ -90,7 +98,7 @@ def engines(_):
         row[1].legend(fontsize=7, loc='upper right')
         style(row[1], 'a tenth of a second (ms)')
         row[1].set_yticks([])
-    fig.savefig(os.path.join(OUT, 'engines.png'), dpi=70)
+    keep(fig, 'engines', 70)
 
 
 def everything(bank):
@@ -104,7 +112,7 @@ def everything(bank):
         v = variants(m, n)
         spec(a, v[0] if m['loop'] else np.concatenate([np.r_[q, np.zeros(1200)] for q in v[:5]]), n=1024, columns=360, bands=90, span=65)
         style(a, n + (' (loop)' if m['loop'] else f' x{len(v)}'))
-    fig.savefig(os.path.join(OUT, 'bank.png'), dpi=62)
+    keep(fig, 'bank', 62)
 
 
 def reverbs(_):
@@ -114,7 +122,7 @@ def reverbs(_):
         x = np.fromfile(os.path.join(WAV, f'ir_{k}.f32'), np.float32).reshape(-1, 2).astype(float)[:96000]
         spec(a, x.sum(1), n=512, low=80, span=70)
         style(a, f"{k}: {r['rt60']} s, tail {r['tail_db']} dB", 10)
-    fig.savefig(os.path.join(OUT, 'reverbs.png'), dpi=70)
+    keep(fig, 'reverbs', 70)
 
 
 def run(job):

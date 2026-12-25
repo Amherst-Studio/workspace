@@ -393,7 +393,7 @@ namespace Amherst.TownSound
                 if(Dist(x,y)>250)Add(4002,trainRoll,x,y,2,0,1);
             }
         }
-        // One blower at a time in town: who works changes every ninety minutes.
+        // At most three leaf blowers at once in the whole town: who works changes every ninety minutes.
         float Blowing(int point){int n=0,me=-1;for(int i=0;i<map.Points.Count;i++)if(map.Points[i].Index==leafBlower){if(i==point)me=n;n++;}
             var pick=new Rng(world.Day*31+(int)(world.Hour/1.5f));int a=(int)(pick.Unit()*n)%n,b=(int)(pick.Unit()*n)%n,c=(int)(pick.Unit()*n)%n;return me==a||me==b||me==c?1:0;}
         bool Known2(int key,int sound){for(int i=0;i<held.Length;i++)if(held[i].key==key&&held[i].sound==sound)return true;return false;}

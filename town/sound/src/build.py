@@ -52,9 +52,17 @@ def work(job):
     return save(name, x)
 
 
+def round_off(q):
+    q[:96] *= np.linspace(0, 1, 96)
+    q[-960:] *= np.linspace(1, 0, 960) ** 2
+    return q
+
+
 def save(name, x):
     loop = not isinstance(x, list)
     v = [x] if loop else x
+    if name.startswith('bird/') or name == 'cafe/chair':     # these lean to one side; nothing below 150 Hz belongs to them
+        v = [round_off(snd.eq(np.r_[q, np.zeros(960)], snd.curve([(60, -48), (150, 0), (20000, 0)]))) for q in v]
     v = [q - q.mean() * (1 if loop else np.hanning(len(q)) * 2) for q in v]      # no offset, and still zero at both ends
     k = 0.84 / max(np.abs(q).max() for q in v)             # -1.5 dB, the same factor for all variants
     v = [q * k for q in v]
