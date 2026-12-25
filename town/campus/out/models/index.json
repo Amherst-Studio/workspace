@@ -1,0 +1,692 @@
+{
+"bench_slab": {
+"kind": "prop",
+"size": [
+2.0,
+0.48,
+0.62
+],
+"lo": [
+-1.0,
+-0.24,
+-0.15
+],
+"hi": [
+1.0,
+0.24,
+0.47
+],
+"solid": [
+[
+-1.0,
+1.0,
+-0.24,
+0.24
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "Granite slab bench 2 m on two blocks, no back, rough ends: for the pond and the plazas.",
+"tris": [
+36,
+20
+]
+},
+"bench_walk": {
+"kind": "prop",
+"size": [
+1.8,
+0.655,
+1.036
+],
+"lo": [
+-0.9,
+-0.3,
+-0.083
+],
+"hi": [
+0.9,
+0.355,
+0.953
+],
+"solid": [
+[
+-0.92,
+0.92,
+-0.34,
+0.34
+]
+],
+"skirt": 0.08,
+"lie": false,
+"what": "Campus bench 1.8 m: timber slats on two cast iron ends with arms, back to the bed, front to the walk.",
+"tris": [
+164,
+40
+]
+},
+"bin_twin": {
+"kind": "prop",
+"size": [
+1.1,
+0.64,
+1.16
+],
+"lo": [
+-0.55,
+-0.33,
+-0.08
+],
+"hi": [
+0.55,
+0.31,
+1.08
+],
+"solid": [
+[
+-0.52,
+0.52,
+-0.29,
+0.29
+]
+],
+"skirt": 0.08,
+"lie": false,
+"what": "Twin bin: trash and recycling side by side in one dark steel housing with a slatted front.",
+"tris": [
+186,
+42
+]
+},
+"blue_phone": {
+"kind": "prop",
+"size": [
+0.48,
+0.48,
+3.09
+],
+"lo": [
+-0.24,
+-0.24,
+-0.25
+],
+"hi": [
+0.24,
+0.24,
+2.84
+],
+"solid": [
+[
+-0.16,
+0.16,
+-0.16,
+0.16
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "Emergency phone: a slim steel column with a blue light on top, a call box with a button and a small lamp over it.",
+"tris": [
+212,
+50
+]
+},
+"boulder": {
+"kind": "prop",
+"size": [
+1.274,
+0.9,
+0.939
+],
+"lo": [
+-0.628,
+-0.452,
+-0.3
+],
+"hi": [
+0.646,
+0.448,
+0.639
+],
+"solid": [
+[
+-0.5,
+0.5,
+-0.36,
+0.36
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Glacial boulder about a metre across, half sunk in the lawn.",
+"tris": [
+119,
+40
+]
+},
+"chair_adirondack": {
+"kind": "prop",
+"size": [
+0.74,
+0.87,
+1.078
+],
+"lo": [
+-0.37,
+-0.45,
+-0.05
+],
+"hi": [
+0.37,
+0.42,
+1.028
+],
+"solid": [
+[
+-0.36,
+0.36,
+-0.42,
+0.4
+]
+],
+"skirt": 0.05,
+"lie": false,
+"what": "Slatted lawn chair with wide arms, painted; students drag them round the lawn.",
+"tris": [
+176,
+44
+]
+},
+"cover_low": {
+"kind": "prop",
+"size": [
+1.463,
+1.255,
+0.245
+],
+"lo": [
+-0.756,
+-0.643,
+-0.02
+],
+"hi": [
+0.706,
+0.612,
+0.225
+],
+"solid": [],
+"skirt": 0.12,
+"lie": true,
+"what": "Evergreen groundcover, a patch 1.3 m across and 0.2 m high (pachysandra).",
+"tris": [
+201,
+41
+]
+},
+"goose": {
+"kind": "prop",
+"size": [
+0.32,
+0.911,
+0.868
+],
+"lo": [
+-0.16,
+-0.451,
+-0.03
+],
+"hi": [
+0.16,
+0.46,
+0.838
+],
+"solid": [],
+"skirt": 0.03,
+"lie": false,
+"what": "Canada goose standing on the lawn, neck up.",
+"tris": [
+182,
+32
+]
+},
+"grass_tuft": {
+"kind": "prop",
+"size": [
+1.108,
+1.104,
+1.19
+],
+"lo": [
+-0.506,
+-0.553,
+-0.05
+],
+"hi": [
+0.602,
+0.551,
+1.14
+],
+"solid": [],
+"skirt": 0.08,
+"lie": false,
+"what": "Fountain grass gone straw-coloured, 0.9 m high, with seed heads.",
+"tris": [
+320,
+28
+]
+},
+"hammock": {
+"kind": "prop",
+"size": [
+4.008,
+0.88,
+1.137
+],
+"lo": [
+-2.004,
+-0.44,
+0.62
+],
+"hi": [
+2.004,
+0.44,
+1.757
+],
+"solid": [
+[
+-1.2,
+1.2,
+-0.35,
+0.35
+]
+],
+"skirt": 0.1,
+"lie": false,
+"what": "Hammock of light cloth on straps, 4 m from trunk to trunk; hang it between two trees.",
+"tris": [
+176,
+32
+]
+},
+"lamp_disc": {
+"kind": "prop",
+"size": [
+0.66,
+0.66,
+4.89
+],
+"lo": [
+-0.33,
+-0.33,
+-0.25
+],
+"hi": [
+0.33,
+0.33,
+4.64
+],
+"solid": [
+[
+-0.14,
+0.14,
+-0.14,
+0.14
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "Walk lamp 4.6 m: straight dark post, thin round head on a short stem, as on the newer walks.",
+"tris": [
+208,
+30
+]
+},
+"mums": {
+"kind": "prop",
+"size": [
+1.345,
+0.498,
+0.451
+],
+"lo": [
+-0.679,
+-0.251,
+-0.08
+],
+"hi": [
+0.667,
+0.246,
+0.371
+],
+"solid": [],
+"skirt": 0.08,
+"lie": false,
+"what": "Chrysanthemums, a row of three October cushions 1.3 m long.",
+"tris": [
+327,
+36
+]
+},
+"net_volley": {
+"kind": "large",
+"size": [
+11.551,
+2.01,
+2.8
+],
+"lo": [
+-5.775,
+-1.005,
+-0.3
+],
+"hi": [
+5.775,
+1.005,
+2.5
+],
+"solid": [
+[
+-4.65,
+-4.5,
+-0.08,
+0.08
+],
+[
+4.5,
+4.65,
+-0.08,
+0.08
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Volleyball net 9 m between two posts, slack in the middle, guy ropes.",
+"tris": [
+816,
+98
+]
+},
+"notice_board": {
+"kind": "prop",
+"size": [
+2.16,
+0.6,
+2.67
+],
+"lo": [
+-1.08,
+-0.3,
+-0.3
+],
+"hi": [
+1.08,
+0.3,
+2.37
+],
+"solid": [
+[
+-0.95,
+0.95,
+-0.12,
+0.12
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Notice board on two posts under a small roof, both sides full of pinned sheets.",
+"tris": [
+112,
+52
+]
+},
+"rack_hoops": {
+"kind": "prop",
+"size": [
+3.24,
+0.81,
+0.952
+],
+"lo": [
+-1.62,
+-0.405,
+-0.06
+],
+"hi": [
+1.62,
+0.405,
+0.892
+],
+"solid": [
+[
+-1.62,
+1.62,
+-0.42,
+0.42
+]
+],
+"skirt": 0.06,
+"lie": false,
+"what": "Bicycle rack: five steel hoops on two rails, room for ten.",
+"tris": [
+440,
+40
+]
+},
+"rail_hand": {
+"kind": "prop",
+"size": [
+2.0,
+0.044,
+1.339
+],
+"lo": [
+-1.0,
+-0.022,
+-0.4
+],
+"hi": [
+1.0,
+0.022,
+0.939
+],
+"solid": [
+[
+-1.0,
+1.0,
+-0.03,
+0.03
+]
+],
+"skirt": 0.4,
+"lie": true,
+"what": "Handrail 2 m for steps and steep walks: two pipes on two posts.",
+"tris": [
+64,
+16
+]
+},
+"reeds": {
+"kind": "prop",
+"size": [
+1.899,
+0.956,
+1.991
+],
+"lo": [
+-0.899,
+-0.572,
+-0.4
+],
+"hi": [
+1.0,
+0.384,
+1.591
+],
+"solid": [],
+"skirt": 0.4,
+"lie": false,
+"what": "Cattails and sedge at the water's edge, 1.5 m high, gone brown at the tips.",
+"tris": [
+412,
+28
+]
+},
+"sign_hall": {
+"kind": "prop",
+"size": [
+1.98,
+0.26,
+1.3
+],
+"lo": [
+-0.99,
+-0.13,
+-0.25
+],
+"hi": [
+0.99,
+0.13,
+1.05
+],
+"solid": [
+[
+-1.0,
+1.0,
+-0.13,
+0.13
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "Low building sign: a dark panel between two granite posts, one plain word.",
+"tris": [
+71,
+32
+]
+},
+"sign_way": {
+"kind": "prop",
+"size": [
+2.08,
+0.09,
+3.05
+],
+"lo": [
+-1.04,
+-0.045,
+-0.3
+],
+"hi": [
+1.04,
+0.045,
+2.75
+],
+"solid": [
+[
+-0.07,
+0.07,
+-0.07,
+0.07
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Finger post: a dark post with three plain direction boards.",
+"tris": [
+252,
+58
+]
+},
+"stakes": {
+"kind": "prop",
+"size": [
+0.96,
+0.14,
+1.9
+],
+"lo": [
+-0.48,
+-0.07,
+-0.4
+],
+"hi": [
+0.48,
+0.07,
+1.5
+],
+"solid": [],
+"skirt": 0.4,
+"lie": false,
+"what": "Two timber stakes with rubber straps, for a newly planted tree standing between them.",
+"tris": [
+36,
+20
+]
+},
+"tank_gas": {
+"kind": "large",
+"size": [
+3.8,
+2.6,
+5.75
+],
+"lo": [
+-1.9,
+-1.3,
+-0.25
+],
+"hi": [
+1.9,
+1.3,
+5.5
+],
+"solid": [
+[
+-1.9,
+1.9,
+-1.3,
+1.3
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "Upright liquid nitrogen tank on three legs with its vaporiser fins, pipes and valve box, behind a laboratory.",
+"tris": [
+644,
+166
+]
+},
+"wall_low": {
+"kind": "prop",
+"size": [
+2.0,
+0.44,
+1.0
+],
+"lo": [
+-1.0,
+-0.22,
+-0.5
+],
+"hi": [
+1.0,
+0.22,
+0.5
+],
+"solid": [
+[
+-1.0,
+1.0,
+-0.2,
+0.2
+]
+],
+"skirt": 0.5,
+"lie": false,
+"what": "Low retaining and seat wall, 2 m of split granite with a flat cap; place every 2 m.",
+"tris": [
+112,
+20
+]
+}
+}

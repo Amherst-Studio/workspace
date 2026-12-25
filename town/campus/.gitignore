@@ -1,0 +1,5 @@
+out/cache/
+out/scene/
+out/dt/
+out/shots/
+__pycache__/
