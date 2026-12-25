@@ -860,7 +860,7 @@
 ]
 ],
 "skirt": 0.2,
-"lie": false,
+"lie": true,
 "what": "A 14.6 m box semi-trailer standing on its landing legs, rear doors toward -Y.",
 "tris": [
 902,
@@ -926,7 +926,7 @@
 ]
 ],
 "skirt": 0.2,
-"lie": false,
+"lie": true,
 "what": "A short 8.6 m box semi-trailer standing on its landing legs, rear doors toward -Y.",
 "tris": [
 726,
