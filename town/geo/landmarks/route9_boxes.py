@@ -1,7 +1,7 @@
 """Three big stores on Route 9 and University Drive.
 
   ma-112366_900936  Lowe's, 282 Russell Street, Hadley
-  ma-114506_902252  the Stop & Shop plaza, 440-456 Russell Street, Hadley
+  ma-112366_900936  Lowe's, 282 Russell Street, Hadley
   toa-16870         the Big Y plaza, 175 University Drive, Amherst
 
 KNOWN   footprint rings, one storey, years (records); Big Y top height 10.4 m (record) and its west stair (record);
@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import terrain
 
 NAME = 'route9_boxes'
-IDS = ['ma-112366_900936', 'ma-114506_902252', 'toa-16870']
+IDS = ['ma-112366_900936', 'toa-16870']
 Z0 = -1.2                 # foot of walls; build() lowers it for the plaza on the slope
 SEAT = {'ma-114506_902252': 0.0}
 GROUND = None             # game ground under the building being built, relative to its floor
