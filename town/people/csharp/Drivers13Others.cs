@@ -107,7 +107,7 @@ namespace Amherst
         /// How far car i may go on lane t, d metres ahead, if it leaves the stretch free that somebody asks for.
         float Lets(int i, int t, float d)
         {
-            float stop = 1e9f; for (int k = 0; k < letCount; k++) { int j = letBy[k]; if (j == i || letLane[j] != t || round[i] != 0 || letFrom[j] < roads.clearFrom[t] + roads.vehicle[kindOf[i]].length + 1) continue; float f = d + letFrom[j] - 1; if (f > v[i] * v[i] / 6) stop = Math.Min(stop, f); }
+            float stop = 1e9f; for (int k = 0; k < letCount; k++) { int j = letBy[k]; if (j == i || letLane[j] != t || round[i] != 0 || letFrom[j] < roads.clearFrom[t] + roads.vehicle[kindOf[i]].length + 1) continue; float f = d + letFrom[j] - 1.4f; if (f > v[i] * v[i] / 6 - .8f) stop = Math.Min(stop, Math.Max(f, 0)); }
             return stop;
         }
         /// Those who are on lane u before `from`, or have been promised room there, would not all fit before it.
