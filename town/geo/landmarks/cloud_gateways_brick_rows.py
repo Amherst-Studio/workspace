@@ -1,8 +1,10 @@
-"""The four brick rows on the old site around the hotel near Bay Road and Route 9, Hadley: three gabled twins (ma-113074_901017,
-ma-113048_900995, ma-113021_900974) that stand end to end before the hotel, and a long narrow lean-to behind them (ma-113035_900969).
+"""The four brick rows around the three-storey hotel on Russell Street (Route 9), Hadley, beside the Mountain Farms Mall: three gabled twins
+(ma-113074_901017, ma-113048_900995, ma-113021_900974) that stand end to end before the hotel, and a long narrow lean-to behind them
+(ma-113035_900969).
 
-READ (text only): a newspaper report of 2024 calls the place a group of small shops and other businesses in separate buildings around the
- hotel. It names no trade for these four, describes none of them, and says nothing of brick; brick is the word of this batch's list.
+READ (text only): the newer map names the hotel Econo Lodge; news reports of 2023 to 2026 say it closes in April 2026 and is made into small
+ flats. A hotel listing gives 1966 as its opening year and the hotel building itself is of 2003, so these low rows may be the rooms of the older
+ motel; no page says so. None describes the rows, tells of their removal or calls them brick; brick is the word of this batch's list.
 MEASURED (2015 public laser scan), one line of numbers for each row in ROWS: twins 30 m long and 8.9 m deep, ridges 4.77 to 4.84 m, slope .42 on
  both sides; lean-to 73 m long and only 2.8 m deep, 3.05 m at the front and 2.87 m at the back.
 MEASURED (record): the outlines, which are the edges of the roofs.
