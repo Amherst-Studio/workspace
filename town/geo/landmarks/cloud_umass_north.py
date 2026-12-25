@@ -28,9 +28,17 @@ def band(f,L,ops,z0,z1,d,c,slot='concrete',skip='b',inset=0):
         if x0-a>.05:bx(f,a,x0,0,d,z0,z1,c,slot,skip)
         a=max(a,x1)
 
+def inner(f,L,d):
+    """Ends of a wall for a part that stands d metres out: at an inside corner it stops clear of the one on the next wall."""
+    a,e=getattr(f,'ends',(0,L));return (d+.012 if a>0 else 0),(L-d-.012 if e<L else L)
+
+def fascia(f,L,z0,z1,d,c,slot='concrete',skip='b'):
+    a,e=inner(f,L,d)
+    if e-a>.1:bx(f,a,e,0,d,z0,z1,c,slot,skip)
+
 def ribs(f,L,xs,w,z0,z1,d,c,slot='brick',skip='bd'):
     """Upright piers at xs, cut to the wall's ends."""
-    a,e=getattr(f,'ends',(0,L))
+    a,e=inner(f,L,d)
     for x in xs:
         x0,x1=max(a,x-w/2),min(e,x+w/2)
         if x1-x0>.08:bx(f,x0,x1,0,d,z0,z1,c,slot,skip)
