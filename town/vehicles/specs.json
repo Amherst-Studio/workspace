@@ -1,0 +1,59 @@
+{
+ "bike_mountain": {
+  "shape": {
+   "length": 1.917,
+   "width": 0.763,
+   "height": 1.017,
+   "wheelbase": 1.175,
+   "track": 0,
+   "wheel_radius": 0.37,
+   "tyre_width": 0.057,
+   "seats": 1,
+   "seat_height": 0.983,
+   "bottom_bracket_height": 0.312,
+   "crank_length": 0.175,
+   "gear_ratio": 2.87,
+   "head_angle": 67.5,
+   "trail": 0.1013,
+   "source": "usual size L hardtails; 29 x 2.25 tyre"
+  }
+ },
+ "bike_road": {
+  "shape": {
+   "length": 1.662,
+   "width": 0.453,
+   "height": 0.983,
+   "wheelbase": 0.99,
+   "track": 0,
+   "wheel_radius": 0.336,
+   "tyre_width": 0.026,
+   "seats": 1,
+   "seat_height": 0.98,
+   "bottom_bracket_height": 0.266,
+   "crank_length": 0.1725,
+   "gear_ratio": 4.29,
+   "head_angle": 73,
+   "trail": 0.0557,
+   "source": "UCI rules: 1.85 m at most; usual 56 cm frames; 700C x 25 tyre"
+  }
+ },
+ "bike_town": {
+  "shape": {
+   "length": 1.821,
+   "width": 0.612,
+   "height": 1.041,
+   "wheelbase": 1.105,
+   "track": 0,
+   "wheel_radius": 0.348,
+   "tyre_width": 0.042,
+   "seats": 1,
+   "seat_height": 0.944,
+   "bottom_bracket_height": 0.29,
+   "crank_length": 0.17,
+   "gear_ratio": 2.28,
+   "head_angle": 69.5,
+   "trail": 0.0639,
+   "source": "ISO 4210 city bicycles; 700C x 40 tyre"
+  }
+ }
+}

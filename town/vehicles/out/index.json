@@ -1,0 +1,44 @@
+{
+ "bike_mountain": {
+  "what": "Mountain bicycle: fat knobbed tyres, a sprung fork, disc brakes, wide flat bars. For the woods and the hills.",
+  "kind": "bicycle",
+  "tris": [
+   8841,
+   1140,
+   182
+  ],
+  "size": [
+   0.763,
+   1.917,
+   1.017
+  ]
+ },
+ "bike_road": {
+  "what": "Road bicycle: thin tyres, dropped bars, a long low frame. For the rail trail and the hills.",
+  "kind": "bicycle",
+  "tris": [
+   8989,
+   1260,
+   190
+  ],
+  "size": [
+   0.453,
+   1.662,
+   0.983
+  ]
+ },
+ "bike_town": {
+  "what": "Town bicycle: step-through frame, mudguards, rack, basket, chain guard, stand. For errands, campus and the racks.",
+  "kind": "bicycle",
+  "tris": [
+   8948,
+   1418,
+   196
+  ],
+  "size": [
+   0.612,
+   1.821,
+   1.041
+  ]
+ }
+}
