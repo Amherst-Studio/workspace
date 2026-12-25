@@ -29,6 +29,7 @@ door      kit name of the main door ('door_panel'); compile picks the wall (porc
 door_near (x,y): optional, the main door goes on the wall through this point
 door_at   0..1 or 'centre' along that wall (ignored when a surveyed porch decides)
 back_door kit name or None
+feature   None or {'window': kit[, 'mass': index]}: the one large window of the street front (living room)
 garage    None or {'doors':1|2} garage door(s) at grade on a garage wing or one end of the street front
 porch     how surveyed PORCH rings look: {'post':'post_turned','rail':'rail_straight'|None,'roof':(slot,colour),
           'pitch':12, 'frieze':kit|None}.  'add':(width,depth) also builds a porch over the door if the record has none.
@@ -548,6 +549,32 @@ def garage_front(m, first, s, info, look, wall, lod):
                 detail.garage_door(m, F, c - w / 2, c + w / 2, o['z0'], o['z0'] + h, W.PANE, door)
 
 
+def plan_feature(b, D, masses, segs):
+    """The living room gets the one large window of the street front; the rest of the front keeps the ordinary ones."""
+    r = b.look.rng('feature')
+    front = [s for s in segs if s['under'] is None and not s['hole'] and not s.get('garage') and s['n'] @ b.front_n > .7
+             and s['L'] >= 3.0 and not masses[s['mass']].get('garage_wing') and s['mass'] == D['feature'].get('mass', s['mass'])]
+    front.sort(key=lambda s: -s['L'])
+    if not front:
+        return segs
+    s = front[0] if len(front) == 1 or front[0]['L'] > 1.3 * front[1]['L'] else r.choice(front[:2])
+    wide = clamp(s['L'] * r.uniform(.34, .42), 3.0, 4.6)
+    if s['L'] < wide + 2.6:
+        if len(front) > 1 or not D.get('door'):              # another wall carries the door
+            s['feature'] = D['feature']['window']
+        return segs
+    left = r.random() < .5
+    cut = cut_segment(s, 0, wide) if left else cut_segment(s, s['L'] - wide, s['L'])
+    for q in cut:
+        if q.pop('mark'):
+            q['feature'] = D['feature']['window']
+        elif D.get('door') and q['L'] > 3.2:
+            t = 1.15 / q['L']                                # the front door stands beside the living room
+            D['door_at'] = t if left else 1 - t
+    i = next(i for i, o in enumerate(segs) if o is s)
+    return segs[:i] + cut + segs[i + 1:]
+
+
 def rake_end(M, s):
     """A wall whose top follows a slope: the end under a gable, the side of a shed."""
     kind = M['roof'].get('kind')
@@ -1021,23 +1048,26 @@ def compile_record(rec, want_info=False):
     segs = wall_segments(masses)
     if D.get('garage'):
         segs = plan_garage(b, masses, segs, D['garage']['doors'], rng)
+    if D.get('feature') and rec['kind'] == 'house':
+        segs = plan_feature(b, D, masses, segs)
     b.site = stairs.Site(b, house)
-    door_seg, porch_at = pick_door(b, segs, masses) if D.get('door') else (None, None)
+    free_segs = [s for s in segs if not s.get('feature')]
+    door_seg, porch_at = pick_door(b, free_segs, masses) if D.get('door') else (None, None)
     if D.get('door') and D.get('door_near'):   # the style built an entrance: the door goes on that wall, at that point
         q = np.array(D['door_near'], float)
-        near = [s for s in segs if s['under'] is None and not s['hole'] and not s.get('garage') and s['L'] >= 1.9
+        near = [s for s in free_segs if s['under'] is None and not s['hole'] and not s.get('garage') and s['L'] >= 1.9
                 and LineString([s['p0'], s['p1']]).distance(Point(*q)) < .3 and door_room(b, s, masses[s['mass']]['z0'])]
         if near:
             door_seg = max(near, key=lambda s: s['L'])
             porch_at = clamp(float((q - door_seg['p0']) @ (door_seg['p1'] - door_seg['p0'])) / door_seg['L'] ** 2, 0, 1)
     raised = False
     if D.get('door'):
-        ok = [s for s in segs if s['under'] is None and not s['hole'] and not s.get('garage') and s['L'] >= 1.9]
+        ok = [s for s in free_segs if s['under'] is None and not s['hole'] and not s.get('garage') and s['L'] >= 1.9]
         for s in ok:
             s['g'] = b.site.g
         fits = lambda s, up: door_fits(masses[s['mass']], s, wall, D['door'], up)
         street = lambda s: s is not None and float(s['n'] @ b.front_n) > .7
-        want = pick_door(b, segs, masses, anywhere=True)[0]
+        want = pick_door(b, free_segs, masses, anywhere=True)[0]
         none = door_seg is None or not fits(door_seg, False)
         if none or street(want) and not street(door_seg) and not door_room(b, want, masses[want['mass']]['z0']):
             # first the wall the house would use, then (only if it would have no door at all) any other
@@ -1073,6 +1103,8 @@ def compile_record(rec, want_info=False):
             rules.update(M['front'])
         rules['turns'] = s['turns']
         rules.pop('door', None)
+        if s.get('feature'):
+            rules.update(window=s['feature'], win_size=None, rhythm='even', bay=9., blank=0, shutters=False)
         z0, floors = M['z0'], [dict(f) for f in M['floors']]
         if s['under'] is not None:              # wall above a lower neighbour
             cut = s['under'] + .05
@@ -1116,7 +1148,9 @@ def compile_record(rec, want_info=False):
             rules.update(door=D['back_door'], door_at=.3 if rng.random() < .5 else .7)
             front = True
         roofed = M['roof']['kind'] != 'flat'
-        if M.get('frieze') and roofed and s['L'] > .8 and (M['frieze'] == 'all' or not rake_end(M, s)):
+        high = M['roof']['kind'] == 'shed' and M['roof'].get('back') is not None and s['under'] is not None \
+            and s['n'] @ unit(np.array(M['roof']['back'], float)) < -.5      # behind the ridge: its ends would peep out
+        if M.get('frieze') and roofed and s['L'] > .8 and not high and (M['frieze'] == 'all' or not rake_end(M, s)):
             drop = M['roof'].get('overhang', .3) * math.tan(math.radians(M['roof'].get('pitch', 30))) * .45
             rules.setdefault('cornice', (.09, .17, 0, 'trim', min(.12, drop)))
         rules.update(ground_at=b.site.g, far_merge=rec['kind'] == 'house')
@@ -1192,6 +1226,8 @@ def compile_record(rec, want_info=False):
             z = [R['z_at'](*(a + d * t - s['n'] * .06)) for t in (.08, .5, .92)]
             if None in z or z[1] - M['eave'] < 1.25 or z[1] < max(z[0], z[2]) + .5:
                 continue
+            if any(r is not R and (r['z_at'](*((a + c) / 2 + s['n'] * .12)) or -9) > M['eave'] + .45 for r in roofs):
+                continue                                     # a wing's roof stands in front of it
             if any(o is not M and Polygon(o['ring']).contains(Point(*((a + c) / 2 + s['n'] * .3))) and o['eave'] > M['eave'] - 1
                    for o in masses):
                 continue
@@ -1216,10 +1252,13 @@ def compile_record(rec, want_info=False):
             D['shell'](m, lod)
         return m, pieces, infos, roofs
 
+    far_first = build(1)
+    if rec['kind'] == 'house' and cover(plan, masses, *far_first[2:]):
+        far_first = build(1)
     near, pieces, infos, roofs = build(0)
     attach(near, pieces, b, D, masses, house, plan, infos, roofs, door_seg, back_seg, rng)
     far = Mesh(b.id)
-    far_m, _, _, far_roofs = build(1)
+    far_m, _, _, far_roofs = far_first
     budget = 350 if rec['kind'] != 'large' else 12000
     for drop in (1, 2):
         if far_m.tris <= budget and far_m.tris <= .4 * near.tris:
@@ -1378,10 +1417,51 @@ def porch_skirt(m, pieces, b, D, ring, house, deep, top, lod):
                                round(math.atan2(d[1], d[0]), 5), round(L / k / 1.2, 3), round(float(h) / .6, 3)])
 
 
+STAND = 1.25                    # depth of the landing under a small portico
+
+
+def front_entrance(b, D, masses, house, door_seg, plan, infos, covered):
+    """-> (wall frame, door opening, kind, highest point it may reach) for the front door, or None: under a porch, on a
+    deck, or where a window or the eave leaves no room. A portico whose landing would not fit becomes a hood."""
+    info = next((i for p, i in zip(plan, infos) if p['s'] is door_seg), None)
+    o = next((o for o in info['openings'] if o['kind'] == 'door'), None) if info else None
+    kind = period.entrance(b.look, D.get('style_name'))
+    if o is None or kind is None:
+        return None
+    F = W.Wall(None, None, door_seg['p0'], door_seg['p1'])
+    uc = (o['u0'] + o['u1']) / 2
+    at = Point(*F.pt(uc, 0, .5)[:2])
+    if any(q.distance(at) < .7 for q in covered):
+        return None
+    if kind == 'portico':
+        w = o['u1'] - o['u0'] + .62
+        ring = box_ring(np.array(F.pt(uc, 0)[:2]), F.n, w, STAND, .02)
+        if not b.site.clear([ring]) or pavement.over(b.rec['origin'], ring) < .6:
+            kind = 'hood'
+    reach = dict(frame=.2, pediment=.2, hood=.24, shed=.24).get(kind, .32)
+    a, c = o['u0'] - reach, o['u1'] + reach
+    if a < .05 or c > F.L - .05 or any(q is not o and q['u0'] < c and q['u1'] > a and q['z0'] < o['z1'] for q in info['openings']):
+        return None
+    top = min([masses[door_seg['mass']]['eave'] - .24] + [q['z0'] - .08 for q in info['openings']
+                                                          if q['z0'] >= o['z1'] and q['u0'] < c and q['u1'] > a])
+    return F, o, kind, top
+
+
+def porch_stand(m, b, house, q, n, z, entry, found):
+    """The landing under a small portico, on the ground under it. -> its depth"""
+    ring = ccw(Polygon(box_ring(q, n, entry[1]['u1'] - entry[1]['u0'] + .74, STAND)))
+    stuff = found if found[0] in ('stone', 'brick') else ('concrete', '#b5b2a9')
+    skirt(m, ring, min(-.2, b.site.low(ring) - .2), z - .02, *stuff, skip=house)
+    flat_poly(m, ring, z - .02, 'concrete' if stuff[0] != 'stone' else 'stone', '#aeaba2')
+    b.site.taken.append(Polygon(ring))
+    return STAND
+
+
 def porch_geometry(m, pieces, b, D, masses, house, door_seg, door_at, lod, roof_fin, drop, plan, infos, decks):
     P = D.get('porch') or {}
     main = masses[0]
     z = b.found
+    found = D.get('foundation', ('concrete', CONC))
     door_pt = None
     if door_seg is not None:
         door_pt = door_seg['p0'] + (door_seg['p1'] - door_seg['p0']) * door_at
@@ -1408,6 +1488,10 @@ def porch_geometry(m, pieces, b, D, masses, house, door_seg, door_at, lod, roof_
             if o['kind'] == 'door':
                 q = s['p0'] + (s['p1'] - s['p0']) / s['L'] * (o['u0'] + o['u1']) / 2
                 doors.append((q, s['n'], o['z0'], s is door_seg, o['u1'] - o['u0']))
+    entry = None
+    if not lod and b.rec['kind'] == 'house' and door_seg is not None and not D.get('canopy'):
+        entry = front_entrance(b, D, masses, house, door_seg, plan, infos, all_porch + [Polygon(p) for p in decks])
+        D['entrance_built'] = entry and entry[2]
     if not lod:                                 # ways down first: rails and posts keep out of their way
         platforms = [(p, z) for p in porches] + [(p, dz) for p in decks]
         for s in b.stairs:                      # surveyed flights: straight down from whatever they serve
@@ -1440,8 +1524,14 @@ def porch_geometry(m, pieces, b, D, masses, house, door_seg, door_at, lod, roof_
                 site.platform(m, pieces, on[0], on[1], q, n, 'wood' if style == 'stone' else style, wide)
             elif front and portico:
                 continue
+            elif front and entry and entry[2] == 'portico':
+                site.access(m, pieces, q + n * porch_stand(m, b, house, q, n, sill, entry, found), n, sill, style, wide)
             else:
                 site.access(m, pieces, q, n, sill, style if front else 'wood', wide)     # stone is for the front
+    if entry:
+        F, o, kind, top = entry
+        F.m = m
+        detail.entrance(m, F, o, kind, top, roof_fin, STAND)
     door_out = [door_pt + door_seg['n'] * k for k in (.5, 1.2, 1.9, 2.6)] if door_pt is not None else []
     for i, ring in enumerate(porches):
         poly = all_porch[i]
@@ -1570,6 +1660,28 @@ def outside_place(b, D, masses, house, plan, wall, busy):
             p['chimney'] = u
             p['rules'] = dict(p['rules'], keep_clear=[(u - half, u + half)])
             return
+
+
+def cover(plan, masses, infos, roofs):
+    """Keeps windows off the stretches of a wall that a lower wing's roof covers. -> anything changed?"""
+    changed = False
+    for p, info in zip(plan, infos):
+        s, keep = p['s'], []
+        if s['hole'] or s.get('garage'):
+            continue
+        d = (s['p1'] - s['p0']) / s['L']
+        for o in info['openings']:
+            if o['kind'] != 'window':
+                continue
+            zs = [r['z_at'](*(s['p0'] + d * u + s['n'] * .12)) for i, r in enumerate(roofs) if i != s['mass']
+                  for u in (o['u0'] + .1, (o['u0'] + o['u1']) / 2, o['u1'] - .1)]
+            top = max((z for z in zs if z is not None and z > o['z0'] + .04), default=None)
+            if top is not None:
+                keep.append((o['u0'] + .02, o['u1'] - .02, o['z0'] + .02, o['z1'] - .02))
+        if keep:
+            p['rules'] = dict(p['rules'], keep_clear=list(p['rules'].get('keep_clear') or []) + keep)
+            changed = True
+    return changed
 
 
 def furnish(near, far, pieces, b, masses, house, plan, infos, roofs, wall, lidar_dormers=None):
@@ -1802,7 +1914,8 @@ def attach(m, pieces, b, D, masses, house, plan, infos, roofs, door_seg, back_se
             if doors:
                 o = doors[0]
                 d = (door_seg['p1'] - door_seg['p0']) / door_seg['L']
-                for uu in (o['u1'] + .14, o['u0'] - .14):
+                wide = .14 + (.2 if D.get('entrance_built') in ('frame', 'pediment') else 0)
+                for uu in (o['u1'] + wide, o['u0'] - wide):
                     if .1 < uu < door_seg['L'] - .1 and not any(
                             q is not o and q['u0'] < uu + .08 and q['u1'] > uu - .08 and q['z0'] < o['z0'] + 2.0 and q['z1'] > o['z0'] + 1.6
                             for q in info['openings']):

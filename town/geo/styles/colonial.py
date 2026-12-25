@@ -29,7 +29,6 @@ def design(b, rng):
         back_door='door_half_glass',
         garage={'doors': 2 if b.area > 250 else 1} if b.garage_wing() and not old else None,
         porch=porch, stoop=rng.choice(['steps_stone_3', 'steps_stone_3', 'steps_wood_3']),
-        canopy='entry_portico' if rng.random() < .12 and b.front_width() > 9 else None,
         chimneys=chimneys,
         extras=[dict(kit='electric_meter', edge='side', near=.1), dict(kit='gas_meter', edge='side', near=.6),
                 dict(kit='ac_condenser', edge='back', near=.2), dict(kit='bulkhead_door', edge='back', near=.8)],

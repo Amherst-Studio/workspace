@@ -270,3 +270,32 @@ def board(look):
     lo, hi = dict(greek=(.2, .28), victorian=(.13, .18), federal=(.12, .16), colonial=(.11, .14), early=(.1, .13),
                   postwar=(.09, .12)).get(look.era, (.08, .1))
     return round(r.uniform(lo, hi), 3)
+
+
+def feature(look):
+    """The living-room window of a ranch, raised ranch or split level: a picture window between narrow sash, else a pair,
+    a bay or a bow."""
+    return look.pick('feature', [('win_picture_flank', 11), ('win_dh_pair', 4), ('win_bow', 3), ('win_bay', 2)]
+                     if look.year < 1985 else [('win_picture_flank', 5), ('win_dh_pair', 5), ('win_bay', 3), ('win_casement_pair', 2)])
+
+
+def entrance(look, style):
+    """What frames the front door where no porch covers it (HOUSES.md):
+    'frame'     pilasters, an entablature and a cap, on old houses and the colonial revival
+    'pediment'  the same with a small gable
+    'hood'      a little gable on two brackets
+    'shed'      a sloping hood on two brackets
+    'portico'   a gable on two posts over the landing
+    None        plain casing, or the main eave shelters it"""
+    era = look.era
+    if style in ('ranch', 'split_level', 'contemporary'):
+        t = [(None, 8), ('shed', 1), ('hood', 1)]
+    elif look.year < 1830:
+        t = [('frame', 6), ('pediment', 2), (None, 2)]
+    elif look.year < 1905:
+        t = [('frame', 5), ('hood', 2), ('portico', 1), ('shed', 1), (None, 1)]
+    elif style == 'cape_cod':
+        t = [(None, 4), ('frame', 3), ('hood', 2), ('pediment', 1), ('portico', 1)]
+    else:
+        t = [('frame', 4), ('portico', 3), ('pediment', 2), ('hood', 2), (None, 2)]
+    return look.pick('entrance', t)

@@ -39,7 +39,7 @@ def design(b, rng):
     win = 'win_slider' if period.spend(rng, 4) == 0 else period.sash(b.look)
     walls = dict(window=win, bay=rng.uniform(2.7, 3.3), margin=.5, corner_boards=period.board(b.look), rhythm='even', blank=.12)
     ax = (float(b.along[0]), float(b.along[1]))
-    low_front = dict(window='win_picture_flank', bay=3.6)
+    low_front = dict(bay=3.2)
     if brick_wing:
         low_front.update(slot=brick[0], color=brick[1], corner_boards=None)
     pitch = rng.uniform(20, 26)
@@ -83,6 +83,7 @@ def design(b, rng):
         roof=period.roofing(b.look), foundation=period.foundation(b.look), door=rng.choice(['door_panel', 'door_half_glass']), door_at=at,
         back_door='door_patio' if rng.random() < .5 else 'door_half_glass',
         garage={'doors': 1} if garage_wing else None,
+        feature=dict(window=period.feature(b.look), mass=0),
         porch=dict(post='post_square', rail=None, pitch=10), stoop='steps_stone_3', shell=shell, pieces=pieces,
         canopy=None,
         chimneys=[dict(kit=rng.choice(['chimney_brick', 'chimney_wide']), at=rng.choice([.15, .85]))]

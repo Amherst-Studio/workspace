@@ -255,3 +255,79 @@ def shutters(m, first, col, louvred, lod):
         for z0, z1 in ((.07, H * .46), (H * .46 + .07, H - .07)):
             m.poly([P(.055, z0, t + .005), P(W - .055, z0, t + .005), P(W - .055, z1, t + .005), P(.055, z1, t + .005)],
                    'paint', dark)
+
+
+# ---- entrances
+
+def entrance(m, F, o, kind, top, roof_fin, deep=0.):
+    """Round the door opening o (walls.py: casing included), under the height `top`. deep: how far the landing reaches
+    out, for the posts of a portico, which stand on it."""
+    u0, u1, z0 = o['u0'] + .03, o['u1'] - .03, o['z0']
+    zc = o['z1'] - .02                                        # above the casing
+    room = top - zc
+    uc, half = (u0 + u1) / 2, (u1 - u0) / 2
+    if room < .16:
+        return
+    if kind in ('frame', 'pediment'):
+        w = .15
+        for a in (u0 - w, u1):
+            bar(m, F, a, a + w, z0, zc, 0, .06, 'paint', 'trim', 'lr')
+            bar(m, F, a - .015, a + w + .015, zc - .09, zc, .0, .08, 'paint', 'trim', 'lrb')
+        h = min(.3, room - .06)
+        bar(m, F, u0 - w, u1 + w, zc, zc + h, 0, .075, 'paint', 'trim', 'lr')
+        bar(m, F, u0 - w - .06, u1 + w + .06, zc + h, zc + h + .055, 0, .15, 'paint', 'trim')
+        if kind == 'pediment':
+            z, e = zc + h + .055, half + w + .06
+            r = min(e * .5, top - z)
+            if r > .15:
+                gable(m, F, uc, e, z, r, .15, 'paint', 'trim', roof_fin)
+        return
+    if kind == 'shed':
+        e, r, d = half + .22, min(.38, room - .02), .72
+        P, z = F.pt, zc + .02
+        top3 = [P(uc - e, z + .06, d), P(uc + e, z + .06, d), P(uc + e, z + r, 0), P(uc - e, z + r, 0)]
+        m.poly(top3, *roof_fin)
+        m.poly([P(uc - e, z, d), P(uc + e, z, d), P(uc + e, z + .06, d), P(uc - e, z + .06, d)], 'paint', 'trim')
+        m.poly([P(uc - e, z, 0), P(uc + e, z, 0), P(uc + e, z, d), P(uc - e, z, d)], 'paint', 'trim')
+        m.poly([P(uc - e, z, 0), P(uc - e, z, d), P(uc - e, z + .06, d), P(uc - e, z + r, 0)], 'paint', 'trim')
+        m.poly([P(uc + e, z, d), P(uc + e, z, 0), P(uc + e, z + r, 0), P(uc + e, z + .06, d)], 'paint', 'trim')
+        brackets(m, F, uc, e - .1, z, d * .7)
+        return
+    e, d = half + (.24 if kind == 'hood' else .34), .8 if kind == 'hood' else max(1.05, deep - .06)
+    z = zc + .04
+    r = min(e * .62, room - .24)
+    if r < .2:
+        return entrance(m, F, o, 'shed', top, roof_fin) if room > .3 else None
+    bar(m, F, uc - e, uc + e, z, z + .16, 0, d, 'paint', 'trim')
+    gable(m, F, uc, e, z + .16, r, d, 'paint', 'trim', roof_fin)
+    if kind == 'hood':
+        brackets(m, F, uc, e - .12, z, d * .7)
+        return
+    for u in (uc - e + .1, uc + e - .1):
+        bar(m, F, u - .065, u + .065, z0, z, d - .2, d - .07, 'paint', 'trim', 'lr')
+        a, b = F.pt(u + .065, 0, d - .2), F.pt(u - .065, 0, d - .2)
+        m.poly([(a[0], a[1], z0), (b[0], b[1], z0), (b[0], b[1], z), (a[0], a[1], z)], 'paint', 'trim')
+
+
+def gable(m, F, uc, e, z, r, d, slot, col, roof_fin):
+    """A small gable roof standing d out from the wall: face, two slopes with an overhang and their edges."""
+    P, k = F.pt, .07
+    m.poly([P(uc - e, z, d - .03), P(uc + e, z, d - .03), P(uc, z + r, d - .03)], slot, col)
+    s = r / e
+    for g in (-1, 1):
+        a, b = (uc + g * (e + k), z - s * k + .05), (uc, z + r + .05)
+        q = [P(a[0], a[1], d + k), P(b[0], b[1], d + k), P(b[0], b[1], 0), P(a[0], a[1], 0)]
+        m.poly(q if g < 0 else q[::-1], *roof_fin)
+        f = [P(a[0], a[1] - .09, d + k), P(b[0], b[1] - .09, d + k), P(b[0], b[1], d + k), P(a[0], a[1], d + k)]
+        m.poly(f if g < 0 else f[::-1], slot, col)
+        f = [P(a[0], a[1] - .09, 0), P(a[0], a[1] - .09, d + k), P(a[0], a[1], d + k), P(a[0], a[1], 0)]
+        m.poly(f if g < 0 else f[::-1], slot, col)
+
+
+def brackets(m, F, uc, e, z, d):
+    for u in (uc - e, uc + e):
+        P, w = F.pt, .035
+        for a in (u - w, u + w):
+            t = [P(a, z, 0), P(a, z, d), P(a, z - d * .85, 0)]
+            m.poly(t if a > u else t[::-1], 'paint', 'trim')
+        m.poly([P(u - w, z - d * .85, 0), P(u + w, z - d * .85, 0), P(u + w, z, d), P(u - w, z, d)], 'paint', 'trim')

@@ -122,7 +122,8 @@ def design(b, rng):
         ('wall_shingle' if rng.random() < .5 else 'board_batten', (period.spend(rng, 3), period.second(b.look, wall))[1])
     win = 'win_slider' if period.spend(rng, 4) == 0 else period.sash(b.look)
     walls = dict(window=win, bay=rng.uniform(2.8, 3.4), margin=.55, corner_boards=period.board(b.look), rhythm='even', blank=.15)
-    front = dict(window=rng.choice([win, 'win_dh_pair', 'win_picture_flank']), bay=rng.uniform(2.9, 3.6),
+    period.spend(rng, 3)
+    front = dict(window=win, bay=rng.uniform(2.9, 3.6),
                  ground='blank', shutters=rng.random() < .35)
     # two levels always show: the eave never drops below 4.4 m whatever the surveyed height says
     eave = min(max((b.height or 6.2) - 1.45, b.found + 4.45), b.found + 4.75)
@@ -210,6 +211,7 @@ def design(b, rng):
         scheme=period.paint(b.look, wall), masses=masses, wall=(slot, wall),
         roof=period.roofing(b.look), foundation=period.foundation(b.look), door=None, back_door='door_patio' if rng.random() < .6 else None,
         garage={'doors': 2 if b.area > 230 else 1} if garage_wing else None,
+        feature=dict(window=period.feature(b.look).replace('win_bay', 'win_picture_flank'), mass=0),
         porch=dict(post='post_square', rail=None, pitch=10), stoop=None, shell=shell, pieces=pieces,
         chimneys=[dict(kit=rng.choice(['chimney_brick', 'chimney_metal']), at=rng.choice([.2, .8]))]
         if rng.random() < .7 else [],
