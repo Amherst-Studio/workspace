@@ -52,6 +52,10 @@ def yards(P):
             for p in polys(LOTS[name]['g']):
                 for l in [l for l in merged(p.exterior.intersection(LAWN.buffer(.15))) if l.length > 9]:
                     P.curb(list(l.simplify(.05).coords), .12, .15, 'concrete_curb')
+        if i == MALL:                                                           # the wide yard in the east: staff along the lane, dropped trailers opposite the corner
+            from small import trailer_rank; P.area('Hampshire Mall staff row', 'parking')
+            trailer_rank(P, (-2550.6, 3809.6), (-2573, 3772.3), 9, (1, 4, 7), .8)
+            for a, b in (((-2616, 3856.6), (-2574, 3828.4)), ((-2655, 3882.6), (-2627, 3863.9))): P.row(*turn(*a, 56, -1.2, 0), *turn(*b, 56, -1.2, 0), lot='Hampshire Mall staff row', park=.55, wear=.45, stops=False, reverse=False)
         print(f'yard {i}: {len(D)} docks, {tr} trailers, {n} scenes')
 def run(P):
     yards(P)

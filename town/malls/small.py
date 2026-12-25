@@ -15,21 +15,30 @@ def run(P):
     for n, L in LOTS.items():
         if L['use'] == 'loop': B = next(b for b in LOCAL if b.id == L['stores'][0]); P.begin(n); [kerb_rows(P, q, B, n, 1) for q in polys(L['g']) if q.area > 60]
     # ---- the rear lot: staff on the first rows, trailers along the far edge; the east lot is hardly used: a camper, trailers, a driving school
-    big.big(P, 'Hampshire Mall rear lot', full=.35, carts=False); big.big(P, 'Hampshire Mall east lot', full=.06, reserve=[quad(-2497, 3785, 34, 46, 24)], carts=False)
+    big.big(P, 'Hampshire Mall rear lot', full=.35, carts=False); big.big(P, 'Hampshire Mall east lot', full=.13, reserve=[quad(-2514.3, 3771, 146, 46, 19)], carts=False)
     P.begin('trailers'); R = P.R
-    for i in range(6): i not in (2,) and P.put('trailer_box', *turn(-2497, 3785, 34, -17 + i * 4.3, 0), 34 + R.choice((0, 0, 180)), turn_=1.2, clear=False)
-    for i in range(7): P.strip('paint_white', [turn(-2497, 3785, 34, -19.2 + i * 4.3, -7), turn(-2497, 3785, 34, -19.2 + i * 4.3, 7)], .12, .004, wear=.55)
+    trailer_rank(P, (-2533, 3793.5), (-2487, 3762.6), 10, (2, 5, 6), .6)
     b = [b for b in P.bays if b['lot'] == 'Hampshire Mall east lot' and b['kind'] == 'car']; R.shuffle(b)
     for m, k in (('camper', 3), ('trailer_flat', 2), ('trailer_flat', 1)):          # each stands across empty bays, away from the parked cars
         for q in b:
             n = [o for o in P.bays if o['lot'] == q['lot'] and math.dist((o['x'], o['y']), (q['x'], q['y'])) < 5]; p = turn(q['x'], q['y'], q['heading'], 1.3 if k > 1 else 0, 0)
             if len(n) >= 3 and P.put(m, *p, q['heading'] + (0 if m == 'camper' else 90), clear=False, turn_=3):
+                g = shapely.union_all(outline(m, *P.items[-1][1:4], 1)); P.bays[:] = [o for o in P.bays if o not in n or Polygon([turn(o['x'], o['y'], o['heading'], u * 1.3, v * 2.6) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]).intersection(g).area < .02]
                 for o in n: o['car'] = False
                 b = [o for o in b if math.dist((o['x'], o['y']), p) > 25]; break
     c = next((o for o in b if not o['car']), None)
     if c: [P.put('cone', *turn(c['x'], c['y'], c['heading'] + 90, u * 5, -4 + v * .4), 0, clear=False) for u in range(-2, 3) for v in (-1, 1)]; P.put('barricade', *turn(c['x'], c['y'], c['heading'] + 90, 13, -4), c['heading'], clear=False)
     # ---- a tent of seasonal goods and a shed row on the Mountain Farms and Home Depot side
     drive_through(P)
+def trailer_rank(P, a, b, n, skip=(), edge=.6, use='trailer_box'):
+    """Marked slots for dropped trailers side by side along an edge, tails to it; the edge has the lot on its left hand. A slot is there only where all of it is paved."""
+    h = heading(*a, *b); R = P.R; L = meta(use)['size'][1]; k = 0; ok = lambda t, v: int(kind(*turn(*a, h, -v, t))) == PAVED; step = min(4.3, math.dist(a, b) / n)
+    for i in range(n):
+        t = (i + .5) * step
+        if not all(ok(t + e, v) for e in (-2, 2) for v in np.arange(edge + .1, edge + L + .6, 1.5)): continue
+        for e in (-step / 2, step / 2): P.strip('paint_white', [turn(*a, h, -edge, t + e), turn(*a, h, -edge - L + 1, t + e)], .12, .004, wear=.5)
+        if i not in skip: k += bool(P.put(use, *turn(*a, h, -edge - L / 2, t), h + 90 + (180 if R.random() < .3 else 0), turn_=1., clear=False))
+    print('trailers', k, 'of', n); return k
 def kerb_rows(P, q, B, name, most=4):
     """Bays along the edge of a pad that is served from the drive beside it: square where the pad is deep enough, slanted where it is not."""
     R = P.R; n = 0; P.area(name, 'parking'); E = []; door = min([(d['x'], d['y']) for d in DOORS if d['b'] == B.id] or [(B.x, B.y)], key=lambda d: Point(d).distance(q)); fill.mark(np.ones((1, 1), bool), 0, 0)
