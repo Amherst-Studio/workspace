@@ -1,0 +1,440 @@
+diff --git a/Assets/Amherst/Crash16Warm.cs b/Assets/Amherst/Crash16Warm.cs
+index d307145..a27e1f1 100644
+--- a/Assets/Amherst/Crash16Warm.cs
++++ b/Assets/Amherst/Crash16Warm.cs
+@@ -76,7 +76,10 @@ namespace Amherst
+             // All of it put back.
+             car.position=carAt;
+             foreach(var thing in spare)Destroy(thing);
+-            Array.Clear(crash8Bits,0,crash8Bits.Length);Array.Clear(crash8Next,0,crash8Next.Length);
++            if(crash8Systems!=null){
++                foreach(var ps in crash8Systems)ps.Clear(false);
++            }else Array.Clear(crash8Bits,0,crash8Bits.Length);
++            Array.Clear(crash8Next,0,crash8Next.Length);
+             crash8Seed=0;crash8Alive=0;crash8DentWorst=0;car10PaintWorst=car10LoadWorst=0;
+             Crash8Mend();
+             crash16Warm=clock.Elapsed.TotalMilliseconds;
+diff --git a/Assets/Amherst/Crash8Fx.cs b/Assets/Amherst/Crash8Fx.cs
+index c448445..c1b00bf 100644
+--- a/Assets/Amherst/Crash8Fx.cs
++++ b/Assets/Amherst/Crash8Fx.cs
+@@ -9,7 +9,8 @@ namespace Amherst
+     {
+         const int Crash8Sparky=0,Crash8Dusty=1,Crash8Glassy=2,Crash8Steamy=3,Crash8Kinds=4,Crash8Warn=4,Crash8Pool=96;
+         struct Crash8Bit { public Vector3 at,velocity,spin;public float life,span,size,floor; }
+-        readonly Crash8Bit[] crash8Bits=new Crash8Bit[Crash8Kinds*Crash8Pool];
++        ParticleSystem[] crash8Systems;
++        Crash8Bit[] crash8Bits;
+         readonly int[] crash8Next=new int[Crash8Kinds];
+         readonly Matrix4x4[] crash8Poses=new Matrix4x4[Crash8Pool];
+         readonly Mesh[] crash8Meshes=new Mesh[5];
+@@ -27,14 +28,12 @@ namespace Amherst
+             mesh.RecalculateNormals();mesh.RecalculateBounds();return mesh;
+         }
+         void Crash8FxBuild(){
+-            crash8Meshes[Crash8Sparky]=Crash8Tetra("Spark",new Vector3(0,0,1),new Vector3(.09f,0,0),new Vector3(-.05f,.08f,0),new Vector3(-.05f,-.08f,0));
+-            crash8Meshes[Crash8Glassy]=Crash8Tetra("Shard",new Vector3(0,0,.7f),new Vector3(.6f,0,-.3f),new Vector3(-.5f,.15f,-.3f),new Vector3(0,-.2f,-.1f));
+-            // Dust and steam: a quad turned to the camera, soft ragged edge.
+-            var quad=new Mesh{name="Puff",vertices=new[]{new Vector3(-.5f,-.5f,0),new Vector3(-.5f,.5f,0),new Vector3(.5f,.5f,0),new Vector3(.5f,-.5f,0)},
+-                uv=new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right},triangles=new[]{0,1,2,0,2,3},
+-                normals=new[]{Vector3.back,Vector3.back,Vector3.back,Vector3.back}};
+-            quad.RecalculateTangents();quad.RecalculateBounds();
+-            crash8Meshes[Crash8Dusty]=crash8Meshes[Crash8Steamy]=quad;
++            bool legacy=Valley.Off("particles");
++            if(legacy){
++                crash8Bits=new Crash8Bit[Crash8Kinds*Crash8Pool];
++                Crash8LegacyMeshes();
++            }
++            if(Valley.Off("shardfix"))crash8Meshes[Crash8Glassy]=Crash8Tetra("Shard",new Vector3(0,0,.7f),new Vector3(.6f,0,-.3f),new Vector3(-.5f,.15f,-.3f),new Vector3(0,-.2f,-.1f));
+             const int n=64;
+             var pixels=new Color32[n*n];
+             for(int y=0;y<n;y++)for(int x=0;x<n;x++){
+@@ -46,27 +45,43 @@ namespace Amherst
+             crash8Soft=new Texture2D(n,n,TextureFormat.RGBA32,true,false){name="Crash8 puff",wrapMode=TextureWrapMode.Clamp};
+             crash8Soft.SetPixels32(pixels);crash8Soft.Apply(true,true);
+             crash8Meshes[Crash8Warn]=Crash8Tetra("Hazard",new Vector3(0,.6f,0),new Vector3(.8f,-.3f,.25f),new Vector3(-.8f,-.3f,.25f),new Vector3(0,-.1f,-.6f));
+-            var spark=Valley.NewMaterial("Unlit");spark.SetColor("_BaseColor",new Color(9,4.2f,.9f));
++            var spark=Valley.NewMaterial(legacy?"Unlit":"Crash8Spark");spark.SetColor("_BaseColor",new Color(9,4.2f,.9f));
+             Material Puff(Color tint){
+-                var m=Valley.NewMaterial("LitTransparent");m.SetTexture("_BaseMap",crash8Soft);m.SetColor("_BaseColor",tint);
++                var m=Valley.NewMaterial(legacy?"LitTransparent":"Crash8Cloud");m.SetTexture("_BaseMap",crash8Soft);m.SetColor("_BaseColor",tint);
+                 m.SetFloat("_Smoothness",0);m.SetFloat("_Cull",0);
+                 return m;
+             }
+             Material glass;
+             if(Valley.Off("shardfix")){
+-                glass=Valley.NewMaterial("Lit");glass.SetColor("_BaseColor",new Color(.5f,.66f,.7f));glass.SetFloat("_Smoothness",.95f);glass.SetFloat("_Metallic",.7f);
++                glass=Valley.NewMaterial(legacy?"Lit":"Crash8Chip");glass.SetColor("_BaseColor",new Color(.5f,.66f,.7f));glass.SetFloat("_Smoothness",.95f);glass.SetFloat("_Metallic",.7f);
+             }else{
+                 // Tempered glass: small clear chips of uneven outline, a few to a piece, that only glint.
+                 crash8ClearChips=true;
+                 crash8Meshes[Crash8Glassy]=Crash8Chips();
+-                glass=Valley.NewMaterial("LitTransparent");glass.SetColor("_BaseColor",new Color(.78f,.86f,.84f,.26f));
++                glass=Valley.NewMaterial(legacy?"LitTransparent":"Crash8Chip");glass.SetColor("_BaseColor",new Color(.78f,.86f,.84f,.26f));
+                 glass.SetFloat("_Smoothness",.97f);glass.SetFloat("_Metallic",0);
+                 glass.SetFloat("_Cull",0);
+             }
+             var amber=Valley.NewMaterial("Unlit");amber.SetColor("_BaseColor",new Color(4.5f,1.7f,.04f));
+             crash8Inks[Crash8Sparky]=spark;crash8Inks[Crash8Dusty]=Puff(new Color(.46f,.41f,.34f,.5f));crash8Inks[Crash8Glassy]=glass;
+             crash8Inks[Crash8Steamy]=Puff(new Color(.8f,.82f,.85f,.36f));crash8Inks[Crash8Warn]=amber;
+-            foreach(var m in crash8Inks)m.enableInstancing=true;
++            if(!legacy){
++                spark.SetTexture("_BaseMap",crash8Soft);
++                crash8Systems=new ParticleSystem[Crash8Kinds];
++                crash8Systems[Crash8Sparky]=Drive10Particles.Debris("Scrape sparks",Crash8Pool,spark,null);
++                crash8Systems[Crash8Glassy]=Drive10Particles.Debris("Glass chips",Crash8Pool,glass,crash8Meshes[Crash8Glassy]);
++                crash8Systems[Crash8Dusty]=Drive10Particles.Cloud("Impact dust",Crash8Pool,crash8Inks[Crash8Dusty],2.4f,.3f,2.2f,false);
++                crash8Systems[Crash8Steamy]=Drive10Particles.Cloud("Radiator steam",Crash8Pool,crash8Inks[Crash8Steamy],.7f,.6f,2.2f,false);
++            }
++        }
++        void Crash8LegacyMeshes(){
++            crash8Meshes[Crash8Sparky]=Crash8Tetra("Spark",new Vector3(0,0,1),new Vector3(.09f,0,0),new Vector3(-.05f,.08f,0),new Vector3(-.05f,-.08f,0));
++            // Dust and steam: a quad turned to the camera, soft ragged edge.
++            var quad=new Mesh{name="Puff",vertices=new[]{new Vector3(-.5f,-.5f,0),new Vector3(-.5f,.5f,0),new Vector3(.5f,.5f,0),new Vector3(.5f,-.5f,0)},
++                uv=new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right},triangles=new[]{0,1,2,0,2,3},
++                normals=new[]{Vector3.back,Vector3.back,Vector3.back,Vector3.back}};
++            quad.RecalculateTangents();quad.RecalculateBounds();
++            crash8Meshes[Crash8Dusty]=crash8Meshes[Crash8Steamy]=quad;
+         }
+         bool crash8ClearChips;
+         static Mesh Crash8Chips(){
+@@ -89,8 +104,24 @@ namespace Amherst
+         Vector3 Crash8Scatter()=>new Vector3(Crash8Random()-.5f,Crash8Random()-.5f,Crash8Random()-.5f)*2;
+         void Crash8Emit(int kind,Vector3 at,Vector3 velocity,float size,float life){
+             int i=kind*Crash8Pool+(crash8Next[kind]=(crash8Next[kind]+1)%Crash8Pool);
++            var spin=Crash8Scatter()*400;
++            if(crash8Systems!=null){
++                // Low bumper hits can scatter chips below the road before
++                // the collision module gets its first sweep.
++                if(kind==Crash8Glassy||kind==Crash8Sparky)
++                    at.y=Mathf.Max(at.y,data.Height(new Vector2(at.x,-at.z))+.02f);
++                var emit=new ParticleSystem.EmitParams{position=at,velocity=velocity,startLifetime=life,startSize=size};
++                if(kind==Crash8Glassy){
++                    int k=i%Crash8Pool;
++                    emit.rotation3D=new Vector3(0,k*137.5f,0);
++                    if(crash8ClearChips)emit.startSize3D=size*new Vector3(.3f+.05f*(k%7),.5f,.25f+.08f*(k%5));
++                }else if(kind==Crash8Sparky)emit.startSize=size*.22f;
++                else emit.rotation=spin.z*.45f;
++                crash8Systems[kind].Emit(emit,1);
++                return;
++            }
+             float ground=data.Height(new Vector2(at.x,-at.z))+.02f;
+-            crash8Bits[i]=new Crash8Bit{at=at,velocity=velocity,spin=Crash8Scatter()*400,life=life,span=life,size=size,floor=ground};
++            crash8Bits[i]=new Crash8Bit{at=at,velocity=velocity,spin=spin,life=life,span=life,size=size,floor=ground};
+         }
+         // Wood gives no sparks: a thin static upright capsule is a trunk or a pole.
+         bool Crash8Wood(Vector3 point){
+@@ -177,6 +208,11 @@ namespace Amherst
+             crash8FrameTicks+=spent;crash8FrameCount++;if(spent>crash8FrameWorst)crash8FrameWorst=spent;
+         }
+         void Crash8Particles(float dt){
++            if(crash8Systems!=null){
++                crash8Alive=Drive10Particles.Tick(crash8Systems,dt);
++                return;
++            }
++            // -noparticles comparison only.
+             crash8Alive=0;
+             var bounds=new Bounds(lens.transform.position,Vector3.one*800);
+             for(int kind=0;kind<Crash8Kinds;kind++){
+@@ -252,6 +288,7 @@ namespace Amherst
+             Graphics.RenderMeshInstanced(rp,crash8Meshes[Crash8Warn],0,crash8Poses,n);
+         }
+         void Crash8Dispose(){
++            Drive10Particles.Release(crash8Systems);
+             Crash8CarsDispose();Crash8DamageDispose();
+             foreach(var m in crash8Meshes)if(m)Destroy(m);
+             if(crash8Soft)Destroy(crash8Soft);
+diff --git a/Assets/Amherst/Drive10Fx.cs b/Assets/Amherst/Drive10Fx.cs
+index cebd12a..a23b883 100644
+--- a/Assets/Amherst/Drive10Fx.cs
++++ b/Assets/Amherst/Drive10Fx.cs
+@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
+ namespace Amherst
+ {
+     // Skid marks, tyre smoke, dust and spray from the real slip of each wheel. Fixed pools:
+-    // one ring mesh for the marks, one dynamic billboard mesh. -nomarks and -nopuffs.
++    // one ring mesh for the marks, three particle systems. -noparticles compares the old billboards.
+     public sealed partial class Homecoming
+     {
+         const int Drive10Quads=3072,Drive10Puffs=220;
+@@ -21,8 +21,9 @@ namespace Amherst
+         Material drive10Skid,drive10Ink;
+         readonly Drive10MarkFade[] drive10Fades=new Drive10MarkFade[Drive10Quads];
+         readonly Drive10Trail[] drive10Trails=new Drive10Trail[4];
+-        readonly Drive10Puff[] drive10Bits=new Drive10Puff[3*Drive10Puffs];
+-        readonly Drive10Vertex[] drive10Sprites=new Drive10Vertex[3*Drive10Puffs*4];
++        ParticleSystem[] drive10Systems;
++        Drive10Puff[] drive10Bits;
++        Drive10Vertex[] drive10Sprites;
+         readonly int[] drive10NextPuff=new int[3];
+         readonly float[] drive10Owed=new float[12];
+         int drive10Head,drive10Laid,drive10Seed,drive10Alive;
+@@ -33,7 +34,8 @@ namespace Amherst
+             if(drive10FxBuilt)return !drive10FxFailed;
+             drive10FxBuilt=true;
+             drive10Skid=Valley.NewMaterial("Drive10Skid");
+-            drive10Ink=Valley.NewMaterial("Drive10Puff");
++            bool legacy=Valley.Off("particles");
++            drive10Ink=Valley.NewMaterial(legacy?"Drive10Puff":"Drive10Cloud");
+             if(!drive10Skid||!drive10Ink||!drive10Skid.shader.isSupported||!drive10Ink.shader.isSupported){
+                 UnityEngine.Debug.LogWarning("AMHERST drive10 effects missing their shaders");drive10FxFailed=true;return false;
+             }
+@@ -41,7 +43,16 @@ namespace Amherst
+             drive10Ink.SetTexture("_BaseMap",drive10Smoke=Drive10Mask(false));
+             drive10Verts=new Drive10Vertex[Drive10Quads*4];
+             drive10Marks=Drive10Mesh("Skid marks",Drive10Quads);
+-            drive10Cards=Drive10Mesh("Smoke, dust and spray",3*Drive10Puffs);
++            if(legacy){
++                drive10Bits=new Drive10Puff[3*Drive10Puffs];
++                drive10Sprites=new Drive10Vertex[3*Drive10Puffs*4];
++                drive10Cards=Drive10Mesh("Smoke, dust and spray",3*Drive10Puffs);
++            }else{
++                drive10Systems=new ParticleSystem[3];
++                drive10Systems[0]=Drive10Particles.Cloud("Tyre smoke",Drive10Puffs,drive10Ink,2.2f,1.1f,3.2f,true);
++                drive10Systems[1]=Drive10Particles.Cloud("Tyre dust",Drive10Puffs,drive10Ink,2.2f,.3f,3.2f,true);
++                drive10Systems[2]=Drive10Particles.Cloud("Tyre spray",Drive10Puffs,drive10Ink,1.2f,-5,1.6f,true);
++            }
+             return true;
+         }
+         // Bake the cross-section and grain once. The ribbon repeats every four metres.
+@@ -141,8 +152,16 @@ namespace Amherst
+             drive10Owed[slot]=Mathf.Min(drive10Owed[slot]+rate*dt,3);
+             while(drive10Owed[slot]>=1){
+                 drive10Owed[slot]-=1;
+-                int i=kind*Drive10Puffs+(drive10NextPuff[kind]=(drive10NextPuff[kind]+1)%Drive10Puffs);
+                 var scatter=new Vector3(Drive10Random()-.5f,Drive10Random()*.6f,Drive10Random()-.5f);
++                if(drive10Systems!=null){
++                    var tint=kind==0?new Color(.62f,.62f,.64f,alpha):kind==1?new Color(.36f,.29f,.2f,alpha):new Color(.5f,.56f,.62f,alpha);
++                    // The old card size was a half-extent.
++                    drive10Systems[kind].Emit(new ParticleSystem.EmitParams{
++                        position=at+scatter*.2f,velocity=velocity+scatter*1.3f,startLifetime=life,
++                        startSize=2*size*(.7f+.6f*Drive10Random()),startColor=tint},1);
++                    continue;
++                }
++                int i=kind*Drive10Puffs+(drive10NextPuff[kind]=(drive10NextPuff[kind]+1)%Drive10Puffs);
+                 drive10Bits[i]=new Drive10Puff{at=at+scatter*.2f,velocity=velocity+scatter*1.3f,life=life,span=life,
+                     size=size*(.7f+.6f*Drive10Random()),alpha=alpha};
+             }
+@@ -213,6 +232,11 @@ namespace Amherst
+                 }
+                 Drive10Upload(drive10Marks,drive10Skid,drive10Verts,marks,bounds);
+             }
++            if(drive10Systems!=null){
++                drive10Alive=Drive10Particles.Tick(drive10Systems,dt);
++                return;
++            }
++            // -noparticles comparison only.
+             var right=lens.transform.right;
+             var up=lens.transform.up;
+             float night=Mathf.Clamp01(Valley.Night);
+@@ -247,6 +271,7 @@ namespace Amherst
+             Drive10Upload(drive10Cards,drive10Ink,drive10Sprites,drive10Alive,bounds);
+         }
+         void Drive10Dispose(){
++            Drive10Particles.Release(drive10Systems);
+             if(drive10Marks)Destroy(drive10Marks);
+             if(drive10Cards)Destroy(drive10Cards);
+             if(drive10Tread)Destroy(drive10Tread);
+diff --git a/Assets/Amherst/Drive10Particles.cs b/Assets/Amherst/Drive10Particles.cs
+new file mode 100644
+index 0000000..8a7fb5b
+--- /dev/null
++++ b/Assets/Amherst/Drive10Particles.cs
+@@ -0,0 +1,102 @@
++using UnityEngine;
++using UnityEngine.Rendering;
++
++namespace Amherst
++{
++    // One world-space system per budget. Only emission and the game clock come
++    // from Homecoming. Simulate leaves the system paused between game ticks.
++    internal static class Drive10Particles
++    {
++        static ParticleSystem Create(string name,int capacity,Material ink,float gravity){
++            var go=new GameObject(name);
++            var ps=go.AddComponent<ParticleSystem>();
++            ps.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
++            var main=ps.main;
++            main.playOnAwake=false;
++            main.simulationSpace=ParticleSystemSimulationSpace.World;
++            main.maxParticles=capacity;
++            main.gravityModifier=gravity;
++            main.startSpeed=0;
++            var emission=ps.emission;emission.enabled=false;
++            var shape=ps.shape;shape.enabled=false;
++            var renderer=ps.GetComponent<ParticleSystemRenderer>();
++            renderer.sharedMaterial=ink;
++            renderer.shadowCastingMode=ShadowCastingMode.Off;
++            renderer.sortMode=ParticleSystemSortMode.Distance;
++            renderer.maxParticleSize=1;
++            return ps;
++        }
++
++        static void Life(ParticleSystem ps,AnimationCurve size,float hold,bool tyre=false){
++            var scale=ps.sizeOverLifetime;
++            scale.enabled=true;
++            scale.size=new ParticleSystem.MinMaxCurve(1,size);
++            var gradient=new Gradient();
++            var alpha=tyre
++                ?new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(.82f,.14f),
++                       new GradientAlphaKey(.425f,.5f),new GradientAlphaKey(0,1)}
++                :new[]{new GradientAlphaKey(1,0),new GradientAlphaKey(1,hold),new GradientAlphaKey(0,1)};
++            gradient.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(Color.white,1)},alpha);
++            var fade=ps.colorOverLifetime;
++            fade.enabled=true;fade.color=gradient;
++        }
++
++        internal static ParticleSystem Cloud(string name,int capacity,Material ink,float drag,float lift,float growth,bool tyre){
++            var ps=Create(name,capacity,ink,-lift/9.81f);
++            var main=ps.main;
++            main.startRotation=new ParticleSystem.MinMaxCurve(-Mathf.PI,Mathf.PI);
++            var turn=ps.rotationOverLifetime;
++            turn.enabled=true;turn.z=new ParticleSystem.MinMaxCurve(-.65f,.65f);
++            var air=ps.limitVelocityOverLifetime;
++            air.enabled=true;air.dampen=0;air.drag=drag;
++            air.multiplyDragByParticleSize=false;air.multiplyDragByParticleVelocity=false;
++            Life(ps,AnimationCurve.Linear(0,1,1,1+growth),.36f,tyre);
++            ps.GetComponent<ParticleSystemRenderer>().normalDirection=.45f;
++            return ps;
++        }
++
++        internal static ParticleSystem Debris(string name,int capacity,Material ink,Mesh chips){
++            var ps=Create(name,capacity,ink,1);
++            var renderer=ps.GetComponent<ParticleSystemRenderer>();
++            if(chips){
++                renderer.renderMode=ParticleSystemRenderMode.Mesh;
++                renderer.mesh=chips;
++                renderer.alignment=ParticleSystemRenderSpace.World;
++                var main=ps.main;main.startSize3D=true;main.startRotation3D=true;
++                // Keep the chip faces up and stop turning once they settle.
++                var spin=ps.rotationBySpeed;
++                spin.enabled=true;spin.separateAxes=true;spin.range=new Vector2(.2f,5);
++                spin.x=0;spin.z=0;
++                spin.y=new ParticleSystem.MinMaxCurve(7,AnimationCurve.Linear(0,0,1,1));
++                Life(ps,new AnimationCurve(new Keyframe(0,1),new Keyframe(.87f,1),new Keyframe(1,0)),.8f);
++            }else{
++                renderer.renderMode=ParticleSystemRenderMode.Stretch;
++                renderer.velocityScale=.06f;renderer.lengthScale=5;
++                Life(ps,AnimationCurve.Linear(0,1,1,.5f),.48f);
++            }
++            var hit=ps.collision;
++            hit.enabled=true;hit.type=ParticleSystemCollisionType.World;
++            hit.mode=ParticleSystemCollisionMode.Collision3D;
++            hit.quality=ParticleSystemCollisionQuality.High;
++            hit.enableDynamicColliders=false;
++            hit.dampen=chips?1f:.45f;hit.bounce=chips?0f:.3f;
++            hit.lifetimeLoss=0;hit.minKillSpeed=0;
++            return ps;
++        }
++
++        internal static int Tick(ParticleSystem[] systems,float dt){
++            int count=0;
++            foreach(var ps in systems){
++                if(ps.particleCount==0)continue;
++                if(dt>0)ps.Simulate(dt,false,false,false);
++                count+=ps.particleCount;
++            }
++            return count;
++        }
++
++        internal static void Release(ParticleSystem[] systems){
++            if(systems==null)return;
++            foreach(var ps in systems)if(ps)Object.Destroy(ps.gameObject);
++        }
++    }
++}
+diff --git a/Assets/Amherst/Drive10Particles.cs.meta b/Assets/Amherst/Drive10Particles.cs.meta
+new file mode 100644
+index 0000000..af9a57c
+--- /dev/null
++++ b/Assets/Amherst/Drive10Particles.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 542593dd34d823496a72b62865600019
+diff --git a/Assets/Editor/BuildAmherst.cs b/Assets/Editor/BuildAmherst.cs
+index 0d39619..5cfe831 100644
+--- a/Assets/Editor/BuildAmherst.cs
++++ b/Assets/Editor/BuildAmherst.cs
+@@ -6,8 +6,8 @@ using UnityEditor.Build;
+ using UnityEditor.Build.Reporting;
+ using UnityEngine;
+ 
+-// Builds the game on URP. The materials in Resources are finished assets; nothing is made here except the project settings
+-// and the light scene, which are both safe to repeat. Converted town cells go into the build as scenes of their own.
++// Builds the game on URP. Prepare the particle templates, project settings
++// and the light scene. Converted town cells go into the build as scenes of their own.
+ public static class BuildAmherst {
+     const string MainScene="Assets/Amherst.unity";
+     [MenuItem("Amherst/Build for Apple Silicon")]
+@@ -24,6 +24,7 @@ public static class BuildAmherst {
+     }
+     static void Ready(){
+         Amherst.Town.UrpSetup.Apply();
++        Drive10ParticleMaterials.Prepare();
+         if(!File.Exists("Assets/Town/Light/Light.unity"))Amherst.Town.LightSetup.Apply();
+         PlayerSettings.defaultScreenWidth=1920;PlayerSettings.defaultScreenHeight=1080;PlayerSettings.enableFrameTimingStats=true;
+         EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(MainScene,true)};
+diff --git a/Assets/Editor/Drive10ParticleMaterials.cs b/Assets/Editor/Drive10ParticleMaterials.cs
+new file mode 100644
+index 0000000..6f044d6
+--- /dev/null
++++ b/Assets/Editor/Drive10ParticleMaterials.cs
+@@ -0,0 +1,50 @@
++using UnityEditor.Build;
++using UnityEditor;
++using UnityEditor.Rendering.Universal.ShaderGUI;
++using UnityEngine;
++
++// Keep the transparent and depth-fading variants in player builds.
++// Also cover Play Mode on a checkout that has never built a player.
++[InitializeOnLoad]
++internal static class Drive10ParticleMaterials
++{
++    static Drive10ParticleMaterials(){
++        EditorApplication.playModeStateChanged+=state=>{
++            if(state==PlayModeStateChange.ExitingEditMode)Prepare();
++        };
++    }
++
++    internal static void Prepare(){
++        Template("Crash8Cloud",true,true,false);
++        Template("Drive10Cloud",true,true,true);
++        Template("Crash8Chip",true,false,false);
++        Template("Crash8Spark",false,false,false);
++    }
++
++    static void Template(string name,bool lit,bool cloud,bool cameraFade){
++        string path="Assets/Resources/Fx/"+name+".mat";
++        var shader=Shader.Find("Universal Render Pipeline/Particles/"+(lit?"Lit":"Unlit"));
++        if(!shader)throw new BuildFailedException("Missing URP particle shader for "+name);
++        var ink=AssetDatabase.LoadAssetAtPath<Material>(path);
++        bool create=!ink;
++        if(create)ink=new Material(shader){name=name};
++        ink.shader=shader;
++        ink.SetFloat("_Surface",1);
++        ink.SetFloat("_Blend",0);
++        ink.SetFloat("_Cull",0);
++        if(lit){
++            ink.SetFloat("_BlendModePreserveSpecular",0);
++            ink.SetFloat("_Smoothness",cloud?0:.97f);
++        }
++        ink.SetFloat("_SoftParticlesEnabled",cloud?1:0);
++        ink.SetFloat("_SoftParticlesNearFadeDistance",0);
++        ink.SetFloat("_SoftParticlesFarFadeDistance",.24f);
++        ink.SetFloat("_CameraFadingEnabled",cameraFade?1:0);
++        ink.SetFloat("_CameraNearFadeDistance",1.2f);
++        ink.SetFloat("_CameraFarFadeDistance",1.2f+1/.6f);
++        if(lit)BaseShaderGUI.SetMaterialKeywords(ink,LitGUI.SetMaterialKeywords,ParticleGUI.SetMaterialKeywords);
++        else BaseShaderGUI.SetMaterialKeywords(ink,null,ParticleGUI.SetMaterialKeywords);
++        if(create)AssetDatabase.CreateAsset(ink,path);
++        else EditorUtility.SetDirty(ink);
++    }
++}
+diff --git a/Assets/Editor/Drive10ParticleMaterials.cs.meta b/Assets/Editor/Drive10ParticleMaterials.cs.meta
+new file mode 100644
+index 0000000..b39583b
+--- /dev/null
++++ b/Assets/Editor/Drive10ParticleMaterials.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 890978dbeeb1d32e2c04d23c3f44407d
