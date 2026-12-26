@@ -30,6 +30,7 @@ file that the others point to), and three small renders (street, back, close; JP
 - Pictures from the web are for looking only. None of them, and no piece of one, goes into the repository.
 - No merge into `main`, no force-push, no rebase of pushed commits.
 - Before each push run `cloud/run.sh py cloud/neighbours.py <id>` from `town/geo`: no model may reach into a neighbour.
+- Also run `cloud/run.sh py cloud/backs.py out/landmarks/<id>.npz`: it finds walls and roofs that face the wrong way. They look right in the pictures but are holes in the game. It must report 0 models.
 
 ## The pull request
 One per batch, against `main`, not merged. A table: id, what it is, match before and after, triangles near and far, sides proven by pictures (0 to 4),
