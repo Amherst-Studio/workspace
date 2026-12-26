@@ -18,10 +18,11 @@ from old_campus_common import (W, bays, bx, cornice, downpipe, face, flat_roof,
 NAME = 'codex_elementary'
 IDS = ['ma-110507_900778']
 from mesh import Mesh
+from letters import sign
 
-BRICK = '#a15f4a'
-LIGHT = '#ddd1a1'
-METAL = '#c0bfba'
+BRICK = '#c88a75'
+LIGHT = '#e6daaa'
+METAL = '#c8c6be'
 DARK = '#494844'
 
 
@@ -29,7 +30,12 @@ def gable(m, half, start, end, eave, ridge, color, ends=(True, True)):
     # Cross section along x, ridge parallel to y, with folded metal verges.
     for a, b, low, high in [(-half, 0, eave, ridge), (0, half, ridge, eave)]:
         ps = [(a, start, low), (b, start, high), (b, end, high), (a, end, low)]
-        m.poly(ps, 'roof_seam', color)
+        m.poly(ps, 'roof_seam' if half < 10 else 'roof_membrane', color)
+        if half < 10:
+            for k in range(1, int((end-start)/.52)):
+                y = start+k*.52
+                m.poly([(a, y, low+.018), (b, y, high+.018),
+                        (b, y+.034, high+.018), (a, y+.034, low+.018)], 'metal', DARK)
         m.poly([(x, y, z-.155) for x, y, z in reversed(ps)], 'paint', LIGHT)
         for j in (0, 2, 3 if a else 1):
             p, q = ps[j], ps[(j+1) % 4]
@@ -42,15 +48,20 @@ def gable(m, half, start, end, eave, ridge, color, ends=(True, True)):
 
 def entry(m, lod):
     p = Mesh()
-    gable(p, 3.83, -.37, 6.45, 4.42, 6.1, '#716e67', (True, False))
-    gable(p, 5.98, 5.81, 22.1, 6.04, 8.56, '#7b7974')
+    gable(p, 3.83, -.37, 6.45, 4.42, 6.1, '#bfb7a6', (True, False))
+    gable(p, 5.98, 5.81, 22.1, 6.04, 8.56, '#c8c1b0')
     for x in (-3.26, 3.26):
         for y in (.45, 5.21):
             p.box(x-.32, x+.32, y-.32, y+.32, -.56, 3.96, 'brick', BRICK, 'du')
         p.box(x-.3, x+.3, .1, 6.21, 3.21, 4.31, 'stucco', LIGHT)
         p.box(x-.33, x+.33, .07, 6.25, 2.95, 3.21, 'brick', BRICK)
-    p.box(-3.6, 3.6, 0, .62, 2.98, 3.28, 'brick', BRICK)
+    p.box(-3.6, 3.6, 0, .62, 2.78, 3.28, 'brick', BRICK)
     p.box(-3.55, 3.55, .03, .6, 3.28, 4.27, 'stucco', LIGHT, 'd')
+    p.box(-2.95, 2.95, -.09, .05, 3.26, 3.71, 'paint', '#e6e2d8')
+    sign(p, 'ELEMENTARY SCHOOL', 0, -.1, 3.32, .28, color='#847468', lod=lod)
+    for x in (-3.26, 3.26):
+        p.box(x-.31, x+.31, 2.5, 3.05, 0, 4.23, 'brick', BRICK, 'du')
+        p.box(x-.335, x+.335, 2.45, 3.09, 1.71, 2.28, 'paint', '#f1f1ef')
     p.tube((0, .03, 4.41), (0, -.1, 4.41), .58, n=16, slot='metal', color=DARK)
     for x in (-5.71, 5.71):
         p.box(x-.16, x+.16, 6.52, 21.86, 4, 5.96, 'brick', BRICK)
