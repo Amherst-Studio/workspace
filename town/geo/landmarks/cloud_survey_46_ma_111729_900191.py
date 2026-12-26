@@ -19,10 +19,11 @@ from old_campus_common import uv
 
 NAME = "Russell Street pitched-roof retail block"
 IDS = ["ma-111729_900191"]
-TRIM = "#cfcdc1"
-SIDING = "#ada99e"
+TRIM = "#eee3cd"
+SIDING = "#b9af91"
 ROOF = "#a59e8d"
-GLASS = "#3c484b"
+GLASS = "#506a71"
+STOREFRONT = ("#416567", "#695249", "#4b596c")
 
 
 def ridge_planes(angle, axis, center, height, low_slope, high_slope, drift=0):
@@ -62,11 +63,11 @@ def build(record, lod, mesh, pieces):
         south_front = min(start[1], end[1]) < -7 and length > 20
         ops = []
         if south_front:
-            for x, width, mullions in ((4.6, 2.20, 1), (12.0, 2.76, 2), (19.1, 2.00, 1)):
+            for i, (x, width, mullions) in enumerate(((4.6, 2.58, 1), (12.0, 2.93, 2), (19.1, 2.43, 1))):
                 ops.append(W(x, 1.20, -.24, 1.91, door=True, frame=TRIM,
-                             glass=GLASS, depth=.16, bars=(0, 1)))
-                ops.append(W(x-2.15, width, .60, 1.91, frame=TRIM,
-                             glass=GLASS, depth=.15, bars=(mullions, 0), sill=True))
+                             glass=GLASS, leaf=STOREFRONT[i], depth=.16, bars=(0, 1)))
+                ops.append(W(x-2.28, width, .39, 2.20, frame=STOREFRONT[i],
+                             glass=GLASS, depth=.15, bars=(mullions, 0), case=TRIM))
         elif length > 6:
             ops.append(W(length*.56, 1.02, -.16, 1.98, door=True, solid=True,
                          leaf="#706e65", frame=TRIM, depth=.16))
@@ -85,9 +86,11 @@ def build(record, lod, mesh, pieces):
                     bx(face, x1+.13, x1+.29, .01, .15, 2.10, 2.31,
                        "#423f39", "metal")
             if south_front:
-                for x in (4.6, 12.0, 19.1):
-                    bx(face, x-1.40, x+1.40, .005, .075, 2.65, 3.13,
-                       "#d0ccc0", "wood")
+                for x, reach, color in zip((4.6,12.0,19.1),(3.82,3.97,3.74),STOREFRONT):
+                    face.extrude([(-.72,2.40),(0,2.66),(0,2.73),(-.72,2.47)],
+                                 x-reach,x+.79,"metal",color)
+                    bx(face,x-reach+.024,x+.766,.69,.76,2.37,2.47,color,"metal","b")
+                    bx(face,x-2.92,x+.45,.005,.075,2.81,3.13,TRIM,"wood")
             if span > 3:
                 bx(face, span-.30, span-.23, .025, .11, .08, 2.85,
                    "#a09e92", "metal")

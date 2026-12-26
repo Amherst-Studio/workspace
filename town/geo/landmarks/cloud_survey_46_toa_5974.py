@@ -14,13 +14,13 @@ from shapely import constrained_delaunay_triangles
 from shapely.geometry import Point, Polygon, box
 from shapely.geometry.polygon import orient
 
-from cloud_downtown_2_common import Body, W, bx, cells, stand, tile
+from cloud_downtown_2_common import Body, W, bx, cells, stand, tile, trimmed
 from old_campus_common import turned, uv
 
 NAME = "East Plumtree Road Cape"
 IDS = ["toa-5974"]
-TRIM = "#ded8c9"
-CLAP = "#a39c87"
+TRIM = "#f2ead9"
+CLAP = "#d8bb79"
 ROOF = "#656f71"
 
 
@@ -58,26 +58,36 @@ def draw(mesh, record, lod, pieces):
             if north_entry or west_entry:
                 center = length*.52 if north_entry else length*.36
                 ops.append(W(center, 1.04, -.06, 2.06, door=True, frame=TRIM,
-                             leaf="#455c54", glass="#4a5552", bars=(0,1), depth=.18))
-            for x in [length*.23, length*.76] if length>7 else [length*.49]:
+                             leaf="#59392e", glass="#4a5552", bars=(0,1), depth=.18))
+            for x in [length*.14, length*.35, length*.66, length*.85] if length>11 else [length*.22, length*.78] if length>7 else [length*.49]:
                 if any(o["x0"]-.58<x<o["x1"]+.58 for o in ops):
                     continue
-                ops.append(W(x, .94, .89, 2.22, frame=TRIM, depth=.15,
-                             bars=(0,1), case=TRIM))
+                ops.append(W(x, 1.06, .74, 2.25, frame=TRIM, depth=.15,
+                             bars=(1,2), case=TRIM))
                 if side in ("S","W") or zone["name"] == "north":
-                    ops.append(W(x, .80, 3.79, 4.89, frame=TRIM, depth=.14,
-                                 bars=(0,1), case=TRIM))
+                    ops.append(W(x, .95, 3.61, 4.99, frame=TRIM, depth=.14,
+                                 bars=(1,1), case=TRIM))
 
         def details(f, span, openings):
             if lod or neighbour is not None:
                 return
+            if span > 3:
+                trimmed(f, span, openings, TRIM, z0=.24)
             for o in openings:
                 if not o.get("door"):
                     continue
                 a,b = o["x0"],o["x1"]
                 bx(f,a-.26,b+.26,0,.82,-.34,-.07,"#aaa297","concrete")
                 bx(f,a-.19,b+.19,0,.52,-.08,.03,"#c0b8a8","stone")
-                bx(f,a-.25,b+.25,0,.48,2.19,2.34,TRIM,"wood")
+                x=(a+b)/2
+                lo,hi,z,ridge=a-.32,b+.32,2.30,2.74
+                f.poly([(lo,-.88,z),(hi,-.88,z),(x,-.88,ridge)],"wood",TRIM)
+                f.poly([(lo,0,z),(lo,-.94,z),(x,-.94,ridge),(x,0,ridge)],
+                       "roof_asphalt",ROOF)
+                f.poly([(x,0,ridge),(x,-.94,ridge),(hi,-.94,z),(hi,0,z)],
+                       "roof_asphalt",ROOF)
+                for p in (a-.22,b+.22):
+                    bx(f,p-.065,p+.065,.61,.75,-.05,z,TRIM,"wood","du")
                 bx(f,b+.18,b+.29,.02,.15,1.72,1.95,"#403a33","metal")
             if span > 5:
                 bx(f,span-.23,span-.16,.016,.087,-.12,2.60,"#bdb7ab","metal")
