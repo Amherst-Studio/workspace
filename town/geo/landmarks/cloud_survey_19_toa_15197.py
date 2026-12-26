@@ -84,6 +84,8 @@ def side(mesh, a, b, profile, grade, edge, lod):
             d = span*.52
             bx(f, d-.70, d+.70, .015, .63, grade-.19, .03, "#979386", "concrete")
             bx(f, d+.68, d+.84, .018, .15, 1.94, 2.28, "#32352d", "metal")
+            f.extrude([(-.64,2.39),(0,2.68),(0,2.81),(-.64,2.52)],
+                      d-.83,d+.83,"roof_asphalt","#606b5e")
 
     face(mesh, a, b, draw)
 
@@ -110,6 +112,16 @@ def build(record, lod, mesh, pieces):
                     profile.append((length*t, top(x,y)))
         side(mesh, a, b, sorted(profile), GROUND[edge], edge, lod)
 
+    # Extend the long north eave off the wall and finish its exposed edge.
+    a,b=r[9],r[10]
+    span=math.dist(a,b)
+    ox,oy=.34*(b[1]-a[1])/span, -.34*(b[0]-a[0])/span
+    outer=[(x+ox,y+oy) for x,y in (a,b)]
+    roof_edge=[(*p,height(*p)) for p in (b,a,*outer)]
+    mesh.poly(roof_edge,"roof_asphalt",ROOF)
+    c,d=outer
+    mesh.poly([(*c,height(*c)-.15),(*d,height(*d)-.15),(*d,height(*d)),(*c,height(*c))],
+              "wood",TRIM)
     # The main wall is visible above the lower roof at the junction.
     a, b = r[1], r[5]
     mesh.poly([(*a, wing_height(*a)), (*b, wing_height(*b)),
