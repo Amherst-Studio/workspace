@@ -49,6 +49,8 @@ Width includes mirrors or bars. For the ten cars and vans the last column gives 
 ## Into the game
 `fleet.py <game folder> [out] [ready/out]` packs the thirteen kinds of street car (twelve ready-made, and the white sedan, which `white.py` takes from `town/phone/acura` without badges and lettering) into `Assets/StreamingAssets/Cars18`: `fleet.bytes` (shapes, three levels each, and what the game must know about each car) and `sheet.bytes` (the shared texture). A car that is in `ready/out` is taken from there, else from `out`.
 
+`turnfaces.py <in.bytes> <out.bytes>` turns the faces of the red sports car's models (`Coupe.bytes`, `Parked.bytes`; they are not in Git) that point the wrong way. The repaired files have to be put into `Assets/Resources/Afterhours/Cars` before a build and into the next asset release; `doors.py` gives the same list for them. The other cars have no such faces.
+
 ### Ready-made cars
 
 The street cars are models by [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky), CC BY 4.0, listed with their pages in [ready/cars.json](ready/cars.json). The credit in the game's `Credits.txt` has to stay. The downloads are not in this repository; get the glTF version of each from its page and unpack it into a folder of its own named as in `cars.json`. Then, for a folder `raw` with those and an empty folder `out`:
