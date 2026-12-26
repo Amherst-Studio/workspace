@@ -92,7 +92,7 @@ def elevation(mesh, a, b, plane, settings, lod):
         fx, fy = ((x + y) / 2 for x, y in zip(a, b))
         openings = settings['openings'](length, fx, fy, eave, base)
         model.poly([(0, 0, eave), (length, 0, eave),
-                    (length, 0, z1), (0, 0, z0)], 'metal_panel', trim)
+                    (length, 0, z1), (0, 0, z0)], settings.get('gable_slot', 'metal_panel'), settings.get('gable_finish', trim))
         start = max(-.25, base)
         garage = next((item for item in openings if item.get('garage')), None)
         if garage:
