@@ -15,9 +15,10 @@ import sys
 
 from shapely import constrained_delaunay_triangles
 from shapely.geometry import LineString
+from shapely.geometry.polygon import orient
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cloud_common import flat, runs, slope, square, tile
+from cloud_common import runs, slope, square, tile
 from old_campus_common import W, bx, face, offset, q, shade, turned, uv, wall
 
 
@@ -36,9 +37,9 @@ GLASS = "#434e4e"
 DOOR = "#726e55"
 DOOR_TRIM = "#a7a18d"
 ROOFS = [
-    ("west south", (-25, -3.50, -14, -2.85), (0, .407, 6.185), "#827568", "roof_asphalt"),
-    ("west north", (-25, -3.50, -2.85, 14), (0, -.399, 3.888), "#746c62", "roof_asphalt"),
-    ("east south", (-3.50, 25, -14, 1.75), (0, .423, 4.607), "#8f7f72", "roof_asphalt"),
+    ("west south", (-25, -3.51, -14, -2.85), (0, .407, 6.185), "#827568", "roof_asphalt"),
+    ("west north", (-25, -3.51, -2.85, 14), (0, -.399, 3.888), "#746c62", "roof_asphalt"),
+    ("east south", (-3.51, 25, -14, 1.75), (0, .423, 4.607), "#8f7f72", "roof_asphalt"),
     ("east north", None, (0, -.418, 6.079), "#84796d", "roof_asphalt"),
 ]
 OPENINGS = {
@@ -114,9 +115,10 @@ def build_local(mesh, record, lod, pieces):
                  (specifications[-1][0], specifications[-1][2], specifications[-1][3]))
     for zone in zones:
         for triangle in constrained_delaunay_triangles(zone["poly"]).geoms:
-            flat(mesh, triangle, lambda x, y: roof_height(zone, (x, y)),
-                 zone["o"]["slot"], zone["o"]["color"])
-            flat(mesh, triangle, floor, "concrete", BASE, up=False)
+            corners = list(orient(triangle, sign=1).exterior.coords)[:-1]
+            mesh.poly([(*point, roof_height(zone, point)) for point in corners],
+                      zone["o"]["slot"], zone["o"]["color"])
+            mesh.poly([(*point, floor) for point in reversed(corners)], "concrete", BASE)
 
     for zone, neighbour, start, end in runs(zones):
         z0, z1 = (roof_height(zone, p) for p in (start, end))
