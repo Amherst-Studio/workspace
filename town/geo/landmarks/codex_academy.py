@@ -95,7 +95,7 @@ def draw(m, b, lod, pieces):
                         bx(f, 0, length, 0, .24, 3.63, 3.78, TRIM, 'metal', 'blr')
                 if not lod and high and kind in ('n', 'h', 'e'):
                     for op in ops:
-                        if op.get('door') or (kind == 'n' and op['x0'] < length/count):
+                        if op.get('door') or (kind == 'n' and op['z0'] < 4 and op['x0'] < length/count):
                             continue
                         for x in (op['x0'], op['x1']):
                             bx(f, x-.1, x+.1, 0, .1, op['z0']-.04, op['z1']+.09,

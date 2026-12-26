@@ -97,8 +97,8 @@ def street_wall(f, length, bottom, top, color, ops, lod, slot='brick',
         if compact:
             continue
         for x in (a, b-.09):
-            bx(f, x, x+.09, d+.03, d+.125, z, h, frame, 'metal_panel', 'bdu')
-        for lo in (z, h-.1):
+            bx(f, x, x+.09, d+.03, d+.125, z, min(h, 4), frame, 'metal_panel', 'bdu')
+        for lo in ((z, h-.1) if h <= 4 else (z,)):
             bx(f, a+.09, b-.09, d+.038, d+.12, lo, lo+.1, frame, 'metal_panel', 'blr')
         for j in range(1, nh+1):
             t = z+(h-z)*j/(nh+1)

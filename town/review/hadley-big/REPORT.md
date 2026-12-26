@@ -4,20 +4,42 @@ All eight records were unprotected and had no existing landmark. The eight meshe
 
 ## Measurements
 
-Match is the share of scored 2015 roof cells within 0.75 m after removing the median height offset. The two triangle counts are for near and far views. Sides counts the principal directions with useful photographic evidence, out of four. A partial view can count. A roof alone or a glimpse around a corner does not. Each building links to observations, invented details and colour measurements.
+Match is the share of scored 2015 roof cells within 0.75 m after removing the median height offset. The table compares near triangles before and after the detail pass and gives the final far count. Sides counts the principal directions with useful photographic evidence, out of four. A partial view can count. A roof alone or a glimpse around a corner does not. Each building links to observations, invented details and colour measurements.
 
 Seven sites have ground-level references. I compared the revised renders with the photographs and used the colour tool on patches with comparable lighting. The notes give differences in lightness and hue. The tool accepts differences up to 10 and 5 respectively. Missing measurements usually mean the only white reference was overexposed or in different light. The last site has only a provisional roof comparison.
 
-| Building | Match | Offset (m) | Sides | Near | Far | Views |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Nursing home](../../geo/out/research/ma-113290_901759.md) | 99% | +0.01 | 1 | 19,525 | 1,453 | [street](ma-113290_901759-street.png) · [three-quarter](ma-113290_901759-three.png) · [back](ma-113290_901759-back.png) · [top](ma-113290_901759-top.png) |
-| [Office supply store](../../geo/out/research/ma-114079_901680.md) | 98% | −0.02 | 1 | 2,176 | 329 | [street](ma-114079_901680-street.png) · [three-quarter](ma-114079_901680-three.png) · [back](ma-114079_901680-back.png) · [top](ma-114079_901680-top.png) |
-| [Two-storey offices](../../geo/out/research/ma-113614_901621.md) | 96% | 0.00 | 2 | 2,798 | 524 | [street](ma-113614_901621-street.png) · [three-quarter](ma-113614_901621-three.png) · [back](ma-113614_901621-back.png) · [top](ma-113614_901621-top.png) |
-| [Regional wildlife offices](../../geo/out/research/ma-114246_901465.md) | 93% | −0.01 | 2 | 7,280 | 938 | [street](ma-114246_901465-street.png) · [three-quarter](ma-114246_901465-three.png) · [back](ma-114246_901465-back.png) · [top](ma-114246_901465-top.png) |
-| [Charity store](../../geo/out/research/ma-112705_900956.md) | 98% | −0.05 | 2 | 2,297 | 330 | [street](ma-112705_900956-street.png) · [three-quarter](ma-112705_900956-three.png) · [back](ma-112705_900956-back.png) · [top](ma-112705_900956-top.png) |
-| [Courtyard school](../../geo/out/research/ma-110071_899522.md) | 97% | 0.00 | 3 | 6,832 | 872 | [street](ma-110071_899522-street.png) · [three-quarter](ma-110071_899522-three.png) · [back](ma-110071_899522-back.png) · [top](ma-110071_899522-top.png) |
-| [T-shaped elementary school](../../geo/out/research/ma-110507_900778.md) | 99% | −0.02 | 2 | 6,861 | 898 | [street](ma-110507_900778-street.png) · [three-quarter](ma-110507_900778-three.png) · [back](ma-110507_900778-back.png) · [top](ma-110507_900778-top.png) |
-| [Federal record in open fields](../../geo/out/research/ma-112183_899469.md) | 60% | −0.05 | 0 | 1,109 | 173 | [street](ma-112183_899469-street.png) · [three-quarter](ma-112183_899469-three.png) · [back](ma-112183_899469-back.png) · [top](ma-112183_899469-top.png) |
+| Building | Match | Offset (m) | Sides | Near before | Near after | Far | Views |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [Nursing home](../../geo/out/research/ma-113290_901759.md) | 99% | +0.01 | 1 | 19,525 | 23,905 | 1,453 | [entrance](ma-113290_901759-close.jpg) · [street](ma-113290_901759-street.png) · [three-quarter](ma-113290_901759-three.png) · [back](ma-113290_901759-back.png) · [top](ma-113290_901759-top.png) |
+| [Office supply store](../../geo/out/research/ma-114079_901680.md) | 98% | −0.02 | 1 | 2,176 | 3,420 | 329 | [entrance](ma-114079_901680-close.jpg) · [street](ma-114079_901680-street.png) · [three-quarter](ma-114079_901680-three.png) · [back](ma-114079_901680-back.png) · [top](ma-114079_901680-top.png) |
+| [Two-storey offices](../../geo/out/research/ma-113614_901621.md) | 96% | 0.00 | 2 | 2,798 | 4,718 | 524 | [entrance](ma-113614_901621-close.jpg) · [street](ma-113614_901621-street.png) · [three-quarter](ma-113614_901621-three.png) · [back](ma-113614_901621-back.png) · [top](ma-113614_901621-top.png) |
+| [Regional wildlife offices](../../geo/out/research/ma-114246_901465.md) | 93% | −0.01 | 2 | 7,280 | 9,988 | 942 | [entrance](ma-114246_901465-close.jpg) · [street](ma-114246_901465-street.png) · [three-quarter](ma-114246_901465-three.png) · [back](ma-114246_901465-back.png) · [top](ma-114246_901465-top.png) |
+| [Charity store](../../geo/out/research/ma-112705_900956.md) | 98% | −0.05 | 2 | 2,297 | 5,267 | 330 | [entrance](ma-112705_900956-close.jpg) · [street](ma-112705_900956-street.png) · [three-quarter](ma-112705_900956-three.png) · [back](ma-112705_900956-back.png) · [top](ma-112705_900956-top.png) |
+| [Courtyard school](../../geo/out/research/ma-110071_899522.md) | 97% | 0.00 | 3 | 6,832 | 13,100 | 872 | [entrance](ma-110071_899522-close.jpg) · [street](ma-110071_899522-street.png) · [three-quarter](ma-110071_899522-three.png) · [back](ma-110071_899522-back.png) · [top](ma-110071_899522-top.png) |
+| [T-shaped elementary school](../../geo/out/research/ma-110507_900778.md) | 99% | −0.02 | 2 | 6,861 | 12,495 | 898 | [entrance](ma-110507_900778-close.jpg) · [street](ma-110507_900778-street.png) · [three-quarter](ma-110507_900778-three.png) · [back](ma-110507_900778-back.png) · [top](ma-110507_900778-top.png) |
+| [Federal record in open fields](../../geo/out/research/ma-112183_899469.md) | 60% | −0.05 | 0 | 1,109 | 2,737 | 173 | [entrance](ma-112183_899469-close.jpg) · [street](ma-112183_899469-street.png) · [three-quarter](ma-112183_899469-three.png) · [back](ma-112183_899469-back.png) · [top](ma-112183_899469-top.png) |
+
+## Detail at walking height
+
+The entrance links show the final models at a camera height of 1.65 m. I compared the entrance and an ordinary wall at the same camera positions before and after the changes. The wider images document the earlier exterior and colour pass. I also reviewed fresh wide renders for the geometry check.
+
+All eight models remain within 24,000 near and 2,500 far triangles. Scan scores stayed the same. Deep porches shade the school doors, and level review ground hides the lowest stair edges. The research notes distinguish observed features from inferred hardware and paving.
+
+**Nursing home** — Raised window bars, glazed double leaves with pulls and closers, a ribbed mat, sloping concrete approach and paired assist rails under the existing drop-off.
+
+**Office supply store** — Recessed display framing, paired sliders with a track and contrast strips, a sloped apron and inset mat, loading guards and dock pads.
+
+**Two-storey offices** — Deep lower ribbon mullions, recessed lobby doors, paired pulls, closers, kick plates, side lights, stone plinths and an inset mat.
+
+**Regional wildlife offices** — Deeper ribbon frames and sills, glazed entrance leaves, transom, sidelights, pier bases and a shallow approach.
+
+**Charity store** — Glazed double doors with pull bars, projecting display frames, scored apron, mat, corrugated red trim and loading buffers.
+
+**Courtyard school** — Blue entrance leaves, transom and side glazing, deep classroom sash, canopy post shoes, landing rail and stair nosings.
+
+**T-shaped elementary school** — Recessed double doors, glass transom, raised window divisions, pier plinths, inset mat and porch approach.
+
+**Federal record in open fields** — Metal service door with pull, closer, kick plate and apron, window frames, sectional door tracks, bottom seals, lift grips and post feet.
 
 ## Evidence and remaining visual issues
 
