@@ -99,7 +99,7 @@ Text only; no pictures were copied.
 ## Open
 
 - Contemporaries changed mostly in colour, trim and doors. Their window patterns are still alike.
-- Very long buildings without a style in the record (barns, halls and greenhouses entered as houses) still look like barracks with rows of windows.
+- Long farm buildings in Hadley now have their own builders, see `FARMS.md`. A barn whose record carries a house style is still drawn as a house.
 - Some undated or altered houses get a style that fits the record but not the look of the measured shape, for example a "Dutch Colonial" whose measured roof is a plain gable.
 - No garrison overhang, and the wall behind a window is still flat; depth comes from the kit pieces and the drawn boards.
 - A photograph or a walk past would settle colours, chimneys and entrances. The records cannot.

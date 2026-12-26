@@ -1,6 +1,7 @@
 """Many pictures from one Blender: ./run.sh blender cloud/houses_render.py <merged dir> <out dir> [--size 480x320] [--views street,three]
 [--samples 12] [--threads 1] ids..   Materials, light and lens are those of lib/preview.py; the ground is the game's (cloud/houses.py merge).
-A landmark and a kit house are drawn alike. street: eye 1.65 m over the ground, at least 14 m off the front. three: from above the
+A landmark and a kit house are drawn alike. street: eye 1.65 m over the ground, at least 14 m off the front. road: the same eye, far enough back
+to see all of a long building. three: from above the
 left front corner. back: the same from behind."""
 import bpy, sys, math, json, os, warnings, numpy as np
 import mathutils
@@ -126,9 +127,9 @@ for i in ids:
     r = float(np.linalg.norm(hi - lo)) / 2
     for v in opt['views'].split(','):
         dist = r / math.tan(math.radians(19)) * (1.16 if v != 'close' else .5)
-        k = mathutils.Vector(dict(street=(-.35, -1, 0), three=(-.62, -.8, .36), back=(.62, .8, .36), close=(-.45, -.85, .05))[v]).normalized()
+        k = mathutils.Vector(dict(street=(-.35, -1, 0), three=(-.62, -.8, .36), back=(.62, .8, .36), close=(-.45, -.85, .05), road=(-.6, -1, 0))[v]).normalized()
         p = c + k * (max(dist * .75, 14) if v == 'street' else dist)
-        if v == 'street':
+        if v in ('street', 'road'):
             near = np.argmin(((ground[:, :2] - np.array(p[:2])) ** 2).sum(1))
             p.z = float(ground[near, 2]) + 1.65
         cam.location = p
