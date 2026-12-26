@@ -1,11 +1,43 @@
 # The drivers
 
-Answers [`TRAFFIC.md`](TRAFFIC.md). Drivers with somewhere to go, who know the law, in one world with the people. The rules are the default. @NET@
+Answers [`TRAFFIC.md`](TRAFFIC.md). Drivers with somewhere to go, who know the law, in one world with the people. The rules are the default. A small network for the soft part exists as an option; it did not beat the rules.
 Before and after, five minutes of the main downtown junction: `review/main-junction.gif`. All numbers: `review/cars.txt`, `review/law.txt`.
 
 ## Result
 
-@TABLE@
+Unseen scenes of 10 minutes, 96 people, about 50 cars, the same people for both; downtown / central campus. "Today" is the copy of the game's drivers.
+
+| | today | new |
+|---|---|---|
+| touches of a person and a moving car, 240 scenes each | 15 / 8 | 4 / 0 |
+| the same per 1,000 crossings | 0.13 / 0.12 | 0.03 / 0 |
+| wait at a kerb, worst, s | 504 / 383 | 44 / 54 |
+| wait at a kerb, median, s | 2.3 / 5.2 | 1.7 / 3.3 |
+| standing at the kerb for cars, s per person-hour | 89 / 79 | 23 / 28 |
+| cars that stood on a crossing for 2 s | 47,474 / 9,945 | 1,200 / 265 |
+| cars into each other | 508 / 1,309 | 31 / 66 |
+| cars taken away because they were stuck | 4,355 / 5,160 | none |
+| standing over 20 s without a red light, times | 12,409 / 15,104 | **32,536 / 16,129** |
+| the longest of these, s | 600 / 574 | 245 / 191 |
+| average speed, km/h | 19.3 / 24.6 | 13.3 / 15.9 |
+| red lights run, per car-hour (24 scenes) | 0.14 / 0 | 0 / 0 |
+| stop signs run or rolled, per car-hour | 10.7 / 0.01 | 0 / 0 |
+| people on a crossing not let pass, per car-hour | 3.8 / 2.0 | 0.05 / 0.04 |
+| over 5 mph too fast, per car-hour | 3.2 / 18 | 0 / 0 |
+| hard braking per km | 10.7 / 8.9 | 0.28 / 0.17 |
+| wait at the line of a side street, worst, s | 15 / 29 | **182** / 75 |
+| cars an hour through the main downtown junction (24 scenes) | 969 | **927** |
+| time per tick, people and cars, ms (with the once-a-second work) | 0.16 / 0.11 (0.30) | 0.19 / 0.13 (0.34) |
+
+**Not reached** (bold above): standstills over 20 s are not gone, there are more of them downtown; the main junction passes 4 % fewer cars; one side street waited three minutes; and touches fell to a sixth, not a tenth.
+The reason is mostly the law itself: these cars stop at signs, let people cross and wait outside a full junction; today's do not, and those that get stuck are taken away.
+In the 720 scenes run with the final settings (the 480 above, 120 from 9000, 120 from 3000) there were 9 touches. In one of them the driver had the last chance, beside the street; none was a driver's fault on a crossing.
+
+**Two cars that hold each other for good**: none. The longest ring of cars waiting for each other was 16 s, also in 16 simulated hours without a break (before the last change of the lamp times).
+**A car that never moves** in the lane, at a line or in a junction, 105 scenes: half of those behind it are past it after 4 to 21 s, nine of ten within 46 s, the longest wait was 116 s. 15 cars were still standing over 90 s at the end of a scene, for whatever reason.
+
+**The network** (`Soft13.cs`, 426 weights, one for walkers and drivers): it only scales comfort, within narrow limits: distance kept, pulling away, braking, the gap beyond the least one, a walker's pace and swerving. Trained for 17 minutes, a quarter of what was planned; its gain in training went up and down around zero.
+On unseen scenes people walk faster (1.24 against 1.10 m/s) and cars hardly (13.3 against 13.1 km/h), but four to seven times as many people were not let pass and they stood longer at the kerb. So it stays an option: read it with `Soft13.Read` and set `people.soft` and `drivers.soft`.
 
 ## Files
 
@@ -122,7 +154,10 @@ Roads: map data © [OpenStreetMap contributors](https://www.openstreetmap.org/co
 
 ## Where this differs from the brief
 
-@DIFF@
+- **The network is far smaller and does less** than the brief allows (60,000 weights). What is left once the law is code is comfort; how near two hesitating cars come to each other is decided by the strict order, because only that can be proved free of rings.
+- **Homes, shops and campus as goals** are streets and bays, not buildings: only few bays can be reached from a mapped lane.
+- **The people's own network** (`mind.npz`) was not trained again with these drivers.
+- Measured on a cloud machine with .NET 8, not on an M1 and not in Unity.
 
 ## Tests
 
