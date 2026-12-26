@@ -1,0 +1,324 @@
+diff --git a/Assets/Amherst/Fleet.cs b/Assets/Amherst/Fleet.cs
+index e6de616..b557dd5 100644
+--- a/Assets/Amherst/Fleet.cs
++++ b/Assets/Amherst/Fleet.cs
+@@ -44,8 +44,6 @@ namespace Amherst {
+             readonly Texture2D lamps,stopped;
+             readonly Mesh ground;
+             readonly int liveries,stock;         // stock: the town's own paints; those of the phone's friends come after
+-            readonly Matrix4x4[] matrices=new Matrix4x4[511];
+-            readonly Car10Pose[] poses=new Car10Pose[200];
+             public int near,middle,far,rolling,lit;
+             public int Submissions=>near+middle+far;
+             T Keep<T>(T asset) where T:Object {owned.Add(asset);return asset;}
+@@ -195,21 +193,19 @@ namespace Amherst {
+             }
+             void Render(List<Matrix4x4> batch,Material material,Mesh mesh,bool shadows){
+                 var rp=new RenderParams(material){shadowCastingMode=shadows?ShadowCastingMode.On:ShadowCastingMode.Off,receiveShadows=true};
+-                for(int at=0;at<batch.Count;at+=matrices.Length){
+-                    int count=Math.Min(matrices.Length,batch.Count-at);
+-                    batch.CopyTo(at,matrices,0,count);
+-                    Graphics.RenderMeshInstanced(rp,mesh,0,matrices,count);
++                for(int at=0;at<batch.Count;at+=511){
++                    int count=Math.Min(511,batch.Count-at);
++                    Graphics.RenderMeshInstanced(rp,mesh,0,batch,count,at);
+                 }
+             }
+             // Cars: each instance carries last frame's pose too. Parked ones repeat their own.
+             void Render(List<Car10Pose> batch,Material material,Mesh mesh,bool shadows,bool moving){
+                 var rp=new RenderParams(material){shadowCastingMode=shadows?ShadowCastingMode.On:ShadowCastingMode.Off,receiveShadows=true,
+                     motionVectorMode=moving?MotionVectorGenerationMode.Object:MotionVectorGenerationMode.Camera};
+-                for(int at=0;at<batch.Count;at+=poses.Length){
+-                    int count=Math.Min(poses.Length,batch.Count-at);
+-                    batch.CopyTo(at,poses,0,count);
++                for(int at=0;at<batch.Count;at+=200){
++                    int count=Math.Min(200,batch.Count-at);
+                     Car10Count(mesh,count);
+-                    Graphics.RenderMeshInstanced(rp,mesh,0,poses,count);
++                    Graphics.RenderMeshInstanced(rp,mesh,0,batch,count,at);
+                 }
+             }
+             public void Dented(Mesh shell,Material paint,in Matrix4x4 now,in Matrix4x4 was)=>
+diff --git a/Assets/Amherst/Flora13.cs b/Assets/Amherst/Flora13.cs
+index 4be61ea..c15f2ee 100644
+--- a/Assets/Amherst/Flora13.cs
++++ b/Assets/Amherst/Flora13.cs
+@@ -361,8 +361,7 @@ namespace Amherst {
+             var args=new RenderParams(material){shadowCastingMode=shadows,receiveShadows=shadows!=ShadowCastingMode.ShadowsOnly,matProps=props};
+             for(int start=0;start<list.Count;start+=buffer.Length){
+                 int count=Mathf.Min(buffer.Length,list.Count-start);
+-                list.CopyTo(start,buffer,0,count);
+-                Graphics.RenderMeshInstanced(args,mesh,0,buffer,count);
++                Graphics.RenderMeshInstanced(args,mesh,0,list,count,start);
+             }
+         }
+         int cut13=-1;      // testing: parts left out, to time them
+diff --git a/Assets/Amherst/Grass9.cs b/Assets/Amherst/Grass9.cs
+index 0c4edda..a55212c 100644
+--- a/Assets/Amherst/Grass9.cs
++++ b/Assets/Amherst/Grass9.cs
+@@ -372,8 +372,7 @@ namespace Amherst {
+                     if(list==null||list.Count==0)continue;
+                     for(int start=0;start<list.Count;start+=buffer.Length){
+                         int count=Mathf.Min(buffer.Length,list.Count-start);
+-                        list.CopyTo(start,buffer,0,count);
+-                        if(!grass9Bare)Graphics.RenderMeshInstanced(args,grass9Meshes[id],0,buffer,count);
++                        if(!grass9Bare)Graphics.RenderMeshInstanced(args,grass9Meshes[id],0,list,count,start);
+                         grass9Calls++;
+                     }
+                     grass9Sent+=list.Count;
+diff --git a/Assets/Amherst/Hooks.cs b/Assets/Amherst/Hooks.cs
+index 1e8dd69..0740c60 100644
+--- a/Assets/Amherst/Hooks.cs
++++ b/Assets/Amherst/Hooks.cs
+@@ -179,20 +179,6 @@ namespace Amherst
+         internal WorldData TownData=>data;
+         // The streamed world renderer. Free.
+         internal Neighborhood TownView=>town;
+-        // The game camera, the sun light. Free.
+-        internal Camera GameCamera=>lens;
+-        internal Light SunLight=>sun;
+-        // Surveyed ground height at a map point (bilinear, no allocation, about 60 ns).
+-        internal float GroundHeight(Vector2 map)=>data.Height(map);
+-        // World position on the bare ground, lifted by 'lift' metres. Same cost.
+-        internal Vector3 GroundPoint(Vector2 map,float lift=0)=>data.World(map,lift);
+-        // World position on the surface a person stands on: bridge decks and raised sidewalks included.
+-        // Scans the cell's sidewalk triangles (tens of microseconds): use for a few points per frame, not for bulk placement.
+-        internal Vector3 StandingPoint(Vector2 map,float lift=0){
+-            var deck=data.spans.At(map);
+-            if(deck!=null&&floor==deck)return data.spans.Position(map,deck,lift);
+-            return data.World(map,lift+(town!=null?town.WalkLift(map):0));
+-        }
+         // What the ground is made of at a map point. precise=false reads only the half-metre rasters (about .1 µs);
+         // precise=true also tests sand, open water and the nearest road (a few µs). Unloaded cells answer Asphalt.
+         internal Valley.Ground GroundKind(Vector2 map,bool precise=true){
+@@ -268,8 +254,6 @@ namespace Amherst
+         }
+         // Move the player (and the car) to a map point, facing 'bearing' radians. Streams the destination at once.
+         internal void Teleport(Vector2 map,float bearing)=>Place(map,bearing);
+-        // Open one of the extra pages (Valley.PagePlay.., Valley.PageErrands..) or return to play with 0.
+-        internal void OpenPage(int index){page=Mathf.Clamp(index,0,11);}
+         // Fix the camera at a world pose until ReleaseCamera. The simulation keeps running.
+         internal void HoldCamera(Vector3 eye,Vector3 aim,float fov){
+             if((aim-eye).sqrMagnitude<1e-6f)return;
+diff --git a/Assets/Amherst/Lighting.cs b/Assets/Amherst/Lighting.cs
+index 42eb09c..0650ec3 100644
+--- a/Assets/Amherst/Lighting.cs
++++ b/Assets/Amherst/Lighting.cs
+@@ -1,4 +1,3 @@
+-using System;
+ using UnityEngine;
+ using UnityEngine.Rendering;
+ using UnityEngine.Rendering.Universal;
+@@ -15,6 +14,11 @@ namespace Amherst
+         ColorAdjustments grading;
+         WhiteBalance whiteBalance;
+         ShadowsMidtonesHighlights shade;
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
++        static void ConfigureOcclusion(){
++            if(Valley.Off("occlusion") && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset pipe)
++                pipe.gpuResidentDrawerEnableOcclusionCullingInCameras=false;
++        }
+         void SetLighting(){
+             var cameraObject=new GameObject("Chase camera");
+             cameraObject.tag="MainCamera";lens=cameraObject.AddComponent<Camera>();
+@@ -59,9 +63,5 @@ namespace Amherst
+         internal static float LampLight(float candela)=>candela/Mathf.PI/Mathf.Max(1,Shader.GetGlobalFloat(Town.TownLight.NitsId));
+         // A hard cut: forget what the last frames looked like.
+         void CutHistory(){if(lensData)lensData.resetHistory=true;}
+-        static string LineWord(string flag){
+-            var line=Environment.GetCommandLineArgs();int at=Array.IndexOf(line,flag);
+-            return at>=0&&at+1<line.Length?line[at+1]:null;
+-        }
+     }
+ }
+diff --git a/Assets/Amherst/Neighborhood.cs b/Assets/Amherst/Neighborhood.cs
+index 11dbf1b..b521f5b 100644
+--- a/Assets/Amherst/Neighborhood.cs
++++ b/Assets/Amherst/Neighborhood.cs
+@@ -1099,6 +1099,7 @@ namespace Amherst
+             Flora13Release();
+             HomesRelease();
+             NightTownRelease();
++            NightRelease();
+             YardRelease();
+             FabricRelease();
+             ReleaseStream();
+diff --git a/Assets/Amherst/NeighborhoodHooks.cs b/Assets/Amherst/NeighborhoodHooks.cs
+index f1418eb..4578369 100644
+--- a/Assets/Amherst/NeighborhoodHooks.cs
++++ b/Assets/Amherst/NeighborhoodHooks.cs
+@@ -80,20 +80,9 @@ namespace Amherst
+         }
+ 
+         // ===============================================================
+-        // Read access. Cells are keyed by WorldData.Cell(mapPoint). Every
+-        // "into" list is appended to, never cleared, and nothing allocates.
+-        // ===============================================================
++        // Read access. Cells are keyed by WorldData.Cell(mapPoint).
+         // True while the cell's block is attached.
+         internal bool Resident(Vector2Int cell)=>active.ContainsKey(cell);
+-        // Every attached cell. One struct per cell (49 near the player, more at distance).
+-        internal int ResidentCells(List<Valley.Cell> into){
+-            int count=0;
+-            foreach(var entry in active){
+-                if(entry.Value.tile==null)continue;
+-                into.Add(new Valley.Cell(entry.Key,entry.Value.bounds,entry.Value.tile));count++;
+-            }
+-            return count;
+-        }
+         // Paving under a map point from the half-metre walk field: 2 concrete (sidewalk, apron, plaza), 1 asphalt,
+         // 0 neither, -1 when the cell is not resident or was never surveyed for sidewalks. Two array reads.
+         internal int Paving(Vector2 map){
+@@ -111,44 +100,12 @@ namespace Amherst
+             if(k+3>=field.Length)return -1;
+             return field[k+3]>=65?2:field[k+2]>=65?1:0;
+         }
+-        // World poses of the street-lamp lenses in a cell (the luminaire head, about 7 m up). A few to a few dozen per cell.
+-        internal int LampPoses(Vector2Int cell,List<Matrix4x4> into)=>Roadside(cell,7,7,into);
+-        // World poses of the utility poles and lamp columns in a cell (pole base on the ground, +Y up).
+-        internal int PolePoses(Vector2Int cell,List<Matrix4x4> into)=>Roadside(cell,0,2,into);
+-        int Roadside(Vector2Int cell,int first,int last,List<Matrix4x4> into){
+-            if(!active.TryGetValue(cell,out var block)||block.tile?.roadside==null)return 0;
+-            int count=0;
+-            foreach(ref readonly var part in block.tile.roadside.AsSpan()){
+-                if(part.kind<first||part.kind>last)continue;
+-                into.Add(part.pose);count++;
+-            }
+-            return count;
+-        }
+-        // World poses of the traffic-signal lamp faces in a cell.
+-        internal int SignalPoses(Vector2Int cell,List<Matrix4x4> into){
+-            if(!active.TryGetValue(cell,out var block))return 0;
+-            foreach(var lamp in block.lights)into.Add(lamp.pose);
+-            return block.lights.Count;
+-        }
+         // Building footprints of a cell in map space: center, half extents, sin/cos of the yaw, optional outline polygon.
+         // Null when the cell is not resident. The list belongs to the tile: read only.
+         internal List<WorldData.Footprint> Houses(Vector2Int cell)=>active.TryGetValue(cell,out var block)?block.tile?.houses:null;
+-        // The instanced model batches of a cell: model id -> world poses. In Draw, ids 24..39 are houses (sub-mesh 0 walls,
+-        // 1 siding, 2 window glass), 40..43 shop fronts, 44..49 parked cars; other ids are trees, fences and street furniture.
+-        // Read only, and only until the cell retires.
+-        internal Dictionary<int,List<Matrix4x4>> Elements(Vector2Int cell)=>active.TryGetValue(cell,out var block)?block.elements:null;
+         // The raised-sidewalk triangles of a cell: world-space vertices, three per triangle. Null when it has none.
+         internal List<Vector3> WalkTriangles(Vector2Int cell)=>active.TryGetValue(cell,out var block)?block.walks:null;
+-        // The shared material of every house window pane and of every street-lamp lens. Changing one changes them all.
+-        internal Material WindowGlass=>sashGlass;
+-        internal Material LampLens=>streetLens;
+-        // A new opaque lit material cloned from the serialized TownSurface material (instanced, double sided).
+-        // The caller owns it and must Destroy it.
+-        internal static Material NewLit(Texture texture,float smoothness)=>Lit(texture,smoothness);
+-        // This frame's frustum planes and a 1023-matrix scratch array, valid inside the Draw hooks.
++        // This frame's frustum planes, valid inside the Draw hooks.
+         internal Plane[] Frustum=>planes;
+-        internal Matrix4x4[] Scratch=>buffer;
+-        // The moving cars as they are drawn this frame (type, paint, pose, braking, wheel travel). Read only.
+-        internal IReadOnlyList<PassingCar> Passing=>passing;
+     }
+ }
+diff --git a/Assets/Amherst/Roadside.cs b/Assets/Amherst/Roadside.cs
+index 65b4fb9..c0a8db8 100644
+--- a/Assets/Amherst/Roadside.cs
++++ b/Assets/Amherst/Roadside.cs
+@@ -35,7 +35,6 @@ namespace Amherst
+             public Material mat;
+             public Mesh mesh;
+             public Vector3 ext;
+-            public readonly Matrix4x4[] batch=new Matrix4x4[511];
+             public readonly List<Matrix4x4> shown=new List<Matrix4x4>();
+             public void Collect(List<Matrix4x4> group,Vector3 eye){
+                 for(int i=0;i<group.Count;i++){
+@@ -50,7 +49,7 @@ namespace Amherst
+                 var args=new RenderParams(mat){camera=cam,shadowCastingMode=shadow?ShadowCastingMode.On:ShadowCastingMode.Off,receiveShadows=true};
+                 for(int i=0;i<shown.Count;i+=511){
+                     int count=Mathf.Min(511,shown.Count-i);
+-                    shown.CopyTo(i,batch,0,count);Graphics.RenderMeshInstanced(args,mesh,0,batch,count);
++                    Graphics.RenderMeshInstanced(args,mesh,0,shown,count,i);
+                 }
+             }
+         }
+diff --git a/Assets/Amherst/Rooflines.cs b/Assets/Amherst/Rooflines.cs
+index 06c4f1a..433e7f9 100644
+--- a/Assets/Amherst/Rooflines.cs
++++ b/Assets/Amherst/Rooflines.cs
+@@ -162,8 +162,7 @@ namespace Amherst {
+                 var list=streetBatch[k];
+                 for(int i=0;i<list.Count;i+=buffer.Length){
+                     int n=Mathf.Min(buffer.Length,list.Count-i);
+-                    list.CopyTo(i,buffer,0,n);
+-                    Graphics.RenderMeshInstanced(args,houseShell[k],0,buffer,n);
++                    Graphics.RenderMeshInstanced(args,houseShell[k],0,list,n,i);
+                 }
+             }
+         }
+diff --git a/Assets/Amherst/Skyline.cs b/Assets/Amherst/Skyline.cs
+index e3d97fb..35d2ade 100644
+--- a/Assets/Amherst/Skyline.cs
++++ b/Assets/Amherst/Skyline.cs
+@@ -258,8 +258,7 @@ namespace Amherst
+                 var list=distantBatch[t];
+                 for(int i=0;i<list.Count;i+=buffer.Length){
+                     int n=Mathf.Min(buffer.Length,list.Count-i);
+-                    list.CopyTo(i,buffer,0,n);
+-                    Graphics.RenderMeshInstanced(args,silhouette[t],0,buffer,n);
++                    Graphics.RenderMeshInstanced(args,silhouette[t],0,list,n,i);
+                 }
+             }
+         }
+diff --git a/Assets/Amherst/TreeShadows.cs b/Assets/Amherst/TreeShadows.cs
+index aa82eb6..cef089d 100644
+--- a/Assets/Amherst/TreeShadows.cs
++++ b/Assets/Amherst/TreeShadows.cs
+@@ -38,9 +38,8 @@ namespace Amherst {
+                 var trees=casters[i];
+                 for(int j=0;j<trees.Count;j+=buffer.Length){
+                     int count=Mathf.Min(buffer.Length,trees.Count-j);
+-                    trees.CopyTo(j,buffer,0,count);
+-                    Graphics.RenderMeshInstanced(wood,models[i<18?highResWood+i:6+i-18],0,buffer,count);
+-                    Graphics.RenderMeshInstanced(leaves,models[highResLeaves+i],0,buffer,count);
++                    Graphics.RenderMeshInstanced(wood,models[i<18?highResWood+i:6+i-18],0,trees,count,j);
++                    Graphics.RenderMeshInstanced(leaves,models[highResLeaves+i],0,trees,count,j);
+                 }
+             }
+         }
+diff --git a/Assets/Amherst/YardCover.cs b/Assets/Amherst/YardCover.cs
+index fe6c3f3..800b907 100644
+--- a/Assets/Amherst/YardCover.cs
++++ b/Assets/Amherst/YardCover.cs
+@@ -732,8 +732,7 @@ namespace Amherst {
+                     var mesh=fern?models[frondStart+id-FernId]:coverMeshes[id];
+                     for(int start=0;start<list.Count;start+=buffer.Length){
+                         int count=Mathf.Min(buffer.Length,list.Count-start);
+-                        list.CopyTo(start,buffer,0,count);
+-                        Graphics.RenderMeshInstanced(args,mesh,0,buffer,count);
++                        Graphics.RenderMeshInstanced(args,mesh,0,list,count,start);
+                         yardDrawCalls++;
+                     }
+                     yardDrawn+=list.Count;
+diff --git a/Assets/Editor/Town/UrpSetup.cs b/Assets/Editor/Town/UrpSetup.cs
+index a9cce7f..eca10c8 100644
+--- a/Assets/Editor/Town/UrpSetup.cs
++++ b/Assets/Editor/Town/UrpSetup.cs
+@@ -43,6 +43,7 @@ namespace Amherst.Town
+             pipe.supportsHDR=true;pipe.msaaSampleCount=1;pipe.useSRPBatcher=true;pipe.supportsCameraDepthTexture=true;
+             pipe.shadowDistance=150;pipe.shadowCascadeCount=4;
+             pipe.gpuResidentDrawerMode=GPUResidentDrawerMode.InstancedDrawing;
++            pipe.gpuResidentDrawerEnableOcclusionCullingInCameras=true;
+             var set=new SerializedObject(pipe);
+             Set(set,"m_MainLightShadowmapResolution",p=>p.intValue=4096);Set(set,"m_SoftShadowsSupported",p=>p.boolValue=true);
+             set.ApplyModifiedPropertiesWithoutUndo();EditorUtility.SetDirty(pipe);EditorUtility.SetDirty(data);
+@@ -50,10 +51,13 @@ namespace Amherst.Town
+             typeof(UniversalRenderPipeline).Assembly.GetType("UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings")
+                 .GetMethod("Ensure",BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public).Invoke(null,new object[]{true});
+             AssetDatabase.SaveAssets();
++            bool supported=pipe.IsGPUResidentDrawerSupportedBySRP(out var reason,out _);
++            if(!supported)Debug.LogWarning(reason);
+             bool ok=GraphicsSettings.defaultRenderPipeline==pipe&&data.renderingMode==RenderingMode.ForwardPlus&&pipe.gpuResidentDrawerMode==GPUResidentDrawerMode.InstancedDrawing
++                &&supported&&QualitySettings.renderPipeline==pipe&&pipe.useSRPBatcher&&!data.tileOnlyMode&&pipe.gpuResidentDrawerEnableOcclusionCullingInCameras
+                 &&EditorGraphicsSettings.batchRendererGroupShaderStrippingMode==BatchRendererGroupStrippingMode.KeepAll&&data.rendererFeatures.OfType<SurfaceCacheGIRendererFeature>().Any()
+                 &&data.rendererFeatures.OfType<ScreenSpaceReflectionRendererFeature>().Any();
+-            Debug.Log($"AMHERST setup {(ok?"Succeeded":"INCOMPLETE")}: {pipe.name}, {data.renderingMode}, drawer {pipe.gpuResidentDrawerMode}, variants {EditorGraphicsSettings.batchRendererGroupShaderStrippingMode}, buffers {EditorGraphicsSettings.defaultMeshBufferTarget}, features {string.Join(", ",data.rendererFeatures.Select(f=>f.GetType().Name))}");
++            Debug.Log($"AMHERST setup {(ok?"Succeeded":"INCOMPLETE")}: {pipe.name}, {data.renderingMode}, drawer {pipe.gpuResidentDrawerMode}, occlusion {pipe.gpuResidentDrawerEnableOcclusionCullingInCameras}, variants {EditorGraphicsSettings.batchRendererGroupShaderStrippingMode}, buffers {EditorGraphicsSettings.defaultMeshBufferTarget}, features {string.Join(", ",data.rendererFeatures.Select(f=>f.GetType().Name))}");
+         }
+         static void Set(SerializedObject o,string name,Action<SerializedProperty> how){
+             var p=o.FindProperty(name);if(p==null)throw new InvalidOperationException("no property "+name);how(p);
