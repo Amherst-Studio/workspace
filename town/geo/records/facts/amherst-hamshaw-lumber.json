@@ -1,0 +1,16 @@
+{
+ "id": "toa-9205",
+ "name": "Hamshaw Lumber, College Street, Amherst",
+ "looked_up": "2026-12-25",
+ "model": "unchanged, no name shown on it",
+ "features": {
+  "name": {"basis": "read", "source": "a lumber yard of this name is listed on this street; the record is the lumber yard there"},
+  "look of walls and front": {"basis": "guessed", "source": "no picture found"}
+ },
+ "sources": {
+  "listing": "https://locations.andersenwindows.com/united-states/ma/amherst/hamshaw-lumber-co-inc-amherst/53984"
+ },
+ "for_the_owner": [
+  "A picture of the front."
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "id": "toa-16776",
+ "name": "Amherst Farmers Supply, South Pleasant Street, Amherst",
+ "looked_up": "2026-12-25",
+ "old_model": "Measured shape with invented tan board siding, green-grey roof, closed south wall and a small canopy.",
+ "new_model": "Grey clapboard house part with a red metal roof and a double dormer, one long canopy on dark posts over a loading dock, stone wall behind it, goods, small shed and trailer in the yard.",
+ "features": {
+  "outline, all roof heights, two equal small gables on the dormer, hipped west end of the canopy, ground": {"basis": "measured", "source": "laser scan"},
+  "small shed west of the store 3.2 m high, box trailer in front of the dock": {"basis": "measured", "source": "laser scan; that they are the ones in the photographs is inferred"},
+  "red metal roof with snow guards, grey clapboard, white trim, three double windows in the dormer": {"basis": "seen", "source": "photograph on the front page of the shop"},
+  "white eave and soffit, dark brown posts with braces, dock 0.85 m high with a dark red edge, steps, black rail, glazed door, four white windows, downpipe, lamps": {"basis": "seen", "source": "photograph on the front page of the shop; places worked out from the measured corners"},
+  "dark stone wall with small high windows east of the clapboard part": {"basis": "seen", "source": "photograph on the front page of the shop; continued to the east end: inferred"},
+  "bags on pallets, bins with long-handled tools, hand truck": {"basis": "seen", "source": "photograph on the front page of the shop"},
+  "grey shed with X-braced door and the sign BARGAIN BARN": {"basis": "seen", "source": "second photograph on the same page; its red roof is from the front page picture"},
+  "former railroad building": {"basis": "read", "source": "local history article"},
+  "hardware, feed, garden and building materials": {"basis": "read", "source": "the shop's page"},
+  "dock, canopy posts and doors in the far part": {"basis": "inferred", "source": "continued from the photograph"},
+  "north and east sides, openings of the west lean-to, loading doors": {"basis": "invented", "source": "none found"}
+ },
+ "sources": {
+  "laser scan": "public scan of 2015",
+  "photographs": "https://amherstfarmerssupply.com/",
+  "local history article": "https://www.amherstindy.org/2024/02/09/the-railways-in-amherst/"
+ },
+ "open_question": "The town record says 1986, the article says a converted railroad building: probably the year of the conversion.",
+ "for_the_owner": [
+  "The north and east sides, and the far end of the dock."
+ ]
+}
