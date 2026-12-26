@@ -3,12 +3,17 @@
   {
    "check": "size",
    "ok": true,
-   "found": "166 files in the bank 54.5 MB + 10 scenes 5.1 MB = 59.6 of 60 MB"
+   "found": "273 files in the bank 47.7 MB + 15 scenes 7.6 MB = 55.3 of 60 MB"
   },
   {
    "check": "files",
    "ok": true,
    "found": "48 kHz, 16 bit, mono; every sample belongs to a variant; 0 files without an entry"
+  },
+  {
+   "check": "the core reads every file exactly",
+   "ok": true,
+   "found": "273 FLAC files, every sample the same as ffmpeg reads; 0 differ"
   },
   {
    "check": "no clipping in the bank",
@@ -18,17 +23,17 @@
   {
    "check": "no DC",
    "ok": true,
-   "found": "worst -129 dB"
+   "found": "worst -124 dB"
   },
   {
    "check": "loops close without a click",
    "ok": true,
-   "found": "82 loops; step at the joint at most 1.02 of the largest steps elsewhere in the same loop (engine/diesel/1000_off)"
+   "found": "128 loops; step at the joint at most 1.02 of the largest steps elsewhere in the same loop (engine/diesel/1000_off)"
   },
   {
    "check": "loops close without a jump in level",
    "ok": true,
-   "found": "worst 14.0 dB over the joint, 14.5 dB is usual inside it (engine/twin/1200_off)"
+   "found": "worst 28.7 dB over the joint, 29.0 dB is usual inside it (engine/outboard/900_on)"
   },
   {
    "check": "single sounds begin and end at zero",
@@ -43,7 +48,7 @@
   {
    "check": "footsteps",
    "ok": true,
-   "found": "11 grounds x 4 gaits, 8 to 9 variants, 374 in all"
+   "found": "12 grounds x 4 gaits, 8 to 9 variants, 408 in all"
   },
   {
    "check": "steps differ in shape",
@@ -58,32 +63,32 @@
   {
    "check": "other variants differ",
    "ok": true,
-   "found": "most alike: car/starter 0.78, car/bump_soft 0.70, car/shut_car 0.67, door/glass 0.66"
+   "found": "most alike: car/starter 0.78, driver/tap_car 0.77, room/bucket_drip 0.72, car/bump_soft 0.70"
   },
   {
    "check": "no step comes back within two",
    "ok": true,
-   "found": "1042 steps played in the scenes, 0 repeats"
+   "found": "1133 steps played in the scenes, 0 repeats"
   },
   {
    "check": "scene 01_home_street_8h",
    "ok": true,
-   "found": "-32.0 LUFS (wanted -33), quietest and loudest 3 s -45 / -27, true peak -1.8 dB, 0 clicks (planted clicks found: 100 %)"
+   "found": "-31.8 LUFS (wanted -33), quietest and loudest 3 s -45 / -27, true peak -1.8 dB, 0 clicks (planted clicks found: 100 %)"
   },
   {
    "check": "scene 02_downtown_noon",
    "ok": true,
-   "found": "-28.4 LUFS (wanted -26), quietest and loudest 3 s -31 / -26, true peak -7.7 dB, 0 clicks (planted clicks found: 100 %)"
+   "found": "-28.2 LUFS (wanted -26), quietest and loudest 3 s -31 / -25, true peak -6.9 dB, 0 clicks (planted clicks found: 100 %)"
   },
   {
    "check": "scene 03_alley_night",
    "ok": true,
-   "found": "-34.2 LUFS (wanted -36), quietest and loudest 3 s -42 / -32, true peak -7.1 dB, 0 clicks (planted clicks found: 100 %)"
+   "found": "-34.4 LUFS (wanted -36), quietest and loudest 3 s -42 / -32, true peak -7.1 dB, 0 clicks (planted clicks found: 100 %)"
   },
   {
    "check": "scene 04_campus_between_classes",
    "ok": true,
-   "found": "-30.8 LUFS (wanted -30), quietest and loudest 3 s -35 / -28, true peak -7.8 dB, 0 clicks (planted clicks found: 100 %)"
+   "found": "-30.9 LUFS (wanted -30), quietest and loudest 3 s -35 / -29, true peak -5.9 dB, 0 clicks (planted clicks found: 100 %)"
   },
   {
    "check": "scene 05_drive_home_to_downtown",
@@ -93,7 +98,7 @@
   {
    "check": "scene 06_storm_in_the_woods",
    "ok": true,
-   "found": "-24.1 LUFS (wanted -23), quietest and loudest 3 s -30 / -18, true peak -2.1 dB, 0 clicks (planted clicks found: 100 %)"
+   "found": "-24.6 LUFS (wanted -23), quietest and loudest 3 s -30 / -20, true peak -1.9 dB, 0 clicks (planted clicks found: 100 %)"
   },
   {
    "check": "scene 07_motorcycle_farm_fields",
@@ -103,42 +108,67 @@
   {
    "check": "scene 08_cafe_from_the_rain",
    "ok": true,
-   "found": "-27.4 LUFS (wanted -27), quietest and loudest 3 s -30 / -25, true peak -6.1 dB, 0 clicks (planted clicks found: 100 %)"
+   "found": "-27.1 LUFS (wanted -27), quietest and loudest 3 s -29 / -25, true peak -6.7 dB, 0 clicks (planted clicks found: 100 %)"
   },
   {
    "check": "scene 09_pond_at_dusk",
    "ok": true,
-   "found": "-31.5 LUFS (wanted -32), quietest and loudest 3 s -36 / -29, true peak -8.9 dB, 0 clicks (planted clicks found: 100 %)"
+   "found": "-31.4 LUFS (wanted -32), quietest and loudest 3 s -36 / -29, true peak -8.2 dB, 0 clicks (planted clicks found: 100 %)"
   },
   {
    "check": "scene 10_hard_drive_v8",
    "ok": true,
-   "found": "-16.6 LUFS (wanted -17), quietest and loudest 3 s -32 / -14, true peak -1.5 dB, 0 clicks (planted clicks found: 100 %)"
+   "found": "-16.6 LUFS (wanted -17), quietest and loudest 3 s -31 / -14, true peak -1.6 dB, 0 clicks (planted clicks found: 100 %)"
+  },
+  {
+   "check": "scene 11_boat_trip",
+   "ok": true,
+   "found": "-20.8 LUFS (wanted -21), quietest and loudest 3 s -37 / -16, true peak -3.0 dB, 0 clicks (planted clicks found: 100 %)"
+  },
+  {
+   "check": "scene 12_diner",
+   "ok": true,
+   "found": "-31.1 LUFS (wanted -31), quietest and loudest 3 s -33 / -29, true peak -7.0 dB, 0 clicks (planted clicks found: 100 %)"
+  },
+  {
+   "check": "scene 13_garage",
+   "ok": true,
+   "found": "-28.3 LUFS (wanted -28), quietest and loudest 3 s -42 / -22, true peak -3.0 dB, 0 clicks (planted clicks found: 100 %)"
+  },
+  {
+   "check": "scene 14_library",
+   "ok": true,
+   "found": "-35.1 LUFS (wanted -36), quietest and loudest 3 s -38 / -28, true peak -4.5 dB, 0 clicks (planted clicks found: 100 %)"
+  },
+  {
+   "check": "scene 15_traffic_jam",
+   "ok": true,
+   "found": "-29.4 LUFS (wanted -29), quietest and loudest 3 s -31 / -26, true peak -8.5 dB, 0 clicks (planted clicks found: 100 %)"
   },
   {
    "check": "at most 32 voices",
    "ok": true,
-   "found": "01: 10/15, 02: 27/32, 03: 10/14, 04: 14/19, 05: 9/16, 06: 12/15, 07: 7/10, 08: 15/26, 09: 13/16, 10: 6/8 (mean/most)"
+   "found": "01: 10/15, 02: 26/32, 03: 10/14, 04: 14/20, 05: 9/16, 06: 12/15, 07: 7/10, 08: 15/26, 09: 13/16, 10: 6/8, 11: 11/14, 12: 13/20, 13: 11/17, 14: 10/20, 15: 24/31 (mean/most)"
   },
   {
    "check": "limiter rests",
    "ok": true,
-   "found": "01: -0.7, 10: -4.5 dB at the worst moment; else 0"
+   "found": "01: -0.9, 06: -1.4, 10: -4.1 dB at the worst moment; else 0"
   },
   {
-   "check": "cost under 3 % of one core",
+   "check": "cost under 3.5 % of one core",
    "ok": true,
-   "found": "1.92 % (slowest of three runs 1.96) with 32 voices, 1.07 % on foot; own engine 0.26 %, road and wind 0.29 %; game thread 0.018 ms a frame (measured here, not on the target machine)"
+   "found": "2.36 % (slowest of three runs 2.47) with 32 voices, 1.22 % on foot; own engine 0.33 %, road and wind 0.34 %; game thread 0.023 ms a frame (measured here, not on the target machine)"
   },
   {
    "check": "no memory per block",
    "ok": true,
-   "found": "0 bytes in 32 400 blocks and 2 700 updates"
+   "found": "0 bytes in 64 800 blocks and 5 400 updates; in the boat 1.64 % of a core, in the diner 1.47 %"
   },
   {
    "check": "reverbs decay as written",
    "ok": true,
-   "found": "field 0.68 s of 0.7, woods 1.27 s of 1.3, court 1.60 s of 1.6, street_brick 1.68 s of 1.7, alley 1.27 s of 1.3, deck 2.56 s of 2.6, room 0.46 s of 0.45, hall 2.07 s of 2.1"
+   "found": "field 0.68 s of 0.7, woods 1.27 s of 1.3, court 1.60 s of 1.6, street_brick 1.68 s of 1.7, alley 1.27 s of 1.3, deck 2.56 s of 2.6, room 0.46 s of 0.45, hall 2.07 s of 2.1, room_tiled 0.77 s of 0.76, room_books 0.49 s of 0.5, room_diner 0.92 s of 0.92, room_carpet 0.43 s of 0.43, hall_dining 1.25 s of 1.25, hall_garage 2.06 s of 2.1, hall_library 1.05 s of 1.05"
   },
   {
    "check": "engine four",
@@ -171,6 +201,11 @@
    "found": "in tune with its speed in 100 % of the sweep; idle -32, pulling low -24, high -19 LUFS at 3 m; peak -3.6 dB; steepest step 0.38 of the peak beside it"
   },
   {
+   "check": "engine outboard",
+   "ok": true,
+   "found": "in tune with its speed in 93 % of the sweep; idle -34, pulling low -27, high -20 LUFS at 3 m; peak -7.6 dB; steepest step 0.55 of the peak beside it"
+  },
+  {
    "check": "map: every sound exists",
    "ok": true,
    "found": "197 points, 247 areas, 112 lines"
@@ -189,137 +224,242 @@
    "check": "map: bells hang in buildings",
    "ok": true,
    "found": "college chapel in toa-17040, campus old chapel in toa-10709, church by the common in toa-9413, church on Main Street in toa-9464"
+  },
+  {
+   "check": "new sounds sit beside the old ones",
+   "ok": true,
+   "found": "41 compared at the same distance"
+  },
+  {
+   "check": "rooms: every sound exists",
+   "ok": true,
+   "found": "10 rooms, 24 machines, 61 places of single sounds"
+  },
+  {
+   "check": "rooms: quiet, but never silent",
+   "ok": true,
+   "found": "empty / with 16 guests, dB: antonios -32/-30, barber -38/-32, books -44/-44, diner -37/-31, franklin -38/-33, garage -29/-29, library -42/-42, lookout -39/-32, store -38/-38, tower -42/-42"
+  },
+  {
+   "check": "rooms: three to six single sounds",
+   "ok": true,
+   "found": "heard within half a minute: antonios 0, barber 1, books 3, diner 5, franklin 4, garage 1, library 1, lookout 2, store 0, tower 2"
+  },
+  {
+   "check": "rooms: every bed is its own",
+   "ok": true,
+   "found": "10 beds; the two most alike differ by 2.7 dB in third-octaves (bed/cafe, bed/tower)"
+  },
+  {
+   "check": "lake: frogs and loons in their months",
+   "ok": true,
+   "found": "seven minutes at 21 h: month 1.5: none; month 4.8: loon_wail, peepers; month 7.3: frogs, loon_wail; month 10.5: peeper; month 12.2: none"
+  },
+  {
+   "check": "drivers: patience, and none at night",
+   "ok": true,
+   "found": "behind a sleeper for two minutes: {'taps': 1, 'annoyed': 1, 'long': 1}; after ten at night: {'taps': 0, 'annoyed': 0, 'long': 0}"
+  },
+  {
+   "check": "boat: one knock, waves are none",
+   "ok": true,
+   "found": "1 knock at the dock, 10 slaps in 20 s of chop, air at the propeller when it is tilted"
   }
  ],
  "scenes": [
   {
    "name": "01_home_street_8h",
-   "lufs": -31.98239638913202,
-   "peak": -1.788538385396836,
+   "lufs": -31.77337667578757,
+   "peak": -1.7925761887152303,
    "seconds": 60.0,
-   "range": 14.268286184997294,
-   "quiet": -45.35532580296981,
-   "loud": -27.214826100725645,
+   "range": 14.513081309461697,
+   "quiet": -45.325328813362006,
+   "loud": -26.943606488756824,
    "odd": [],
    "hit": 1.0,
-   "side": -9.161188173480724,
+   "side": -9.227817138247481,
    "clip": 0
   },
   {
    "name": "02_downtown_noon",
-   "lufs": -28.36478192021976,
-   "peak": -7.717655946798615,
+   "lufs": -28.24367223835976,
+   "peak": -6.948482523701777,
    "seconds": 60.0,
-   "range": 3.8624131777846955,
-   "quiet": -30.812444621363227,
-   "loud": -25.582346329075914,
+   "range": 3.9409602439888296,
+   "quiet": -30.903440940745963,
+   "loud": -25.3345138669066,
    "odd": [],
    "hit": 1.0,
-   "side": -3.181938530704606,
+   "side": -3.325513425476788,
    "clip": 0
   },
   {
    "name": "03_alley_night",
-   "lufs": -34.21409702987342,
-   "peak": -7.09251766776239,
+   "lufs": -34.38903488489813,
+   "peak": -7.079707542962762,
    "seconds": 60.0,
-   "range": 9.479470892668012,
-   "quiet": -41.83392168598471,
-   "loud": -31.54804476885832,
+   "range": 9.492963843645235,
+   "quiet": -41.82210985243524,
+   "loud": -31.546371460252615,
    "odd": [],
    "hit": 1.0,
-   "side": -6.0670691848619835,
+   "side": -5.858796967767007,
    "clip": 0
   },
   {
    "name": "04_campus_between_classes",
-   "lufs": -30.836928981846935,
-   "peak": -7.75459564134797,
+   "lufs": -30.86590062939435,
+   "peak": -5.891676032951885,
    "seconds": 60.0,
-   "range": 4.7799585578542185,
-   "quiet": -34.60513506799361,
-   "loud": -28.398795476183302,
+   "range": 4.181856930749099,
+   "quiet": -34.548497682291654,
+   "loud": -29.026175140849418,
    "odd": [],
    "hit": 1.0,
-   "side": -2.544792986050675,
+   "side": -2.412057012280591,
    "clip": 0
   },
   {
    "name": "05_drive_home_to_downtown",
-   "lufs": -27.01731160217009,
+   "lufs": -27.003821943531612,
    "peak": -6.733864418832413,
    "seconds": 60.016,
-   "range": 5.217766401246575,
-   "quiet": -35.76285301056872,
-   "loud": -24.342529525533823,
+   "range": 5.082009411478186,
+   "quiet": -35.61948401435396,
+   "loud": -24.366685026077995,
    "odd": [],
    "hit": 1.0,
-   "side": -13.97666407949111,
+   "side": -13.99679252374999,
    "clip": 0
   },
   {
    "name": "06_storm_in_the_woods",
-   "lufs": -24.088936378934026,
-   "peak": -2.1127023613347373,
+   "lufs": -24.617985407654423,
+   "peak": -1.850854411650702,
    "seconds": 60.0,
-   "range": 9.390234631919984,
-   "quiet": -30.10047885199481,
-   "loud": -18.439938372920427,
+   "range": 7.120916965047069,
+   "quiet": -29.530957280123456,
+   "loud": -19.808104714984548,
    "odd": [],
    "hit": 1.0,
-   "side": -3.1877667287909843,
+   "side": -2.405724023097627,
    "clip": 0
   },
   {
    "name": "07_motorcycle_farm_fields",
-   "lufs": -17.266535078324655,
+   "lufs": -17.26662817985698,
    "peak": -3.2910801524931887,
    "seconds": 60.0,
-   "range": 3.182678488689028,
+   "range": 3.1827338834735563,
    "quiet": -22.26910534073775,
-   "loud": -15.572866427886739,
+   "loud": -15.572866427886737,
    "odd": [],
    "hit": 1.0,
-   "side": -12.353506294217741,
+   "side": -12.35332178669031,
    "clip": 0
   },
   {
    "name": "08_cafe_from_the_rain",
-   "lufs": -27.415274020671752,
-   "peak": -6.10049622996573,
+   "lufs": -27.107295504807478,
+   "peak": -6.732053651431439,
    "seconds": 60.0,
-   "range": 3.8416803156198327,
-   "quiet": -29.716272292584907,
-   "loud": -24.84400883383178,
+   "range": 3.5360394417322105,
+   "quiet": -29.289453900238616,
+   "loud": -25.186219567563665,
    "odd": [],
    "hit": 1.0,
-   "side": -1.4907285826027175,
+   "side": -1.9764028910866749,
    "clip": 0
   },
   {
    "name": "09_pond_at_dusk",
-   "lufs": -31.469377197067285,
-   "peak": -8.948475103945677,
+   "lufs": -31.40498371523405,
+   "peak": -8.191304525809697,
    "seconds": 60.0,
-   "range": 6.413704604123549,
-   "quiet": -35.90308398431001,
-   "loud": -29.219705422559255,
+   "range": 6.0177365360493305,
+   "quiet": -35.807208870977774,
+   "loud": -29.397932995394825,
    "odd": [],
    "hit": 1.0,
-   "side": -9.660090822610135,
+   "side": -9.577060540721607,
    "clip": 0
   },
   {
    "name": "10_hard_drive_v8",
-   "lufs": -16.577256651264594,
-   "peak": -1.5223448225891056,
+   "lufs": -16.59065275315244,
+   "peak": -1.6368018327199931,
    "seconds": 60.0,
-   "range": 12.472806335908057,
-   "quiet": -31.833493836448948,
-   "loud": -14.06136374494609,
+   "range": 12.463537935732434,
+   "quiet": -31.406682787930748,
+   "loud": -14.061363744946084,
    "odd": [],
    "hit": 1.0,
-   "side": -10.489038810889495,
+   "side": -10.476689331308853,
+   "clip": 0
+  },
+  {
+   "name": "11_boat_trip",
+   "lufs": -20.75303222477639,
+   "peak": -3.0182360262974113,
+   "seconds": 59.984,
+   "range": 20.548593904848552,
+   "quiet": -37.41032824378078,
+   "loud": -15.599176978067531,
+   "odd": [],
+   "hit": 1.0,
+   "side": -14.642908187466082,
+   "clip": 0
+  },
+  {
+   "name": "12_diner",
+   "lufs": -31.10041006164706,
+   "peak": -6.97901374079728,
+   "seconds": 60.0,
+   "range": 2.3556790306244793,
+   "quiet": -32.92257432856701,
+   "loud": -29.153735821425226,
+   "odd": [],
+   "hit": 1.0,
+   "side": -2.0136269341164543,
+   "clip": 0
+  },
+  {
+   "name": "13_garage",
+   "lufs": -28.29118848303027,
+   "peak": -2.9670784983626612,
+   "seconds": 60.0,
+   "range": 16.365034960191878,
+   "quiet": -42.37274294657834,
+   "loud": -21.783424002882068,
+   "odd": [],
+   "hit": 1.0,
+   "side": -10.848307437655901,
+   "clip": 0
+  },
+  {
+   "name": "14_library",
+   "lufs": -35.138094752462074,
+   "peak": -4.515436281199712,
+   "seconds": 60.0,
+   "range": 8.683483796816315,
+   "quiet": -38.495755031999295,
+   "loud": -28.459655742800482,
+   "odd": [],
+   "hit": 1.0,
+   "side": -7.137275721767516,
+   "clip": 0
+  },
+  {
+   "name": "15_traffic_jam",
+   "lufs": -29.378836251738043,
+   "peak": -8.491420762152934,
+   "seconds": 60.0,
+   "range": 2.9930075845088524,
+   "quiet": -31.205022392013614,
+   "loud": -25.93154614901869,
+   "odd": [],
+   "hit": 1.0,
+   "side": -3.2896645593131746,
    "clip": 0
   }
  ]

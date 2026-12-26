@@ -19,12 +19,14 @@ namespace Amherst.TownSound
             Diesel=new EngineKind{Name="diesel",Fire=Even(6),Pipe=new[]{0,0,0,0,0,0},PipeLength=4.5f,Muffle=480,Body=82,Idle=-28,Full=-16,Rasp=.25f,Clatter=.2f,Knock=.5f,Whistle=.08f,Uneven=.1f,Rough=.006f},
             // Parallel twin with a 270 degree crank: fires at 0 and 270, then waits 450.
             Twin=new EngineKind{Name="twin",Fire=new[]{0f,.375f},Pipe=new[]{0,0},PipeLength=1.5f,Muffle=1100,Body=150,Idle=-29,Full=-16.5f,Rasp=.4f,Intake=.3f,Clatter=.16f,Uneven=.14f,Rough=.02f},
-            Single=new EngineKind{Name="single",Fire=new[]{0f},Pipe=new[]{0},PipeLength=1.0f,Muffle=1250,Body=210,Idle=-34,Full=-18,Rasp=.3f,Intake=.25f,Clatter=.22f,Uneven=.12f,Rough=.02f};
-        public static readonly EngineKind[] All={Four,Six,Eight,Diesel,Twin,Single};
+            Single=new EngineKind{Name="single",Fire=new[]{0f},Pipe=new[]{0},PipeLength=1.0f,Muffle=1250,Body=210,Idle=-34,Full=-18,Rasp=.3f,Intake=.25f,Clatter=.22f,Uneven=.12f,Rough=.02f},
+            // The boat's 6 hp four-stroke: one cylinder under a plastic hood, the exhaust goes out through the propeller under water. Low, hollow, hood and valve gear on top.
+            Outboard=new EngineKind{Name="outboard",Fire=new[]{0f},Pipe=new[]{0},PipeLength=.75f,Muffle=430,Echo=.6f,Body=185,Idle=-37,Full=-20,Rasp=.09f,Intake=.24f,Clatter=.15f,Uneven=.16f,Rough=.025f};
+        public static readonly EngineKind[] All={Four,Six,Eight,Diesel,Twin,Single,Outboard};
         // Names from town/vehicles/specs.json, and the two that are not in it yet.
         public static EngineKind For(string vehicle)=>vehicle switch{
             "hatchback"=>Four,"sedan"=>Four,"suv"=>Four,"taxi"=>Hybrid,"coupe"=>Six,"pickup"=>Six,"van"=>Six,"police"=>Six,
-            "roadster"=>Eight,"ambulance"=>Eight,"bus"=>Diesel,"fire_engine"=>Diesel,"motorcycle"=>Twin,"scooter"=>Single,_=>Four};
+            "roadster"=>Eight,"ambulance"=>Eight,"bus"=>Diesel,"fire_engine"=>Diesel,"motorcycle"=>Twin,"scooter"=>Single,"boat"=>Outboard,_=>Four};
     }
 
     // Engine speed and load of somebody else's car, of which only speed and acceleration are known. One per vehicle; no memory taken.

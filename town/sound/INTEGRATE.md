@@ -7,8 +7,8 @@ The game repository could be read, so names below are the game's own. Nothing th
 | From | To | Note |
 |---|---|---|
 | `csharp/*.cs` (not the `.csproj`) | `Assets/Amherst/TownSound/` | C# 9, no Unity types, namespace `Amherst.TownSound`. `EngineVoice`, `RoadVoice`, `Dsp` and `Ground` exist there and in the game; the namespaces keep them apart |
-| `bank/*.wav`, `bank/bank.json` | `Assets/StreamingAssets/Sound/bank/` | read as bytes, so no import setting can change a loop. 54 MB on disk and in memory |
-| `mix.json`, `map.json`, `reverb.json` | `Assets/StreamingAssets/Sound/` | text |
+| `bank/*.flac`, `bank/bank.json` | `Assets/StreamingAssets/Sound/bank/` | read as bytes, so no import setting can change a loop. 48 MB on disk, 79 MB in memory |
+| `mix.json`, `map.json`, `reverb.json`, `rooms.json`, `lake.json` | `Assets/StreamingAssets/Sound/` | text |
 
 Set **Project Settings > Audio > System Sample Rate to 48000** (it is 0 now, meaning whatever the device has). All synths and files here are 48 kHz.
 
@@ -57,6 +57,86 @@ Hours, trains, geese, leaves along the curb, drips, shop hums and the leaf blowe
 
 **Levels.** Change `mix.json`; only wind, rain, murmur and the cafe's room have theirs in `Director.Bed`. The last rule that fits a name wins, `lufs` is the loudness at the ear at `at` metres.
 
+## Boat, rooms and drivers
+
+The boat (`town/lake`), most of the rooms (`town/interiors`) and the drivers (`Drivers13`, `town/people`) were on their own branches when this was written: `claude/affectionate-wozniak-yimh3j`, `claude/funny-hamilton-0jmo4a`, `claude/compassionate-franklin-qlfst2`. They were read, not changed. **None of the three snippets below has run in the game.**
+
+### Every event, its sound, its place, its distance
+
+"Distance" is how far it can carry at most; a louder town hides it sooner. "By itself" means the director starts it from the values it is given.
+
+| Event | Sound | Where it plays | Distance |
+|---|---|---|---|
+| Boat: engine starts, stops (`Running`) | `boat/start`, `boat/stop` | at the ear when aboard, else at the boat | 200 m, 90 m |
+| Boat: engine, on and off throttle | own engine `outboard` when aboard; else loops `engine/outboard/900…5200_on/_off` | at the ear; at the stern | 600 m |
+| Propeller in air (`Thrust` near 0 at high revs) | `boat/prop_air`, and the engine loses its load | stern | 300 m |
+| Water along the hull; at rest | `boat/wash`, `boat/spray`; `boat/lap` | boat | 140, 110; 90 m |
+| Hull falls onto a wave (jump of `Vz` over 2.2 m/s) | `boat/slap` | boat | 200 m |
+| Boat knocks on a dock (by itself, or `Knock(strength)`) | `boat/bump` | boat | 130 m |
+| Aground (`Aground` > 0) and moving | `boat/scrape` | boat | 90 m |
+| Oar stroke, tied boat moving | `boat/oar`, `boat/rope` | boat | 90, 25 m |
+| Trailer rolls (`Trailer`), winch, launch | `boat/trailer` by itself; `Once("boat/winch"…)`, `Once("boat/launch"…)` | ramp | 90 m |
+| Small waves, by wind | `lake/calm`, `lake/windy` | nearest shore | 85 m |
+| Waves under a dock; floating dock works | `lake/dock`, `lake/dock_creak` | nearest dock | 25, 30 m |
+| Frog chorus in spring, in summer | `lake/peepers`, `lake/frogs` | two coves | 500, 350 m |
+| Single frog, warm wet autumn evening | `lake/peeper` | trees by the shore | 120 m |
+| Loon | `lake/loon_wail`, `lake/loon_tremolo` | out on the water, 250 to 600 m off | 2.5, 2 km |
+| Fish | `lake/fish` | water near by | 80 m |
+| Player is in a room (`World.Room`) | that room's `bed/*`; `voices/few` or `voices/hall` with guests | all round | the room |
+| Machines of the room | `room/fridge`, `griddle`, `oven`, `compressor`, `jukebox`, … | their place in `rooms.json` | 30 m, compressor 60 |
+| Work and guests | `room/plate`, `page`, `scissors`, `impact`, `tray`, … | their place in `rooms.json` | 30 m, impact and clank 60 |
+| Door of the room | `Door(x, y)`: `door/glass`, `door/wood`, `room/chime` or `room/lift` | door | as in `mix.json` |
+| Steps in the room | `Step(null, …)` takes the room's floor | feet | 32 m |
+| Friendly tap | `driver/tap_car`, `_big`, `_bus` | that car | 300 m |
+| Annoyed; long | `driver/annoyed_*`; `driver/long_*` | that car | 450 m, bus 700 |
+| Hard braking | `driver/chirp`, `driver/squeal` | that car | 120, 180 m |
+| Window goes down; music from inside | `driver/window`; `driver/music_a…c`, dull until it is down | that car | 18; 70 m |
+| Two cars touch | `Bumped(i, strength)`: a `car/bump_*`, then `driver/oh`, `driver/sigh`, and a door | that car | 35 m for the voice |
+
+### The boat
+
+Fill `World.Boat` each frame from `Skiff`. **The skiff's y points north, this map's south: turn the sign of `Vy`.** The director sets `World.Kind`, engine speed and load itself while `Aboard`, so write the boat after the vehicle.
+
+```csharp
+ref var b=ref w.Boat;b.Live=true;b.Aboard=playerSitsInIt;
+b.X=(float)mapX;b.Y=(float)mapY;b.Heading=headingRadians;b.Vx=skiff.Vx;b.Vy=-skiff.Vy;b.Vz=skiff.Vz;
+b.Running=skiff.Running;b.Gear=skiff.Gear;b.Rpm=skiff.Rpm;b.Throttle=skiff.Throttle;
+b.Thrust=skiff.Thrust;b.Wet=skiff.Wet;b.Aground=skiff.Aground;b.Stroke=skiff.Stroke;
+```
+
+**Pitch.** Aboard, the engine is computed from `Rpm`: one cylinder, one stroke of power in two turns, so its note is `Rpm/120` Hz. From the shore the nearest loop of 900, 2000, 3500 and 5200 rpm is played at `Rpm / its own rpm`, between .6 and 1.7. Above a load of about .4 it is `_on`, below .28 `_off`.
+
+`Skiff` gives no "touched a dock". A knock is taken from a sudden sideways jump of its speed away from a dock less than 3.5 m off. In the recorded ride it finds the one landing and none of the waves. If the skiff ever reports contact, call `Knock` and drop that guess.
+
+`World.Month` (10.5 is mid October) decides about frogs and loons.
+
+### The rooms
+
+```csharp
+w.Room=inside?"diner":null;w.Ear=inside?T.Ear.Room:T.Ear.Outside;w.DoorOpen=door;   // door 0..1
+if(justWentThrough)d.Door(d.Rooms["diner"].DoorX,d.Rooms["diner"].DoorY);
+d.Run("room/jukebox",40);                                                           // a machine, for so many seconds; 0 stops it
+```
+
+Names: `antonios`, `barber`, `books`, `diner`, `franklin` (dining hall), `garage`, `library`, `lookout` (cafe), `store` (night shop), `tower` (study floor). `World.People` are the guests. `World.Height` counts from the room's floor. The street is dulled by each room's wall (14 to 27 dB) and comes louder near the front window and through the open door.
+
+### The drivers
+
+One `Tempers` for the town, `Step(dt)` once a frame, then `Drive(i, state, dt)` for each car, with `i` its place in `Movers`:
+
+| State in `Drivers13` | Sound |
+|---|---|
+| `why` 1, and `why` of the car in `blame` is 0 (nothing holds it), both standing | tap after 3 s, annoyed after 14, long after 32 |
+| `manner` | stretches those times: hurried × .55, lost × 1.5, new licence × 1.8, careful × 2.2 and never more than a tap |
+| `acc` under −4.5 m/s² and 1.2 times harder than `car.dec` | chirp or squeal |
+| the same under −6 with `why` 1 or 5 (somebody pulled out) | also a horn, at night too |
+| `waved` | one in four taps thanks |
+| `still` over 12 s, dry, 8 to 21 h, every third car | window down, music |
+| `man` becomes 3 or 4, `gotOut` | car door opens or shuts |
+| `why` 2, 3, 6, 9 (light, sign, people, crossing) | nothing: they wait in peace |
+
+No impatient horn from 22:00 to 6:30, and never two at once. `Drivers13` has no state for a collision: the game calls `Bumped`.
+
 ## Glue
 
 In `MixBus`: a field `public TownSound.Mixer town;`, and in `Render` instead of `engine.Render(…)` and `road.Render(…)`, after `air.Render(…)`:
@@ -77,11 +157,11 @@ namespace Amherst
     {
         readonly T.Director d;readonly T.Gears[] gears=new T.Gears[48];readonly float[] was=new float[48];readonly int[] who=new int[48];
         static readonly string[] places=System.Enum.GetNames(typeof(Valley.District));
-        // Reads 54 MB: call it on a worker thread behind the loading card, then set MixBus.town=audio.Mixer.
+        // Reads 48 MB and unpacks it to 79 MB (one to two seconds): call it on a worker thread behind the loading card, then set MixBus.town=audio.Mixer.
         public TownAudio(string folder){
             string Text(string f)=>File.ReadAllText(Path.Combine(folder,f));
             var bank=new T.Bank(Text("bank/bank.json"),Text("mix.json"),f=>File.ReadAllBytes(Path.Combine(folder,"bank",f)));
-            d=new T.Director(bank,Text("mix.json"),Text("map.json"),Text("reverb.json"));
+            d=new T.Director(bank,Text("mix.json"),Text("map.json"),Text("reverb.json"),null,Text("rooms.json"),Text("lake.json"));
         }
         public T.Mixer Mixer=>d.mix;public T.Director Director=>d;
         public void Late(float dt,string vehicle,bool closed,float canopy){

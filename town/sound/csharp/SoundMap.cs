@@ -28,13 +28,17 @@ namespace Amherst.TownSound
                     From=h!=null?h[0]:0,To=h!=null?h[1]:24,Late=Json.Num(a,"late"),Every=Json.Num(a,"every",1)});
             }
             foreach(var o in Json.List(m["lines"])){
-                var a=Json.Map(o);var line=new Line{Id=Json.Str(a,"id"),Kind=Json.Str(a,"kind"),P=Json.Nums(a,"p"),Weight=Json.Num(a,"weight",1),Gain=Json.Num(a,"gain")};
-                line.At=new float[line.P.Length/2];
-                for(int i=1;i<line.At.Length;i++)line.At[i]=line.At[i-1]+Far(line.P[2*i]-line.P[2*i-2],line.P[2*i+1]-line.P[2*i-1]);
-                line.Length=line.At[line.At.Length-1];Box(line.P,0,out line.X0,out line.Y0,out line.X1,out line.Y1);
+                var a=Json.Map(o);var line=ReadLine(a);
                 if(line.Kind=="rail"){Rail=line;Crossings=Json.Nums(a,"crossings")??Crossings;}else if(line.Kind=="road")Roads.Add(line);else Waters.Add(line);
             }
         }
+        public static Line ReadLine(Dictionary<string,object> a){
+            var line=new Line{Id=Json.Str(a,"id",null),Kind=Json.Str(a,"kind"),P=Json.Nums(a,"p"),Weight=Json.Num(a,"weight",1),Gain=Json.Num(a,"gain")};
+            line.At=new float[line.P.Length/2];
+            for(int i=1;i<line.At.Length;i++)line.At[i]=line.At[i-1]+Far(line.P[2*i]-line.P[2*i-2],line.P[2*i+1]-line.P[2*i-1]);
+            line.Length=line.At[line.At.Length-1];Box(line.P,0,out line.X0,out line.Y0,out line.X1,out line.Y1);return line;
+        }
+        public static Area Ring(float[] p){var a=new Area{P=p,Edge=.01f};Box(p,0,out a.X0,out a.Y0,out a.X1,out a.Y1);return a;}
         static float Far(float x,float y)=>MathF.Sqrt(x*x+y*y);
         static void Box(float[] p,float grow,out float x0,out float y0,out float x1,out float y1){
             x0=y0=1e9f;x1=y1=-1e9f;
