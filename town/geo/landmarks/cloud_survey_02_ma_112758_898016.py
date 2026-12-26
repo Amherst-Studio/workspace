@@ -109,7 +109,10 @@ def facade(m,site,cells,lod):
             r = section(edge.interpolate((x+y)/2).x)
             profiles.append((x,y,elevation(r,*edge.interpolate(x).coords[0]),
                              elevation(r,*edge.interpolate(y).coords[0])))
-        lower = min(min(c,d) for _,_,c,d in profiles)
+        foundation_top = .02
+        # Some roof profiles dip below grade where two wings meet. Keep the
+        # siding above the footing and clip only the wall to that joint.
+        lower = max(foundation_top, min(min(c,d) for _,_,c,d in profiles))
         entry = edge.length > 15 and a[1] > 8.7 and b[1] > 8.7 and min(a[0],b[0]) > .4
 
         def draw(f,L):
@@ -118,12 +121,17 @@ def facade(m,site,cells,lod):
             windows = [W(L*(k+.5)/count,1.08,1.08,min(2.06,lower-.15),
                          frame=TRIM,glass='#4f5555',bars=(0,1))
                        for k in range(count)] if L > 3.7 and lower > 2.05 else []
-            wall(f,L,-.68,.02,'#89837b',slot='concrete')
-            wall(f,L,.02,lower,SIDING,doors or windows,lod,slot='board_batten')
+            wall(f,L,-.68,foundation_top,'#89837b',slot='concrete')
+            wall(f,L,foundation_top,lower,SIDING,doors or windows,lod,slot='board_batten')
             for x,y,c,d in profiles:
-                tail = [(u,0,z) for u,z in ((y,d),(x,c)) if z-lower>.002]
-                if tail:
-                    f.poly([(x,0,lower),(y,0,lower),*tail],'board_batten',SIDING)
+                if max(c,d) > lower + .002:
+                    left,right = x,y
+                    if c < lower:
+                        left = x+(y-x)*(lower-c)/(d-c)
+                    if d < lower:
+                        right = x+(y-x)*(lower-c)/(d-c)
+                    tail = [(u,0,z) for u,z in ((y,d),(x,c)) if z > lower + .002]
+                    f.poly([(left,0,lower),(right,0,lower),*tail],'board_batten',SIDING)
                 f.poly([(x,-.014,c-.15),(y,-.014,d-.15),(y,-.014,d),(x,-.014,c)],'paint',TRIM)
             if entry and not lod:
                 bx(f,L*.36-.81,L*.36+.81,0,.86,-.14,.06,'#a09a91','concrete')
