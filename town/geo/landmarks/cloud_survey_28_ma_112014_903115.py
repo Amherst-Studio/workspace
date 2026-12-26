@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 import sys
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import split
 
@@ -57,9 +57,6 @@ def facade(mesh, a, b, planes, lod, layout):
                 frame.poly([(x, 0, top), (y, 0, top)]
                            + ([(y, 0, h)] if h > top+.002 else [])
                            + ([(x, 0, z)] if z > top+.002 else []), "clapboard", SIDING)
-            if layout:
-                frame.poly([(x, -.035, z-.14), (y, -.035, h-.14),
-                            (y, -.035, h), (x, -.035, z)], "paint", TRIM)
         ops = []
         if layout and span > 3:
             entry, bays, upper = layout
@@ -72,6 +69,7 @@ def facade(mesh, a, b, planes, lod, layout):
                 x = entry * span
                 ops.append(W(x, 1.0, .14, 2.24, door=True, frame=TRIM, leaf="#474f4a"))
                 bx(frame, x-.72, x+.72, .02, .41, -.36, .12, STONE, "stone")
+                bx(frame, x-.74, x+.74, .012, .48, 2.36, 2.49, TRIM, "paint")
                 if not lod:
                     bx(frame, x+.66, x+.77, .005, .17, 1.84, 2.07, "#48413a", "metal")
         wall(frame, span, -.58, top, SIDING, ops, lod, slot="clapboard")
@@ -93,12 +91,31 @@ def build(record, lod, mesh, pieces):
         frozenset((p[6], p[7])): (None, (.27, .63), True),
         frozenset((p[7], p[0])): (None, (.15, .40, .65, .86), True),
     }
+    footprint = Polygon(p)
+    outer = footprint.buffer(.32, join_style="mitre")
+    a, b = p[1], p[5]
+    dx, dy = b[0]-a[0], b[1]-a[1]
+    seam = LineString([(a[0]-20*dx, a[1]-20*dy), (b[0]+20*dx, b[1]+20*dy)])
+    for zone in split(outer, seam).geoms:
+        witness = zone.representative_point()
+        planes = MAIN if dx*(witness.y-a[1])-dy*(witness.x-a[0]) > 0 else WING
+        for cell in split(zone, ridge(planes)).geoms:
+            xy = list(orient(cell.simplify(.004)).exterior.coords)[:-1]
+            surface = [(*v, min(height(q, v) for q in planes)) for v in xy]
+            mesh.poly(surface, "roof_seam", ROOF)
+            for m, n in zip(surface, surface[1:]+surface[:1]):
+                middle = Point((m[0]+n[0])/2, (m[1]+n[1])/2)
+                if outer.boundary.distance(middle) < .006:
+                    mesh.poly([(m[0],m[1],m[2]-.16),(n[0],n[1],n[2]-.16),n,m],
+                              "paint", TRIM)
+            exposed = cell.difference(footprint)
+            parts = [exposed] if exposed.geom_type == "Polygon" else exposed.geoms
+            for part in parts:
+                if part.geom_type == "Polygon" and part.area > .0002:
+                    xy = list(orient(part.simplify(.004), sign=-1).exterior.coords)[:-1]
+                    mesh.poly([(*v, min(height(q, v) for q in planes)-.16) for v in xy],
+                              "paint", TRIM)
     for loop, planes in (([p[1], *p[2:6]], WING), ([p[5], *p[6:], p[0], p[1]], MAIN)):
-        plan = orient(Polygon(loop))
-        for cell in split(plan, ridge(planes)).geoms:
-            xy = list(orient(cell).exterior.coords)[:-1]
-            mesh.poly([(*v, min(height(q, v) for q in planes)) for v in xy],
-                      "roof_seam", ROOF)
-        rim = list(plan.exterior.coords)
+        rim = list(orient(Polygon(loop)).exterior.coords)
         for a, b in zip(rim, rim[1:]):
             facade(mesh, a, b, planes, lod, sides.get(frozenset((a, b))))
