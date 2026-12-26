@@ -55,10 +55,15 @@ def draw(m, b, lod, pieces):
                 if side in fronts:
                     n = max(3, int(L/2.55))
                     for k,x in enumerate(bays(L,n,.32)):
-                        door = k == (n-2 if a==3.65 else n//2) and side=='s'
-                        ops.append(W(x,min(2.18,(L-.64)/n-.23),base+.22 if door else base+.76,
-                                     min(z-.09,base+2.55),door=door,leaf=WOOD,frame=WOOD,
+                        door = k == (n-2 if a==3.65 else n//2) and side=='s' and z-base>2.45
+                        ops.append(W(x,min(2.18,(L-.64)/n-.23),base+.19 if door else base+.83,
+                                     min(z-.09,base+(2.29 if door else 2.55)),door=door,leaf=WOOD,frame=WOOD,
                                      head=None,bars=(1,1),sill=False))
+                # High row above the lower shop roof in the town photograph.
+                if side=='e' and a==-27.55:
+                    for x in bays(L,10,1.3):
+                        ops.append(W(x,1.45,3.51,4.24,head=None,sill=False,
+                                     frame=TRIM,depth=.16,bars=(1,0)))
                 if side in service:
                     ops.append(W(L*.38,1.18,base+.1,base+2.21,door=True,leaf=TRIM))
                 wall(f,L,base-.15,z,'#9a593b' if j%2 else '#a96543',ops,lod,'board_batten')
@@ -86,7 +91,7 @@ def draw(m, b, lod, pieces):
     block(24.3,31,-10.7,2,4.19,.39,True,fronts='se',peak=-4.8)
     block(27.5,33.65,1.95,16.9,2.55,.25,fronts='e')
     block(26.8,30.2,16.81,28,1.72,fronts='e')
-    block(-42.8,-27.3,-20.2,-7,3.65,.33,True,fronts='s',service='w')
+    block(-42.8,-27.3,-20.2,-7,3.65,.33,True,fronts='s',service='w',base=-.71)
     block(-27.55,-15.08,-25.1,-5.6,6.56,.33,fronts='s',service='w',base=-.25)
     block(-27.52,-15.1,-28.2,-25,4.29,porch=True,color='#dbd5c7')
     block(-15.13,-2.6,-33.5,-23.2,4.52,.32,True,fronts='se',base=-.23)
