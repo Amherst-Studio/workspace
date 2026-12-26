@@ -1,0 +1,3423 @@
+diff --git a/Assets/Amherst/CarLamps.cs b/Assets/Amherst/CarLamps.cs
+index 4b58d36..d9e1644 100644
+--- a/Assets/Amherst/CarLamps.cs
++++ b/Assets/Amherst/CarLamps.cs
+@@ -31,17 +31,26 @@ namespace Amherst {
+             new Vector3(.851f,1.008f,-2.097f),new Vector3(.714f,.822f,-2.361f),new Vector3(.853f,.996f,-2.384f)};
+ 
+         sealed class LampBatch {
+-            public Material material;
++            readonly EffectCards cards;
++            readonly float size;
++            public Color tint;
+             public readonly Matrix4x4[] poses;
+             public bool shared;   // traffic pools, which give way to the player's beam
+             public int count;
+-            public LampBatch(int cap){poses=new Matrix4x4[cap];}
++            public LampBatch(int cap,float size,EffectCards.Shape shape){
++                poses=new Matrix4x4[cap];this.size=size;
++                cards=new EffectCards(Valley.NewMaterial(size>0?"CarLampGlow":"CarLampPool"),shape);
++            }
++            public void Release()=>cards.Release();
+             public void Add(in Matrix4x4 pose){if(count<poses.Length)poses[count++]=pose;}
+-            public void Draw(Mesh mesh,Camera camera){
+-                if(count==0||material==null)return;
+-                var rp=new RenderParams(material){camera=camera,shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false,
+-                    worldBounds=new Bounds(camera.transform.position,Vector3.one*1600)};
+-                Graphics.RenderMeshInstanced(rp,mesh,0,poses,count);
++            public void Draw(Camera camera){
++                if(count==0)return;
++                cards.Begin(camera);
++                for(int i=0;i<count;i++){
++                    if(size>0)cards.Car(poses[i],size,tint);
++                    else cards.Slice(poses[i],tint);
++                }
++                cards.Draw(camera);
+             }
+         }
+         sealed class LampBeam {
+@@ -60,7 +69,6 @@ namespace Amherst {
+         int lampTrafficDrawn,lampRealLights,lampPoolsDrawn,lampCulled;
+         long lampTicks;
+         int lampFrames;
+-        Mesh lampQuad,lampGround;
+         Texture2D lampCookie;
+         LampBeam lampPlayerBeam;
+         readonly LampBeam[] lampBeams=new LampBeam[LampTrafficBeams];
+@@ -102,21 +110,8 @@ namespace Amherst {
+ 
+         // ---- build ----
+         void BuildLamps(){
+-            lampQuad=new Mesh{name="Lamp glow",vertices=new[]{new Vector3(-1,-1,0),new Vector3(-1,1,0),new Vector3(1,1,0),new Vector3(1,-1,0)},
+-                triangles=new[]{0,1,2,0,2,3},bounds=new Bounds(Vector3.zero,Vector3.one*4)};
+-            lampGround=new Mesh{name="Lamp pool",vertices=new[]{new Vector3(-.5f,0,-.5f),new Vector3(-.5f,0,.5f),new Vector3(0,0,-.5f),
+-                new Vector3(0,0,.5f),new Vector3(.5f,0,-.5f),new Vector3(.5f,0,.5f)},
+-                triangles=new[]{0,1,2,2,1,3,2,3,4,4,3,5},bounds=new Bounds(Vector3.zero,Vector3.one*2)};
+-            LampBatch Glow(int cap,float size){
+-                var batch=new LampBatch(cap){material=Valley.NewMaterial("CarLampGlow")};
+-                batch.material.SetFloat("_Size",size);
+-                return batch;
+-            }
+-            LampBatch Pool(int cap,float shape){
+-                var batch=new LampBatch(cap){material=Valley.NewMaterial("CarLampPool")};
+-                batch.material.SetFloat("_Shape",shape);
+-                return batch;
+-            }
++            LampBatch Glow(int cap,float size)=>new LampBatch(cap,size,EffectCards.Shape.Lamp);
++            LampBatch Pool(int cap,int shape)=>new LampBatch(cap,0,shape==0?EffectCards.Shape.Beam:EffectCards.Shape.Tail);
+             lampGlowHead=Glow(LampGlowCap,.31f);lampGlowTail=Glow(LampGlowCap,.30f);lampGlowBrake=Glow(LampGlowCap,.44f);
+             lampGlowReverse=Glow(8,.19f);lampGlowAmber=Glow(Valley.Off("phone14")?8:16,.32f);
+             lampPoolAhead=Pool(LampPoolCap,0);lampPoolAhead.shared=true;lampPoolTail=Pool(LampPoolCap,1);lampPoolBrake=Pool(LampPoolCap,1);lampPoolReverse=Pool(16,1);
+@@ -210,9 +205,7 @@ namespace Amherst {
+             if(!lampReady)return;
+             lampReady=false;
+             foreach(var batch in new[]{lampGlowHead,lampGlowTail,lampGlowBrake,lampGlowReverse,lampGlowAmber,lampPoolAhead,lampPoolTail,lampPoolBrake,lampPoolReverse})
+-                if(batch!=null&&batch.material)Destroy(batch.material);
+-            if(lampQuad)Destroy(lampQuad);
+-            if(lampGround)Destroy(lampGround);
++                batch?.Release();
+             if(lampCookie)Destroy(lampCookie);
+         }
+ 
+@@ -309,22 +302,22 @@ namespace Amherst {
+ 
+             float level=Mathf.Max(night,foul?.45f:0);
+             var lampTint=new Color(1,.93f,.8f);
+-            lampGlowHead.material.SetColor("_Tint",lampTint*(4.8f*Mathf.Max(level,.2f)));
+-            lampGlowTail.material.SetColor("_Tint",new Color(1,.035f,.012f)*(2.4f*tailLevel));
+-            lampGlowBrake.material.SetColor("_Tint",new Color(1,.05f,.015f)*(6.5f*Mathf.Lerp(.35f,1,night)));
+-            lampGlowReverse.material.SetColor("_Tint",lampTint*(2.2f*Mathf.Lerp(.3f,1,night)));
+-            lampGlowAmber.material.SetColor("_Tint",new Color(1,.42f,.01f)*(5*Mathf.Lerp(.45f,1,night)));
+-            lampPoolAhead.material.SetColor("_Tint",new Color(1,.86f,.62f)*(6.5f*night));
+-            lampPoolTail.material.SetColor("_Tint",new Color(1,.05f,.025f)*(3.5f*night));
+-            lampPoolBrake.material.SetColor("_Tint",new Color(1,.05f,.025f)*(8*night));
+-            lampPoolReverse.material.SetColor("_Tint",new Color(.9f,.92f,1)*(3.5f*night));
++            lampGlowHead.tint=lampTint*(4.8f*Mathf.Max(level,.2f));
++            lampGlowTail.tint=new Color(1,.035f,.012f)*(2.4f*tailLevel);
++            lampGlowBrake.tint=new Color(1,.05f,.015f)*(6.5f*Mathf.Lerp(.35f,1,night));
++            lampGlowReverse.tint=lampTint*(2.2f*Mathf.Lerp(.3f,1,night));
++            lampGlowAmber.tint=new Color(1,.42f,.01f)*(5*Mathf.Lerp(.45f,1,night));
++            lampPoolAhead.tint=new Color(1,.86f,.62f)*(6.5f*night);
++            lampPoolTail.tint=new Color(1,.05f,.025f)*(3.5f*night);
++            lampPoolBrake.tint=new Color(1,.05f,.025f)*(8*night);
++            lampPoolReverse.tint=new Color(.9f,.92f,1)*(3.5f*night);
+             lampPoolsDrawn=lampPoolAhead.count+lampPoolTail.count+lampPoolBrake.count+lampPoolReverse.count;
+ 
+-            lampGlowHead.Draw(lampQuad,camera);lampGlowTail.Draw(lampQuad,camera);lampGlowBrake.Draw(lampQuad,camera);
+-            lampGlowReverse.Draw(lampQuad,camera);lampGlowAmber.Draw(lampQuad,camera);
++            lampGlowHead.Draw(camera);lampGlowTail.Draw(camera);lampGlowBrake.Draw(camera);
++            lampGlowReverse.Draw(camera);lampGlowAmber.Draw(camera);
+             if(night>.01f){
+-                lampPoolAhead.Draw(lampGround,camera);lampPoolTail.Draw(lampGround,camera);
+-                lampPoolBrake.Draw(lampGround,camera);lampPoolReverse.Draw(lampGround,camera);
++                lampPoolAhead.Draw(camera);lampPoolTail.Draw(camera);
++                lampPoolBrake.Draw(camera);lampPoolReverse.Draw(camera);
+             }
+         }
+         // A pool from 'from' to 'to' metres along the car, laid on the road in short slices that follow the ground.
+diff --git a/Assets/Amherst/Crash16Warm.cs b/Assets/Amherst/Crash16Warm.cs
+index e8b85f9..d307145 100644
+--- a/Assets/Amherst/Crash16Warm.cs
++++ b/Assets/Amherst/Crash16Warm.cs
+@@ -58,8 +58,6 @@ namespace Amherst
+             }
+             double ready=clock.Elapsed.TotalMilliseconds;
+             // Something that moves is also drawn into the motion picture, so everything shifts a little each frame.
+-            var quad=new Mesh{name="Warm lamp",vertices=new[]{new Vector3(-1,-1,0),new Vector3(-1,1,0),new Vector3(1,1,0),new Vector3(1,-1,0)},triangles=new[]{0,1,2,0,2,3}};
+-            spare.Add(quad);
+             for(int frame=0;frame<4;frame++){
+                 var step=Vector3.up*(.01f*frame);
+                 car.position=carAt+step*.5f;
+@@ -67,10 +65,10 @@ namespace Amherst
+                 for(int kind=0;kind<Crash8Kinds&&frame==0;kind++)
+                     for(int i=0;i<3;i++)Crash8Emit(kind,at+Crash8Scatter()*.3f,Vector3.up,.1f,5);
+                 Crash8Particles(.01f);
+-                Crash8Blinking();
+-                var one=new[]{Matrix4x4.TRS(at,lens.transform.rotation,Vector3.one*.1f)};
+-                Graphics.RenderMeshInstanced(new RenderParams(crash8Blinker){shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false,
+-                    worldBounds=new Bounds(at,Vector3.one*800)},quad,0,one,1);
++                crash8Blinker??=new EffectCards(Valley.NewMaterial("CarLampGlow"),EffectCards.Shape.Lamp);
++                crash8Blinker.Begin(lens);
++                crash8Blinker.Quad(at,lens.transform.right*.03f,lens.transform.up*.03f,Color.white);
++                crash8Blinker.Draw(lens);
+                 if(bent!=null)town.Crash16Fleet(bent,Matrix4x4.TRS(at+step,Quaternion.identity,Vector3.one*.02f),Matrix4x4.TRS(at,Quaternion.identity,Vector3.one*.02f));
+                 yield return null;
+                 if(Application.isBatchMode)lens.Render();      // no window: nothing is drawn by itself
+diff --git a/Assets/Amherst/Crash8Fx.cs b/Assets/Amherst/Crash8Fx.cs
+index bf32d54..4c3f64d 100644
+--- a/Assets/Amherst/Crash8Fx.cs
++++ b/Assets/Amherst/Crash8Fx.cs
+@@ -46,7 +46,7 @@ namespace Amherst
+             crash8Soft=new Texture2D(n,n,TextureFormat.RGBA32,true,false){name="Crash8 puff",wrapMode=TextureWrapMode.Clamp};
+             crash8Soft.SetPixels32(pixels);crash8Soft.Apply(true,true);
+             crash8Meshes[Crash8Warn]=Crash8Tetra("Hazard",new Vector3(0,.6f,0),new Vector3(.8f,-.3f,.25f),new Vector3(-.8f,-.3f,.25f),new Vector3(0,-.1f,-.6f));
+-            var spark=Valley.NewMaterial("Unlit");spark.SetColor("_UnlitColor",new Color(9,4.2f,.9f));
++            var spark=Valley.NewMaterial("Unlit");spark.SetColor("_BaseColor",new Color(9,4.2f,.9f));
+             Material Puff(Color tint){
+                 var m=Valley.NewMaterial("LitTransparent");m.SetTexture("_BaseColorMap",crash8Soft);m.SetColor("_BaseColor",tint);
+                 m.SetFloat("_Smoothness",0);m.SetFloat("_DoubleSidedEnable",1);m.SetFloat("_CullMode",0);m.SetFloat("_CullModeForward",0);
+@@ -63,7 +63,7 @@ namespace Amherst
+                 glass.SetFloat("_Smoothness",.97f);glass.SetFloat("_Metallic",0);
+                 glass.SetFloat("_DoubleSidedEnable",1);glass.SetFloat("_CullMode",0);glass.SetFloat("_CullModeForward",0);
+             }
+-            var amber=Valley.NewMaterial("Unlit");amber.SetColor("_UnlitColor",new Color(4.5f,1.7f,.04f));
++            var amber=Valley.NewMaterial("Unlit");amber.SetColor("_BaseColor",new Color(4.5f,1.7f,.04f));
+             crash8Inks[Crash8Sparky]=spark;crash8Inks[Crash8Dusty]=Puff(new Color(.46f,.41f,.34f,.5f));crash8Inks[Crash8Glassy]=glass;
+             crash8Inks[Crash8Steamy]=Puff(new Color(.8f,.82f,.85f,.36f));crash8Inks[Crash8Warn]=amber;
+             foreach(var m in crash8Inks)m.enableInstancing=true;
+@@ -222,16 +222,10 @@ namespace Amherst
+         }
+         // Struck cars flash their own amber lamps (the same glow the indicators use).
+         // -nohazardfix brings the old solid markers back.
+-        Material crash8Blinker;
+-        void Crash8Blinking(){
+-            if(crash8Blinker!=null)return;
+-            crash8Blinker=Valley.NewMaterial("CarLampGlow");
+-            crash8Blinker.SetFloat("_Size",.3f);crash8Blinker.enableInstancing=true;
+-        }
++        EffectCards crash8Blinker;
+         void Crash8Hazards(){
+             if(Mathf.Repeat(Valley.Time*1.5f,1)>.55f)return;
+-            bool glow=!Valley.Off("hazardfix")&&lampQuad!=null;
+-            if(glow)Crash8Blinking();
++            bool glow=!Valley.Off("hazardfix")&&lampReady;
+             int n=0;
+             for(int i=0;i<Crash8Slots;i++){
+                 var s=crash8Cars[i];
+@@ -245,10 +239,17 @@ namespace Amherst
+                 }
+             }
+             if(n==0)return;
+-            if(glow)crash8Blinker.SetColor("_Tint",new Color(1,.42f,.01f)*Mathf.Lerp(2.6f,5,Valley.Night));
+-            var rp=new RenderParams(glow?crash8Blinker:crash8Inks[Crash8Warn]){shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false,
++            if(glow){
++                crash8Blinker??=new EffectCards(Valley.NewMaterial("CarLampGlow"),EffectCards.Shape.Lamp);
++                crash8Blinker.Begin(lens);
++                var tint=new Color(1,.42f,.01f)*Mathf.Lerp(2.6f,5,Valley.Night);
++                for(int i=0;i<n;i++)crash8Blinker.Car(crash8Poses[i],.3f,tint);
++                crash8Blinker.Draw(lens);
++                return;
++            }
++            var rp=new RenderParams(crash8Inks[Crash8Warn]){shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false,
+                 worldBounds=new Bounds(lens.transform.position,Vector3.one*800)};
+-            Graphics.RenderMeshInstanced(rp,glow?lampQuad:crash8Meshes[Crash8Warn],0,crash8Poses,n);
++            Graphics.RenderMeshInstanced(rp,crash8Meshes[Crash8Warn],0,crash8Poses,n);
+         }
+         void Crash8Dispose(){
+             Crash8CarsDispose();Crash8DamageDispose();
+@@ -256,7 +257,7 @@ namespace Amherst
+             if(crash8Soft)Destroy(crash8Soft);
+             foreach(var m in crash8Inks)if(m)Destroy(m);
+             if(crash8Skin)Destroy(crash8Skin);
+-            if(crash8Blinker)Destroy(crash8Blinker);
++            crash8Blinker?.Release();crash8Blinker=null;
+         }
+     }
+ }
+diff --git a/Assets/Amherst/Drive10Fx.cs b/Assets/Amherst/Drive10Fx.cs
+index edecacd..cebd12a 100644
+--- a/Assets/Amherst/Drive10Fx.cs
++++ b/Assets/Amherst/Drive10Fx.cs
+@@ -6,24 +6,26 @@ using UnityEngine.Rendering;
+ namespace Amherst
+ {
+     // Skid marks, tyre smoke, dust and spray from the real slip of each wheel. Fixed pools:
+-    // one ring mesh for the marks, three instanced billboard sets. -nomarks and -nopuffs.
++    // one ring mesh for the marks, one dynamic billboard mesh. -nomarks and -nopuffs.
+     public sealed partial class Homecoming
+     {
+         const int Drive10Quads=3072,Drive10Puffs=220;
+         [StructLayout(LayoutKind.Sequential)]
+-        struct Drive10Vertex { public Vector3 at;public Color32 tint;public Vector2 uv;public float born; }
++        struct Drive10Vertex { public Vector3 at;public Color32 tint;public Vector2 uv; }
++        struct Drive10MarkFade { public float born;public byte start,end; }
+         struct Drive10Trail { public Vector3 left,right,at;public float run;public byte strength;public bool live; }
+         struct Drive10Puff { public Vector3 at,velocity;public float life,span,size,alpha; }
+         Drive10Vertex[] drive10Verts;
+-        Mesh drive10Marks,drive10Quad;
+-        Material drive10Skid;
+-        readonly Material[] drive10Inks=new Material[3];   // smoke, dust, spray
++        Mesh drive10Marks,drive10Cards;
++        Texture2D drive10Tread,drive10Smoke;
++        Material drive10Skid,drive10Ink;
++        readonly Drive10MarkFade[] drive10Fades=new Drive10MarkFade[Drive10Quads];
+         readonly Drive10Trail[] drive10Trails=new Drive10Trail[4];
+         readonly Drive10Puff[] drive10Bits=new Drive10Puff[3*Drive10Puffs];
+-        readonly Matrix4x4[] drive10Poses=new Matrix4x4[Drive10Puffs];
++        readonly Drive10Vertex[] drive10Sprites=new Drive10Vertex[3*Drive10Puffs*4];
+         readonly int[] drive10NextPuff=new int[3];
+         readonly float[] drive10Owed=new float[12];
+-        int drive10Head,drive10From,drive10Dirty,drive10Laid,drive10Seed,drive10Alive;
++        int drive10Head,drive10Laid,drive10Seed,drive10Alive;
+         bool drive10FxBuilt,drive10FxFailed;
+         long drive10LateTicks,drive10LateWorst;int drive10LateCount;
+ 
+@@ -31,33 +33,60 @@ namespace Amherst
+             if(drive10FxBuilt)return !drive10FxFailed;
+             drive10FxBuilt=true;
+             drive10Skid=Valley.NewMaterial("Drive10Skid");
+-            for(int i=0;i<3;i++){drive10Inks[i]=Valley.NewMaterial("Drive10Puff");drive10Inks[i].enableInstancing=true;}
+-            if(!drive10Skid||drive10Skid.shader.name!="Amherst/Fx/Drive10Skid"||drive10Inks[0].shader.name!="Amherst/Fx/Drive10Puff"){
++            drive10Ink=Valley.NewMaterial("Drive10Puff");
++            if(!drive10Skid||!drive10Ink||!drive10Skid.shader.isSupported||!drive10Ink.shader.isSupported){
+                 UnityEngine.Debug.LogWarning("AMHERST drive10 effects missing their shaders");drive10FxFailed=true;return false;
+             }
++            drive10Skid.SetTexture("_BaseMap",drive10Tread=Drive10Mask(true));
++            drive10Ink.SetTexture("_BaseMap",drive10Smoke=Drive10Mask(false));
+             drive10Verts=new Drive10Vertex[Drive10Quads*4];
+-            drive10Marks=new Mesh{name="Skid marks"};
+-            drive10Marks.MarkDynamic();
+-            drive10Marks.SetVertexBufferParams(drive10Verts.Length,
++            drive10Marks=Drive10Mesh("Skid marks",Drive10Quads);
++            drive10Cards=Drive10Mesh("Smoke, dust and spray",3*Drive10Puffs);
++            return true;
++        }
++        // Bake the cross-section and grain once. The ribbon repeats every four metres.
++        static Texture2D Drive10Mask(bool tread){
++            const int size=128;
++            var map=new Texture2D(size,size,TextureFormat.RGBA32,true,true){
++                name=tread?"Tyre tread":"Puff falloff",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};
++            if(tread)map.wrapModeV=TextureWrapMode.Repeat;
++            var pixels=new Color32[size*size];
++            for(int y=0;y<size;y++)for(int x=0;x<size;x++){
++                float u=(x+.5f)/size,v=(y+.5f)/size,a,lit=1;
++                if(tread){
++                    float edge=Mathf.SmoothStep(0,1,Mathf.Min(u,1-u)/.16f);
++                    float groove=1-.45f*Mathf.SmoothStep(0,1,(Mathf.Cos(u*25.13f)-.55f)/.35f);
++                    float grain=.72f+.55f*Valley.Hash01((int)(u*14),(int)(v*88));
++                    a=edge*groove*grain*.92f;
++                }else{
++                    u=u*2-1;v=v*2-1;
++                    float lump=.65f*Mathf.PerlinNoise(7+u*2.3f,7+v*2.3f)+.35f*Mathf.PerlinNoise(14+u*5.1f,14+v*5.1f);
++                    float edge=Mathf.Clamp01((1-Mathf.Sqrt(u*u+v*v))*1.5f);
++                    a=edge*edge*(lump*1.5f+.15f);
++                    lit=.86f+.24f*lump+.1f*v;
++                }
++                pixels[y*size+x]=new Color(lit,lit,lit,Mathf.Clamp01(a));
++            }
++            map.SetPixels32(pixels);map.Apply(true,true);
++            return map;
++        }
++        static Mesh Drive10Mesh(string name,int capacity){
++            var mesh=new Mesh{name=name};
++            mesh.MarkDynamic();
++            mesh.SetVertexBufferParams(capacity*4,
+                 new VertexAttributeDescriptor(VertexAttribute.Position,VertexAttributeFormat.Float32,3),
+                 new VertexAttributeDescriptor(VertexAttribute.Color,VertexAttributeFormat.UNorm8,4),
+-                new VertexAttributeDescriptor(VertexAttribute.TexCoord0,VertexAttributeFormat.Float32,2),
+-                new VertexAttributeDescriptor(VertexAttribute.TexCoord1,VertexAttributeFormat.Float32,1));
+-            drive10Marks.SetVertexBufferData(drive10Verts,0,0,drive10Verts.Length);
+-            var index=new int[Drive10Quads*6];
+-            for(int q=0;q<Drive10Quads;q++){
++                new VertexAttributeDescriptor(VertexAttribute.TexCoord0,VertexAttributeFormat.Float32,2));
++            var index=new int[capacity*6];
++            for(int q=0;q<capacity;q++){
+                 int v=q*4,n=q*6;
+                 index[n]=v;index[n+1]=v+2;index[n+2]=v+1;index[n+3]=v+1;index[n+4]=v+2;index[n+5]=v+3;
+             }
+-            drive10Marks.SetIndexBufferParams(index.Length,IndexFormat.UInt32);
+-            drive10Marks.SetIndexBufferData(index,0,0,index.Length);
+-            drive10Marks.subMeshCount=1;
+-            drive10Marks.SetSubMesh(0,new SubMeshDescriptor(0,index.Length),MeshUpdateFlags.DontRecalculateBounds);
+-            drive10Marks.bounds=new Bounds(Vector3.zero,Vector3.one*90000);
+-            drive10Quad=new Mesh{name="Puff card",vertices=new[]{new Vector3(-1,-1,0),new Vector3(-1,1,0),new Vector3(1,1,0),new Vector3(1,-1,0)},
+-                triangles=new[]{0,1,2,0,2,3}};
+-            drive10Quad.bounds=new Bounds(Vector3.zero,Vector3.one*4);
+-            return true;
++            mesh.SetIndexBufferParams(index.Length,IndexFormat.UInt32);
++            mesh.SetIndexBufferData(index,0,0,index.Length);
++            mesh.subMeshCount=1;
++            mesh.bounds=new Bounds(Vector3.zero,Vector3.one*90000);
++            return mesh;
+         }
+         // Lays a ribbon behind each sliding wheel. Called at the physics rate; a quad every 30 cm.
+         void Drive10Mark(){
+@@ -95,15 +124,15 @@ namespace Amherst
+                 if(far<.3f)continue;
+                 int v=drive10Head*4;
+                 float born=Valley.Time,run=trail.run+far;
+-                var from=tint;from.a=trail.strength;var to=tint;to.a=alpha;
++                drive10Fades[drive10Head]=new Drive10MarkFade{born=born,start=trail.strength,end=alpha};
+                 Vector3 left=at-side,right=at+side;
+-                drive10Verts[v]=new Drive10Vertex{at=trail.left,tint=from,uv=new Vector2(0,trail.run),born=born};
+-                drive10Verts[v+1]=new Drive10Vertex{at=trail.right,tint=from,uv=new Vector2(1,trail.run),born=born};
+-                drive10Verts[v+2]=new Drive10Vertex{at=left,tint=to,uv=new Vector2(0,run),born=born};
+-                drive10Verts[v+3]=new Drive10Vertex{at=right,tint=to,uv=new Vector2(1,run),born=born};
++                drive10Verts[v]=new Drive10Vertex{at=trail.left,tint=tint,uv=new Vector2(0,trail.run*.25f)};
++                drive10Verts[v+1]=new Drive10Vertex{at=trail.right,tint=tint,uv=new Vector2(1,trail.run*.25f)};
++                drive10Verts[v+2]=new Drive10Vertex{at=left,tint=tint,uv=new Vector2(0,run*.25f)};
++                drive10Verts[v+3]=new Drive10Vertex{at=right,tint=tint,uv=new Vector2(1,run*.25f)};
+                 trail.at=at;trail.left=left;trail.right=right;trail.strength=alpha;trail.run=run;
+                 drive10Head=(drive10Head+1)%Drive10Quads;
+-                drive10Dirty=Mathf.Min(drive10Dirty+1,Drive10Quads);drive10Laid++;
++                drive10Laid++;
+             }
+         }
+         float Drive10Random()=>Valley.Hash01(++drive10Seed,41);
+@@ -132,7 +161,6 @@ namespace Amherst
+             }else for(int i=0;i<4;i++)drive10Trails[i].live=false;
+             if(Drive10FxReady()){
+                 if(live&&dt>0&&!Valley.Off("puffs"))Drive10Sources(dt);
+-                Drive10Upload();
+                 Drive10Draw(dt);
+             }
+             long spent=Stopwatch.GetTimestamp()-began;
+@@ -161,31 +189,37 @@ namespace Amherst
+                 }
+             }
+         }
+-        void Drive10Upload(){
+-            if(drive10Dirty>0){
+-                const MeshUpdateFlags keep=MeshUpdateFlags.DontRecalculateBounds|MeshUpdateFlags.DontValidateIndices;
+-                int count=drive10Dirty,first=drive10From;
+-                if(count>=Drive10Quads)drive10Marks.SetVertexBufferData(drive10Verts,0,0,drive10Verts.Length,0,keep);
+-                else{
+-                    int head=Mathf.Min(count,Drive10Quads-first);
+-                    drive10Marks.SetVertexBufferData(drive10Verts,first*4,first*4,head*4,0,keep);
+-                    if(count>head)drive10Marks.SetVertexBufferData(drive10Verts,0,0,(count-head)*4,0,keep);
+-                }
+-                drive10Dirty=0;
+-            }
+-            drive10From=drive10Head;
++        static void Drive10Upload(Mesh mesh,Material ink,Drive10Vertex[] verts,int count,Bounds bounds){
++            if(count==0)return;
++            const MeshUpdateFlags keep=MeshUpdateFlags.DontRecalculateBounds|MeshUpdateFlags.DontValidateIndices;
++            mesh.SetVertexBufferData(verts,0,0,count*4,0,keep);
++            mesh.SetSubMesh(0,new SubMeshDescriptor(0,count*6){vertexCount=count*4,bounds=bounds},keep);
++            var rp=new RenderParams(ink){shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false,worldBounds=bounds};
++            Graphics.RenderMesh(rp,mesh,0,Matrix4x4.identity);
+         }
+         void Drive10Draw(float dt){
+-            var bounds=new Bounds(lens.transform.position,Vector3.one*900);
+-            if(drive10Laid>0){
+-                drive10Skid.SetFloat("_Drive10Now",Valley.Time);
+-                var marks=new RenderParams(drive10Skid){shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false,worldBounds=bounds};
+-                Graphics.RenderMesh(marks,drive10Marks,0,Matrix4x4.identity);
++            var eye=lens.transform.position;
++            var bounds=new Bounds(eye,Vector3.one*900);
++            float fog=Valley.FogDensity*.6f;
++            int marks=Mathf.Min(drive10Laid,Drive10Quads);
++            if(marks>0&&Valley.Time-drive10Fades[(drive10Head+Drive10Quads-1)%Drive10Quads].born<150){
++                for(int q=0;q<marks;q++){
++                    var fade=drive10Fades[q];
++                    int v=q*4;
++                    float factor=Mathf.SmoothStep(1,0,(Valley.Time-fade.born-60)/90);
++                    if(factor>0)factor*=Mathf.Exp(-Vector3.Distance(eye,drive10Verts[v].at)*fog);
++                    drive10Verts[v].tint.a=drive10Verts[v+1].tint.a=(byte)(fade.start*factor);
++                    drive10Verts[v+2].tint.a=drive10Verts[v+3].tint.a=(byte)(fade.end*factor);
++                }
++                Drive10Upload(drive10Marks,drive10Skid,drive10Verts,marks,bounds);
+             }
++            var right=lens.transform.right;
++            var up=lens.transform.up;
+             float night=Mathf.Clamp01(Valley.Night);
+             drive10Alive=0;
+             for(int kind=0;kind<3;kind++){
+-                int n=0;
++                var tint=kind==0?new Color(.62f,.62f,.64f):kind==1?new Color(.36f,.29f,.2f):new Color(.5f,.56f,.62f);
++                tint*=Mathf.Lerp(1,.1f,night);
+                 for(int k=0;k<Drive10Puffs;k++){
+                     ref var bit=ref drive10Bits[kind*Drive10Puffs+k];
+                     if(bit.life<=0)continue;
+@@ -197,24 +231,28 @@ namespace Amherst
+                     float age=1-bit.life/bit.span;
+                     float size=bit.size*(1+age*(kind==2?1.6f:3.2f));
+                     float alpha=bit.alpha*Mathf.Clamp01(age*7)*(1-age)*(1-age*.3f);
+-                    var pose=Matrix4x4.identity;
+-                    pose.m00=size;pose.m11=alpha+.0001f;pose.m22=1;
+-                    pose.m03=bit.at.x;pose.m13=bit.at.y;pose.m23=bit.at.z;
+-                    drive10Poses[n++]=pose;
++                    float distance=Vector3.Distance(eye,bit.at);
++                    tint.a=alpha*Mathf.Clamp01((distance-1.2f)*.6f)*Mathf.Exp(-distance*fog);
++                    // Vary orientation without disturbing the wheel simulation's random stream.
++                    float angle=k*2.4f;
++                    var x=(right*Mathf.Cos(angle)+up*Mathf.Sin(angle))*size;
++                    var y=(up*Mathf.Cos(angle)-right*Mathf.Sin(angle))*size;
++                    int v=drive10Alive++*4;
++                    drive10Sprites[v]=new Drive10Vertex{at=bit.at-x-y,tint=tint,uv=Vector2.zero};
++                    drive10Sprites[v+1]=new Drive10Vertex{at=bit.at+x-y,tint=tint,uv=Vector2.right};
++                    drive10Sprites[v+2]=new Drive10Vertex{at=bit.at-x+y,tint=tint,uv=Vector2.up};
++                    drive10Sprites[v+3]=new Drive10Vertex{at=bit.at+x+y,tint=tint,uv=Vector2.one};
+                 }
+-                if(n==0)continue;
+-                drive10Alive+=n;
+-                var tint=kind==0?new Color(.62f,.62f,.64f):kind==1?new Color(.36f,.29f,.2f):new Color(.5f,.56f,.62f);
+-                drive10Inks[kind].SetColor("_Tint",tint*Mathf.Lerp(1,.1f,night));
+-                var rp=new RenderParams(drive10Inks[kind]){shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false,worldBounds=bounds};
+-                Graphics.RenderMeshInstanced(rp,drive10Quad,0,drive10Poses,n);
+             }
++            Drive10Upload(drive10Cards,drive10Ink,drive10Sprites,drive10Alive,bounds);
+         }
+         void Drive10Dispose(){
+             if(drive10Marks)Destroy(drive10Marks);
+-            if(drive10Quad)Destroy(drive10Quad);
++            if(drive10Cards)Destroy(drive10Cards);
++            if(drive10Tread)Destroy(drive10Tread);
++            if(drive10Smoke)Destroy(drive10Smoke);
+             if(drive10Skid)Destroy(drive10Skid);
+-            foreach(var m in drive10Inks)if(m)Destroy(m);
++            if(drive10Ink)Destroy(drive10Ink);
+         }
+     }
+ }
+diff --git a/Assets/Amherst/Fleet.cs b/Assets/Amherst/Fleet.cs
+index dba8b6b..6a4b3af 100644
+--- a/Assets/Amherst/Fleet.cs
++++ b/Assets/Amherst/Fleet.cs
+@@ -121,6 +121,22 @@ namespace Amherst {
+                 glass=Keep(new Material(Resources.Load<Material>("AutoGlass")));
+                 shade=Keep(new Material(Resources.Load<Material>("TireShade")));
+                 const float w=1.49f,l=1.19f;
++                // All contacts, including the school buses, use signed local UVs.
++                const int side=128;
++                var contactMask=Keep(new Texture2D(side,side,TextureFormat.RGBA32,true,true){
++                    wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear});
++                var pixels=new Color32[side*side];
++                for(int i=0;i<pixels.Length;i++){
++                    float x=w*Mathf.Abs(2*((i%side+.5f)/side)-1),y=l*Mathf.Abs(2*((i/side+.5f)/side)-1);
++                    float body=new Vector2(Mathf.Max(x-.51f,0)*1.1f,Mathf.Max(y-.69f,0)*2.1f).magnitude;
++                    float wheel=new Vector2(x-.849f,(y-.595f)*1.61f).magnitude;
++                    float alpha=.48f*Mathf.SmoothStep(1,0,(body-.11f)/.78f)+.42f*Mathf.SmoothStep(1,0,(wheel-.052f)/.192f);
++                    pixels[i]=new Color(0,0,0,alpha);
++                }
++                contactMask.SetPixels32(pixels);contactMask.Apply(true,true);
++                shade.SetTexture("_BaseMap",contactMask);
++                shade.SetTextureScale("_BaseMap",new Vector2(.5f/w,.5f/l));
++                shade.SetTextureOffset("_BaseMap",new Vector2(.5f,.5f));
+                 ground=Keep(new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,name="Contact",vertices=new[]{new Vector3(-w,0,-l),new Vector3(-w,0,l),
+                     new Vector3(w,0,l),new Vector3(w,0,-l)},
+                     uv=new[]{new Vector2(-w,-l),new Vector2(-w,l),new Vector2(w,l),new Vector2(w,-l)},triangles=new[]{0,1,2,2,3,0}});
+diff --git a/Assets/Amherst/FolkLooks.cs b/Assets/Amherst/FolkLooks.cs
+index 1ee933e..12f8c67 100644
+--- a/Assets/Amherst/FolkLooks.cs
++++ b/Assets/Amherst/FolkLooks.cs
+@@ -49,17 +49,69 @@ namespace Amherst
+         static readonly Color[] hairs={
+             new Color(.9f,.75f,.6f),new Color(5.5f,3.9f,1.7f),new Color(.45f,.45f,.5f),new Color(3.6f,1.4f,.55f),new Color(2.8f,2.8f,2.9f),new Color(2,1.3f,.75f)};
+ 
+-        public bool Build(Material[][] originals,int count=Classic){
+-            var shader=Valley.Template("FolkTint");
+-            bool tint=shader!=null&&shader.shader!=null&&shader.shader.name=="Amherst/Fx/FolkTint"&&shader.shader.isSupported;
+-            if(!tint)Debug.LogWarning("AMHERST folk tint shader unavailable: original clothes only");
+-            var blit=tint?new Material(shader){hideFlags=HideFlags.HideAndDontSave}:null;
++        // Read imported (possibly non-readable) textures only once per rig.
++        sealed class Atlas {
++            public readonly int size;
++            public readonly Color32[] pixels;
++            public readonly TextureWrapMode wrap;
++            public Atlas(Texture source,bool head){
++                size=Mathf.Min(source.width,head?512:1024);
++                wrap=source.wrapMode;
++                var active=RenderTexture.active;
++                var rt=RenderTexture.GetTemporary(size,size,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
++                var read=new Texture2D(size,size,TextureFormat.RGBA32,false);
++                try{
++                    Graphics.Blit(source,rt);
++                    RenderTexture.active=rt;
++                    read.ReadPixels(new Rect(0,0,size,size),0,0,false);
++                    pixels=read.GetPixels32();
++                }finally{
++                    RenderTexture.active=active;
++                    RenderTexture.ReleaseTemporary(rt);
++                    Object.Destroy(read);
++                }
++            }
++        }
++
++        // Traveller prefabs still use TownLit. Copy their inputs without changing the player.
++        static Material Lit(Material original){
++            if(original.shader.name=="Universal Render Pipeline/Lit")return new Material(original);
++            // Keep both shader variants in player builds via Resources.
++            bool cutout=original.GetFloat("_AlphaCutoffEnable")>.5f;
++            var m=Valley.NewMaterial(cutout?"FolkTintHair":"FolkTint");
++            m.mainTexture=original.mainTexture;
++            m.color=original.color;
++            m.SetFloat("_Smoothness",original.GetFloat("_Smoothness"));
++            m.SetFloat("_Cull",original.GetFloat("_CullMode"));
++            var normal=original.GetTexture("_NormalMap");
++            m.SetTexture("_BumpMap",normal);
++            if(normal){
++                m.SetFloat("_BumpScale",original.GetFloat("_NormalScale"));
++                m.EnableKeyword("_NORMALMAP");
++            }
++            else m.DisableKeyword("_NORMALMAP");
++            if(cutout)m.SetFloat("_Cutoff",original.GetFloat("_AlphaCutoff"));
++            return m;
++        }
++        static bool Inside(float u,float v,Vector4[] regions){
++            foreach(var r in regions)if(u>=r.x&&u<=r.z&&v>=r.y&&v<=r.w)return true;
++            return false;
++        }
++
++        public void Build(Material[][] originals,int count=Classic){
+             for(int rig=0;rig<Rigs;rig++){
+                 var source=originals[rig];
+-                Color mean=Color.gray;float meanA=.05f,meanB=.05f;
+-                if(tint)foreach(var m in source)if(m.name.Contains("body")){
+-                    var tex=m.GetTexture("_BaseColorMap");
+-                    meanA=Mean(tex,jacket[rig]);meanB=Mean(tex,trousers[rig]);
++                float meanA=.05f,meanB=.05f;
++                var atlases=new Atlas[source.Length];
++                for(int s=0;s<source.Length;s++){
++                    var m=source[s];
++                    var tex=m.mainTexture;
++                    if(!tex||m.name.Contains("opacity"))continue;
++                    atlases[s]=new Atlas(tex,m.name.Contains("head"));
++                    if(m.name.Contains("body")){
++                        meanA=Mathf.Max(.01f,Mean(tex,jacket[rig]));
++                        meanB=Mathf.Max(.01f,Mean(tex,trousers[rig]));
++                    }
+                 }
+                 for(int look=0;look<count;look++){
+                     int id=rig*PerRig+look;
+@@ -73,39 +125,54 @@ namespace Amherst
+                     var hair=hairs[(look*5+rig)%hairs.Length];
+                     for(int s=0;s<source.Length;s++){
+                         var original=source[s];
+-                        if(look==0||!tint){set[s]=original;continue;}
+-                        var copy=new Material(original){enableInstancing=true,name=original.name+" folk "+look};
++                        var copy=look==0?Lit(original):new Material(materials[rig*PerRig][s]);
++                        copy.name=original.name+" folk "+look;
++                        copy.enableInstancing=true;
+                         owned.Add(copy);set[s]=copy;
++                        if(look==0)continue;
+                         if(original.name.Contains("opacity")){
+-                            copy.SetColor("_BaseColor",new Color(Mathf.Min(hair.r,3),Mathf.Min(hair.g,3),Mathf.Min(hair.b,3),1));
++                            copy.color=new Color(Mathf.Min(hair.r,3),Mathf.Min(hair.g,3),Mathf.Min(hair.b,3),1);
+                             continue;
+                         }
+-                        var atlas=original.GetTexture("_BaseColorMap");
+-                        if(!atlas)continue;
++                        var atlas=atlases[s];
++                        if(atlas==null)continue;
+                         bool head=original.name.Contains("head");
+-                        blit.SetFloat("_Head",head?1:0);
+-                        blit.SetVector("_A0",jacket[rig][0]);blit.SetVector("_A1",jacket[rig][1]);blit.SetVector("_A2",jacket[rig][2]);
+-                        blit.SetVector("_B0",trousers[rig][0]);blit.SetVector("_B1",trousers[rig][1]);
+-                        blit.SetVector("_S0",hands[rig][0]);blit.SetVector("_S1",hands[rig][1]);blit.SetVector("_S2",hands[rig][2]);
+-                        blit.SetVector("_X0",head?R(0,0,.36f,.44f):rig==2?R(.29f,.89f,.71f,1):R(0,0,0,0));
+-                        blit.SetVector("_TintA",new Vector4(coat.r,coat.g,coat.b,1/Mathf.Max(.01f,meanA)));
+-                        blit.SetVector("_TintB",newLegs?new Vector4(leg.r,leg.g,leg.b,1/Mathf.Max(.01f,meanB)):Vector4.zero);
+-                        blit.SetVector("_Tone",new Vector4(tone.r,tone.g,tone.b,1));
+-                        blit.SetVector("_Hair",new Vector4(hair.r,hair.g,hair.b,1));
+-                        int size=head?512:1024;
+-                        var rt=new RenderTexture(size,size,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB){
+-                            useMipMap=true,autoGenerateMips=false,filterMode=FilterMode.Trilinear,anisoLevel=4,wrapMode=atlas.wrapMode,name=copy.name};
+-                        rt.Create();owned.Add(rt);
+-                        var active=RenderTexture.active;
+-                        Graphics.Blit(atlas,rt,blit,0);
+-                        rt.GenerateMips();
+-                        RenderTexture.active=active;
+-                        copy.SetTexture("_BaseColorMap",rt);
++                        int size=atlas.size;
++                        var map=new Texture2D(size,size,TextureFormat.RGBA32,true){
++                            filterMode=FilterMode.Trilinear,anisoLevel=4,wrapMode=atlas.wrap,name=copy.name};
++                        owned.Add(map);
++                        var pixels=map.GetPixelData<Color32>(0);
++                        // Apply the old atlas masks in linear space, leaving face details and gutters alone.
++                        System.Threading.Tasks.Parallel.For(0,size,y=>{
++                            float v=(y+.5f)/size;
++                            for(int x=0;x<size;x++){
++                                float u=(x+.5f)/size;
++                                int i=y*size+x;
++                                var src=atlas.pixels[i];
++                                Color c=((Color)src).linear;
++                                float lum=.2126f*c.r+.7152f*c.g+.0722f*c.b;
++                                if(head){
++                                    if(u<=.36f&&v<=.44f){pixels[i]=src;continue;}
++                                    bool scalp=v>=.45f&&(v>=.74f||u<=.17f||u>=.83f);
++                                    float h=scalp?Mathf.SmoothStep(1,0,(lum-.03f)/.055f):0;
++                                    c=Color.Lerp(c*tone,hair*lum,h);
++                                }else if(Inside(u,v,hands[rig]))c*=tone;
++                                else if(Inside(u,v,trousers[rig])){
++                                    if(!newLegs){pixels[i]=src;continue;}
++                                    c=leg*Mathf.Min(lum/meanB,3);
++                                }else if(Inside(u,v,jacket[rig])&&!(rig==2&&u>=.29f&&u<=.71f&&v>=.89f))
++                                    c=coat*Mathf.Min(lum/meanA,3);
++                                else{pixels[i]=src;continue;}
++                                Color32 tinted=c.gamma;
++                                tinted.a=src.a;
++                                pixels[i]=tinted;
++                            }
++                        });
++                        map.Apply(true,true);
++                        copy.mainTexture=map;
+                     }
+                 }
+             }
+-            if(blit)Object.Destroy(blit);
+-            return tint;
+         }
+         // Mean linear luminance of the atlas inside some rectangles.
+         static float Mean(Texture tex,Vector4[] rects){
+diff --git a/Assets/Amherst/MillRiver.cs b/Assets/Amherst/MillRiver.cs
+index 78a4952..4c60461 100644
+--- a/Assets/Amherst/MillRiver.cs
++++ b/Assets/Amherst/MillRiver.cs
+@@ -31,6 +31,7 @@ namespace Amherst {
+                 var mesh=riverMeshes[k]=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,indexFormat=n>65535?IndexFormat.UInt32:IndexFormat.UInt16,vertices=v,uv=st};
+                 mesh.SetTriangles(order,0);
+                 mesh.RecalculateNormals();mesh.RecalculateTangents();mesh.RecalculateBounds();
++                if(k==4)WaterUV(mesh,v,Vector3.zero);
+                 mesh.UploadMeshData(true);
+                 if(k==5)continue;
+                 var part=Make(river.transform,names[k],mesh,k==4?lake:k==3?cascade:masonry);
+@@ -41,7 +42,8 @@ namespace Amherst {
+             void Pool(int i,float x,float z,float X,float Z,float h){
+                 var mesh=riverMeshes[i]=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,
+                     vertices=new[]{new Vector3(x,h,-z),new Vector3(x,h,-Z),new Vector3(X,h,-Z),new Vector3(X,h,-z)},
+-                    uv=new[]{Vector2.right*3,Vector2.right*3,Vector2.right*3,Vector2.right*3}};
++                };
++                WaterUV(mesh,mesh.vertices,Vector3.zero);
+                 mesh.SetTriangles(new[]{0,1,2,2,3,0},0);
+                 mesh.RecalculateBounds();
+                 var water=Make(river.transform,"Mill River",mesh,lake);
+diff --git a/Assets/Amherst/Neighborhood.cs b/Assets/Amherst/Neighborhood.cs
+index ef3aca5..03f4474 100644
+--- a/Assets/Amherst/Neighborhood.cs
++++ b/Assets/Amherst/Neighborhood.cs
+@@ -232,10 +232,7 @@ namespace Amherst
+             shelterPane.SetTexture("_SkyLayer",sky);
+             shelterPane.SetFloat("_Grey",weather==0?0:1);
+             shelterPane.SetFloat("_Evening",day?0:1);
+-            lake.SetTexture("_SkyLayer",sky);
+-            lake.SetFloat("_Grey",weather==0?0:1);lake.SetFloat("_Mist",weather==3?1:weather==2?.31f:0);
+-            lake.SetFloat("_Gust",weather==2?1:0);lake.SetFloat("_Evening",day?0:1);
+-            lake.SetVector("_SunVector",sun);
++            lake.SetFloat("_DetailNormalMapScale",weather==2?1.06f:.42f);
+             cascade.SetFloat("_Grey",weather==0?0:1);
+             cascade.SetFloat("_Evening",day?0:1);
+             cascade.SetFloat("_Mist",weather==3?1:weather==2?.31f:0);
+@@ -316,7 +313,7 @@ namespace Amherst
+             // Allocated only on tiles carrying explicit parked paint.
+             public List<(int type,Matrix4x4 pose,int paint)> fixedCars;
+             public List<Tree> grove;
+-            public Texture2D groundLayerPage;
++            public Texture2D groundLayerPage,waterColour;
+             public Bounds bounds;
+             public void Frond(int variant,Matrix4x4 pose){
+                 grove.Add(new Tree(24+variant,pose));
+@@ -331,6 +328,7 @@ namespace Amherst
+                 if(bridgeContact!=null)Object.Destroy(bridgeContact);
+                 if(mask!=null){mask.Release();Object.Destroy(mask);}
+                 if(groundLayerPage!=null)Object.Destroy(groundLayerPage);
++                Object.Destroy(waterColour);
+                 if(baked!=null){baked.Release();Object.Destroy(baked);}
+                 if(bridgeMeshes!=null)foreach(var piece in bridgeMeshes)Object.Destroy(piece);
+                 Object.Destroy(mat);Object.Destroy(ground);Object.Destroy(details);Object.Destroy(striping);Object.Destroy(water);Object.Destroy(root);
+@@ -338,7 +336,7 @@ namespace Amherst
+         }
+         public void Initialize(WorldData geo)
+         {
+-            InitStream();Data=geo;FabricInit();HomesInit();lake=new Material(Resources.Load<Shader>("StillWater"));Plants();InitHorizon();ReservoirSurfaces();
++            InitStream();Data=geo;FabricInit();HomesInit();InitWater();Plants();InitHorizon();ReservoirSurfaces();
+             signIndex=Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string,int>>(Resources.Load<TextAsset>("streetSignsIndex").text);
+             enamel=Lit(Resources.Load<Texture2D>("streetSigns"),.27f);
+             var palette=new Color32[256*128];
+@@ -752,6 +750,8 @@ namespace Amherst
+                 var tris=new List<int>();
+                 for(int k=0;k<vertices.Length;k++){
+                     var pt=vertices[k];
++                    // Stop the upper sheet at the spillway, previously clipped in the fragment shader.
++                    if(pt.z>2832&&pt.z<2867)pt.x=Mathf.Max(pt.x,-352.3f+(2866.1f-pt.z)*.08276f);
+                     bed[k]=new Vector3(pt.x,origin.x< -860?-29.08f:-28.96f,pt.z);
+                 }
+                 for(int k=0;k<indices.Length;k+=3){
+@@ -760,9 +760,15 @@ namespace Amherst
+                     tris.Add(a);tris.Add(b);tris.Add(c);
+                 }
+                 if(tris.Count>0){
+-                    block.water=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,vertices=bed,uv=depths};block.water.SetTriangles(tris,0);
++                    block.water=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,vertices=bed};block.water.SetTriangles(tris,0);
++                    WaterUV(block.water,bed,vertices[0]);
+                     block.water.RecalculateBounds();
+                     var pond=Make(block.root.transform,origin.x< -860?"Campus Pond · surface":"Puffer’s Pond · surface",block.water,lake);
++                    block.waterColour=PondColour(depths);
++                    var properties=new MaterialPropertyBlock();
++                    properties.SetTexture("_BaseMap",block.waterColour);
++                    properties.SetVector("_BaseColor",Vector4.one);
++                    pond.GetComponent<MeshRenderer>().SetPropertyBlock(properties);
+                     pond.GetComponent<MeshRenderer>().shadowCastingMode=ShadowCastingMode.Off;
+                 }
+             }
+@@ -1113,7 +1119,7 @@ namespace Amherst
+             foreach(var mesh in wallParts)Destroy(mesh);
+             foreach(var mesh in stones)Destroy(mesh);
+             Destroy(mineral);
+-            Destroy(fronds);Destroy(brick);Destroy(bark);Destroy(lake);if(fronts!=null)for(int k=2;k<fronts.Length;k++)Destroy(fronts[k]);
++            Destroy(fronds);Destroy(brick);Destroy(bark);Destroy(waterRipples);Destroy(lake);if(fronts!=null)for(int k=2;k<fronts.Length;k++)Destroy(fronts[k]);
+             foreach(var mesh in labels.Values)Destroy(mesh);
+             foreach(var mesh in loopMeshes)Destroy(mesh);
+             foreach(var mesh in strollMeshes)Destroy(mesh);
+diff --git a/Assets/Amherst/NightHomes.cs b/Assets/Amherst/NightHomes.cs
+index 33a1aec..5a5cccc 100644
+--- a/Assets/Amherst/NightHomes.cs
++++ b/Assets/Amherst/NightHomes.cs
+@@ -41,11 +41,9 @@ namespace Amherst {
+         const int HomeSpills=384,HomeRealLights=3;
+         const float HomeSpillRange=85;
+         bool homesOn;
+-        Material homeGlass,homeShell,homeSpill,homeSpillSoft;
+-        Mesh homeBox;
+-        readonly Matrix4x4[] homePoses=new Matrix4x4[HomeSpills];
++        Material homeGlass,homeShell;
++        EffectCards homeWashes;
+         int homeCount;
+-        readonly Matrix4x4[] homeCoronas=new Matrix4x4[HomeSpills];
+         int homeCoronaCount;
+         readonly List<Vector4> homeOldPorches=new List<Vector4>(64);   // porch lamps of the older house kit
+         readonly List<Vector3> homeOldAhead=new List<Vector3>(64);
+@@ -60,17 +58,12 @@ namespace Amherst {
+         void HomesInit(){
+             homesOn=!Valley.Off("nighthomes")&&!Valley.Off(Valley.Sys.Night);
+             if(!homesOn)return;
+-            homeGlass=Valley.NewMaterial("HomeGlass");homeShell=Valley.NewMaterial("HomeGlass");homeSpill=Valley.NewMaterial("HomeSpill");
+-            if(homeGlass==null||homeSpill==null||homeGlass.shader.name!="Amherst/Fx/HomeGlass"||homeSpill.shader.name!="Amherst/Fx/HomeSpill"){
++            homeGlass=Valley.NewMaterial("HomeGlass");homeShell=Valley.NewMaterial("HomeGlass");var homeSpill=Valley.NewMaterial("HomeSpill");
++            if(homeGlass==null||homeSpill==null||homeGlass.shader.name!="Amherst/Fx/HomeGlass"||!homeSpill.shader.isSupported){
+                 Debug.LogWarning("AMHERST night homes: shader materials missing, staying off");homesOn=false;return;
+             }
+             homeShell.SetFloat("_Shell",1);
+-            var v=new Vector3[8];
+-            for(int i=0;i<8;i++)v[i]=new Vector3((i&1)*2-1,(i>>1&1)*2-1,(i>>2&1)*2-1);
+-            // Faces wound to look outward, so that Cull Front leaves the far side.
+-            homeBox=new Mesh{name="Home light box",vertices=v,triangles=new[]{
+-                0,2,3,0,3,1, 4,5,7,4,7,6, 0,1,5,0,5,4, 2,6,7,2,7,3, 0,4,6,0,6,2, 1,3,7,1,7,5}};
+-            homeBox.bounds=new Bounds(Vector3.zero,Vector3.one*2);
++            homeWashes=new EffectCards(homeSpill,EffectCards.Shape.Pool);
+             homeRoot=new GameObject("Porch lamps");
+             homeLights=new Light[HomeRealLights];
+             for(int i=0;i<HomeRealLights;i++){
+@@ -83,8 +76,8 @@ namespace Amherst {
+             }
+         }
+         void HomesRelease(){
+-            if(homeGlass)Destroy(homeGlass);if(homeShell)Destroy(homeShell);if(homeSpill)Destroy(homeSpill);
+-            if(homeBox)Destroy(homeBox);if(homeRoot)Destroy(homeRoot);
++            if(homeGlass)Destroy(homeGlass);if(homeShell)Destroy(homeShell);homeWashes?.Release();
++            if(homeRoot)Destroy(homeRoot);
+         }
+         // 0 by day .. 1 in the dark, continuous with the clock.
+         static float HomeDark=>NightRig.Ramp(.02f,.55f,Valley.Night);
+@@ -100,20 +93,38 @@ namespace Amherst {
+         // Colour, radius and strength of one light, into the spill batch.
+         void HomeSpillAdd(Vector3 at,Vector3 ahead,Vector3 colour,float radius,float back,float gain){
+             if(homeCount>=HomeSpills||!Valley.Visible(at,radius*1.75f))return;
+-            ref var m=ref homePoses[homeCount++];
+-            m.m00=ahead.x;m.m10=ahead.y;m.m20=ahead.z;m.m30=0;
+-            m.m01=colour.x;m.m11=colour.y;m.m21=colour.z;m.m31=0;
+-            m.m02=radius;m.m12=back;m.m22=gain;m.m32=0;
+-            m.m03=at.x;m.m13=at.y;m.m23=at.z;m.m33=1;
++            homeCount++;
++            // Approximate the two receivers separately. The wall wash is narrower
++            // than the outer pool so it stays close to the window or porch.
++            var side=Vector3.Cross(Vector3.up,ahead).normalized;
++            float fog=Mathf.Exp(-Vector3.Distance(at,Valley.CamPos)*Valley.FogDensity);
++            var tint=new Color(colour.x,colour.y,colour.z,fog*Mathf.Min(back,1)*1.6f);
++            float width=radius*.55f;
++            homeWashes.Quad(at,side*width,Vector3.up*width,tint);
++            var centre=at+ahead*(radius*.34f);
++            float Height(Vector3 pos)=>Data.Height(new Vector2(pos.x,-pos.z));
++            centre.y=Height(centre)+.06f;
++            float h=Mathf.Abs(at.y-centre.y);
++            if(h>=radius)return;
++            float reach=Mathf.Sqrt(radius*radius-h*h);
++            var x=side*(reach*.78f);
++            var z=ahead*(reach*.65f);
++            x.y=(Height(centre+x)-Height(centre-x))*.5f;
++            z.y=(Height(centre+z)-Height(centre-z))*.5f;
++            float fall=1-h*h/(radius*radius);
++            tint.a=fog*fall*fall*1.6f/(1+.22f*h*h);
++            // Estimate the old destination gain against a dim neutral surface.
++            tint.r+=gain*.012f;tint.g+=gain*.012f;tint.b+=gain*.012f;
++            homeWashes.Quad(centre,x,z,tint);
+         }
+         void HomePorch(Vector3 at,Vector3 ahead,float fade,float power){
+             float wet=1+.25f*Valley.Rain;
+             // the wash on wall, floor and step close by, then the wider, weaker spread onto lawn and walk
+             HomeSpillAdd(at,ahead,new Vector3(.17f,.08f,.024f)*(fade*power*wet),3.6f,.75f,6.5f*fade*power);
+             HomeSpillAdd(at+ahead*1.3f+Vector3.down*.55f,ahead,new Vector3(.052f,.028f,.009f)*(fade*power*wet),5.4f,.6f,2.8f*fade*power);
+-            if(homeCoronaCount<homeCoronas.Length&&Valley.Visible(at,1)){
++            if(nightRig!=null&&homeCoronaCount<HomeSpills&&Valley.Visible(at,1)){
+                 float g=fade*power;
+-                NightInstance(ref homeCoronas[homeCoronaCount++],at,.17f,.22f,0,2.1f*g,1.3f*g,.56f*g,0);
++                homeCoronaCount++;nightRig.porches.Night(at,.17f,.22f,0,2.1f*g,1.3f*g,.56f*g);
+             }
+         }
+         // After NightDraw and FabricDraw: gather and draw everything that lands.
+@@ -123,6 +134,7 @@ namespace Amherst {
+             homeCount=homeCoronaCount=0;homeWindowsLit=homePorchesLit=0;
+             for(int i=0;i<HomeRealLights;i++)homeNearest[i]=float.MaxValue;
+             if(dark>0){
++                homeWashes.Begin(cam);nightRig?.porches.Begin(cam);
+                 var eye=cam.transform.position;
+                 var forward=cam.transform.forward;forward.y=0;
+                 var focus=eye+forward.normalized*8;
+@@ -153,15 +165,8 @@ namespace Amherst {
+                 }
+                 HandMadeHome(eye,focus,dark);
+                 ShopSpill(eye);
+-                if(homeCount>0){
+-                    var args=new RenderParams(homeSpill){shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false,
+-                        worldBounds=new Bounds(eye,Vector3.one*600)};
+-                    Graphics.RenderMeshInstanced(args,homeBox,0,homePoses,homeCount);
+-                }
+-                if(homeCoronaCount>0&&nightRig!=null){
+-                    var args=NightArgs(nightRig.glow);args.worldBounds=new Bounds(eye,Vector3.one*600);
+-                    Graphics.RenderMeshInstanced(args,nightRig.quad,0,homeCoronas,homeCoronaCount);
+-                }
++                homeWashes.Draw(cam);
++                if(homeCoronaCount>0)nightRig.porches.Draw(cam);
+             }
+             homeOldPorches.Clear();homeOldAhead.Clear();
+             // Real light for the nearest few porches only, faded by distance so a change of porch is not seen.
+@@ -181,7 +186,7 @@ namespace Amherst {
+             }
+             if(!homeAnnounced&&dark>.5f&&Queued==0&&homePorchesLit+homeWindowsLit>0){
+                 homeAnnounced=true;
+-                Debug.Log(FormattableString.Invariant($"AMHERST night homes: hour {Valley.Hour:F1}, homes {homeShare.x:F2}, windows {homeShare.y:F2}, porches {homeShare.z:F2}; near the camera {homeWindowsLit} lit ground windows, {homePorchesLit} porch lamps, {homeCount} light volumes"));
++                Debug.Log(FormattableString.Invariant($"AMHERST night homes: hour {Valley.Hour:F1}, homes {homeShare.x:F2}, windows {homeShare.y:F2}, porches {homeShare.z:F2}; near the camera {homeWindowsLit} lit ground windows, {homePorchesLit} porch lamps, {homeCount} light washes"));
+             }
+         }
+         void HomeNearest(in HomeLight light,Vector3 focus){
+diff --git a/Assets/Amherst/NightLights.cs b/Assets/Amherst/NightLights.cs
+index 4a06850..c1bd072 100644
+--- a/Assets/Amherst/NightLights.cs
++++ b/Assets/Amherst/NightLights.cs
+@@ -27,8 +27,8 @@ namespace Amherst
+         }
+         public const int MaxLights=10;
+         public readonly Dictionary<Vector2Int,Lamp[]> lamps=new Dictionary<Vector2Int,Lamp[]>(64);
+-        public Material glow,pane,glass;
+-        public Mesh quad;
++        public Material pane,glass;
++        public EffectCards halos,pools,shops,porches;
+         public readonly Matrix4x4[] batch=new Matrix4x4[1023];
+         readonly Slot[] slots=new Slot[MaxLights];
+         readonly Lamp[] best=new Lamp[MaxLights];
+@@ -45,15 +45,14 @@ namespace Amherst
+         public static float Ramp(float a,float b,float x){float t=Mathf.Clamp01((x-a)/(b-a));return t*t*(3-2*t);}
+ 
+         public bool Init(){
+-            glow=Valley.NewMaterial("NightGlow");pane=Valley.NewMaterial("NightPane");glass=Valley.NewMaterial("NightPane");
+-            if(glow==null||pane==null||glass==null||glow.shader.name!="Amherst/Fx/NightGlow"||pane.shader.name!="Amherst/Fx/NightPane")return false;
++            var glow=Valley.NewMaterial("NightGlow");pane=Valley.NewMaterial("NightPane");glass=Valley.NewMaterial("NightPane");
++            if(glow==null||pane==null||glass==null||!glow.shader.isSupported||pane.shader.name!="Amherst/Fx/NightPane")return false;
+             pane.SetTexture("_MainTex",Resources.Load<Texture2D>("Sashes"));
+             glass.SetFloat("_World",1);glass.SetFloat("_Plain",1);
+-            quad=new Mesh{name="Night quad",
+-                vertices=new[]{new Vector3(-.5f,-.5f,0),new Vector3(.5f,-.5f,0),new Vector3(.5f,.5f,0),new Vector3(-.5f,.5f,0)},
+-                uv=new[]{new Vector2(0,0),new Vector2(1,0),new Vector2(1,1),new Vector2(0,1)},
+-                triangles=new[]{0,1,2,0,2,3}};
+-            quad.bounds=new Bounds(Vector3.zero,Vector3.one);
++            halos=new EffectCards(glow,EffectCards.Shape.Halo);
++            pools=new EffectCards(Valley.NewMaterial("NightGlow"),EffectCards.Shape.Pool);
++            shops=new EffectCards(Valley.NewMaterial("NightGlow"),EffectCards.Shape.Halo);
++            porches=new EffectCards(Valley.NewMaterial("NightGlow"),EffectCards.Shape.Halo);
+             root=new GameObject("Night lamp pool");
+             for(int i=0;i<MaxLights;i++){
+                 var go=new GameObject("Night lamp "+i);
+@@ -151,10 +150,9 @@ namespace Amherst
+             stepMs=clock.Elapsed.TotalMilliseconds;
+         }
+         public void Destroy(){
+-            if(glow!=null)UnityEngine.Object.Destroy(glow);
++            halos?.Release();pools?.Release();shops?.Release();porches?.Release();
+             if(pane!=null)UnityEngine.Object.Destroy(pane);
+             if(glass!=null)UnityEngine.Object.Destroy(glass);
+-            if(quad!=null)UnityEngine.Object.Destroy(quad);
+             if(root!=null)UnityEngine.Object.Destroy(root);
+             lamps.Clear();
+         }
+@@ -382,7 +380,7 @@ namespace Amherst
+             if(lit!=nightShares){nightShares=lit;rig.pane.SetVector(NightLitId,lit);}
+             rig.glass.SetVector(NightLitId,new Vector4(share.x,share.y,share.z,.3f*dark*rig.windowGain));
+             int porches=NightWindows(rig,eye,share);
+-            NightGlows(rig,eye,up,head,porches);
++            NightGlows(rig,cam,up,head,porches);
+             NightArms(eye);
+             if(!rig.announced&&Queued==0){
+                 rig.announced=true;
+@@ -473,17 +471,8 @@ namespace Amherst
+             rig.drawnWindows+=kit.count;
+             kit.count=0;
+         }
+-        // One instance per light: see NightGlow.shader for the layout of the matrix.
+-        static void NightInstance(ref Matrix4x4 m,Vector3 at,float radius,float a,float b,float r,float g,float blue,float mode){
+-            m.m00=radius;m.m10=a;m.m20=b;m.m30=0;
+-            m.m01=r;m.m11=g;m.m21=blue;m.m31=0;
+-            m.m02=mode;m.m12=0;m.m22=1;m.m32=0;
+-            m.m03=at.x;m.m13=at.y;m.m23=at.z;m.m33=1;
+-        }
+-        void NightGlows(NightRig rig,Vector3 eye,float up,float head,int porches){
+-            var args=NightArgs(rig.glow);
+-            args.worldBounds=new Bounds(eye,Vector3.one*4000);
+-            int count=0;
++        void NightGlows(NightRig rig,Camera cam,float up,float head,int porches){
++            rig.halos.Begin(cam);rig.pools.Begin(cam);
+             rig.drawnGlows=rig.drawnPools=0;
+             float wet=Valley.Rain;
+             float glow=head*rig.glowGain*(1-.2f*wet),pool=up*rig.poolGain*(1+.15f*wet);
+@@ -491,15 +480,14 @@ namespace Amherst
+                 var list=pair.Value;
+                 for(int k=0;k<list.Length;k++){
+                     var lamp=list[k];
+-                    if(count>rig.batch.Length-2){Graphics.RenderMeshInstanced(args,rig.quad,0,rig.batch,count);count=0;}
+                     if(Valley.Visible(lamp.lens,2.5f)){
+-                        NightInstance(ref rig.batch[count++],lamp.lens+Vector3.down*.04f,lamp.halo,lamp.pull,0,2.6f*glow,1.75f*glow,.92f*glow,0);
++                        rig.halos.Night(lamp.lens+Vector3.down*.04f,lamp.halo,lamp.pull,0,2.6f*glow,1.75f*glow,.92f*glow);
+                         rig.drawnGlows++;
+                     }
+                     if(Valley.Visible(lamp.ground,Mathf.Max(9,lamp.reach))){
+                         // Where a real light stands, the painted pool almost gives way to it.
+                         float p=pool*(1-.8f*lamp.lit)*Mathf.Min(lamp.power,2);
+-                        NightInstance(ref rig.batch[count++],lamp.ground+Vector3.up*.17f,lamp.reach,lamp.slopeX,lamp.slopeZ,.07f*p,.047f*p,.024f*p,1);
++                        rig.pools.Night(lamp.ground+Vector3.up*.17f,lamp.reach,lamp.slopeX,lamp.slopeZ,.07f*p,.047f*p,.024f*p,true);
+                         rig.drawnPools++;
+                     }
+                 }
+@@ -509,13 +497,12 @@ namespace Amherst
+             for(int i=0;i<porches&&!homesOn;i++){
+                 var at=nightPorches[i];
+                 if(!Valley.Visible(at,3))continue;
+-                if(count>rig.batch.Length-2){Graphics.RenderMeshInstanced(args,rig.quad,0,rig.batch,count);count=0;}
+-                NightInstance(ref rig.batch[count++],at,.2f,.25f,0,1.9f*glow,1.2f*glow,.55f*glow,0);
++                rig.halos.Night(at,.2f,.25f,0,1.9f*glow,1.2f*glow,.55f*glow);
+                 // The porch floor and the step below the lamp.
+-                NightInstance(ref rig.batch[count++],at+Vector3.down*1.95f,2.3f,0,0,.075f*pool,.047f*pool,.022f*pool,1);
++                rig.pools.Night(at+Vector3.down*1.95f,2.3f,0,0,.075f*pool,.047f*pool,.022f*pool,true);
+                 rig.drawnPorches++;
+             }
+-            if(count>0)Graphics.RenderMeshInstanced(args,rig.quad,0,rig.batch,count);
++            rig.halos.Draw(cam);rig.pools.Draw(cam);
+         }
+     }
+ 
+diff --git a/Assets/Amherst/NightTown.cs b/Assets/Amherst/NightTown.cs
+index dacf30b..2b81aa5 100644
+--- a/Assets/Amherst/NightTown.cs
++++ b/Assets/Amherst/NightTown.cs
+@@ -49,9 +49,9 @@ namespace Amherst {
+                 HomeNearest(new HomeLight{at=at,ahead=HandOut},focus);
+                 // The two lanterns beside the door.
+                 for(int side=-1;side<=1;side+=2){
+-                    if(homeCoronaCount>=homeCoronas.Length)break;
+-                    NightInstance(ref homeCoronas[homeCoronaCount++],HandDoor+HandAlong*(1.2f*side)+Vector3.up*.62f+HandOut*.22f,
+-                        .13f,.2f,0,1.9f*porch,1.15f*porch,.48f*porch,0);
++                    if(homeCoronaCount>=HomeSpills||nightRig==null)break;
++                    homeCoronaCount++;nightRig.porches.Night(HandDoor+HandAlong*(1.2f*side)+Vector3.up*.62f+HandOut*.22f,
++                        .13f,.2f,0,1.9f*porch,1.15f*porch,.48f*porch);
+                 }
+                 homePorchesLit++;
+             }
+diff --git a/Assets/Amherst/Reservoirs.cs b/Assets/Amherst/Reservoirs.cs
+index ce9f327..fd76286 100644
+--- a/Assets/Amherst/Reservoirs.cs
++++ b/Assets/Amherst/Reservoirs.cs
+@@ -120,12 +120,62 @@ namespace Amherst
+     }
+     public sealed partial class Neighborhood
+     {
++        Texture2D waterRipples;
++        static readonly Color waterDeep=new Color(.013f,.043f,.042f);
++        void InitWater(){
++            lake=new Material(Resources.Load<Material>("StillWater"));
++            lake.SetVector("_BaseColor",waterDeep);
++            // Periodic directional waves over a six metre repeat, in tangent space.
++            const int size=256;
++            var pixels=new Color32[size*size];
++            for(int i=0;i<pixels.Length;i++){
++                float u=(i%size)*2*Mathf.PI/size,v=(i/size)*2*Mathf.PI/size;
++                Vector2 Wave(int x,int y,float steep)=>new Vector2(x,y).normalized*(steep*Mathf.Cos(u*x+v*y));
++                var n=Wave(1,-5,.032f)+Wave(-4,-7,.028f)+Wave(12,-8,.031f)
++                    +Wave(3,-23,.044f)+Wave(-14,-28,.035f)+Wave(45,16,.02f);
++                pixels[i]=new Color(.5f+.5f*n.x,.5f+.5f*n.y,1,1);
++            }
++            waterRipples=new Texture2D(size,size,TextureFormat.RGBA32,true,true){
++                filterMode=FilterMode.Trilinear,wrapMode=TextureWrapMode.Repeat,anisoLevel=8};
++            waterRipples.SetPixels32(pixels);waterRipples.Apply(true,true);
++            lake.SetTexture("_DetailNormalMap",waterRipples);
++            lake.SetTextureScale("_DetailAlbedoMap",Vector2.one*24.5f);
++            lake.EnableKeyword("_DETAIL_MULX2");
++        }
++        void Update(){
++            if(lake)lake.SetTextureOffset("_DetailAlbedoMap",new Vector2(.023f,.14f)*Time.time);
++        }
++        // One base texel per 3 m grid point. The 48 intervals span 24 full ripple repeats.
++        static void WaterUV(Mesh mesh,Vector3[] positions,Vector3 origin){
++            var uv=new Vector2[positions.Length];
++            var normals=new Vector3[positions.Length];
++            var tangents=new Vector4[positions.Length];
++            for(int i=0;i<positions.Length;i++){
++                var p=positions[i]-origin;
++                uv[i]=new Vector2(p.x+1.5f,1.5f-p.z)/147;
++                normals[i]=Vector3.up;tangents[i]=new Vector4(1,0,0,1);
++            }
++            mesh.uv=uv;mesh.normals=normals;mesh.tangents=tangents;
++        }
++        static Texture2D PondColour(Vector2[] depths){
++            var tex=new Texture2D(49,49,TextureFormat.RGBA32,false,true){wrapMode=TextureWrapMode.Clamp};
++            var pixels=new Color32[depths.Length];
++            var bed=new Color(.105f,.087f,.043f);
++            for(int i=0;i<pixels.Length;i++)
++                pixels[i]=Color.Lerp(bed,waterDeep,Mathf.SmoothStep(0,1,(depths[i].x+.05f)/2.95f));
++            tex.SetPixels32(pixels);tex.Apply(false,true);
++            return tex;
++        }
+         readonly List<Mesh> openWater=new List<Mesh>();
+         void ReservoirSurfaces(){
+             foreach(var data in Data.lakes.sectors){
+-                var wet=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,vertices=data.points,uv=data.depths,triangles=data.indices};
++                var wet=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,vertices=data.points,triangles=data.indices};
++                WaterUV(wet,data.points,Vector3.zero);
+                 wet.RecalculateBounds();wet.UploadMeshData(true);
+                 var face=Make(transform,"Reservoir · open water",wet,lake);
++                var properties=new MaterialPropertyBlock();
++                properties.SetVector("_BaseColor",Color.Lerp(waterDeep,new Color(.012f,.068f,.085f),data.depths[0].y>1.5f?.55f:.29f));
++                face.GetComponent<MeshRenderer>().SetPropertyBlock(properties);
+                 face.GetComponent<MeshRenderer>().shadowCastingMode=ShadowCastingMode.Off;
+                 openWater.Add(wet);
+             }
+diff --git a/Assets/Amherst/SchoolFields.cs b/Assets/Amherst/SchoolFields.cs
+index 7f63c2a..cb2ee69 100644
+--- a/Assets/Amherst/SchoolFields.cs
++++ b/Assets/Amherst/SchoolFields.cs
+@@ -35,6 +35,23 @@ namespace Amherst
+             block.grove.RemoveAll(t=>OverSchoolWalk(new Vector2(t.pose.m03,-t.pose.m23)));
+         }
+         Material[] fieldMats;
++        Texture2D fieldWireMask;
++        Material FieldWireMaterial(){
++            // Sample one diamond repeat. Mips converge to the average wire coverage.
++            const int size=128;
++            fieldWireMask=new Texture2D(size,size,TextureFormat.RGBA32,true,true){
++                wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear,anisoLevel=8};
++            var pixels=new Color32[size*size];
++            for(int i=0;i<pixels.Length;i++){
++                int x=i%size,y=i/size;
++                bool wire=(x+y+1)%size<12||(x-y+size)%size<12;
++                pixels[i]=new Color32(0,0,0,wire?(byte)240:(byte)0);
++            }
++            fieldWireMask.SetPixels32(pixels);fieldWireMask.Apply(true,true);
++            var wireMat=new Material(Resources.Load<Material>("FieldWire"));
++            wireMat.SetTexture("_BaseMap",fieldWireMask);
++            return wireMat;
++        }
+         static readonly string[] fieldSkin={"Cinder","CourtPair","Infield","Softball"};
+         void LoadFields(){
+             var file=Resources.Load<TextAsset>("SchoolFields");
+@@ -50,7 +67,7 @@ namespace Amherst
+                 mat.SetFloat("_DetailAlbedoScale",.84f);mat.SetFloat("_DetailNormalScale",.56f);
+                 fieldMats[j+1]=mat;
+             }
+-            fieldMats[5]=new Material(Resources.Load<Shader>("FieldWire"));
++            fieldMats[5]=FieldWireMaterial();
+             fieldMats[6]=fleet.WindowMaterial;fieldMats[8]=fleet.ShadeMaterial;
+             fieldMats[7]=Lit(Resources.Load<Texture2D>("SchoolLettering"),.34f);
+             fieldMats[9]=Lit(swatches,.37f);
+@@ -137,6 +154,7 @@ namespace Amherst
+             return p.y<941?p.x> -16&&p.x<225:p.x<66;
+         }
+         void ReleaseFields(){
++            Destroy(fieldWireMask);
+             if(fields!=null)foreach(var f in fields)Destroy(f.surface);
+             if(fieldMats!=null)for(int j=1;j<fieldMats.Length;j++)if(j!=6&&j!=8)Destroy(fieldMats[j]);
+         }
+diff --git a/Assets/Amherst/Shops12.cs b/Assets/Amherst/Shops12.cs
+index 2fa9519..253c786 100644
+--- a/Assets/Amherst/Shops12.cs
++++ b/Assets/Amherst/Shops12.cs
+@@ -17,7 +17,6 @@ namespace Amherst {
+         Texture2D shops12Palette;
+         readonly float[] shops12Level={-1,-1,-1,-1};
+         readonly Dictionary<Vector2Int,Shops12Mark[]> shops12Marks=new Dictionary<Vector2Int,Shops12Mark[]>(64);
+-        readonly Matrix4x4[] shops12Batch=new Matrix4x4[Shops12Glows];
+         readonly Stopwatch shops12Watch=new Stopwatch();
+         double shops12Sum,shops12Worst;
+         int shops12Frames,shops12Washes,shops12Lamps,shops12Still;
+@@ -112,6 +111,7 @@ namespace Amherst {
+             shops12Lamps=0;
+             float lamps=Shops12Lit(Shops12Book.Lamp);
+             if(lamps>0&&nightRig!=null){
++                nightRig.shops.Begin(cam);
+                 var eye=cam.transform.position;
+                 foreach(var pair in shops12Marks){
+                     if(!fabricLive.TryGetValue(pair.Key,out var live)||!live.nearShown)continue;
+@@ -119,8 +119,10 @@ namespace Amherst {
+                     for(int i=0;i<marks.Length;i++){
+                         var m=marks[i];
+                         if(m.cls==Shops12Book.WallPack){
+-                            if(shops12Lamps<Shops12Glows&&(m.at-eye).sqrMagnitude<150*150&&Valley.Visible(m.at,.4f))
+-                                NightInstance(ref shops12Batch[shops12Lamps++],m.at+m.ahead*.14f,.11f,.3f,0,2.4f*lamps,1.9f*lamps,1.05f*lamps,0);
++                            if(shops12Lamps<Shops12Glows&&(m.at-eye).sqrMagnitude<150*150&&Valley.Visible(m.at,.4f)){
++                                nightRig.shops.Night(m.at+m.ahead*.14f,.11f,.3f,0,2.4f*lamps,1.9f*lamps,1.05f*lamps);
++                                shops12Lamps++;
++                            }
+                             continue;
+                         }
+                         if(m.cls!=Shops12Book.Lamp||m.height<.24f||(m.at-eye).sqrMagnitude>Shops12Reach*Shops12Reach)continue;
+@@ -128,14 +130,12 @@ namespace Amherst {
+                         for(int j=0;j<n&&shops12Lamps<Shops12Glows;j++){
+                             var at=m.at+m.along*(-m.width*.5f+m.width*(j+.5f)/n)+m.ahead*.38f+Vector3.up*(m.height*1.22f+.06f);
+                             if(!Valley.Visible(at,.3f))continue;
+-                            NightInstance(ref shops12Batch[shops12Lamps++],at,.07f,.12f,0,2.2f*lamps,1.5f*lamps,.72f*lamps,0);
++                            nightRig.shops.Night(at,.07f,.12f,0,2.2f*lamps,1.5f*lamps,.72f*lamps);
++                            shops12Lamps++;
+                         }
+                     }
+                 }
+-                if(shops12Lamps>0){
+-                    var args=NightArgs(nightRig.glow);args.worldBounds=new Bounds(eye,Vector3.one*400);
+-                    Graphics.RenderMeshInstanced(args,nightRig.quad,0,shops12Batch,shops12Lamps);
+-                }
++                nightRig.shops.Draw(cam);
+             }
+             double ms=shops12Watch.Elapsed.TotalMilliseconds;
+             shops12Sum+=ms;shops12Frames++;shops12Worst=Math.Max(shops12Worst,ms);
+diff --git a/Assets/Amherst/SmallEffects.cs b/Assets/Amherst/SmallEffects.cs
+new file mode 100644
+index 0000000..654a426
+--- /dev/null
++++ b/Assets/Amherst/SmallEffects.cs
+@@ -0,0 +1,110 @@
++using System.Collections.Generic;
++using UnityEngine;
++using UnityEngine.Rendering;
++
++namespace Amherst
++{
++    // A batch owns its mesh because Unity submits RenderMesh later in the frame.
++    // Keep the HDR tint in float vertex colours, independent of the shape's alpha.
++    internal sealed class EffectCards
++    {
++        public enum Shape { Lamp, Beam, Tail, Halo, Pool }
++        readonly List<Vector3> positions=new List<Vector3>();
++        readonly List<Vector2> uv=new List<Vector2>();
++        readonly List<Color> colours=new List<Color>();
++        readonly List<int> indices=new List<int>();
++        readonly Mesh mesh;
++        readonly Texture2D mask;
++        readonly Material material;
++        Vector3 eye,right,up;
++        float pixel;
++
++        public EffectCards(Material ink,Shape shape){
++            material=ink;
++            mesh=new Mesh{name=ink.name,indexFormat=IndexFormat.UInt32};
++            mesh.MarkDynamic();
++            const int n=128;
++            mask=new Texture2D(n,n,TextureFormat.RGBA32,true,true){name=ink.name,wrapMode=TextureWrapMode.Clamp};
++            var pixels=new Color32[n*n];
++            for(int j=0;j<n;j++)for(int i=0;i<n;i++){
++                float x=(i+.5f)*2/n-1,v=(j+.5f)/n;
++                float a=Coverage(shape,x,v);
++                pixels[j*n+i]=new Color(1,1,1,Mathf.Clamp01(a));
++            }
++            mask.SetPixels32(pixels);mask.Apply(true,true);
++            material.SetTexture("_BaseMap",mask);
++        }
++        static float Coverage(Shape shape,float x,float v){
++            float y=v*2-1,d=x*x+y*y,k=Mathf.Max(0,1-d);
++            float Ramp(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
++            switch(shape){
++                case Shape.Lamp:return (Mathf.Exp(-26*d)+.13f*Mathf.Exp(-4.5f*d))*k/1.13f;
++                case Shape.Halo:return (Mathf.Exp(-26*d)+.2f*Mathf.Pow(Mathf.Max(0,1-Mathf.Sqrt(d)),3))/1.2f;
++                case Shape.Beam:
++                    float u=x/Mathf.Lerp(.34f,1,v*1.6f);
++                    return Mathf.Exp(-3.6f*u*u)*Ramp(0,.2f,v)*(1-Ramp(.3f,1,v))*(1-Ramp(.5f,1,Mathf.Abs(x)));
++                case Shape.Tail:
++                    y=(v-.3f)*1.7f;
++                    return Mathf.Exp(-2.8f*(x*x+y*y))*Ramp(0,.08f,v)*(1-Ramp(.6f,1,v))*(1-Ramp(.55f,1,Mathf.Abs(x)));
++                default:return k*k;
++            }
++        }
++        public void Begin(Camera cam){
++            positions.Clear();uv.Clear();indices.Clear();colours.Clear();
++            var t=cam.transform;
++            eye=t.position;right=t.right;up=t.up;
++            pixel=2/(Mathf.Abs(cam.projectionMatrix.m11)*Mathf.Max(1,cam.scaledPixelHeight));
++        }
++        public void Quad(Vector3 at,Vector3 x,Vector3 y,Color tint,float v0=0,float v1=1){
++            int i=positions.Count;
++            positions.Add(at-x-y);positions.Add(at+x-y);positions.Add(at+x+y);positions.Add(at-x+y);
++            uv.Add(new Vector2(0,v0));uv.Add(new Vector2(1,v0));uv.Add(new Vector2(1,v1));uv.Add(new Vector2(0,v1));
++            for(int j=0;j<4;j++)colours.Add(tint);
++            indices.Add(i);indices.Add(i+1);indices.Add(i+2);indices.Add(i);indices.Add(i+2);indices.Add(i+3);
++        }
++        public void Car(Matrix4x4 pose,float size,Color tint){
++            Vector3 at=pose.GetColumn(3),toEye=eye-at;
++            float d=Mathf.Max(.01f,toEye.magnitude);
++            toEye/=d;
++            float facing=Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.02f,.5f,Vector3.Dot(pose.MultiplyVector(Vector3.forward).normalized,toEye)));
++            if(facing<=0)return;
++            size*=pose.MultiplyVector(Vector3.right).magnitude;
++            float shown=Mathf.Max(size,d*.0045f),push=Mathf.Min(.32f,d*.4f);
++            tint.a=1.13f*facing*Mathf.Sqrt(size/shown)*Mathf.Exp(-d*Valley.FogDensity*.7f);
++            shown*=1-push/d;
++            Quad(at+toEye*push,right*shown,up*shown,tint);
++        }
++        public void Slice(Matrix4x4 pose,Color tint){
++            Vector3 at=pose.GetColumn(3);
++            // Multiply by 1 + gain so lane markings and road grain show through.
++            tint+=Color.white;
++            tint.a=pose.m21*Mathf.Exp(-Vector3.Distance(at,eye)*Valley.FogDensity*1.6f);
++            Quad(at,pose.MultiplyVector(Vector3.right)*.5f,pose.MultiplyVector(Vector3.forward)*.5f,tint,pose.m01,pose.m11);
++        }
++        public void Night(Vector3 at,float radius,float a,float b,float r,float g,float blue,bool pool=false){
++            Vector3 delta=eye-at;
++            float d=Mathf.Max(.05f,delta.magnitude);
++            var tint=new Color(r,g,blue,Mathf.Exp(-d*Valley.FogDensity));
++            if(pool){
++                var normal=new Vector3(a,1,b).normalized;
++                var axis=Vector3.Cross(normal,Vector3.forward).normalized;
++                Quad(at,axis*radius,Vector3.Cross(axis,normal)*radius,tint);
++            }else{
++                float shown=Mathf.Max(radius,pixel*d*3.2f);
++                tint.a*=1.2f*Mathf.Max(radius/shown,.22f);
++                Quad(at+delta*Mathf.Min(a/d,.5f),right*shown,up*(shown*(1+b)),tint);
++            }
++        }
++        public void Draw(Camera cam){
++            if(positions.Count==0)return;
++            mesh.Clear();
++            mesh.SetVertices(positions);mesh.SetUVs(0,uv);mesh.SetColors(colours);
++            mesh.SetTriangles(indices,0);
++            var args=new RenderParams(material){camera=cam,shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false};
++            Graphics.RenderMesh(args,mesh,0,Matrix4x4.identity);
++        }
++        public void Release(){
++            Object.Destroy(mesh);Object.Destroy(mask);Object.Destroy(material);
++        }
++    }
++}
+diff --git a/Assets/Amherst/SmallEffects.cs.meta b/Assets/Amherst/SmallEffects.cs.meta
+new file mode 100644
+index 0000000..8ba5b2e
+--- /dev/null
++++ b/Assets/Amherst/SmallEffects.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: bd3c4203b9490c0a10245fe6cb087fe5
+diff --git a/Assets/Amherst/SolidWorld.cs b/Assets/Amherst/SolidWorld.cs
+index 1e7e1cc..b609a57 100644
+--- a/Assets/Amherst/SolidWorld.cs
++++ b/Assets/Amherst/SolidWorld.cs
+@@ -1005,7 +1005,7 @@ namespace Amherst
+                 for(int i=0;i<colors.Length;i++){
+                     solid8Paint[i]=Valley.NewMaterial("UnlitTransparent");
+                     colors[i].a=.42f;
+-                    solid8Paint[i].SetColor("_UnlitColor",colors[i]);
++                    solid8Paint[i].SetColor("_BaseColor",colors[i]);
+                 }
+             }
+             int n=solid8.Query(walking?player:player+WorldData.Direction(heading)*10,34,solid8Found);
+diff --git a/Assets/Amherst/Townsfolk.cs b/Assets/Amherst/Townsfolk.cs
+index 76cda08..7cd68ad 100644
+--- a/Assets/Amherst/Townsfolk.cs
++++ b/Assets/Amherst/Townsfolk.cs
+@@ -162,8 +162,8 @@ namespace Amherst
+             folkBlobTexture.SetPixels32(pixels);folkBlobTexture.Apply(true,true);
+             folkBlobMaterial=Valley.NewMaterial("UnlitTransparent");
+             if(folkBlobMaterial){
+-                folkBlobMaterial.SetColor("_UnlitColor",new Color(0,0,0,.62f));
+-                folkBlobMaterial.SetTexture("_UnlitColorMap",folkBlobTexture);
++                folkBlobMaterial.SetColor("_BaseColor",new Color(0,0,0,.62f));
++                folkBlobMaterial.SetTexture("_BaseMap",folkBlobTexture);
+             }
+             folkQuad=new Mesh{name="Folk contact"};
+             folkQuad.vertices=new[]{new Vector3(-.5f,0,-.5f),new Vector3(-.5f,0,.5f),new Vector3(.5f,0,.5f),new Vector3(.5f,0,-.5f)};
+diff --git a/Assets/Resources/FieldWire.mat b/Assets/Resources/FieldWire.mat
+new file mode 100644
+index 0000000..0367e34
+--- /dev/null
++++ b/Assets/Resources/FieldWire.mat
+@@ -0,0 +1,49 @@
++%YAML 1.1
++%TAG !u! tag:unity3d.com,2011:
++--- !u!21 &2100000
++Material:
++  serializedVersion: 8
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_Name: FieldWire
++  m_Shader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
++  m_Parent: {fileID: 0}
++  m_ModifiedSerializedProperties: 0
++  m_ValidKeywords:
++  - _SURFACE_TYPE_TRANSPARENT
++  m_InvalidKeywords: []
++  m_LightmapFlags: 4
++  m_EnableInstancingVariants: 1
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 2976
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  m_LockedProperties:
++  m_SavedProperties:
++    serializedVersion: 3
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    m_Ints: []
++    m_Floats:
++    - _Surface: 1
++    - _Blend: 0
++    - _Cull: 0
++    - _AlphaClip: 0
++    - _SrcBlend: 5
++    - _DstBlend: 10
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 10
++    - _ZWrite: 0
++    - _QueueOffset: -24
++    m_Colors:
++    - _BaseColor: {r: 0, g: 0, b: 0, a: 1}
++  m_BuildTextureStacks: []
++  m_AllowLocking: 1
+diff --git a/Assets/Resources/FieldWire.mat.meta b/Assets/Resources/FieldWire.mat.meta
+new file mode 100644
+index 0000000..9f15391
+--- /dev/null
++++ b/Assets/Resources/FieldWire.mat.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 59c068c55edc46e5b93169b2b8c52ab2
++NativeFormatImporter:
++  externalObjects: {}
++  mainObjectFileID: 2100000
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Resources/FieldWire.shader b/Assets/Resources/FieldWire.shader
+deleted file mode 100644
+index 4ed042c..0000000
+--- a/Assets/Resources/FieldWire.shader
++++ /dev/null
+@@ -1,33 +0,0 @@
+-Shader "Amherst/FieldWire" {
+- SubShader {
+-  Tags {"RenderPipeline"="UniversalPipeline" "Queue"="Transparent-24" "RenderType"="Transparent"}
+-  Pass {
+-   Name "Forward"
+-   Tags { "LightMode"="UniversalForwardOnly" }
+-   ZWrite Off ZTest LEqual Cull Off
+-   Blend Zero OneMinusSrcAlpha
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   struct A {float3 p:POSITION; float2 uv:TEXCOORD0;};
+-   struct V {float4 pos:SV_POSITION; float2 uv:TEXCOORD0;};
+-   V Vert(A p){
+-      V v; v.pos=TransformObjectToHClip(p.p);v.uv=p.uv;return v;
+-   }
+-   float4 Frag(V f):SV_Target {
+-     // Integrate a periodic stripe over the footprint in both directions.
+-     // At distance return its average coverage, suppressing moire on pans.
+-     float2 p=float2(f.uv.x+f.uv.y,f.uv.x-f.uv.y);
+-     float2 w=max(fwidth(p),.001);
+-     const float thickness=.092;
+-     float2 a=p-.5*w,b=p+.5*w;
+-     float2 c=(thickness*(floor(b)-floor(a))+min(frac(b),thickness)-min(frac(a),thickness))/w;
+-     c=lerp(c,thickness.xx,smoothstep(.65,1.65,w));
+-     return float4(0.,0.,0.,.94*saturate(c.x+c.y-c.x*c.y));
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/FieldWire.shader.meta b/Assets/Resources/FieldWire.shader.meta
+deleted file mode 100644
+index a698223..0000000
+--- a/Assets/Resources/FieldWire.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 2da866d152970443490ff2282c7eaf99
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/CarLampGlow.mat b/Assets/Resources/Fx/CarLampGlow.mat
+index a83fd04..0c556a8 100644
+--- a/Assets/Resources/Fx/CarLampGlow.mat
++++ b/Assets/Resources/Fx/CarLampGlow.mat
+@@ -8,26 +8,45 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: CarLampGlow
+-  m_Shader: {fileID: 4800000, guid: 1898045b4c72f48d0a27ffcff6f38ad1, type: 3}
++  m_Shader: {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+-  m_ValidKeywords: []
++  m_ValidKeywords:
++  - _SURFACE_TYPE_TRANSPARENT
+   m_InvalidKeywords: []
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+-  m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
+-  disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 3012
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+-    m_TexEnvs: []
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
+     m_Ints: []
+     m_Floats:
+-    - _MinAngle: 0.0045
+-    - _Size: 0.4
++    - _Surface: 1
++    - _Blend: 2
++    - _Cull: 0
++    - _AlphaClip: 0
++    - _SrcBlend: 5
++    - _DstBlend: 1
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 1
++    - _ZWrite: 0
++    - _QueueOffset: 12
++    - _ColorMode: 0
++    - _BlendOp: 0
++    - _ReceiveFog: 0
+     m_Colors:
+-    - _Tint: {r: 1, g: 1, b: 1, a: 1}
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/CarLampGlow.shader b/Assets/Resources/Fx/CarLampGlow.shader
+deleted file mode 100644
+index 694924d..0000000
+--- a/Assets/Resources/Fx/CarLampGlow.shader
++++ /dev/null
+@@ -1,55 +0,0 @@
+-// Camera facing lamp glow, one instance per lamp. The instance matrix holds the lamp position, the direction
+-// the lamp faces (+z) and a size multiplier (length of x). _Tint is written as seen on screen.
+-Shader "Amherst/Fx/CarLampGlow" {
+- Properties{
+-  _Tint("Tint",Color)=(1,1,1,1)
+-  _Size("Half size in metres",Float)=.4
+-  _MinAngle("Smallest half size per metre of distance",Float)=.0045
+- }
+- SubShader{
+-  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Transparent+12" "RenderType"="Transparent"}
+-  Pass{
+-   Name "Forward" Tags{"LightMode"="UniversalForwardOnly"}
+-   ZWrite Off ZTest LEqual Cull Off Blend One One
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma multi_compile_instancing
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   CBUFFER_START(UnityPerMaterial) float4 _Tint;float _Size,_MinAngle; CBUFFER_END
+-   float4 _ValleyFog;
+-   struct A{float3 p:POSITION;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   struct V{float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float power:TEXCOORD1;};
+-   V Vert(A a){
+-     UNITY_SETUP_INSTANCE_ID(a);V o;
+-     float3 foot=TransformObjectToWorld(float3(0,0,0));
+-     float3 c=foot-_WorldSpaceCameraPos;                  // from the camera
+-     float3 ahead=TransformObjectToWorld(float3(0,0,1))-foot;
+-     float scale=length(TransformObjectToWorld(float3(1,0,0))-foot);
+-     float3 dir=normalize(ahead);
+-     float d=max(length(c),.01);
+-     float3 toEye=-c/d;
+-     float facing=smoothstep(-.02,.5,dot(dir,toEye));
+-     float size=_Size*scale;
+-     float grown=max(size,d*_MinAngle);
+-     // Pull the sprite out of the body it sits on, keeping the same size on screen.
+-     float push=min(.32,d*.4);
+-     float near=(d-push)/d;
+-     float3 w=c+toEye*push;
+-     float3 right=UNITY_MATRIX_V[0].xyz,up=UNITY_MATRIX_V[1].xyz;
+-     w+=(right*a.p.x+up*a.p.y)*(grown*near*(facing>0?1:0));
+-     o.pos=TransformWorldToHClip(w+_WorldSpaceCameraPos);
+-     o.uv=a.p.xy;
+-     o.power=facing*sqrt(saturate(size/grown))*exp(-d*_ValleyFog.a*.7);
+-     return o;
+-   }
+-   float4 Frag(V i):SV_Target{
+-     float r2=dot(i.uv,i.uv);
+-     float a=(exp(-r2*26)+.13*exp(-r2*4.5))*saturate(1-r2);
+-     return float4(_Tint.rgb*(a*i.power),0);
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/Fx/CarLampGlow.shader.meta b/Assets/Resources/Fx/CarLampGlow.shader.meta
+deleted file mode 100644
+index 5e38a46..0000000
+--- a/Assets/Resources/Fx/CarLampGlow.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 1898045b4c72f48d0a27ffcff6f38ad1
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/CarLampPool.mat b/Assets/Resources/Fx/CarLampPool.mat
+index 25810bb..66be5ad 100644
+--- a/Assets/Resources/Fx/CarLampPool.mat
++++ b/Assets/Resources/Fx/CarLampPool.mat
+@@ -8,26 +8,46 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: CarLampPool
+-  m_Shader: {fileID: 4800000, guid: 8af09c2e267014d50873a32c1d36e17e, type: 3}
++  m_Shader: {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+-  m_ValidKeywords: []
++  m_ValidKeywords:
++  - _ALPHAMODULATE_ON
++  - _SURFACE_TYPE_TRANSPARENT
+   m_InvalidKeywords: []
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+-  m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
+-  disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 2980
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+-    m_TexEnvs: []
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
+     m_Ints: []
+     m_Floats:
+-    - _Add: 0
+-    - _Shape: 0
++    - _Surface: 1
++    - _Blend: 3
++    - _Cull: 0
++    - _AlphaClip: 0
++    - _SrcBlend: 2
++    - _DstBlend: 0
++    - _SrcBlendAlpha: 0
++    - _DstBlendAlpha: 1
++    - _ZWrite: 0
++    - _QueueOffset: -20
++    - _ColorMode: 0
++    - _BlendOp: 0
++    - _ReceiveFog: 0
+     m_Colors:
+-    - _Tint: {r: 1, g: 1, b: 1, a: 1}
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/CarLampPool.shader b/Assets/Resources/Fx/CarLampPool.shader
+deleted file mode 100644
+index 42605f8..0000000
+--- a/Assets/Resources/Fx/CarLampPool.shader
++++ /dev/null
+@@ -1,52 +0,0 @@
+-// Lamp light lying on the road. It multiplies what is already there (dst * (1 + pool)), so asphalt grain
+-// and paint stay visible. The instance matrix holds the slice: x axis = width, z axis = length, position =
+-// centre; the unused y column carries (start, end) of the slice along the whole pool and a strength.
+-Shader "Amherst/Fx/CarLampPool" {
+- Properties{
+-  _Tint("Gain",Color)=(1,1,1,1)
+-  _Shape("0 beam ahead, 1 soft pool",Float)=0
+-  _Add("Flat lift",Float)=0
+- }
+- SubShader{
+-  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Transparent-20" "RenderType"="Transparent"}
+-  Pass{
+-   Name "Forward" Tags{"LightMode"="UniversalForwardOnly"}
+-   ZWrite Off ZTest LEqual Cull Off Blend DstColor One
+-   Offset -1,-1
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma multi_compile_instancing
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   CBUFFER_START(UnityPerMaterial) float4 _Tint;float _Shape,_Add; CBUFFER_END
+-   float4 _ValleyFog;
+-   struct A{float3 p:POSITION;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   struct V{float4 pos:SV_POSITION;float2 pool:TEXCOORD0;float power:TEXCOORD1;};
+-   V Vert(A a){
+-     UNITY_SETUP_INSTANCE_ID(a);V o;
+-     float4x4 m=GetObjectToWorldMatrix();
+-     float3 data=float3(m._m01,m._m11,m._m21);
+-     float3 w=TransformObjectToWorld(float3(a.p.x,0,a.p.z));
+-     o.pos=TransformWorldToHClip(w);
+-     o.pool=float2(a.p.x*2,lerp(data.x,data.y,a.p.z+.5));
+-     o.power=data.z*exp(-length(w-_WorldSpaceCameraPos)*_ValleyFog.a*1.6);
+-     return o;
+-   }
+-   float4 Frag(V i):SV_Target{
+-     float u=i.pool.x,v=saturate(i.pool.y);
+-     float a;
+-     if(_Shape<.5){
+-       float spread=lerp(.34,1,saturate(v*1.6));
+-       float x=u/spread;
+-       a=exp(-x*x*3.6)*smoothstep(0,.2,v)*(1-smoothstep(.3,1,v))*(1-smoothstep(.5,1,abs(u)));
+-     }else{
+-       float2 q=float2(u,(v-.3)*1.7);
+-       a=exp(-dot(q,q)*2.8)*smoothstep(0,.08,v)*(1-smoothstep(.6,1,v))*(1-smoothstep(.55,1,abs(u)));
+-     }
+-     return float4(_Tint.rgb*(a*i.power),0);
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/Fx/CarLampPool.shader.meta b/Assets/Resources/Fx/CarLampPool.shader.meta
+deleted file mode 100644
+index ed482cc..0000000
+--- a/Assets/Resources/Fx/CarLampPool.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 8af09c2e267014d50873a32c1d36e17e
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/Drive10Puff.mat b/Assets/Resources/Fx/Drive10Puff.mat
+index 622d09e..eb9dede 100644
+--- a/Assets/Resources/Fx/Drive10Puff.mat
++++ b/Assets/Resources/Fx/Drive10Puff.mat
+@@ -8,24 +8,45 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: Drive10Puff
+-  m_Shader: {fileID: 4800000, guid: 2cc97f876305f4a35844422bc4b5ca91, type: 3}
++  m_Shader: {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+-  m_ValidKeywords: []
++  m_ValidKeywords:
++  - _SURFACE_TYPE_TRANSPARENT
+   m_InvalidKeywords: []
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+-  m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
+-  disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 3008
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+-    m_TexEnvs: []
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
+     m_Ints: []
+-    m_Floats: []
++    m_Floats:
++    - _Surface: 1
++    - _Blend: 0
++    - _Cull: 0
++    - _AlphaClip: 0
++    - _SrcBlend: 5
++    - _DstBlend: 10
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 10
++    - _ZWrite: 0
++    - _QueueOffset: 8
++    - _ColorMode: 0
++    - _BlendOp: 0
++    - _ReceiveFog: 0
+     m_Colors:
+-    - _Tint: {r: 1, g: 1, b: 1, a: 1}
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/Drive10Puff.shader b/Assets/Resources/Fx/Drive10Puff.shader
+deleted file mode 100644
+index 94b3b41..0000000
+--- a/Assets/Resources/Fx/Drive10Puff.shader
++++ /dev/null
+@@ -1,44 +0,0 @@
+-// Tyre smoke, dust and spray: camera facing soft cards. The instance matrix holds the position,
+-// the half size (m00) and the opacity (m11). _Tint is written as seen on screen.
+-Shader "Amherst/Fx/Drive10Puff" {
+- Properties{_Tint("Tint",Color)=(1,1,1,1)}
+- SubShader{
+-  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Transparent+8" "RenderType"="Transparent"}
+-  Pass{
+-   Name "Forward" Tags{"LightMode"="UniversalForwardOnly"}
+-   ZWrite Off ZTest LEqual Cull Off Blend One OneMinusSrcAlpha
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma multi_compile_instancing
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   CBUFFER_START(UnityPerMaterial) float4 _Tint; CBUFFER_END
+-float4 _ValleyFog;
+-   struct A{float3 p:POSITION;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   struct V{float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float alpha:TEXCOORD1;float seed:TEXCOORD2;};
+-   V Vert(A a){
+-     UNITY_SETUP_INSTANCE_ID(a);V o;
+-     float3 c=TransformObjectToWorld(float3(0,0,0));
+-     float size=length(TransformObjectToWorld(float3(1,0,0))-c);
+-     o.alpha=length(TransformObjectToWorld(float3(0,1,0))-c);
+-     float3 w=c+(UNITY_MATRIX_V[0].xyz*a.p.x+UNITY_MATRIX_V[1].xyz*a.p.y)*size;
+-     o.pos=TransformWorldToHClip(w);o.uv=a.p.xy;
+-     o.seed=frac(o.alpha*913.7)*7+size*3.1;
+-     o.alpha*=saturate((distance(c,_WorldSpaceCameraPos)-1.2)*.6)*exp(-distance(c,_WorldSpaceCameraPos)*_ValleyFog.a*.6);
+-     return o;
+-   }
+-   float Hash(float2 p){return frac(sin(dot(p,float2(127.1,311.7)))*43758.5453);}
+-   float Noise(float2 p){float2 i=floor(p),f=frac(p);f=f*f*(3-2*f);
+-     return lerp(lerp(Hash(i),Hash(i+float2(1,0)),f.x),lerp(Hash(i+float2(0,1)),Hash(i+1),f.x),f.y);}
+-   float4 Frag(V i):SV_Target{
+-     float lump=Noise(i.uv*2.3+i.seed)*.65+Noise(i.uv*5.1+i.seed*2)*.35;
+-     float a=saturate((1-length(i.uv))*1.5);
+-     a=saturate(a*a*(lump*1.5+.15))*i.alpha;
+-     float3 lit=_Tint.rgb*(.86+.24*lump+.1*i.uv.y);
+-     return float4(lit*a,a);
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/Fx/Drive10Puff.shader.meta b/Assets/Resources/Fx/Drive10Puff.shader.meta
+deleted file mode 100644
+index fab979c..0000000
+--- a/Assets/Resources/Fx/Drive10Puff.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 2cc97f876305f4a35844422bc4b5ca91
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/Drive10Skid.mat b/Assets/Resources/Fx/Drive10Skid.mat
+index fdd273e..93fc16e 100644
+--- a/Assets/Resources/Fx/Drive10Skid.mat
++++ b/Assets/Resources/Fx/Drive10Skid.mat
+@@ -8,24 +8,46 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: Drive10Skid
+-  m_Shader: {fileID: 4800000, guid: 93b259c4801634c6f909ce65fab4ba97, type: 3}
++  m_Shader: {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+-  m_ValidKeywords: []
++  m_ValidKeywords:
++  - _ALPHAMODULATE_ON
++  - _SURFACE_TYPE_TRANSPARENT
+   m_InvalidKeywords: []
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+-  m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
+-  disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 2980
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+-    m_TexEnvs: []
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
+     m_Ints: []
+     m_Floats:
+-    - _Drive10Now: 0
+-    m_Colors: []
++    - _Surface: 1
++    - _Blend: 3
++    - _Cull: 0
++    - _AlphaClip: 0
++    - _SrcBlend: 2
++    - _DstBlend: 0
++    - _SrcBlendAlpha: 0
++    - _DstBlendAlpha: 1
++    - _ZWrite: 0
++    - _QueueOffset: -20
++    - _ColorMode: 0
++    - _BlendOp: 0
++    - _ReceiveFog: 0
++    m_Colors:
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/Drive10Skid.shader b/Assets/Resources/Fx/Drive10Skid.shader
+deleted file mode 100644
+index ecb3e7b..0000000
+--- a/Assets/Resources/Fx/Drive10Skid.shader
++++ /dev/null
+@@ -1,39 +0,0 @@
+-// Tyre marks: darkens what is under it (multiply), so it sits right in any light. Vertex colour is the
+-// mark's tint and strength, uv is (across, metres along), uv1 the time it was laid.
+-Shader "Amherst/Fx/Drive10Skid" {
+- Properties{_Drive10Now("Now",Float)=0}
+- SubShader{
+-  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Transparent-20" "RenderType"="Transparent"}
+-  Pass{
+-   Name "Forward" Tags{"LightMode"="UniversalForwardOnly"}
+-   ZWrite Off ZTest LEqual Cull Off Blend DstColor Zero
+-   Offset -1,-2
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   CBUFFER_START(UnityPerMaterial) float _Drive10Now; CBUFFER_END
+-float4 _ValleyFog;
+-   struct A{float3 p:POSITION;float4 c:COLOR;float2 uv:TEXCOORD0;float born:TEXCOORD1;};
+-   struct V{float4 pos:SV_POSITION;float4 c:COLOR;float2 uv:TEXCOORD0;float fade:TEXCOORD1;};
+-   V Vert(A a){
+-     V o;
+-     float3 w=TransformObjectToWorld(a.p);
+-     o.pos=TransformWorldToHClip(w);o.c=a.c;o.uv=a.uv;
+-     o.fade=(1-smoothstep(60,150,_Drive10Now-a.born))*exp(-length(w-_WorldSpaceCameraPos)*_ValleyFog.a*.6);
+-     return o;
+-   }
+-   float Hash(float2 p){return frac(sin(dot(p,float2(127.1,311.7)))*43758.5453);}
+-   float4 Frag(V i):SV_Target{
+-     float x=i.uv.x;
+-     float edge=smoothstep(0,.16,x)*smoothstep(0,.16,1-x);
+-     float groove=1-.45*smoothstep(.55,.9,cos(x*25.13));      // tread grooves
+-     float grain=.72+.55*Hash(floor(float2(x*14,i.uv.y*22)));
+-     float a=saturate(i.c.a*edge*groove*grain*i.fade*.92);
+-     return float4(lerp(float3(1,1,1),i.c.rgb,a),1);
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/Fx/Drive10Skid.shader.meta b/Assets/Resources/Fx/Drive10Skid.shader.meta
+deleted file mode 100644
+index 5531386..0000000
+--- a/Assets/Resources/Fx/Drive10Skid.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 93b259c4801634c6f909ce65fab4ba97
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/FolkTint.mat b/Assets/Resources/Fx/FolkTint.mat
+index dfd9da8..4c71b65 100644
+--- a/Assets/Resources/Fx/FolkTint.mat
++++ b/Assets/Resources/Fx/FolkTint.mat
+@@ -8,27 +8,46 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: FolkTint
+-  m_Shader: {fileID: 4800000, guid: 6b05381d352194742b2a15e8d9087d7b, type: 3}
++  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+-  m_ValidKeywords: []
++  m_ValidKeywords:
++  - _NORMALMAP
+   m_InvalidKeywords: []
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+   m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
++  m_CustomRenderQueue: 2000
++  stringTagMap:
++    RenderType: Opaque
+   disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+     m_TexEnvs:
+-    - _MainTex:
++    - _BumpMap:
++        m_Texture: {fileID: 2800000, guid: 01231890f4aa640a38b166d76521c4d6, type: 3}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _BaseMap:
+         m_Texture: {fileID: 0}
+         m_Scale: {x: 1, y: 1}
+         m_Offset: {x: 0, y: 0}
+     m_Ints: []
+-    m_Floats: []
+-    m_Colors: []
++    m_Floats:
++    - _Surface: 0
++    - _Blend: 0
++    - _Cull: 2
++    - _AlphaClip: 0
++    - _SrcBlend: 1
++    - _DstBlend: 0
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 0
++    - _ZWrite: 1
++    - _QueueOffset: 0
++    - _Metallic: 0
++    - _Smoothness: 0.2
++    m_Colors:
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/FolkTint.shader b/Assets/Resources/Fx/FolkTint.shader
+deleted file mode 100644
+index 0f3d37e..0000000
+--- a/Assets/Resources/Fx/FolkTint.shader
++++ /dev/null
+@@ -1,42 +0,0 @@
+-// Start-up blit that re-dresses a traveler atlas for one pedestrian "look":
+-// two clothing tints inside UV rectangles, a skin tone and a hair colour.
+-Shader "Amherst/Fx/FolkTint" {
+- Properties{_MainTex("Atlas",2D)="white"{}}
+- SubShader{
+-  Pass{
+-   ZWrite Off ZTest Always Cull Off
+-   CGPROGRAM
+-   #pragma vertex vert_img
+-   #pragma fragment Frag
+-   #include "UnityCG.cginc"
+-   sampler2D _MainTex;
+-   float4 _A0,_A1,_A2,_B0,_B1,_S0,_S1,_S2,_X0;   // rectangles: u0,v0,u1,v1
+-   float4 _TintA,_TintB,_Tone,_Hair;            // tint rgb, a = 1/mean luminance (0 = keep)
+-   float _Head;
+-   float In(float2 uv,float4 r){return step(r.x,uv.x)*step(r.y,uv.y)*step(uv.x,r.z)*step(uv.y,r.w);}
+-   fixed4 Frag(v2f_img i):SV_Target{
+-     float2 uv=i.uv;
+-     float4 c=tex2D(_MainTex,uv);
+-     float lum=dot(c.rgb,float3(.2126,.7152,.0722));
+-     if(_Head>.5){
+-       // Eyes and mouth sit in the lower left of every head atlas.
+-       float keep=In(uv,_X0);
+-       // Only the scalp: the top of the atlas and its outer edges.
+-       float scalp=saturate(step(.74,uv.y)+step(uv.x,.17)+step(.83,uv.x))*step(.45,uv.y);
+-       float hair=(1-smoothstep(.03,.085,lum))*scalp*(1-keep)*_Hair.a;
+-       float3 skin=c.rgb*lerp(_Tone.rgb,1,keep);
+-       c.rgb=lerp(skin,lum*_Hair.rgb,hair);
+-       return c;
+-     }
+-     float skinMask=saturate(In(uv,_S0)+In(uv,_S1)+In(uv,_S2));
+-     float b=saturate(In(uv,_B0)+In(uv,_B1))*(1-skinMask);
+-     float a=saturate(In(uv,_A0)+In(uv,_A1)+In(uv,_A2))*(1-b)*(1-skinMask)*(1-In(uv,_X0));
+-     if(_TintA.a>0)c.rgb=lerp(c.rgb,saturate(_TintA.rgb*min(lum*_TintA.a,3)),a);
+-     if(_TintB.a>0)c.rgb=lerp(c.rgb,saturate(_TintB.rgb*min(lum*_TintB.a,3)),b);
+-     c.rgb*=lerp(1,_Tone.rgb,skinMask);
+-     return c;
+-   }
+-   ENDCG
+-  }
+- }
+-}
+diff --git a/Assets/Resources/Fx/FolkTint.shader.meta b/Assets/Resources/Fx/FolkTint.shader.meta
+deleted file mode 100644
+index 9e949bb..0000000
+--- a/Assets/Resources/Fx/FolkTint.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 6b05381d352194742b2a15e8d9087d7b
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/FolkTintHair.mat b/Assets/Resources/Fx/FolkTintHair.mat
+new file mode 100644
+index 0000000..2d1290a
+--- /dev/null
++++ b/Assets/Resources/Fx/FolkTintHair.mat
+@@ -0,0 +1,51 @@
++%YAML 1.1
++%TAG !u! tag:unity3d.com,2011:
++--- !u!21 &2100000
++Material:
++  serializedVersion: 8
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_Name: FolkTintHair
++  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
++  m_Parent: {fileID: 0}
++  m_ModifiedSerializedProperties: 0
++  m_ValidKeywords:
++  - _ALPHATEST_ON
++  m_InvalidKeywords: []
++  m_LightmapFlags: 4
++  m_EnableInstancingVariants: 1
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 2450
++  stringTagMap:
++    RenderType: TransparentCutout
++  disabledShaderPasses: []
++  m_LockedProperties:
++  m_SavedProperties:
++    serializedVersion: 3
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    m_Ints: []
++    m_Floats:
++    - _Surface: 0
++    - _Blend: 0
++    - _Cull: 0
++    - _AlphaClip: 1
++    - _AlphaToMask: 1
++    - _Cutoff: 0.405
++    - _SrcBlend: 1
++    - _DstBlend: 0
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 0
++    - _ZWrite: 1
++    - _QueueOffset: 0
++    - _Metallic: 0
++    - _Smoothness: 0.2
++    m_Colors:
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
++  m_BuildTextureStacks: []
++  m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/FolkTintHair.mat.meta b/Assets/Resources/Fx/FolkTintHair.mat.meta
+new file mode 100644
+index 0000000..06b7360
+--- /dev/null
++++ b/Assets/Resources/Fx/FolkTintHair.mat.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: b64f614a375740d59b1b784825fed74e
++NativeFormatImporter:
++  externalObjects: {}
++  mainObjectFileID: 2100000
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Resources/Fx/HomeSpill.mat b/Assets/Resources/Fx/HomeSpill.mat
+index a301076..f0112e5 100644
+--- a/Assets/Resources/Fx/HomeSpill.mat
++++ b/Assets/Resources/Fx/HomeSpill.mat
+@@ -8,23 +8,45 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: HomeSpill
+-  m_Shader: {fileID: 4800000, guid: 28953c013be7b4d4d96ae646ce0abfa7, type: 3}
++  m_Shader: {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+-  m_ValidKeywords: []
++  m_ValidKeywords:
++  - _SURFACE_TYPE_TRANSPARENT
+   m_InvalidKeywords: []
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+-  m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
+-  disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 2970
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+-    m_TexEnvs: []
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
+     m_Ints: []
+-    m_Floats: []
+-    m_Colors: []
++    m_Floats:
++    - _Surface: 1
++    - _Blend: 2
++    - _Cull: 0
++    - _AlphaClip: 0
++    - _SrcBlend: 5
++    - _DstBlend: 1
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 1
++    - _ZWrite: 0
++    - _QueueOffset: -30
++    - _ColorMode: 0
++    - _BlendOp: 0
++    - _ReceiveFog: 0
++    m_Colors:
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/HomeSpill.shader b/Assets/Resources/Fx/HomeSpill.shader
+deleted file mode 100644
+index 7d50abd..0000000
+--- a/Assets/Resources/Fx/HomeSpill.shader
++++ /dev/null
+@@ -1,53 +0,0 @@
+-// Light that lands: porch lamps and lit front windows. A box around the light is drawn from the inside; the
+-// shader reads the depth buffer, finds the surface behind each pixel (wall, porch floor, step, lawn, walk) and
+-// lights it. Nothing can float (no surface, no light) and the light only leaves into the half space in front of
+-// its own wall. Instance matrix: column 3 position, column 0 outward direction, column 1 colour,
+-// column 2 (radius, how much reaches back to its own wall, gain on what is already there).
+-//   result = added warm wash + what was there * (1 + gain)
+-Shader "Amherst/Fx/HomeSpill" {
+- SubShader{
+-  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Transparent-30" "RenderType"="Transparent"}
+-  Pass{
+-   Name "Forward" Tags{"LightMode"="UniversalForwardOnly"}
+-   ZWrite Off ZTest GEqual Cull Front Blend One SrcAlpha, Zero One
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma multi_compile_instancing
+-   #pragma instancing_options assumeuniformscaling nolightprobe nolightmap nolodfade
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+-   float4 _ValleyFog;
+-   struct A{float3 p:POSITION;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   struct V{float4 pos:SV_POSITION;nointerpolation float3 lamp:TEXCOORD0;nointerpolation float3 ahead:TEXCOORD1;
+-            nointerpolation float3 tint:TEXCOORD2;nointerpolation float3 shape:TEXCOORD3;};
+-   V Vert(A a){
+-     UNITY_SETUP_INSTANCE_ID(a);V o;
+-     float4x4 m=GetObjectToWorldMatrix();                 // column 3 is a world position
+-     o.lamp=m._m03_m13_m23-_WorldSpaceCameraPos;          // from the camerao.ahead=float3(m._m00,m._m10,m._m20);
+-     o.tint=float3(m._m01,m._m11,m._m21);o.shape=float3(m._m02,m._m12,m._m22);
+-     o.pos=TransformWorldToHClip(o.lamp+_WorldSpaceCameraPos+a.p*o.shape.x);
+-     return o;
+-   }
+-   float4 Frag(V i):SV_Target{
+-     float2 screen=i.pos.xy/_ScaledScreenParams.xy;
+-     float depth=SampleSceneDepth(screen);
+-     if(depth==UNITY_RAW_FAR_CLIP_VALUE)discard;
+-     float3 p=ComputeWorldSpacePosition(screen,depth,UNITY_MATRIX_I_VP)-_WorldSpaceCameraPos;
+-     float3 d=p-i.lamp;
+-     float radius=i.shape.x,dist2=dot(d,d);
+-     float reach=saturate(1.-dist2/(radius*radius));
+-     float side=saturate(dot(d,i.ahead)*1.8+i.shape.y);
+-     float fall=reach*reach*side;
+-     if(fall<=.0005)discard;
+-     float3 n=normalize(cross(ddy(p),ddx(p)));
+-     if(dot(n,p)>0.)n=-n;
+-     float facing=saturate(dot(n,-d*rsqrt(max(dist2,.0004))));
+-     float light=fall*(.3+.7*facing)*(1.6/(1.+dist2*.22))*exp(-length(p)*_ValleyFog.a);
+-     return float4(i.tint*light,1.+i.shape.z*light);
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/Fx/HomeSpill.shader.meta b/Assets/Resources/Fx/HomeSpill.shader.meta
+deleted file mode 100644
+index eaedfc1..0000000
+--- a/Assets/Resources/Fx/HomeSpill.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 28953c013be7b4d4d96ae646ce0abfa7
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/NightGlow.mat b/Assets/Resources/Fx/NightGlow.mat
+index 5110d50..00e09eb 100644
+--- a/Assets/Resources/Fx/NightGlow.mat
++++ b/Assets/Resources/Fx/NightGlow.mat
+@@ -8,24 +8,45 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: NightGlow
+-  m_Shader: {fileID: 4800000, guid: 70c109670a2454c5b97db0cfc7d97d52, type: 3}
++  m_Shader: {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+-  m_ValidKeywords: []
++  m_ValidKeywords:
++  - _SURFACE_TYPE_TRANSPARENT
+   m_InvalidKeywords: []
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+-  m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
+-  disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 3040
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+-    m_TexEnvs: []
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
+     m_Ints: []
+     m_Floats:
+-    - _Gain: 1
+-    m_Colors: []
++    - _Surface: 1
++    - _Blend: 2
++    - _Cull: 0
++    - _AlphaClip: 0
++    - _SrcBlend: 5
++    - _DstBlend: 1
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 1
++    - _ZWrite: 0
++    - _QueueOffset: 40
++    - _ColorMode: 0
++    - _BlendOp: 0
++    - _ReceiveFog: 0
++    m_Colors:
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/NightGlow.shader b/Assets/Resources/Fx/NightGlow.shader
+deleted file mode 100644
+index 1e28db0..0000000
+--- a/Assets/Resources/Fx/NightGlow.shader
++++ /dev/null
+@@ -1,75 +0,0 @@
+-// Night light imposters: camera-facing coronas and ground light pools, one additive draw.
+-// Every instance is described by its instance matrix alone, so no per-instance properties are needed:
+-//   column 3  world position of the light (corona) or of the ground point (pool)
+-//   column 0  (radius in metres, a, b)   corona: a = pull toward the camera in metres, b = stretch along screen up
+-//                                         pool:   a,b = ground slope normal x,z with y taken as 1
+-//   column 1  colour, display referred (1 = paper white before tonemapping), already faded by the caller
+-//   column 2  (mode, 0, 1)                mode 0 corona, 1 ground pool
+-// The colour is written as seen on screen, so a lamp reads the same on screen whatever
+-// the hour: the caller fades it with Valley.Night.
+-Shader "Amherst/Fx/NightGlow" {
+- Properties{_Gain("Gain",Float)=1}
+- SubShader{
+-  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Transparent+40" "RenderType"="Transparent"}
+-  Pass{
+-   Name "Forward" Tags{"LightMode"="UniversalForwardOnly"}
+-   ZWrite Off ZTest LEqual Cull Off Blend One One
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma multi_compile_instancing
+-   #pragma instancing_options assumeuniformscaling nolightprobe nolightmap nolodfade
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   CBUFFER_START(UnityPerMaterial) float _Gain; CBUFFER_END
+-   float4 _ValleyFog;
+-   struct A{float3 p:POSITION;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   struct V{float4 pos:SV_POSITION;float3 uv:TEXCOORD0;float3 tint:TEXCOORD1;};
+-   V Vert(A a){
+-     UNITY_SETUP_INSTANCE_ID(a);
+-     V o;
+-     float4x4 m=GetObjectToWorldMatrix();            // column 3 is a world position
+-     float3 anchor=m._m03_m13_m23-_WorldSpaceCameraPos;   // from the camera
+-     float radius=max(m._m00,.001);
+-     float2 extra=float2(m._m10,m._m20);
+-     float3 tint=float3(m._m01,m._m11,m._m21);
+-     float mode=m._m02;
+-     float dist=max(length(anchor),.05);
+-     float3 w;
+-     if(mode<.5){
+-       // One pixel at this distance, in metres. Far lamps never fall below about a pixel and a half:
+-       // they keep part of their energy instead, so a distant street still reads as a string of lights.
+-       float pixel=dist*2./(abs(UNITY_MATRIX_P._m11)*max(_ScaledScreenParams.y,1.));
+-       float shown=max(radius,pixel*3.2);
+-       tint*=max(radius/shown,.22);
+-       float3 right=UNITY_MATRIX_V[0].xyz,up=UNITY_MATRIX_V[1].xyz;
+-       float3 toward=-anchor/dist;
+-       w=anchor+toward*min(extra.x,dist*.5)+(right*a.p.x+up*a.p.y*(1.+extra.y))*shown*2.;
+-     }else{
+-       float3 n=normalize(float3(extra.x,1.,extra.y));
+-       float3 t=normalize(cross(n,float3(0.,0.,1.)));
+-       float3 b=cross(t,n);
+-       w=anchor+(t*a.p.x+b*a.p.y)*radius*2.;
+-     }
+-     o.pos=TransformWorldToHClip(w+_WorldSpaceCameraPos);
+-     o.uv=float3(a.uv*2.-1.,mode);
+-     o.tint=tint*_Gain*exp(-dist*_ValleyFog.a);
+-     return o;
+-   }
+-   float4 Frag(V i):SV_Target{
+-     float d=length(i.uv.xy);
+-     float shape;
+-     if(i.uv.z<.5){
+-       float core=exp(-d*d*26.);
+-       float halo=saturate(1.-d);
+-       shape=core+halo*halo*halo*.2;
+-     }else{
+-       float k=saturate(1.-d*d);
+-       shape=k*k;
+-     }
+-     return float4(i.tint*shape,1.);
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/Fx/NightGlow.shader.meta b/Assets/Resources/Fx/NightGlow.shader.meta
+deleted file mode 100644
+index 053c545..0000000
+--- a/Assets/Resources/Fx/NightGlow.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 70c109670a2454c5b97db0cfc7d97d52
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/Unlit.mat b/Assets/Resources/Fx/Unlit.mat
+index a8dbfdc..c9587b8 100644
+--- a/Assets/Resources/Fx/Unlit.mat
++++ b/Assets/Resources/Fx/Unlit.mat
+@@ -1,21 +1,5 @@
+ %YAML 1.1
+ %TAG !u! tag:unity3d.com,2011:
+---- !u!114 &-2356673297620145832
+-MonoBehaviour:
+-  m_ObjectHideFlags: 11
+-  m_CorrespondingSourceObject: {fileID: 0}
+-  m_PrefabInstance: {fileID: 0}
+-  m_PrefabAsset: {fileID: 0}
+-  m_GameObject: {fileID: 0}
+-  m_Enabled: 1
+-  m_EditorHideFlags: 0
+-  m_Script: {fileID: 11500000, guid: da692e001514ec24dbc4cca1949ff7e8, type: 3}
+-  m_Name: 
+-  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Editor::UnityEditor.Rendering.HighDefinition.AssetVersion
+-  version: 13
+-  hdPluginSubTargetMaterialVersions:
+-    m_Keys: []
+-    m_Values: 
+ --- !u!21 &2100000
+ Material:
+   serializedVersion: 8
+@@ -24,7 +8,7 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: Unlit
+-  m_Shader: {fileID: 4800000, guid: 354c8ebd597b45f0ab6cd0edd56fd9ed, type: 3}
++  m_Shader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+   m_ValidKeywords: []
+@@ -33,90 +17,30 @@ Material:
+   m_EnableInstancingVariants: 1
+   m_DoubleSidedGI: 0
+   m_CustomRenderQueue: 2000
+-  stringTagMap: {}
+-  disabledShaderPasses:
+-  - DistortionVectors
+-  - MOTIONVECTORS
+-  m_LockedProperties: 
++  stringTagMap:
++    RenderType: Opaque
++  disabledShaderPasses: []
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+     m_TexEnvs:
+-    - _DistortionVectorMap:
+-        m_Texture: {fileID: 0}
+-        m_Scale: {x: 1, y: 1}
+-        m_Offset: {x: 0, y: 0}
+-    - _EmissiveColorMap:
+-        m_Texture: {fileID: 0}
+-        m_Scale: {x: 1, y: 1}
+-        m_Offset: {x: 0, y: 0}
+-    - _MainTex:
+-        m_Texture: {fileID: 0}
+-        m_Scale: {x: 1, y: 1}
+-        m_Offset: {x: 0, y: 0}
+-    - _UnlitColorMap:
++    - _BaseMap:
+         m_Texture: {fileID: 0}
+         m_Scale: {x: 1, y: 1}
+         m_Offset: {x: 0, y: 0}
+     m_Ints: []
+     m_Floats:
+-    - _AddPrecomputedVelocity: 0
+-    - _AlbedoAffectEmissive: 0
+-    - _AlphaCutoff: 0.5
+-    - _AlphaCutoffEnable: 0
+-    - _AlphaDstBlend: 0
+-    - _AlphaRemapMax: 1
+-    - _AlphaRemapMin: 0
+-    - _AlphaSrcBlend: 1
+-    - _BlendMode: 0
+-    - _CullMode: 2
+-    - _Cutoff: 0.5
+-    - _DistortionBlendMode: 0
+-    - _DistortionBlurBlendMode: 0
+-    - _DistortionBlurDstBlend: 1
+-    - _DistortionBlurRemapMax: 1
+-    - _DistortionBlurRemapMin: 0
+-    - _DistortionBlurScale: 1
+-    - _DistortionBlurSrcBlend: 1
+-    - _DistortionDepthTest: 1
+-    - _DistortionDstBlend: 1
+-    - _DistortionEnable: 0
+-    - _DistortionOnly: 0
+-    - _DistortionScale: 1
+-    - _DistortionSrcBlend: 1
+-    - _DistortionVectorBias: -1
+-    - _DistortionVectorScale: 2
+-    - _DoubleSidedEnable: 0
+-    - _DoubleSidedGIMode: 0
+-    - _DstBlend: 0
+-    - _EmissiveExposureWeight: 1
+-    - _EmissiveIntensity: 1
+-    - _EmissiveIntensityUnit: 0
+-    - _EnableFogOnTransparent: 0
+-    - _IncludeIndirectLighting: 1
+-    - _OpaqueCullMode: 2
++    - _Surface: 0
++    - _Blend: 0
++    - _Cull: 2
++    - _AlphaClip: 0
+     - _SrcBlend: 1
+-    - _StencilRef: 0
+-    - _StencilRefDepth: 1
+-    - _StencilRefDistortionVec: 4
+-    - _StencilRefMV: 33
+-    - _StencilWriteMask: 6
+-    - _StencilWriteMaskDepth: 9
+-    - _StencilWriteMaskDistortionVec: 4
+-    - _StencilWriteMaskMV: 43
+-    - _SurfaceType: 0
+-    - _TransparentCullMode: 2
+-    - _TransparentSortPriority: 0
+-    - _TransparentZWrite: 0
+-    - _UseEmissiveIntensity: 0
+-    - _ZTestDepthEqualForOpaque: 3
+-    - _ZTestModeDistortion: 4
+-    - _ZTestTransparent: 4
++    - _DstBlend: 0
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 0
+     - _ZWrite: 1
++    - _QueueOffset: 0
+     m_Colors:
+-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+-    - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
+-    - _EmissiveColor: {r: 0, g: 0, b: 0, a: 1}
+-    - _EmissiveColorLDR: {r: 0, g: 0, b: 0, a: 1}
+-    - _UnlitColor: {r: 1, g: 1, b: 1, a: 1}
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/Unlit.shader b/Assets/Resources/Fx/Unlit.shader
+deleted file mode 100644
+index eabcd7b..0000000
+--- a/Assets/Resources/Fx/Unlit.shader
++++ /dev/null
+@@ -1,37 +0,0 @@
+-// Plain unlit colour with a texture and vertex colour, for signs, sparks and rain. Keeps the property names the game sets.
+-Shader "Amherst/Fx/Unlit" {
+-    Properties {
+-        [HDR]_UnlitColor("Colour",Color)=(1,1,1,1) _UnlitColorMap("Texture",2D)="white"{}
+-        [HDR]_EmissiveColor("Added light",Color)=(0,0,0,1)
+-        _AlphaCutoff("Cutoff",Range(0,1))=.5 _AlphaCutoffEnable("Cut out",Float)=0 _SurfaceType("Transparent",Float)=0 _BlendMode("Blend",Float)=0
+-        [Enum(UnityEngine.Rendering.BlendMode)]_SrcBlend("Src",Float)=1 [Enum(UnityEngine.Rendering.BlendMode)]_DstBlend("Dst",Float)=0
+-        _ZWrite("Depth",Float)=1 [Enum(UnityEngine.Rendering.CullMode)]_CullMode("Cull",Float)=2
+-    }
+-    SubShader {
+-        Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque"}
+-        Pass {
+-            Name "Unlit" Tags{"LightMode"="UniversalForwardOnly"} Blend[_SrcBlend][_DstBlend] ZWrite[_ZWrite] Cull[_CullMode]
+-            HLSLPROGRAM
+-            #pragma target 4.5
+-            #pragma vertex Vert
+-            #pragma fragment Frag
+-            #pragma multi_compile_instancing
+-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-            TEXTURE2D(_UnlitColorMap);SAMPLER(sampler_UnlitColorMap);
+-            CBUFFER_START(UnityPerMaterial)
+-            float4 _UnlitColor,_UnlitColorMap_ST,_EmissiveColor;float _AlphaCutoff,_AlphaCutoffEnable,_SurfaceType,_BlendMode;
+-            CBUFFER_END
+-            struct In{float3 at:POSITION;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-            struct Mid{float4 at:SV_POSITION;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-            Mid Vert(In i){Mid o;UNITY_SETUP_INSTANCE_ID(i);UNITY_TRANSFER_INSTANCE_ID(i,o);o.at=TransformObjectToHClip(i.at);o.uv=TRANSFORM_TEX(i.uv,_UnlitColorMap);return o;}
+-            float4 Frag(Mid i):SV_Target{
+-                float4 c=SAMPLE_TEXTURE2D(_UnlitColorMap,sampler_UnlitColorMap,i.uv)*_UnlitColor;
+-                if(_AlphaCutoffEnable>.5)clip(c.a-_AlphaCutoff);
+-                c.rgb+=_EmissiveColor.rgb;
+-                if(_SurfaceType<.5)c.a=1;else c.rgb*=c.a;     // both blend modes take colour already times alpha
+-                return c;
+-            }
+-            ENDHLSL
+-        }
+-    }
+-}
+diff --git a/Assets/Resources/Fx/Unlit.shader.meta b/Assets/Resources/Fx/Unlit.shader.meta
+deleted file mode 100644
+index 4335eb7..0000000
+--- a/Assets/Resources/Fx/Unlit.shader.meta
++++ /dev/null
+@@ -1,9 +0,0 @@
+-fileFormatVersion: 2
+-guid: 354c8ebd597b45f0ab6cd0edd56fd9ed
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/UnlitAdditive.mat b/Assets/Resources/Fx/UnlitAdditive.mat
+index 8f0e0e0..c4abed7 100644
+--- a/Assets/Resources/Fx/UnlitAdditive.mat
++++ b/Assets/Resources/Fx/UnlitAdditive.mat
+@@ -8,14 +8,12 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: UnlitAdditive
+-  m_Shader: {fileID: 4800000, guid: 354c8ebd597b45f0ab6cd0edd56fd9ed, type: 3}
++  m_Shader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+   m_ValidKeywords:
+-  - _ENABLE_FOG_ON_TRANSPARENT
+   - _SURFACE_TYPE_TRANSPARENT
+-  m_InvalidKeywords:
+-  - _DOUBLESIDED_ON
++  m_InvalidKeywords: []
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+   m_DoubleSidedGI: 1
+@@ -23,104 +21,29 @@ Material:
+   stringTagMap:
+     RenderType: Transparent
+   disabledShaderPasses:
+-  - DistortionVectors
+-  - MOTIONVECTORS
+-  m_LockedProperties: 
++  - DepthOnly
++  - ShadowCaster
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+     m_TexEnvs:
+-    - _DistortionVectorMap:
+-        m_Texture: {fileID: 0}
+-        m_Scale: {x: 1, y: 1}
+-        m_Offset: {x: 0, y: 0}
+-    - _EmissiveColorMap:
+-        m_Texture: {fileID: 0}
+-        m_Scale: {x: 1, y: 1}
+-        m_Offset: {x: 0, y: 0}
+-    - _MainTex:
+-        m_Texture: {fileID: 0}
+-        m_Scale: {x: 1, y: 1}
+-        m_Offset: {x: 0, y: 0}
+-    - _UnlitColorMap:
++    - _BaseMap:
+         m_Texture: {fileID: 0}
+         m_Scale: {x: 1, y: 1}
+         m_Offset: {x: 0, y: 0}
+     m_Ints: []
+     m_Floats:
+-    - _AddPrecomputedVelocity: 0
+-    - _AlbedoAffectEmissive: 0
+-    - _AlphaCutoff: 0.5
+-    - _AlphaCutoffEnable: 0
+-    - _AlphaDstBlend: 1
+-    - _AlphaRemapMax: 1
+-    - _AlphaRemapMin: 0
+-    - _AlphaSrcBlend: 1
+-    - _BlendMode: 1
+-    - _CullMode: 0
+-    - _Cutoff: 0.5
+-    - _DistortionBlendMode: 0
+-    - _DistortionBlurBlendMode: 0
+-    - _DistortionBlurDstBlend: 1
+-    - _DistortionBlurRemapMax: 1
+-    - _DistortionBlurRemapMin: 0
+-    - _DistortionBlurScale: 1
+-    - _DistortionBlurSrcBlend: 1
+-    - _DistortionDepthTest: 1
+-    - _DistortionDstBlend: 1
+-    - _DistortionEnable: 0
+-    - _DistortionOnly: 0
+-    - _DistortionScale: 1
+-    - _DistortionSrcBlend: 1
+-    - _DistortionVectorBias: -1
+-    - _DistortionVectorScale: 2
+-    - _DoubleSidedEnable: 1
+-    - _DoubleSidedGIMode: 0
++    - _Surface: 1
++    - _Blend: 2
++    - _Cull: 0
++    - _AlphaClip: 0
++    - _SrcBlend: 5
+     - _DstBlend: 1
+-    - _EmissiveExposureWeight: 1
+-    - _EmissiveIntensity: 1
+-    - _EmissiveIntensityUnit: 0
+-    - _EnableFogOnTransparent: 1
+-    - _IncludeIndirectLighting: 1
+-    - _OpaqueCullMode: 2
+-    - _SrcBlend: 1
+-    - _StencilRef: 0
+-    - _StencilRefDepth: 1
+-    - _StencilRefDistortionVec: 4
+-    - _StencilRefMV: 33
+-    - _StencilWriteMask: 6
+-    - _StencilWriteMaskDepth: 9
+-    - _StencilWriteMaskDistortionVec: 4
+-    - _StencilWriteMaskMV: 43
+-    - _SurfaceType: 1
+-    - _TransparentCullMode: 2
+-    - _TransparentSortPriority: 0
+-    - _TransparentZWrite: 0
+-    - _UseEmissiveIntensity: 0
+-    - _ZTestDepthEqualForOpaque: 4
+-    - _ZTestModeDistortion: 4
+-    - _ZTestTransparent: 4
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 1
+     - _ZWrite: 0
++    - _QueueOffset: 0
+     m_Colors:
+-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+-    - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
+-    - _EmissiveColor: {r: 0, g: 0, b: 0, a: 1}
+-    - _EmissiveColorLDR: {r: 0, g: 0, b: 0, a: 1}
+-    - _UnlitColor: {r: 1, g: 1, b: 1, a: 1}
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+---- !u!114 &2107705513013608893
+-MonoBehaviour:
+-  m_ObjectHideFlags: 11
+-  m_CorrespondingSourceObject: {fileID: 0}
+-  m_PrefabInstance: {fileID: 0}
+-  m_PrefabAsset: {fileID: 0}
+-  m_GameObject: {fileID: 0}
+-  m_Enabled: 1
+-  m_EditorHideFlags: 0
+-  m_Script: {fileID: 11500000, guid: da692e001514ec24dbc4cca1949ff7e8, type: 3}
+-  m_Name: 
+-  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Editor::UnityEditor.Rendering.HighDefinition.AssetVersion
+-  version: 13
+-  hdPluginSubTargetMaterialVersions:
+-    m_Keys: []
+-    m_Values: 
+diff --git a/Assets/Resources/Fx/UnlitTransparent.mat b/Assets/Resources/Fx/UnlitTransparent.mat
+index 9afca04..d9bff16 100644
+--- a/Assets/Resources/Fx/UnlitTransparent.mat
++++ b/Assets/Resources/Fx/UnlitTransparent.mat
+@@ -8,14 +8,12 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: UnlitTransparent
+-  m_Shader: {fileID: 4800000, guid: 354c8ebd597b45f0ab6cd0edd56fd9ed, type: 3}
++  m_Shader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+   m_ValidKeywords:
+-  - _ENABLE_FOG_ON_TRANSPARENT
+   - _SURFACE_TYPE_TRANSPARENT
+-  m_InvalidKeywords:
+-  - _DOUBLESIDED_ON
++  m_InvalidKeywords: []
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+   m_DoubleSidedGI: 1
+@@ -23,104 +21,29 @@ Material:
+   stringTagMap:
+     RenderType: Transparent
+   disabledShaderPasses:
+-  - DistortionVectors
+-  - MOTIONVECTORS
+-  m_LockedProperties: 
++  - DepthOnly
++  - ShadowCaster
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+     m_TexEnvs:
+-    - _DistortionVectorMap:
+-        m_Texture: {fileID: 0}
+-        m_Scale: {x: 1, y: 1}
+-        m_Offset: {x: 0, y: 0}
+-    - _EmissiveColorMap:
+-        m_Texture: {fileID: 0}
+-        m_Scale: {x: 1, y: 1}
+-        m_Offset: {x: 0, y: 0}
+-    - _MainTex:
+-        m_Texture: {fileID: 0}
+-        m_Scale: {x: 1, y: 1}
+-        m_Offset: {x: 0, y: 0}
+-    - _UnlitColorMap:
++    - _BaseMap:
+         m_Texture: {fileID: 0}
+         m_Scale: {x: 1, y: 1}
+         m_Offset: {x: 0, y: 0}
+     m_Ints: []
+     m_Floats:
+-    - _AddPrecomputedVelocity: 0
+-    - _AlbedoAffectEmissive: 0
+-    - _AlphaCutoff: 0.5
+-    - _AlphaCutoffEnable: 0
+-    - _AlphaDstBlend: 10
+-    - _AlphaRemapMax: 1
+-    - _AlphaRemapMin: 0
+-    - _AlphaSrcBlend: 1
+-    - _BlendMode: 0
+-    - _CullMode: 0
+-    - _Cutoff: 0.5
+-    - _DistortionBlendMode: 0
+-    - _DistortionBlurBlendMode: 0
+-    - _DistortionBlurDstBlend: 1
+-    - _DistortionBlurRemapMax: 1
+-    - _DistortionBlurRemapMin: 0
+-    - _DistortionBlurScale: 1
+-    - _DistortionBlurSrcBlend: 1
+-    - _DistortionDepthTest: 1
+-    - _DistortionDstBlend: 1
+-    - _DistortionEnable: 0
+-    - _DistortionOnly: 0
+-    - _DistortionScale: 1
+-    - _DistortionSrcBlend: 1
+-    - _DistortionVectorBias: -1
+-    - _DistortionVectorScale: 2
+-    - _DoubleSidedEnable: 1
+-    - _DoubleSidedGIMode: 0
++    - _Surface: 1
++    - _Blend: 0
++    - _Cull: 0
++    - _AlphaClip: 0
++    - _SrcBlend: 5
+     - _DstBlend: 10
+-    - _EmissiveExposureWeight: 1
+-    - _EmissiveIntensity: 1
+-    - _EmissiveIntensityUnit: 0
+-    - _EnableFogOnTransparent: 1
+-    - _IncludeIndirectLighting: 1
+-    - _OpaqueCullMode: 2
+-    - _SrcBlend: 1
+-    - _StencilRef: 0
+-    - _StencilRefDepth: 1
+-    - _StencilRefDistortionVec: 4
+-    - _StencilRefMV: 33
+-    - _StencilWriteMask: 6
+-    - _StencilWriteMaskDepth: 9
+-    - _StencilWriteMaskDistortionVec: 4
+-    - _StencilWriteMaskMV: 43
+-    - _SurfaceType: 1
+-    - _TransparentCullMode: 2
+-    - _TransparentSortPriority: 0
+-    - _TransparentZWrite: 0
+-    - _UseEmissiveIntensity: 0
+-    - _ZTestDepthEqualForOpaque: 4
+-    - _ZTestModeDistortion: 4
+-    - _ZTestTransparent: 4
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 10
+     - _ZWrite: 0
++    - _QueueOffset: 0
+     m_Colors:
+-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+-    - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
+-    - _EmissiveColor: {r: 0, g: 0, b: 0, a: 1}
+-    - _EmissiveColorLDR: {r: 0, g: 0, b: 0, a: 1}
+-    - _UnlitColor: {r: 1, g: 1, b: 1, a: 1}
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+---- !u!114 &4046237281744685026
+-MonoBehaviour:
+-  m_ObjectHideFlags: 11
+-  m_CorrespondingSourceObject: {fileID: 0}
+-  m_PrefabInstance: {fileID: 0}
+-  m_PrefabAsset: {fileID: 0}
+-  m_GameObject: {fileID: 0}
+-  m_Enabled: 1
+-  m_EditorHideFlags: 0
+-  m_Script: {fileID: 11500000, guid: da692e001514ec24dbc4cca1949ff7e8, type: 3}
+-  m_Name: 
+-  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Editor::UnityEditor.Rendering.HighDefinition.AssetVersion
+-  version: 13
+-  hdPluginSubTargetMaterialVersions:
+-    m_Keys: []
+-    m_Values: 
+diff --git a/Assets/Resources/StillWater.mat b/Assets/Resources/StillWater.mat
+new file mode 100644
+index 0000000..941b84f
+--- /dev/null
++++ b/Assets/Resources/StillWater.mat
+@@ -0,0 +1,49 @@
++%YAML 1.1
++%TAG !u! tag:unity3d.com,2011:
++--- !u!21 &2100000
++Material:
++  serializedVersion: 8
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_Name: StillWater
++  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
++  m_Parent: {fileID: 0}
++  m_ModifiedSerializedProperties: 0
++  m_ValidKeywords:
++  - _DETAIL_MULX2
++  m_InvalidKeywords: []
++  m_LightmapFlags: 4
++  m_EnableInstancingVariants: 1
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 2050
++  stringTagMap:
++    RenderType: Opaque
++  disabledShaderPasses: []
++  m_LockedProperties:
++  m_SavedProperties:
++    serializedVersion: 3
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    m_Ints: []
++    m_Floats:
++    - _Surface: 0
++    - _Blend: 0
++    - _Cull: 0
++    - _AlphaClip: 0
++    - _SrcBlend: 1
++    - _DstBlend: 0
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 0
++    - _ZWrite: 1
++    - _QueueOffset: 50
++    - _Metallic: 0
++    - _Smoothness: 0.94
++    m_Colors:
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
++  m_BuildTextureStacks: []
++  m_AllowLocking: 1
+diff --git a/Assets/Resources/StillWater.mat.meta b/Assets/Resources/StillWater.mat.meta
+new file mode 100644
+index 0000000..6476df2
+--- /dev/null
++++ b/Assets/Resources/StillWater.mat.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: fbf86d188ff545b9bbd891e12ef8a409
++NativeFormatImporter:
++  externalObjects: {}
++  mainObjectFileID: 2100000
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Resources/StillWater.shader b/Assets/Resources/StillWater.shader
+deleted file mode 100644
+index f011f60..0000000
+--- a/Assets/Resources/StillWater.shader
++++ /dev/null
+@@ -1,68 +0,0 @@
+-// Pond, river and reservoir: see Bounce/TownWater.hlsl. Opaque in URP, so it takes part in the depth passes.
+-Shader "Amherst/Puffers"
+-{
+-    Properties
+-    {
+-        _Gust("Rain", Float) = 0
+-        // Set by the game's scripts; the sky, sun and haze now come from the scene.
+-        _SkyLayer("Sky, unused", Cube) = "grey" {}
+-        _Grey("Clouds, unused", Float) = 0
+-        _Mist("Visibility, unused", Float) = 0
+-        _Evening("Evening, unused", Float) = 0
+-        _SunVector("Sun, unused", Vector) = (0, 1, 0, 0)
+-    }
+-    SubShader
+-    {
+-        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Geometry+50" "RenderType"="Opaque" }
+-        HLSLINCLUDE
+-        #define SURF_WATER 1
+-        ENDHLSL
+-        Pass
+-        {
+-            Name "UniversalForward"
+-            Tags { "LightMode"="UniversalForward" }
+-            Cull Off
+-            ZWrite On
+-            HLSLPROGRAM
+-            #define TOWN_FORWARD 1
+-            #include_with_pragmas "Assets/Resources/Bounce/TownForward.hlsl"
+-            ENDHLSL
+-        }
+-        Pass
+-        {
+-            Name "ShadowCaster"
+-            Tags { "LightMode"="ShadowCaster" }
+-            Cull Off
+-            ColorMask 0
+-            HLSLPROGRAM
+-            #define TOWN_SHADOW 1
+-            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+-            #include_with_pragmas "Assets/Resources/Bounce/TownUrp.hlsl"
+-            ENDHLSL
+-        }
+-        Pass
+-        {
+-            Name "DepthOnly"
+-            Tags { "LightMode"="DepthOnly" }
+-            Cull Off
+-            ColorMask R
+-            HLSLPROGRAM
+-            #define TOWN_DEPTH 1
+-            #include_with_pragmas "Assets/Resources/Bounce/TownUrp.hlsl"
+-            ENDHLSL
+-        }
+-        Pass
+-        {
+-            Name "DepthNormals"
+-            Tags { "LightMode"="DepthNormals" }
+-            Cull Off
+-            HLSLPROGRAM
+-            #define TOWN_NORMAL 1
+-            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+-            #pragma multi_compile _ _WRITE_SMOOTHNESS
+-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
+-            #include_with_pragmas "Assets/Resources/Bounce/TownUrp.hlsl"
+-            ENDHLSL
+-        }
+-    }
+-}
+diff --git a/Assets/Resources/StillWater.shader.meta b/Assets/Resources/StillWater.shader.meta
+deleted file mode 100644
+index 2205d09..0000000
+--- a/Assets/Resources/StillWater.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: f642f638a7fb94dc2a730c9a6798255e
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/TireShade.mat b/Assets/Resources/TireShade.mat
+index 7decdbb..84e11c5 100644
+--- a/Assets/Resources/TireShade.mat
++++ b/Assets/Resources/TireShade.mat
+@@ -8,23 +8,42 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: TireShade
+-  m_Shader: {fileID: 4800000, guid: 873903845a9ca40cea3c289d0ac9c6d4, type: 3}
++  m_Shader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+-  m_ValidKeywords: []
++  m_ValidKeywords:
++  - _SURFACE_TYPE_TRANSPARENT
+   m_InvalidKeywords: []
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+-  m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
+-  disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 2971
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+-    m_TexEnvs: []
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
+     m_Ints: []
+-    m_Floats: []
+-    m_Colors: []
++    m_Floats:
++    - _Surface: 1
++    - _Blend: 0
++    - _Cull: 0
++    - _AlphaClip: 0
++    - _SrcBlend: 5
++    - _DstBlend: 10
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 10
++    - _ZWrite: 0
++    - _QueueOffset: -29
++    m_Colors:
++    - _BaseColor: {r: 0, g: 0, b: 0, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/TireShade.shader b/Assets/Resources/TireShade.shader
+deleted file mode 100644
+index 2bb467f..0000000
+--- a/Assets/Resources/TireShade.shader
++++ /dev/null
+@@ -1,32 +0,0 @@
+-Shader "Amherst/TireShade" {
+- SubShader {
+-  Tags {"RenderPipeline"="UniversalPipeline" "Queue"="Transparent-29" "RenderType"="Transparent"}
+-  Pass {
+-   Name "Forward"
+-   Tags { "LightMode"="UniversalForwardOnly" }
+-   ZWrite Off ZTest LEqual Cull Off
+-   Blend Zero OneMinusSrcAlpha
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma multi_compile_instancing
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   struct A{float3 p:POSITION;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   struct V{float4 pos:SV_POSITION;float2 local:TEXCOORD0;};
+-   V Vert(A p){
+-     UNITY_SETUP_INSTANCE_ID(p);
+-     V o;o.pos=TransformObjectToHClip(p.p);o.local=p.uv;
+-     return o;
+-   }
+-   float4 Frag(V i):SV_Target {
+-     float2 p=abs(i.local);
+-     float2 q=max(p-float2(.51,.69),0.)*float2(1.1,2.1);
+-     float body=1.-smoothstep(.11,.89,length(q));
+-     float tire=1.-smoothstep(.052,.244,length((p-float2(.849,.595))*float2(1.,1.61)));
+-     return float4(0.,0.,0.,body*.48+tire*.42);
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/TireShade.shader.meta b/Assets/Resources/TireShade.shader.meta
+deleted file mode 100644
+index 4f0ce26..0000000
+--- a/Assets/Resources/TireShade.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 873903845a9ca40cea3c289d0ac9c6d4
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/ValleyDrive.graphicsstate b/Assets/Resources/ValleyDrive.graphicsstate
+index 4902669..d6a5f84 100644
+--- a/Assets/Resources/ValleyDrive.graphicsstate
++++ b/Assets/Resources/ValleyDrive.graphicsstate
+@@ -41,41 +41,6 @@
+                 ]
+             }
+         },
+-        {
+-            "first": {
+-                "serializedVersion": "2",
+-                "Hash": "f72f68a94b5f2c4cf2824a9ac8e8db36"
+-            },
+-            "second": {
+-                "shaderName": "Amherst/TireShade",
+-                "shaderAssetGUID": "873903845a9ca40cea3c289d0ac9c6d4",
+-                "shaderAssetLocalIdentifierInFile": 4800000,
+-                "keywordNames": "",
+-                "subShaderIndex": 0,
+-                "passIndex": 0,
+-                "graphicsStateInfoSet": [
+-                    {
+-                        "vertexLayout": 3633328445689846823,
+-                        "renderPass": 7562088926169900260,
+-                        "renderState": 9782509192249514713,
+-                        "subPassIndex": -1,
+-                        "topology": 0,
+-                        "forceCullMode": -1,
+-                        "shadingRateCombinerPrimitive": 0,
+-                        "shadingRateCombinerFragment": 0,
+-                        "baseShadingRate": 0,
+-                        "depthBias": 0.0,
+-                        "slopeDepthBias": 0.0,
+-                        "userBackface": false,
+-                        "appBackface": false,
+-                        "wireframe": false,
+-                        "invertProjectionMatrix": true,
+-                        "unfilterableTextureBindings": 0,
+-                        "nonfilteringSamplerBindings": 0
+-                    }
+-                ]
+-            }
+-        },
+         {
+             "first": {
+                 "serializedVersion": "2",
+@@ -496,41 +461,6 @@
+                 "graphicsStateInfoSet": []
+             }
+         },
+-        {
+-            "first": {
+-                "serializedVersion": "2",
+-                "Hash": "a6907fe7810b76c8da612b549210e6f0"
+-            },
+-            "second": {
+-                "shaderName": "Amherst/FieldWire",
+-                "shaderAssetGUID": "2da866d152970443490ff2282c7eaf99",
+-                "shaderAssetLocalIdentifierInFile": 4800000,
+-                "keywordNames": "",
+-                "subShaderIndex": 0,
+-                "passIndex": 0,
+-                "graphicsStateInfoSet": [
+-                    {
+-                        "vertexLayout": 3633328445689846823,
+-                        "renderPass": 7562088926169900260,
+-                        "renderState": 9782509192249514713,
+-                        "subPassIndex": -1,
+-                        "topology": 0,
+-                        "forceCullMode": -1,
+-                        "shadingRateCombinerPrimitive": 0,
+-                        "shadingRateCombinerFragment": 0,
+-                        "baseShadingRate": 0,
+-                        "depthBias": 0.0,
+-                        "slopeDepthBias": 0.0,
+-                        "userBackface": false,
+-                        "appBackface": false,
+-                        "wireframe": false,
+-                        "invertProjectionMatrix": true,
+-                        "unfilterableTextureBindings": 0,
+-                        "nonfilteringSamplerBindings": 0
+-                    }
+-                ]
+-            }
+-        },
+         {
+             "first": {
+                 "serializedVersion": "2",
+@@ -952,60 +882,6 @@
+                 ]
+             }
+         },
+-        {
+-            "first": {
+-                "serializedVersion": "2",
+-                "Hash": "09ab073fa382a9a595d5765f2e01eb15"
+-            },
+-            "second": {
+-                "shaderName": "Amherst/Puffers",
+-                "shaderAssetGUID": "f642f638a7fb94dc2a730c9a6798255e",
+-                "shaderAssetLocalIdentifierInFile": 4800000,
+-                "keywordNames": "",
+-                "subShaderIndex": 0,
+-                "passIndex": 0,
+-                "graphicsStateInfoSet": [
+-                    {
+-                        "vertexLayout": 2678698996222534488,
+-                        "renderPass": 7562088926169900260,
+-                        "renderState": 14693167734986563443,
+-                        "subPassIndex": -1,
+-                        "topology": 0,
+-                        "forceCullMode": -1,
+-                        "shadingRateCombinerPrimitive": 0,
+-                        "shadingRateCombinerFragment": 0,
+-                        "baseShadingRate": 0,
+-                        "depthBias": 0.0,
+-                        "slopeDepthBias": 0.0,
+-                        "userBackface": false,
+-                        "appBackface": false,
+-                        "wireframe": false,
+-                        "invertProjectionMatrix": true,
+-                        "unfilterableTextureBindings": 0,
+-                        "nonfilteringSamplerBindings": 0
+-                    },
+-                    {
+-                        "vertexLayout": 1433109904469103815,
+-                        "renderPass": 7562088926169900260,
+-                        "renderState": 14693167734986563443,
+-                        "subPassIndex": -1,
+-                        "topology": 0,
+-                        "forceCullMode": -1,
+-                        "shadingRateCombinerPrimitive": 0,
+-                        "shadingRateCombinerFragment": 0,
+-                        "baseShadingRate": 0,
+-                        "depthBias": 0.0,
+-                        "slopeDepthBias": 0.0,
+-                        "userBackface": false,
+-                        "appBackface": false,
+-                        "wireframe": false,
+-                        "invertProjectionMatrix": true,
+-                        "unfilterableTextureBindings": 0,
+-                        "nonfilteringSamplerBindings": 0
+-                    }
+-                ]
+-            }
+-        },
+         {
+             "first": {
+                 "serializedVersion": "2",
+@@ -2437,41 +2313,6 @@
+                     }
+                 ]
+             }
+-        },
+-        {
+-            "first": {
+-                "serializedVersion": "2",
+-                "Hash": "fdbfa172d782721bc84d47711f5e2ba8"
+-            },
+-            "second": {
+-                "shaderName": "Amherst/TireShade",
+-                "shaderAssetGUID": "873903845a9ca40cea3c289d0ac9c6d4",
+-                "shaderAssetLocalIdentifierInFile": 4800000,
+-                "keywordNames": "INSTANCING_ON",
+-                "subShaderIndex": 0,
+-                "passIndex": 0,
+-                "graphicsStateInfoSet": [
+-                    {
+-                        "vertexLayout": 1433109904469103815,
+-                        "renderPass": 7562088926169900260,
+-                        "renderState": 9782509192249514713,
+-                        "subPassIndex": -1,
+-                        "topology": 0,
+-                        "forceCullMode": -1,
+-                        "shadingRateCombinerPrimitive": 0,
+-                        "shadingRateCombinerFragment": 0,
+-                        "baseShadingRate": 0,
+-                        "depthBias": 0.0,
+-                        "slopeDepthBias": 0.0,
+-                        "userBackface": false,
+-                        "appBackface": false,
+-                        "wireframe": false,
+-                        "invertProjectionMatrix": true,
+-                        "unfilterableTextureBindings": 0,
+-                        "nonfilteringSamplerBindings": 0
+-                    }
+-                ]
+-            }
+         }
+     ],
+     "m_VertexLayoutInfoMap": [
+diff --git a/REPORT-effects.md b/REPORT-effects.md
+new file mode 100644
+index 0000000..57aa8e9
+--- /dev/null
++++ b/REPORT-effects.md
+@@ -0,0 +1,20 @@
++# Native effects
++
++Unity 6000.7, URP 17.7. The material templates remain in Resources. Existing material paths and GUIDs are unchanged.
++
++| Surface | Unity shader | Visual and runtime changes |
++| --- | --- | --- |
++| Puffers (StillWater) | Lit, opaque, double-sided | Pond depth colours and scrolling detail normals with stronger ripples in rain. Open water uses a deep tint. Unity reflections replace the tree reflection model. Individual rain rings are gone and the spillway edge now follows the mesh. |
++| Drive10Puff | Particles/Unlit, alpha | Smoke, dust and spray keep their motion, size, tint and distance fade. Each card rotates a baked noise pattern instead of animating noise per pixel. |
++| Drive10Skid | Particles/Unlit, multiply | Tinted marks still darken and fade from 60 to 150 seconds. Tread repeats every four metres. The existing surface lift remains without shader depth bias. |
++| CarLampGlow | Particles/Unlit, additive | Camera-facing cards retain direction, minimum size, pull and fog attenuation, including crash hazards. |
++| CarLampPool | Particles/Unlit, multiply | A multiplier above white brightens road detail through beam and tail masks. Slices follow the existing road and bridge samples. Fog is sampled at each slice centre. |
++| NightGlow | Particles/Unlit, additive | Separate batches draw camera-facing halos and sloped pools. Shop and porch halos use the same falloff. |
++| HomeSpill | Particles/Unlit, additive | Wall and terrain-aligned soft patches approximate the depth projection and reflected gain. These can cross edges or miss steps and raised porches. |
++| TireShade and FieldWire | Unlit, alpha | Black masks retain the contact shadow and diamond mesh. Mip filtering replaces analytic wire coverage. |
++| FolkTint | Lit, opaque and cutout | CPU tinting preserves clothing regions, hair, skin and facial details. A separate hair template keeps the cutout variant. Smoothness is uniform per material. |
++| Unlit, UnlitTransparent and UnlitAdditive | Unlit | Opaque, alpha and additive templates use the native base colour and texture properties. |
++
++Checked shader GUIDs, properties, keywords and blend factors against Unity Graphics 6000.7/staging. Removed four obsolete Metal warm-up entries. No new Metal capture was possible. Static checks covered C# syntax, material data, retired GUIDs and patch application.
++
++Unity was unavailable. Compilation, player variant retention and visual parity remain unverified. Check the spillway in rain, contact shadows, skids and beams on slopes, and porch edges at dusk. Profile the startup atlas conversion and per-frame mesh uploads on target hardware.
