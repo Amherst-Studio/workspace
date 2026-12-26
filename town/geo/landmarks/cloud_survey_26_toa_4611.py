@@ -8,7 +8,7 @@ from shapely.geometry import box
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cloud_survey_26_common import house
-from old_campus_common import bx, face, turned, uv
+from old_campus_common import bx, face, q, turned, uv
 
 NAME = 'cloud_survey_26_toa_4611'
 IDS = ['toa-4611']
@@ -44,10 +44,12 @@ OPENINGS = {
     3: ((2.55,1.23,.84,2.06,'window'),),
     6: ((1.9,1.36,.83,2.03,'window'),),
     8: ((1.7,1.11,.82,2.02,'window'),),
-    10: ((2.0,1.72,.21,2.31,'entry'),),
-    12: ((1.85,1.08,.82,2.02,'window'),),
-    13: ((3.0,1.40,.85,2.07,'window'),(3.0,1.31,3.11,4.28,'window')),
-    14: ((2.9,1.4,.83,2.07,'window'),(6.4,1.07,.18,2.28,'entry'),
+    10: ((2.0,1.52,.21,2.31,'entry'),),
+    12: ((1.85,1.02,.72,2.12,'window'),),
+    13: ((1.38,.96,.78,2.18,'window'),(3.78,.96,.78,2.18,'window'),
+         (3.36,1.13,3.11,4.43,'window')),
+    14: ((1.57,1.02,.79,2.19,'window'),(3.79,1.02,.79,2.19,'window'),
+         (6.4,1.11,.18,2.28,'entry'),
          (10.25,2.55,-.10,2.07,'garage'),(13.41,2.55,-.10,2.07,'garage')),
     15: ((3.4,1.2,.81,2.03,'window'),),
     16: ((2.6,1.19,.83,2.04,'window'),),
@@ -59,19 +61,35 @@ OPENINGS = {
 def draw(m, b, lod, pieces):
     ring = uv(b['ring'], ANGLE)
     house(m, ring, SECTIONS, GRADES, OPENINGS,
-          ('#ded4c1','#f1e9dc','#91867a'), lod, eaves=.32)
+          ('#f1e8d5','#fffaf0','#91867a'), lod, eaves=.32,
+          fronts={13: ('open', '#60506a'), 14: ('open', '#60506a')})
+
+    def gable_sash(f, length):
+        for x in (3.55, 7.35):
+            a, b, low, high = x-.49, x+.49, 3.85, 5.23
+            q(f, a, b, low, high, .023, '#435057', 'glass')
+            if lod:
+                continue
+            trim = '#fffaf0'
+            for left, right in ((a-.085,a+.065),(b-.065,b+.085)):
+                bx(f, left, right, 0, .071, low-.05, high+.08, trim, 'wood')
+            bx(f, a+.065, b-.065, 0, .071, high-.06, high+.08, trim, 'wood')
+            bx(f, a+.065, b-.065, 0, .058, low-.06, low+.065, trim, 'wood')
+            bx(f, a+.065, b-.065, .021, .056, 4.52, 4.58, trim, 'wood')
+    face(m, ring[14], ring[15], gable_sash)
+
     if not lod:
         def canopy(f, length):
             outline = [(5.59,-.76,2.44),(7.21,-.76,2.44),
                        (7.21,0,2.72),(5.59,0,2.72)]
             f.poly(outline, 'roof_asphalt', '#91867a')
             lower = [(x,y,z-.11) for x,y,z in outline]
-            f.poly(lower[::-1], 'wood', '#f1e9dc')
+            f.poly(lower[::-1], 'wood', '#fffaf0')
             for index in range(3):
                 f.poly([lower[index],lower[index+1],outline[index+1],outline[index]],
-                       'wood', '#f1e9dc')
+                       'wood', '#fffaf0')
             for x in (5.77,7.02):
-                bx(f,x-.04,x+.04,0,.34,2.21,2.40,'#f1e9dc','wood')
+                bx(f,x-.04,x+.04,0,.34,2.21,2.40,'#fffaf0','wood')
         face(m, ring[14], ring[15], canopy)
 
 
