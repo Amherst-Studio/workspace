@@ -1,0 +1,394 @@
+diff --git a/Assets/Amherst/Neighborhood.cs b/Assets/Amherst/Neighborhood.cs
+index 11dbf1b..8cda44d 100644
+--- a/Assets/Amherst/Neighborhood.cs
++++ b/Assets/Amherst/Neighborhood.cs
+@@ -332,6 +332,7 @@ namespace Amherst
+         }
+         public void Initialize(WorldData geo)
+         {
++            StreetDecalInit();
+             InitStream();Data=geo;FabricInit();HomesInit();lake=new Material(Resources.Load<Material>("Fx/StillWater"));Plants();InitHorizon();ReservoirSurfaces();
+             signIndex=Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string,int>>(Resources.Load<TextAsset>("streetSignsIndex").text);
+             enamel=Lit(Resources.Load<Texture2D>("streetSigns"),.27f);
+diff --git a/Assets/Amherst/Streaming.cs b/Assets/Amherst/Streaming.cs
+index 8a40e64..c9f2e84 100644
+--- a/Assets/Amherst/Streaming.cs
++++ b/Assets/Amherst/Streaming.cs
+@@ -268,6 +268,7 @@ namespace Amherst {
+                 b.upload.Collect(b);
+             }
+             data.IndexRoads(tile);
++            if(streetDecalMaterials!=null)StreetDecalPlan(data,tile,points);
+             tile.bank=ShoreProfile(origin);
+             PrepareStand(tile,origin);
+             tile.roadside=ProjectWayside(cell);
+diff --git a/Assets/Amherst/StreetDecals.cs b/Assets/Amherst/StreetDecals.cs
+new file mode 100644
+index 0000000..a4ddce0
+--- /dev/null
++++ b/Assets/Amherst/StreetDecals.cs
+@@ -0,0 +1,224 @@
++using System.Collections.Generic;
++using UnityEngine;
++using UnityEngine.Rendering.Universal;
++
++namespace Amherst {
++    public sealed partial class Neighborhood {
++        internal sealed class StreetMark {
++            internal Vector2 map;
++            internal Vector3 position,size;
++            internal Quaternion rotation;
++            internal int kind;
++            internal float distance;
++            internal DecalProjector projector;
++            internal bool wanted;
++        }
++
++        Material[] streetDecalMaterials;
++        readonly Stack<DecalProjector> streetDecalFree=new();
++        List<StreetMark> streetDecalNear=new(128),streetDecalLive=new(128);
++        Vector2 streetDecalLast;
++        bool streetDecalDirty=true;
++
++        void StreetDecalInit(){
++            if(Valley.Off("decals")||Valley.Off(Valley.Sys.Roadwear))return;
++            var materials=new Material[5];
++            for(int i=0;i<materials.Length;i++){
++                materials[i]=Resources.Load<Material>("StreetWear"+i);
++                if(!materials[i]){
++                    Debug.LogWarning("AMHERST decals missing: run Amherst/URP settings");
++                    return;
++                }
++            }
++            // Load once on the main thread. Workers read only the immutable records and cell index.
++            Lots10Data();
++            streetDecalMaterials=materials;
++        }
++
++        // Tile worker, before the paint and terrain buffers go back to streaming.
++        // Draw all random numbers before testing a site so an edit stays local.
++        void StreetDecalPlan(WorldData data,WorldData.Tile tile,Vector3[] terrain){
++            if(tile.pixels==null)return;
++            var origin=WorldData.Origin(tile.cell);
++            var rng=new System.Random(unchecked(71317^tile.cell.x*73856093^tile.cell.y*19349663));
++            float Roll()=>(float)rng.NextDouble();
++            for(int y=0;y<24;y++)for(int x=0;x<24;x++){
++                var local=new Vector2(x*6+1+4*Roll(),y*6+1+4*Roll());
++                var p=origin+local;
++                int kind=rng.Next(5);
++                float scale=.75f+.55f*Roll(),turn=Roll();
++                var span=kind switch {
++                    0=>new Vector2(1.45f,1.1f),1=>new Vector2(.82f,.94f),
++                    2=>new Vector2(.94f,1.92f),3=>new Vector2(.55f,2.35f),
++                    _=>new Vector2(1.26f,1.78f)
++                };
++                span*=scale;
++                float radius=span.magnitude*.5f+.16f;
++                if(!StreetDecalPaved(tile,local,radius))continue;
++                var road=data.Nearest(tile,p);
++                float gap=road.distance-road.width;
++                if(Mathf.Abs(gap)<radius+.4f||data.spans.At(p)!=null)continue;
++                if(StreetDecalBlocked(tile,p,radius))continue;
++                if(lots10!=null&&StreetDecalLot(lots10,p,radius))continue;
++                float yaw=gap<0&&kind>=3?road.heading*Mathf.Rad2Deg+12*turn-6:360*turn;
++
++                // Same 3 m split and diagonal as DecodePaint. Project down the
++                // face normal, with just 2 cm of reach either side of the road.
++                int i=(int)(local.x/3),j=(int)(local.y/3),k=i+j*49;
++                bool upper=local.x+local.y-3*(i+j)>3;
++                Vector3 a=terrain[k+1],b=terrain[k+49],c=terrain[k+(upper?50:0)];
++                var normal=Vector3.Cross(a-c,b-c).normalized;
++                if(upper)normal=-normal;
++                if(normal.y<.97f)continue;
++                float height=c.y-((p.x-c.x)*normal.x+(-p.y-c.z)*normal.z)/normal.y;
++                var rotation=Quaternion.FromToRotation(Vector3.up,normal)*Quaternion.Euler(0,yaw,0)*Quaternion.Euler(90,0,0);
++                tile.streetMarks??=new List<StreetMark>();
++                tile.streetMarks.Add(new StreetMark{map=p,kind=kind,
++                    position=new Vector3(p.x,height,-p.y),rotation=rotation,size=new Vector3(span.x,span.y,.04f)});
++            }
++        }
++
++        // Cover the enclosing square plus the bilinear sampling border. In
++        // GroundMix the authoritative survey overrides the old asphalt raster.
++        static bool StreetDecalPaved(WorldData.Tile tile,Vector2 local,float radius){
++            float pad=radius+.36f;
++            int x0=Mathf.FloorToInt((local.x-pad)*2),x1=Mathf.FloorToInt((local.x+pad)*2);
++            int y0=Mathf.FloorToInt((local.y-pad)*2),y1=Mathf.FloorToInt((local.y+pad)*2);
++            if(x0<0||y0<0||x1>=WorldData.Pixels||y1>=WorldData.Pixels)return false;
++            var walk=tile.walkField;var ground=tile.ground;var lot=tile.aprons;var rgb=tile.pixels;
++            for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){
++                int k=4*((y+1)*Aprons.Side+x+1);
++                if(walk!=null&&(walk[k]>32||walk[k+1]>32||walk[k+2]>=65||walk[k+3]>=65))return false;
++                if(ground!=null&&ground[k+3]>110){
++                    if(ground[k+3]<145||ground[k]<146||ground[k+1]>105||ground[k+2]>105)return false;
++                    continue;
++                }
++                if(lot!=null&&(lot[k]>168||lot[k+2]>95||lot[k+3]>95))return false;
++                int at=4*(y*WorldData.Pixels+x);
++                bool asphalt=rgb[at]>=79&&rgb[at]<=89&&rgb[at+1]==86&&rgb[at+2]==101;
++                if(!asphalt&&(lot==null||lot[k]<105&&lot[k+1]<160))return false;
++            }
++            return true;
++        }
++
++        static bool StreetDecalBlocked(WorldData.Tile tile,Vector2 p,float radius){
++            foreach(var house in tile.houses)if(house.Contains(p,radius,true))return true;
++            if(tile.solid8!=null)foreach(var wall in tile.solid8)
++                if(StreetDecalTouches(p,wall.a,wall.b,radius))return true;
++            var paint=tile.paint;
++            if(paint==null)return false;
++            Vector2 Map(int i)=>new Vector2(paint.p[i].x,-paint.p[i].z);
++            float Side(Vector2 a,Vector2 b)=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
++            for(int i=0;i<paint.count;i+=3){
++                var a=Map(i);var b=Map(i+1);var c=Map(i+2);
++                if(a.x<p.x-radius&&b.x<p.x-radius&&c.x<p.x-radius||
++                   a.x>p.x+radius&&b.x>p.x+radius&&c.x>p.x+radius||
++                   a.y<p.y-radius&&b.y<p.y-radius&&c.y<p.y-radius||
++                   a.y>p.y+radius&&b.y>p.y+radius&&c.y>p.y+radius)continue;
++                if(StreetDecalTouches(p,a,b,radius)||StreetDecalTouches(p,b,c,radius)||StreetDecalTouches(p,c,a,radius))return true;
++                float u=Side(a,b),v=Side(b,c),w=Side(c,a);
++                if(u>0&&v>0&&w>0||u<0&&v<0&&w<0)return true;
++            }
++            return false;
++        }
++
++        static bool StreetDecalTouches(Vector2 p,Vector2 a,Vector2 b,float radius){
++            var ab=b-a;
++            float t=Mathf.Clamp01(Vector2.Dot(p-a,ab)/Mathf.Max(.000001f,ab.sqrMagnitude));
++            return (p-a-t*ab).sqrMagnitude<=radius*radius;
++        }
++
++        // Use the renderer's 48 m bins. The largest island is 10.5 by 2.25 m.
++        static bool StreetDecalLot(Lots10 lots,Vector2 p,float radius){
++            var reachToCenter=Vector2.one*(radius+6);
++            var lo=Lots10.At(p-reachToCenter);var hi=Lots10.At(p+reachToCenter);
++            for(int y=lo.y;y<=hi.y;y++)for(int x=lo.x;x<=hi.x;x++){
++                if(!lots.tiles.TryGetValue(new Vector2Int(x,y),out var ids))continue;
++                foreach(int id in ids){
++                    var r=lots.records[id];
++                    if(r.kind==Lots10.Kind.Car)continue;
++                    var d=p-r.p;
++                    float margin=radius+.24f;
++                    float length,width;
++                    switch(r.kind){
++                        case Lots10.Kind.Island: // Lots10Mesh.Outline takes half-width along u.
++                        case Lots10.Kind.Corral:
++                            length=r.c*.5f;width=r.b*.5f;break;
++                        case Lots10.Kind.Wheel:
++                        case Lots10.Kind.Line:
++                        case Lots10.Kind.Arrow:
++                        case Lots10.Kind.StopBar:
++                            length=r.b*.5f;width=r.c*.5f;break;
++                        case Lots10.Kind.Seal:length=r.b*.5f;width=.46f;break;
++                        case Lots10.Kind.Access:length=width=.6f;break;
++                        default:length=width=1.1f;break;
++                    }
++                    float reach=length+width+2*margin;
++                    if(d.sqrMagnitude>reach*reach)continue;
++                    var u=Lots10.U(r.a);
++                    if(Mathf.Abs(Vector2.Dot(d,u))<=length+margin&&Mathf.Abs(d.x*u.y-d.y*u.x)<=width+margin)return true;
++                }
++            }
++            return false;
++        }
++
++        partial void RoadwearBlockAttached(Block block){
++            if(block.tile.streetMarks!=null)streetDecalDirty=true;
++        }
++
++        void StreetDecalReturn(StreetMark mark){
++            if(!mark.projector)return;
++            mark.projector.gameObject.SetActive(false);
++            streetDecalFree.Push(mark.projector);
++            mark.projector=null;
++        }
++
++        partial void RoadwearBlockRetired(Block block){
++            if(block.tile.streetMarks==null)return;
++            foreach(var mark in block.tile.streetMarks)StreetDecalReturn(mark);
++            streetDecalDirty=true;
++        }
++
++        partial void RoadwearDraw(Camera cam){
++            var player=Valley.PlayerMap;
++            if(streetDecalMaterials==null||!streetDecalDirty&&(player-streetDecalLast).sqrMagnitude<16)return;
++            streetDecalDirty=false;
++            streetDecalLast=player;
++            streetDecalNear.Clear();
++            var center=WorldData.Cell(player);
++            for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
++                if(!active.TryGetValue(center+new Vector2Int(x,y),out var block)||block.tile.streetMarks==null)continue;
++                foreach(var mark in block.tile.streetMarks){
++                    mark.distance=(mark.map-player).sqrMagnitude;
++                    if(mark.distance<46*46)streetDecalNear.Add(mark);
++                }
++            }
++            streetDecalNear.Sort((a,b)=>a.distance.CompareTo(b.distance));
++            const int limit=96;
++            if(streetDecalNear.Count>limit)streetDecalNear.RemoveRange(limit,streetDecalNear.Count-limit);
++            foreach(var mark in streetDecalLive)mark.wanted=false;
++            foreach(var mark in streetDecalNear)mark.wanted=true;
++            foreach(var mark in streetDecalLive)if(!mark.wanted)StreetDecalReturn(mark);
++            (streetDecalLive,streetDecalNear)=(streetDecalNear,streetDecalLive);
++            streetDecalNear.Clear();
++            foreach(var mark in streetDecalLive){
++                if(mark.projector)continue;
++                if(streetDecalFree.Count==0){
++                    var go=new GameObject("Street wear");
++                    go.SetActive(false);
++                    go.transform.SetParent(transform,false);
++                    var projector=go.AddComponent<DecalProjector>();
++                    projector.pivot=Vector3.zero;
++                    projector.drawDistance=40;
++                    projector.fadeScale=.7f;
++                    streetDecalFree.Push(projector);
++                }
++                var decal=mark.projector=streetDecalFree.Pop();
++                decal.material=streetDecalMaterials[mark.kind];
++                decal.size=mark.size;
++                decal.transform.SetPositionAndRotation(mark.position,mark.rotation);
++                decal.gameObject.SetActive(true);
++            }
++        }
++    }
++}
+diff --git a/Assets/Amherst/StreetDecals.cs.meta b/Assets/Amherst/StreetDecals.cs.meta
+new file mode 100644
+index 0000000..161727a
+--- /dev/null
++++ b/Assets/Amherst/StreetDecals.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: d949c5cbb578450d9c33888f2a1c4981
+diff --git a/Assets/Amherst/WorldData.cs b/Assets/Amherst/WorldData.cs
+index a4c0516..d6d09e8 100644
+--- a/Assets/Amherst/WorldData.cs
++++ b/Assets/Amherst/WorldData.cs
+@@ -68,6 +68,7 @@ namespace Amherst
+             public Vector2Int cell;
+             public byte[] pixels;
+             internal Neighborhood.PaintData paint;
++            internal List<Neighborhood.StreetMark> streetMarks;
+             internal Neighborhood.ReadBuffers scratch;
+             internal Neighborhood.WaysidePart[] roadside;
+             internal Vector2[] bank;
+diff --git a/Assets/Editor/Town/StreetDecalAssets.cs b/Assets/Editor/Town/StreetDecalAssets.cs
+new file mode 100644
+index 0000000..a8e5d08
+--- /dev/null
++++ b/Assets/Editor/Town/StreetDecalAssets.cs
+@@ -0,0 +1,76 @@
++using System;
++using System.Linq;
++using UnityEditor;
++using UnityEngine;
++
++namespace Amherst.Town {
++    static class StreetDecalAssets {
++        const int Side=128;
++        // Called by BuildAmherst.Ready through UrpSetup.Apply, also for editor comparisons.
++        internal static void Bake(){
++            var source=AssetDatabase.LoadAssetAtPath<Material>(
++                "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Decal.mat");
++            if(!source||!source.HasProperty("Base_Map")||!source.HasProperty("Normal_Blend"))
++                throw new InvalidOperationException("Expected the URP 17.7 Decal graph");
++            for(int kind=0;kind<5;kind++){
++                string name="StreetWear"+kind,path="Assets/Resources/"+name+".mat";
++                var mat=AssetDatabase.LoadAssetAtPath<Material>(path);
++                if(!mat){
++                    mat=new Material(source){name=name};
++                    AssetDatabase.CreateAsset(mat,path);
++                }
++                var map=AssetDatabase.LoadAllAssetsAtPath(path).OfType<Texture2D>().FirstOrDefault();
++                if(!map){
++                    map=new Texture2D(Side,Side,TextureFormat.RGBA32,true,false){
++                        name=name,wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};
++                    AssetDatabase.AddObjectToAsset(map,mat);
++                }
++                var pixels=new Color32[Side*Side];
++                var random=new System.Random(871+kind);
++                for(int y=0;y<Side;y++)for(int x=0;x<Side;x++)
++                    pixels[y*Side+x]=Ink(kind,(x+.5f)/64-1,(y+.5f)/64-1,(float)random.NextDouble());
++                map.SetPixels32(pixels);
++                map.Apply();
++                mat.SetTexture("Base_Map",map);
++                mat.SetFloat("Normal_Blend",0);
++                mat.enableInstancing=true;
++                EditorUtility.SetDirty(map);
++                EditorUtility.SetDirty(mat);
++            }
++        }
++
++        static Color Ink(int kind,float x,float y,float grit){
++            float rough=Mathf.PerlinNoise(4+x*6,5+y*6)-.5f;
++            float warp=Mathf.PerlinNoise(7+x*2,2+y*2)-.5f;
++            float edge=Mathf.Clamp01((.97f-Mathf.Max(Mathf.Abs(x),Mathf.Abs(y)))*9);
++            float radius=Mathf.Sqrt(x*x+y*y)+.47f*warp+.22f*rough;
++            float a;
++            Color ink;
++            if(kind==0){ // diffuse rust and dust
++                ink=new Color(.28f,.19f,.13f);
++                a=.38f*Mathf.Clamp01((.86f-radius)*2)*(.75f+rough);
++            }else if(kind==1){ // pooled oil with satellite drops
++                ink=new Color(.065f,.067f,.082f);
++                float d=Mathf.Min(radius-.52f,new Vector2(x-.62f,y+.35f).magnitude-.11f,
++                    new Vector2(x+.22f,y-.71f).magnitude-.065f);
++                a=.53f*Mathf.Clamp01(.6f-d*18)+.16f*Mathf.Clamp01(1-radius);
++            }else if(kind<4){ // branching fracture or a wider run of sealant
++                ink=new Color(.06f,.055f,.05f);
++                float line=x-.63f*(Mathf.PerlinNoise(3,5+y*3)-.5f)-.15f*rough;
++                float d=Mathf.Abs(line);
++                if(kind==2){
++                    float fork=Mathf.Abs(y+.2f-.65f*x+.18f*rough);
++                    if(line>0)d=Mathf.Min(d,fork*1.5f+.02f*x);
++                }
++                a=.77f*Mathf.Clamp01(((kind==2?.033f:.112f)-d)*43);
++            }else{ // saw-cut repair with a ragged tar border
++                float d=Mathf.Max(Mathf.Abs(x+.08f*y),Mathf.Abs(y))+.095f*rough+.035f*grit;
++                ink=d>.72f?new Color(.09f,.08f,.075f):new Color(.22f,.228f,.24f);
++                a=Mathf.Clamp01((.8f-d)*44)*(d>.72f?.61f:.41f+rough*.14f);
++            }
++            ink*=.82f+.36f*grit;
++            ink.a=a*edge*(.75f+.25f*grit);
++            return ink;
++        }
++    }
++}
+diff --git a/Assets/Editor/Town/StreetDecalAssets.cs.meta b/Assets/Editor/Town/StreetDecalAssets.cs.meta
+new file mode 100644
+index 0000000..7ca6abb
+--- /dev/null
++++ b/Assets/Editor/Town/StreetDecalAssets.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: abf9cab4c1964d15a71a6328752d4852
+diff --git a/Assets/Editor/Town/UrpSetup.cs b/Assets/Editor/Town/UrpSetup.cs
+index a9cce7f..80fc8c7 100644
+--- a/Assets/Editor/Town/UrpSetup.cs
++++ b/Assets/Editor/Town/UrpSetup.cs
+@@ -38,6 +38,16 @@ namespace Amherst.Town
+             }
+             data.renderingMode=RenderingMode.ForwardPlus;
+             Feature<SurfaceCacheGIRendererFeature>(data,"Surface Cache");Feature<ScreenSpaceReflectionRendererFeature>(data,"Screen Space Reflection");
++            Feature<DecalRendererFeature>(data,"Street decals");
++            var decals=data.rendererFeatures.OfType<DecalRendererFeature>().First();
++            // Forward+ on tile GPUs: avoid DBuffer and the depth-normal prepass.
++            var settings=new SerializedObject(decals);
++            Set(settings,"m_Settings.technique",p=>p.enumValueIndex=Array.IndexOf(p.enumNames,"ScreenSpace"));
++            Set(settings,"m_Settings.screenSpaceSettings.normalBlend",p=>p.enumValueIndex=Array.IndexOf(p.enumNames,"Low"));
++            Set(settings,"m_Settings.decalLayers",p=>p.boolValue=false);
++            settings.ApplyModifiedPropertiesWithoutUndo();
++            decals.SetActive(true);
++            StreetDecalAssets.Bake();
+             var pipe=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipePath);
+             if(!pipe){pipe=UniversalRenderPipelineAsset.Create(data);AssetDatabase.CreateAsset(pipe,PipePath);}
+             pipe.supportsHDR=true;pipe.msaaSampleCount=1;pipe.useSRPBatcher=true;pipe.supportsCameraDepthTexture=true;
+@@ -50,7 +60,7 @@ namespace Amherst.Town
+             typeof(UniversalRenderPipeline).Assembly.GetType("UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings")
+                 .GetMethod("Ensure",BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public).Invoke(null,new object[]{true});
+             AssetDatabase.SaveAssets();
+-            bool ok=GraphicsSettings.defaultRenderPipeline==pipe&&data.renderingMode==RenderingMode.ForwardPlus&&pipe.gpuResidentDrawerMode==GPUResidentDrawerMode.InstancedDrawing
++            bool ok=decals.isActive&&GraphicsSettings.defaultRenderPipeline==pipe&&data.renderingMode==RenderingMode.ForwardPlus&&pipe.gpuResidentDrawerMode==GPUResidentDrawerMode.InstancedDrawing
+                 &&EditorGraphicsSettings.batchRendererGroupShaderStrippingMode==BatchRendererGroupStrippingMode.KeepAll&&data.rendererFeatures.OfType<SurfaceCacheGIRendererFeature>().Any()
+                 &&data.rendererFeatures.OfType<ScreenSpaceReflectionRendererFeature>().Any();
+             Debug.Log($"AMHERST setup {(ok?"Succeeded":"INCOMPLETE")}: {pipe.name}, {data.renderingMode}, drawer {pipe.gpuResidentDrawerMode}, variants {EditorGraphicsSettings.batchRendererGroupShaderStrippingMode}, buffers {EditorGraphicsSettings.defaultMeshBufferTarget}, features {string.Join(", ",data.rendererFeatures.Select(f=>f.GetType().Name))}");
