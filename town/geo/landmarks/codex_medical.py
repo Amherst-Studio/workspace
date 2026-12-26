@@ -15,7 +15,7 @@ from old_campus_common import uv
 NAME = 'codex_medical'
 IDS = ['toa-16181']
 WALL = ('#997865','#a27f6c','#977765')
-BAND, FRAME, ROOF = '#c5b6a2', '#49484a', '#747879'
+BAND, FRAME, ROOF = '#c5b6a2', '#49484a', '#7e8484'
 
 
 def draw(m, b, lod, pieces):
@@ -50,6 +50,29 @@ def draw(m, b, lod, pieces):
             wall(f,L,-1.4,7.66,WALL[j%3],ops,lod,'brick')
             bx(f,0,L,-.11,.09,7.55,7.83,BAND,'metal')
             if not lod:
+
+                # Deep bronze stops, drip caps and low-profile door hardware.
+                for o in ops:
+                    a,c,z,h = (o[k] for k in ('x0','x1','z0','z1'))
+                    if z>3: continue
+                    for x in (a-.012,c-.053):
+                        bx(f,x,x+.065,-.14,.035,z+.015,h-.008,FRAME,'metal',skip='')
+                    bx(f,a-.11,c+.11,.002,.092,h,h+.085,BAND,'stone')
+                    if not o.get('door'):
+                        bx(f,a+.066,c-.066,-.15,.015,h-.071,h-.009,FRAME,'metal')
+                        continue
+                    bx(f,a+.01,c-.01,-.37,.09,z-.012,z+.027,'#9d998c','metal',skip='')
+                    leaves = 2 if c-a>1.6 else 1
+                    for x in bays(c-a,leaves):
+                        x += a
+                        bx(f,x-.2,x+.2,-.346,-.25,h-.15,h-.064,'#797874','metal',skip='')
+                        bx(f,x-.36,x+.36,-.344,-.335,z+.04,z+.23,'#766f65','metal')
+                    if j==12:
+                        bx(f,c+.14,c+.31,.01,.09,1.11,1.39,FRAME,'metal')
+                        bx(f,c+.17,c+.28,.09,.11,1.18,1.31,'#a9b2ad','metal')
+                        bx(f,a-.31,a-.12,.01,.08,1.03,1.27,'#93948c','metal')
+                        f.tube((a-.215,-.08,1.15),(a-.215,-.114,1.15),.074,
+                               slot='metal',color='#426184')
                 bx(f,0,L,0,.065,3.18,3.39,BAND,'stone')
                 bx(f,0,L,0,.04,6.81,6.94,BAND,'stone')
                 if j in (10,14,19,24):
@@ -70,7 +93,7 @@ def draw(m, b, lod, pieces):
             return (u,center+v,H) if cross else (center-v,u,H)
         for v,V,l,r in [(-half,0,z,h),(0,half,h,z)]:
             m.poly([point(a,v,l),point(c,v,l),point(c,V,r),point(a,V,r)],
-                   'roof_seam','#a39884')
+                   'roof_seam','#a59e91')
         for u in (a,c):
             g = [point(u,-half,z),point(u,half,z),point(u,0,h)]
             m.poly(g[::-1] if u==a else g,'stucco',BAND)
@@ -104,14 +127,22 @@ def draw(m, b, lod, pieces):
     # Covered drop-off facing the loop.
     for y in (-5.47,-.69):
         m.box(21.67,25.65,y-.045,y+.045,2.87,3.16,'metal',BAND)
-    for y in (-4.57,-1.33):
-        m.box(21.69,21.94,y-.09,y+.09,1.79,2.24,'metal',FRAME)
+    for y in (-4.57,-1.56):
+        m.box(21.69,21.94,y-.066,y+.066,1.79,2.24,'metal',FRAME)
         m.box(21.93,21.97,y-.06,y+.06,1.88,2.16,'lit_glass','#efe1b8')
     m.box(21.64,25.61,-5.51,-.67,2.96,3.13,'metal',FRAME)
     ridge(21.66,25.64,-3.09,2.45,3.77,3.12,True)
     for y in (-5.18,-.99):
         m.box(24.88,25.24,y-.18,y+.18,-.7,1.04,'stone',BAND)
         m.box(24.95,25.17,y-.11,y+.11,1.04,2.97,'metal',FRAME)
+    if not lod:
+        for y in (-5.18,-.99):
+            m.box(24.8,25.32,y-.26,y+.26,.96,1.07,'stone','#ad9f88')
+            m.box(24.84,25.28,y-.22,y+.22,2.77,2.95,'metal',FRAME)
+        for y in (-3.74,-2.44):
+            m.box(22.86,23.28,y-.14,y+.14,2.91,2.97,'metal',FRAME)
+            m.box(22.9,23.24,y-.1,y+.1,2.89,2.91,'lit_glass','#f1e4bc')
+        m.box(21.7,22.55,-4.27,-1.68,.232,.251,'paint','#353537')
     m.box(21.65,25.55,-5.38,-.76,-.32,.23,'concrete','#b5afa4')
 
 
