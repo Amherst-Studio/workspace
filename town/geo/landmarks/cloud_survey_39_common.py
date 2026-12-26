@@ -47,7 +47,7 @@ def panel(mesh, points, slot, color):
         mesh.poly(unique, slot, color)
 
 
-def risers(mesh, p, end, plane, facets, siding):
+def risers(mesh, p, end, plane, facets, siding, joint_probe=.003):
     """Close exposed steps along a wing joint, split at the other roof's seams."""
     x, y = p
     dx, dy = end[0] - x, end[1] - y
@@ -65,8 +65,8 @@ def risers(mesh, p, end, plane, facets, siding):
         if (stop - start)*length < .003:
             continue
         mid = (start + stop)/2
-        probe = Point(x + mid*dx + .003*dy/length,
-                      y + mid*dy - .003*dx/length)
+        probe = Point(x + mid*dx + joint_probe*dy/length,
+                      y + mid*dy - joint_probe*dx/length)
         for neighbor, (aa, bb, cc) in facets:
             if not neighbor.covers(probe):
                 continue
@@ -118,7 +118,7 @@ def perimeter_walls(m, outline, facets, facade, lod):
                 facade(m, p, q, a*p[0]+b*p[1]+c, a*q[0]+b*q[1]+c, lod)
 
 
-def shell(m, outline, cells, facade, roof, siding, lod, exact_walls=False):
+def shell(m, outline, cells, facade, roof, siding, lod, exact_walls=False, joint_probe=.003):
     facets = list(roof_facets(outline, cells))
     for part, (a, b, c) in facets:
         points = list(part.exterior.coords[:-1])
@@ -136,13 +136,13 @@ def shell(m, outline, cells, facade, roof, siding, lod, exact_walls=False):
             length = math.hypot(dx, dy)
             if length < .004:
                 continue
-            probe = Point((p[0] + end[0]) / 2 + .003 * dy / length,
-                          (p[1] + end[1]) / 2 - .003 * dx / length)
+            probe = Point((p[0] + end[0]) / 2 + joint_probe * dy / length,
+                          (p[1] + end[1]) / 2 - joint_probe * dx / length)
             if not outline.covers(probe):
                 if not exact_walls:
                     facade(m, p, end, heights[i], heights[j], lod)
             else:
-                risers(m, p, end, (a, b, c), facets, siding)
+                risers(m, p, end, (a, b, c), facets, siding, joint_probe)
     if exact_walls:
         perimeter_walls(m, outline, facets, facade, lod)
 
