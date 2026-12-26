@@ -132,9 +132,9 @@ def stairbay(f,x,lod,gz):
         a,b=sorted((x+s*.08,x+s*.76));q(f,a,b,g+.3,g+2.05,.06,GLE[0],'glass')
         bx(f,x+s*.12-.02,x+s*.12+.02,.06,.13,g+.95,g+1.25,'#b9bab2','metal','b')
     hood=[(x-1.5,0)]+[(x-1.5*math.cos(math.pi*i/10),1.15*math.sin(math.pi*i/10)) for i in range(1,10)]+[(x+1.5,0)]
-    f.poly([(a,-d,g+2.95) for a,d in hood][::-1],'concrete',CREAM)
-    f.poly([(a,-d,g+2.7) for a,d in hood],'concrete',CREAM2)
-    for (a,d),(b,e) in zip(hood,hood[1:]):f.poly([(a,-d,g+2.7),(b,-e,g+2.7),(b,-e,g+2.95),(a,-d,g+2.95)][::-1],'concrete',CREAM)
+    f.poly([(a,-d,g+2.95) for a,d in hood],'concrete',CREAM)
+    f.poly([(a,-d,g+2.7) for a,d in hood][::-1],'concrete',CREAM2)
+    for (a,d),(b,e) in zip(hood,hood[1:]):f.poly([(a,-d,g+2.7),(b,-e,g+2.7),(b,-e,g+2.95),(a,-d,g+2.95)],'concrete',CREAM)
     bx(f,x-1.2,x+1.2,0,1.3,g-.5,g+.02,CONC,'concrete','bd')
 
 def easthalf(m,p0,p1,end0,lod):
@@ -179,10 +179,10 @@ def balcony(f,x,z,lod):
     hw,dp=2.85,1.55
     P=[(x-hw,0)]+[(x-hw*math.cos(math.pi*i/12),dp*math.sin(math.pi*i/12)**.6) for i in range(1,12)]+[(x+hw,0)]
     if lod:P=P[::3]
-    f.poly([(a,-d,z) for a,d in P][::-1],'concrete',CREAM)
-    f.poly([(a,-d,z-.55) for a,d in P],'concrete',CREAM2)
+    f.poly([(a,-d,z) for a,d in P],'concrete',CREAM)
+    f.poly([(a,-d,z-.55) for a,d in P][::-1],'concrete',CREAM2)
     for (a,d),(b,e) in zip(P,P[1:]):
-        f.poly([(a,-d,z-.55),(b,-e,z-.55),(b,-e,z),(a,-d,z)][::-1],'concrete',CREAM)
+        f.poly([(a,-d,z-.55),(b,-e,z-.55),(b,-e,z),(a,-d,z)],'concrete',CREAM)
         if not lod:
             for t in (.25,.75):
                 u,v=a+(b-a)*t,d+(e-d)*t;n=(-(e-d),b-a);l=math.hypot(*n) or 1
