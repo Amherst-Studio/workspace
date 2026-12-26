@@ -14,7 +14,7 @@ from old_campus_common import turned, uv
 NAME = 'cloud_survey_26_toa_4557'
 IDS = ['toa-4557']
 ANGLE = 7.99
-COLORS = ('#d2cfc0', '#e5e1d6', '#998b80')
+COLORS = ('#e1c388', '#f5eddb', '#998b80')
 
 # Overlapping planar masses. The west ridge runs across the main house ridge.
 SECTIONS = (
@@ -28,8 +28,9 @@ OPENINGS = {
     3: ((1.4,1.1,.85,2.05,'window'),(4.3,1.1,.85,2.05,'window')),
     5: ((2.8,1.65,.04,2.15,'entry'),(6.2,1.2,.72,1.95,'window')),
     8: ((2.8,1.12,.67,1.93,'window'),(6.05,1.12,.67,1.93,'window')),
-    9: ((2.3,1.2,.85,2.05,'window'),(6.2,2.1,.82,2.05,'window'),
-        (11.5,1.0,.05,2.15,'entry')),
+    9: ((1.68,.93,.83,2.22,'window'),(4.05,.93,.83,2.22,'window'),
+        (6.38,.93,.83,2.22,'window'),(8.06,.93,.83,2.22,'window'),
+        (11.45,1.11,.11,2.21,'entry')),
     11: ((2.7,2.4,.05,2.17,'garage'),(6.75,2.4,.05,2.17,'garage')),
     12: ((4.5,1.15,.88,2.00,'window'),),
 }
@@ -37,7 +38,7 @@ OPENINGS = {
 
 def draw(m, b, lod, pieces):
     ring = uv(b['ring'], ANGLE)
-    house(m, ring, SECTIONS, GRADES, OPENINGS, COLORS, lod, eaves=.34)
+    house(m, ring, SECTIONS, GRADES, OPENINGS, COLORS, lod, eaves=.34, fronts={9: ('portico', '#8c4c3c')})
     m.box(-2.55,-1.92,-2.69,-2.12,7.05,8.02,'brick','#72605a','d')
 
 
