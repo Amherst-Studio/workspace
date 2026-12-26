@@ -14,14 +14,14 @@ from shapely import constrained_delaunay_triangles
 from shapely.geometry import LineString,Point,Polygon,box
 from shapely.geometry.polygon import orient
 
-from cloud_downtown_2_common import Body,W,bx,cells,stand,tile
+from cloud_downtown_2_common import Body,W,bx,cells,stand,tile,trimmed
 from old_campus_common import turned,uv
 
 NAME="Leverett Road contemporary courtyard house"
 IDS=["toa-5980"]
 ROOF="#809a98"
-TRIM="#dbd6c7"
-SIDING="#957f68"
+TRIM="#f1e5cf"
+SIDING="#ca9e72"
 
 
 def draw(mesh,record,lod,pieces):
@@ -57,28 +57,35 @@ def draw(mesh,record,lod,pieces):
         if neighbour is None and length>3.3:
             if side=="E" and name in ("west","court") and length>4.9:
                 ops.append(W(length*.45,1.12,grade,grade+2.11,door=True,
-                             frame=TRIM,depth=.18,leaf="#4c544b"))
+                             frame=TRIM,depth=.18,leaf="#365856"))
             elif side in ("S","E") and name=="garage" and length>6:
                 for x in (length*.26,length*.73):
                     ops.append(W(x,min(2.7,length*.36),-.25,1.94,door=True,solid=True,
                                  frame=TRIM,depth=.15,leaf="#b3a38e"))
-            for x in (length*.22,length*.78) if length>6 else (length*.5,):
-                if any(o["x0"]-.66<x<o["x1"]+.66 for o in ops):
+            for x in (length*.14,length*.33,length*.67,length*.87) if length>11 else (length*.23,length*.77) if length>6 else (length*.5,):
+                if any(o["x0"]-.69<x<o["x1"]+.69 for o in ops):
                     continue
-                ops.append(W(x,1.16,grade+1,grade+2.32,frame=TRIM,depth=.16,
-                             bars=(0,1),case=TRIM))
+                ops.append(W(x,1.27,grade+.82,grade+2.39,frame=TRIM,depth=.16,
+                             bars=(1,1),case=TRIM))
                 if name in ("north","west"):
-                    ops.append(W(x,1.02,grade+3.55,grade+4.71,frame=TRIM,
+                    ops.append(W(x,1.13,grade+3.35,grade+4.74,frame=TRIM,
                                  depth=.16,bars=(0,1),case=TRIM))
 
         def detail(f,span,openings):
             if lod or neighbour is not None:
                 return
+            if span>3:
+                trimmed(f,span,openings,TRIM,z0=.30)
             for o in openings:
                 if o.get("door") and not o.get("solid"):
                     a,b,z=o["x0"],o["x1"],o["z0"]
                     bx(f,a-.25,b+.25,0,.87,z-.25,z,"#b3a393","stone")
-                    bx(f,a-.21,b+.21,0,.51,z+2.19,z+2.32,TRIM,"wood")
+                    f.extrude([(-.87,z+2.26),(0,z+2.47),(0,z+2.57),(-.87,z+2.36)],
+                              a-.36,b+.36,"roof_seam",ROOF)
+                    bx(f,a-.34,b+.34,.82,.89,z+2.24,z+2.36,TRIM,"wood","b")
+                    for x in (a-.21,b+.21):
+                        f.extrude([(-.66,z+2.25),(-.07,z+1.96),(-.07,z+2.28)],
+                                  x-.04,x+.04,"wood",TRIM)
                     bx(f,b+.16,b+.30,.019,.14,z+1.65,z+1.89,"#41453c","metal")
             if span>5:
                 bx(f,span-.24,span-.17,0,.10,grade,grade+2.64,"#aa9d8b","metal")
@@ -90,7 +97,8 @@ def draw(mesh,record,lod,pieces):
     # The west hip ends above a lower wing on its north and east sides.
     # Close both returns beneath the overhang.
     for start,end in (((-3.065,7.01),(-3.065,11.13)),
-                      ((-3.065,11.13),(-8.83,11.13))):
+                      ((-3.065,11.13),(-6.783,11.13)),
+                      ((-6.783,11.13),(-11.76,11.13))):
         x0,y0=start
         x1,y1=end
         h0,h1=main.z(x0,y0)-.075,main.z(x1,y1)-.075

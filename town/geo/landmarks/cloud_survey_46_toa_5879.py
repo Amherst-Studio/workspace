@@ -14,13 +14,13 @@ from shapely import constrained_delaunay_triangles
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.polygon import orient
 
-from cloud_downtown_2_common import Body, W, bx, cells, stand, tile
+from cloud_downtown_2_common import Body, W, bx, cells, stand, tile, trimmed
 from old_campus_common import turned, uv
 
 NAME = "Old Montague Road stepped condominium"
 IDS = ["toa-5879"]
-TRIM = "#d9d7cb"
-SIDING = "#a6ada2"
+TRIM = "#f1ead9"
+SIDING = "#7496ad"
 ROOF = "#959c99"
 
 
@@ -56,34 +56,40 @@ def draw(mesh, record, lod, pieces):
         ops = []
         entry = neighbour is None and side == "S" and length > 11
         if entry:
-            ops.append(W(length*.60, 1.00, -.12, 1.99, door=True, frame=TRIM,
-                         leaf="#4a5050", depth=.17))
+            ops.append(W(length*.56, 1.00, .19, 2.30, door=True, frame=TRIM,
+                         leaf="#78473e", bars=(1, 1), depth=.17))
         elif neighbour is None and min(p0[0], p1[0]) > 9 and side == "E" and length > 3.7:
             ops.append(W(length*.52, min(3.0, length-.5), -.14, 2.03, door=True,
                          solid=True, leaf="#d1cec4", frame=TRIM, depth=.13))
         if neighbour is None and length > 3.2:
-            for x in (length*.24, length*.73) if length > 7 else (length*.49,):
+            for x in (length*.14, length*.38, length*.73, length*.88) if length > 11 else (length*.23, length*.72) if length > 7 else (length*.49,):
                 if any(o["x0"]-.65<x<o["x1"]+.65 for o in ops):
                     continue
-                ops.append(W(x, 1.05, .88, 2.22, frame=TRIM, depth=.15,
-                             bars=(0, 1), case=TRIM))
+                ops.append(W(x, 1.18, .76, 2.30, frame=TRIM, depth=.15,
+                             bars=(1, 1), case=TRIM))
                 if max(p0[0],p1[0]) < 9:
-                    ops.append(W(x, .90, 3.42, 4.58, frame=TRIM, depth=.14,
-                                 bars=(0, 1), case=TRIM))
+                    ops.append(W(x, 1.05, 3.28, 4.78, frame=TRIM, depth=.14,
+                                 bars=(1, 1), case=TRIM))
 
         def detail(f, span, openings):
             if lod or neighbour is not None:
                 return
+            if span > 2.8:
+                trimmed(f, span, openings, TRIM, z0=.24)
             if entry:
                 door = next((item for item in openings if item.get("door")), None)
                 if door:
                     a, b = door["x0"], door["x1"]
-                    bx(f, a-.35, b+.35, 0, .93, -.34, -.13, "#aaa69b", "concrete")
-                    bx(f, a-.25, b+.25, 0, .54, -.14, -.08, "#c6c1b4", "stone")
+                    bx(f,a-.37,b+.37,0,.89,-.33,.16,"#a99f8d","concrete")
+                    bx(f,a-.34,b+.34,.89,1.15,-.29,.07,"#b7ae9e","stone")
                     bx(f, b+.19, b+.35, 0, .14, 1.74, 1.98, "#4a4944", "metal")
-                    bx(f, a-.23, b+.23, 0, .49, 2.09, 2.24, TRIM, "wood")
+                    f.extrude([(-1.04,2.53),(0,2.77),(0,2.91),(-1.04,2.67)],
+                              a-.48,b+.48,"roof_asphalt",ROOF)
+                    bx(f,a-.46,b+.46,.99,1.06,2.51,2.67,TRIM,"wood","b")
+                    for x in (a-.24,b+.24):
+                        bx(f,x-.055,x+.055,.71,.83,.16,2.59,TRIM,"wood","du")
             if span > 3.5:
-                bx(f, .17, .23, .01, .09, .0, 2.95, "#a4a99e", "metal")
+                bx(f, .30, .36, .01, .09, .0, 2.95, "#a4a99e", "metal")
 
         return dict(color=SIDING, slot="clapboard", ops=ops, extra=detail,
                     base=(.21, "concrete", "#a49f93"))
@@ -98,7 +104,7 @@ def draw(mesh, record, lod, pieces):
         # Corner boards close the vertical joints where the tall mass
         # changes direction above the low driveway wing.
         for x,y,z0,z1 in ((2.07,-4.34,3.53,5.94),(.25,.28,4.43,6.7)):
-            mesh.box(x-.063,x+.063,y-.063,y+.063,z0-.10,z1,"wood",SIDING,"d")
+            mesh.box(x-.063,x+.063,y-.063,y+.063,z0-.10,z1,"wood",TRIM,"d")
     mesh.f[:] = [f for f in mesh.f if f[1] != "roof_asphalt"]
     for body, (a, b, c), plane in roof_cells:
         for triangle in constrained_delaunay_triangles(plane.simplify(.002)).geoms:

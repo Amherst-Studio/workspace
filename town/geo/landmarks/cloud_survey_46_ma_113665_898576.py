@@ -15,13 +15,13 @@ from shapely import constrained_delaunay_triangles
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.polygon import orient
 
-from cloud_downtown_2_common import Body, W, bx, cells, stand, tile
+from cloud_downtown_2_common import Body, W, bx, cells, stand, tile, trimmed
 from old_campus_common import turned, uv
 
 NAME = "South Maple recreation parcel building"
 IDS = ["ma-113665_898576"]
-WALL = "#ccc4b3"
-TRIM = "#e1ddd2"
+WALL = "#e7d6a8"
+TRIM = "#faf1df"
 ROOF = "#999489"
 
 
@@ -58,29 +58,38 @@ def draw(mesh, record, lod, pieces):
         u,v=((a+b)/2 for a,b in zip(start,end))
         is_entry = (side=="E" and u>10) or (side=="S" and v<-11)
         upper = u>-11.9 and v>-7.2
-        if neighbour is None and length > 4:
-            if is_entry:
+        if neighbour is None and length > 3.1:
+            if is_entry and length > 4.2:
                 ops.append(W(length*.53,1.34,.09,2.24,door=True,frame=TRIM,
-                             leaf="#47504d",depth=.21,bars=(1,1)))
-            for x in (length*.23,length*.76) if length>7 else (length*.50,):
+                             leaf="#325951",depth=.21,bars=(1,1)))
+            for x in (length*.13,length*.33,length*.72,length*.88) if length>11 else (length*.21,length*.79) if length>7 else (length*.50,):
                 if any(o["x0"]-.62<x<o["x1"]+.62 for o in ops):
                     continue
-                ops.append(W(x,1.12,.96,2.31,frame=TRIM,case=TRIM,
-                             depth=.17,bars=(0,1)))
+                ops.append(W(x,1.18,.80,2.35,frame=TRIM,case=TRIM,
+                             depth=.17,bars=(1,2)))
                 if upper:
-                    ops.append(W(x,1.02,3.92,5.30,frame=TRIM,case=TRIM,
-                                 depth=.16,bars=(0,1)))
+                    ops.append(W(x,1.10,3.72,5.27,frame=TRIM,case=TRIM,
+                                 depth=.16,bars=(1,1)))
 
         def details(f,span,openings):
             if lod or neighbour is not None:
                 return
+            if span>3:
+                trimmed(f,span,openings,TRIM,z0=.28,corner=span>4.2)
             for o in openings:
                 if o.get("door"):
                     a,b=o["x0"],o["x1"]
                     bx(f,a-.29,b+.29,0,.85,-.38,.08,"#aea397","stone")
-                    bx(f,a-.21,b+.21,0,.57,2.31,2.46,TRIM,"wood")
+                    f.extrude([(-1.05,2.47),(0,2.77),(0,2.91),(-1.05,2.61)],
+                              a-.47,b+.47,"roof_asphalt",ROOF)
+                    bx(f,a-.45,b+.45,1.00,1.07,2.45,2.61,TRIM,"wood","b")
+                    for x in (a-.27,b+.27):
+                        bx(f,x-.067,x+.067,.67,.81,.08,2.54,TRIM,"wood","du")
                     for x in (a-.19,b+.17):
                         bx(f,x-.06,x+.06,.03,.16,1.75,2.01,"#43433d","metal")
+                elif is_entry and span>8:
+                    for x in (o["x0"]-.20,o["x1"]+.20):
+                        bx(f,x-.13,x+.13,.015,.055,o["z0"],o["z1"],"#487068","wood","b")
             if span>6:
                 bx(f,.15,.23,.016,.11,-.25,2.8,"#b5afa2","metal")
 
