@@ -13,7 +13,7 @@ from old_campus_common import (W, bx, face, lamp, louvre, plant, q, shade,
 
 NAME = 'codex_machmer'
 IDS = ['toa-10767']
-BRICK = '#a05440'
+BRICK = '#814637'
 STONE = '#c1b9aa'
 ALUMINUM = '#b5b7b2'
 
@@ -34,6 +34,47 @@ def vestibule(f, x, lod):
             f.tube((a,-1,4.07), (a,-4.35,2.83), .038, slot='metal', color=ALUMINUM)
             for d, z in ((1, 4.07), (4.25, 2.88)):
                 f.tube((a,-d,z-1), (a,-d,z), .032, slot='metal', color=ALUMINUM)
+
+
+
+def portal(f, x):
+    """Three glazed leaves behind a stone surround, with an opaque transom stripe."""
+    z = 3.18
+    bx(f,x-1.84,x+1.84,-.18,.1,z,z+.035,'#868888','metal')
+    bx(f,x-1.82,x+1.82,-.16,-.04,5.22,5.5,ALUMINUM,'metal_panel')
+    bx(f,x-1.81,x+1.81,-.145,-.12,5.69,5.98,'#98a5aa','metal_panel')
+    for j in range(3):
+        c = x+(j-1)*3.67/3
+        for a in (c-.59,c+.49):
+            bx(f,a,a+.1,-.18,-.077,z+.035,z+2.05,ALUMINUM,'metal_panel')
+        for lo,hi in ((.04,.19),(.84,.93),(1.94,2.05)):
+            bx(f,c-.49,c+.49,-.18,-.08,z+lo,z+hi,ALUMINUM,'metal_panel')
+        h = c+(.39 if j != 1 else -.39)
+        bx(f,h-.044,h+.044,-.16,-.06,z+.89,z+1.23,'#777c7e','metal')
+        bx(f,h-.022,h+.022,-.06,.025,z+.95,z+1.19,'#d3d1c8','metal')
+        bx(f,c-.23,c+.23,-.08,.015,5.14,5.23,'#697176','metal')
+        bx(f,c-.14,c+.14,-.11,.015,7.96,8.06,'#ffe2a0','lit_glass')
+    for s in (-1,1):
+        bx(f,x+s*1.75-.055,x+s*1.75+.055,-.09,-.035,5.45,8.2,ALUMINUM,'metal_panel')
+    for j in range(9):
+        d = 1.61+j*.34
+        bx(f,x-1.94,x+1.94,d,d+.035,3.019-j*.14,3.052-j*.14,'#918981','metal')
+
+
+def ground_frames(f, ops):
+    for o in ops:
+        a,b,z,t = (o[k] for k in ('x0','x1','z0','z1'))
+        if z >= 4 or o.get('door') or z == 3.18:
+            continue
+        for u in (a,b-.075):
+            bx(f,u,u+.075,-.17,-.064,z+.014,t-.014,ALUMINUM,'metal_panel')
+        bx(f,a+.075,b-.075,-.17,-.06,t-.085,t,ALUMINUM,'metal_panel')
+        n = o['bars'][0]+1
+        for j in range(1,n):
+            u = a+(b-a)*j/n
+            bx(f,u-.025,u+.025,-.15,-.08,z+.017,t-.09,ALUMINUM,'metal_panel')
+        if b-a < 2:
+            bx(f,a-.05,b+.05,0,.12,t,t+.085,STONE)
 
 
 def draw(m, b, lod, pieces):
@@ -70,7 +111,7 @@ def draw(m, b, lod, pieces):
                             bx(f,x-3.42,x+3.42,0,.09,z-.095,z,STONE)
                             if (j+floor+i)%3 and floor < 2:
                                 a = x+1.65
-                                bx(f,a-.39,a+.39,-.16,.38,z,z+.48,ALUMINUM,'metal_panel')
+                                bx(f,a-.39,a+.39,-.16,.38,z+.028,z+.48,ALUMINUM,'metal_panel')
                                 for k in range(5):
                                     q(f,a-.29,a+.29,z+.07+k*.08,z+.1+k*.08,.39,'#41464a','metal')
                             elif floor or j%2:
@@ -111,12 +152,16 @@ def draw(m, b, lod, pieces):
                             for a in (x-.95,x+.87):
                                 bx(f,a,a+.08,0,.1,z-.12,z+1.59,STONE)
                             if (j+k)%4 == 1:
-                                bx(f,x+.12,x+.84,-.15,.29,z,z+.51,'#b2afa5','metal_panel')
+                                bx(f,x+.12,x+.84,-.15,.29,z+.028,z+.51,'#b2afa5','metal_panel')
                                 q(f,x+.19,x+.75,z+.07,z+.44,.3,'#555451','metal')
             elif i in (5,13):
-                light(L/2,3.67,3.18,2.1,(2,0),door=True,leaf=ALUMINUM)
+                light(L/2,3.67,3.18,2.1,(2,0),sill=False)
                 light(L/2,3.67,5.44,2.82,(2,1),sill=False)
                 vestibule(f,L/2,lod)
+                if not lod:
+                    portal(f,L/2)
+            if not lod:
+                ground_frames(f,ops)
             wall(f,L,-1.1,top,shade(BRICK,1-.017*(i%3)),ops,lod)
             bx(f,0,L,0,.07,top-.16,top+.035,'#c1c1bb','metal')
         face(m,p,ring[(i+1)%len(ring)],facade)
