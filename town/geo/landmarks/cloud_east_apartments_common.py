@@ -18,6 +18,9 @@ row(m, b, lod, p) draws one row. p (all metres, in the row's frame, measured per
   vents   [(u, v)] pipes on the roof;  stack  [u] brick chimneys on the ridge
   ends    openings on the two end walls: (west, east), each a list of (v, z0, width, height)
   open    which end walls to draw (west, east); False where a link or another row joins
+  floor   optional: z of the main floor where the scan's zero is not the door-side grade (default 0). Moves the doors, the windows of
+          both long sides above the basement and the meter boxes; ridge, deck, screen and the end-wall openings stay absolute
+  narrow  optional: True for houses about 5 m wide; the yard-side openings are then drawn closer together and narrower
 """
 import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -93,11 +96,11 @@ def entry(f, cx, zg, door, brick, left, lod, style=0):
     q(f, x1 + .14, x1 + .22, zg + 1.66, zg + 1.86, .105, '#f1e3ae', 'lit_glass')
     if style % 2 == 0: bx(f, x0 - .42, x0 - .14, 0, .1, zg + 1.15, zg + 1.42, IRON if style % 4 else '#6b5a3a', 'metal')   # mail box
 
-def front_unit(f, L, left, zg, low, top, brick, door, lod, style):
+def front_unit(f, L, left, zg, low, top, brick, door, lod, style, fl=0):
     """One house on the entrance side: arched door with a window over it, and the tall two-storey window bay."""
     dc = 1.55 if left else L - 1.55; bc = L - 1.45 if left else 1.45
-    bw = 1.14; z0, z1, z2, z3 = .82, 2.18, 3.28, 5.17
-    over = win(dc, 1.08, 3.55, 5.17)
+    bw = 1.14; z0, z1, z2, z3 = .82 + fl, 2.18 + fl, 3.28 + fl, 5.17 + fl
+    over = win(dc, 1.08, 3.55 + fl, 5.17 + fl)
     hole_d = dict(x0=dc - .66, x1=dc + .66, z0=zg, z1=zg + 2.45)
     hole_b = dict(x0=bc - bw / 2, x1=bc + bw / 2, z0=z0, z1=z3)
     # wall around the two special holes: split the width so that wall() handles the plain window only
@@ -125,12 +128,12 @@ def front_unit(f, L, left, zg, low, top, brick, door, lod, style):
     bx(f, a - .06, b_ + .06, 0, .055, z0 - .09, z0, SILL, 'brick')
     bx(f, a - .08, b_ + .08, 0, .012, z3, z3 + .2, DARK, 'brick')
 
-def back_unit(f, L, left, zb, low, top, deck, brick, lod):
+def back_unit(f, L, left, zb, low, top, deck, brick, lod, fl=0, k=1):
     """The yard side of one house: walk-out door and window under the deck, sliding door on the deck, bedroom windows above."""
-    X = (lambda x: x) if left else (lambda x: L - x)
-    ops = [win(X(1.75), 2.3, deck + .03, deck + 2.12), win(X(4.55), 1.2, deck + .95, deck + 2.12),
-           win(X(1.7), 1.55, 3.6, 5.05), win(X(4.55), 1.15, 3.6, 5.05)]
-    ground = [win(X(4.4), 1.2, zb + 1.0, zb + 2.0)]
+    X = (lambda x: x * k) if left else (lambda x: L - x * k)
+    ops = [win(X(1.75), 2.3 * k, deck + .03, deck + 2.12), win(X(4.55), 1.2 * k, deck + .95, deck + 2.12),
+           win(X(1.7), 1.55 * k, 3.6 + fl, 5.05 + fl), win(X(4.55), 1.15 * k, 3.6 + fl, 5.05 + fl)]
+    ground = [win(X(4.4), 1.2 * k, zb + 1.0, zb + 2.0)]
     door = W(X(1.3), .98, zb + .06, zb + 2.12, door=True, frame=SASH, leaf=TRIM, depth=.16)
     bwall(f, L, low, top, brick, ops + ground + [door], lod)
     if lod: return
@@ -173,15 +176,16 @@ def row(m, b, lod, p):
     ring = uv(b['ring'], p['angle'])
     g = slope(ring, p['ground'], p['seat'])
     C = p['cuts']; n = len(C) - 1; s = p['pitch']; deck = p['deck']; sc = p['screen']
-    zg = [round(max(-.05, min(.35, max(g(C[i] + 1.5, p['front'] + p['step'][i][0]), g(C[i + 1] - 1.5, p['front'] + p['step'][i][0])))) + .08, 2) for i in range(n)]
+    fl = p.get('floor', 0)
+    zg = [round(max(fl - .05, min(fl + .35, max(g(C[i] + 1.5, p['front'] + p['step'][i][0]), g(C[i + 1] - 1.5, p['front'] + p['step'][i][0])))) + .08, 2) for i in range(n)]
     low = round(min(g(u, v) for u in C for v in (p['front'], p['back'], p['yard'])) - .25, 2)
     zb = round(g((C[0] + C[-1]) / 2, p['back']) + .04, 2)                      # basement floor behind
     for i in range(n):
         u0, u1 = C[i], C[i + 1]; L = u1 - u0; vm, zr, vf, vb = profile(p, i); H = height(p, i)
         brick = p['brick'][i]; left = (i + p.get('first', 0)) % 2 == 0
         topf, topb = H(vf) - .005, H(vb) - .005
-        face(f, (u0, vf), (u1, vf), lambda w, L_: front_unit(w, L_, left, zg[i], low, topf, brick, p['door'][i], lod, i + p.get('style', 0)))
-        face(f, (u1, vb), (u0, vb), lambda w, L_: back_unit(w, L_, not left, zb, low, topb, deck, brick, lod))
+        face(f, (u0, vf), (u1, vf), lambda w, L_: front_unit(w, L_, left, zg[i], low, topf, brick, p['door'][i], lod, i + p.get('style', 0), fl))
+        face(f, (u1, vb), (u0, vb), lambda w, L_: back_unit(w, L_, not left, zb, low, topb, deck, brick, lod, fl, L_ / 6.2 if p.get('narrow') else 1))
         # roof: two planes, fascia, soffit and gutter
         for v_e, sgn in ((vf - OV, -1), (vb + OV, 1)):
             ze = H(v_e)
@@ -252,7 +256,7 @@ def row(m, b, lod, p):
             for o in ops: brickwork(w, o, lod)
             if lod: return
             x = L_ * .68 if side_ else L_ * .25
-            bx(w, x, x + .5, 0, .12, .9, 1.45, '#8c8f8d', 'metal'); bx(w, x + .7, x + .95, 0, .1, 1.0, 1.35, '#8c8f8d', 'metal')   # meter boxes
+            bx(w, x, x + .5, 0, .12, .9 + fl, 1.45 + fl, '#8c8f8d', 'metal'); bx(w, x + .7, x + .95, 0, .1, 1.0 + fl, 1.35 + fl, '#8c8f8d', 'metal')   # meter boxes
         face(f, p0, p1, end_wall)
         over = .26
         quadx(f, u, [(vf, zlow), (vb, zlow), (vb, H(vb) + over), (vm, zr + over), (vf, H(vf) + over)], -1 if side_ == 0 else 1, 'brick', BRICK)
