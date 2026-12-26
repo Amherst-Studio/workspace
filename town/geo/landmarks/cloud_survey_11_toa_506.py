@@ -17,8 +17,8 @@ NAME = "cloud_survey_11_toa_506"
 IDS = ["toa-506"]
 ANGLE = -6.55
 ROOF = "#7e807e"
-WALL = "#977a66"
-TRIM = "#ece0c6"
+WALL = "#bf9171"
+TRIM = "#fff1d7"
 
 
 def build(record, lod, mesh, pieces):
@@ -34,13 +34,13 @@ def build(record, lod, mesh, pieces):
     ]
     openings = {
         1: ((1.62, 1.03, 0.7, 1.36, False),
-            (3.51, 1.03, 0.7, 1.36, False),
+            (3.33, 1.40, 0.59, 1.53, False),
             (6.89, 1.03, 0.7, 1.36, False),
             (8.93, 1.03, 0.7, 1.36, False),
             (5, 1.06, 0.02, 2.1, True)),
         3: ((1.57, 1.03, 0.7, 1.36, False),
-            (3.51, 1.03, 0.7, 1.36, False),
-            (7.29, 1.03, 0.7, 1.36, False),
+            (3.33, 1.40, 0.59, 1.53, False),
+            (7.34, 1.40, 0.59, 1.53, False),
             (9.92, 1.03, 0.7, 1.36, False),
             (12.71, 1.03, 0.7, 1.36, False),
             (5.7, 1.06, 0.02, 2.1, True)),
@@ -70,7 +70,7 @@ def build(record, lod, mesh, pieces):
         6: ((4.2, 0.92, 3.05, 1.27),)
     }
     dress_house(mesh, record["ring"], volumes, lod, openings, upper, TRIM,
-                (3, 5.7, 0.02), '#574538', hood='shed', footing=-0.58)
+                (3, 5.7, 0.02), '#425e63', hood='porch', footing=-0.58)
     finish_eaves(mesh, record["ring"], volumes, TRIM)
     c, s = cos(radians(ANGLE)), sin(radians(ANGLE))
     def xyz(x,y,z):

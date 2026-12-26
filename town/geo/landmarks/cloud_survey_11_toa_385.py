@@ -16,8 +16,8 @@ NAME = "cloud_survey_11_toa_385"
 IDS = ["toa-385"]
 ANGLE = 41.9
 ROOF = "#687d71"
-WALL = "#e4d1a8"
-TRIM = "#f8edd4"
+WALL = "#eadcc8"
+TRIM = "#fff2dd"
 
 
 def build(record, lod, mesh, pieces):
@@ -43,8 +43,8 @@ def build(record, lod, mesh, pieces):
         8: ((2.1,1.24,.61,1.1,False),(4.55,1.21,.61,1.1,False)),
         9: ((4.0,.96,.02,2.1,True),(7.0,1.22,.52,1.1,False)),
         10: ((2.08, 1.03, 0.7, 1.36, False),
-            (5.29, 1.03, 0.7, 1.36, False),
-            (10.85, 1.03, 0.7, 1.36, False),
+            (5.15, 1.16, 0.57, 1.57, False),
+            (10.85, 1.16, 0.57, 1.57, False),
             (14.0, 1.03, 0.7, 1.36, False),
             (16.78, 1.03, 0.7, 1.36, False),
             (8.0, 1.06, 0.02, 2.1, True)),
@@ -63,8 +63,8 @@ def build(record, lod, mesh, pieces):
         0: ((5.48, 0.9, 3.08, 1.31), (10.78, 0.9, 3.08, 1.31))
     }
     dress_house(mesh, record["ring"], roofs, lod, openings, upper, TRIM,
-                (10, 8, 0.02), '#4a695a', hood='porch', footing=-0.75)
-    finish_eaves(mesh, record["ring"], roofs, TRIM)
+                (10, 8, 0.02), '#6f493c', hood='portico', footing=-0.75, shutters=(10,))
+    finish_eaves(mesh, record["ring"], roofs, TRIM, minimum_height=2.25)
 
     # Gable cladding above the lower roofs at both service-wing returns.
     from math import cos, radians, sin

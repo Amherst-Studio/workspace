@@ -19,8 +19,8 @@ NAME = "cloud_survey_11_toa_415"
 IDS = ["toa-415"]
 ANGLE = -6.56
 ROOF = "#797875"
-TRIM = "#f0ebd6"
-SIDING = "#a7b5a0"
+TRIM = "#fbf0d9"
+SIDING = "#d5bc92"
 SLOT = "roof_asphalt"
 
 
@@ -54,10 +54,9 @@ def build(record, lod, mesh, pieces):
             (3.84, 1.03, 0.7, 1.36, False),
             (6.22, 1.03, 0.7, 1.36, False),
             (8.19, 1.03, 0.7, 1.36, False)),
-        10: ((1.72, 1.03, 0.7, 1.36, False),
-            (4.24, 1.03, 0.7, 1.36, False),
-            (6.94, 1.03, 0.7, 1.36, False),
-            (9.51, 1.03, 0.7, 1.36, False)),
+        10: ((1.66, 1.02, .67, 1.38, False),
+             (5.55, 3.16, .63, 1.42, False),
+             (9.62, 1.04, .67, 1.38, False)),
         11: ((2.47, 1.03, 0.7, 1.36, False),
             (5.78, 1.03, 0.7, 1.36, False),
             (9.36, 1.03, 0.7, 1.36, False),
@@ -74,7 +73,7 @@ def build(record, lod, mesh, pieces):
         6: ((3.2, 0.84, 3.06, 1.06),)
     }
     dress_house(mesh, record["ring"], roof_parts, lod, wall_details, upper, TRIM,
-                (6, 5.48, 0.01), '#53654b', hood='gable', footing=-0.6)
+                (6, 5.48, 0.01), '#566e5a', hood='portico', footing=-0.6)
     finish_joins(mesh, record["ring"], roof_parts, SIDING, TRIM,
                  join_region=box(-3.2, 1.45, -.5, 4.2))
     # The rectangular array sits close to the south roof slope.
