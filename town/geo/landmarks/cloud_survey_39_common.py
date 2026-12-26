@@ -90,7 +90,35 @@ def risers(mesh, p, end, plane, facets, siding):
             break
 
 
-def shell(m, outline, cells, facade, roof, siding, lod):
+def perimeter_walls(m, outline, facets, facade, lod):
+    """Draw each exterior interval once, even where several gables meet it."""
+    ring = list(outline.exterior.coords)
+    for (x, y), (u, v) in zip(ring, ring[1:]):
+        dx, dy = u-x, v-y
+        length = math.hypot(dx, dy)
+        if length < .004:
+            continue
+        stops = {0., 1.}
+        for region, _ in facets:
+            for px, py in region.exterior.coords:
+                t = ((px-x)*dx+(py-y)*dy)/length**2
+                if 0 < t < 1 and abs((px-x)*dy-(py-y)*dx) < .00002*length:
+                    stops.add(t)
+        stops = sorted(stops)
+        for start, stop in zip(stops, stops[1:]):
+            if (stop-start)*length < .004:
+                continue
+            p = (x+start*dx, y+start*dy)
+            q = (x+stop*dx, y+stop*dy)
+            mid = Point((p[0]+q[0])/2-.00001*dy/length,
+                        (p[1]+q[1])/2+.00001*dx/length)
+            candidates = [plane for region, plane in facets if region.distance(mid) < .00002]
+            if candidates:
+                a,b,c = max(candidates,key=lambda r:r[0]*mid.x+r[1]*mid.y+r[2])
+                facade(m, p, q, a*p[0]+b*p[1]+c, a*q[0]+b*q[1]+c, lod)
+
+
+def shell(m, outline, cells, facade, roof, siding, lod, exact_walls=False):
     facets = list(roof_facets(outline, cells))
     for part, (a, b, c) in facets:
         points = list(part.exterior.coords[:-1])
@@ -109,9 +137,12 @@ def shell(m, outline, cells, facade, roof, siding, lod):
             probe = Point((p[0] + end[0]) / 2 + .003 * dy / length,
                           (p[1] + end[1]) / 2 - .003 * dx / length)
             if not outline.covers(probe):
-                facade(m, p, end, heights[i], heights[j], lod)
+                if not exact_walls:
+                    facade(m, p, end, heights[i], heights[j], lod)
             else:
                 risers(m, p, end, (a, b, c), facets, siding)
+    if exact_walls:
+        perimeter_walls(m, outline, facets, facade, lod)
 
 
 def salem_facade(entries, patios):
