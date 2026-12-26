@@ -5,28 +5,18 @@
     "files": {
       "Unity/Assets/StreamingAssets/Amherst/aprons.bin": "6c4e97015a78536f83350e809e77a7aa259c6faa6c674b0c7fb7c6ad15cf2c34",
       "Unity/Assets/StreamingAssets/Amherst/college.bin": "00296e1d09bef3738057193235ef04468da060a9514ab7778ac897395b650cd6",
-      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": "f67e159ccb8386aa70593ac1f230e6b63f4b26769354423d5114bdf9d999e6da",
       "Unity/Assets/StreamingAssets/Amherst/garage.bin": "28513c64d912c351a3cb50fdfdfeb0fb94a5c16275b491e8a19ee3f03c88b67c",
       "Unity/Assets/StreamingAssets/Amherst/gardens.bin": "89febaed11d4e37bdaf242db89722917b1ee5fd4efeec25a86f87fdcbb20b548",
       "Unity/Assets/StreamingAssets/Amherst/girders.bin": "3d0c9ead9a8ad8b54b4a89f972637eaf8b047d00a88da3a1d4b1492859c92fa9",
-      "Unity/Assets/StreamingAssets/Amherst/grading.bin": "45b14d165c68990ca4917d1276a27d925cb018afe57dbfbc77cc948ddad462ea",
-      "Unity/Assets/StreamingAssets/Amherst/ground.bin": "5995a3210c73edd2e2aba6b3490bf1ed55775ba2dd4aa6c3b34b26beba03d8e1",
-      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": "32200ac28cd3f405bcb354450776b991a9a44d33314f2507596187e7bfc516ad",
       "Unity/Assets/StreamingAssets/Amherst/heights.bin": "db3526a2af16adb30838cb2d0668d733c893570d38db339112780fdb21da04f5",
-      "Unity/Assets/StreamingAssets/Amherst/index.bin": "20c928fb08049871625e82fd9693fdb5a7eab55ca1d47fd653fc3027cc8094d7",
       "Unity/Assets/StreamingAssets/Amherst/inlet.bin": "72ff5f44e70f48eb38aebec8b100d0e890bcde9bca85240dfd2805d1954d9471",
       "Unity/Assets/StreamingAssets/Amherst/kit.bin": "0b09e920e2f4fe6b57cda5454b768b0fcf2dc00c0691824d16099d6a3a8187e8",
       "Unity/Assets/StreamingAssets/Amherst/mill.bin": "e4b41852bf38b65f1cf3daa5c014314335fca0d8f5cf7b3f4530abdf7f0789e5",
       "Unity/Assets/StreamingAssets/Amherst/overpasses.bin": "8d39f5f9ec5df0ce17a2f9a3ed9685b8b6f7a1b2065dda94cfdafeddcac8d569",
-      "Unity/Assets/StreamingAssets/Amherst/paint.bin": "a3dc94a1bc42a3ef2004acf2ad6ffcc0388df33a0dfb31ad6161cc0b5914ad82",
       "Unity/Assets/StreamingAssets/Amherst/reservoirs.bin": "3daedc0e77596f21b7da52d8da98f821bce76754f524e9a59411680008973465",
-      "Unity/Assets/StreamingAssets/Amherst/routes.bin": "36cff454286846640e2201806bde2fb07b122c92d0150a68442910a30e5ce12d",
       "Unity/Assets/StreamingAssets/Amherst/shelter.bin": "43b5264d8eea4e0938011d334c999a3f2d58d58631f111cd0a04fe612ffe96d5",
       "Unity/Assets/StreamingAssets/Amherst/sills.bin": "8607f5af78b70a06f56331836516e96656a5ecea4e33a4adf78e9e60d7568e66",
-      "Unity/Assets/StreamingAssets/Amherst/surface.bin": "4570d52540a54f6ad84c81b6bf4a60ad55f462c7b653183869c205c26e57a192",
-      "Unity/Assets/StreamingAssets/Amherst/survey.bin": "ce0a6150ea084c608bd0bfaeb3ad3df5958941e723d750feedccec9571fd4899",
-      "Unity/Assets/StreamingAssets/Amherst/walks.bin": "8e5e55d5093f28509f388291cba1c9de3774444c475027f223781785c1daf85e",
-      "Unity/Assets/StreamingAssets/Amherst/world.bin": "5feaea5dd85ae2a93b871aff20911721bbcf250d80eea63c1a5cccccdf881878"
+      "Unity/Assets/StreamingAssets/Amherst/survey.bin": "ce0a6150ea084c608bd0bfaeb3ad3df5958941e723d750feedccec9571fd4899"
     }
   },
   "unity-art.zip": {
@@ -64,9 +54,7 @@
       "Unity/Assets/Afterhours/person2/head_color.tga": "164007a5ca94b3f84b04ab77a3a7bc49f65f12af4153781dcbf429589750f7c1",
       "Unity/Assets/Afterhours/person2/head_normal.tga": "11fa11d7ae8476674b89486045cf05b49a5607d0899dc30672c2e9634d8569a4",
       "Unity/Assets/Afterhours/person2/head_specular.tga": "4482dd31552e5b6030389b51e5f443ed7f458433eeb3aa77b71c57e618cccd48",
-      "Unity/Assets/Resources/Afterhours/Cars/Coupe.bytes": "c00ecfd3705b9383bc35585e2a36e478cff2dc576826cd552d393f81dafb2532",
       "Unity/Assets/Resources/Afterhours/Cars/GTTrim.bytes": "180ece96f1226b1b84e059a2c52ddc4418fcc163ca95ad10d1eb08c94f5301eb",
-      "Unity/Assets/Resources/Afterhours/Cars/Parked.bytes": "0f468aee0577692124c94d1d6f71c6b683d0866e383c5c2c46d4f540996dc66b",
       "Unity/Assets/Resources/Afterhours/Cars/ParkedGT.bytes": "5c32dded26cb0382383b8d408aa3f8d4a972ad4616440ab3fdb03fa212611562",
       "Unity/Assets/Resources/Afterhours/Cars/Traffic.bytes": "b098ba697c4154393d436d824f968bf47495de81edff27b3ffa44c3d8637d8cf",
       "Unity/Assets/Resources/Afterhours/People/poses0.bytes": "bf8b895d6081118b29b7f2fb160a6012a7dd7d33813b7f1783d536f83dbd75af",
@@ -151,7 +139,6 @@
       "Unity/Assets/Resources/SchoolRoute.png": "70566ce73bb63c2b9286f5c19beca15e145ebefbd60e5bfccd63a390922404e2",
       "Unity/Assets/Resources/ScoredConcrete.png": "10e5eeb1a85241e1a97b595ef35bdf21bed30a6920241e25126426fc831219cf",
       "Unity/Assets/Resources/ShopRoof.bytes": "a3444e6515e31f0756cb533fc317dd1885302c43a3cb1cbc11213951219dc3b2",
-      "Unity/Assets/Resources/Shoulders.bytes": "55ab605c0b610e54683645a8adec92249678bc22b4f64ccea6398f0e649588d4",
       "Unity/Assets/Resources/SignalSet.bytes": "f6b9cd3798044b743b22dc0c98932351a7a700920fc512fcb0c93188cd8c3bb1",
       "Unity/Assets/Resources/Skyline.bytes": "73dc1c7a4b63a048b80fadecfe70ef264f35f21f422fc70ff41a12514c9e27e8",
       "Unity/Assets/Resources/Softball.jpg": "197a9e1e716568a0d5991a5c8150ad33f41c4c0ae417fe9a9410504f2a188ede",
@@ -205,6 +192,25 @@
       "native/data/routes.bin": "53438644c385ed2bd549c4eb11751f487ce711f83b069be51957686ca837a4e9",
       "native/data/survey.bin": "ce0a6150ea084c608bd0bfaeb3ad3df5958941e723d750feedccec9571fd4899",
       "native/data/world.bin": "1898214b02c0bf1d29cc41c3944a38f27ab5fefd0a148f4eccf52b6f311491b0"
+    }
+  },
+  "unity-real-streets.zip": {
+    "tag": "assets-sprint-26",
+    "sha256": "0b309cfed67c94221c318994adb795f22628e5d236cdec46d19b98058ff05b52",
+    "files": {
+      "Unity/Assets/Resources/Afterhours/Cars/Coupe.bytes": "e24ca11e1fe114b50c0cf96087db28539a80d934c61389447f9ccc82b0f2d018",
+      "Unity/Assets/Resources/Afterhours/Cars/Parked.bytes": "48552f56dc9d8bf57480093bc739855e4d149b922e9212b7bbb8f3fc272423e7",
+      "Unity/Assets/Resources/Shoulders.bytes": "8cf5b46cfe3a94d454f99e760e26988dbb6debb283b49e5e5140de941602a462",
+      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": "4dc4aa4ed239be50b4f5e7bca2c957738a8e7601b3555714c2099c650980cc32",
+      "Unity/Assets/StreamingAssets/Amherst/grading.bin": "40cb2d864aa810c5dc2274647333805190c72979d5feb79357605e2e6240f88c",
+      "Unity/Assets/StreamingAssets/Amherst/ground.bin": "f122b4b76ba315055eed7bc414b22fc6f1f7288870f05e648fad1146e6dbb01a",
+      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": "a9bbdae1f237fe0f6332c36d55deee290c564c15266f3b8e3bacbe1557b1b9f5",
+      "Unity/Assets/StreamingAssets/Amherst/index.bin": "2f3d0cdb471c404abf28cda30b71e79f881f406c1cbe5f9c6e58a0f834763530",
+      "Unity/Assets/StreamingAssets/Amherst/paint.bin": "7eaa8e8771c0d879f257c7cfc641bdc9d980271f00567e26697bf8ebcf47dfbe",
+      "Unity/Assets/StreamingAssets/Amherst/routes.bin": "7a112801774e36c102310b0963e37bbae7832ebe46d85ebad388b2f6472133d0",
+      "Unity/Assets/StreamingAssets/Amherst/surface.bin": "81cd9e4586463fa81be5988c86d0857358b25ec48ac4a0fff313c1c49320a516",
+      "Unity/Assets/StreamingAssets/Amherst/walks.bin": "46071b3a095fa92e80955796adf69b3ed6d272c1fb5de433a9635e6d66e214f0",
+      "Unity/Assets/StreamingAssets/Amherst/world.bin": "b23e586da0f33c21eb32a464b08b29bbb64d518a41f7ee481f89a9c8832af28e"
     }
   }
 }
