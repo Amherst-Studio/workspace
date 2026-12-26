@@ -50,7 +50,7 @@ def elevation(r,u,v):
     return h
 
 
-def surfaces(m,site):
+def surfaces(m,site,lod):
     cells = []
     for r in SECTIONS:
         left,right,axis,ridge,*_ = r
@@ -64,10 +64,26 @@ def surfaces(m,site):
                 if cell.geom_type != 'Polygon' or cell.area < .005:
                     continue
                 ring = list(orient(cell.simplify(.002),sign=1).exterior.coords)[:-1]
-                color = '#a9adad' if r == SECTIONS[2] else SHINGLE
+                color = '#878e8d' if r == SECTIONS[2] else SHINGLE
                 if r == SECTIONS[0]:
-                    color = '#a9a8a1' if a < -2 else '#786b60'
-                m.poly([(x,y,elevation(r,x,y)) for x,y in ring],'roof_seam',color)
+                    # The ortho shows aged gray and brown panels, not bright bare metal.
+                    color = '#8a8980' if a < -2 else '#6e6155'
+                # The matte native roof slot represents the aged paint on
+                # these sheets; the standing seams are narrow metal ribs.
+                m.poly([(x,y,elevation(r,x,y)) for x,y in ring],'roof_membrane',color)
+                if not lod:
+                    for i in range(math.floor(cell.bounds[0]/.81),
+                                   math.ceil(cell.bounds[2]/.81)):
+                        x = i*.81
+                        line = LineString([(x,-30),(x,30)])
+                        seams = cell.buffer(-.035).intersection(line)
+                        for part in seams.geoms if hasattr(seams,'geoms') else (seams,):
+                            if part.geom_type != 'LineString' or part.length < .09:
+                                continue
+                            y0,y1 = sorted((part.coords[0][1],part.coords[-1][1]))
+                            rim = [(x-.014,y0),(x+.014,y0),(x+.014,y1),(x-.014,y1)]
+                            m.poly([(u,v,elevation(r,u,v)+.018) for u,v in rim],
+                                   'metal_panel','#717573')
                 cells.append(cell)
     return cells
 
@@ -151,7 +167,7 @@ def facade(m,site,cells,lod):
 def build(record,lod,mesh,pieces):
     local = Mesh()
     site = orient(Polygon([(C*x+S*y,-S*x+C*y) for x,y in record['ring']]),sign=1)
-    cells = surfaces(local,site)
+    cells = surfaces(local,site,lod)
     for before,after in zip(SECTIONS,SECTIONS[1:]):
         seam(local,site,before,after)
     facade(local,site,cells,lod)
