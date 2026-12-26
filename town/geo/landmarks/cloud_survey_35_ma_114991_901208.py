@@ -50,7 +50,8 @@ def build(b, lod, m, pieces):
             if not lod:
                 tunnel.tube(point(x,p), point(end,p), .035, n=5,
                             slot='metal', color=FRAME, caps=False)
-                tunnel.box(x,x+.07,y-.046,y+.046,rise(x)-.62,point(x,p)[2],
+                post = x + .17 if i == 0 else x
+                tunnel.box(post,post+.07,y-.046,y+.046,rise(post)-.62,point(post,p)[2],
                            'metal', METAL, 'ud')
 
     for sign in (-1, 1):
