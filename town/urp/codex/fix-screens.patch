@@ -1,0 +1,1128 @@
+diff --git a/Assets/Amherst/Dashboard.cs b/Assets/Amherst/Dashboard.cs
+index 83046d2..58e216d 100644
+--- a/Assets/Amherst/Dashboard.cs
++++ b/Assets/Amherst/Dashboard.cs
+@@ -1,5 +1,6 @@
+ using System.Collections.Generic;
+ using UnityEngine;
++using UnityEngine.UIElements;
+ using static Amherst.WorldData;
+ 
+ namespace Amherst
+@@ -7,51 +8,25 @@ namespace Amherst
+     public sealed partial class Homecoming
+     {
+         Font normal,bold,script;
+-        Texture2D atlas,central,dot;
+-        Texture2D[] arrows=new Texture2D[72];
+-        GUIStyle label;
++        Texture2D atlas,central;
+         float W,H,scale;
+         static readonly Color Ink=new Color(.045f,.092f,.136f,.95f),Milk=new Color(1,.956f,.838f),Gold=new Color(1,.745f,.234f),
+             Mint=new Color(.34f,.906f,.814f),Muted=new Color(.68f,.765f,.77f),Glass=new Color(.025f,.055f,.082f,.82f);
+         void PrepareUI(){
+             normal=Resources.Load<Font>("barlow600");bold=Resources.Load<Font>("barlow800");script=Resources.Load<Font>("yellowtail400");
+             atlas=Resources.Load<Texture2D>("PioneerValley");central=Resources.Load<Texture2D>("Central");
+-            dot=Icon(false);for(int i=0;i<arrows.Length;i++)arrows[i]=Icon(true,i*5*Mathf.Deg2Rad);
+-        }
+-        static Texture2D Icon(bool pointer,float angle=0){
+-            var tex=new Texture2D(64,64,TextureFormat.RGBA32,false);
+-            for(int x=0;x<64;x++)for(int y=0;y<64;y++){
+-                float dx=Mathf.Abs((x-31.5f)*Mathf.Cos(angle)-(y-31.5f)*Mathf.Sin(angle));
+-                float v=(x-31.5f)*Mathf.Sin(angle)+(y-31.5f)*Mathf.Cos(angle)+31.5f;
+-                bool draw=pointer?dx<(63-v)*.432f&&v>14-dx*.46f:dx*dx+(y-31.5f)*(y-31.5f)<966;
+-                tex.SetPixel(x,y,draw?Color.white:Color.clear);
+-            }
+-            tex.Apply();return tex;
++            StartScreens();
+         }
+         string DistanceText(float meters)=>meters<152?Mathf.RoundToInt(meters*3.28084f)+" ft":(meters/1609.344f).ToString(meters>16000?"0.0":"0.00")+" mi";
+-        static void Fill(float x,float y,float w,float h,Color c,Texture2D texture=null){
+-            GUI.color=c;GUI.DrawTexture(new Rect(x,y,w,h),texture!=null?texture:Texture2D.whiteTexture);GUI.color=Color.white;
+-        }
+-        static void Circle(Vector2 p,float r,Color c,Texture2D texture){Fill(p.x-r,p.y-r,r*2,r*2,c,texture);}
++        void Fill(float x,float y,float w,float h,Color c,Texture2D texture=null)=>Block(new Rect(x,y,w,h),c,texture);
++        void Circle(Vector2 p,float r,Color c,Texture2D texture=null)=>Block(new Rect(p.x-r,p.y-r,r*2,r*2),c,texture,r);
+         void Text(string s,float x,float y,float w,float h,int size,Color color,Font font=null,TextAnchor align=TextAnchor.MiddleLeft,bool wrap=false){
+-            label.font=font??normal;label.fontSize=size;label.alignment=align;label.normal.textColor=color;label.wordWrap=wrap;
+-            GUI.Label(new Rect(x,y,w,h),s,label);
++            Caption(s,new Rect(x,y,w,h),size,color,font??normal,align,wrap);
+         }
+         void Center(string s,float x,float y,float w,float h,int size,Color color,Font font=null)=>Text(s,x,y,w,h,size,color,font,TextAnchor.MiddleCenter);
+         void Right(string s,float x,float y,float w,float h,int size,Color color,Font font=null)=>Text(s,x,y,w,h,size,color,font,TextAnchor.MiddleRight);
+-        bool Button(string s,Rect r,bool bright=false){
+-            bool hover=r.Contains(Event.current.mousePosition);
+-            Fill(r.x,r.y,r.width,r.height,hover?Milk:bright?Gold:new Color(.16f,.232f,.26f));
+-            Center(s,r.x,r.y,r.width,r.height,16,hover||bright?Ink:Milk,bold);
+-            return GUI.Button(r,GUIContent.none,GUIStyle.none);
+-        }
+-        void OnGUI(){
+-            if(auditTarget!=null)return;
+-            if(cleanFrame||normal==null||(testing&&Event.current.isMouse))return;
+-            if(label==null)label=new GUIStyle{clipping=TextClipping.Clip,padding=new RectOffset()};
+-            scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
+-            W=Screen.width/scale;H=Screen.height/scale;
+-            GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
++        bool Button(string s,Rect r,bool bright=false)=>Hit(r,s,bright);
++        void RenderScreens(){
+             if(!ready){
+                 Fill(0,0,W,H,Ink);
+                 Center("Amherst",0,H*.5f-109,W,118,92,Gold,script);
+@@ -79,7 +54,6 @@ namespace Amherst
+             return nearest==1?"Puffer’s Pond":data.stops[nearest].area;
+         }
+         void Dashboard(){
+-            if(Event.current.type!=EventType.Repaint)return;
+             var shade=new Color(.018f,.03f,.044f,.88f);
+             Fill(26,23,280,59,shade);Fill(26,23,3,59,Gold);
+             Text(Act<5?$"{Act+1:00}   /   "+chapters[Act].ToUpperInvariant():"FREE ROAM",42,26,256,22,12,Gold,bold);
+@@ -127,16 +101,13 @@ namespace Amherst
+                 var pt=lens.WorldToScreenPoint(data.World(Beach,2));
+                 if(pt.z>0){
+                     var p=new Vector2(pt.x/scale,H-pt.y/scale);
+-                    Circle(p,8,Gold,dot);Fill(p.x-66,p.y-38,132,26,Ink);Center("South Beach",p.x-66,p.y-38,132,26,16,Milk);
++                    Circle(p,8,Gold);Fill(p.x-66,p.y-38,132,26,Ink);Center("South Beach",p.x-66,p.y-38,132,26,16,Milk);
+                 }
+             }
+         }
+-        void Line(Vector2 a,Vector2 b,float width,Color c){
+-            int n=Mathf.Max(1,Mathf.CeilToInt((b-a).magnitude/(width*.45f)));
+-            for(int i=0;i<=n;i++)Circle(Vector2.Lerp(a,b,(float)i/n),width*.55f,c,dot);
+-        }
+         void Chart(Rect area,Vector2 center,float zoom,List<Vector2> path,int begin,bool small){
+-            GUI.BeginGroup(area);
++            BeginClip(area);
++            layer.pickingMode=small||testing?PickingMode.Ignore:PickingMode.Position;
+             float w=area.width,h=area.height;
+             var mid=new Vector2(w,h)*.5f;
+             Vector2 Project(Vector2 p)=>mid+(p-center)*zoom;
+@@ -147,40 +118,38 @@ namespace Amherst
+             Vector2 size=detail?new Vector2(10240,10240):new Vector2(32768,23440);
+             Fill(0,0,w,h,Ink);
+             var topLeft=Project(origin);var bottomRight=Project(origin+size);
+-            GUI.DrawTexture(Rect.MinMaxRect(topLeft.x,topLeft.y,bottomRight.x,bottomRight.y),image);
+-            if(Event.current.type==EventType.Repaint){
+-                var a=Project(player);
+-                for(int i=begin;i<path.Count;i++){
+-                    var b=Project(path[i]);
+-                    if(Mathf.Min(a.x,b.x)<=w&&Mathf.Min(a.y,b.y)<=h&&Mathf.Max(a.x,b.x)>=0&&Mathf.Max(a.y,b.y)>=0)
+-                        Line(a,b,small?4:3,Gold);
+-                    a=b;
+-                }
+-                if(small&&walking)Circle(Project(parked),5,Milk,dot);
+-                if(small&&walking&&chapter==0)Circle(Project(Beach),6,Gold,dot);
++            Block(Rect.MinMaxRect(topLeft.x,topLeft.y,bottomRight.x,bottomRight.y),Color.white,image);
++            if(begin<path.Count){
++                var line=RouteLine(w,h,small?4:3,Gold,Project(player));
++                for(int i=begin;i<path.Count;i++)line.Append(Project(path[i]));
++                line.Finish();
+             }
++            if(small&&walking)Circle(Project(parked),5,Milk);
++            if(small&&walking&&chapter==0)Circle(Project(Beach),6,Gold);
+             for(int i=0;i<data.stops.Length;i++){
+                 var p=Project(data.stops[i].position);
+                 if(p.x<0||p.y<0||p.x>w||p.y>h)continue;
+                 bool chosen=i==(small?target:selection);
+                 float radius=small?5:chosen?16:11;
+-                Circle(p,radius+2,Ink,dot);Circle(p,radius,chosen?Gold:(visited&(1<<i))!=0?Mint:Milk,dot);
++                Circle(p,radius+2,Ink);Circle(p,radius,chosen?Gold:(visited&(1<<i))!=0?Mint:Milk);
+                 if(!small){
+                     Center((i+1).ToString(),p.x-15,p.y-14,30,28,13,Ink,bold);
+-                    if(GUI.Button(new Rect(p.x-12,p.y-12,24,24),GUIContent.none,GUIStyle.none))Select(i,false);
++                    if(Hit(new Rect(p.x-12,p.y-12,24,24)))Select(i,false);
+                 }
+             }
+             if((small?target:selection)==PinId){
+                 Vector2 p=Project((small?pin:previewPin).position);
+-                Circle(p,9,Ink,dot);Circle(p,7,Gold,dot);
++                Circle(p,9,Ink);Circle(p,7,Gold);
+             }
+             var mark=Project(player);
+             if(mark.x>-12&&mark.x<w+12&&mark.y>-12&&mark.y<h+12){
+-                var arrow=arrows[Mathf.RoundToInt(Mathf.Repeat(heading*Mathf.Rad2Deg,360)/5)%arrows.Length];
+-                Circle(mark,14,Ink,arrow);Circle(mark,10,Mint,arrow);
++                var arrow=layer.Take<CompassArrow>(new Rect(mark.x-14,mark.y-14,28,28));
++                float degrees=heading*Mathf.Rad2Deg;
++                if(Valley.Off("screens"))degrees=Mathf.Round(degrees/5)*5;
++                arrow.style.rotate=new Rotate(UnityEngine.UIElements.Angle.Degrees(degrees));
+             }
+             MapHooks(mid,center,zoom,w,h,small);
+-            GUI.EndGroup();
++            EndClip();
+         }
+     }
+ }
+diff --git a/Assets/Amherst/FrameHistory.cs b/Assets/Amherst/FrameHistory.cs
+index dfa144c..f432ed1 100644
+--- a/Assets/Amherst/FrameHistory.cs
++++ b/Assets/Amherst/FrameHistory.cs
+@@ -43,7 +43,6 @@ namespace Amherst {
+             1=>"Retire",2=>"Load",4=>"Detail",8=>"Distance",16=>"Contact",32=>"Horizon",_=>"Drive"
+         };
+         void TimingPanel(){
+-            if(Event.current.type!=EventType.Repaint)return;
+             float x=W-338,y=23;
+             Fill(x,y,312,128,new Color(.018f,.034f,.054f,.92f));
+             Fill(x+16,y+37,280,41,new Color(.10f,.16f,.19f,1));
+diff --git a/Assets/Amherst/Homecoming.cs b/Assets/Amherst/Homecoming.cs
+index 897e682..ec310a2 100644
+--- a/Assets/Amherst/Homecoming.cs
++++ b/Assets/Amherst/Homecoming.cs
+@@ -145,7 +145,7 @@ namespace Amherst
+             SaveHooks();
+             PlayerPrefs.Save();
+         }
+-        void OnDestroy(){Crash8Dispose();DisposeHooks();drops?.Dispose();ReleaseLights();if(Keys!=null)Keys.onTextInput-=Listen;}
++        void OnDestroy(){StopScreens();Crash8Dispose();DisposeHooks();drops?.Dispose();ReleaseLights();if(Keys!=null)Keys.onTextInput-=Listen;}
+         void OnApplicationQuit()=>Save();
+         void OnApplicationFocus(bool active){if(!active&&ready&&!testing){Save();if(page==0&&!cleanFrame)page=3;}}
+         void Place(Vector2 position,float bearing,int layer=0){
+diff --git a/Assets/Amherst/Hooks.cs b/Assets/Amherst/Hooks.cs
+index 1e8dd69..70050a8 100644
+--- a/Assets/Amherst/Hooks.cs
++++ b/Assets/Amherst/Hooks.cs
+@@ -130,18 +130,18 @@ namespace Amherst
+         partial void NatureFootfall(int side,Vector3 position,Valley.Ground ground,float pace);
+ 
+         // ---------------------------------------------------------------
+-        // HUD and menus (IMGUI on the 1280x720 virtual canvas W x H).
++        // HUD and menus (UI Toolkit on the 1280x720 virtual canvas W x H).
+         // ---------------------------------------------------------------
+-        // Inside Dashboard(), Repaint only, page 0, after the stock HUD and before the hint line.
++        // Inside Dashboard(), page 0, after the stock HUD and before the hint line.
+         partial void LightHud();partial void CarFeelHud();partial void PlayHud();partial void ErrandsHud();
+         // Full-screen pages. Set page=Valley.PagePlay+n (4..7) or Valley.PageErrands+n (8..11) to open one; the game pauses,
+-        // Esc returns to play. Called for every IMGUI event, so Button(...) works.
++        // Esc returns to play.
+         partial void PlayPage(int page);
+         partial void ErrandsPage(int page);
+         // Inside PauseMenu(), after the three stock buttons. panel is the 788x594 dark card.
+         partial void PlayPause(Rect panel);
+         partial void ErrandsPause(Rect panel);
+-        // Inside Chart(), Repaint only, after the stock markers. Draw with view.Project(mapPoint).
++        // Inside Chart(), after the stock markers. Draw with view.Project(mapPoint).
+         partial void PlayMap(in Valley.MapView view);
+         partial void ErrandsMap(in Valley.MapView view);
+ 
+@@ -716,7 +716,7 @@ namespace Amherst
+ 
+         // ---- HUD and menus ----
+         void HudHooks(){
+-            if(!valleyOn||Event.current==null||Event.current.type!=EventType.Repaint)return;
++            if(!valleyOn)return;
+             if(On(Valley.Sys.Light))try{LightHud();}catch(Exception e){Fault(Valley.Sys.Light,e);}
+             if(On(Valley.Sys.CarFeel))try{CarFeelHud();}catch(Exception e){Fault(Valley.Sys.CarFeel,e);}
+             if(On(Valley.Sys.Play))try{PlayHud();}catch(Exception e){Fault(Valley.Sys.Play,e);}
+@@ -728,19 +728,17 @@ namespace Amherst
+             if(!valleyOn||!On(system)){page=0;return false;}
+             try{if(system==Valley.Sys.Play)PlayPage(page);else ErrandsPage(page);}
+             catch(Exception e){
+-                // IMGUI ends a layout pass with an ExitGUIException: that is not a fault.
+-                if(e is ExitGUIException)throw;
+                 Fault(system,e);page=0;
+             }
+             return true;
+         }
+         void PauseHooks(Rect panel){
+             if(!valleyOn)return;
+-            if(On(Valley.Sys.Play))try{PlayPause(panel);}catch(Exception e){if(e is ExitGUIException)throw;Fault(Valley.Sys.Play,e);}
+-            if(On(Valley.Sys.Errands))try{ErrandsPause(panel);}catch(Exception e){if(e is ExitGUIException)throw;Fault(Valley.Sys.Errands,e);}
++            if(On(Valley.Sys.Play))try{PlayPause(panel);}catch(Exception e){Fault(Valley.Sys.Play,e);}
++            if(On(Valley.Sys.Errands))try{ErrandsPause(panel);}catch(Exception e){Fault(Valley.Sys.Errands,e);}
+         }
+         void MapHooks(Vector2 mid,Vector2 center,float zoom,float width,float height,bool small){
+-            if(!valleyOn||Event.current==null||Event.current.type!=EventType.Repaint)return;
++            if(!valleyOn)return;
+             var view=new Valley.MapView(mid,center,zoom,width,height,small);
+             if(On(Valley.Sys.Play))try{PlayMap(in view);}catch(Exception e){Fault(Valley.Sys.Play,e);}
+             if(On(Valley.Sys.Errands))try{ErrandsMap(in view);}catch(Exception e){Fault(Valley.Sys.Errands,e);}
+diff --git a/Assets/Amherst/Menus.cs b/Assets/Amherst/Menus.cs
+index 940b8db..b1cda01 100644
+--- a/Assets/Amherst/Menus.cs
++++ b/Assets/Amherst/Menus.cs
+@@ -1,4 +1,6 @@
+ using UnityEngine;
++using UnityEngine.UIElements;
++using UnityEngine.InputSystem;
+ using System.Collections.Generic;
+ using static Amherst.WorldData;
+ 
+@@ -21,23 +23,34 @@ namespace Amherst
+             mapCenter=(low+high)*.5f;
+             zoom=Mathf.Clamp(Mathf.Min(720/(high.x-low.x+580),450/(high.y-low.y+580)),.019f,.39f);
+         }
++        Rect MapRegion=>new Rect(383,0,W-383,H);
++        Vector2 PointerPosition{
++            get{
++                if(testing||Mouse.current==null)return Vector2.negativeInfinity;
++                var p=Mouse.current.position.ReadValue();
++                return new Vector2(p.x,Screen.height-p.y)/scale;
++            }
++        }
++        bool OnMap(Vector2 p)=>page==1&&!testing&&MapRegion.Contains(p);
++        void MapDown(PointerDownEvent e){
++            Vector2 p=e.position;
++            if(!OnMap(p)||e.button!=1)return;
++            previewPin=data.Pin(mapCenter+(p-MapRegion.center)/zoom,"Custom stop");
++            Select(PinId,false);CloseSearch();
++        }
++        void MapDrag(PointerMoveEvent e){
++            if(OnMap(e.position)&&e.pressedButtons!=0)mapCenter-=(Vector2)e.deltaPosition/zoom;
++        }
++        void MapWheel(WheelEvent e){
++            if(!OnMap(e.mousePosition))return;
++            float old=zoom;
++            zoom=Mathf.Clamp(zoom*Mathf.Pow(1.11f,-e.delta.y),.019f,1.25f);
++            mapCenter+=(e.mousePosition-MapRegion.center)*(1/old-1/zoom);
++        }
+         void DrawMap(){
+             Fill(0,0,W,H,Ink);
+-            var region=new Rect(383,0,W-383,H);
+-            var e=Event.current;
+-            if(region.Contains(e.mousePosition)){
+-                if(e.type==EventType.MouseDown&&e.button==1){
+-                    previewPin=data.Pin(mapCenter+(e.mousePosition-region.center)/zoom,"Custom stop");
+-                    Select(PinId,false);CloseSearch();e.Use();
+-                }
+-                if(e.type==EventType.ScrollWheel){
+-                    float old=zoom;
+-                    zoom=Mathf.Clamp(zoom*Mathf.Pow(1.11f,-e.delta.y),.019f,1.25f);
+-                    mapCenter+=(e.mousePosition-region.center)*(1/old-1/zoom);e.Use();
+-                }
+-                if(e.type==EventType.MouseDrag){mapCenter-=e.delta/zoom;e.Use();}
+-                mapCenter.x=Mathf.Clamp(mapCenter.x,-10600,21200);mapCenter.y=Mathf.Clamp(mapCenter.y,-9200,13600);
+-            }
++            var region=MapRegion;
++            mapCenter.x=Mathf.Clamp(mapCenter.x,-10600,21200);mapCenter.y=Mathf.Clamp(mapCenter.y,-9200,13600);
+             Chart(region,mapCenter,zoom,preview,0,false);
+             Fill(0,0,383,H,Ink);
+             Text("Places",28,10,260,72,52,Gold,script);
+@@ -46,11 +59,11 @@ namespace Amherst
+             for(int i=0;i<data.stops.Length&&query.Length==0;i++){
+                 var r=new Rect(18,114+step*i,347,step-2);
+                 bool chosen=selection==i;
+-                if(chosen||r.Contains(e.mousePosition))Fill(r.x,r.y,r.width,r.height,chosen?Gold:Glass);
++                if(chosen||r.Contains(PointerPosition))Fill(r.x,r.y,r.width,r.height,chosen?Gold:Glass);
+                 Text((i+1).ToString("00"),31,r.y,35,r.height,15,chosen?Ink:Muted,bold);
+                 Text(data.stops[i].name,73,r.y,260,r.height,19,chosen?Ink:Milk,chosen?bold:normal);
+-                if((visited&(1<<i))!=0)Circle(new Vector2(346,r.center.y),4,chosen?Ink:Mint,dot);
+-                if(GUI.Button(r,GUIContent.none,GUIStyle.none))Select(i,true);
++                if((visited&(1<<i))!=0)Circle(new Vector2(346,r.center.y),4,chosen?Ink:Mint);
++                if(Hit(r))Select(i,true);
+             }
+             SearchBox();
+             Text("© OpenStreetMap contributors  ·  ODbL",28,H-39,345,30,13,Muted);
+diff --git a/Assets/Amherst/Phone14Cabin.cs b/Assets/Amherst/Phone14Cabin.cs
+index 6f10b59..480865a 100644
+--- a/Assets/Amherst/Phone14Cabin.cs
++++ b/Assets/Amherst/Phone14Cabin.cs
+@@ -239,17 +239,15 @@ namespace Amherst
+ 
+         // ------------------------------------------------------------ over the picture
+         void Pill14(string text,float y,bool bright){
+-            type14.font=bold;type14.fontSize=Mathf.RoundToInt(14*u14);type14.wordWrap=false;
+-            float w=text.Length*8.2f+34,x=Screen.width/u14*.5f-w*.5f;
++            float w=text.Length*8.2f+34,x=W*.5f-w*.5f;
+             Block14(x,y,w,31,15.5f,new Color(.04f,.05f,.07f,.80f));
+             Word14(text,x,y,w,31,14,bright?Gold:Milk,true,TextAnchor.MiddleCenter);
+         }
+         void SeatHud14(){
+             if(fade14>0){
+-                GUI.color=new Color(0,0,0,Mathf.SmoothStep(0,1,fade14));
+-                GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);GUI.color=Color.white;
++                Fill(0,0,W,H,new Color(0,0,0,Mathf.SmoothStep(0,1,fade14)));
+             }
+-            float high=Screen.height/u14,wide=Screen.width/u14;
++            float high=H,wide=W;
+             if(!aboard14&&ride14.state==Ride14.Waiting&&Near14(out bool behind))Pill14(behind?"F   Get in, back seat":"F   Get in, front seat",high-132,true);
+             if(sayTime14<sayLong14&&fade14<.6f){
+                 float t=Mathf.Clamp01(sayTime14*5)*Mathf.Clamp01((sayLong14-sayTime14)*3);
+diff --git a/Assets/Amherst/Phone14Hand.cs b/Assets/Amherst/Phone14Hand.cs
+index 1186d99..70ed03f 100644
+--- a/Assets/Amherst/Phone14Hand.cs
++++ b/Assets/Amherst/Phone14Hand.cs
+@@ -7,7 +7,41 @@ namespace Amherst
+     public sealed partial class Homecoming
+     {
+         Transform slab14;Material slabBody14,slabGlass14;Mesh slabMesh14;
+-        float hold14;int glassPaper14=-1;
++        float hold14;
++        Texture displayed14;
++
++        // The walker is hidden in first person and in a passenger seat. Keep the
++        // same slab in the car's frame so looking around doesn't drag it along.
++        void CabinPhone14(){
++            if(!live14||slab14==null)return;
++            bool classic=Valley.Off("screens");
++            bool seated=aboard14||!walking;
++            bool inHand=!seated&&walker!=null&&walker.gameObject.activeSelf;
++            bool show=inHand?hold14>.35f:!classic&&lift14>.35f;
++            if(slab14.gameObject.activeSelf!=show)slab14.gameObject.SetActive(show);
++            if(!show)return;
++            Texture image=classic||phoneGlass==null?(Texture)Icons14.Papers[paper14]:phoneGlass;
++            if(displayed14!=image){
++                displayed14=image;
++                slabGlass14.SetTexture("_EmissionMap",image);
++            }
++            LitGlow.Set(slabGlass14,Color.white*Mathf.Lerp(1500,170,Valley.Night));
++            if(inHand)return;
++            float drop=.24f*(1-lift14);
++            if(aboard14&&rideCar14!=null){
++                var pose=CarPose14(rideCar14);
++                var eye=rear14?body14.rearEye:body14.frontEye;
++                slab14.SetPositionAndRotation(pose.MultiplyPoint3x4(eye+new Vector3(.13f,-.18f-drop,.36f)),
++                    pose.rotation*Quaternion.Euler(24,19,0));
++            }else if(!walking){
++                TravelerCabin(out _,out var wheel,out float radius,out _);
++                slab14.SetPositionAndRotation(car.TransformPoint(wheel+new Vector3(radius+.078f,.025f-drop,-.06f)),
++                    car.rotation*Quaternion.Euler(15,26,0));
++            }else{
++                var eye=lens.transform;
++                slab14.SetPositionAndRotation(eye.TransformPoint(.13f,-.17f-drop,.36f),eye.rotation*Quaternion.Euler(24,19,0));
++            }
++        }
+ 
+         void HandStart14(){
+             var template=Valley.Template("LitEmissive");
+@@ -53,12 +87,7 @@ namespace Amherst
+             if(!live14||slab14==null)return;
+             hold14=Mathf.MoveTowards(hold14,up14&&!aboard14&&!Move10Limp&&!Move10Busy?1:0,dt*3.4f);
+             bool show=hold14>.35f;
+-            if(slab14.gameObject.activeSelf!=show)slab14.gameObject.SetActive(show);
+             if(hold14<=0)return;
+-            if(show&&glassPaper14!=paper14){
+-                glassPaper14=paper14;slabGlass14.SetTexture("_EmissionMap",Icons14.Papers[paper14]);
+-            }
+-            if(show)LitGlow.Set(slabGlass14,Color.white*Mathf.Lerp(1500,170,Valley.Night));
+             float w=hold14*hold14*(3-2*hold14);
+             var arm=rig.right;
+             Vector3 right=walker.right,up=Vector3.up,ahead=walker.forward;
+diff --git a/Assets/Amherst/Phone14Screens.cs b/Assets/Amherst/Phone14Screens.cs
+index 1eeae9c..7b67d10 100644
+--- a/Assets/Amherst/Phone14Screens.cs
++++ b/Assets/Amherst/Phone14Screens.cs
+@@ -1,12 +1,12 @@
+ using System;
+ using UnityEngine;
++using UnityEngine.UIElements;
+ using static Amherst.WorldData;
+ 
+ namespace Amherst
+ {
+-    // The glass of the phone. Everything is laid out on a 252 x 532 sheet and set in whole pixels of the
+-    // display, so that letters and edges stay sharp at every size. No text is put together while drawing:
+-    // what changes is kept and only written anew when it does.
++    // The glass is a separate panel. Its layout is in sheet units. Only the hit
++    // rectangles cross into display pixels for Point14 and Over14.
+     public sealed partial class Homecoming
+     {
+         const float PhoneWide14=252,PhoneHigh14=532,Rim14=8;
+@@ -20,39 +20,19 @@ namespace Amherst
+         readonly Rect[] hit14=new Rect[HitLimit14];readonly int[] hitRow14=new int[HitLimit14];int hits14;
+         Rect glass14,back14,bar14;
+         float u14;Vector2 base14;               // pixels per unit of the sheet; where the present group starts on the display
+-        GUIStyle type14;
+         double hudCost14;long hudHeap14;int hudRuns14;
+ 
+-        static readonly Vector4 Flat14=Vector4.zero;
+-        const float GlassCorner14=27;                 // the corners of the glass; square ones would stick out past the case
+-        // Pictures take their colour in linear light, letters as it is written: hence the '.linear' here and in the marks and dots.
+-        void Block14(float x,float y,float w,float h,float r,Color c,Texture t=null,float line=0){
+-            GUI.DrawTexture(new Rect(Mathf.Round(x*u14),Mathf.Round(y*u14),Mathf.Round(w*u14),Mathf.Round(h*u14)),t!=null?t:Texture2D.whiteTexture,
+-                ScaleMode.StretchToFill,true,0,c.linear,line>0?Vector4.one*(line*u14):Flat14,Vector4.one*(r*u14));
+-        }
+-        void Mark14(Texture t,float x,float y,float size,Color c){
+-            GUI.DrawTexture(new Rect(Mathf.Round(x*u14),Mathf.Round(y*u14),Mathf.Round(size*u14),Mathf.Round(size*u14)),t,ScaleMode.StretchToFill,true,0,c.linear,0,0);
+-        }
+-        void Word14(string s,float x,float y,float w,float h,float size,Color c,bool strong=false,TextAnchor align=TextAnchor.MiddleLeft,bool wrap=false){
+-            type14.font=strong?bold:normal;type14.fontSize=Mathf.Max(6,Mathf.RoundToInt(size*u14));type14.alignment=align;type14.wordWrap=wrap;
+-            type14.normal.textColor=c;
+-            GUI.Label(new Rect(Mathf.Round(x*u14),Mathf.Round(y*u14),Mathf.Round(w*u14),Mathf.Round(h*u14)),s,type14);
+-        }
+-        // A name that is too long for its place ends in dots. Worked out once for each name and size of display.
+-        readonly System.Collections.Generic.Dictionary<string,string> cut14=new System.Collections.Generic.Dictionary<string,string>();float cutAt14;
+-        string Cut14(string s,float w,float size,bool strong){
+-            if(cutAt14!=u14){cutAt14=u14;cut14.Clear();}
+-            if(cut14.TryGetValue(s,out string made))return made;
+-            type14.font=strong?bold:normal;type14.fontSize=Mathf.Max(6,Mathf.RoundToInt(size*u14));type14.wordWrap=false;
+-            made=s;
+-            for(int n=s.Length-1;n>3&&type14.CalcSize(new GUIContent(made)).x>w*u14;n--)made=s.Substring(0,n).TrimEnd()+"…";
+-            return cut14[s]=made;
++        const float GlassCorner14=27;
++        void Block14(float x,float y,float w,float h,float r,Color c,Texture t=null,float line=0)=>
++            Block(new Rect(x,y,w,h),c,t,r,line);
++        void Mark14(Texture t,float x,float y,float size,Color c)=>Block14(x,y,size,size,0,c,t);
++        void Word14(string s,float x,float y,float w,float h,float size,Color c,bool strong=false,TextAnchor align=TextAnchor.MiddleLeft,bool wrap=false,bool shorten=false){
++            Caption(s,new Rect(x,y,w,h),size,c,strong?bold:normal,align,wrap,shorten);
+         }
+         void Open14(float x,float y,float w,float h){
+-            var r=new Rect(Mathf.Round(x*u14),Mathf.Round(y*u14),Mathf.Round(w*u14),Mathf.Round(h*u14));
+-            GUI.BeginGroup(r);base14+=r.position;
++            BeginClip(new Rect(x,y,w,h));base14+=new Vector2(x,y)*u14;
+         }
+-        void Shut14(float x,float y){GUI.EndGroup();base14-=new Vector2(Mathf.Round(x*u14),Mathf.Round(y*u14));}
++        void Shut14(float x,float y){EndClip();base14-=new Vector2(x,y)*u14;}
+         void Touch14(int row,float x,float y,float w,float h){
+             if(hits14<HitLimit14){hit14[hits14]=new Rect(base14.x+x*u14,base14.y+y*u14,w*u14,h*u14);hitRow14[hits14++]=row;}
+         }
+@@ -60,30 +40,57 @@ namespace Amherst
+         partial void ErrandsHud(){
+             if(!live14||bold==null)return;
+             long began=System.Diagnostics.Stopwatch.GetTimestamp(),bytes=testing?GC.GetAllocatedBytesForCurrentThread():0;
+-            type14??=new GUIStyle{clipping=TextClipping.Clip,padding=new RectOffset(),richText=false};
+-            var matrix=GUI.matrix;GUI.matrix=Matrix4x4.identity;
+-            u14=scale;
+             SeatHud14();
+             if(lift14>0)Phone14();
+             else{hits14=0;glass14=default;Banner14();}
+-            GUI.matrix=matrix;
+             if(testing){hudHeap14=GC.GetAllocatedBytesForCurrentThread()-bytes;hudRuns14++;}
+             hudCost14=(System.Diagnostics.Stopwatch.GetTimestamp()-began)*1000.0/System.Diagnostics.Stopwatch.Frequency;
+         }
++        void PrepareGlass14(){
++            // Quarter steps give integral target dimensions and avoid reallocating on
++            // every pixel of a window resize. Never magnify a lower-resolution panel.
++            float density=Mathf.Max(2,Mathf.Ceil(u14*4)*.25f);
++            int width=Mathf.RoundToInt(SheetWide14*density),height=Mathf.RoundToInt(SheetHigh14*density);
++            if(phoneGlass==null||phoneGlass.width!=width||phoneGlass.height!=height){
++                if(phoneGlass!=null)Destroy(phoneGlass);
++                phoneGlass=new RenderTexture(width,height,24,RenderTextureFormat.ARGB32){
++                    name="Phone glass",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp
++                };
++                phoneGlass.Create();
++                if(phonePanel==null)phonePanel=new ScreenPanel(transform,"Phone display",phoneGlass);
++                phonePanel.settings.targetTexture=phoneGlass;
++                phonePanel.settings.scale=density;
++                phonePanel.settings.sortingOrder=-1;
++            }
++            if(!phonePanel.document.enabled){
++                phonePanel.document.enabled=true;
++                phonePanel.document.rootVisualElement.Add(phonePanel.root);
++            }
++            phoneVisible=true;
++        }
+         void Phone14(){
++            const float k=1.06f;
++            u14=scale*k;
++            PrepareGlass14();
+             float ease=1-Mathf.Pow(1-lift14,3);
+-            u14=scale*1.06f;
+-            float wide=Screen.width/u14,high=Screen.height/u14;
+-            float x=wide-PhoneWide14-34,y=high-(PhoneHigh14+22)*ease;
++            float x=W-(PhoneWide14+34)*k,y=H-(PhoneHigh14+22)*k*ease;
++            float w=PhoneWide14*k,h=PhoneHigh14*k;
++            for(int i=3;i>0;i--){
++                float d=i*3*k;
++                Block14(x-d,y-d+5*k,w+2*d,h+2*d,40*k+d,new Color(0,0,0,.13f));
++            }
++            Block14(x-1.5f*k,y-1.5f*k,w+3*k,h+3*k,37.5f*k,new Color(.50f,.53f,.58f));
++            Block14(x,y,w,h,36*k,new Color(.02f,.022f,.027f));
++            float left=x+Rim14*k,top=y+Rim14*k;
++            Block14(left,top,SheetWide14*k,SheetHigh14*k,GlassCorner14*k,Color.white,phoneGlass);
++            glass14=new Rect(x*scale,y*scale,w*scale,h*scale);
++            base14=new Vector2(left,top)*scale;
+             hits14=0;
+-            // A soft shadow, then the glass, and the body last: its inner corner covers the square ones of the glass.
+-            for(int i=3;i>0;i--)Block14(x-i*3,y-i*3+5,PhoneWide14+i*6,PhoneHigh14+i*6,40+i*3,new Color(0,0,0,.13f));
+-            Block14(x-1.5f,y-1.5f,PhoneWide14+3,PhoneHigh14+3,37.5f,new Color(.50f,.53f,.58f));
+-            Block14(x,y,PhoneWide14,PhoneHigh14,36,new Color(.02f,.022f,.027f));
+-            float left=x+Rim14,top=y+Rim14;
+-            base14=default;
+-            glass14=new Rect(x*u14,y*u14,PhoneWide14*u14,PhoneHigh14*u14);
+-            Open14(left,top,SheetWide14,SheetHigh14);
++            layer=phonePanel.root;
++            try{Sheet14();}
++            finally{phonePanel.root.Finish();layer=overlay.root;}
++        }
++        void Sheet14(){
+             var show=Showing14;
+             back14=default;
+             if(show==Screen14.Home)Home14();
+@@ -106,33 +113,6 @@ namespace Amherst
+                 Block14(SheetWide14*.5f-42,SheetHigh14-9,84,3.6f,1.8f,new Color(1,1,1,.72f));
+                 bar14=new Rect(base14.x+(SheetWide14*.5f-60)*u14,base14.y+(SheetHigh14-22)*u14,120*u14,22*u14);
+             }else bar14=default;
+-            Shut14(left,top);
+-            // The rim, drawn as a thick line round the glass.
+-            Block14(x,y,PhoneWide14,PhoneHigh14,36,new Color(.02f,.022f,.027f),null,Rim14+1);
+-            for(int c=0;c<4;c++)Corner14(c,left,top);
+-        }
+-        // What is left of the square corner inside the round rim.
+-        static Texture2D corner14;
+-        void Corner14(int which,float left,float top){
+-            if(corner14==null){
+-                const int n=64;
+-                corner14=new Texture2D(n,n,TextureFormat.RGBA32,false){name="Phone14 corner",wrapMode=TextureWrapMode.Clamp};
+-                for(int i=0;i<n;i++)for(int j=0;j<n;j++){
+-                    float d=Mathf.Sqrt((n-i-.5f)*(n-i-.5f)+(j+.5f)*(j+.5f));   // round the lower right corner of the picture
+-                    corner14.SetPixel(i,j,new Color(1,1,1,Mathf.Clamp01(d-n+1.5f)*Mathf.Clamp01(n*35.5f/28-d+.5f)));
+-                }
+-                corner14.Apply(false,true);
+-            }
+-            const float R=28;
+-            bool right=(which&1)!=0,low=(which&2)!=0;
+-            float x=right?left+SheetWide14-R:left,y=low?top+SheetHigh14-R:top;
+-            var r=new Rect(Mathf.Round(x*u14),Mathf.Round(y*u14),Mathf.Round(R*u14),Mathf.Round(R*u14));
+-            // Grown by a pixel outward, so that no line of the glass shows through.
+-            if(right)r.xMax+=1;else r.xMin-=1;
+-            if(low)r.yMax+=1;else r.yMin-=1;
+-            GUI.color=new Color(.02f,.022f,.027f).linear;
+-            GUI.DrawTextureWithTexCoords(r,corner14,new Rect(right?1:0,low?1:0,right?-1:1,low?-1:1));
+-            GUI.color=Color.white;
+         }
+         void Status14(){
+             Word14(Clock14(),20,9,90,16,11.5f,White14,true);
+@@ -291,8 +271,8 @@ namespace Amherst
+                 string title=row==-1?"Let me out here":row==0?target<0?"No pin on the map":"The pin on my map":row==1?"Just drive around":data.stops[row-2].name;
+                 string under=row==-1?"next good spot":row==0?target<0?"M opens the big map":Destination(target).name:row==1?"no plan, see the valley":data.stops[row-2].area;
+                 float room14=row>=2||row==0&&target>=0?SheetWide14-122:SheetWide14-70;
+-                Word14(Cut14(title,room14,12.5f,true),54,y+4,room14,19,12.5f,dull?Dim14:White14,true);
+-                Word14(Cut14(under,SheetWide14-122,10.5f,false),54,y+21,SheetWide14-122,16,10.5f,Dim14);
++                Word14(title,54,y+4,room14,19,12.5f,dull?Dim14:White14,true,shorten:true);
++                Word14(under,54,y+21,SheetWide14-122,16,10.5f,Dim14,shorten:true);
+                 if(row>=2||row==0&&target>=0)Word14(far14[row>=2?row-2:data.stops.Length],SheetWide14-74,y,54,42,10.5f,Dim14,true,TextAnchor.MiddleRight);
+             }
+             Shut14(0,70);
+@@ -317,39 +297,40 @@ namespace Amherst
+         void MapApp14(){
+             const float Head=66;float high=SheetHigh14-(ride14.Wanted?92:26);
+             Open14(0,Head,SheetWide14,high-Head);
+-            var centre=player;float zoom=.40f*u14;
++            var centre=player;float zoom=.40f;
+             bool car=rideCar14!=null&&ride14.Wanted;
+             if(car&&!aboard14){
+                 // Both in the picture: the player and the car, or the corner to walk to.
+                 var other=meetAt14!=null&&ride14.state==Ride14.Waiting?meet14:rideCar14.lane;
+                 centre=(player+other)*.5f;
+                 float span=Mathf.Max(60,Mathf.Max(Mathf.Abs(player.x-other.x)/SheetWide14,Mathf.Abs(player.y-other.y)/(high-Head-24))*1.35f*SheetWide14);
+-                zoom=Mathf.Min(1.1f,SheetWide14/span)*u14;
++                zoom=Mathf.Min(1.1f,SheetWide14/span);
+             }
+-            var mid=new Vector2(SheetWide14*.5f*u14,.5f*(high-Head)*u14);
++            var mid=new Vector2(SheetWide14*.5f,.5f*(high-Head));
+             Vector2 Put(Vector2 p)=>mid+(p-centre)*zoom;
+             Vector2 low=centre-mid/zoom,top=centre+mid/zoom;
+             bool fine=low.x>=-4608&&low.y>=-5184&&top.x<=5632&&top.y<=5056;
+             var from=fine?new Vector2(-4608,-5184):new Vector2(-10800,-9300);var size=fine?new Vector2(10240,10240):new Vector2(32768,23440);
+             var a=Put(from);var b=Put(from+size);
+-            GUI.DrawTexture(Rect.MinMaxRect(a.x,a.y,b.x,b.y),fine?central:atlas);
++            Block(Rect.MinMaxRect(a.x,a.y,b.x,b.y),Color.white,fine?central:atlas);
+             if(car&&track14!=null&&!stand14){
+                 float end=roam14?Mathf.Min(track14.Length,s14+500):stop14;
+-                float gap=Mathf.Max(3.2f*u14/zoom,(end-s14)/260);
+-                for(float s=s14;s<end;s+=gap){
+-                    var p=Put(track14.Sample(s,out _,out _,out _));
+-                    if(p.x>-4&&p.y>-4&&p.x<SheetWide14*u14+4&&p.y<high*u14+4)Dot14(p,2.7f*u14,friend14.tint);
+-                }
+-                if(!roam14){var g=Put(track14.goal);Dot14(g,7*u14,Color.white);Dot14(g,5*u14,friend14.tint);}
++                // Use the actual turns, including the partial legs at each end.
++                var line=RouteLine(SheetWide14,high-Head,5.4f,friend14.tint,Put(track14.Sample(s14,out _,out _,out _)));
++                for(int i=0;i<track14.Count&&track14.At(i)<end;i++)
++                    if(track14.At(i)>s14)line.Append(Put(track14.Point(i)));
++                if(end>s14)line.Append(Put(track14.Sample(end,out _,out _,out _)));
++                line.Finish();
++                if(!roam14){var g=Put(track14.goal);Dot14(g,7,Color.white);Dot14(g,5,friend14.tint);}
+             }
+-            if(meetAt14!=null){var g=Put(meet14);Dot14(g,8*u14,Color.white);Dot14(g,6*u14,Red14);}
+-            if(target>=0){var g=Put(Destination(target).position);Dot14(g,6.5f*u14,Ground14);Dot14(g,5*u14,Gold);}
++            if(meetAt14!=null){var g=Put(meet14);Dot14(g,8,Color.white);Dot14(g,6,Red14);}
++            if(target>=0){var g=Put(Destination(target).position);Dot14(g,6.5f,Ground14);Dot14(g,5,Gold);}
+             if(!aboard14){
+-                var g=Put(player);Dot14(g,8*u14,new Color(1,1,1,.95f));Dot14(g,5.6f*u14,Blue14);
++                var g=Put(player);Dot14(g,8,new Color(1,1,1,.95f));Dot14(g,5.6f,Blue14);
+             }
+             if(car){
+-                var g=Put(rideCar14.lane);Dot14(g,13*u14,Color.white);Dot14(g,11.4f*u14,friend14.paint.grayscale>.6f?friend14.tint:friend14.paint);
+-                float w=15*u14;GUI.DrawTexture(new Rect(g.x-w*.5f,g.y-w*.5f,w,w),Icons14.Car);
++                var g=Put(rideCar14.lane);Dot14(g,13,Color.white);Dot14(g,11.4f,friend14.paint.grayscale>.6f?friend14.tint:friend14.paint);
++                Mark14(Icons14.Car,g.x-7.5f,g.y-7.5f,15,Color.white);
+             }
+             Shut14(0,Head);
+             Head14("Map");
+@@ -361,7 +342,7 @@ namespace Amherst
+             Row14(0,yy,30,true);
+             Word14(Riding14?"Change destination":"Never mind",0,yy,SheetWide14,30,12.5f,White14,true,TextAnchor.MiddleCenter);
+         }
+-        void Dot14(Vector2 p,float r,Color c)=>GUI.DrawTexture(new Rect(p.x-r,p.y-r,2*r,2*r),Icons14.Disc,ScaleMode.StretchToFill,true,0,c.linear,0,0);
++        void Dot14(Vector2 p,float r,Color c)=>Circle(p,r,c);
+         void Thread14(){
+             var p=Friends14.All[chosen14];
+             Head14(p.nickname);
+@@ -373,13 +354,13 @@ namespace Amherst
+                 var m=messages14[i];
+                 if(m.friend!=chosen14)continue;
+                 any=true;
+-                int unit=Mathf.RoundToInt(u14*100);
++                int unit=Mathf.RoundToInt(100*phonePanel.settings.scale);
+                 if(m.unit!=unit){
+-                    m.unit=unit;
+-                    type14.font=normal;type14.fontSize=Mathf.RoundToInt(13*u14);type14.wordWrap=false;type14.alignment=TextAnchor.MiddleLeft;
+-                    var content=new GUIContent(m.text);
+-                    m.width=Mathf.Min(166,type14.CalcSize(content).x/u14+1);
+-                    type14.wordWrap=true;m.height=type14.CalcHeight(content,Mathf.Round(m.width*u14))/u14;
++                    var free=VisualElement.MeasureMode.Undefined;
++                    float width=measureMessage.MeasureTextSize(m.text,0,free,0,free).x;
++                    m.width=Mathf.Min(166,Mathf.Ceil(width)+1);
++                    m.height=measureMessage.MeasureTextSize(m.text,m.width,VisualElement.MeasureMode.Exactly,0,free).y;
++                    if(m.height>0)m.unit=unit;
+                 }
+                 float h=m.height+15,w=m.width+22;
+                 y-=h;
+@@ -439,10 +420,9 @@ namespace Amherst
+         // A message while the phone is in the pocket.
+         void Banner14(){
+             if(banner14==null||bannerTime14>6.2f)return;
+-            u14=scale;
+             float t=Mathf.Clamp01(bannerTime14*4)*Mathf.Clamp01((6.2f-bannerTime14)*4);t=t*t*(3-2*t);
+             var f=Friends14.All[banner14.friend];
+-            float wide=Screen.width/u14,w=318,h=62,x=wide-w*t-26*t,y=74;
++            float wide=W,w=318,h=62,x=wide-w*t-26*t,y=74;
+             Block14(x,y+3,w,h,17,new Color(0,0,0,.25f));
+             Block14(x,y,w,h,16,new Color(.05f,.062f,.085f,.95f));
+             Face14(f,x+12,y+12,38,15);
+@@ -452,17 +432,17 @@ namespace Amherst
+         }
+         // The friend's car on the town's own maps.
+         partial void ErrandsMap(in Valley.MapView view){
+-            if(!live14||Event.current.type!=EventType.Repaint)return;
++            if(!live14)return;
+             if(meetAt14!=null){
+                 var g=view.Project(meet14);
+-                if(view.Inside(g,8)){Circle(g,view.small?7:10,Milk,dot);Circle(g,view.small?5:7.5f,Red14,dot);}
++                if(view.Inside(g,8)){Circle(g,view.small?7:10,Milk);Circle(g,view.small?5:7.5f,Red14);}
+             }
+             if(rideCar14==null||!ride14.Wanted||aboard14)return;
+             var p=view.Project(rideCar14.lane);
+             float r=view.small?7:11;
+             if(view.small)p=new Vector2(Mathf.Clamp(p.x,r,view.width-r),Mathf.Clamp(p.y,r,view.height-r));
+             else if(!view.Inside(p,12))return;
+-            Circle(p,r+1.5f,Milk,dot);Circle(p,r,friend14.paint.grayscale>.6f?friend14.tint:friend14.paint,dot);Circle(p,r*.72f,Color.white,Icons14.Car);
++            Circle(p,r+1.5f,Milk);Circle(p,r,friend14.paint.grayscale>.6f?friend14.tint:friend14.paint);Circle(p,r*.72f,Color.white,Icons14.Car);
+         }
+     }
+ }
+diff --git a/Assets/Amherst/PondSkips.cs b/Assets/Amherst/PondSkips.cs
+index 2a216ff..99ff4fb 100644
+--- a/Assets/Amherst/PondSkips.cs
++++ b/Assets/Amherst/PondSkips.cs
+@@ -160,7 +160,7 @@ namespace Amherst {
+                     float h=Mathf.Lerp(i==0?castHeight:PondY,PondY,u)+4.905f*span*span*u*(1-u);
+                     var pos=Vector2.Lerp(from,throwFrom+stoneDir*(firstTouch+SkipRange(i)),u);
+                     var at=SkipPixel(pos,h);
+-                    Circle(at,4,Ink,dot);Circle(at,2.6f,Gold,dot);
++                    Circle(at,4,Ink);Circle(at,2.6f,Gold);
+                     break;
+                 }
+                 if(i<stone.count)contacts++;
+@@ -170,18 +170,18 @@ namespace Amherst {
+                 for(int k=0;k<26;k++){
+                     float a=k*(2*Mathf.PI/26);
+                     var p=origin+(across*Mathf.Cos(a)+stoneDir*Mathf.Sin(a))*(.07f+.63f*age);
+-                    Circle(SkipPixel(p,PondY+.014f),1.48f,c,dot);
++                    Circle(SkipPixel(p,PondY+.014f),1.48f,c);
+                 }
+                 if(age<.32f)for(int j=-2;j<=2;j++){
+                     var d=origin+across*(j*.33f*age);
+                     float h=age*(1.92f-.19f*Mathf.Abs(j)-4.905f*age);
+-                    if(h>0)Circle(SkipPixel(d,PondY+h),1.7f,c,dot);
++                    if(h>0)Circle(SkipPixel(d,PondY+h),1.7f,c);
+                 }
+             }
+             return contacts;
+         }
+         void DrawPondSkips(){
+-            if(shoreSide==0||!walking||inspecting||Event.current.type!=EventType.Repaint)return;
++            if(shoreSide==0||!walking||inspecting)return;
+             int best=RecordAt(skipRecords,shoreSide-1);
+             float x=(W-364)*.5f,y=H-135;
+             string side=shoreSide==1?"SOUTH BEACH":"NORTH BEACH";
+diff --git a/Assets/Amherst/ScreenLayer.cs b/Assets/Amherst/ScreenLayer.cs
+new file mode 100644
+index 0000000..8f3a157
+--- /dev/null
++++ b/Assets/Amherst/ScreenLayer.cs
+@@ -0,0 +1,270 @@
++using System.Collections.Generic;
++using UnityEngine;
++using UnityEngine.UIElements;
++using UIAngle=UnityEngine.UIElements.Angle;
++
++namespace Amherst
++{
++    public sealed partial class Homecoming
++    {
++        // Each clip owns its children in paint order. Keep the common prefix in the
++        // hierarchy and recycle changed tails (e.g. when a speed sign appears).
++        sealed class ScreenGroup : VisualElement
++        {
++            int used;
++            readonly Dictionary<System.Type,Stack<VisualElement>> spare=new();
++
++            public T Take<T>(Rect bounds) where T:VisualElement,new(){
++                if(used<childCount && this[used].GetType()!=typeof(T))Trim();
++                if(used==childCount){
++                    if(!spare.TryGetValue(typeof(T),out var pool)||pool.Count==0){
++                        var item=new T { pickingMode=PickingMode.Ignore };
++                        item.AddToClassList("screen-item");
++                        Add(item);
++                    }else Add(pool.Pop());
++                }
++                var node=(T)this[used++];
++                var s=node.style;
++                if(s.left!=bounds.x)s.left=bounds.x;
++                if(s.top!=bounds.y)s.top=bounds.y;
++                if(s.width!=bounds.width)s.width=bounds.width;
++                if(s.height!=bounds.height)s.height=bounds.height;
++                return node;
++            }
++            void Trim(){
++                while(childCount>used){
++                    var node=this[childCount-1];
++                    node.RemoveFromHierarchy();
++                    if(!spare.TryGetValue(node.GetType(),out var pool))spare[node.GetType()]=pool=new();
++                    pool.Push(node);
++                }
++            }
++            public void Finish(){Trim();used=0;}
++        }
++
++        sealed class ScreenPanel
++        {
++            public readonly PanelSettings settings;
++            public readonly ScreenGroup root=new(){pickingMode=PickingMode.Ignore};
++            public readonly UIDocument document;
++
++            public ScreenPanel(Transform owner,string title,RenderTexture target=null){
++                settings=ScriptableObject.CreateInstance<PanelSettings>();
++                settings.name=title;
++                settings.themeStyleSheet=Resources.Load<ThemeStyleSheet>("AmherstTheme");
++                settings.scaleMode=PanelScaleMode.ConstantPixelSize;
++                settings.targetTexture=target;
++                settings.clearColor=target!=null;
++                var go=new GameObject(title);
++                go.SetActive(false);
++                go.transform.SetParent(owner,false);
++                document=go.AddComponent<UIDocument>();
++                document.panelSettings=settings;
++                go.SetActive(true);
++                root.AddToClassList("screen-root");
++                document.rootVisualElement.Add(root);
++            }
++        }
++
++        ScreenPanel overlay,phonePanel;
++        ScreenGroup layer;
++        RenderTexture phoneGlass;
++        ActionArea clicked;
++        int clickPage;
++        bool phoneVisible;
++        Label measureMessage;
++
++        void StartScreens(){
++            overlay=new ScreenPanel(transform,"Town screens");
++            overlay.root.RegisterCallback<PointerDownEvent>(MapDown,TrickleDown.TrickleDown);
++            overlay.root.RegisterCallback<PointerMoveEvent>(MapDrag,TrickleDown.TrickleDown);
++            overlay.root.RegisterCallback<WheelEvent>(MapWheel,TrickleDown.TrickleDown);
++            measureMessage=new Label { enableRichText=false,pickingMode=PickingMode.Ignore };
++            measureMessage.AddToClassList("message-measure");
++            measureMessage.style.unityFont=normal;
++            overlay.document.rootVisualElement.Add(measureMessage);
++        }
++        void StopScreens(){
++            if(overlay!=null)Destroy(overlay.settings);
++            if(phonePanel!=null)Destroy(phonePanel.settings);
++            if(phoneGlass!=null)Destroy(phoneGlass);
++        }
++        void LateUpdate(){
++            if(overlay==null)return;
++            phoneVisible=false;
++            layer=overlay.root;
++            bool visible=auditTarget==null&&!cleanFrame&&normal!=null&&Screen.width>0&&Screen.height>0;
++            if(visible){
++                scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
++                W=Screen.width/scale;H=Screen.height/scale;
++                overlay.settings.scale=scale;
++                RenderScreens();
++            }
++            overlay.root.Finish();
++            clicked=null;
++            if(!phoneVisible&&phonePanel!=null&&phonePanel.document.enabled)phonePanel.document.enabled=false;
++            CabinPhone14();
++        }
++
++        void BeginClip(Rect bounds){
++            layer=layer.Take<ScreenGroup>(bounds);
++            layer.AddToClassList("screen-clip");
++        }
++        void EndClip(){
++            layer.Finish();
++            layer=(ScreenGroup)layer.parent;
++        }
++
++        // Keep static decoration and typography out of the style update path.
++        sealed class ScreenBlock : VisualElement
++        {
++            public Texture image;
++            public Color tint;
++            public float radius=-1,border=-1;
++        }
++        void Block(Rect rect,Color c,Texture image=null,float radius=0,float border=0){
++            var block=layer.Take<ScreenBlock>(rect);
++            if(block.radius==radius&&block.border==border&&block.tint==c&&ReferenceEquals(block.image,image))return;
++            var s=block.style;
++            if(block.radius!=radius)
++                s.borderTopLeftRadius=s.borderTopRightRadius=s.borderBottomLeftRadius=s.borderBottomRightRadius=radius;
++            if(block.border!=border)
++                s.borderTopWidth=s.borderBottomWidth=s.borderLeftWidth=s.borderRightWidth=border;
++            if(border>0)s.borderTopColor=s.borderBottomColor=s.borderLeftColor=s.borderRightColor=c;
++            s.backgroundColor=image==null&&border==0?c:Color.clear;
++            if(!ReferenceEquals(block.image,image))
++                s.backgroundImage=image is RenderTexture rt?Background.FromRenderTexture(rt):Background.FromTexture2D(image as Texture2D);
++            if(image!=null)s.unityBackgroundImageTintColor=c;
++            block.radius=radius;block.border=border;block.tint=c;block.image=image;
++        }
++
++        sealed class CaptionLabel : Label
++        {
++            public Font face;
++            public float size;
++            public Color ink;
++            public TextAnchor alignment;
++            public bool wrap,shorten;
++            public CaptionLabel(){enableRichText=false;AddToClassList("caption");}
++        }
++        void Caption(string text,Rect rect,float size,Color c,Font face,TextAnchor align,bool wrap,bool shorten=false){
++            var label=layer.Take<CaptionLabel>(rect);
++            if(label.text!=text)label.text=text;
++            if(label.face==face&&label.size==size&&label.ink==c&&label.alignment==align&&label.wrap==wrap&&label.shorten==shorten)return;
++            label.style.unityFont=face;
++            label.style.fontSize=size;
++            label.style.color=c;
++            label.style.unityTextAlign=align;
++            label.EnableInClassList("wrap",wrap);
++            label.EnableInClassList("shorten",shorten);
++            label.face=face;label.size=size;label.ink=c;label.alignment=align;label.wrap=wrap;label.shorten=shorten;
++        }
++        sealed class ActionArea : Label
++        {
++            public Homecoming owner;
++            public ActionArea(){
++                enableRichText=false;
++                RegisterCallback<ClickEvent>(e=>{
++                    if(e.button!=0||owner.testing)return;
++                    owner.clicked=this;
++                    owner.clickPage=owner.page;
++                });
++            }
++        }
++        bool Hit(Rect rect,string title=null,bool bright=false){
++            var area=layer.Take<ActionArea>(rect);
++            area.owner=this;
++            area.pickingMode=testing?PickingMode.Ignore:PickingMode.Position;
++            area.text=title??string.Empty;
++            area.style.unityFont=bold;
++            area.EnableInClassList("menu-button",title!=null);
++            area.EnableInClassList("primary",bright);
++            if(clicked!=area||page!=clickPage)return false;
++            clicked=null;
++            return true;
++        }
++
++        // Skip off-map runs before tessellation. Keep crossing segments even when
++        // both ends are outside, and start a new subpath after every gap.
++        sealed class RouteStroke : VisualElement
++        {
++            readonly List<(Vector2 a,Vector2 b)> segments=new();
++            Vector2 last;
++            Rect viewport;
++            int count;
++            float width;
++            Color ink;
++            bool changed;
++            public RouteStroke(){generateVisualContent+=Draw;}
++            public void Start(Rect bounds,float thickness,Color color,Vector2 first){
++                changed=width!=thickness||ink!=color;
++                width=thickness;ink=color;last=first;count=0;
++                viewport=new Rect(-width,-width,bounds.width+2*width,bounds.height+2*width);
++            }
++            public void Append(Vector2 p){
++                if((p-last).sqrMagnitude<.0001f)return;
++                var a=last;last=p;
++                if(Mathf.Min(a.x,p.x)>viewport.xMax||Mathf.Max(a.x,p.x)<viewport.xMin||
++                   Mathf.Min(a.y,p.y)>viewport.yMax||Mathf.Max(a.y,p.y)<viewport.yMin)return;
++                if(count==segments.Count){segments.Add((a,p));changed=true;}
++                else if(segments[count].a!=a||segments[count].b!=p){segments[count]=(a,p);changed=true;}
++                count++;
++            }
++            public void Finish(){
++                if(count<segments.Count){segments.RemoveRange(count,segments.Count-count);changed=true;}
++                if(changed)MarkDirtyRepaint();
++            }
++            void Draw(MeshGenerationContext context){
++                if(count==0)return;
++                var pen=context.painter2D;
++                if(Valley.Off("screens")){
++                    // Comparison with the old overlapping map dots.
++                    pen.fillColor=ink;
++                    foreach(var (a,b) in segments){
++                        int steps=Mathf.Max(1,Mathf.CeilToInt((b-a).magnitude/(width*.45f)));
++                        for(int i=0;i<=steps;i++){
++                            var p=Vector2.Lerp(a,b,(float)i/steps);
++                            if(!viewport.Contains(p))continue;
++                            pen.BeginPath();pen.Arc(p,width*.55f,UIAngle.Degrees(0),UIAngle.Degrees(360));pen.Fill();
++                        }
++                    }
++                    return;
++                }
++                pen.strokeColor=ink;pen.lineWidth=width;
++                pen.lineJoin=LineJoin.Round;pen.lineCap=LineCap.Round;
++                pen.BeginPath();
++                for(int i=0;i<count;i++){
++                    var (a,b)=segments[i];
++                    if(i==0||segments[i-1].b!=a)pen.MoveTo(a);
++                    pen.LineTo(b);
++                }
++                pen.Stroke();
++            }
++        }
++        RouteStroke RouteLine(float w,float h,float width,Color c,Vector2 start){
++            var bounds=new Rect(0,0,w,h);
++            var line=layer.Take<RouteStroke>(bounds);
++            line.Start(bounds,width,c,start);
++            return line;
++        }
++
++        sealed class CompassArrow : VisualElement
++        {
++            public CompassArrow(){
++                generateVisualContent+=context=>{
++                    var pen=context.painter2D;
++                    void Arrow(float r,Color c){
++                        pen.fillColor=c;
++                        pen.BeginPath();
++                        pen.MoveTo(new Vector2(14,14-r));
++                        pen.LineTo(new Vector2(14+.86f*r,14+r));
++                        pen.LineTo(new Vector2(14,14+.55f*r));
++                        pen.LineTo(new Vector2(14-.86f*r,14+r));
++                        pen.ClosePath();pen.Fill();
++                    }
++                    Arrow(14,Ink);Arrow(10,Mint);
++                };
++            }
++        }
++    }
++}
+diff --git a/Assets/Amherst/ScreenLayer.cs.meta b/Assets/Amherst/ScreenLayer.cs.meta
+new file mode 100644
+index 0000000..7c21e74
+--- /dev/null
++++ b/Assets/Amherst/ScreenLayer.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 208ce964f86c423e8210255470a386cb
+diff --git a/Assets/Amherst/StreetFinder.cs b/Assets/Amherst/StreetFinder.cs
+index c666543..e3a534c 100644
+--- a/Assets/Amherst/StreetFinder.cs
++++ b/Assets/Amherst/StreetFinder.cs
+@@ -247,7 +247,7 @@ namespace Amherst
+             string tail=query.Length>32?"…"+query.Substring(query.Length-31):query;
+             Text(typing?tail+"|":"Find a place, street or intersection",34,box.y,315,box.height,
+                 typing&&tail.Length<26?17:15,typing?Ink:Muted);
+-            if(GUI.Button(box,GUIContent.none,GUIStyle.none))typing=true;
++            if(Hit(box))typing=true;
+             if(!typing)return;
+             if(Button("×",new Rect(320,72,41,37)))CloseSearch();
+             if(!typing||query.Length==0)return;
+@@ -256,12 +256,12 @@ namespace Amherst
+             for(int i=0;i<Mathf.Min((int)((H-151)/46),results.Count);i++){
+                 var r=results[i];
+                 var line=new Rect(23,116+i*46,338,44);
+-                if(line.Contains(Event.current.mousePosition))Fill(line.x,line.y,line.width,line.height,Gold);
+-                bool over=line.Contains(Event.current.mousePosition);
++                if(line.Contains(PointerPosition))Fill(line.x,line.y,line.width,line.height,Gold);
++                bool over=line.Contains(PointerPosition);
+                 Text(r.name,35,line.y,316,25,r.name.Length>33?15:17,over?Ink:Milk,bold);
+                 Text((QuadStop(r.name)!=null?"Amherst College":ParkingStop(r.name)?.area??(r.name==JeffreyName?"Jeffrey Lane":r.name==CrossName?"East Pleasant St":r.name==HallName?"North Common":r.name==MarketName?"491 Pine Street":r.name==RotaryName||r.name==KendrickName?"East Pleasant St":r.name==Waterfall?"Mill Street bridge":FrontByName(r.name)?.street??(r.approach.sqrMagnitude>1?"Intersection":"Street")))+"    ·    "+DistanceText(r.meters)+" away",
+                     35,line.y+22,310,20,14,over?Ink:Mint);
+-                if(GUI.Button(line,GUIContent.none,GUIStyle.none)){FindStreet(r);break;}
++                if(Hit(line)){FindStreet(r);break;}
+             }
+         }
+     }
+diff --git a/Assets/Resources/AmherstScreens.uss b/Assets/Resources/AmherstScreens.uss
+new file mode 100644
+index 0000000..ea4b9fb
+--- /dev/null
++++ b/Assets/Resources/AmherstScreens.uss
+@@ -0,0 +1,48 @@
++.unity-ui-document__root {
++    flex-grow: 1;
++}
++.screen-root {
++    position: absolute;
++    left: 0;
++    top: 0;
++    right: 0;
++    bottom: 0;
++}
++.screen-item {
++    position: absolute;
++    margin: 0;
++    padding: 0;
++    flex-shrink: 0;
++}
++.screen-clip, .caption {
++    overflow: hidden;
++}
++.caption {
++    white-space: nowrap;
++    text-overflow: clip;
++}
++.wrap, .message-measure {
++    white-space: normal;
++}
++.shorten {
++    text-overflow: ellipsis;
++}
++.message-measure {
++    position: absolute;
++    visibility: hidden;
++    font-size: 13px;
++}
++.menu-button {
++    background-color: rgb(41, 59, 66);
++    color: rgb(255, 244, 214);
++    font-size: 16px;
++    -unity-text-align: middle-center;
++}
++.menu-button.primary {
++    background-color: rgb(255, 190, 60);
++    color: rgba(11, 23, 35, 0.95);
++}
++.menu-button:hover {
++    background-color: rgb(255, 244, 214);
++    color: rgba(11, 23, 35, 0.95);
++}
+diff --git a/Assets/Resources/AmherstScreens.uss.meta b/Assets/Resources/AmherstScreens.uss.meta
+new file mode 100644
+index 0000000..5adf13f
+--- /dev/null
++++ b/Assets/Resources/AmherstScreens.uss.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: f92325ad9db1416d840ac2e838c7ce85
+diff --git a/Assets/Resources/AmherstTheme.tss b/Assets/Resources/AmherstTheme.tss
+new file mode 100644
+index 0000000..5aa9294
+--- /dev/null
++++ b/Assets/Resources/AmherstTheme.tss
+@@ -0,0 +1 @@
++@import url("AmherstScreens.uss");
+diff --git a/Assets/Resources/AmherstTheme.tss.meta b/Assets/Resources/AmherstTheme.tss.meta
+new file mode 100644
+index 0000000..e350250
+--- /dev/null
++++ b/Assets/Resources/AmherstTheme.tss.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 5477f6af0616447480067546140e6356
