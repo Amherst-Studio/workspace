@@ -14,9 +14,9 @@ from old_campus_common import (turned, face, wall, W, q, bx, lamp, plant,
 NAME = 'codex_transit'
 IDS = ['toa-4549']
 PANEL = '#c7c9c6'
-CAP = '#8b989e'
-NAVY = '#213449'
-YELLOW = '#d7b649'
+CAP = '#9da6a3'
+NAVY = '#081427'
+YELLOW = '#af8518'
 
 
 def bay(f, x, w, h, lod, opened):
@@ -29,6 +29,12 @@ def bay(f, x, w, h, lod, opened):
     for u in (a,b):
         bx(f,u-.05,u+.05,-depth,.025,.1,h,'#727677','metal')
     bx(f,a,b,-depth,0,h-.08,h+.026,'#60605a','metal')
+    for u in (a+.08,b-.08):
+        bx(f,u-.044,u+.044,-.22,.042,.14,h-.07,'#474f52','metal')
+        if opened:
+            bx(f,u-.063,u+.063,-.08,.075,.15,1.27,YELLOW,'paint')
+        else:
+            bx(f,u-.13,u+.13,0,.16,.24,.93,'#343638','paint')
     if opened:
         q(f,a,b,.7,.86,-depth+.04,'#b99b43','paint')
         for u in (a+1.3,b-1.3):
@@ -43,6 +49,44 @@ def bay(f, x, w, h, lod, opened):
         for i in range(4):
             u = a+.18+i*w/4
             q(f,u,u+w/4-.36,1.94,2.32,-.18,NAVY,'glass')
+
+
+def landing(f):
+    for j in range(4):
+        d=1.9+.32*j
+        z=.608-.152*j
+        bx(f,2.41,4.89,d,d+.32,-.42,z,'#b7b4a9','concrete','bd')
+        bx(f,2.42,4.88,d+.27,d+.325,z,z+.012,'#767572','metal')
+    for x,edge in [(2.46,1.06),(4.84,6.24)]:
+        a,b=sorted((x,edge))
+        for u,d,z in [(edge,.08,.76),(edge,1.84,.76),(x,1.84,.76),(x,3.11,.16)]:
+            bx(f,u-.068,u+.068,d-.07,d+.07,z-.02,z+.04,CAP,'metal')
+            f.tube((u,-d,z),(u,-d,z+.98),.036,n=8,color=NAVY)
+        for h in (.51,.98):
+            for p,r in [((edge,-.08,.76+h),(edge,-1.84,.76+h)),
+                        ((a,-1.84,.76+h),(b,-1.84,.76+h)),
+                        ((x,-1.84,.76+h),(x,-3.11,.16+h))]:
+                f.tube(p,r,.033,n=8,color=NAVY)
+        bx(f,a,b,.75,.93,3.109,3.17,'#f6ecc6','lit_glass')
+    bx(f,2.68,4.62,.08,.91,.76,.78,'#434543','paint')
+    bx(f,4.77,4.91,0,.084,1.92,2.16,'#323941','metal')
+    q(f,4.8,4.88,2.07,2.1,.091,'#89ad80','paint')
+
+
+def surround(f,o):
+    a,b,z,h=o['x0'],o['x1'],o['z0'],o['z1']
+    for x in (a,b):
+        bx(f,x-.052,x+.052,-.16,.06,z+.009,h-.006,NAVY,'metal')
+    bx(f,a-.07,b+.07,-.15,.092,h,h+.085,NAVY,'metal','bd')
+    if o.get('door'):
+        bx(f,a,b,-.38,.116,z,z+.032,CAP,'metal','bd')
+        for x in ([a+.15,b-.41] if b-a>1.5 else [a+.15]):
+            bx(f,x,x+.26,-.35,-.26,h-.144,h-.065,CAP,'metal')
+            f.tube((x+.14,.26,h-.08),(x+.32,.19,h+.02),.015,n=6,color=CAP)
+        bx(f,a+.07,b-.07,-.35,-.327,z+.04,z+.19,'#65717a','metal')
+    else:
+        x=(a+b)/2
+        bx(f,x-.032,x+.032,-.2,-.125,z+.008,h-.008,NAVY,'metal')
 
 
 def draw(m,b,lod,pieces):
@@ -78,19 +122,32 @@ def draw(m,b,lod,pieces):
             last = 0
             for x,w,h in gates:
                 a,c = x-w/2,x+w/2
-                q(f,last,a,-1.2,top,0,PANEL,'metal_panel')
+                if i==8 and last==0:
+                    wall(f,a,-1.2,top,PANEL,ops,lod,'metal_panel')
+                else:
+                    q(f,last,a,-1.2,top,0,PANEL,'metal_panel')
                 q(f,a,c,h,top,0,PANEL,'metal_panel')
                 bay(f,x,w,h,lod,i==8)
                 last = c
             if gates:
-                q(f,last,L,-1.2,top,0,PANEL,'metal_panel')
-                for o in ops:
-                    q(f,o['x0'],o['x1'],o['z0'],o['z1'],.04,NAVY,'metal')
+                if i==17:
+                    face(f,(last,0),(L,0),lambda g,length: wall(
+                        g,length,-1.2,top,PANEL,[W(length-2,1.04,.14,2.24,door=True,
+                                                    leaf=NAVY,head=None)],lod,'metal_panel'))
+                else:
+                    q(f,last,L,-1.2,top,0,PANEL,'metal_panel')
             else:
                 wall(f,L,-1.2,top,shade(PANEL,1-.017*(i%3)),ops,lod,'metal_panel')
             bx(f,0,L,-.08,.075,top-.05,top+.14,CAP,'metal','blr')
             if lod:return
+            for o in ops:surround(f,o)
+            if i==5:landing(f)
             if i==8:
+                # Solid personnel door and call station on the first pier.
+                bx(f,.42,1.04,-.35,-.322,1.025,2.13,NAVY,'metal')
+                bx(f,1.36,1.48,0,.07,1.45,1.62,'#713e31','metal')
+                bx(f,.16,1.29,0,.48,-.4,.19,'#a7a397','concrete')
+
                 for x in [1.8,9.7,17.7,25.7,33.7]:
                     f.tube((x,-.16,-.1),(x,-.16,1.28),.56,n=12,slot='paint',color=YELLOW)
                 lamp(f,1.39,2.68)
@@ -135,7 +192,7 @@ def draw(m,b,lod,pieces):
         for x,y,w in [(-18,t,7) for t in (-20,-3,14,35)]+[(2,-20,5),(18,-20,5),(18,-3,5)]:
             m.box(x-w/2,x+w/2,y+1,y+1.5,5.714,5.74,'roof_membrane','#565956','d')
     # The aerial shows a separate roof over the northern apron.
-    m.box(-2.1,24,33.7,46.2,5.27,5.58,'metal_panel','#bcc6cb')
+    m.box(-2.1,24,33.7,46.2,5.27,5.58,'metal_panel','#d2d1cc')
     for x in (-1.8,4.5,10.9,17.3,23.7):
         for y in (34.1,45.7):
             m.box(x-.13,x+.13,y-.13,y+.13,-.6,5.27,'metal',CAP)
