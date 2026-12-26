@@ -11,8 +11,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from codex_care import street_wall, door_set, landing
 from old_campus_common import (W, bx, face, flat_roof,
-                               plant, q, turned, uv, wall)
+                               plant, q, turned, uv)
 
 NAME = 'codex_offices'
 IDS = ['ma-113614_901621']
@@ -60,10 +61,27 @@ def draw(m, b, lod, pieces):
             if i % 2 == 0:
                 ops.append(W(c, 5.8, .03, 8.91, bars=(5, 2), frame=DARK,
                              head=None, sill=False, depth=.35))
-                bx(f, c-1.2, c+1.2, -.28, .02, .01, 2.38, DARK, 'paint')
-                for x in (c-1.1, c+.05):
-                    q(f, x, x+1.05, .15, 2.24, .04, '#263337', 'glass')
-            wall(f, length, -1.2, 9.28, BRICK, ops, lod)
+                if lod:
+                    bx(f, c-1.2, c+1.2, -.28, .02, .01, 2.38, DARK, 'paint')
+                    for x in (c-1.1, c+.05):
+                        q(f, x, x+1.05, .15, 2.24, .04, '#263337', 'glass')
+                else:
+                    # A framed pair set just ahead of the lobby curtain wall.
+                    bronze = '#67544a'
+                    landing(f, c, 3.48, 2.36, .075)
+                    q(f, c-1.18, c+1.18, .075, 2.28, -.221, '#3b515b', 'glass')
+                    door_set(f, c-1.18, c+1.18, .075, 2.28, bronze, depth=.16)
+                    bx(f, c-1.29, c+1.29, -.32, -.01, 2.28, 2.42, bronze, 'metal_panel')
+                    for side in (-1, 1):
+                        x = c+side*1.237
+                        bx(f, x-.057, x+.057, -.32, -.012, .075, 3, bronze, 'metal_panel')
+                        x = c+side*2.06
+                        for z in (.13, 1.04, 2.29):
+                            bx(f, x-.76, x+.76, -.307, -.196, z, z+.075, bronze, 'metal_panel')
+                        x = c+side*3.27
+                        bx(f, x-.34, x+.34, 0, .17, .075, .52, '#806758', 'stone')
+                        bx(f, x-.37, x+.37, 0, .21, .52, .6, '#ad9882', 'stone')
+            street_wall(f, length, -1.2, 9.28, BRICK, ops, lod)
             if not lod:
                 for z in (.85, 2.92, 3.58, 4.27, 4.96, 7.07):
                     for x in (0, length-1.45):
