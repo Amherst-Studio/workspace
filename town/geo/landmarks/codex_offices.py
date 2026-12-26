@@ -3,23 +3,23 @@ MEASURED  2000 public record. 9.01 m deck, stepped parapet and shallow curved
 crown sampled in the plan frame. Roof plant centres from the 2015 scan.
 FOUND  Pale membrane and central approach in MassGIS 2025
 https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer
-INFERRED  Edge 2 is the public front. No confirmed tenant.
-MADE UP  All elevations, brick, window bands, colours, canopy and unit shapes.
+INFERRED  Edge 2 is the public front. LoopNet exterior shows brick, bands and glass arch.
+MADE UP  Rear and right elevations, door layout, screen depth and unit shapes.
 """
 import math
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from old_campus_common import (W, bays, bx, cornice, downpipe, face, flat_roof,
-                               lamp, louvre, plant, q, shade, turned, uv, wall)
+from old_campus_common import (W, bx, face, flat_roof,
+                               plant, q, turned, uv, wall)
 
 NAME = 'codex_offices'
 IDS = ['ma-113614_901621']
 
-BRICK = '#995941'
-CREAM = '#d4c7b0'
-DARK = '#424c4b'
+BRICK = '#d29369'
+SCREEN = '#ccbd9d'
+DARK = '#513931'
 
 
 def crown(m):
@@ -31,7 +31,7 @@ def crown(m):
     for x, y in zip(ends, ends[1:]):
         for v in (-22.15, -19.86):
             points = [(x, v, 8.94), (y, v, 8.94), (y, v, h(y)), (x, v, h(x))]
-            m.poly(points if v < -21 else points[::-1], 'stucco', CREAM)
+            m.poly(points if v < -21 else points[::-1], 'brick', BRICK)
         m.poly([(x, -22.15, h(x)), (y, -22.15, h(y)), (y, -19.86, h(y)),
                 (x, -19.86, h(x))], 'metal_panel', DARK)
         m.poly([(x, -22.18, h(x)-.16), (y, -22.18, h(y)-.16),
@@ -39,57 +39,56 @@ def crown(m):
     for x in (-9.65, 9.65):
         side = [(x, -22.15, 8.94), (x, -19.86, 8.94),
                 (x, -19.86, h(x)), (x, -22.15, h(x))]
-        m.poly(side if x > 0 else side[::-1], 'stucco', CREAM)
-        m.box(min(x, x*1.4), max(x, x*1.4), -22.12, -21, 8.98, 9.8, 'stucco', CREAM, 'd')
+        m.poly(side if x > 0 else side[::-1], 'brick', BRICK)
+        m.box(min(x, x*1.4), max(x, x*1.4), -22.05, -21, 9.28, 9.8, 'brick', BRICK, 'd')
 
 
 def draw(m, b, lod, pieces):
     r = uv(b['ring'], draw.angle)
     for i, a in enumerate(r):
         def panel(f, length):
-            count = 15 if i % 2 == 0 else 9
-            step = length/count
+            c = length/2
+            spans = [(1.45, length-1.45, 21)]
+            if i % 2 == 0:
+                spans = [(1.45, c-5, 17), (c+5, length-1.45, 17)]
             ops = []
-            for k, x in enumerate(bays(length, count)):
-                lobby = i == 2 and abs(k-7) <= 1
-                entry = (i == 2 and k == 7) or (i == 0 and k in (2, 12))
-                if entry:
-                    ops.append(W(x, 2.15 if lobby else 1.15, .11, 2.21, door=True, leaf=DARK))
-                    if lobby:
-                        ops.append(W(x, 2.15, 2.4, 3.68, bars=(1, 0), head=None, sill=False))
-                elif i or k not in (1, 13):
-                    ops.append(W(x, 3.65 if lobby else 3.26, .4 if lobby else 1, 3.55,
-                                 bars=(2, 1), frame=DARK, head=None))
-                ops.append(W(x, 3.65 if lobby else 3.26, 4.81 if lobby else 5.21, 7.79,
-                             bars=(2, 1), frame=DARK, head=None))
-                if lod:
-                    continue
-                if k:
-                    t = k*step
-                    wide = i == 2 and k in (6, 7, 8, 9)
-                    w = .41 if wide else .24
-                    bx(f, t-w, t+w, 0, .31 if wide else .12, -.5, 8.7,
-                       CREAM if wide else shade(BRICK, .94+.04*(k%3)), 'stone' if wide else 'brick')
-                if entry:
-                    lamp(f, x-1.51, 2.55)
-                    lamp(f, x+1.51, 2.55)
-                    bx(f, x-2, x+2, 0, 2, -.5, .11, '#ada595', 'concrete')
+            for left, right, panes in spans:
+                for z in (1, 5.14):
+                    ops.append(W((left+right)/2, right-left, z, z+1.88,
+                                 bars=(panes-1, 0), frame='#241e19', head=None,
+                                 glass='#292d2e' if z > 2 else '#615d50', sill=False))
+            if i % 2 == 0:
+                ops.append(W(c, 5.8, .03, 8.91, bars=(5, 2), frame=DARK,
+                             head=None, sill=False, depth=.35))
+                bx(f, c-1.2, c+1.2, -.28, .02, .01, 2.38, DARK, 'paint')
+                for x in (c-1.1, c+.05):
+                    q(f, x, x+1.05, .15, 2.24, .04, '#263337', 'glass')
             wall(f, length, -1.2, 9.28, BRICK, ops, lod)
+            if not lod:
+                for z in (.85, 2.92, 3.58, 4.27, 4.96, 7.07):
+                    for x in (0, length-1.45):
+                        q(f, x, x+1.45, z, z+.22, .02, '#9d6850')
+                for left, right, _ in spans:
+                    for z in (.82, 2.9, 4.94, 7.06):
+                        bx(f, left, right, 0, .1, z, z+.16, '#9d6850', 'brick')
             if i == 2:
-                c = length/2
-                bx(f, c-7.6, c+7.6, 0, .24, 8.02, 9, CREAM, 'stone')
-                bx(f, c-3.6, c+3.6, 0, 2.48, 3.78, 4.09, '#496258', 'metal_panel')
-                for t in (c-3.1, c+3.1):
-                    bx(f, t-.18, t+.18, 1.85, 2.21, -.75, 3.78, CREAM, 'stone', 'du')
-            if not lod and i == 0:
-                for x in (1.5*step, 13.5*step):
-                    louvre(f, x, 2, 1.36, 2.66)
-                    downpipe(f, x-1.65, 8.41)
+                # Blank leasing board. Omit identifiers and contact details.
+                bx(f, c-13, c-9, .01, .16, 7.6, 8.88, '#efefef', 'paint')
         face(m, a, r[(i+1) % 4], panel)
-    for z in (4.26, 8.74):
-        cornice(m, r, z, z+.18, .18, CREAM)
-    flat_roof(m, r, 9.01, 9.28, '#d8d7ce', lod, DARK)
+    flat_roof(m, r, 9.01, 9.28, '#d8d7ce', lod, DARK, skip={2})
     crown(m)
+    for x, y in [(-35.95, -9.65), (9.65, 35.96)]:
+        m.box(x, y, -22.13, -21.7, 9.1, 9.28, 'metal', DARK, 'd')
+    for i in range(12):
+        a, b = math.pi*i/12, math.pi*(i+1)/12
+        x, y = 2.9*math.cos(b), 2.9*math.cos(a)
+        u, v = 8.83+1.48*math.sin(b), 8.83+1.48*math.sin(a)
+        m.poly([(x, -22.17, 8.75), (y, -22.17, 8.75),
+                (y, -22.17, v), (x, -22.17, u)], 'glass', '#263337')
+        m.poly([(x, -22.17, u), (y, -22.17, v),
+                (y, -22.17, v+.22), (x, -22.17, u+.22)], 'brick', DARK)
+    for x in (-30, -13, 10):
+        m.box(x, x+7, -16, -15.8, 9, 10.61, 'metal_panel', SCREEN, 'd')
     for x, y in [(-30, -3), (-29, 0), (-25.5, -8), (-25, 9), (-17, -6), (-17, 9.5),
                  (-6.8, -13), (-4, -5), (-4, 13.5), (4, 9), (4, -9), (15, -13),
                  (17, -6), (17, 8.5), (18, 0), (17, 14), (22, -13), (25, -8),
