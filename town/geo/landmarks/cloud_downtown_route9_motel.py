@@ -10,7 +10,11 @@ SEEN (captioned newspaper pictures of 2021, looked at, not copied): pinkish-tan 
  heavy square brick posts and the black door hood under it; the long wing's open balconies, eight bays in the north half, with white
  rails, glass doors, a lamp and plum-coloured walls between them; dark red brick in the middle part.
 SEEN (state aerials 2021 and 2023): white roofs on the long wing, the north wing and the lobby.
-INFERRED: the same balconies on the west side and in the south half; windows of the west and south walls; room depth of the balconies.
+SEEN (picture in a blog article of September 2024, looked at, not copied), from the pool, which lies west of the south half beside the
+ recess: seven balcony bays with pale, closely set rails and green-glazed doors; dark red brick on the end wall and in the recess; a
+ blank brick front there with a dark window among plum boards at its right; chimney, round roof fans, pale roof edge.
+INFERRED: the same balconies on the west side of the north half and the east side of the south half; the ground floor behind the pool's
+ fence; windows of the west and south walls; room depth of the balconies.
 GUESSED: the south end and the small west door canopy's look. No sign: the name on the pictures is no longer in use.
 """
 import os,sys
@@ -42,7 +46,7 @@ def draw(m,b,lod,pieces):
     LB=Body((8.3,18.55,30.2,45.3),[slope_('u',17.6,5.4,-1.0),slope_('v',44.95,5.4,-1.05),slope_('v',30.9,5.4,1.0),c2],**k2);LL=Body((8.3,18.55,30.2,45.3),[(0,0,5.36)],**k2)
     k3=dict(color=RF,trim=TR,thick=.26,slot='roof_membrane')
     wing=[Body((-8.15-.3,14.29+.3,v0,v1),[slope_('u',CR,7.28,.16),slope_('u',CR,7.28,-.16)],**k3) for v0,v1 in ((-61.68,-28.18),(-14.11,23.32))]
-    rec=Body([(.63,-28.6),(14.59,-28.6),(14.59,-13.7),(.63,-13.7),(.63,-17.95),(-3.36,-17.95),(-3.36,-25.34),(.63,-25.34)],[slope_('u',2.8,6.2,.16),slope_('u',CR,7.28,-.16)],**k3)   # beside the recess
+    rec=Body([(.63,-28.6),(14.59,-28.6),(14.59,-13.7),(.63,-13.7),(.63,-17.95),(-3.36,-17.95),(-3.36,-25.34),(.63,-25.34)],[slope_('u',2.8,6.2,.16),slope_('u',CR,7.28,-.16)],**dict(k3,trim='#cfcfca'))   # beside the recess
     link=Body((-1.36,10.13+.25,23.2,25.6),[slope_('u',4.4,6.35,.185),slope_('u',4.4,6.35,-.165)],**k3)
     F=lambda n,a,d,h:(n,a,d,dict(par=h,decks=('roof_membrane',RF),inner=PINK))
     I=[(-30.75,42.72),(-30.75,37.7),(-28.3,37.7),(-28.3,32.45),(-25.75,32.45),(-25.75,30.0),(-24.7,30.0),(-24.7,27.75),(1.2,27.75),(1.2,30.95),(5.6,30.95),(5.65,30.95),(5.65,42.72)]
@@ -112,11 +116,18 @@ def draw(m,b,lod,pieces):
             k_=round(L/4.5);w=L/k_
             for i in range(k_):
                 for f_ in FW:o.append(W(w*(i+.5),w-.24,f_,f_+2.36,door=f_<1,bars=(3,0),frame='#c9cccb',glass='#7c9196',depth=1.35,sill=False,head=None))
+        elif n=='rec' and s=='W' and L>5:pass                 # blank brick towards the pool
+        elif n=='rec' and s=='W' and p0[1]<-24 and L>2.5:o=[W(1.15,1.9,f_+.75,f_+2.15,bars=(1,1),frame=FR,depth=.12,sill=False,head=None) for f_ in FW]
         elif n=='rec' and L>5:o=[W(x,1.5,f_+.8,f_+2.1,bars=(1,0),frame=FR,depth=.12) for x in bays(L,max(1,round(L/3.8)),.4) for f_ in FW]
         elif s=='S' and L>12:
             c=CR-p0[0];o=[W(c,1.7,FW[0],FW[0]+2.2,door=True,frame=FR,leaf='#2f3133',depth=.2),W(c,1.7,FW[1]+.6,FW[1]+2.2,bars=(1,1),frame=FR,depth=.16)]
         def side_(f,L,o):
             if lod:return
+            if n=='rec' and s=='W':
+                if L>5:                                     # downpipe and a small round lamp under the eaves
+                    f.tube((.35,-.07,-.3),(.35,-.07,5.0),.045,n=6,slot='metal',color='#6b4a44',caps=False);f.tube((2.0,0,4.75),(2.0,-.16,4.68),.1,n=8,slot='lit_glass',color='#e9e2c4')
+                elif o:                                     # plum boards round the window
+                    a,e=o[0]['x0'],o[0]['x1'];H=[(FW[0]-.02,FW[0]+.75),(FW[0]+2.15,FW[1]+.75),(FW[1]+2.15,5.35)];q(f,e,L,H[0][0],5.35,.012,PLUM,'board_batten');q(f,f.ends[0],a,H[0][0],5.35,.012,PLUM,'board_batten');[q(f,a,e,z0,z1,.012,PLUM,'board_batten') for z0,z1 in H]
             for v in o:
                 if not bal:
                     if v.get('door'):lamp(f,v['x1']+.38,2.15)
@@ -130,8 +141,8 @@ def draw(m,b,lod,pieces):
                 bx(f,c+.35,c+.5,-1.22,-1.1,z+1.55,z+1.85,'#3a3230','metal','b')   # the solid half with its lamp
                 if z>1:
                     for h in (.08,.92):bx(f,a,e,-.1,-.05,z+h,z+h+.05,RAIL,'metal','lrb')
-                    for i in range(9):
-                        x=a+.03+(e-a-.06)*i/8;bx(f,x-.012,x+.012,-.09,-.06,z+.13,z+.92,RAIL,'metal','bdu')
+                    for i in range(17):
+                        x=a+.03+(e-a-.06)*i/16;bx(f,x-.012,x+.012,-.09,-.06,z+.13,z+.92,RAIL,'metal','bdu')
             if bal:
                 for i in range(2,k_,3):f.tube((w*i,-.07,.05),(w*i,-.07,5.2),.05,n=6,slot='metal',color=shade(PLUM,.9),caps=False)
         return dict(color=PLUM if bal else DARKB,slot='stucco' if bal else 'brick',ops=o,extra=side_)
@@ -146,7 +157,11 @@ def draw(m,b,lod,pieces):
     if lod:return
     m.box(-32.9,-30.65,33.6,35.1,-.3,FN[0]-.02,'concrete','#a9a498','d')
     for u,v in ((-20,36),(-8,38),(-14,33),(-2,35)):m.tube((u,v,11.7),(u,v,12.25),.18,n=8,slot='metal',color=METAL)
-    vents(m,B,[(CR+(1.6 if i%2 else -1.6),-57+i*7.4) for i in range(11)],.35)
+    vents(m,B,[(CR+(1.6 if i%2 else -1.6),-57+i*7.4) for i in range(11) if i not in(4,5)],.35)
+    stack(m,5.4,-24.35,5.6,7.7,1.05,.8,lod,color='#7d4a3e',pots=0)               # chimney and round roof fans, where the scan has them
+    for u,v in ((2.3,-50.2),(2.1,-38.3),(2.0,-3.6),(2.1,8.3),(5.5,-17.0)):
+        z=height(B,u,v)
+        for r0,r1,h0,h1,c in ((.17,.17,-.1,.3,METAL),(.36,.36,.3,.42,'#a9adae'),(.3,.3,.42,.66,'#8f9496'),(.36,.12,.66,.82,'#b4b8b8')):m.tube((u,v,z+h0),(u,v,z+h1),r0,r1,n=10,slot='metal',color=c)
 draw.angle=A
 
 CU,CV,CZ=3.63,52.54,1.35                                     # the canopy's own record in the motel's frame, and the ground there

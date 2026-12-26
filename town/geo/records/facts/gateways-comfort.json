@@ -1,0 +1,89 @@
+{
+ "id": "ma-113850_901746",
+ "name": "Hotel on Route 9, Hadley (Comfort Inn & Suites)",
+ "looked_up": "2026-12-25",
+ "old_model": "Boards over grey stone, level white bands, square canopy posts on stone feet, blank sign, no shutters, no round-headed windows; walls and colours were guesses. The south-west gable had no east wall and the roof of the pool house was open to the north.",
+ "new_model": "Beige plaster with olive corner strips and shutters, tan block under the gables, metal roof on slim round columns over the ground floor, olive middle of the front with a tall round-headed window and the sign, canopy on pairs of thick round columns, small porch at the door, pool house with white doors. Both holes are closed.",
+ "features": {
+  "outline, roof planes, gable over the middle of the front, canopy, porch at the door, metal roof (where it runs, how high and deep)": {
+   "basis": "measured",
+   "source": "laser scan 2015; the record's outline"
+  },
+  "beige plaster, olive corner strips with a block half way up, olive shutters": {
+   "basis": "seen",
+   "source": "P1, P2, P3"
+  },
+  "rough tan block on the ground floor of the north-east, middle east and south-west gables": {
+   "basis": "seen",
+   "source": "P2, P3"
+  },
+  "dark grey shingles, pale eaves, white downpipes": {
+   "basis": "seen",
+   "source": "P1, P2, P3"
+  },
+  "white windows with small panes and white heating units under them": {
+   "basis": "seen",
+   "source": "P1, P2, P3",
+   "note": "number of panes simplified"
+  },
+  "middle of the front: darker olive, one tall round-headed window over two floors, sign with an orange and yellow disc in the gable": {
+   "basis": "seen",
+   "source": "P1, P2"
+  },
+  "dark metal roof with raised seams on slim round white columns": {
+   "basis": "seen",
+   "source": "P1, P2, P3, P4"
+  },
+  "canopy: plastered gable, deep olive beam, pairs of thick round white columns": {
+   "basis": "seen",
+   "source": "P1, P2"
+  },
+  "small gabled porch, white glazed doors": {
+   "basis": "seen",
+   "source": "P1, P2"
+  },
+  "round-headed window at the top of the north-east and south-west gables, half-round vents in the other east gables": {
+   "basis": "seen",
+   "source": "P2, P3"
+  },
+  "windows in pairs between the east gables, doors under the metal roof": {
+   "basis": "seen",
+   "source": "P3",
+   "note": "partly hidden by trees: which openings are doors is inferred"
+  },
+  "plant, tan enclosure and white door at the south-west gable": {
+   "basis": "seen",
+   "source": "P2"
+  },
+  "pool house: beige plaster, white half-glazed door, glazed double doors, low stone base": {
+   "basis": "seen",
+   "source": "P4"
+  },
+  "pool house west and south side": {
+   "basis": "inferred",
+   "source": "white windows like the others"
+  },
+  "west side, north end, south-east gable": {
+   "basis": "inferred",
+   "source": "like the east side"
+  },
+  "doors at the west gables and the north end, lamps, planters, vents, dirt": {
+   "basis": "invented"
+  },
+  "flagpole, white fence of the terrace, lamp posts": {
+   "basis": "seen",
+   "source": "P1, P4",
+   "note": "left out: they stand away from the building"
+  }
+ },
+ "sources": {
+  "P1": "hotel listing on hotelplanner.com: the front from the south-east (looked at, not copied)",
+  "P2": "the same listing: the front from the south-west",
+  "P3": "the same listing: the east side",
+  "P4": "the same listing: the terrace and the pool house",
+  "laser scan 2015": "town/geo/scan/ma-113850_901746.npz"
+ },
+ "for_the_owner": [
+  "A picture of the west side and of the north end."
+ ]
+}
