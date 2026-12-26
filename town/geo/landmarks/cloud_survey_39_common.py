@@ -123,10 +123,12 @@ def shell(m, outline, cells, facade, roof, siding, lod, exact_walls=False):
     for part, (a, b, c) in facets:
         points = list(part.exterior.coords[:-1])
         heights = [a * x + b * y + c for x, y in points]
+        sample = part.representative_point()
+        slot, color = roof(sample.x, sample.y, a, b, c) if callable(roof) else ('roof_asphalt', roof)
         for triangle in polygons(constrained_delaunay_triangles(part)):
             corners = list(triangle.exterior.coords[:-1])
             if triangle.area > .0001:
-                m.poly([(x, y, a*x + b*y + c) for x, y in corners], 'roof_asphalt', roof)
+                m.poly([(x, y, a*x + b*y + c) for x, y in corners], slot, color)
         for i, p in enumerate(points):
             j = (i + 1) % len(points)
             end = points[j]
