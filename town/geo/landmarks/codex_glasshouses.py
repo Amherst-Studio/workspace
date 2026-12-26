@@ -73,7 +73,7 @@ def build(b, lod, m, pieces):
                     lamp(f,half+1.58,2)
                     if not glass:
                         louvre(f,half,1.6,3,3.7)
-            face(m,(a,edge),(a,2*y-edge),end)
+            face(m,(a,2*y-edge),(a,edge),end)
 
     for i,y in enumerate((-8.2,7.35,22.9)):
         range_house(-78.6+i*.4,76.3,y,11.4,2.7,5.85,'#897f73',True)

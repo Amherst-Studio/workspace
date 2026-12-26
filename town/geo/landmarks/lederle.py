@@ -165,7 +165,8 @@ def field(m,p0,p1,a,b,depth,top,lod,glass=True,ground=True,parapet=True):
     solid(m,p0,at(a),top,lod);solid(m,at(L-b),p1,top,lod)
     solid(m,at(a),at(a,-depth),top,lod,CON,joints=False);solid(m,at(L-b,-depth),at(L-b),top,lod,CON,joints=False)
     ribbons(m,at(a,-depth),at(L-b,-depth),top,lod,glass,ground)
-    m.poly([(*at(a,-depth),top),(*at(a),top),(*at(L-b),top),(*at(L-b,-depth),top)][::-1],'concrete',LEDGE)
+    lid=lambda z:[(*at(a,-depth),z),(*at(a),z),(*at(L-b),z),(*at(L-b,-depth),z)]
+    m.poly(lid(top-.015),'concrete',LEDGE);m.poly(lid(top-.05)[::-1],'concrete',LEDGE)      # seen from above, and from the ground
     if lod==0:face(m,at(a),at(L-b),lambda f,w:bx(f,0,w,-.3,.0,top-.9,top-.004,PIER,skip='bu'))
 
 def parapet(m,pts,z,h,lod,col=LEDGE):

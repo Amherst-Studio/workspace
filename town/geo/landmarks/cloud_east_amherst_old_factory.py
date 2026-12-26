@@ -157,7 +157,7 @@ def plane(m,pts,color,slot,lod,edge=(),th=.2,trim=EAVE):
 
 def gable_roof(m,uw,ue,v0,v1,ur,zf,color,slot,lod,ribs=0):
     r=zf(ur)
-    plane(m,[(uw,v0,zf(uw)),(ur,v0,r),(ur,v1,r),(uw,v1,zf(uw))][::-1],color,slot,lod,edge=(0,2,3))
+    plane(m,[(uw,v0,zf(uw)),(ur,v0,r),(ur,v1,r),(uw,v1,zf(uw))],color,slot,lod,edge=(0,2,3))
     plane(m,[(ur,v0,r),(ue,v0,zf(ue)),(ue,v1,zf(ue)),(ur,v1,r)],color,slot,lod,edge=(0,1,2))
     if lod:return
     m.box(ur-.1,ur+.1,v0,v1,r-.04,r+.09,'metal',EAVE if ribs else '#404a44','d')
