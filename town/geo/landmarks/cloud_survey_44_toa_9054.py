@@ -18,7 +18,7 @@ from old_campus_common import W, bays, bx, face, turned, uv, wall
 
 NAME = 'cloud_survey_44_toa_9054'
 IDS = ['toa-9054']
-BRICK = '#dfba60'
+BRICK = '#b57857'
 STONE = '#d7cfb9'
 WHITE = '#e6dfcd'
 ROOF = '#77746e'
@@ -83,7 +83,7 @@ def draw(m, record, lod, pieces):
                 if max(z0,z1) - z > .005:
                     corners = [(x0,0,z),(x1,0,z),(x1,0,max(z,z1)),(x0,0,max(z,z0))]
                     f.poly(list(dict.fromkeys(corners)),'brick',BRICK)
-            bx(f,0,length,0,.105,10.63,10.82,'#d5bf82','stone','b')
+            bx(f,0,length,0,.105,10.63,10.82,'#ccc0a2','stone','b')
             if not lod:
                 for x0,x1 in [(0,center-1.02),(center+1.02,length)]:
                     bx(f,x0,x1,0,.055,-1.46,.57,STONE,'stone','b')
