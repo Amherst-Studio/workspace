@@ -1,0 +1,31 @@
+{
+"about": {
+"square": [
+-3000.0,
+-6000.0,
+-2000.0,
+-5000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Hubbard Hill Road","type":1,"side":"right","p":[-2082.5,-5207.8,-2074.63,-5209.14,-2067.66,-5209.44,-1968.7,-5208.52,-1840.75,-5209.69,-1659.82,-5209.89,-1513.88,-5208.14,-1478.9,-5208.5],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Hubbard Hill Road","type":1,"side":"left","p":[-2082.5,-5207.8,-2074.63,-5209.14,-2067.66,-5209.44,-1968.7,-5208.52,-1840.75,-5209.69,-1659.82,-5209.89,-1513.88,-5208.14,-1478.9,-5208.5],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Hubbard Hill Road","type":1,"side":"right","p":[-2082.5,-5207.8,-2079.34,-5232.59,-2078.44,-5236.39,-2076.98,-5238.93,-1978.64,-5368.91,-1971.57,-5377.28,-1842.27,-5489.19,-1725.62,-5564.8,-1640.23,-5627.61,-1634.4,-5633.06,-1569.1,-5699.3],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Hubbard Hill Road","type":1,"side":"left","p":[-2082.5,-5207.8,-2079.34,-5232.59,-2078.44,-5236.39,-2076.98,-5238.93,-1978.64,-5368.91,-1971.57,-5377.28,-1842.27,-5489.19,-1725.62,-5564.8,-1640.23,-5627.61,-1634.4,-5633.06,-1569.1,-5699.3],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

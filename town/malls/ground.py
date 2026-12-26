@@ -4,6 +4,7 @@ import os, sys, json, math; os.environ.update(SITE='malls', RAW_GROUND='1'); D =
 import dt; from dt import *
 D = HERE                                                                           # dt's own D is the downtown folder
 from shapely.ops import nearest_points
+from edges import safe
 WIN = box(CORE[0] + 2, CORE[1] + 2, CORE[2] - 2, CORE[3] - 2)
 def polys(g): return [p for p in (getattr(g, 'geoms', None) or [g]) if p.geom_type == 'Polygon' and p.area > .01] if not g.is_empty else []
 def only(g): return shapely.union_all([p for q in (getattr(g, 'geoms', None) or [g]) for p in polys(q)])
@@ -70,11 +71,35 @@ DB = shapely.union_all([p for p in FREE if p.distance(B_(DEPOT).poly) < .2 and p
 lot('Supermarket yard', pad(901557, 0, 0, 0, 0).buffer(11, join_style=2).intersection(face(-3357, 3645.5)).intersection(box(-3225, 3325, -3140, 3410)), [901557], 'yard', 0, None, 0)
 # ---- walks: strips along the fronts, from the wall to the lane where the lane is near
 WALKS = [('Mountain Farms front', only(FB.difference(back_).difference(box(-3046, 3840, -2980, 3906)))), ('Hampshire Mall front', shapely.union(mallfront.intersection(B_(MALL).poly.buffer(5.5, join_style=2)), mallfront.intersection(Polygon([(-2736, 3664), (-2694, 3637), (-2676, 3664), (-2716, 3700), (-2750, 3700)])))),
-         ('Home Depot front', DB.intersection(beside(DEPOT, 8, 171, 60)))]
+         ('Home Depot front', DB.intersection(beside(DEPOT, 16, 171, 60)).difference(box(-3000, 3380, -2940, 3420)))]
 for i, w in ((901557, 3.2), (901330, 3.), (901407, 2.6), (901370, 1.8), (901203, 2.2), (901238, 2.2), (901267, 2.2), (901201, 2.), (901168, 2.), (901109, 2.6), (901460, 1.8), (901440, 2.), (901507, 2.2), (901441, 2.2), (901412, 1.8), (901340, 2.2), (901300, 2.), (901387, 1.8), (901252, 1.8), (901100, 1.8), (901026, 2.4),
              (901094, 2.), (901111, 1.8), (901171, 1.6), (900885, 2.4), (901599, 1.6), (901621, 2.4), (901017, 1.8), (900995, 1.8), (900974, 1.8), (900969, 1.6), (900785, 2.), (901591, 2.2)): WALKS.append((f'walk {i}', beside(i, w, FACING(i), 50)))
+WALKS.append(('Hampshire Mall forecourt', mallfront.intersection(Polygon([(-2764, 3668), (-2738, 3648), (-2722, 3690), (-2744, 3696)]))))          # the main doors open onto paving, not onto lawn
+for x, y, w in ((-2874.4, 3781.6, 4.4), (-2715.3, 3650.9, 4.4), (-2781.1, 3688.5, 5)): WALKS.append(('path to a door of the mall', mallfront.intersection(LineString([(x, y), turn(x, y, 325.9, 0, 40)]).intersection(next(p for p in FREE if p.buffer(.3).contains(Point(turn(x, y, 325.9, 0, .5))))).buffer(w / 2, cap_style=2))))
 WALKS.append(('walk 901435', beside(901435, 2.4, FACING(901435), 50))); WALKS.append(('kiosk', B_(901284).poly.buffer(2.6, join_style=2)))
 TRAIL = LineString([(-2991, 4083.4), (-2591, 3961.2)]); WALKS.append(('path to the bank', beside(901412, 1.8, FACING(901412) + 90, 30)))
+MEND = [(-2854.3, 3760, 2.5), (-2567.6, 3248.4, 2), (-3137.6, 3322, 1.5), (-3192.2, 3587.5, 1.6), (-3233.6, 3794.8, 1.6), (-3300, 3889, 1.5), (-3385.1, 3914.2, 3)]
+def rounded_corners(W, PAV, r=.75):
+    """Corners of walks and lots get a radius, outward and inward ones, except at a wall. Lawn too narrow to mow is paved."""
+    core = shapely.union(ST, BU); full = dict(quad_segs=12); sp = lambda a, b: only(safe(shapely.difference, a, b)); un = lambda *g: only(shapely.union_all([only(q) for q in g]))
+    op = lambda g, r: g.buffer(-r, **full).buffer(r + .001, **full); cl = lambda g, r: g.buffer(r, **full).buffer(-r - .001, **full); near = lambda q, g: q.buffer(.02).intersection(g).area
+    PAV = sp(PAV, box(-3132, 3199, -3118, 3204.5)); o = sp(box(-3046, 3837, -3040.5, 3844), core); W, PAV = sp(W, o), un(PAV, o)      # a wedge of asphalt behind a house; a strip of lawn between walk and lot
+    for x, y, r1 in MEND:                                                       # places where an edge still has a jog: a wider radius, inside a circle only; the corners of that are rounded below
+        D_ = Point(x, y).buffer(4.5, **full); hard = un(W, PAV, core); g = sp(un(op(cl(hard, r1), r1), core), core); h = only(hard.intersection(Point(x, y).buffer(12)));  new = sp(only(g.intersection(D_)), core); gone = sp(only(hard.intersection(D_)), un(new, core))
+        walk = near(Point(x, y).buffer(.5), W) > near(Point(x, y).buffer(.5), PAV); PAV, W = sp(PAV, gone.buffer(.0015)), sp(W, gone.buffer(.0015)); more = sp(new, un(W, PAV, core)).buffer(.0015)
+        if walk: W = sp(un(W, more), un(core, PAV))
+        else: PAV = sp(un(PAV, more), un(core, W))
+    for r in (r, r, .4, .25):
+        hard = un(W, PAV, core); cut = [q for q in polys(sp(sp(hard, op(hard, r)), core)) if q.area > .002]
+        if cut: c = un(*[q.buffer(.0015) for q in cut]); W, PAV = sp(W, c), sp(PAV, c)
+        hard = un(W, PAV, core); add = [q for q in polys(sp(cl(hard, r), hard)) if q.area > .002 and q.distance(BU) > .1]; lawn = only(WIN.difference(hard)); add += [q for q in polys(sp(lawn, op(lawn, .34))) if q.area > .2]
+        w = [q.buffer(.0015) for q in add if near(q, W) > near(q, PAV)]; W = sp(un(W, *w), core); PAV = sp(un(PAV, *[q.buffer(.0015) for q in add]), un(W, core))
+        g = un(W, core); out = [q.buffer(.0015) for q in polys(sp(sp(g, op(g, r)), core)) if q.area > .002 and near(q, PAV) > 0]
+        if out: o = un(*out); W = sp(W, o); PAV = sp(un(PAV, o), un(W, core))
+        g = un(W, core); inn = [q.buffer(.0015).intersection(PAV) for q in polys(sp(cl(g, r), g).intersection(PAV)) if q.area > .002 and q.distance(BU) > .1]
+        if inn: W = un(W, *inn); PAV = sp(PAV, W)
+    PAV = sp(PAV, un(*[q.buffer(.002) for q in polys(sp(PAV, op(PAV, .32))) if q.area > .4 and any(q.distance(Point(p)) < 2 for p in ((-2776.3, 3508.1), (-3125.8, 3202.2)))]))      # two wedges thinner than a kerb is long
+    keep = lambda g, a: un(*[p for p in polys(only(g.buffer(-.02).buffer(.02, join_style=2)).intersection(g)) if p.area > a]); return keep(W, 2), keep(PAV, 2)
 def main():
     P = []
     for L in LOTS:
@@ -110,13 +135,13 @@ def main():
                 _, d, p, q = min(D_); gate(p, q); got.append(p)
     G_ = shapely.union_all(GATES) if GATES else Polygon(); allp = shapely.union_all([PAV, G_]).difference(BU)
     flare = only(shapely.union(allp, ST).buffer(1.9).buffer(-1.9).difference(shapely.union(allp, ST)).intersection(G_.buffer(3))); turnouts = shapely.union_all([p for p in polys(ST.buffer(3.6).buffer(-3.6).difference(ST).difference(MAINS.buffer(3))) if p.area < 45])        # mouths and the corners of the drives have real radii
-    PAV = shapely.union_all([allp, flare, turnouts, TRAIL.buffer(1.5, cap_style=2)]); W = shapely.union_all([g for _, g in WALKS])
+    PAV = shapely.union_all([allp, flare, turnouts, TRAIL.buffer(1.5, cap_style=2), quad(-3096.2, 3298, 351, 6.4, 9).difference(BU)]); W = shapely.union_all([g for _, g in WALKS])
     # a walk is there where something leads to it
     W = only(W.intersection(WIN).difference(shapely.union(BU, ST))); PAV = only(PAV.intersection(WIN).difference(shapely.union_all([BU, ST, W])))
     W = shapely.union_all([p for p in polys(W.buffer(-.55, join_style=2).buffer(.55, join_style=2)) if p.area > 3])
     hard = shapely.union_all([PAV, W, ST, BU]); thin = only(hard.buffer(.55, join_style=2).buffer(-.55, join_style=2).difference(hard)); near_w = [p for p in polys(thin) if p.distance(W) < .05 and p.distance(PAV) > .05]
     W = only(shapely.union_all([W, *near_w])); PAV = only(shapely.union(PAV, thin).difference(shapely.union_all([W, BU, ST]))); PAV = only(PAV.buffer(-.3).buffer(.32, join_style=1).intersection(PAV)); PAV = shapely.union_all([p for p in polys(PAV) if p.area > 4])
-    W, PAV = [only(shapely.set_precision(g, .001)).simplify(.02) for g in (W, PAV)]; PAV = only(PAV.difference(W)); LAWN = only(WIN.difference(shapely.union_all([ST, BU, W, PAV])))
+    W, PAV = rounded_corners(W, PAV); W, PAV = [only(shapely.set_precision(only(g.simplify(.004)), .001)) for g in (W, PAV)]; PAV = only(PAV.difference(shapely.union_all([W, ST, BU]))); LAWN = only(WIN.difference(shapely.union_all([ST, BU, W, PAV])))
     K = KIND.copy(); r0, c0 = 0, 0; X, Y = np.meshgrid(X0 + (np.arange(K.shape[1]) + .5) / 2, Y0 + (np.arange(K.shape[0]) + .5) / 2)
     for g, k in ((WIN, OPEN), (PAV, PAVED), (W, WALK), (ST, STREET), (BU, BUILDING)):
         for p in polys(g): b = p.bounds; j0, j1, i0, i1 = [max(0, int(v)) for v in ((b[1] - Y0) * 2, (b[3] - Y0) * 2 + 2, (b[0] - X0) * 2, (b[2] - X0) * 2 + 2)]; m = shapely.contains_xy(p, X[j0:j1, i0:i1], Y[j0:j1, i0:i1]); K[j0:j1, i0:i1][m] = k

@@ -1,0 +1,39 @@
+{
+"about": {
+"square": [
+-9000.0,
+-3000.0,
+-8000.0,
+-2000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Straits Road","type":1,"side":"right","p":[-8054.8,-2344.5,-8034.17,-2430.17,-8020.0,-2485.47,-8011.61,-2520.53,-7995.6,-2589.8,-7990.35,-2615.83,-7982.82,-2660.2,-7976.21,-2702.69,-7971.97,-2734.42,-7964.97,-2777.86,-7959.05,-2820.46,-7956.67,-2847.34,-7956.45,-2862.34,-7957.02,-2890.34,-7956.72,-2914.33,-7955.8,-2928.3,-7952.16,-2947.92,-7939.99,-2997.33,-7923.5,-3052.8],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Straits Road","type":1,"side":"left","p":[-8054.8,-2344.5,-8034.17,-2430.17,-8020.0,-2485.47,-8011.61,-2520.53,-7995.6,-2589.8,-7990.35,-2615.83,-7982.82,-2660.2,-7976.21,-2702.69,-7971.97,-2734.42,-7964.97,-2777.86,-7959.05,-2820.46,-7956.67,-2847.34,-7956.45,-2862.34,-7957.02,-2890.34,-7956.72,-2914.33,-7955.8,-2928.3,-7952.16,-2947.92,-7939.99,-2997.33,-7923.5,-3052.8],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Molloy Avenue","type":1,"side":"right","p":[-8217.9,-2606.7,-8057.29,-2595.87,-7995.6,-2589.8],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Molloy Avenue","type":1,"side":"left","p":[-8217.9,-2606.7,-8057.29,-2595.87,-7995.6,-2589.8],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Depot Road","type":2,"side":"right","p":[-8800.31,-2375.3,-8735.9,-2377.32,-8699.91,-2375.87,-8159.29,-2348.46,-7985.16,-2341.9,-7964.38,-2339.71,-7955.58,-2338.05,-7947.9,-2336.0],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Depot Road","type":2,"side":"left","p":[-8800.31,-2375.3,-8735.9,-2377.32,-8699.91,-2375.87,-8159.29,-2348.46,-7985.16,-2341.9,-7964.38,-2339.71,-7955.58,-2338.05,-7947.9,-2336.0],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"State Road","type":3,"side":"right","p":[-8795.1,-2801.7,-8781.23,-2892.94,-8774.86,-2937.3,-8772.4,-2959.06,-8751.96,-3187.51,-8749.9,-3236.6,-8749.92,-3244.59,-8751.18,-3264.52,-8754.57,-3291.29,-8756.51,-3301.06,-8763.58,-3327.1,-8782.83,-3384.94,-8790.12,-3408.84,-8799.7,-3445.58,-8806.01,-3476.18],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"State Road","type":3,"side":"left","p":[-8795.1,-2801.7,-8781.23,-2892.94,-8774.86,-2937.3,-8772.4,-2959.06,-8751.96,-3187.51,-8749.9,-3236.6,-8749.92,-3244.59,-8751.18,-3264.52,-8754.57,-3291.29,-8756.51,-3301.06,-8763.58,-3327.1,-8782.83,-3384.94,-8790.12,-3408.84,-8799.7,-3445.58,-8806.01,-3476.18],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"West Street","type":3,"side":"right","p":[-8802.14,-2762.17,-8795.1,-2801.7],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"West Street","type":3,"side":"left","p":[-8802.14,-2762.17,-8795.1,-2801.7],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Molloy Avenue","type":1,"side":"right","p":[-8217.9,-2606.7,-8300.61,-2613.49,-8303.43,-2614.0,-8311.27,-2622.47,-8316.95,-2623.53,-8321.75,-2622.88,-8325.19,-2621.29,-8327.87,-2617.43,-8328.7,-2612.8,-8326.85,-2608.47,-8324.59,-2606.69,-8321.17,-2604.98,-8317.33,-2604.69,-8313.54,-2605.43,-8310.08,-2607.18,-8307.11,-2609.72,-8304.0,-2613.6],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Molloy Avenue","type":1,"side":"left","p":[-8217.9,-2606.7,-8300.61,-2613.49,-8303.43,-2614.0,-8311.27,-2622.47,-8316.95,-2623.53,-8321.75,-2622.88,-8325.19,-2621.29,-8327.87,-2617.43,-8328.7,-2612.8,-8326.85,-2608.47,-8324.59,-2606.69,-8321.17,-2604.98,-8317.33,-2604.69,-8313.54,-2605.43,-8310.08,-2607.18,-8307.11,-2609.72,-8304.0,-2613.6],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

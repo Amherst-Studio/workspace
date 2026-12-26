@@ -1,0 +1,495 @@
+{
+"bird_feeder": {
+"kind": "prop",
+"size": [
+0.38,
+0.37,
+2.12
+],
+"lo": [
+-0.19,
+-0.185,
+-0.2
+],
+"hi": [
+0.19,
+0.185,
+1.92
+],
+"solid": [
+[
+-0.12,
+0.12,
+-0.12,
+0.12
+]
+],
+"skirt": 0.2,
+"lie": false,
+"what": "Bird feeder with a little roof on a pole.",
+"tris": [
+100,
+28
+]
+},
+"fence_rail": {
+"kind": "prop",
+"size": [
+2.724,
+0.11,
+1.35
+],
+"lo": [
+-1.362,
+-0.055,
+-0.3
+],
+"hi": [
+1.362,
+0.055,
+1.05
+],
+"solid": [
+[
+-1.32,
+1.32,
+-0.08,
+0.08
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Split-rail fence, 2.6 m bay, two weathered rails; seen from both sides.",
+"tris": [
+52,
+24
+]
+},
+"hay_bale": {
+"kind": "prop",
+"size": [
+1.919,
+0.556,
+0.717
+],
+"lo": [
+-0.925,
+-0.26,
+-0.05
+],
+"hi": [
+0.994,
+0.295,
+0.667
+],
+"solid": [
+[
+-0.95,
+0.95,
+-0.25,
+0.25
+]
+],
+"skirt": 0.05,
+"lie": false,
+"what": "Two square straw bales and a pumpkin, as they stand at a farm gate in October.",
+"tris": [
+302,
+36
+]
+},
+"hoop_drive": {
+"kind": "prop",
+"size": [
+1.12,
+1.935,
+3.65
+],
+"lo": [
+-0.56,
+-0.785,
+-0.03
+],
+"hi": [
+0.56,
+1.15,
+3.62
+],
+"solid": [
+[
+-0.4,
+0.4,
+0.1,
+1.2
+]
+],
+"skirt": 0.03,
+"lie": false,
+"what": "Portable basketball hoop at the side of a drive: water base, pole, clear board, ring and net.",
+"tris": [
+306,
+38
+]
+},
+"lamp_yard": {
+"kind": "prop",
+"size": [
+0.4,
+0.3,
+2.36
+],
+"lo": [
+-0.2,
+-0.15,
+-0.2
+],
+"hi": [
+0.2,
+0.15,
+2.16
+],
+"solid": [
+[
+-0.09,
+0.09,
+-0.09,
+0.09
+]
+],
+"skirt": 0.2,
+"lie": false,
+"what": "Lantern on a 2.1 m post beside a front walk.",
+"tris": [
+142,
+20
+]
+},
+"leaf_bags": {
+"kind": "prop",
+"size": [
+1.319,
+0.478,
+0.963
+],
+"lo": [
+-0.648,
+-0.247,
+-0.05
+],
+"hi": [
+0.671,
+0.231,
+0.913
+],
+"solid": [
+[
+-0.65,
+0.62,
+-0.22,
+0.24
+]
+],
+"skirt": 0.05,
+"lie": false,
+"what": "Three brown paper leaf bags at the curb, one still open.",
+"tris": [
+138,
+30
+]
+},
+"leaf_pile": {
+"kind": "prop",
+"size": [
+2.15,
+1.892,
+0.571
+],
+"lo": [
+-1.08,
+-0.944,
+-0.05
+],
+"hi": [
+1.07,
+0.948,
+0.521
+],
+"solid": [],
+"skirt": 0.06,
+"lie": true,
+"what": "Raked heap of maple leaves, 1.7 m across, half a metre high.",
+"tris": [
+560,
+45
+]
+},
+"mailbox_cluster": {
+"kind": "prop",
+"size": [
+0.86,
+0.6,
+1.71
+],
+"lo": [
+-0.43,
+-0.3,
+-0.15
+],
+"hi": [
+0.43,
+0.3,
+1.56
+],
+"solid": [
+[
+-0.42,
+0.42,
+-0.28,
+0.28
+]
+],
+"skirt": 0.15,
+"lie": false,
+"what": "Mailbox cabinet of a group of flats: sixteen small doors on a pedestal; the doors are the front.",
+"tris": [
+360,
+28
+]
+},
+"mailbox_post": {
+"kind": "prop",
+"size": [
+0.181,
+0.495,
+1.56
+],
+"lo": [
+-0.085,
+-0.215,
+-0.25
+],
+"hi": [
+0.096,
+0.28,
+1.31
+],
+"solid": [
+[
+-0.1,
+0.1,
+-0.12,
+0.3
+]
+],
+"skirt": 0.25,
+"lie": false,
+"what": "Rural mailbox on a timber post with a flag; its door (the front) looks at the road.",
+"tris": [
+104,
+28
+]
+},
+"pumpkins": {
+"kind": "prop",
+"size": [
+0.66,
+0.537,
+0.354
+],
+"lo": [
+-0.19,
+-0.36,
+0.0
+],
+"hi": [
+0.47,
+0.177,
+0.354
+],
+"solid": [],
+"skirt": 0.02,
+"lie": false,
+"what": "Three pumpkins of different size for a step or the foot of a post.",
+"tris": [
+294,
+40
+]
+},
+"raised_bed": {
+"kind": "prop",
+"size": [
+2.44,
+1.24,
+1.37
+],
+"lo": [
+-1.22,
+-0.62,
+-0.12
+],
+"hi": [
+1.22,
+0.62,
+1.25
+],
+"solid": [
+[
+-1.22,
+1.22,
+-0.62,
+0.62
+]
+],
+"skirt": 0.12,
+"lie": false,
+"what": "Raised vegetable bed 2.4 x 1.2 m after the harvest: kale, a few stakes, straw.",
+"tris": [
+346,
+58
+]
+},
+"stone_wall": {
+"kind": "prop",
+"size": [
+3.127,
+0.627,
+0.985
+],
+"lo": [
+-1.558,
+-0.309,
+-0.3
+],
+"hi": [
+1.569,
+0.318,
+0.685
+],
+"solid": [
+[
+-1.2,
+1.2,
+-0.32,
+0.32
+]
+],
+"skirt": 0.3,
+"lie": false,
+"what": "Dry wall of field stones, 2.4 m section, about 0.7 m high, tumbled at the top: the edge of an old farm lot.",
+"tris": [
+560,
+55
+]
+},
+"swing_set": {
+"kind": "prop",
+"size": [
+3.5,
+1.984,
+2.406
+],
+"lo": [
+-1.75,
+-0.992,
+-0.136
+],
+"hi": [
+1.75,
+0.992,
+2.27
+],
+"solid": [
+[
+-1.75,
+-1.5,
+-0.95,
+0.95
+],
+[
+1.5,
+1.75,
+-0.95,
+0.95
+],
+[
+-0.9,
+0.9,
+-0.2,
+0.2
+]
+],
+"skirt": 0.12,
+"lie": false,
+"what": "Timber swing set for a back or side yard: two swings and a small slide.",
+"tris": [
+140,
+48
+]
+},
+"wheelbarrow": {
+"kind": "prop",
+"size": [
+0.66,
+1.765,
+0.699
+],
+"lo": [
+-0.33,
+-0.81,
+-0.043
+],
+"hi": [
+0.33,
+0.955,
+0.656
+],
+"solid": [
+[
+-0.35,
+0.35,
+-0.7,
+0.75
+]
+],
+"skirt": 0.04,
+"lie": false,
+"what": "Wheelbarrow half full of leaves, left on the lawn.",
+"tris": [
+224,
+38
+]
+},
+"wood_stack": {
+"kind": "prop",
+"size": [
+2.241,
+0.56,
+1.25
+],
+"lo": [
+-1.12,
+-0.28,
+-0.1
+],
+"hi": [
+1.12,
+0.28,
+1.15
+],
+"solid": [
+[
+-1.08,
+1.08,
+-0.24,
+0.24
+]
+],
+"skirt": 0.1,
+"lie": false,
+"what": "Split firewood between two posts, 2 m long, a sheet of old roofing on top.",
+"tris": [
+372,
+20
+]
+}
+}

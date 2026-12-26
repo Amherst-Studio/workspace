@@ -1,0 +1,31 @@
+{
+"about": {
+"square": [
+-9000.0,
+10000.0,
+-8000.0,
+11000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Ox Bow Road","type":1,"side":"right","p":[-8802.39,10098.57,-8768.56,10088.53,-8721.9,10077.2],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Ox Bow Road","type":1,"side":"left","p":[-8802.39,10098.57,-8768.56,10088.53,-8721.9,10077.2],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Island Road","type":1,"side":"right","p":[-8827.74,10693.07,-8756.31,10728.52,-8678.71,10754.82,-8651.46,10761.13,-8602.91,10767.47,-8579.95,10767.69,-8564.2,10765.1],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Island Road","type":1,"side":"left","p":[-8827.74,10693.07,-8756.31,10728.52,-8678.71,10754.82,-8651.46,10761.13,-8602.91,10767.47,-8579.95,10767.69,-8564.2,10765.1],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

@@ -1,0 +1,31 @@
+{
+"about": {
+"square": [
+-1000.0,
+-6000.0,
+0.0,
+-5000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Juggler Meadow Road","type":2,"side":"right","p":[-169.6,-5302.5,-160.66,-5301.7,-149.92,-5299.39,-104.87,-5285.94,-60.51,-5273.72,-3.42,-5258.73,40.71,-5245.68,58.53,-5239.1,68.39,-5234.28,152.23,-5187.43,209.46,-5156.56,312.8,-5099.5],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Juggler Meadow Road","type":2,"side":"left","p":[-169.6,-5302.5,-160.66,-5301.7,-149.92,-5299.39,-104.87,-5285.94,-60.51,-5273.72,-3.42,-5258.73,40.71,-5245.68,58.53,-5239.1,68.39,-5234.28,152.23,-5187.43,209.46,-5156.56,312.8,-5099.5],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Juggler Meadow Road","type":2,"side":"right","p":[-179.1,-5303.2,-169.6,-5302.5],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Juggler Meadow Road","type":2,"side":"left","p":[-179.1,-5303.2,-169.6,-5302.5],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

@@ -17,6 +17,9 @@ The table covers shops, offices, hotels, restaurants, banks and services that ha
 | State environmental certificates 13478 (Hampshire Mall) and 13539 (Lowe's) | sizes and parking, nothing on the look. The mall expansion described there was not built as far as the aerials show |
 | Hadley planning board minutes, single PDF files | open one by one; those of 2026 speak only of signs |
 | visithampshirecounty.com, pages of the members | one picture each of University Lodge and of the inn of 1880 |
+| nerej.com, article of February 2020 on the Amherst shopping centre | one good picture of the south portal of the Big Y plaza |
+| amherstfarmerssupply.com, front page | the south side of the store and its small shed |
+| signaturebuildingsystems.com, page on student townhouses | pictures of University Village as built, one from the air |
 
 ## Closed, refused or empty: no need to look twice
 | Source | What happened |
@@ -34,7 +37,7 @@ The table covers shops, offices, hotels, restaurants, banks and services that ha
 | hampshiremall.com, valleyvethospital.com | open, no picture of the outside |
 | visithampshirecounty.com, other members | no page of their own for the Courtyard and the Comfort Inn |
 | Picture of a home goods shop in the Gazette, September 2025 | credited to Holyoke records, so probably not the Hadley building: not used |
-| Lumber yard, farm supply, machine shop, restaurant, post office, shopping centre of 1986 and the shop house on North Pleasant Street, all in Amherst | web search: names and addresses at most, no picture of the outside |
+| Lumber yard, machine shop, restaurant, post office, shopping centre of 1986 and the shop house on North Pleasant Street, all in Amherst | web search: names and addresses at most, no picture of the outside |
 | gis.amherstma.gov property cards, business.amherstarea.com, boydenandperron.com, progressivegrocer.com | refused |
 | Gazette, December 2024, on the Big Y plaza | open; its picture shows a town sign only |
 
@@ -48,6 +51,6 @@ A picture from the car park would settle each of these.
 6. The credit union on Westgate Center Drive, the animal hospital: walls and front. The garden shop: which building it is. The one marked so far has brown and grey roofs in the aerials, the shop is described from pictures as having green metal ones and a greenhouse.
 7. Self-storage rows beside the former Econo Lodge: colour of walls and roll-up doors, and whether they still stand after the conversion of the hotel.
 8. Hampshire Mall is hand-made and stays as it is. The table lists where it differs from pictures; the owner decides.
-9. Amherst: the nursing home, post office, restaurant and small shopping centre on and by University Drive, the lumber yard, the farm supply store, the machine shop, the shop house on North Pleasant Street: one picture of each front.
+9. Amherst: the nursing home, post office, restaurant and small shopping centre on and by University Drive, the lumber yard, the machine shop, the shop house on North Pleasant Street: one picture of each front.
 10. University Lodge and the inn of 1880: are the colours still those of the older pictures?
-11. Big Y plaza: the front, and which shops are where.
+11. Big Y plaza: the sign on the north portal, the south shops and the end pavilion. Amherst Farmers Supply: the north and east sides.

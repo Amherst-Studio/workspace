@@ -1,7 +1,7 @@
 """A short 8.6 m box semi-trailer standing on its landing legs, rear doors toward -Y."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _shop import *
-NAME = 'trailer_pup'; KIND = 'large'; SKIRT = .2; SOLID = [(-1.3, 1.3, -4.36, 4.3)]
+NAME = 'trailer_pup'; KIND = 'large'; SKIRT = .2; LIE = True; SOLID = [(-1.3, 1.3, -4.36, 4.3)]
 W, RIB, TRIM = '#c9cbc9', '#bfc1bb', '#8d9092'
 def lod0(m):
     R = random.Random(9)

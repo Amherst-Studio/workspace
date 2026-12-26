@@ -1,6 +1,7 @@
 """Writes out/malls.json with a fixed seed: town/geo/run.sh py ../malls/lay.py [part ...]     parts: lots fronts service small verge finish"""
-import time; from kit import *; import big
+import time, pickle; from kit import *; import big
 t0 = time.time(); want = sys.argv[1:] or ['lots', 'small', 'fronts', 'service', 'verge', 'finish']; P = Mall(); tick = lambda s: print(f'-- {s}: {len(P.items)} things, {len(P.bays)} bays, {len(P.trees)} trees, {time.time() - t0:.0f} s', flush=True)
+if 'resume' in want: want = ['resume']
 if 'lots' in want:
     for n, L in LOTS.items(): big.ways_in(P, n)
     for n in ('Hampshire Mall lot', 'Mountain Farms lot', 'Mountain Farms west lot', 'Home Depot lot', 'Supermarket lot', 'Hampshire Mall west lot'):
@@ -8,7 +9,7 @@ if 'lots' in want:
     done = 0
     for i in (MALL, FARMS, DEPOT, MARKET):
         got = []
-        for d in sorted(doors(i), key=lambda d: -d['w']):
+        for d in sorted([d for d in doors(i) if d['w'] > 1.5], key=lambda d: -d['w']):          # doors for customers, not the staff doors at the back
             if all(math.dist((d['x'], d['y']), o) > 15 for o in got) and big.crossing(P, d): got.append((d['x'], d['y'])); done += 1
     print('crossings', done)
 for part in ('fronts', 'service', 'small', 'verge'):
@@ -17,8 +18,23 @@ if 'lots' in want:
     for n in LOTS:
         if LOTS[n]['use'] in ('big', 'back', 'far'): big.rim(P, n)
     tick('rims')
+CACHE = os.environ.get('MALLS_CACHE')                                           # a file: the state before the finishing steps is kept there; `lay.py resume` goes on from it
+if CACHE and not {'resume', 'write'} & {*want}: pickle.dump(P, open(CACHE, 'wb'))
+if 'resume' in want: P = pickle.load(open(CACHE, 'rb')); want += ['finish']
+if 'write' in want: P = pickle.load(open(CACHE + '.done', 'rb'))
 if 'finish' in want:
     import settle, finish, wear
-    settle.run(P); finish.run(P); settle.run(P) and finish.run(P); wear.run(P); settle.run(P); tick('finish')
-J = P.data(); J.update(paving(P)); J['areas'] = P.areas; J['trees'], J['shrubs'] = P.trees, P.shrubs; json.dump(J, open(HERE + '/out/malls.json', 'w'), separators=(',', ':')); print({k: len(v) for k, v in J.items() if hasattr(v, '__len__')}, round(os.path.getsize(HERE + '/out/malls.json') / 1e6, 2), 'MB')
+    BIG = shapely.union_all([L['g'] for L in LOTS.values() if L['use'] in ('big', 'back', 'far', 'yard')]).buffer(3); shapely.prepare(BIG); spot = finish.spot
+    def flat_spot(P, x, y):
+        """In the great lots, in truck yards and close to a lane only what lies in the ground: a mended place, a drain, a hatched corner. Elsewhere as downtown."""
+        if not BIG.contains(Point(x, y)) and STB.distance(Point(x, y)) > 3.4: return spot(P, x, y)
+        R = P.R; h = R.uniform(0, 180); o = R.random(); P.patch(x, y, h, R.uniform(1.6, 3), R.uniform(3, 6.5), R.choice(('asphalt_patch', 'asphalt_new'))); P.put('drain' if o < .6 else 'manhole', *turn(x, y, h, R.uniform(-1, 1), 5), h, clear=False)
+    finish.spot = flat_spot; finish.reach = lambda P, k: True                  # settle tests afterwards whether every car still gets in
+    settle.run(P); tick('settled'); finish.run(P); tick('filled'); settle.run(P); tick('settled again'); wear.run(P); settle.run(P); tick('finish'); CACHE and pickle.dump(P, open(CACHE + '.done', 'wb'))
+P.trees[:] = [t for t in P.trees if int(kind(t[1], t[2])) not in (STREET, BUILDING, WALK)]
+for k, v in paving(P).items(): setattr(P, k, v)
+OUT = HERE + '/out/malls.json'; P.save(OUT); J = json.load(open(OUT)); J['trees'], J['shrubs'] = P.trees, P.shrubs
+J['about'].update(trees='[name in town/flora/out3, x, y, heading, height in metres, seed]: scale the model to that height', shrubs='the same', walks=J['about']['walks'].replace('It takes the place of the walk and asphalt cells of the map.', 'The map shows no walks and no lots here: this is a layout of ours, not a survey.'), lawn='empty here', beds='empty here', fill='all of `walks`: the map shows open ground there')
+with open(OUT, 'w') as f: f.write('{\n' + ',\n'.join(json.dumps(k) + ': ' + ('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in v) + '\n]' if isinstance(v, list) else json.dumps(v, separators=(',', ':'))) for k, v in J.items()) + '\n}\n')
+print({k: len(v) for k, v in J.items()}, round(os.path.getsize(OUT) / 1e6, 2), 'MB')
 from collections import Counter; print(Counter((l[0].split(' ')[0], l[1], l[4].split(' ', 1)[-1] if l[4][0].isdigit() else l[4]) for l in P.lost).most_common(25))

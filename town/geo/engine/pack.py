@@ -254,6 +254,21 @@ def on_road(recs, routes):
     return out
 
 
+def without_record(known):
+    """Models of map buildings that have no record (cloud_extra_*). Each one replaces the plain map building it stands on."""
+    town = json.load(open(os.path.join(G, '..', '..', 'src', 'map.json'), encoding='utf8'))['buildings']
+    out = []
+    for i in sorted(m for m in MODELS - known if m.startswith('cloud_extra_')):
+        meta, _ = load(shell_path(i))
+        x, y = meta['origin']
+        old = min(town, key=lambda b: math.hypot(b[0] - x, b[1] - y))
+        if math.hypot(old[0] - x, old[1] - y) > 4:
+            print('left out, no map building under it:', i)
+            continue
+        out.append(dict(id=i, origin=meta['origin'], ring=meta['ring'], kind='large', protected=None, game=[[old[0], old[1]]]))
+    return out
+
+
 def raise_to_street(rec, meta, lods, tree):
     """Lift a one-off building so its street front stands on the street, and let its foundation follow the slope down."""
     g = seat(rec, tree)
@@ -278,6 +293,7 @@ def main():
     out = args[args.index('--out') + 1] if '--out' in args else DEF_OUT
     only = set(open(args[args.index('--sample') + 1]).read().split()) if '--sample' in args else None
     recs = json.load(open(G + '/records/buildings.json'))
+    recs += without_record({r['id'] for r in recs})
     MODELS.difference_update(r['id'] for r in recs if r['protected'] and r['id'] not in REPLACE)
     schemes = json.load(open(G + '/lib/schemes.json'))
     scales = json.load(open(G + '/tex/scale.json'))

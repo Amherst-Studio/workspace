@@ -1,0 +1,31 @@
+{
+"about": {
+"square": [
+-7000.0,
+-6000.0,
+-6000.0,
+-5000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Straights Road","type":1,"side":"right","p":[-6931.3,-5242.4,-6927.45,-5248.31,-6924.85,-5251.31,-6910.2,-5262.0],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Straights Road","type":1,"side":"left","p":[-6931.3,-5242.4,-6927.45,-5248.31,-6924.85,-5251.31,-6910.2,-5262.0],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Straits Road","type":1,"side":"right","p":[-6933.4,-5279.0,-6910.2,-5262.0,-6716.67,-5215.95,-6666.36,-5202.87,-6609.77,-5190.21,-6561.24,-5178.25,-6534.91,-5172.34,-6527.01,-5171.16,-6507.1,-5169.5,-6482.12,-5170.03,-6457.19,-5171.75,-6434.21,-5171.83,-6395.52,-5167.16,-6345.64,-5156.65,-6281.84,-5144.32,-6234.14,-5133.2,-6217.73,-5128.83,-6153.8,-5117.2],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Straits Road","type":1,"side":"left","p":[-6933.4,-5279.0,-6910.2,-5262.0,-6716.67,-5215.95,-6666.36,-5202.87,-6609.77,-5190.21,-6561.24,-5178.25,-6534.91,-5172.34,-6527.01,-5171.16,-6507.1,-5169.5,-6482.12,-5170.03,-6457.19,-5171.75,-6434.21,-5171.83,-6395.52,-5167.16,-6345.64,-5156.65,-6281.84,-5144.32,-6234.14,-5133.2,-6217.73,-5128.83,-6153.8,-5117.2],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

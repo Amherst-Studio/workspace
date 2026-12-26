@@ -1,0 +1,31 @@
+{
+"about": {
+"square": [
+-9000.0,
+9000.0,
+-8000.0,
+10000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Mount Tom Road","type":3,"side":"right","p":[-8784.9,9784.7,-8800.5,9702.41],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Mount Tom Road","type":3,"side":"left","p":[-8784.9,9784.7,-8800.5,9702.41],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Mount Tom Road","type":3,"side":"right","p":[-8772.1,9850.6,-8784.9,9784.7],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Mount Tom Road","type":3,"side":"left","p":[-8772.1,9850.6,-8784.9,9784.7],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}
