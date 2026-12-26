@@ -13,8 +13,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from codex_care import street_wall
 from old_campus_common import (W, bays, bx, cornice, downpipe, face, flat_roof,
-                               lamp, louvre, plant, q, shade, turned, uv, wall)
+                               lamp, louvre, plant, q, shade, turned, uv)
 
 NAME = 'codex_academy'
 IDS = ['ma-110071_899522']
@@ -60,7 +61,7 @@ def draw(m, b, lod, pieces):
                         entry = (kind == 'd' and k == count//2) or (kind == 'n' and k == 0)
                         for j in range(int(kind == 'h'), 2 if high else 1):
                             if entry and j == 0:
-                                ops.append(W(x, 2.08, .12, 2.22, door=True, leaf=BLUE))
+                                ops.append(W(x, 2.08, .12, 2.22, door=True, leaf=BLUE, glass='#667f88'))
                             else:
                                 w = length/count - (.19 if high else .7)
                                 if (kind == 'e' and k == 7) or (kind == 'h' and i == 4 and k == 0):
@@ -68,7 +69,18 @@ def draw(m, b, lod, pieces):
                                 z = .91+j*3.64
                                 ops.append(W(x, w, z, z+1.98, bars=(max(1, round(w)-1), 1),
                                              frame='#f4f3eb', glass='#455958', head=None, sill=False))
-                wall(f, length, 4 if kind == 'h' else base, deck+.15,
+                if kind == 'n' and not lod:
+                    mid = length/(2*count)
+                    ops.append(W(mid, 2.08, 2.32, 2.9, bars=(1, 0),
+                                 glass='#65818a', frame=TRIM, head=None, sill=False))
+                    for dx in (-1.49, 1.49):
+                        ops.append(W(mid+dx, .7, .19, 2.9, bars=(0, 2), glass='#526a72',
+                                     frame=BLUE, head=None, sill=False))
+                    for x in (mid-1.09, mid+1.09):
+                        bx(f, x-.05, x+.05, 0, .1, .12, 2.91, BLUE, 'metal_panel')
+                    bx(f, mid-1.91, mid+1.91, 0, .11, 2.22, 2.305, BLUE, 'metal_panel')
+                    bx(f, mid-1.18, mid+1.18, .1, 1.26, .12, .14, '#484c4f', 'metal_panel', 'd')
+                street_wall(f, length, 4 if kind == 'h' else base, deck+.15,
                      shade(RED, .97+.015*(i%3)), ops, lod)
                 if kind == 's' and deck > 9:
                     bx(f, 0, length, 0, .14, 6.6, 6.87, TRIM, 'stone', 'blr')
@@ -83,7 +95,7 @@ def draw(m, b, lod, pieces):
                         bx(f, 0, length, 0, .24, 3.63, 3.78, TRIM, 'metal', 'blr')
                 if not lod and high and kind in ('n', 'h', 'e'):
                     for op in ops:
-                        if op.get('door'):
+                        if op.get('door') or (kind == 'n' and op['x0'] < length/count):
                             continue
                         for x in (op['x0'], op['x1']):
                             bx(f, x-.1, x+.1, 0, .1, op['z0']-.04, op['z1']+.09,
@@ -95,7 +107,8 @@ def draw(m, b, lod, pieces):
                         x = (op['x1']+op['x0'])/2
                         if kind != 'n':
                             bx(f, x-1.55, x+1.55, 0, 1.6, -.55, .12, '#a7a49a', 'concrete')
-                        lamp(f, x, 2.63)
+                        if kind not in ('n', 'p'):
+                            lamp(f, x, 2.63)
                 if kind == 'd' and length > 10:
                     downpipe(f, .13, deck-.34)
             face(m, a, plan[(i+1) % len(plan)], elevation)
@@ -137,10 +150,10 @@ def draw(m, b, lod, pieces):
                 m.poly([(x0, y, foot), (10, y, foot), (10, y, 6.91), (x0, y, z0)][::-1],
                        'brick', RED)
     face(m, (-1.1, south), (6.5, south),
-         lambda f, length: wall(f, length, -1.2, 4.53, RED,
+         lambda f, length: street_wall(f, length, -1.2, 4.53, RED,
                                 [], lod))
     for x, a, c in [(-7.6, north, south), (20.6, south, north)]:
-        face(m, (x, a), (x, c), lambda f, length: wall(f, length, 4.54, 5.38, RED, (), lod))
+        face(m, (x, a), (x, c), lambda f, length: street_wall(f, length, 4.54, 5.38, RED, (), lod))
 
     # Thin canopy over the north side of the annex, with a shallow landing.
     m.box(22.18, 49, 35.78, 40.1, 3.15, 3.39, 'metal_panel', '#494945')
@@ -150,6 +163,21 @@ def draw(m, b, lod, pieces):
 
     for x in (23.8, 35.1, 48.3):
         m.tube((x, 39.6, -.48), (x, 39.6, 3.15), .111, n=8, slot='paint', color=BLUE)
+        if not lod:
+            m.box(x-.19, x+.19, 39.41, 39.79, .02, .25, 'paint', BLUE, 'd')
+            m.box(x-.22, x+.22, 39.38, 39.82, .01, .065, 'metal', '#57595d', 'd')
+    if not lod:
+        # Return the handrail into the landing beside the stair.
+        for y in (36.06, 39.19):
+            for x in (35.9, 37.46):
+                m.tube((x, y, .12), (x, y, 1.01), .029, n=8, slot='metal', color=BLUE)
+                m.box(x-.08, x+.08, y-.08, y+.08, .122, .16, 'metal', BLUE, 'd')
+            m.tube((35.88, y, 1.01), (37.47, y, 1.01), .036, n=8, slot='metal', color=BLUE)
+            m.tube((37.47, y, 1.01), (38.45, y, .61), .036, n=8, slot='metal', color=BLUE)
+            m.tube((38.45, y, -.35), (38.45, y, .61), .029, n=8, slot='metal', color=BLUE)
+        for k in range(4):
+            x, z = 37.5+.34*k, .12-.14*k
+            m.box(x-.062, x+.01, 35.84, 39.54, z-.028, z+.007, 'metal', '#958d72')
     # The freestanding-looking stack rises through the low east roof.
     m.box(44.8, 46.4, 29.8, 31.4, 4.12, 15.16, 'brick', RED, 'd')
     m.box(44.73, 46.47, 29.73, 31.47, 14.98, 15.08, 'metal', '#605851', 'du')
