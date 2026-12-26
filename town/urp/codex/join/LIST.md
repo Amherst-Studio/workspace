@@ -1,0 +1,52 @@
+- resolved clash `Assets/Amherst/Crash8.cs`
+- resolved clash `Assets/Amherst/Crash8Traffic.cs`
+- ported `Assets/Amherst/Gfx15.cs`
+- ported `Assets/Amherst/Gfx15Bench.cs`
+- deleted `Assets/Amherst/Gfx15FrameGen.cs`
+- deleted `Assets/Amherst/Gfx15FrameGen.cs.meta`
+- ported `Assets/Amherst/Gfx15Look.cs`
+- ported `Assets/Amherst/Gfx15Menu.cs`
+- ported `Assets/Amherst/Gfx15Upscale.cs`
+- ported `Assets/Amherst/Homes16.cs`
+- ported `Assets/Amherst/Missions13Actors.cs`
+- ported `Assets/Amherst/Missions13Hud.cs`
+- resolved clash `Assets/Amherst/Neighborhood.cs`
+- ported `Assets/Amherst/Radar15.cs`
+- ported `Assets/Amherst/Shops15.cs`
+- ported `Assets/Amherst/Side15.cs`
+- ported `Assets/Amherst/Side15Races.cs`
+- ported `Assets/Amherst/Street13Fight.cs`
+- ported `Assets/Amherst/Street13Police.cs`
+- resolved clash `Assets/Amherst/TrafficLife.cs`
+- ported `Assets/Amherst/TriumphModel.cs`
+- resolved clash `Assets/Editor/BuildAmherst.cs`
+- ported `Assets/Editor/BuildServer.cs`
+- ported `Assets/Editor/BuildWindows.cs`
+- ported `Assets/Editor/FabricImport.cs`
+- resolved clash `Assets/Editor/TravelBake.cs`
+- ported `Assets/Editor/TravelBake.cs.meta`
+- ported `Assets/Editor/TravelImport.cs`
+- ported `Assets/Resources/Afterhours/People/p3body.mat`
+- ported `Assets/Resources/Afterhours/People/p3head.mat`
+- deleted `Assets/Resources/Bounce.meta`
+- deleted `Assets/Resources/Bounce/TownForward.hlsl`
+- deleted `Assets/Resources/Bounce/TownForward.hlsl.meta`
+- deleted `Assets/Resources/Bounce/TownLit.shader`
+- deleted `Assets/Resources/Bounce/TownLit.shader.meta`
+- deleted `Assets/Resources/Bounce/TownLitData.hlsl`
+- deleted `Assets/Resources/Bounce/TownLitData.hlsl.meta`
+- deleted `Assets/Resources/Bounce/TownUrp.hlsl`
+- deleted `Assets/Resources/Bounce/TownUrp.hlsl.meta`
+- deleted `Assets/Resources/Bounce/ValleyBounce.hlsl`
+- deleted `Assets/Resources/Bounce/ValleyBounce.hlsl.meta`
+- ported `Assets/Resources/Canopy.mat`
+- ported `Assets/Resources/Triumph/motorcycle_normal.png.meta`
+- deleted `Assets/Resources/ValleyDrive.graphicsstate`
+- deleted `Assets/Resources/ValleyDrive.graphicsstate.meta`
+- deleted `Assets/ValleyHDRP.asset`
+- ported `Packages/manifest.json`
+- ported `Packages/packages-lock.json`
+- ported `ProjectSettings/GraphicsSettings.asset`
+- deleted `ProjectSettings/HDRPProjectSettings.asset`
+- ported `ProjectSettings/QualitySettings.asset`
+- ported `scripts/check-meta.py`
