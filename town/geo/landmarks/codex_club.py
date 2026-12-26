@@ -13,8 +13,8 @@ from old_campus_common import W, wall, face, turned, bx, bays, q
 
 NAME = 'codex_club'
 IDS = ['toa-16682']
-WHITE, BRICK, TRIM = '#deded5', '#944f41', '#e5e2d8'
-GREY, BLUE = '#52545a', '#427aa2'
+WHITE, BRICK, TRIM = '#deded5', '#804e3d', '#e5e2d8'
+GREY, BLUE = '#52545a', '#406b7b'
 
 
 def draw(m, b, lod, pieces):
@@ -98,21 +98,48 @@ def draw(m, b, lod, pieces):
                 if not lod:
                     bx(f,0,L,0,.07,h-.24,h-.1,GREY,'metal')
                     bx(f,0,L,0,.04,-.89,.065,'#908b83','concrete')
+
+                    for o in ops:
+                        a1,a2,bottom,top = (o[k] for k in ('x0','x1','z0','z1'))
+                        if bottom>3: continue
+                        for u in (a1-.035,a2-.025):
+                            bx(f,u,u+.06,-.115,.046,bottom+.01,top-.01,TRIM,'metal',skip='')
+                        if not o.get('door'):
+                            bx(f,a1-.05,a2+.05,.006,.124,bottom-.072,bottom-.008,TRIM,'stone')
+                            bx(f,a1-.045,a2+.045,.008,.075,top+.008,top+.073,GREY,'metal')
+                            if kind in ('link','lobby','pool'):
+                                n=o['bars'][0]+1
+                                for k in range(1,n):
+                                    u=a1+(a2-a1)*k/n
+                                    bx(f,u-.026,u+.026,-.124,-.049,bottom+.09,top-.09,TRIM,'metal',skip='')
+                            continue
+                        bx(f,a1+.01,a2-.01,-.37,.105,bottom-.022,bottom+.022,'#929593','metal',skip='')
+                        bx(f,a1-.08,a2+.08,.003,.093,top+.01,top+.123,GREY,'metal')
+                        for u in (a1+.49,a2-.49):
+                            bx(f,u-.19,u+.19,-.343,-.271,top-.15,top-.063,'#b6b7b1','metal',skip='')
+                            bx(f,u-.35,u+.35,-.342,-.324,bottom+.08,bottom+.26,'#838788','metal')
+                            bx(f,u-.31,u+.31,-.343,-.313,bottom+1.61,bottom+1.66,TRIM,'metal',skip='')
+                        if kind=='link':
+                            bx(f,a2+.19,a2+.34,.01,.094,1.2,1.49,GREY,'metal')
+                            bx(f,a2+.22,a2+.31,.094,.104,1.25,1.33,BLUE,'glass')
+                            for u in (a1-.32,a2+.28):
+                                bx(f,u-.116,u+.116,.012,.177,1.79,2.07,GREY,'metal')
+                                bx(f,u-.086,u+.086,.177,.213,1.83,2.02,'#f7eac3','lit_glass')
                     if kind=='court' and j in (1,2):
                         for u in bays(L,round(L/5)):
                             bx(f,u-.08,u+.08,0,.08,.07,h-.26,'#bebfba','metal')
             face(m,corners[j],corners[(j+1)%4],elevation)
 
-    wing(-21.7,30.7,-2.1,31.8,9.88,.252,'#b6b8ad','court')
-    wing(-18.65,16.15,-35.9,-18.9,6.19,.385,'#c1c0b4','pool')
-    wing(-12.1,3.3,-14.8,-4.9,8.15,.656,GREY,'studio')
-    wing(3.25,12.9,-11.8,-4.96,7.25,.68,GREY,'studio')
-    wing(-17.33,-12,-12.5,-5.8,6.12,.73,GREY,'entry')
-    wing(-21,-16.8,-17.4,-2.09,3.15,.06,GREY,'link',True)
-    wing(-27.92,-17.1,-37.15,-16.93,8.57,.954,GREY,'lobby',True)
+    wing(-21.7,30.7,-2.1,31.8,9.88,.252,'#c1c2bd','court')
+    wing(-18.65,16.15,-35.9,-18.9,6.19,.385,'#cbcbc4','pool')
+    wing(-12.1,3.3,-14.8,-4.9,8.15,.656,'#aaa995','studio')
+    wing(3.25,12.9,-11.8,-4.96,7.25,.68,'#aaa995','studio')
+    wing(-17.33,-12,-12.5,-5.8,6.12,.73,'#9a9f94','entry')
+    wing(-21,-16.8,-17.4,-2.09,3.15,.06,'#a6aaa0','link',True)
+    wing(-27.92,-17.1,-37.15,-16.93,8.57,.954,'#a7aaa0','lobby',True)
     for y in (-37.1,-22.72):
-        wing(-28.85,-24.55,y,y+5.48,5.92,.91,GREY,'bay')
-    wing(-25.7,-18.7,-40,-37,6.21,.82,GREY,'bay',True)
+        wing(-28.85,-24.55,y,y+5.48,5.92,.91,'#a7aaa0','bay')
+    wing(-25.7,-18.7,-40,-37,6.21,.82,'#a7aaa0','bay',True)
     m.box(-22.9,-22.0,-26.2,-25.27,7.45,9.64,'brick',BRICK)
     m.box(-22.98,-21.92,-26.28,-25.19,9.64,9.83,'stone','#a59886')
     # East pool service projection and mechanical screen.
@@ -128,8 +155,20 @@ def draw(m, b, lod, pieces):
     for i in range(10):
         m.poly([arch(i,-16),arch(i+1,-16),arch(i+1,-6),arch(i,-6)],'paint',BLUE)
     m.box(-23.88,-20.98,-16,-5.98,-.69,.12,'concrete','#aba79d')
-    for y in (-15.9,-13.5,-11,-8.5,-6.1):
+    if not lod:
+        m.box(-22.13,-21.01,-9.95,-7.56,.125,.149,'paint','#363c41')
         for x in (-23.78,-21.03):
+            m.box(x-.083,x+.083,-16,-6,2.35,2.45,'metal','#354453')
+        # Short guard rail at the slope on the pool side of the walk.
+        for y in (-15.84,-14.36,-13.4):
+            m.tube((-23.58,y,.12),(-23.58,y,1.03),.032,slot='metal',color=GREY)
+        for z in (.58,1.03):
+            m.tube((-23.58,-15.9,z),(-23.58,-13.34,z),.035,slot='metal',color=GREY)
+    for y in (-15.9,-13.4,-10.42,-7.08,-6.1):
+        for x in (-23.78,-21.03):
+            if not lod:
+                m.box(x-.103,x+.103,y-.103,y+.103,.121,.194,'metal','#474948')
+                m.box(x-.09,x+.09,y-.09,y+.09,2.24,2.34,'metal','#354453')
             m.box(x-.06,x+.06,y-.06,y+.06,.1,2.47,'metal',GREY)
         if not lod:
             for i in range(10):
