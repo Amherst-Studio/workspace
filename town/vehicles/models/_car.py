@@ -184,6 +184,7 @@ def pedals(m, C, lod, y, z):
     for q, w, h in ((.13, .026, .06), (.0, .045, .034)): p = v(dx + q, y, z + .10 + (.02 if q == 0 else 0)); f = v(0, .35, .94); s = np.cross(X, f); loft(m, [[p + X * w * i + f * h * j - unit(s) * .008 * e for i, j in ((1, 1), (-1, 1), (-1, -1), (1, -1))] for e in (0, 1)], 'rubber', BLACK, smooth=False); rod(m, p + v(0, .01, h), p + v(0, .14, .20), .008, 5, 'metal', DARK)
 
 C_r = lambda C: C.get('win_r', .035)
+tub = lambda C, y: C.get('tub2', C.get('tub', .50)) if y < 0 else C.get('tub', .50)                                   # half the width between the wheel wells; tub2: at the back, where no wheel steers
 class Car:
     """Common work on a car. A maker sets the spec C, then calls the steps it needs for every level."""
     def __init__(s, name, what, C): s.C = C; s.V = Vehicle(name, what); s.V.mesh = KMesh; s.S = Shell(C); s.holes = []; s.lamps = []; s.zs = C['wheel'][0]
@@ -203,10 +204,10 @@ class Car:
         b = s.m('body', lod); A = s.C['arch']; r = s.zs + s.C.get('archup', .01)
         if lod == 2: return
         for y in s.C['axles']:
-            for sx in (1, -1): x1 = s.C['half'] - .03; x0 = s.C.get('tub', .50); turned(b, v(0, y, r), [(sx * x1, A + .002), (sx * x0, A + .002)], (18, 8)[lod], 'plastic', UNDER, inside=(sx * (x0 + x1) / 2, 9), arc=(172, 368)); face(b, [v(sx * x0, y + (A + .002) * math.cos(t), r + (A + .002) * math.sin(t)) for t in np.linspace(-.14, math.pi + .14, (18, 8)[lod])], X * sx, 'plastic', UNDER)
+            for sx in (1, -1): x1 = s.C['half'] - .03; x0 = tub(s.C, y); turned(b, v(0, y, r), [(sx * x1, A + .002), (sx * x0, A + .002)], (18, 8)[lod], 'plastic', UNDER, inside=(sx * (x0 + x1) / 2, 9), arc=(172, 368)); face(b, [v(sx * x0, y + (A + .002) * math.cos(t), r + (A + .002) * math.sin(t)) for t in np.linspace(-.14, math.pi + .14, (18, 8)[lod])], X * sx, 'plastic', UNDER)
         if lod == 0:                                                                                                 # the same seen from inside
             for y in s.C['axles']:
-                for sx in (1, -1): x1 = s.C['half'] - .04; x0 = s.C.get('tub', .50) - .012; R_ = A + .014; turned(b, v(0, y, r), [(sx * x0, R_), (sx * x1, R_)], 12, 'fabric', '#1f2022', inside=(sx * (x0 + x1) / 2, 0), arc=(172, 368)); face(b, [v(sx * x0, y + R_ * math.cos(t), r + R_ * math.sin(t)) for t in np.linspace(-.14, math.pi + .14, 13)], -X * sx, 'fabric', '#1f2022')
+                for sx in (1, -1): x1 = s.C['half'] - .04; x0 = tub(s.C, y) - .012; R_ = A + .014; turned(b, v(0, y, r), [(sx * x0, R_), (sx * x1, R_)], 12, 'fabric', '#1f2022', inside=(sx * (x0 + x1) / 2, 0), arc=(172, 368)); face(b, [v(sx * x0, y + R_ * math.cos(t), r + R_ * math.sin(t)) for t in np.linspace(-.14, math.pi + .14, 13)], -X * sx, 'fabric', '#1f2022')
     def lamp(s, lod, surf, g, kind, parts=(), depth=.05, mirror=True, lens=True, bucket=None, part='body', bulbs=()):
         """Lamp in the hole g: a bucket, the lit pieces parts=[(outline, kind, depth)], round bulbs=[(a, b, r, kind)] and a clear cover."""
         m = s.m(part, lod); w = 'chrome'
@@ -347,7 +348,8 @@ def skin(K, lod):
     for g, kind, kw in ff['lamps']: K.lamp(lod, B, g, kind, **kw)
     for g, st in ff['grilles']: grille(K, lod, B, g, st)
     # rear: bumper, lamps, lid
-    rr = C['rear_end']; rb = S.wrap(ua(C['axles'][1]), 2 * L - ua(C['axles'][1]), zb, rr['bumper']).difference(arch); rc = [g for g, *_ in rr['lamps']]; mir = lambda g: shapely.affinity.scale(g, -1, 1, origin=(L, 0)); rcm = unary_union(rc + [mir(g) for g in rc]); B.panel(b, rb.difference(rcm), *C.get('rbumper_skin', bump), lod, **e)
+    rr = C['rear_end']; rb = S.wrap(ua(C['axles'][1]), 2 * L - ua(C['axles'][1]), zb, rr['bumper']).difference(arch); rc = [g for g, *_ in rr['lamps']]; mir = lambda g: shapely.affinity.scale(g, -1, 1, origin=(L, 0)); rcm = unary_union(rc + [mir(g) for g in rc]); rs = S.wrap(0, 2 * L, zb, C['rbumper_split']) if C.get('rbumper_split') else None; rb_ = rb.difference(rcm)
+    for g, sk in (((rb_.intersection(rs), bump), (rb_.difference(rs), C.get('rbumper_skin', bump))) if rs is not None else ((rb_, C.get('rbumper_skin', bump)),)): B.panel(b, g, *sk, lod, **e)
     for g, kind, kw in rr['lamps']: K.lamp(lod, B, g, kind, part=kw.get('part', 'body'), **{k: q for k, q in kw.items() if k != 'part'})
     lid = rr['lid'](S) if rr.get('lid') else None; half = rr.get('split'); ld = K.m(rr['part'] + ('_r' if half else ''), lod) if lid is not None else None; ld2 = K.m(rr['part'] + '_l', lod) if half else None; cutr = box(-9, -9, L, 99)
     if lid is not None: B.panel(ld, lid.difference(rcm).intersection(cutr) if half else lid.difference(rcm), *paint, lod, inner=(rr.get('thick', .03), 'plastic', rr.get('inside', DARK)) if lod == 0 else None, mirror=bool(half), twin=ld2, edge=(rr.get('thick', .02) if lod == 0 else 0))
@@ -358,7 +360,7 @@ def skin(K, lod):
     for g in getattr(rest, 'geoms', [rest]): B.panel(b, g, *paint, lod, mirror=True, **e)
     if lod == 0:                                                                                                     # rolled lip of the arches
         for y in C['axles']:
-            q = circle(ua(y), K.zs + C.get('archup', .01), C['arch'] + .011, 36).difference(circle(ua(y), K.zs + C.get('archup', .01), C['arch'], 36)).intersection(box(-9, zb + .02, 99, 9)); B.panel(b, q, *C.get('lip', paint), 0, gap=0, edge=.045, off=C.get('lipout', .003), mirror=True)
+            q = circle(ua(y), K.zs + C.get('archup', .01), C['arch'] + .011, 36).difference(circle(ua(y), K.zs + C.get('archup', .01), C['arch'], 36)).intersection(box(-9, max(zb + .02, K.zs + C.get('archup', .01)), 99, 9)); B.panel(b, q, *C.get('lip', paint), 0, gap=0, edge=.045, off=C.get('lipout', .003), mirror=True)
     # deck: hood, cowl, lid, shoulders
     D = S.deck; P = S.ringp; belt = Polygon(np.vstack([S.B[::9, :2], (S.B[::9, :2] * [-1, 1])[::-1]])).buffer(0); i = np.linspace(0, len(S.B) - 1, 900).astype(int); fr = S.B[S.cu < S.ku[C['kA']] + .02]; hl = np.vstack([(fr[::8, :2] * [-1, 1])[::-1], fr[::8, :2]]) + [0, C.get('cowl', .06)]; hw = C['hood_w']
     hood = Polygon(np.vstack([[[-2, 9]], [[-2, hl[0, 1]]], hl, [[2, hl[-1, 1]]], [[2, 9]]])).buffer(0).intersection(P).intersection(Polygon([(x * s_, y) for s_, Q in ((1, hw), (-1, hw[::-1])) for x, y in Q])); hd = K.m('hood', lod); D.panel(hd, hood, *paint, lod, inner=(.03, 'metal', '#6a6d70') if lod == 0 else None, **e); K.hood = hood
@@ -386,7 +388,7 @@ def skin(K, lod):
         u = np.linspace(0, 2 * LC, 61); h = np.full(61, S.H); p = G.P(u, h); q = p - G.N(u, h) * .034; w = S.roof.P(p[:, 0], p[:, 1]) - S.roof.N(p[:, 0] * .97, p[:, 1] * .97 + .03 * p[:, 1].mean()) * .035; quads(b, [q + v(0, 0, -.01), w], 'fabric', C['inside'][3], close=False, inside=p.mean(0) * [1, 1, 3])
     # underneath
     if lod < 2:
-        flat = Surf(lambda x, y: np.c_[x, y, np.full(len(x), zb + .035)], (0, 0, 9), (9, 9)).orient(.1, .1); pan = P.buffer(-.13).difference(unary_union([box(x0, y - C['arch'], x1, y + C['arch']) for y in C['axles'] for x0, x1 in ((-2, -C.get('tub', .50)), (C.get('tub', .50), 2))])); flat.panel(b, pan, 'plastic', UNDER, lod, gap=0, edge=-.03 if lod == 0 else 0, inner=(.02, 'plastic', UNDER) if lod == 0 else None)
+        flat = Surf(lambda x, y: np.c_[x, y, np.full(len(x), zb + .035)], (0, 0, 9), (9, 9)).orient(.1, .1); pan = P.buffer(-.13).difference(unary_union([box(x0, y - C['arch'], x1, y + C['arch']) for y in C['axles'] for x0, x1 in ((-2, -tub(C, y)), (tub(C, y), 2))])); flat.panel(b, pan, 'plastic', UNDER, lod, gap=0, edge=-.03 if lod == 0 else 0, inner=(.02, 'plastic', UNDER) if lod == 0 else None)
         flat.panel(b, box(C['half'] - .30, C['axles'][1] + C['arch'], C['half'] - .055, C['axles'][0] - C['arch']), 'plastic', UNDER, lod, gap=0, edge=0, mirror=True)
     if lod == 0:                                                                                                     # rubber behind the door gaps
         for k, su, d in (('body', B, .055), ('cab', G, .0295)):
@@ -416,7 +418,7 @@ def cabin(K, lod):
     rod(b, v(0, y1 - .02, zf + .0), v(0, y0 + .1, zf + .0), .11, 10, 'fabric', fl)                                    # tunnel
     ax = C['axles']
     for sx in (1, -1):                                                                                               # sill, and the post behind the front door
-        b.box(sx * (C['half'] - .16), sx * (C['half'] - .035), ax[1] + C['arch'] - .02, ax[0] - C['arch'] + .02, zf - .02, C['sill'] - .004, 'plastic', tr, 'd')
+        C['sill'] - .004 > zf - .02 and b.box(sx * (C['half'] - .16), sx * (C['half'] - .035), ax[1] + C['arch'] + .002, ax[0] - C['arch'] - .002, zf - .02, C['sill'] - .004, 'plastic', tr, 'd')
     for y in C.get('posts', []):
         q = S.wrap(S.ua(y + .055), S.ua(y - .055), C['sill'] - .02); S.body.panel(b, q, 'carpaint', 'accent', 0, gap=0, edge=.05, off=-.079, inner=(.05, 'plastic', tr), mirror=True); a = S.ab([y, y], [C['belt'][3][2] + .02, C['roof'][3][2] - .03]); q = Polygon([(a[0, 0] - .05, -.05), (a[0, 0] + .05, -.05), (a[1, 0] + .045, S.H - .02), (a[1, 0] - .045, S.H - .02)]); S.cab.panel(b, q, 'plastic', tr, 0, gap=0, edge=.02, off=-.037, inner=(.02, 'plastic', tr), mirror=True)
     q = S.wrap(S.ua(C.get('trim_from', C['doors'][-1][0][2] + .05)), S.ua(y0 - .02), C['sill']).difference(K.arches(.03)); S.body.panel(b, q, 'plastic', tr, 0, gap=0, edge=0, outer=False, inner=(.12, 'plastic', tr), mirror=True)
