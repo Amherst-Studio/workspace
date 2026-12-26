@@ -14,8 +14,8 @@ from old_campus_common import face, wall, W, bx, lamp, plant, louvre, bays, q
 
 NAME = 'codex_fph'
 IDS = ['toa-456']
-BRICK = '#894937'
-TRIM = '#b8b19e'
+BRICK = '#6f3e29'
+TRIM = '#87877d'
 FRAME = '#26292b'
 
 
@@ -39,6 +39,23 @@ def build(b, lod, m, pieces):
         if main:
             pane(L/2,L-1.3,3.7,6.05,9)
             door(L/2,.12)
+            pane(L/2,2.04,2.39,2.86,1)
+            if not lod:
+                # Concrete planter at one end of the landing, fixed seat opposite.
+                bx(f,L-5.35,L-2.25,2.15,2.94,.099,.63,TRIM,'concrete',skip='')
+                bx(f,L-5.42,L-2.18,2.09,3,.64,.735,'#b4ae9c','stone',skip='')
+                bx(f,L-5.25,L-2.35,2.22,2.87,.74,.756,'#453b2c','stone',skip='')
+                for u in (2.4,4.7):
+                    bx(f,u,u+.11,.6,1.04,.098,.51,FRAME,'metal',skip='')
+                for j in range(4):
+                    bx(f,2.2,5,.55+j*.135,.66+j*.135,.515,.578,'#84674d','wood',skip='')
+                for u in (1,L-1):
+                    bx(f,u-.255,u+.255,2.34,2.85,.096,.31,'#aca290','stone',skip='')
+                for u in (L/2-2.1,L/2+2.1):
+                    bx(f,u-.39,u+.39,1.21,1.47,2.93,3.024,'#e3dfce','lit_glass',skip='')
+                bx(f,L/2-1.24,L/2+1.24,-.05,.14,2.26,2.36,FRAME,'metal')
+                bx(f,L/2-1.04,L/2+1.04,.19,1.41,.108,.119,'#373934','metal',skip='')
+
             for x in (L/2-3.75,L/2+3.75):
                 pane(x,5.25,.16,2.89)
             bx(f,.55,L-.55,-.02,.24,6.06,7.05,TRIM,'concrete')
@@ -75,8 +92,32 @@ def build(b, lod, m, pieces):
             bx(f,.13,L-.13,0,.075,3.1,3.24,'#593730','brick')
             if i == 29:
                 bx(f,.08,3.72,-.03,.18,-1.45,7.04,BRICK,"brick")
-                bx(f,.22,3.55,.17,.21,1.5,1.87,TRIM)
-        wall(f,L,-1.47,h,BRICK if i%3 else '#81402e',ops,lod)
+                bx(f,.22,3.55,.17,.21,1.5,1.87,'#b8b19e')
+        if not lod:
+            for o in ops:
+                left,right,lo,hi = (o[k] for k in ('x0','x1','z0','z1'))
+                if lo > 3:
+                    continue
+                if o.get('door'):
+                    bx(f,left-.04,right+.04,-.415,.17,lo-.045,lo+.018,'#a6aaa5','metal')
+                    for u in (left,right):
+                        bx(f,u-.05,u+.05,-.385,.065,lo+.02,hi+.03,FRAME,'metal')
+                    for side in (-1,1):
+                        center = (left+right)/2+side*.51
+                        bx(f,center-.36,center+.36,-.36,-.319,lo+.043,lo+.27,'#807f73','metal')
+                        bx(f,center-.18,center+.18,-.35,-.24,hi-.16,hi-.063,'#878680','metal')
+                        bx(f,center-.37,center+.37,-.35,-.27,lo+.86,lo+.92,'#a5a394','metal')
+                else:
+                    bx(f,left,right,-.15,.09,lo-.046,lo+.015,TRIM,'concrete')
+                    bx(f,left,right,-.09,.067,hi+.01,hi+.078,FRAME,'metal')
+                    for k in range(1,o['bars'][0]+1):
+                        u = left+(right-left)*k/(o['bars'][0]+1)
+                        bx(f,u-.029,u+.029,-.185,-.068,lo+.032,hi-.032,FRAME,'metal')
+            if i == 7:
+                bx(f,5.5,6.11,0,.23,1.14,1.91,'#777975','metal')
+                for u in (5.63,5.98):
+                    f.tube((u,-.13,-.12),(u,-.13,1.18),.032,slot='metal',color=FRAME)
+        wall(f,L,-1.47,h,BRICK if i%3 else '#693925',ops,lod)
         bx(f,.12,L-.12,-.1,.05,h-.065,h+.03,'#585658','metal')
 
     for i in range(2,31):
