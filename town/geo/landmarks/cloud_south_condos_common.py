@@ -296,7 +296,7 @@ def condo(m,b,lod,id_,A,seat,H):
         P=z['part'];(ax,ay),(cx,cy)=axes(P);ux,uy=(p1[0]-p0[0])/L,(p1[1]-p0[1])/L;n=(uy,-ux)
         na=n[0]*ax+n[1]*ay;nc=n[0]*cx+n[1]*cy
         face='L' if nc>.72 else 'R' if nc<-.72 else 'E1' if na>.72 else 'E0' if na<-.72 else 'X'
-        zf=P['floor'];rng=random.Random(f"{H.get('seed',1)}-{P['name']}-{face}-{round(p0[0],1)}");o=[];marks=[]
+        zf=P['floor'];rng=random.Random(f"{H.get('seed',1)}-{P['name']}-{face}-{round(p0[0],1)}");o=[];marks=[];marks_p=[]
         def here(f_,at_):
             if f_!=face:return None
             a0,a1=P['a'];c0,c1=P['wall']
@@ -322,9 +322,11 @@ def condo(m,b,lod,id_,A,seat,H):
                 x=here(f_,at_)
                 if x is None:continue
                 z0=max(zf+.05,gx(x-.9)+.22,gx(x+.9)+.22);o.append(shop(x,1.8,z0,z0+2.05,1,0,FRM,sill=False,depth=.11,glass=GL[rng.randrange(5)],case=TR))
+            porch_=[(x-pw/2-.15,x+pw/2+.15) for pf,pa,pw,*_ in P['porches'] for x in [here(pf,pa)] if x is not None]
+            marks_p.extend(porch_)
             if face not in P['blank']:
                 bays_=[(x,w) for f_,at_,w in P['bays'] for x in [here(f_,at_)] if x is not None]
-                busy=sorted([(q_['x0']-.35,q_['x1']+.35) for q_ in o]+[(x-w/2-.3,x+w/2+.3) for x,w in bays_]);t=.3;free_=[]
+                busy=sorted([(q_['x0']-.35,q_['x1']+.35) for q_ in o]+[(x-w/2-.3,x+w/2+.3) for x,w in bays_]+porch_);t=.3;free_=[]
                 for x0,x1 in busy+[(L-.3,L-.3)]:
                     if x0-t>.95:free_.append((t,x0))
                     t=max(t,x1)
@@ -345,6 +347,10 @@ def condo(m,b,lod,id_,A,seat,H):
                             z0=max(zf+.9,gx(c)+.45);o.append(shop(c,w,z0,max(zf+2.12,z0+.8),1 if two else 0,1,FRM,sill=False,depth=.11,glass=GL[rng.randrange(5)],case=TR))
                         if P['upper'] and B[P['name']].z(p0[0]+ux*c,p0[1]+uy*c)>zf+4.85:     # only under a high eave
                             z1=zf+3.55;w2=min(w,1.0) if not two else 1.5;o.append(shop(c,w2,z1,z1+1.15,1 if two else 0,1,FRM,sill=False,depth=.11,glass=GL[rng.randrange(5)],case=TR))
+            for x0,x1 in porch_ if P['upper'] and face not in P['blank'] else ():   # the rooms over the porches
+                c=(x0+x1)/2;z1=zf+3.55
+                if B[P['name']].z(p0[0]+ux*c,p0[1]+uy*c)>zf+4.85 and .65<c<L-.65 and not any(q_['z1']>z1 and q_['x0']<c+.75 and q_['x1']>c-.75 for q_ in o):
+                    o.append(shop(c,1.0,z1,z1+1.15,0,1,FRM,sill=False,depth=.11,glass=GL[rng.randrange(5)],case=TR))
         def dress(f,L,ops):
             if L<.35:return
             if nb is None:
@@ -372,7 +378,8 @@ def condo(m,b,lod,id_,A,seat,H):
                 if H.get('shutter') and P['shutter'] and face==P['walk']:
                     for d_ in ops:
                         if not d_.get('door') and .8<d_['x1']-d_['x0']<1.2 and d_['z1']-d_['z0']<1.5:
-                            if not any(q_ is not d_ and q_['x0']<d_['x1']+.5 and q_['x1']>d_['x0']-.5 and abs(q_['z0']-d_['z0'])<1 for q_ in ops) and d_['x0']>.6 and d_['x1']<L-.6:
+                            if not any(q_ is not d_ and q_['x0']<d_['x1']+1.15 and q_['x1']>d_['x0']-1.15 and abs(q_['z0']-d_['z0'])<1 for q_ in ops) and d_['x0']>.6 and d_['x1']<L-.6 \
+                               and not any(d_['z0']<zf+2.9 and a0_<d_['x1']+.7 and a1_>d_['x0']-.7 for a0_,a1_ in marks_p):   # none under a porch
                                 shutters(f,[d_],H['shutter'] if P['shutter'] is True else P['shutter'])
                 for q_ in ops:
                     if not q_.get('door') and rng.random()<.14:streaks(f,q_['x0'],q_['x1'],q_['z0']-.06,wall_c,'clapboard',rng.randrange(99),2)

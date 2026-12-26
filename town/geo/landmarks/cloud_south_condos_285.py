@@ -17,7 +17,7 @@ NAME='cloud_south_condos_285';IDS=['toa-285'];A=-8.0;SEAT={'toa-285':-.51}
 parts_=[
     part('eend',49,a=(.7,9.6),wall=(-21.2,-13.0),ridge=(-17.1,4.66),s=.55,walk='E0',upper=False,clip=True,
          garages=[('E0',-19.2,2.6),('E0',-15.2,2.6)]),
-    part('ne',49,a=(3.0,12.7),wall=(-6.7,1.45),ridge=(-2.5,4.66),s=.49,walk='R',upper=False,clip=True,rake=(0,.3),
+    part('ne',49,a=(3.0,12.7),wall=(-6.74,1.45),ridge=(-2.5,4.66),s=.49,walk='R',upper=False,clip=True,rake=(0,.3),
          bays=[('E1',-2.6,2.2)]),
     part('tall',0,a=(-12.0,-3.0),wall=(-2.3,6.85),ridge=(2.55,9.07),s=.70,walk='R',rake=(.12,.12),
          doors=[('R',-9.8),('R',-5.4)],porches=[('R',-9.8,1.8,1.3),('R',-5.4,1.8,1.3),('L',-8.0,3.4,2.0,2.95)],
@@ -26,7 +26,7 @@ parts_=[
          doors=[('R',-.6)],porches=[('R',-.6,1.7,1.2)],patios=[('L',-1.2,2.8,2.6)]),
     part('b2',0,a=(-15.1,-12.0),wall=(-4.9,7.2),ridge=(.2,7.6),s=.67,walk='R',rake=(.12,.12),
          doors=[('R',-13.0)],porches=[('R',-13.0,1.7,1.2)],sliders=[('L',-13.6)]),
-    part('b4',0,a=(.5,12.0),wall=(-2.9,7.2),ridge=(2.25,6.45),s=.70,walk='R',upper=False,clip=True,rake=(.12,0),
+    part('b4',0,a=(0.5,11.96),wall=(-2.9,7.2),ridge=(2.25,6.45),s=.70,walk='R',upper=False,clip=True,rake=(.12,0),
          hip={1:(6.2,.70)},doors=[('R',2.6)],porches=[('R',2.6,1.8,1.2)],bays=[('L',2.6,2.0)]),
     part('se',-42,a=(3.0,17.4),wall=(1.0,9.6),ridge=(5.3,4.64),s=.49,walk='R',upper=False,clip=True,rake=(0,0),
          doors=[('R',10.2)],porches=[('R',10.2,1.7,1.1)],patios=[('L',10.0,3.0,2.4)],acs=[('L',13.6)]),

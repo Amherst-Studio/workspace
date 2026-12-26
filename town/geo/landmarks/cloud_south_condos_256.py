@@ -13,9 +13,9 @@ from cloud_south_condos_common import *
 NAME='cloud_south_condos_256';IDS=['toa-256'];A=73.0;SEAT={'toa-256':-.47}
 
 parts_=[
-    part('nend',-45,a=(-.85,11.4),wall=(8.75,17.35),ridge=(13.05,4.75),s=(.44,.46),walk='E0',upper=False,clip=True,
+    part('nend',-45,a=(-.85,11.4),wall=(8.75,17.35),ridge=(13.05,4.79),s=(.44,.46),walk='E0',upper=False,clip=True,
          garages=[('L',2.2,2.6),('L',6.4,2.6)],blank=('L',),acs=[('E1',12.0)],meters=[('E1',15.0)]),
-    part('stub',-45,a=(2.0,11.4),wall=(-2.0,6.45),ridge=(2.25,4.76),s=.49,walk='L',upper=False,clip=True,rake=(0,.3),
+    part('stub',-45,a=(2.0,11.4),wall=(-2.0,6.6),ridge=(2.25,4.76),s=.49,walk='L',upper=False,clip=True,rake=(0,.3),
          bays=[('E1',2.25,2.3)]),
     part('tall',0,a=(-12.5,-4.0),wall=(-6.75,2.6),ridge=(-2.0,9.13),s=.70,walk='L',rake=(.12,.12),
          doors=[('L',-9.8),('L',-5.7)],porches=[('L',-9.8,1.8,1.3),('L',-5.7,1.8,1.3)],sliders=[('R',-10.8)],
