@@ -15,15 +15,20 @@ P['open']: dict(mass name -> list of (side, kind, at, ...)); at is the building 
 P['walks']: (u0,u1,v0,v1,z,sides) steel gallery, railed on the named sides; an 'x' among them means no posts (hung under another).
 P['stairs']: ((u,v) from, (u,v) to, z from, z to, width), one straight flight.
 P['vents']: (mass, u, v) hooded roof vent; P['rails']: (u0,v0,u1,v1,z); P['lamps']: (side,u,v,z); P['pipes']: (side,u,v,z0,z1);
-P['things']: (kind,u0,u1,v0,v1,z0,z1), kind step, bench, plate, meter or board.
+P['things']: (kind,u0,u1,v0,v1,z0,z1), kind step, bench, plate, meter or board (platen, boardn on a wall facing +v).
 A mass may also name cream='S...' for sides that are painted panel walls instead of metal.
+P['walls'] (optional): {edge of the record ring: [ground height at points along it]}, rows of scan/ground-hampshire-college.txt.
+    Walls, plinth, gallery posts, door steps and the feet of stairs (given as z to = 0) then follow the ground.
+    Without it the ground is level at about 0 and walls go down to FOOT.
+P['texture'] (optional): (rib spacing, mortar joint spacing) in metres.
+P['cap'], P['capslot'] (optional): colour and material of ridge caps, rakes, gutters, roof vents and flat-roof edges (default TRIM, metal).
 """
 import math
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from old_campus_common import Mesh, face, q, bx, shade, turned
+from old_campus_common import Mesh, face, q, bx, shade, turned, uv
 
 NAME, IDS = 'cloud_hampshire_college_prescott_common', []      # so that building every file in this folder stays harmless
 
@@ -66,9 +71,23 @@ def height(M, u, v):
     return lerp(M['prof'], u if M.get('axis') == 'u' else v)
 
 
+def ground(P, u, v):
+    """Ground height at (u,v): the nearest points of the block's table, weighted by distance."""
+    T = P.get('ground')
+    if not T:
+        return 0.0
+    near = sorted((math.dist((u, v), (a, b)), z) for a, b, z in T)[:2]
+    w = [1 / (d + .05) for d, _ in near]
+    return sum(k * z for k, (_, z) in zip(w, near)) / sum(w)
+
+
+def foot(P, u, v):
+    return max(ground(P, u, v) - .35, -1.5) if P.get('ground') else FOOT
+
+
 def cover(P, me, u, v):
     h = [height(M, u, v) for M in P['masses'] if M is not me]
-    return max([x for x in h if x is not None], default=FOOT)
+    return max([x for x in h if x is not None], default=foot(P, u, v))
 
 
 def ends(M, side):
@@ -127,6 +146,9 @@ class Wall:
         for a, b, _ in s.brick:
             cuts.update((a, b))
         s.cream = side in M.get('cream', '')                    # painted panel wall instead of ribbed metal
+        if P.get('ground'):
+            cuts.update(s.L * i / int(s.L / 5 + 1) for i in range(int(s.L / 5 + 1)))
+        s.g = (lambda x, P=P, p0=s.p0, ux=s.ux, uy=s.uy: ground(P, p0[0] + ux * x, p0[1] + uy * x)) if P.get('ground') else None
         cuts = sorted(c for c in cuts if -1e-6 <= c <= s.L + 1e-6)
         s.segs = []
         for a, b in zip(cuts, cuts[1:]):
@@ -174,7 +196,7 @@ def draw_wall(f, w, holes, lod):
         xs = [a] + [c for c in cuts if a + .002 < c < b - .002] + [b]
         for x0, x1 in zip(xs, xs[1:]):
             T = lambda x: top[0] + (top[1] - top[0]) * (x - a) / (b - a)
-            B = lambda x: min(T(x), max(FOOT, low[0] + (low[1] - low[0]) * (x - a) / (b - a)))
+            B = lambda x: min(T(x), low[0] + (low[1] - low[0]) * (x - a) / (b - a))
             over = sorted((h for h in holes if h[0] < x0 + .002 and h[1] > x1 - .002), key=lambda h: h[2])
             bands, lo = [], None
             for h in over:
@@ -205,9 +227,9 @@ def gaps(lo, hi, cuts):
     return [(a, b) for a, b in out if b - a > .08]
 
 
-def texture_wall(f, w, holes):
+def texture_wall(f, w, holes, rib=.5, joint=.42):
     """Ribs on the metal, mortar joints on the dark block: the two things that make this wall read."""
-    n = int(w.L / .5)
+    n = int(w.L / rib)
     for i in range(1, 1 if w.cream else n):
         x = i * w.L / n
         t, lo = w.at(x, 'top'), w.at(x, 'low')
@@ -216,14 +238,14 @@ def texture_wall(f, w, holes):
         cuts = [(h[2] - .06, h[3] + .06) for h in holes if h[0] - .08 < x < h[1] + .08]
         for z0, z1 in gaps(max(lo, w.brick_at(x), 0), t - .16, cuts):
             bx(f, x - .035, x + .035, 0, .035, z0, z1, RIB, 'metal_panel', 'bdu')
-    n = int(w.L / .42)
+    n = int(w.L / joint)
     for i in range(1, n):                                   # stack bond: the upright joints run through
         x = i * w.L / n
         t, lo = w.at(x, 'top'), w.at(x, 'low')
         if t is None:
             continue
         cuts = [(h[2] - .02, h[3] + .02) for h in holes if h[0] - .02 < x < h[1] + .02]
-        for z0, z1 in gaps(max(lo, 0.02), min(t, w.brick_at(x)), cuts):
+        for z0, z1 in gaps(max(lo, w.g(x) + .14 if w.g else 0.02), min(t, w.brick_at(x)), cuts):
             q(f, x - .007, x + .007, z0, z1, .006, MORTAR, 'block')
     for a, b, top, low in w.segs:
         for x0, x1, bz in w.brick:
@@ -231,11 +253,13 @@ def texture_wall(f, w, holes):
             if x1 - x0 < .1:
                 continue
             z = .3
+            while w.g and z - .46 > min(low) + .45:
+                z -= .46
             while z < min(bz, max(top) - .1):
                 if z > max(low) and z < min(top):
                     cuts = [(h[0] - .02, h[1] + .02) for h in holes if h[2] - .02 < z < h[3] + .02]
                     for s0, s1 in gaps(x0, x1, cuts):
-                        q(f, s0, s1, z - .006, z + .006, .007, MORTAR, 'block')
+                        q(f, s0, s1, z - .006, z + .006, .0095 if w.g else .007, MORTAR, 'block')
                 z += .46
         for x0, x1, bz in w.brick:                          # flashing where metal meets block
             x0, x1 = max(x0, a), min(x1, b)
@@ -322,6 +346,7 @@ def opening(f, h, lod, seed):
 
 def roofs(m, P, M, lod):
     """Roof planes of one mass with standing seams; flat tops get membrane and a metal edge."""
+    cap, slot = P.get('cap', TRIM), P.get('capslot', 'metal')
     along_u = M.get('axis') == 'u'
     (c0, c1) = M['v'] if along_u else M['u']
 
@@ -355,8 +380,8 @@ def roofs(m, P, M, lod):
                 if not ov:
                     continue
                 m.poly([pt(a, c, za - .2), pt(b, c, zb - .2), pt(b, c, zb + .05), pt(a, c, za + .05)][::(1 if (k < 0) != along_u else -1)],
-                       'metal', TRIM)
-                quad(pt(a, c, za - .2), pt(a, c - k * .14, za - .2), pt(b, c - k * .14, zb - .2), pt(b, c, zb - .2), 'metal', TRIM, False)
+                       slot, cap)
+                quad(pt(a, c, za - .2), pt(a, c - k * .14, za - .2), pt(b, c - k * .14, zb - .2), pt(b, c, zb - .2), slot, cap, False)
             n = max(2, int((c1 - c0) / .5))
             for j in range(1, n):
                 c = c0 + (c1 - c0) * j / n
@@ -386,16 +411,16 @@ def roofs(m, P, M, lod):
             if ridge and k == i + 1:
                 lo, hi = (t - .16, c0 - over[0]), (t + .16, c1 + over[1])
                 if along_u:
-                    m.box(lo[0], hi[0], lo[1], hi[1], z - .06, z + .1, 'metal', TRIM, 'd')
+                    m.box(lo[0], hi[0], lo[1], hi[1], z - .06, z + .1, slot, cap, 'd')
                 else:
-                    m.box(lo[1], hi[1], lo[0], hi[0], z - .06, z + .1, 'metal', TRIM, 'd')
+                    m.box(lo[1], hi[1], lo[0], hi[0], z - .06, z + .1, slot, cap, 'd')
             if eave:
                 t_ = t + (-.14 if k == 0 else .14)
                 zz = z - s * .14 * (1 if k == 0 else -1)
                 if along_u:
-                    m.box(t_ - .07, t_ + .07, c0 - over[0], c1 + over[1], zz - .16, zz - .02, 'metal', TRIM)
+                    m.box(t_ - .07, t_ + .07, c0 - over[0], c1 + over[1], zz - .16, zz - .02, slot, cap)
                 else:
-                    m.box(c0 - over[0], c1 + over[1], t_ - .07, t_ + .07, zz - .16, zz - .02, 'metal', TRIM)
+                    m.box(c0 - over[0], c1 + over[1], t_ - .07, t_ + .07, zz - .16, zz - .02, slot, cap)
 
 
 def rail(m, a, b, za, zb, step=.2, color=STEEL):
@@ -437,7 +462,7 @@ def walk(m, P, W, lod, done):
         n = max(1, round(L / 3.2))
         for i in range(n + 1):                                                      # posts down to the ground
             x, y = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
-            g = max(cover(P, None, x, y), 0)
+            g = max(cover(P, None, x, y), ground(P, x, y))
             if z - g > .5 and all(math.dist((x, y), d) > .35 for d in done):
                 done.append((x, y))
                 m.box(x - .06, x + .06, y - .06, y + .06, g - .1, z - .1, 'metal', STEEL, 'du')
@@ -475,8 +500,8 @@ def roof_vent(m, P, M, u, v, lod):
     if lod:
         return
     z = height(M, u, v)
-    m.box(u - .34, u + .34, v - .3, v + .3, z - .4, z + .42, 'metal', TRIM, 'd')
-    m.box(u - .44, u + .44, v - .4, v + .4, z + .42, z + .52, 'metal', SEAM, 'd')
+    m.box(u - .34, u + .34, v - .3, v + .3, z - .4, z + .42, P.get('capslot', 'metal'), P.get('cap', TRIM), 'd')
+    m.box(u - .44, u + .44, v - .4, v + .4, z + .42, z + .52, P.get('capslot', 'metal'), P.get('cap', SEAM), 'd')
     for i in range(3):
         for y, d in ((v - .305, -1), (v + .305, 1)):
             p = [(u - .26, y, z + .08 + i * .1), (u + .26, y, z + .08 + i * .1), (u + .26, y, z + .13 + i * .1), (u - .26, y, z + .13 + i * .1)]
@@ -515,14 +540,26 @@ def block(m, b, lod, P, pieces):
                 draw_wall(f, w, [] if lod else holes, lod)
                 for i, h in enumerate(holes):
                     opening(f, h, lod, seed + i)
+                    g = w.g((h[0] + h[1]) / 2) if w.g and not lod else 0
+                    if h[4] == 'door' and h[2] < .2 and g < h[2] - .2:
+                        n = math.ceil((h[2] - g) / .18)
+                        for k in range(n):
+                            z = h[2] - (h[2] - g) * k / n
+                            bx(f, h[0] - .15, h[1] + .15, .3 * k, .3 * (k + 1), g - .25, z - .04, CONC, 'concrete', 'bd')
                 if not lod:
-                    texture_wall(f, w, holes)
+                    texture_wall(f, w, holes, *P.get('texture', ()))
                     for a, b_, top, low in w.segs:                                     # metal edge of flat roofs, plinth
                         zt = top[0]
                         if abs(top[0] - top[1]) < .02 and any(abs(z1 - zt) < .02 and abs(z2 - zt) < .02 for (_, z1), (_, z2) in zip(M['prof'], M['prof'][1:])) \
                                 and zt > max(low) + .3:
-                            bx(f, a, b_, 0, .08, zt - .22, zt + .07, TRIM, 'metal', 'blr')
-                        if min(low) <= FOOT + .01:
+                            bx(f, a, b_, 0, .08, zt - .22, zt + .07, P.get('cap', TRIM), P.get('capslot', 'metal'), 'blr')
+                        if w.g:
+                            if low[0] <= w.g(a) - .3 and low[1] <= w.g(b_) - .3:
+                                for s0, s1 in gaps(a, b_, [(h[0] - .05, h[1] + .05) for h in holes if h[2] < w.g((h[0] + h[1]) / 2) + .2]):
+                                    z0, z1 = w.g(s0) + .12, w.g(s1) + .12
+                                    f.poly([(s0, -.05, low[0]), (s1, -.05, low[1]), (s1, -.05, z1), (s0, -.05, z0)], 'concrete', CONC)
+                                    f.poly([(s0, -.05, z0), (s1, -.05, z1), (s1, 0, z1), (s0, 0, z0)], 'concrete', CONC)
+                        elif min(low) <= FOOT + .01:
                             for s0, s1 in gaps(a, b_, [(h[0] - .05, h[1] + .05) for h in holes if h[2] < .2]):
                                 bx(f, s0, s1, 0, .05, FOOT, .12, CONC, 'concrete', 'bd')
             face(m, w.p0, w.p1, fn)
@@ -557,10 +594,20 @@ def block(m, b, lod, P, pieces):
                 m.box(x - .04, x + .04, v0 + .05, v1 - .05, z0, z1 - .05, 'metal', FRAME, 'd')
         elif kind == 'plate':
             m.box(u0, u1, v0, v1, z0, z1, 'paint', '#dfe0da', 'b')
+        elif kind == 'platen':                                                          # the same, on a wall that faces +v
+            m.box(u0, u1, v0, v1, z0, z1, 'paint', '#dfe0da', 'f')
+        elif kind == 'boardn':
+            m.box(u0, u1, v0, v1, z0, z1, 'wood', '#9a7a4e', 'f')
+            for i in range(7):
+                a = u0 + .08 + (u1 - u0 - .3) * (i / 7)
+                c = z0 + .1 + (i * 37 % 5) / 5 * (z1 - z0 - .5)
+                y = v1 + .006 + (i % 3) * .004
+                m.poly([(a + .2, y, c), (a, y, c), (a, y, c + .28), (a + .2, y, c + .28)], 'paint',
+                       ['#dedbd0', '#c9b552', '#9cb3c4'][i % 3])
         elif kind == 'meter':
             m.box(u0, u1, v0, v1, z0, z1, 'metal', '#8b8f90')
             xm = (u0 + u1) / 2
-            m.tube((xm, (v0 + v1) / 2, FOOT + .5), (xm, (v0 + v1) / 2, z0), .035, n=5, slot='metal', color='#8b8f90', caps=False)
+            m.tube((xm, (v0 + v1) / 2, foot(P, xm, (v0 + v1) / 2) + (.3 if P.get('ground') else .5)), (xm, (v0 + v1) / 2, z0), .035, n=5, slot='metal', color='#8b8f90', caps=False)
         elif kind == 'board':                                                           # notice board with papers
             m.box(u0, u1, v0, v1, z0, z1, 'wood', '#9a7a4e')
             for i in range(7):
@@ -572,6 +619,17 @@ def block(m, b, lod, P, pieces):
 def mod(P):
     """-> build(b, lod, m, pieces) for one block."""
     def draw(m, b, lod, pieces):
-        block(m, b, lod, P, pieces)
+        Q = P
+        if P.get('walls'):
+            ring = uv(b['ring'], P['angle'])
+            table = []
+            for i, row in P['walls'].items():
+                a, c = ring[i], ring[(i + 1) % len(ring)]
+                for k, z in enumerate(row):
+                    t = k / max(len(row) - 1, 1)
+                    table.append((a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, z))
+            Q = dict(P, ground=table)
+            Q['stairs'] = [s if s[3] else (s[0], s[1], s[2], ground(Q, *s[1]), s[4]) for s in P['stairs']]
+        block(m, b, lod, Q, pieces)
     draw.angle = P['angle']
     return turned(draw)
