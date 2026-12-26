@@ -19,7 +19,10 @@ cloud_south_condos_234.py. Its heart is a list of PARTS, each a piece of gable r
   walk='R' or 'L': the long side with the walk and the entries (the other side gets patio doors among its windows).
   Lists of places on the faces; each is (face, along) where along is a on R and L, and c on E0 and E1:
       doors, garages (face, along, width), sliders, meters, acs, porches (face, along, width, depth[, eave height]),
-      patios (face, along, width, depth), blank=('E0',) faces without automatic windows.
+      patios (face, along, width, depth), decks (the same, a wooden deck with a rail), bays (face, along, width),
+      blank=('E0',) faces without automatic windows.
+  shutter=False or a colour: this part's homes differ from HOUSE['shutter'].
+  HOUSE['walk']=[(part, a0, a1, metres out from its walk wall)]: the concrete walk.
   Windows come by themselves in the free stretches, in two rows where the wall is high enough.
   hip={1:(a_ridge_end, slope)}: the roof falls away at the a1 end (0: the a0 end) instead of ending in a gable.
   over=.3 eave overhang, rake=(.3,.3) overhang past the two ends (use .12 where a part abuts a lower part of the same wing).
@@ -62,18 +65,18 @@ def splash(f,o,color,slot,h=.2,d=.012):
         k=max(1,round((x1-x0)/2.5));X=[x0+(x1-x0)*i/k for i in range(k+1)]
         for a,e in zip(X,X[1:]):za,ze=f.g(a)+h+.08*math.sin(a*2.1),f.g(e)+h+.08*math.sin(e*2.1);f.poly([(a,-d,f.g(a)-.3),(e,-d,f.g(e)-.3),(e,-d,ze),(a,-d,za)],slot,shade(color,.9))
 
-def streaks(f,x0,x1,z,color,slot,seed=1,n=2,d=.012):
+def streaks(f,x0,x1,z,color,slot,seed=1,n=2,d=.024):
     """A few faint rain marks under a sill whose lower edge is at z."""
     r=random.Random(seed)
     for i in range(n):x=x0+(x1-x0)*(i+.2+r.random()*.5)/n;q(f,x,x+.05+r.random()*.07,z-.3-r.random()*.3,z-.04,d,shade(color,.93),slot)
 
 # ------------------------------------------------------------ parts
 def part(name,ang,a,wall,ridge,s=.66,floor=0.,over=.3,rake=(.3,.3),hip=None,walk='R',doors=(),garages=(),sliders=(),meters=(),
-         acs=(),porches=(),patios=(),blank=(),upper=True,clip=False):
+         acs=(),porches=(),patios=(),blank=(),upper=True,clip=False,decks=(),bays=(),shutter=True):
     s=s if isinstance(s,(tuple,list)) else (s,s)
     return dict(name=name,ang=ang,a=list(a),wall=list(wall),c=ridge[0],z=ridge[1],s=s,floor=floor,over=over,
                 rake=rake if isinstance(rake,(tuple,list)) else (rake,rake),hip=hip or {},walk=walk,doors=doors,garages=garages,
-                sliders=sliders,meters=meters,acs=acs,porches=porches,patios=patios,blank=blank,upper=upper,clip=clip)
+                sliders=sliders,meters=meters,acs=acs,porches=porches,patios=patios,blank=blank,upper=upper,clip=clip,decks=decks,bays=bays,shutter=shutter)
 
 def axes(P):
     t=math.radians(P['ang']);return (math.cos(t),math.sin(t)),(-math.sin(t),math.cos(t))
@@ -165,6 +168,11 @@ def facepts(P,face,at,half=1.):
     if face=='E1':return pt(P,a1,at-half),pt(P,a1,at+half)
     return pt(P,a0,at+half),pt(P,a0,at-half)
 
+def wall_ground(g,p0,p1):
+    """Ground under the wall frame of p0-p1: x along the wall, d metres out."""
+    L=math.dist(p0,p1);ux,uy=(p1[0]-p0[0])/L,(p1[1]-p0[1])/L
+    return lambda x,d=.4:g(p0[0]+ux*x+uy*d,p0[1]+uy*x-ux*d)
+
 def porch(m,P,fc,at,w,d,g,ze=None,lod=0):
     """Entry porch: a small gable towards the walk on two posts; its back runs into the main roof."""
     p0,p1=facepts(P,fc,at);zf=P['floor'];ze=zf+2.3 if ze is None else ze
@@ -177,13 +185,18 @@ def porch(m,P,fc,at,w,d,g,ze=None,lod=0):
         for x,s_ in ((x0-.14,-1),(x1+.14,1)):
             Q=[(x,-d-.2,ze-.08-th),(x,back,ze-.08-th),(x,back,ze-.08),(x,-d-.2,ze-.08)];f.poly(Q if s_>0 else Q[::-1],'wood',TR)
         f.poly([(x0+.02,-d-.02,ze-.2),(x1-.02,-d-.02,ze-.2),(x1-.02,-d-.02,ze-.14),(xm,-d-.02,zr-th),(x0+.02,-d-.02,ze-.14)],'clapboard',shade(TR,.95))
+        zg=[g(p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t) for t in (.25,.5,.75)]
+        z0=max(zf,zg[1]+.07,zg[0]+.02,zg[2]+.02)                 # the door's threshold
+        if not lod:                                              # landing under door and both posts, one step where it is high
+            gw=wall_ground(g,p0,p1);front=min(gw(x,d) for x in (x0,1.,x1))
+            bx(f,x0-.06,x1+.06,0,d+.06,min(front,min(zg))-.5,max(z0-.015,max(zg)+.055),'#a5a197','concrete','bd')
+            if z0-front>.24:bx(f,x0+.1,x1-.1,d+.06,d+.4,gw(1.,d+.4)-.5,(z0+front)/2,'#a5a197','concrete','bd')
         if lod:
             for x in (x0+.12,x1-.12):bx(f,x-.07,x+.07,d-.22,d-.08,g(*p0)-.3,ze-.2,TR,'wood','bdu')
             return
         bx(f,x0,x1,d-.22,d-.02,ze-.34,ze-.2,TR,'wood','')
         for x in (x0+.12,x1-.12):
-            zg=g((p0[0]+p1[0])/2,(p0[1]+p1[1])/2)
-            bx(f,x-.07,x+.07,d-.2,d-.06,min(zg,zf)-.4,ze-.34,TR,'wood','bdu');bx(f,x-.1,x+.1,d-.23,d-.03,ze-.5,ze-.42,TR,'wood','')
+            bx(f,x-.07,x+.07,d-.2,d-.06,z0-.03,ze-.34,TR,'wood','bdu');bx(f,x-.1,x+.1,d-.23,d-.03,ze-.5,ze-.42,TR,'wood','')
     face(m,p0,p1,fn)
 
 def patio(m,P,fc,at,w,d,g,fin=True):
@@ -197,23 +210,72 @@ def patio(m,P,fc,at,w,d,g,fin=True):
             for zz in (z+.12,z+1.5):bx(f,x-.075,x-.055,.06,1.48,zz,zz+.12,'#7d766a','wood','r')
     face(m,p0,p1,fn)
 
+def tiles(q):
+    """Every polygon of an intersection, thin strips too (parts() drops those, which left walks without an edge)."""
+    return [x for x in getattr(q,'geoms',[q]) if x.geom_type=='Polygon' and x.area>1e-4]
+
 def walks(m,areas,foot,g,lod):
     """Concrete walks on the ground. areas: shapely polygons; foot: the walls, which they stop at."""
     if lod or not areas:return
     W_=unary_union(areas).difference(foot.buffer(.03))
+    seen=set()
     for p in parts(W_):
         p=p.simplify(.01);x0,y0,x1,y1=p.bounds;rim=p.boundary
         for i in range(int((x1-x0)/1.6)+1):
             for j in range(int((y1-y0)/1.6)+1):
-                for c in parts(p.intersection(box(x0+i*1.6,y0+j*1.6,x0+(i+1)*1.6,y0+(j+1)*1.6))):
-                    if c.area<.004:continue
+                for c in tiles(p.intersection(box(x0+i*1.6,y0+j*1.6,x0+(i+1)*1.6,y0+(j+1)*1.6))):
                     for t in shapely.constrained_delaunay_triangles(c).geoms:
                         C=list(shapely.geometry.polygon.orient(t).exterior.coords)[:3]
                         m.poly([(a,b,g(a,b)+.04) for a,b in C],'concrete',CONC)
                     C=list(shapely.geometry.polygon.orient(c).exterior.coords)
-                    for a,b in zip(C,C[1:]):                        # sides of the slab, down into the ground, same corners as the top
-                        if math.dist(a,b)>.02 and rim.distance(Point((a[0]+b[0])/2,(a[1]+b[1])/2))<1e-4:
-                            m.poly([(*a,g(*a)-.4),(*b,g(*b)-.4),(*b,g(*b)+.04),(*a,g(*a)+.04)],'concrete',shade(CONC,.85))
+                    for a,b in zip(C,C[1:]):                        # sides of the slab, down into the ground: only the stretch on the rim
+                        L=math.dist(a,b)
+                        if L<.02:continue
+                        T=[k/24 for k in range(25)];on=[rim.distance(Point(a[0]+(b[0]-a[0])*(t+1/48),a[1]+(b[1]-a[1])*(t+1/48)))<1e-3 for t in T[:-1]]
+                        k=0
+                        while k<24:
+                            if not on[k]:k+=1;continue
+                            e=k
+                            while e<24 and on[e]:e+=1
+                            P=[(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,g(*a)+(g(*b)-g(*a))*t+.04) for t in (T[k],T[e])]
+                            key=frozenset((round(q_[0],2),round(q_[1],2)) for q_ in P)
+                            if key not in seen:m.poly([(*P[0][:2],P[0][2]-.44),(*P[1][:2],P[1][2]-.44),P[1],P[0]],'concrete',shade(CONC,.85))
+                            seen.add(key);k=e
+
+WOOD_D='#8a7d6b'
+
+def deck(m,P,fc,at,w,d,g):
+    """Wooden deck at floor height on posts, with a rail on its three open sides."""
+    p0,p1=facepts(P,fc,at)
+    def fn(f,L):
+        x0,x1=1-w/2,1+w/2;gw=wall_ground(g,p0,p1);gz=[gw(x,y) for x in (x0,1.,x1) for y in (.1,d)]
+        z=max(P['floor']-.06,max(gz)+.18)
+        bx(f,x0,x1,.02,d,z-.14,z,WOOD_D,'wood','')
+        for x in (x0+.08,1.,x1-.08):bx(f,x-.06,x+.06,d-.14,d-.04,min(gz)-.4,z-.14,WOOD_D,'wood','bd')
+        for x in (x0+.04,x0+w/3,x0+2*w/3,x1-.04):bx(f,x-.045,x+.045,d-.09,d,z,z+.95,WOOD_D,'wood','d')
+        for x in (x0+.04,x1-.04):
+            bx(f,x-.045,x+.045,.06,.15,z,z+.95,WOOD_D,'wood','d');bx(f,x-.04,x+.04,.15,d-.09,z+.87,z+.93,WOOD_D,'wood','')
+        bx(f,x0+.085,x1-.085,d-.08,d-.01,z+.87,z+.93,WOOD_D,'wood','')
+        for k in range(1,int(w/.3)):
+            x=x0+w*k/int(w/.3);bx(f,x-.02,x+.02,d-.065,d-.025,z+.02,z+.87,WOOD_D,'wood','du')
+    face(m,p0,p1,fn)
+
+def bay(f,x,w,zf,color,lod):
+    """Shallow box bay with its own small shingled roof."""
+    z0,z1,d=zf+.55,zf+2.15,.45;x0,x1=x-w/2,x+w/2
+    bx(f,x0,x1,0,d,z0,z1,color,'clapboard','b')
+    f.poly([(x0-.1,-d-.12,z1+.04),(x1+.1,-d-.12,z1+.04),(x1+.1,.02,z1+.42),(x0-.1,.02,z1+.42)],'roof_asphalt',ROOF)
+    f.poly([(x0-.1,.02,z1+.02),(x1+.1,.02,z1+.02),(x1+.1,-d-.12,z1+.02),(x0-.1,-d-.12,z1+.02)],'wood',TR)
+    f.poly([(x0-.1,-d-.12,z1+.02),(x1+.1,-d-.12,z1+.02),(x1+.1,-d-.12,z1+.04),(x0-.1,-d-.12,z1+.04)],'wood',TR)
+    for xx,s_ in ((x0-.1,-1),(x1+.1,1)):
+        Q=[(xx,-d-.12,z1+.02),(xx,.02,z1+.02),(xx,.02,z1+.42),(xx,-d-.12,z1+.04)];f.poly(Q if s_>0 else Q[::-1],'wood',TR)
+    if lod:return
+    bx(f,x0-.06,x1+.06,0,d+.05,z0-.12,z0,TR,'wood','')
+    n=3;cw=(w-.16)/n
+    for k in range(n):
+        a=x0+.08+k*cw;q(f,a+.05,a+cw-.05,z0+.14,z1-.16,d+.015,GL[1],'glass')
+        for xa,xb,za,zb in ((a,a+.05,z0+.09,z1-.11),(a+cw-.05,a+cw,z0+.09,z1-.11),(a+.05,a+cw-.05,z0+.09,z0+.14),(a+.05,a+cw-.05,z1-.16,z1-.11),(a+.05,a+cw-.05,(z0+z1)/2,(z0+z1)/2+.04)):
+            q(f,xa,xb,za,zb,d+.03,FRM,'wood')
 
 # ------------------------------------------------------------ the builder
 def condo(m,b,lod,id_,A,seat,H):
@@ -248,6 +310,7 @@ def condo(m,b,lod,id_,A,seat,H):
                 if x is None:continue
                 z0=max(zf,gx(x)+.07,gx(x-.5)+.02,gx(x+.5)+.02);leaf=doors[(count[0]+H.get('seed',1))%len(doors)];count[0]+=1
                 o.append(W(x,.95,z0,z0+2.1,door=True,solid=True,leaf=leaf,frame=FRM,depth=.11,sill=False,head=None,case=TR))
+                if any(pf==f_ and abs(pa-at_)<pw/2 for pf,pa,pw,*_ in P['porches']):o[-1]['nostep']=True
                 side_=x+.92 if x+1.3<L else x-.92
                 o.append(shop(side_,.34,z0+.25,z0+2.05,0,3,FRM,sill=False,depth=.09,glass=GL[1],case=TR));marks.append(x)
             for f_,at_,w in P['garages']:
@@ -260,7 +323,8 @@ def condo(m,b,lod,id_,A,seat,H):
                 if x is None:continue
                 z0=max(zf+.05,gx(x-.9)+.22,gx(x+.9)+.22);o.append(shop(x,1.8,z0,z0+2.05,1,0,FRM,sill=False,depth=.11,glass=GL[rng.randrange(5)],case=TR))
             if face not in P['blank']:
-                busy=sorted((q_['x0']-.35,q_['x1']+.35) for q_ in o);t=.3;free_=[]
+                bays_=[(x,w) for f_,at_,w in P['bays'] for x in [here(f_,at_)] if x is not None]
+                busy=sorted([(q_['x0']-.35,q_['x1']+.35) for q_ in o]+[(x-w/2-.3,x+w/2+.3) for x,w in bays_]);t=.3;free_=[]
                 for x0,x1 in busy+[(L-.3,L-.3)]:
                     if x0-t>.95:free_.append((t,x0))
                     t=max(t,x1)
@@ -272,14 +336,22 @@ def condo(m,b,lod,id_,A,seat,H):
                         w=min(1.0,room-.3);two=big and rng.random()<.55
                         if two:w=1.65
                         if w<.55:continue
-                        if backside and big and (i+rng.randrange(2))%3==0:
+                        a_c=(p0[0]+ux*c)*ax+(p0[1]+uy*c)*ay;home=(int((a_c+100)//6.2)+H.get('seed',1))%3       # homes differ
+                        if backside and two and home==2 and room>2.8:w=2.25
+                        if backside and two and home==0:two=False;w=min(1.0,room-.3)
+                        if backside and big and home==0 and (i+rng.randrange(2))%2==0:
                             z0=max(zf+.05,gx(c-.9)+.22,gx(c+.9)+.22);o.append(shop(c,1.75,z0,z0+2.03,1,0,FRM,sill=False,depth=.11,glass=GL[rng.randrange(5)],case=TR))
                         else:
                             z0=max(zf+.9,gx(c)+.45);o.append(shop(c,w,z0,max(zf+2.12,z0+.8),1 if two else 0,1,FRM,sill=False,depth=.11,glass=GL[rng.randrange(5)],case=TR))
-                        if P['upper']:
+                        if P['upper'] and B[P['name']].z(p0[0]+ux*c,p0[1]+uy*c)>zf+4.85:     # only under a high eave
                             z1=zf+3.55;w2=min(w,1.0) if not two else 1.5;o.append(shop(c,w2,z1,z1+1.15,1 if two else 0,1,FRM,sill=False,depth=.11,glass=GL[rng.randrange(5)],case=TR))
         def dress(f,L,ops):
-            if lod or L<.35:return
+            if L<.35:return
+            if nb is None:
+                for f_,at_,w in P['bays']:
+                    x=here(f_,at_)
+                    if x is not None:bay(f,x,w,zf,wall_c,lod)
+            if lod:return
             a_,b_=f.ends
             if nb is None:
                 boards(f,L,ops,TR,zf-.14)
@@ -297,11 +369,11 @@ def condo(m,b,lod,id_,A,seat,H):
                 for f_,at_ in P['acs']:
                     x=here(f_,at_)
                     if x is not None:unit_(f,x)
-                if H.get('shutter') and face==P['walk']:
+                if H.get('shutter') and P['shutter'] and face==P['walk']:
                     for d_ in ops:
                         if not d_.get('door') and .8<d_['x1']-d_['x0']<1.2 and d_['z1']-d_['z0']<1.5:
                             if not any(q_ is not d_ and q_['x0']<d_['x1']+.5 and q_['x1']>d_['x0']-.5 and abs(q_['z0']-d_['z0'])<1 for q_ in ops) and d_['x0']>.6 and d_['x1']<L-.6:
-                                shutters(f,[d_],H['shutter'])
+                                shutters(f,[d_],H['shutter'] if P['shutter'] is True else P['shutter'])
                 for q_ in ops:
                     if not q_.get('door') and rng.random()<.14:streaks(f,q_['x0'],q_['x1'],q_['z0']-.06,wall_c,'clapboard',rng.randrange(99),2)
             if face in('E0','E1') and L>4:
@@ -366,6 +438,7 @@ def condo(m,b,lod,id_,A,seat,H):
         for f_,at_,w,d,*e in P['porches']:porch(M,P,f_,at_,w,d,g,e[0] if e else None,lod)
         if lod:continue
         for f_,at_,w,d in P['patios']:patio(M,P,f_,at_,w,d,g)
+        for f_,at_,w,d in P['decks']:deck(M,P,f_,at_,w,d,g)
         for f_,at_ in P['doors']:                                   # path from each door to the walk
             p0,p1=facepts(P,f_,at_,.6);l=math.dist(p0,p1);nx,ny=(p1[1]-p0[1])/l,-(p1[0]-p0[0])/l
             areas.append(Polygon([p0,(p0[0]+nx*2.3,p0[1]+ny*2.3),(p1[0]+nx*2.3,p1[1]+ny*2.3),p1]))
