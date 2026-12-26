@@ -18,8 +18,8 @@ from old_campus_common import (face, q, bx, wall, W, bays, pitched, chimney,
 
 NAME = 'codex_knowlton'
 IDS = ['toa-3548']
-CREAM = '#efe5c6'
-BRICK = '#b58671'
+CREAM = '#e8e8e4'
+BRICK = '#a67660'
 COPPER = '#739184'
 IRON = '#373536'
 SLATE = '#8d898d'
@@ -100,7 +100,7 @@ def portal(f, x, center, ramp):
         f.add(roof,at=(x,0,0))
     if ramp:
         slab=Mesh()
-        slab.extrude([(1.44,-1.25),(14.4,-1.25),(14.4,.55),(1.44,1.48)],-1.98,-.12,'concrete','#b5a98d')
+        slab.extrude([(1.44,-1.25),(14.4,-1.25),(14.4,.55),(1.44,1.48)],-1.98,-.12,'concrete','#b1a998')
         f.add(slab,at=(x,0,0),yaw=math.pi/2)
         # Ramp descends to the left as seen from outside.
         f.tube((x-1.44,-1.9,2.35),(x-14.4,-1.9,1.42),.04,n=6,slot='metal',color=IRON)
@@ -171,7 +171,7 @@ def elevation(f,L,lod,brick,n,door=None,center=False,ramp=False,stair=False):
 def lantern(g,lod):
     x=-2.45
     g.box(x-2.58,x+2.58,-2.59,2.59,13.8,17.04,'wood',CREAM,'d')
-    g.box(x-2.72,x+2.72,-2.72,2.72,16.9,17.15,'stone','#ede1c2','d')
+    g.box(x-2.72,x+2.72,-2.72,2.72,16.9,17.15,'stone','#e6e5df','d')
     g.lathe([(1.93,17.15),(1.93,17.48),(1.68,17.58),(1.68,20.63),
              (1.9,20.73),(1.9,20.94),(1.39,21.15),(1.39,23.1),(1.57,23.22),
              (1.57,23.36)],8,(x,0),'wood',CREAM,False)
@@ -213,7 +213,7 @@ def build(b,lod,m,pieces):
     for side in (-1,1):
         a,e=(-8.75,3.7) if side<0 else (-8.38,4.02)
         end=19.94 if side<0 else 20.5
-        brick='#bd8d76' if side<0 else '#aa7b6b'
+        brick='#aa7d65' if side<0 else '#9f7563'
         y0,y1=sorted((44*side,83.34*side))
         center=side*57.2
         facade((a,y1),(a,y0),brick,13,y1-center,False,side<0,side>0)
