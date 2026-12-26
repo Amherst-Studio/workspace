@@ -1,7 +1,7 @@
 """Measured stepped gables for the three matching 1967 condo blocks."""
 import math
 
-from shapely.geometry import LineString, Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.polygon import orient
 
 from old_campus_common import W, bx, face, wall
@@ -30,19 +30,34 @@ def condo(angle, cuts, ridges, front_sign):
         ring = [uv(*p) for p in record["ring"]]
         shape = orient(Polygon(ring))
         zones = (-100, *cuts, 100)
+        eaves = shape.buffer(.34, join_style=2, mitre_limit=2)
 
         for i, (start, stop) in enumerate(zip(zones, zones[1:])):
             center = ridges[i][0]
             for lo, hi in ((-100, center), (center, 100)):
-                section = shape.intersection(box(lo, start, hi, stop))
+                section = eaves.intersection(box(lo, start, hi, stop)).simplify(.001)
                 parts = [section] if section.geom_type == "Polygon" else getattr(section, "geoms", [])
                 for part in parts:
                     if part.geom_type == "Polygon" and part.area > .001:
-                        mesh.poly([(*xy(u,v), height(u,i)) for u,v in orient(part).exterior.coords[:-1]],
+                        perimeter = list(orient(part).exterior.coords)
+                        mesh.poly([(*xy(u,v), height(u,i)+.06) for u,v in perimeter[:-1]],
                                   "roof_asphalt", ROOF)
+                        for a,b in zip(perimeter,perimeter[1:]):
+                            mid = Point((a[0]+b[0])/2,(a[1]+b[1])/2)
+                            if eaves.boundary.distance(mid) < 1e-6 and math.dist(a,b)>.008:
+                                za,zb = height(a[0],i),height(b[0],i)
+                                mesh.poly([(*xy(*a),za-.09),(*xy(*b),zb-.09),
+                                           (*xy(*b),zb+.06),(*xy(*a),za+.06)],"wood",TRIM)
+                        underside = part.difference(shape).simplify(.001,preserve_topology=False)
+                        soffits = [underside] if underside.geom_type=="Polygon" else getattr(underside,"geoms",())
+                        for soffit in soffits:
+                            if soffit.geom_type=="Polygon" and not soffit.interiors and soffit.area>.001:
+                                rim = list(orient(soffit).exterior.coords)
+                                mesh.poly([(*xy(u,v),height(u,i)-.09) for u,v in rim[-2::-1]],
+                                          "wood",TRIM)
 
         for i, v in enumerate(cuts):
-            seam = shape.intersection(LineString([(-100,v),(100,v)]))
+            seam = eaves.intersection(LineString([(-100,v),(100,v)]))
             segments = [seam] if seam.geom_type == "LineString" else getattr(seam, "geoms", [])
             for line in segments:
                 if line.geom_type != "LineString" or line.length < .001:
@@ -51,8 +66,8 @@ def condo(angle, cuts, ridges, front_sign):
                 stations = sorted({lo, hi, *(u for u, *_ in ridges[i:i+2] if lo < u < hi)})
                 for a,b in zip(stations,stations[1:]):
                     bottom, top = (i,i+1) if height((a+b)/2,i) < height((a+b)/2,i+1) else (i+1,i)
-                    p = [(*xy(a,v),height(a,bottom)), (*xy(b,v),height(b,bottom)),
-                         (*xy(b,v),height(b,top)), (*xy(a,v),height(a,top))]
+                    p = [(*xy(a,v),height(a,bottom)+.06), (*xy(b,v),height(b,bottom)+.06),
+                         (*xy(b,v),height(b,top)+.06), (*xy(a,v),height(a,top)+.06)]
                     mesh.poly(p if top > bottom else p[::-1], "clapboard", SIDING)
 
         ring = list(shape.exterior.coords[:-1])
@@ -109,8 +124,6 @@ def facade(mesh, a, b, u0, u1, ridge, height, front, long_side, tall, lod):
                 poly.append((a0,0,z0))
             if len(poly) >= 3:
                 f.poly(poly, "clapboard", SIDING)
-            f.poly([(a0,-.04,z0-.115),(b0,-.04,z1-.115),
-                    (b0,-.04,z1),(a0,-.04,z0)], "wood", TRIM)
         if has_door:
             bx(f, door_x-.69, door_x+.69, .02, .65, -.22, .04, FOUNDATION, "concrete")
             bx(f, door_x-.71, door_x+.71, .02, .44, 2.24, 2.36, TRIM, "wood")
