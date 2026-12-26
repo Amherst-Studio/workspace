@@ -182,17 +182,17 @@
   ]
  },
  "sedan": {
-  "what": "Family sedan: four doors and a trunk, the most common car in town. Base of the taxi and the police car.",
+  "what": "Family sedan: four doors and a trunk, the most common car in town.",
   "kind": "car",
   "tris": [
-   34678,
-   4667,
+   44955,
+   5774,
    469
   ],
   "size": [
-   2.001,
-   4.847,
-   1.437
+   2.112,
+   4.816,
+   1.46
   ]
  },
  "suv": {

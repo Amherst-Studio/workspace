@@ -2,7 +2,7 @@
 from _kit import *
 import shapely
 from shapely.geometry import Polygon, box, LineString, Point
-from shapely.ops import unary_union
+from shapely.ops import unary_union, polygonize
 from scipy.interpolate import PchipInterpolator, CubicSpline
 
 class KMesh(Mesh):
@@ -34,11 +34,13 @@ class Surf:
         for g in getattr(poly, 'geoms', [poly]):
             if g.is_empty or g.area < 1e-5 or g.geom_type != 'Polygon': continue
             da, db = step or [q * (1, getattr(s, 'k1', 3.2), 9)[lod] for q in s.step]; g = shapely.geometry.polygon.orient(g.simplify((1e-5, 1e-5, .02)[lod])); x0, y0, x1, y1 = g.bounds; A = _lines(x0, x1, da, getattr(s, 'la', None) if not step else None, lod); B = _lines(y0, y1, db, getattr(s, 'lb', None) if not step else None, lod); T = []
+            cuts = getattr(s, 'cuts', None) if lod == 0 and not step else None                                          # lines the triangles must follow: crests of body lines, rings round the wheels
             for i in range(len(A) - 1):
                 col = g.intersection(box(A[i], y0 - 1, A[i + 1], y1 + 1))
                 if col.is_empty: continue
                 for j in range(len(B) - 1):
                     c = col.intersection(box(A[i] - 1, B[j], A[i + 1] + 1, B[j + 1])) if len(B) > 2 else col
+                    if cuts is not None and not c.is_empty and cuts.intersects(c): c = shapely.MultiPolygon([q for q in polygonize(unary_union([c.boundary, cuts.intersection(c)])) if c.contains(q.representative_point())])
                     for q in getattr(c, 'geoms', [c]):
                         if q.geom_type != 'Polygon' or q.area < 1e-8: continue
                         if len(q.exterior.coords) == 4: T.append(np.array(q.exterior.coords)[:3]); continue
@@ -50,10 +52,13 @@ class Surf:
             for r in [g.exterior, *g.interiors]: rings.append(_split(np.array(r.coords), A, B))
             for sx in ((1, -1) if mirror else (1,)):
                 M = m if sx == 1 or twin is None else twin; F = np.array([sx, 1, 1.]); p, n = P * F, N * F; q = p + n * off
-                if outer: [M.tri(q[k:k + 3], n[k:k + 3], slot, color) for k in range(0, len(q), 3)]
+                kq = np.ones(len(q) // 3, bool) if off > -.02 else (np.cross(q[1::3] - q[::3], q[2::3] - q[::3]) * n[::3]).sum(1) * (np.cross(p[1::3] - p[::3], p[2::3] - p[::3]) * n[::3]).sum(1) > 0
+                if off <= -.02: h = np.cross(q[1::3] - q[::3], q[2::3] - q[::3]); h /= np.maximum(np.linalg.norm(h, axis=1), 1e-12)[:, None]; h *= np.sign((h * n[::3]).sum(1))[:, None]; fl_ = (h * (n[::3] + n[1::3] + n[2::3]) / 3).sum(1) < .35; n = np.where(np.repeat(fl_, 3)[:, None], np.repeat(h, 3, 0), n)
+                if outer: [M.tri(q[k:k + 3], n[k:k + 3], slot, color) for k in range(0, len(q), 3) if kq[k // 3]]
                 if inner:                                                                                            # a skin deeper than a corner is round folds over: those slivers are left out
                     w = p + n * (off - inner[0]); G = np.cross(w[1::3] - w[::3], w[2::3] - w[::3]); H0 = np.cross(p[1::3] - p[::3], p[2::3] - p[::3]); keep = (G * H0).sum(1) > .3 * np.linalg.norm(G, axis=1) * np.linalg.norm(H0, axis=1) - 1e-14
-                    [M.tri(w[k:k + 3], -n[k:k + 3], inner[1], inner[2]) for k in range(0, len(w), 3) if keep[k // 3]]
+                    G *= np.sign((G * n[::3]).sum(1))[:, None] / np.maximum(np.linalg.norm(G, axis=1), 1e-12)[:, None]; ni = np.where(np.repeat((G * (n[::3] + n[1::3] + n[2::3]) / 3).sum(1) < .35, 3)[:, None], np.repeat(G, 3, 0), n)
+                    [M.tri(w[k:k + 3], -ni[k:k + 3], inner[1], inner[2]) for k in range(0, len(w), 3) if keep[k // 3]]
                 if edge:
                     for r in rings:
                         rp, rn = s.P(r[:, 0], r[:, 1]) * F, s.N(r[:, 0], r[:, 1]) * F; o, d = rp + rn * off, rp + rn * (off - edge)

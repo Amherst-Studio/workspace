@@ -20,7 +20,7 @@ Width includes mirrors or bars. The last column gives usual figures for the kind
 | `bike_mountain` | 8,841 / 1,140 / 182 | 1.92, 0.76, 1.02 | usual size L hardtails; 29 x 2.25 tyre |
 | `pickup` | 30,085 / 3,889 / 454 | 5.68, 2.21, 1.86 | usual full-size regular cab long bed trucks of the 1990s and 2000s: 5.6 to 5.9 m long, 2.0 m wide without mirrors, 1.85 to 1.92 m high, 3.4 to 3.6 m wheelbase |
 | `van` | 31,066 / 3,860 / 487 | 5.95, 2.38, 2.54 | usual full-size high-roof vans: 5.9 to 6.0 m long, 2.02 to 2.06 m wide without mirrors, 2.5 to 2.7 m high, 3.66 to 3.75 m wheelbase |
-| `sedan` | 34,678 / 4,667 / 469 | 4.85, 2.00, 1.44 | usual mid-size sedans: 4.8 to 4.9 m long, 1.83 to 1.86 m wide without mirrors, 1.45 m high, 2.78 to 2.83 m wheelbase |
+| `sedan` | 44,955 / 5,774 / 469 | 4.82, 2.11, 1.46 | published sizes of a common 2012 mid-size sedan: 4.80 m long, 1.82 m wide without mirrors, 1.47 m high, 2.776 m wheelbase, 1.58 m track |
 | `hatchback` | 31,932 / 4,240 / 451 | 4.04, 1.82, 1.39 | usual compacts of the period: 3.9 to 4.1 m long, 1.66 to 1.70 m wide without mirrors, 1.40 m high, 2.45 to 2.50 m wheelbase |
 | `suv` | 34,747 / 4,663 / 463 | 4.70, 2.06, 1.69 | usual compact and mid-size crossovers: 4.6 to 4.8 m long, 1.83 to 1.88 m wide without mirrors, 1.68 to 1.75 m high, 2.66 to 2.75 m wheelbase |
 | `motorcycle` | 17,963 / 2,688 / 286 | 2.08, 0.82, 1.28 | usual standards of the 1990s: 2.1 to 2.2 m long, 0.75 to 0.80 m wide, seat 0.78 to 0.80 m high, 1.43 to 1.47 m wheelbase |
