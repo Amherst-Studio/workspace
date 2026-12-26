@@ -33,7 +33,10 @@ def entry(x,z=.15,w=1.05,garage=False):
 
 def side(m,a,b,top,lod,ops=()):
     def draw(f,L):
-        wall(f,L,-.46,top,CLAP,ops,lod,slot='clapboard')
+        # The garage has its own panel; keep a reveal without pedestrian hardware.
+        reveals = [dict(o, door=False, bars=(0,0), sill=False)
+                   if o.get('garage') and not lod else o for o in ops]
+        wall(f,L,-.46,top,CLAP,reveals,lod,slot='clapboard')
         bx(f,.018,L-.018,-.012,.018,-.47,.065,BASE,'concrete')
         if not lod:
             for x in (.01,L-.09):
@@ -115,7 +118,7 @@ def build(b,lod,m,pieces):
             (-11.13,4.09,3.32)],'roof_asphalt',ROOF)
 
     # The approach ends at a small sheltered entry below the cross gable.
-    r.box(.02,2.91,-7.09,-5.19,-.08,.18,'concrete',BASE)
+    r.box(.02,2.91,-7.09,-5.19,-.08,.155,'concrete',BASE)
     r.box(-.06,2.98,-7.48,-7.06,-.12,.054,'stone',BASE)
     r.box(-.07,3.11,-7.27,-5.20,2.56,2.72,'wood',TRIM)
     r.poly([(-.08,-7.31,2.72),(3.12,-7.31,2.72),(3.12,-5.20,2.93),
@@ -125,7 +128,7 @@ def build(b,lod,m,pieces):
         r.poly(porch if right else porch[::-1],'wood',TRIM)
     if not lod:
         for x in (.04,2.92):
-            r.box(x-.069,x+.069,-7.20,-7.06,.18,2.58,'wood',TRIM)
+            r.box(x-.069,x+.069,-7.20,-7.06,.155,2.58,'wood',TRIM)
         face(r,(-5.06,-5.24),(2.86,-5.24),lambda f,L:lamp(f,7.23,1.96))
         r.box(3.82,4.42,.56,1.19,9.74,10.68,'brick','#826a5f')
         r.box(3.76,4.48,.50,1.25,10.68,10.79,'concrete','#b8b1a3')

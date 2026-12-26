@@ -37,10 +37,10 @@ def entry(x,z):
 def elevation(m,a,b,top,lod,openings=()):
     def draw(f,length):
         wall(f,length,-.79,top,SIDING,openings,lod,slot='clapboard')
-        bx(f,.01,length-.01,-.02,.03,-.82,.04,FOUNDATION,'concrete')
+        bx(f,.01,length-.01,-.02,.022,-.82,.04,FOUNDATION,'concrete')
         if not lod:
             for x in (0,length-.095):
-                bx(f,x,x+.095,-.01,.038,.18,top,TRIM,'wood')
+                bx(f,x,x+.095,-.01,.038,.18,top,TRIM,'wood',skip='bd')
             for o in openings:
                 x,y,z,w=[o[k] for k in ('x0','x1','z0','z1')]
                 if o.get('garage'):
@@ -106,9 +106,9 @@ def build(b,lod,m,pieces):
     shell.box(-1.92,-.35,7.85,8.31,.0,.16,'concrete',DECK)
     for x in (-6.35,-3.56,-.84,2.11,4.90):
         shell.box(x-.085,x+.085,7.61,7.79,.23,3.78,'wood',TRIM)
-    shell.box(-12.04,-2.96,-7.85,-5.30,.60,.80,'wood',DECK)
-    shell.box(-7.72,-2.96,-8.76,-7.85,.60,.80,'wood',DECK)
-    shell.box(-5.98,-3.21,-9.03,-8.76,.60,.80,'wood',DECK)
+    shell.box(-12.04,-2.96,-7.85,-5.30,.60,.775,'wood',DECK)
+    shell.box(-7.72,-2.96,-8.76,-7.85,.60,.775,'wood',DECK)
+    shell.box(-5.98,-3.21,-9.03,-8.76,.60,.775,'wood',DECK)
     if not lod:
         for x in (-11.84,-9.7,-7.78,-3.13):
             shell.box(x-.07,x+.07,-7.74,-7.60,-.62,.65,'wood',TRIM)
