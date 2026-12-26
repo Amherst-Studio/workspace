@@ -47,7 +47,19 @@ Width includes mirrors or bars. For the ten cars and vans the last column gives 
 `compare.py` sets wheelbase, track and wheel radius of `shape` against the `physics` rows in `specs.json` and prints everything more than 3 cm apart. Nothing is: the ten cars and vans were tuned again to their new bodies, and the fire engine and the buses already fitted. Bicycles, motorcycle, dirt bike and scooter have rows of their own kind (`physics/bikes.py`); `physics/test_shape.py` compares those too.
 
 ## Into the game
-`fleet.py <game folder>` packs nine of them (all the street cars, police car and taxi, not the ambulance) into `Assets/StreamingAssets/Cars18/fleet.bytes`, three levels of detail each. Run it after `build.py`.
+`fleet.py <game folder> [out] [ready/out]` packs the twelve kinds of street car into `Assets/StreamingAssets/Cars18`: `fleet.bytes` (shapes, three levels each, and what the game must know about each car) and `sheet.bytes` (the shared texture). A car that is in `ready/out` is taken from there, else from `out`.
+
+### Ready-made cars
+
+The street cars are models by [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky), CC BY 4.0, listed with their pages in [ready/cars.json](ready/cars.json). The credit in the game's `Credits.txt` has to stay. The downloads are not in this repository; get the glTF version of each from its page and unpack it into a folder of its own named as in `cars.json`. Then, for a folder `raw` with those and an empty folder `out`:
+
+1. `ready/ready.py raw out` turns them the game's way, cuts out the front doors, leaves badges and real number plates away, and lays all textures on one sheet.
+2. `blender -b -P ready/seen.py -- out` finds what can be seen from outside.
+3. `ready/thin.py out` makes the middle and far versions.
+4. `blender -b -P ready/preview.py -- out suv picture near 40` draws one, here with the door open by 40 degrees.
+5. `fleet.py <game folder> out-of-our-own-cars out` packs them.
+
+Each script names the Python packages it needs at its top or in its imports; run them with `uv run --no-project --with ...`.
 
 ## Known limits
 - Rear twin wheels turn as one part. The springs do not move on cars; forks and swing arms do on the motorcycles.

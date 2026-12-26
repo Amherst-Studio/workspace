@@ -1,0 +1,68 @@
+{
+ "about": "The cars of the town's traffic: models by Daniel Zhabotinsky, CC BY 4.0. 'at' is the model's page on sketchfab.com/3d-models/. Front doors: seam at the back and at the front, in metres ahead of the middle between the axles; without them they are found by themselves.",
+ "artist": "Daniel Zhabotinsky",
+ "artist_url": "https://sketchfab.com/DanielZhabotinsky",
+ "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+ "cars": {
+  "sedan": {
+   "title": "Kiri '10 - Low poly model",
+   "at": "kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6",
+   "folder": "kiri_10"
+  },
+  "wagon": {
+   "title": "Fairheaven SW '84 - Low poly model",
+   "at": "fairheaven-sw-84-low-poly-model-aa0becb6e854422596cac6b21bf79787",
+   "folder": "fairheaven_sw_84"
+  },
+  "hatchback": {
+   "title": "Ace '11 - Low Poly model",
+   "at": "ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd",
+   "folder": "ace_11"
+  },
+  "pickup": {
+   "title": "Lightbody '90 MD Pickup - Low poly model",
+   "at": "lightbody-90-md-pickup-low-poly-model-3b3ac59245c44872b06ad85673be9643",
+   "folder": "lightbody_90_md_pickup"
+  },
+  "muscle": {
+   "title": "Phoenix 455 '71 - Low poly model",
+   "at": "phoenix-455-71-low-poly-model-955edc733c6d44fabc0ad7c246a15896",
+   "folder": "phoenix_455_71"
+  },
+  "suv": {
+   "title": "Urban '10 - Low poly model",
+   "at": "urban-10-low-poly-model-2866efdfa943484391ef8313768e074d",
+   "folder": "urban_10"
+  },
+  "van": {
+   "title": "Shvan '92 - Low poly model",
+   "at": "shvan-92-low-poly-model-09d718c9cf72401b8534d265a06a803f",
+   "folder": "shvan_92"
+  },
+  "taxi": {
+   "title": "Illinois '90 Taxi #1 - Low poly model",
+   "at": "illinois-90-taxi-1-low-poly-model-72d91f4bce814818b3cd1f2de60f8ef2",
+   "folder": "illinois_90_taxi_1"
+  },
+  "police": {
+   "title": "Trinity '03 Cop Interceptor - Low poly model",
+   "at": "trinity-03-cop-interceptor-low-poly-model-6a5c6c8a75764eea905541fd5b05e9bf",
+   "folder": "trinity_03_cop_interceptor"
+  },
+  "sedan2": {
+   "title": "Trinity '03 - Low Poly model",
+   "at": "trinity-03-low-poly-model-32ac065960334899afc8ff6fbb2d79ee",
+   "folder": "trinity_03"
+  },
+  "ambulance": {
+   "title": "Shvan '92 Ambulance - Low Poly model",
+   "at": "shvan-92-ambulance-low-poly-model-2856dd3c61f940909dced9a5c0379484",
+   "folder": "shvan_92_ambulance"
+  },
+  "boxtruck": {
+   "title": "LCT 3000 '07- Low poly model",
+   "at": "lct-3000-07-low-poly-model-3be03b6a43aa41898c9ca806b8787052",
+   "folder": "lct_3000_07"
+  }
+ }
+}
