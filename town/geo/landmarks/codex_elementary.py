@@ -12,8 +12,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from codex_care import street_wall
 from old_campus_common import (W, bays, bx, cornice, downpipe, face, flat_roof,
-                               lamp, louvre, plant, q, shade, turned, uv, wall)
+                               lamp, louvre, plant, q, shade, turned, uv)
 
 NAME = 'codex_elementary'
 IDS = ['ma-110507_900778']
@@ -68,10 +69,30 @@ def entry(m, lod):
     p.box(-5.93, 5.93, 6.18, 6.65, 3.28, 5.94, 'stucco', LIGHT)
     for x in (-5.5, -2.87, 2.87, 5.5):
         p.box(x-.19, x+.19, 6.1, 6.4, 3.22, 8.39-.42*abs(x), 'brick', BRICK)
-    face(p, (-4.61, 5.94), (4.61, 5.94),
-         lambda f, length: wall(f, length, -1.2, 3.47, BRICK,
-            [W(4.61, 2.15, .12, 2.22, door=True, leaf=DARK),
-             W(2, 2.58, .61, 2.72, head=None), W(7.22, 2.58, .61, 2.72, head=None)], lod))
+    def lobby(f, length):
+        ops = [W(4.61, 2.15, .12, 2.22, door=True, leaf=DARK, glass='#627680'),
+               W(2, 2.58, .61, 2.72, head=None), W(7.22, 2.58, .61, 2.72, head=None)]
+        if not lod:
+            ops.append(W(4.61, 2.15, 2.31, 2.72, head=None, sill=False,
+                         frame=DARK, bars=(1, 0), glass='#526574'))
+            bx(f, 3.35, 5.87, 0, .12, 2.72, 2.84, '#b9af9d', 'stone')
+            for x in (3.42, 5.8):
+                bx(f, x-.082, x+.082, 0, .13, .12, 2.72, '#645950', 'metal_panel')
+        street_wall(f, length, -1.2, 3.47, BRICK, ops, lod)
+
+    face(p, (-4.61, 5.94), (4.61, 5.94), lobby)
+    if not lod:
+        for x in (-3.26, 3.26):
+            for y in (.45, 2.78, 5.21):
+                p.box(x-.36, x+.36, y-.36, y+.36, .12, .36, 'concrete', '#a99c90', 'd')
+                p.box(x-.38, x+.38, y-.38, y+.38, .36, .43, 'stone', '#cbbfaf', 'd')
+        p.extrude([(-.34, .12), (-2, -.01), (-2, -.18), (-.34, -.18)],
+                  -2.82, 2.82, 'concrete', '#b1ab9d')
+        p.box(-1.33, 1.33, 4.45, 5.83, .12, .135, 'metal_panel', '#464443', 'd')
+        for x in bays(2.62, 22):
+            p.box(x-1.32, x-1.3, 4.46, 5.82, .135, .14, 'metal', '#737475', 'dfb')
+        for y in (1.3, 3.65):
+            p.box(-3.54, 3.54, y, y+.018, .12, .125, 'concrete', '#6f6861', 'd')
     p.box(-3.56, 3.56, -.34, 6, -.6, .12, 'concrete', '#b1ab9d', 'd')
     m.add(p, at=(-21.55, -11.8, 0), yaw=-math.pi/4)
 
@@ -101,10 +122,14 @@ def draw(m, b, lod, pieces):
                 elif not service or k % 3:
                     ops.append(W(x, min(3.3, length/count-.8), .86, 3.04, head=None, bars=(2, 1),
                                  glass='#35494b', frame='#71675b', depth=.18))
-            wall(f, length, -1.2, 4.06, BRICK, ops, lod)
+            street_wall(f, length, -1.2, 4.06, BRICK, ops, lod)
             bx(f, 0, length, 0, .038, 3.08, 3.84, LIGHT, 'stucco', 'blr')
             if lod:
                 return
+            for op in ops:
+                if op.get('door'):
+                    x = (op['x0']+op['x1'])/2
+                    bx(f, x-1.4, x+1.4, 0, 1.45, -.3, .12, '#b5aea5', 'concrete', 'bd')
             for k in range(1, count):
                 x = length*k/count
                 bx(f, x-.21, x+.21, 0, .17, -.48, 3.87, shade(BRICK, .96+.03*(k%3)), 'brick')
@@ -127,7 +152,7 @@ def draw(m, b, lod, pieces):
     for i, a in enumerate(rear):
         def panel(f, length):
             z = 4 if i in (0, 3, 4, 5) else -1.2
-            wall(f, length, z, 9.15, BRICK, [], lod)
+            street_wall(f, length, z, 9.15, BRICK, [], lod)
             if not lod and i:
                 for x in bays(length, max(1, round(length/7))):
                     louvre(f, x, 1.6, 6.66, 7.76)
@@ -136,7 +161,7 @@ def draw(m, b, lod, pieces):
     low = [(-32, 20.4), (-23, 20.4), (-23, 30), (-10, 30), (-10, 39.7), (-32, 39.7)]
     for i in (3, 4, 5):
         face(m, low[i], low[(i+1) % 6],
-             lambda f, length: wall(f, length, -1.2, 4.58, BRICK, [], lod))
+             lambda f, length: street_wall(f, length, -1.2, 4.58, BRICK, [], lod))
     flat_roof(m, low, 4.37, 4.58, '#cfcdc2', lod, DARK)
     m.box(-30.5, -23.1, 20.45, 35, 4.35, 5.42, 'metal_panel', '#bdbab3', 'd')
     m.box(-23.1, -10.1, 30.05, 34.91, 4.35, 5.39, 'metal_panel', '#bdbab3', 'ld')
