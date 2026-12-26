@@ -65,8 +65,9 @@ def build(record, lod, mesh, pieces):
     model = Mesh()
     site = orient(Polygon([(C*x+S*y, -S*x+C*y) for x, y in record['ring']]), sign=1)
     cells = patches(site)
+    cover = site.buffer(.36,join_style=2)
     edge_breaks = set()
-    for cell in cells:
+    for cell in patches(cover):
         xy = list(orient(cell, sign=1).exterior.coords)
         p = cell.representative_point()
         plane = shape(p.x, p.y)
@@ -78,12 +79,31 @@ def build(record, lod, mesh, pieces):
             if abs(x-4.48) < .002 and abs(u-4.48) < .002:
                 edge_breaks.update((y, v))
     for a, b in zip(sorted(edge_breaks), sorted(edge_breaks)[1:]):
-        if b - a < .005 or not site.covers(Point(4.48, (a+b)/2)):
+        if b - a < .005 or not cover.covers(Point(4.48, (a+b)/2)):
             continue
         h = shape(4.47, (a+b)/2)
         model.poly([(4.48,b,h(4.48,b)),(4.48,a,h(4.48,a)),
                     (4.48,a,east(4.48,a)),(4.48,b,east(4.48,b))],
                    'clapboard', SIDING)
+
+    # The roof planes project past the frame. Close the underside and the
+    # fascia around the outside of the narrow eave band.
+    for cell in patches(cover):
+        p = cell.representative_point()
+        plane = shape(p.x,p.y)
+        band = cell.difference(site)
+        regions = band.geoms if band.geom_type == 'MultiPolygon' else (band,)
+        for region in regions:
+            if region.geom_type != 'Polygon' or region.area < .002:
+                continue
+            ring = list(orient(region.simplify(.001),sign=1).exterior.coords)
+            model.poly([(x,y,plane(x,y)-.14) for x,y in ring[-2::-1]],
+                       'wood',TRIM)
+            for (x,y),(u,v) in zip(ring,ring[1:]):
+                mid = Point((x+u)/2,(y+v)/2)
+                if cover.boundary.distance(mid) < .001 and math.hypot(u-x,v-y)>.005:
+                    za,zb = plane(x,y),plane(u,v)
+                    model.poly([(x,y,za-.14),(u,v,zb-.14),(u,v,zb),(x,y,za)],'paint',TRIM)
 
     perimeter = list(site.exterior.coords)
     for (x, y), (u, v) in zip(perimeter, perimeter[1:]):
@@ -118,21 +138,30 @@ def build(record, lod, mesh, pieces):
                                                             for j in range(max(1,int(size/3.7))))
                 for center in centers:
                     openings.append(W(center,1.19,1.00,2.24,frame=TRIM,glass=GLASS,
-                                      bars=(0,1),depth=.15))
+                                      bars=(0,1),depth=.15,head=None,sill=False))
                     if lower > 5.1:
                         openings.append(W(center,1.19,3.84,4.93,frame=TRIM,glass=GLASS,
-                                          bars=(0,1),depth=.15))
+                                          bars=(0,1),depth=.15,head=None,sill=False))
             wall(f,size,-.40,-.02,'#85827a',slot='concrete')
             wall(f,size,-.02,lower,SIDING,openings,lod,slot='clapboard')
             for a,b,za,zb in spans:
                 top = [(s,0,z) for s,z in ((b,zb),(a,za)) if z > lower+.001]
                 if top:
                     f.poly([(a,0,lower),(b,0,lower),*top],'clapboard',SIDING)
-                f.poly([(a,-.012,za-.13),(b,-.012,zb-.13),(b,-.012,zb),(a,-.012,za)],
-                       'paint',TRIM)
+            if not lod:
+                for opening in openings:
+                    if opening.get('door'):
+                        continue
+                    x0,x1,z0,z1 = (opening[key] for key in ('x0','x1','z0','z1'))
+                    for x in (x0,x1):
+                        bx(f,x-.025,x+.025,0,.023,z0,z1,TRIM,'wood')
+                    for z in (z0,z1):
+                        bx(f,x0-.035,x1+.035,0,.036,z-.032,z+.012,TRIM,'wood')
             if approach and not lod:
-                bx(f,size*.4-.85,size*.4+.85,0,.8,-.19,.02,'#a29b90','concrete')
-                lamp(f,size*.4+.78,2.17)
+                bx(f,size*.4-.89,size*.4+.89,0,1.01,-.25,-.09,'#9b9388','concrete')
+                bx(f,size*.4-.85,size*.4+.85,0,.72,-.09,.035,'#a29b90','concrete')
+                bx(f,size*.4-.74,size*.4+.74,0,.69,2.22,2.36,TRIM,'wood')
+                lamp(f,size*.4+.98,2.34)
 
         face(model,(x,y),(u,v),exterior)
 
