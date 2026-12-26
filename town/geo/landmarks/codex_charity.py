@@ -12,8 +12,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from codex_care import street_wall, landing
 from old_campus_common import (W, bays, bx, cornice, downpipe, face, flat_roof,
-                               lamp, louvre, plant, q, shade, turned, uv, wall)
+                               lamp, louvre, plant, q, shade, turned, uv)
 
 NAME = 'codex_charity'
 IDS = ['ma-112705_900956']
@@ -47,7 +48,7 @@ def draw(m, b, lod, pieces):
                        W(length-8, 15, .77, 2.7, bars=(12, 0), frame=TRIM, head=None)]
             if i == 4:
                 ops = [W(4.4, 1.09, .12, 2.22, door=True, leaf=TRIM)]
-            wall(f, length, -1.2, 5.53, shade(BUFF, .96+.02*(i%4)), ops, lod, 'block')
+            street_wall(f, length, -1.2, 5.53, shade(BUFF, .96+.02*(i%4)), ops, lod, 'block')
             if i in (7, 8, 10, 11):
                 bx(f, 0, length, 0, .06, 3.27, 5.44, '#f4efe4', 'paint')
                 bx(f, 0, length, 0, .31, 2.73, 3.28, OXIDE, 'metal_panel')
@@ -63,13 +64,29 @@ def draw(m, b, lod, pieces):
                         [(0, -.73), (.51, -.43), (.6, .53), (0, .42),
                          (-.6, .53), (-.51, -.43)]], 'paint', OXIDE)
             if i == 10:
-                bx(f, .12, length-.12, 0, 2.3, -.47, .12, '#a29d93', 'concrete')
+                if lod:
+                    bx(f, .12, length-.12, 0, 2.3, -.47, .12, '#a29d93', 'concrete')
+                else:
+                    landing(f, c, c-.12, 2.3)
+                    for side in (-1, 1):
+                        x = c+side*1.21
+                        bx(f, x-.08, x+.08, 0, .11, .12, 2.72, TRIM, 'metal_panel')
+                        bx(f, x-.11, x+.11, 0, .15, .125, .4, '#8d8780', 'metal')
+            if not lod and i in (7, 8, 10):
+                # Folded lower edge and standing ribs on the red belt.
+                bx(f, 0, length, .31, .36, 2.73, 2.78, '#9c1a21', 'metal_panel')
+                for x in bays(length, round(length/.3)):
+                    bx(f, x-.012, x+.012, .31, .33, 2.78, 3.27, OXIDE, 'metal_panel', 'bdu')
             if i == 4:
                 bx(f, 9, 13, 0, .15, .1, 3.76, TRIM, 'metal')
                 q(f, 9.23, 12.77, .14, 3.56, .16, '#878781', 'metal_panel')
                 if not lod:
                     for k in range(12):
                         q(f, 9.23, 12.77, .2+.27*k, .24+.27*k, .18, TRIM, 'metal')
+                    for x in (9.13, 12.87):
+                        bx(f, x-.16, x+.16, .17, .45, .14, .73, '#32302f', 'metal_panel')
+                        bx(f, x-.18, x+.18, 0, .17, .13, .76, TRIM, 'metal')
+                    bx(f, 9.2, 12.8, .16, .24, .04, .15, TRIM, 'metal')
                     louvre(f, 17, 2.2, 2.2, 3.2)
             if lod:
                 return
