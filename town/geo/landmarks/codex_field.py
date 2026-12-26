@@ -5,7 +5,7 @@ https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/USGS_Orthos
 Gone in 2023 and still absent in the 2025 MassGIS aerial
 https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer
 https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer
-INFERRED  West approach. Light lean-to along part of edge 3.
+INFERRED  West approach. Light lean-to along part of edge 3. Roof tint relative to this canopy.
 MADE UP  Wall materials, openings, bays, eave trim and canopy height.
 """
 import math
@@ -20,7 +20,7 @@ NAME = 'codex_field'
 IDS = ['ma-112183_899469']
 
 WALL = '#b2a792'
-ROOF = '#805e53'
+ROOF = '#836856'
 TRIM = '#584d47'
 
 
@@ -84,7 +84,7 @@ def draw(m, b, lod, pieces):
         cover(m, [(a, y0-.32, z), (c, y0-.32, h), (c, y2+.32, h), (a, y2+.32, z)], ROOF)
     center = (y1+y2)/2
     for a, c, z, h in [(y1-.23, center, 4.04, 5.68), (center, y2+.23, 5.68, 4.04)]:
-        cover(m, [(8, a, z), (east+.32, a, z), (east+.32, c, h), (8, c, h)], '#896a60')
+        cover(m, [(8, a, z), (east+.32, a, z), (east+.32, c, h), (8, c, h)], '#906e59')
     m.poly([(east, y1, 4.06), (east, y2, 4.06), (east, center, 5.59)], 'metal_panel', WALL)
     # Close the wall above the return below the main eave.
     for a, c in [(y1, y1+3.4), (y2, y2-3.4)]:
