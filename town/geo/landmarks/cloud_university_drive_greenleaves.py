@@ -91,9 +91,6 @@ def entrance(m):
     for u in (-1.6,1.6):
         m.tube((u,12.3,.3),(u,12.3,.75),.24,.3,n=8,slot='stone',color='#8f8b84')
         m.tube((u,12.3,.75),(u,12.3,1.15),.34,.14,n=7,slot='wood',color='#4c6236')
-    for k,x in enumerate((-9.0,-7.6,7.4,8.8)):                                           # low shrubs along the walk
-        z=.0;c=('#46592f','#556b39')[k%2]
-        m.lathe([(.25,z-.1),(.55,z+.25),(.42,z+.6),(0,z+.78)],7,(x,14.9),'wood',c,False)
 
 def spouts(m,g):
     """White downspouts from the gutters, beside the gabled bays."""
