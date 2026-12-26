@@ -27,6 +27,102 @@ SASH = '#e3e1de'
 GREEN = '#42615a'
 
 
+# Near-only joinery shared by the Hadley models. Distances are measured
+# outward from the wall, so negative offsets sit inside the reveal.
+def door_set(f, a, b, z, h, finish, mode='swing', depth=.21):
+    d = -depth
+    cap = min(z+2.1, h)
+    steel = '#bbc1bd'
+    rubber = '#292f30'
+    count = 2 if b-a > 1.6 else 1
+    width = (b-a-.12)/count
+    bx(f, a, b, d-.04, .085, z, z+.025, steel, 'metal')
+    for x in (a, b-.06):
+        bx(f, x, x+.06, d-.035, d+.115, z+.025, h, finish, 'metal_panel')
+    bx(f, a+.06, b-.06, d, d+.115, cap-.07, cap, finish, 'metal_panel')
+    if mode == 'slide':
+        bx(f, a-.04, b+.04, d+.06, .055, cap-.09, cap+.08, finish, 'metal_panel')
+        bx(f, a, b, .055, .07, cap-.08, cap-.058, rubber, 'metal')
+    for k in range(count):
+        l = a+.065+k*width
+        r = l+width-.01
+        base = z+.03
+        top = cap-.077
+        for x in (l, r-.075):
+            bx(f, x, x+.075, d-.01, d+.068, base, top, finish, 'metal_panel')
+        kick = .74 if mode == 'service' else .19
+        for lo, hi in [(base, base+kick), (top-.105, top)]:
+            bx(f, l+.075, r-.075, d, d+.065, lo, hi, finish, 'metal_panel')
+        bx(f, l+.08, r-.08, d+.065, d+.073, base+.015, base+.135, steel, 'metal')
+        if mode == 'slide':
+            q(f, l+.08, r-.08, z+.97, z+1.013, d+.03, '#dedfd9', 'paint')
+            continue
+        # Offset pull with two returns, kick plate and surface closer.
+        x = l+.039 if k else r-.039
+        for level in (z+.87, z+1.29):
+            bx(f, x-.021, x+.021, d+.068, d+.17, level-.02, level+.02, steel, 'metal')
+        f.tube((x, -d-.17, z+.825), (x, -d-.17, z+1.335), .019, n=8,
+               slot='metal', color=steel)
+        x = r-.24 if k else l+.24
+        bx(f, x-.13, x+.13, d+.065, d+.127, top-.09, top-.019, steel, 'metal')
+        bx(f, x-.015, x+.015, d+.106, d+.126, top-.019, top+.04, rubber, 'metal')
+        if mode != 'service':
+            bx(f, l+.075, r-.075, d+.005, d+.053, z+.91, z+.988, finish, 'metal_panel')
+
+
+def street_wall(f, length, bottom, top, color, ops, lod, slot='brick',
+                mode='swing', compact=False):
+    if lod:
+        wall(f, length, bottom, top, color, ops, lod, slot)
+        return
+    cuts = []
+    for o in ops:
+        a, b, z, h = (o[k] for k in ('x0', 'x1', 'z0', 'z1'))
+        if z >= 4 or h > 4.2:
+            cuts.append(o)
+            continue
+        if o.get('door'):
+            finish = o['leaf']
+            cuts.append(dict(o, door=False, depth=.26, frame=finish, bars=(0, 0),
+                             glass=o.get('glass', '#52666c'), head=None, sill=False))
+            door_set(f, a, b, z, h, finish, mode if b-a > 1.6 else 'service')
+            continue
+        cuts.append(o)
+        d = -o.get('depth', .22)
+        frame = o.get('frame', '#d8d4c8')
+        nv, nh = o.get('bars', (1, 2))
+        for j in range(1, nv+1):
+            x = a+(b-a)*j/(nv+1)
+            bx(f, x-.028, x+.028, d+.03, d+.102, z+.09, h-.09, frame, 'metal_panel', 'bdu')
+        if compact:
+            continue
+        for x in (a, b-.09):
+            bx(f, x, x+.09, d+.03, d+.125, z, h, frame, 'metal_panel', 'bdu')
+        for lo in (z, h-.1):
+            bx(f, a+.09, b-.09, d+.038, d+.12, lo, lo+.1, frame, 'metal_panel', 'blr')
+        for j in range(1, nh+1):
+            t = z+(h-z)*j/(nh+1)
+            bx(f, a+.09, b-.09, d+.04, d+.114, t-.03, t+.03, frame, 'metal_panel', 'blr')
+        if not o.get('sill', True) and z > .35:
+            bx(f, a-.025, b+.025, 0, .087, z-.055, z, frame, 'metal_panel')
+    wall(f, length, bottom, top, color, cuts, lod, slot)
+
+
+def landing(f, c, half, run, z=.12):
+    """Scored concrete apron, tapered approach and ribbed inset mat."""
+    bx(f, c-half, c+half, 0, run, -.32, z, '#b1ada4', 'concrete', 'bd')
+    f.extrude([(-run, -.2), (-run, z), (-run-1.6, -.01), (-run-1.6, -.2)],
+              c-half, c+half, 'concrete', '#aaa79f')
+    mat = min(1.22, half-.16)
+    bx(f, c-mat, c+mat, .11, 1.01, z, z+.012, '#343738', 'metal', 'd')
+    for j in range(15):
+        u = .14+j*.058
+        bx(f, c-mat+.02, c+mat-.02, u, u+.02, z+.012, z+.017,
+           '#626562', 'metal', 'dlr')
+    for x in (c-mat-.08, c+mat+.08):
+        bx(f, x, x+.014, .01, run, z, z+.003, '#6e6b65', 'concrete', 'dlr')
+
+
 def draw(m, b, lod, pieces):
     r = uv(b['ring'], draw.angle)
     west = (-9.8, -26.1)
@@ -80,9 +176,22 @@ def draw(m, b, lod, pieces):
                                                   bars=(2, 0), frame=SASH,
                                                   glass=('#364a51', '#415359')[k % 2], head=None))
                 color = shade(BRICK, (.97, 1, 1.02)[edge % 3])
-                wall(f, length, 4 if edge == 100 or (edge == 101 and deck == 4.76) else bottom, deck+.18, color, openings, lod)
+                street_wall(f, length, 4 if edge == 100 or (edge == 101 and deck == 4.76) else bottom, deck+.18, color,
+                            openings, lod, compact=edge not in (53, 54, 59, 60))
                 if lod:
                     return
+                if edge == 54:
+                    landing(f, c, 3.6, 2.1)
+                    for side in (-1, 1):
+                        x = c+side*1.14
+                        bx(f, x-.07, x+.07, 0, .13, .12, 3.97, SASH, 'paint')
+                        # Low assist rails leave a clear centre for the drop-off.
+                        x = c+side*1.69
+                        for depth in (.4, 1.86):
+                            f.tube((x, -depth, .16), (x, -depth, 1), .031, n=8, caps=False,
+                                   slot='metal', color=CAP)
+                            bx(f, x-.072, x+.072, depth-.072, depth+.072, .12, .16, CAP, 'paint')
+                        f.tube((x, -.16, 1), (x, -2.08, 1), .036, n=8, slot='metal', color=CAP)
                 if deck > 3 and edge != 54:
                     bx(f, 0, length, 0, .075, deck-.66, deck-.05, CAP, 'paint', 'blr')
                 for o in openings:
