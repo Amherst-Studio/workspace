@@ -1,0 +1,133 @@
+diff --git a/Assets/Amherst/DayCycle.cs b/Assets/Amherst/DayCycle.cs
+index 9bc2a4d..eab9557 100644
+--- a/Assets/Amherst/DayCycle.cs
++++ b/Assets/Amherst/DayCycle.cs
+@@ -222,7 +222,27 @@ namespace Amherst
+             Valley.Hour=dayHour;Valley.Night=night;Valley.Dusk=dusk;
+             Valley.SunDir=byDay?sunAt:moonAt;
+             Valley.FogColor=fogColor;Valley.FogDensity=density;
+-            RenderSettings.fogColor=fogColor.gamma;RenderSettings.fogDensity=density;
++#if VOLUMETRIC_FOG
++            if(rays){
++                // Town centre is near Y=0. Let the morning layer drain into lower streets.
++                float gold=fair*(1-Ramp(0,2,Mathf.Abs(dayHour-17)));
++                float floor=Mathf.Lerp(2,-2,dawnMist)+3*mist;
++                float top=Mathf.Lerp(55,13,dawnMist)+20*mist+8*shower;
++                rays.volumetricFogBaseHeight.Override(floor);
++                rays.volumetricFogMaximumHeight.Override(top);
++                rays.volumetricFogDensity.Override(density+.004f*dawnMist+.0018f*gold+.003f*night);
++                // Albedo reflects the lamp light even when the distant sky is dark.
++                rays.volumetricFogAlbedo.Override(Color.Lerp(haze,new Color(.72f,.78f,.9f),night));
++                rays.anisotropy.Override(.35f+.35f*gold-.2f*night);
++                rays.analyticFogBaseHeight.Override(floor);
++                rays.analyticFogMaximumHeight.Override(top);
++                rays.analyticFogDensity.Override(density);
++                rays.analyticFogColor.Override(fogColor);
++            }else
++#endif
++            {
++                RenderSettings.fogColor=fogColor.gamma;RenderSettings.fogDensity=density;
++            }
+             // Street lenses and lit interiors follow the existing evening switch.
+             bool lamps=el<(lampsOn?2.3f:1.7f);
+             bool switched=lamps!=lampsOn;
+diff --git a/Assets/Amherst/Lighting.cs b/Assets/Amherst/Lighting.cs
+index 42eb09c..6701679 100644
+--- a/Assets/Amherst/Lighting.cs
++++ b/Assets/Amherst/Lighting.cs
+@@ -15,6 +15,34 @@ namespace Amherst
+         ColorAdjustments grading;
+         WhiteBalance whiteBalance;
+         ShadowsMidtonesHighlights shade;
++#if VOLUMETRIC_FOG
++        FogVolumeComponent rays;
++        void SetupRays(VolumeProfile profile){
++            if(!Valley.Has("-rays")||Valley.Off("rays"))return;
++            // TownURP uses renderer zero for the chase camera. Keep exponential fog on older assets.
++            var pipe=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
++            if(!SystemInfo.supportsComputeShaders||!SystemInfo.supports3DTextures||!pipe||
++                pipe.rendererDataList.Length==0||!pipe.rendererDataList[0]||
++                !pipe.rendererDataList[0].rendererFeatures.Exists(f=>f is VolumetricFogRendererFeature && f.isActive)){
++                Debug.LogWarning("AMHERST rays unavailable, keeping exponential fog");
++                return;
++            }
++            var fog=profile.Add<FogVolumeComponent>();
++            fog.volumetricFogDensityMode.Override(VolumetricFogDensityMode.Height);
++            fog.lightFilter.Override(VolumetricFogLightFilter.AllLights);
++            fog.screenResolutionPercentage.Override(6.25f);
++            fog.volumeSliceCount.Override(32);
++            fog.cutoffDistance.Override(96);
++            fog.volumetricLightingDensityCutoff.Override(.00005f);
++            fog.enableLightCookies.Override(false);
++            fog.multipleScatteringIntensity.Override(0);
++            fog.analyticFogDensityMode.Override(AnalyticFogDensityMode.Height);
++            fog.analyticFogEnabled.Override(true);
++            fog.volumetricFogEnabled.Override(true);
++            rays=fog;
++            RenderSettings.fog=false;
++        }
++#endif
+         void SetLighting(){
+             var cameraObject=new GameObject("Chase camera");
+             cameraObject.tag="MainCamera";lens=cameraObject.AddComponent<Camera>();
+@@ -46,6 +74,9 @@ namespace Amherst
+             profile.Add<Vignette>().intensity.Override(.12f);
+             InitWeather();
+             RigHooks();
++#if VOLUMETRIC_FOG
++            if(dayReady)SetupRays(profile);
++#endif
+             LightingPreset();
+         }
+         void LightingPreset(){
+diff --git a/Assets/Editor/Town/UrpSetup.cs b/Assets/Editor/Town/UrpSetup.cs
+index a9cce7f..c0bdd48 100644
+--- a/Assets/Editor/Town/UrpSetup.cs
++++ b/Assets/Editor/Town/UrpSetup.cs
+@@ -18,12 +18,26 @@ namespace Amherst.Town
+             if(AssetDatabase.IsValidFolder(path))return;
+             var up=System.IO.Path.GetDirectoryName(path).Replace('\\','/');Folder(up);AssetDatabase.CreateFolder(up,System.IO.Path.GetFileName(path));
+         }
++        // A batch build cannot use types introduced by a define set in that same invocation.
++#if !VOLUMETRIC_FOG
++        static void EnableFog(){
++            var target=UnityEditor.Build.NamedBuildTarget.Standalone;
++            PlayerSettings.GetScriptingDefineSymbols(target,out string[] symbols);
++            if(!symbols.Contains("VOLUMETRIC_FOG"))
++                PlayerSettings.SetScriptingDefineSymbols(target,symbols.Concat(new[]{"VOLUMETRIC_FOG"}).ToArray());
++            AssetDatabase.SaveAssets();
++            Debug.LogWarning("AMHERST VOLUMETRIC_FOG requested. Run setup again after Standalone scripts recompile.");
++        }
++#endif
+         public static void Run(){
+             try{Apply();if(Application.isBatchMode)EditorApplication.Exit(0);}
+             catch(Exception e){Debug.LogException(e);Debug.Log("AMHERST setup FAILED");if(Application.isBatchMode)EditorApplication.Exit(1);}
+         }
+         [MenuItem("Amherst/URP settings")]
+         public static void Apply(){
++#if !VOLUMETRIC_FOG
++            EnableFog();
++#endif
+             Folder(Home);
+             // Surface Cache and the Resident Drawer both want these.
+             PlayerSettings.SetStaticBatchingForPlatform(BuildTarget.StandaloneOSX,false);
+@@ -38,6 +52,9 @@ namespace Amherst.Town
+             }
+             data.renderingMode=RenderingMode.ForwardPlus;
+             Feature<SurfaceCacheGIRendererFeature>(data,"Surface Cache");Feature<ScreenSpaceReflectionRendererFeature>(data,"Screen Space Reflection");
++#if VOLUMETRIC_FOG
++            Feature<VolumetricFogRendererFeature>(data,"Volumetric Fog");
++#endif
+             var pipe=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipePath);
+             if(!pipe){pipe=UniversalRenderPipelineAsset.Create(data);AssetDatabase.CreateAsset(pipe,PipePath);}
+             pipe.supportsHDR=true;pipe.msaaSampleCount=1;pipe.useSRPBatcher=true;pipe.supportsCameraDepthTexture=true;
+@@ -53,6 +70,9 @@ namespace Amherst.Town
+             bool ok=GraphicsSettings.defaultRenderPipeline==pipe&&data.renderingMode==RenderingMode.ForwardPlus&&pipe.gpuResidentDrawerMode==GPUResidentDrawerMode.InstancedDrawing
+                 &&EditorGraphicsSettings.batchRendererGroupShaderStrippingMode==BatchRendererGroupStrippingMode.KeepAll&&data.rendererFeatures.OfType<SurfaceCacheGIRendererFeature>().Any()
+                 &&data.rendererFeatures.OfType<ScreenSpaceReflectionRendererFeature>().Any();
++#if VOLUMETRIC_FOG
++            ok&=data.rendererFeatures.OfType<VolumetricFogRendererFeature>().Any(f=>f.isActive);
++#endif
+             Debug.Log($"AMHERST setup {(ok?"Succeeded":"INCOMPLETE")}: {pipe.name}, {data.renderingMode}, drawer {pipe.gpuResidentDrawerMode}, variants {EditorGraphicsSettings.batchRendererGroupShaderStrippingMode}, buffers {EditorGraphicsSettings.defaultMeshBufferTarget}, features {string.Join(", ",data.rendererFeatures.Select(f=>f.GetType().Name))}");
+         }
+         static void Set(SerializedObject o,string name,Action<SerializedProperty> how){
