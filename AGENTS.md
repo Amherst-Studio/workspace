@@ -10,24 +10,30 @@ This repository ties the project together: world sources in `town/`, the browser
 | --- | --- | --- | --- |
 | Claude-Code | `agent/claude` | `claude-opus-5-6` | Primary architect, manager and reviewer: plans, splits work, sets contracts between files, reviews and lands. |
 | Claude-Code subagents | `agent/claude` | `claude-sonnet-5-6`, as the `builder` agent | Important work that uses a lot of tokens, inside the Claude-Code lane. |
-| Antigravity | `agent/antigravity` | `gemini-4-carbon-medium` (`-high` for hard jobs) | Usage-heavy work: bulk edits, wide reading, large generation jobs. |
-| Grok-Build | `agent/grok` | `grok-4.7` | Usage-heavy work, as above. |
+| Antigravity | `agent/antigravity` | `gemini-4-neon-high` | Usage-heavy work: bulk edits, wide reading, large generation jobs. |
+| Grok-Build | `agent/grok` | `grok-4.7`, `xhigh` effort | Self-contained jobs with checkable numbers, inside the limits below. |
 | Codex | `agent/codex` | `gpt-6.3-astra`, medium effort | Small, well-defined jobs: checks, targeted fixes, second opinions. Its allowance is tight. |
 
 **Spend Opus on judgement, not volume.** Opus plans, delegates and reviews. Before starting anything large, split it and hand the pieces out, many at once when they are independent:
 
-1. Bulk or read-heavy work goes to Antigravity or Grok-Build.
+1. Bulk or read-heavy work goes to Antigravity. Grok-Build takes what fits its limits.
 2. High-volume work where a mistake is costly goes to Sonnet.
 3. A small, sharp job goes to Codex at medium effort. When Codex has no usage left, Claude-Code claims the files it needs from the Codex lane and hands them to Sonnet.
 4. Opus keeps design, cross-lane changes and final review, and reads diffs and summaries rather than whole files.
+
+**Limits for Grok-Build.** Its data and economy work held up in review; its controls and street scenes did not.
+
+- **Yes:** self-contained systems and data whose results are numbers a script can check.
+- **No:** player input, physics, meshes and geometry, or anything judged by how it looks. Such work in its lane goes to Sonnet, which claims the files first.
+- Another agent writes or checks the tests for its work, and Opus or Sonnet reviews all of it before it is merged.
 
 The `builder` agent is defined in `.claude/agents/builder.md` with the exact model ID, because the plain `sonnet` shortcut can still mean an older version.
 
 Every hand-off names the files, the lane, what done looks like and the check to run. Two agents never get the same file. From a terminal:
 
 ```sh
-agy --model gemini-4-carbon-medium -p "<brief>"                          # in ../workspace-antigravity
-grok -m grok-4.7 -p "<brief>"                                            # in ../workspace-grok
+agy --model gemini-4-neon-high -p "<brief>"                          # in ../workspace-antigravity
+grok -m grok-4.7 --effort xhigh -p "<brief>"                                   # in ../workspace-grok
 codex exec -m gpt-6.3-astra -c model_reasoning_effort=medium "<brief>"   # in ../workspace-codex
 ```
 
