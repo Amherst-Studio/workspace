@@ -1,0 +1,443 @@
+diff --git a/Assets/Amherst/CarLamps.cs b/Assets/Amherst/CarLamps.cs
+index 83a8bfe..e6e2500 100644
+--- a/Assets/Amherst/CarLamps.cs
++++ b/Assets/Amherst/CarLamps.cs
+@@ -4,6 +4,7 @@ using UnityEngine;
+ using UnityEngine.InputSystem;
+ using UnityEngine.Rendering;
+ using static Amherst.WorldData;
++using static Amherst.StartupLighting;
+ using Debug=UnityEngine.Debug;
+ 
+ namespace Amherst {
+@@ -65,7 +66,7 @@ namespace Amherst {
+         int lampProbeCut;   // cost probe only: 0 everything, 1 no oncoming beam, 2 no beams at all, 3 nothing, 4 the player's beam plus an oncoming beam forced on
+         int lampMode,lampTurn;
+         bool lampTurnArmed,lampHeadOn,lampAutoNight,lampTailOn,lampBrakeOn,lampReverseOn;
+-        float lampBlinkFrom,lampBeamCandela,lampCookieMean=1;
++        float lampBlinkFrom,lampBeamCandela,lampCookieMean;
+         int lampTrafficDrawn,lampRealLights,lampPoolsDrawn,lampCulled;
+         long lampTicks;
+         int lampFrames;
+@@ -117,9 +118,10 @@ namespace Amherst {
+             lampPoolAhead=Pool(LampPoolCap,0);lampPoolAhead.shared=true;lampPoolTail=Pool(LampPoolCap,1);lampPoolBrake=Pool(LampPoolCap,1);lampPoolReverse=Pool(16,1);
+             // A lamp at bumper height needs r/h times more light on whatever faces it than on the road: mailboxes,
+             // posts and banks burnt out. Raised and capped, the road gets the same light and they get a few times less.
+-            softBeam=!Valley.Off("softbeam");
+-            if(softBeam)LampHeight=2.6f;
+-            lampCookie=LowBeamCookie(out lampBeamCandela);
++            bool softBeam=!Valley.Off("softbeam");
++            LampHeight=softBeam?SoftHeight:LowHeight;
++            var beam=softBeam?startupLighting.soft:startupLighting.low;
++            lampCookie=beam.cookie;lampBeamCandela=beam.peak;lampCookieMean=beam.mean;
+             lampPlayerBeam=MakeBeam("Player headlights",car,new Vector3(0,LampHeight,2.3f),60);
+             for(int i=0;i<lampBeams.Length;i++)lampBeams[i]=MakeBeam("Oncoming headlights "+i,null,Vector3.zero,32);
+             void Lens(int slot,System.Collections.Generic.Dictionary<int,Material> from,int key){
+@@ -137,9 +139,7 @@ namespace Amherst {
+             foreach(var l in lampLens)if(l.material)lenses++;
+             Debug.Log($"AMHERST light ready: player lenses {lenses}, fleet lamp shapes {lampFleetHead.Length}, player beam 1, oncoming beams {(lampOncoming?lampBeams.Length:0)}, cookie {lampCookie.width}px peak {lampBeamCandela:F0} cd");
+         }
+-        const float LampPitch=6,LampCone=84,LampFacingCap=6;
+-        float LampHeight=.68f;
+-        bool softBeam;
++        float LampHeight;
+         LampBeam MakeBeam(string name,Transform parent,Vector3 local,float range){
+             var go=new GameObject(name);
+             if(parent)go.transform.SetParent(parent,false);
+@@ -154,58 +154,6 @@ namespace Amherst {
+             light.intensity=0;light.enabled=false;
+             return new LampBeam{light=light};
+         }
+-        // The beam is designed on the road: for every direction of the cone, find where it meets flat ground,
+-        // decide how bright the road should be there, and store the candela that does it.
+-        Texture2D LowBeamCookie(out float peak){
+-            const int size=256;
+-            const float reach=26;
+-            var values=new float[size*size];
+-            float t=Mathf.Tan(LampCone*.5f*Mathf.Deg2Rad),cos=Mathf.Cos(LampPitch*Mathf.Deg2Rad),sin=Mathf.Sin(LampPitch*Mathf.Deg2Rad);
+-            peak=0;
+-            for(int j=0;j<size;j++)for(int i=0;i<size;i++){
+-                float u=((i+.5f)/size*2-1)*t,v=((j+.5f)/size*2-1)*t;
+-                var dir=new Vector3(u,v*cos-sin,v*sin+cos).normalized;
+-                float up=Mathf.Asin(Mathf.Clamp(dir.y,-1,1))*Mathf.Rad2Deg;
+-                float side=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
+-                float r=Mathf.Min(reach,dir.y<-.001f?LampHeight/-dir.y:reach);
+-                var flat=new Vector2(dir.x,dir.z);
+-                flat=flat.sqrMagnitude>1e-8f?flat.normalized:Vector2.up;
+-                float along=flat.y*r,across=flat.x*r;
+-                if(dir.y<-.001f&&LampHeight/-dir.y>reach){
+-                    // Beyond the reach of the peak the same ray keeps lighting farther road.
+-                    along=flat.y*LampHeight/-dir.y;across=flat.x*LampHeight/-dir.y;
+-                }
+-                float wide=2.4f+along*.17f;
+-                float off=(across-.4f)/wide;
+-                float road=Mathf.SmoothStep(0,1,(along-2)/7)*(along<12?1:Mathf.Pow(12/along,.9f))*(1-Mathf.SmoothStep(0,1,(along-42)/28))*Mathf.Exp(-off*off*1.1f);
+-                float candela=road*r*r*r/LampHeight;
+-                if(softBeam)candela*=Mathf.Min(1,LampFacingCap*LampHeight/Mathf.Max(r,.1f));
+-                // Soft low beam cutoff, kicked up a little toward the right kerb.
+-                float edge=-.35f+Mathf.SmoothStep(0,1,(side-1)/7)*1.7f;
+-                float below=1-Mathf.SmoothStep(0,1,(up-edge+.5f)/1.1f);
+-                float spill=420*(.68f/LampHeight)*Mathf.Exp(-side*side/900)*(1-Mathf.SmoothStep(0,1,(up-1)/9));
+-                candela=candela*below+spill*(1-below);
+-                values[j*size+i]=candela;
+-                if(candela>peak)peak=candela;
+-            }
+-            // What the whole cone gives, as a share of the peak.
+-            float sum=0,all=0;
+-            for(int j=0;j<size;j++)for(int i=0;i<size;i++){
+-                float u=((i+.5f)/size*2-1)*t,v=((j+.5f)/size*2-1)*t,q=u*u+v*v;
+-                if(q>t*t)continue;
+-                float w=Mathf.Pow(1+q,-1.5f);sum+=values[j*size+i]*w;all+=w;
+-            }
+-            lampCookieMean=sum/all/peak;
+-            var pixels=new Color[size*size];
+-            for(int i=0;i<pixels.Length;i++){
+-                int x=i%size,y=i/size;
+-                float a=x==0||y==0||x==size-1||y==size-1?0:values[i]/peak;
+-                pixels[i]=new Color(a,a,a,1);
+-            }
+-            var map=new Texture2D(size,size,TextureFormat.RGBAHalf,false,true){name="Low beam",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
+-            map.SetPixels(pixels);map.Apply(false,true);
+-            return map;
+-        }
+         // Road illuminance of the brightest part of the beam, in lux of this game's night (its moon is 450).
+         const float LampRoadLux=2300;
+ 
+@@ -214,7 +162,6 @@ namespace Amherst {
+             lampReady=false;
+             foreach(var batch in new[]{lampGlowHead,lampGlowTail,lampGlowBrake,lampGlowReverse,lampGlowAmber,lampPoolAhead,lampPoolTail,lampPoolBrake,lampPoolReverse})
+                 batch?.Release();
+-            if(lampCookie)Destroy(lampCookie);
+         }
+ 
+         // ---- every frame ----
+diff --git a/Assets/Amherst/DayCycle.cs b/Assets/Amherst/DayCycle.cs
+index 9bc2a4d..315b835 100644
+--- a/Assets/Amherst/DayCycle.cs
++++ b/Assets/Amherst/DayCycle.cs
+@@ -23,7 +23,7 @@ namespace Amherst
+         float dayHour=16.75f,dayRate,hourFrom,hourSpan,hourBlend=1;
+         Vector4 skyMix=new Vector4(1,0,0,0);      // fair, overcast, rain, valley fog
+         float dayRainSeen,sunElevation,dayExposure,dayNits=1,ambientClock,ambientDrift,climateClock;
+-        int faceNext=-1,townWeather=-1,starCount;
++        int faceNext=-1,townWeather=-1;
+         bool dayReady,daySnap=true,dayStarted,dayClearSeen,lampsOn,townLamps,skyDirty=true;
+         Vector3 townSun;
+ 
+@@ -69,9 +69,8 @@ namespace Amherst
+             faceBlock=new MaterialPropertyBlock();
+             starMaterial=new Material(starShader);
+             moonMaterial=new Material(starShader);moonMaterial.SetFloat("_Moon",1);
+-            starMesh=StarField(2600);
+-            moonMesh=SkyQuads("Amherst moon",1);
+-            MoonMesh();
++            starMesh=startupLighting.stars;
++            moonMesh=startupLighting.moon;
+             dayClearSeen=clearDay;
+             dayRate=Valley.Testing?0:HoursPerSecond;
+             Valley.ClockOwned=true;
+@@ -80,7 +79,7 @@ namespace Amherst
+         partial void LightStart(){
+             if(!dayReady)return;
+             dayStarted=true;dayClearSeen=clearDay;
+-            Debug.Log(FormattableString.Invariant($"AMHERST light ready: stars {starCount}, sky sources 3, cube {skyCube.width}, hour {dayHour:F2}"));
++            Debug.Log(FormattableString.Invariant($"AMHERST light ready: stars {starMesh.vertexCount/4}, sky sources 3, cube {skyCube.width}, hour {dayHour:F2}"));
+         }
+         partial void LightLoad(Valley.Store store){
+             if(!dayReady)return;
+@@ -120,8 +119,6 @@ namespace Amherst
+             if(skyBox!=null)Destroy(skyBox);
+             if(starMaterial!=null)Destroy(starMaterial);
+             if(moonMaterial!=null)Destroy(moonMaterial);
+-            if(starMesh!=null)Destroy(starMesh);
+-            if(moonMesh!=null)Destroy(moonMesh);
+             skyCommands?.Release();
+         }
+         void BlendHour(float goal){hourFrom=dayHour;hourSpan=Mathf.Repeat(goal-dayHour,24);hourBlend=0;}
+@@ -327,49 +324,7 @@ namespace Amherst
+         }
+ 
+         // ---- stars and moon ----
+-        const float SkyRadius=5200;
+-        static Mesh SkyQuads(string name,int count){
+-            var mesh=new Mesh{name=name};
+-            if(count*4>65000)mesh.indexFormat=IndexFormat.UInt32;
+-            return mesh;
+-        }
+-        Mesh StarField(int count){
+-            var mesh=SkyQuads("Amherst stars",count);
+-            var p=new Vector3[count*4];var uv=new Vector2[count*4];var size=new Vector2[count*4];
+-            var col=new Color[count*4];var index=new int[count*6];
+-            for(int i=0;i<count;i++){
+-                float y=Valley.Hash01(i,101)*2-1,a=Valley.Hash01(i,102)*Mathf.PI*2,r=Mathf.Sqrt(1-y*y);
+-                var dir=new Vector3(r*Mathf.Cos(a),y,r*Mathf.Sin(a));
+-                // Many faint, few bright.
+-                float m=Mathf.Pow(Valley.Hash01(i,103),7);
+-                float warmth=Valley.Hash01(i,104);
+-                var c=Color.Lerp(new Color(.72f,.82f,1),new Color(1,.86f,.66f),warmth)*(.09f+1.25f*m);
+-                c.a=1;
+-                float px=1.15f+1.3f*m;
+-                for(int k=0;k<4;k++){
+-                    int v=i*4+k;
+-                    p[v]=dir*SkyRadius;col[v]=c;size[v]=new Vector2(px,0);
+-                    uv[v]=new Vector2((k==1||k==2)?1:-1,k>=2?1:-1);
+-                }
+-                int t=i*6,b=i*4;
+-                index[t]=b;index[t+1]=b+1;index[t+2]=b+2;index[t+3]=b;index[t+4]=b+2;index[t+5]=b+3;
+-            }
+-            mesh.vertices=p;mesh.uv=uv;mesh.uv2=size;mesh.colors=col;mesh.triangles=index;
+-            mesh.bounds=new Bounds(Vector3.zero,Vector3.one*SkyRadius*2.1f);
+-            mesh.UploadMeshData(true);
+-            starCount=count;
+-            return mesh;
+-        }
+-        void MoonMesh(){
+-            var p=new Vector3[4];var uv=new Vector2[4];var size=new Vector2[4];var col=new Color[4];
+-            for(int k=0;k<4;k++){
+-                uv[k]=new Vector2((k==1||k==2)?1:-1,k>=2?1:-1);
+-                col[k]=new Color(1.05f,1.02f,.93f,1);size[k]=new Vector2(12*3.2f,0);
+-            }
+-            moonMesh.vertices=p;moonMesh.uv=uv;moonMesh.uv2=size;moonMesh.colors=col;
+-            moonMesh.triangles=new[]{0,1,2,0,2,3};
+-            moonMesh.bounds=new Bounds(Vector3.zero,Vector3.one*200);
+-        }
++        const float SkyRadius=StartupLighting.SkyRadius;
+         void DrawNightSky(){
+             if(lens==null)return;
+             float clear=skyMix.x*(1-Mathf.Clamp01(rain*3));
+diff --git a/Assets/Amherst/Homecoming.cs b/Assets/Amherst/Homecoming.cs
+index 897e682..5d058f1 100644
+--- a/Assets/Amherst/Homecoming.cs
++++ b/Assets/Amherst/Homecoming.cs
+@@ -52,7 +52,13 @@ namespace Amherst
+             public int visited,photos,goal,chapter,layer;
+             public bool mute,day;public int weather;
+         }
++        StartupLighting startupLighting;
+         IEnumerator Start(){
++            // Lighting hooks recover from exceptions. Missing build data must stop startup.
++            startupLighting=Resources.Load<StartupLighting>(StartupLighting.Resource);
++            string problem=StartupLighting.Problem(startupLighting);
++            if(problem!=null)enabled=false;
++            Require(problem==null,$"Missing or invalid {problem} in Resources/{StartupLighting.Resource}. Run Amherst/Bake startup lighting.");
+             testing=Array.IndexOf(Environment.GetCommandLineArgs(),"-amherstTest")>=0;
+             showStats=testing&&Array.IndexOf(Environment.GetCommandLineArgs(),"-timingOverlay")>=0;
+             Application.runInBackground=testing;
+diff --git a/Assets/Amherst/StartupLighting.cs b/Assets/Amherst/StartupLighting.cs
+new file mode 100644
+index 0000000..2c7ccfb
+--- /dev/null
++++ b/Assets/Amherst/StartupLighting.cs
+@@ -0,0 +1,34 @@
++using UnityEngine;
++
++namespace Amherst {
++    // The two cookies and their photometry must travel together.
++    public sealed class StartupLighting:ScriptableObject {
++        public const string Resource="TownLight/StartupLighting";
++        public const int StarCount=2600,CookieSize=256;
++        public const float SkyRadius=5200,LampPitch=6,LampCone=84;
++        public const float SoftHeight=2.6f,LowHeight=.68f;
++
++        [System.Serializable]
++        public struct Beam {
++            public Texture2D cookie;
++            public float peak,mean;
++
++            public bool Valid()=>cookie&&cookie.width==CookieSize&&cookie.height==CookieSize
++                &&peak>0&&peak<float.PositiveInfinity&&mean>0&&mean<=1;
++        }
++        public Beam soft,low;
++        public Mesh stars,moon;
++
++        static bool Quads(Mesh mesh,int count)=>mesh&&mesh.vertexCount==count*4
++            &&mesh.subMeshCount==1&&mesh.GetIndexCount(0)==count*6;
++
++        public static string Problem(StartupLighting data){
++            if(!data)return "asset";
++            if(!data.soft.Valid())return "soft beam cookie or intensity";
++            if(!data.low.Valid())return "low beam cookie or intensity";
++            if(!Quads(data.stars,StarCount))return "star mesh";
++            if(!Quads(data.moon,1))return "moon mesh";
++            return null;
++        }
++    }
++}
+diff --git a/Assets/Amherst/StartupLighting.cs.meta b/Assets/Amherst/StartupLighting.cs.meta
+new file mode 100644
+index 0000000..cd5fe34
+--- /dev/null
++++ b/Assets/Amherst/StartupLighting.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 99f82f8679764e80aac614758f6911c0
+diff --git a/Assets/Editor/BakeStartupLighting.cs b/Assets/Editor/BakeStartupLighting.cs
+new file mode 100644
+index 0000000..3ae3719
+--- /dev/null
++++ b/Assets/Editor/BakeStartupLighting.cs
+@@ -0,0 +1,133 @@
++using UnityEditor;
++using UnityEditor.Build;
++using UnityEngine;
++using UnityEngine.Rendering;
++using static Amherst.StartupLighting;
++
++namespace Amherst {
++    public static class BakeStartupLighting {
++        const string Path="Assets/Resources/"+Resource+".asset";
++
++        public static void Ensure(){
++            if(Problem(AssetDatabase.LoadAssetAtPath<StartupLighting>(Path))!=null)Bake();
++        }
++
++        [MenuItem("Amherst/Bake startup lighting")]
++        public static void Bake(){
++            // Keep CPU data until Unity has serialized the texture and mesh subassets.
++            var data=ScriptableObject.CreateInstance<StartupLighting>();
++            AssetDatabase.CreateAsset(data,Path);
++            data.soft=LowBeamCookie(true);
++            data.low=LowBeamCookie(false);
++            data.stars=StarField(StarCount);
++            data.moon=MoonMesh();
++            AssetDatabase.AddObjectToAsset(data.soft.cookie,data);
++            AssetDatabase.AddObjectToAsset(data.low.cookie,data);
++            AssetDatabase.AddObjectToAsset(data.stars,data);
++            AssetDatabase.AddObjectToAsset(data.moon,data);
++            EditorUtility.SetDirty(data);
++            AssetDatabase.SaveAssets();
++            AssetDatabase.ImportAsset(Path,ImportAssetOptions.ForceUpdate);
++            string problem=Problem(AssetDatabase.LoadAssetAtPath<StartupLighting>(Path));
++            if(problem!=null)throw new BuildFailedException($"Missing or invalid {problem} in {Path}");
++        }
++
++        // The beam is designed on the road: for every direction of the cone, find where it meets flat ground,
++        // decide how bright the road should be there, and store the candela that does it.
++        static Beam LowBeamCookie(bool softBeam){
++            const int size=CookieSize;
++            const float LampFacingCap=6;
++            float LampHeight=softBeam?SoftHeight:LowHeight;
++            const float reach=26;
++            var values=new float[size*size];
++            float t=Mathf.Tan(LampCone*.5f*Mathf.Deg2Rad),cos=Mathf.Cos(LampPitch*Mathf.Deg2Rad),sin=Mathf.Sin(LampPitch*Mathf.Deg2Rad);
++            float peak=0;
++            for(int j=0;j<size;j++)for(int i=0;i<size;i++){
++                float u=((i+.5f)/size*2-1)*t,v=((j+.5f)/size*2-1)*t;
++                var dir=new Vector3(u,v*cos-sin,v*sin+cos).normalized;
++                float up=Mathf.Asin(Mathf.Clamp(dir.y,-1,1))*Mathf.Rad2Deg;
++                float side=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
++                float r=Mathf.Min(reach,dir.y<-.001f?LampHeight/-dir.y:reach);
++                var flat=new Vector2(dir.x,dir.z);
++                flat=flat.sqrMagnitude>1e-8f?flat.normalized:Vector2.up;
++                float along=flat.y*r,across=flat.x*r;
++                if(dir.y<-.001f&&LampHeight/-dir.y>reach){
++                    // Beyond the reach of the peak the same ray keeps lighting farther road.
++                    along=flat.y*LampHeight/-dir.y;across=flat.x*LampHeight/-dir.y;
++                }
++                float wide=2.4f+along*.17f;
++                float off=(across-.4f)/wide;
++                float road=Mathf.SmoothStep(0,1,(along-2)/7)*(along<12?1:Mathf.Pow(12/along,.9f))*(1-Mathf.SmoothStep(0,1,(along-42)/28))*Mathf.Exp(-off*off*1.1f);
++                float candela=road*r*r*r/LampHeight;
++                if(softBeam)candela*=Mathf.Min(1,LampFacingCap*LampHeight/Mathf.Max(r,.1f));
++                // Soft low beam cutoff, kicked up a little toward the right kerb.
++                float edge=-.35f+Mathf.SmoothStep(0,1,(side-1)/7)*1.7f;
++                float below=1-Mathf.SmoothStep(0,1,(up-edge+.5f)/1.1f);
++                float spill=420*(.68f/LampHeight)*Mathf.Exp(-side*side/900)*(1-Mathf.SmoothStep(0,1,(up-1)/9));
++                candela=candela*below+spill*(1-below);
++                values[j*size+i]=candela;
++                if(candela>peak)peak=candela;
++            }
++            // What the whole cone gives, as a share of the peak.
++            float sum=0,all=0;
++            for(int j=0;j<size;j++)for(int i=0;i<size;i++){
++                float u=((i+.5f)/size*2-1)*t,v=((j+.5f)/size*2-1)*t,q=u*u+v*v;
++                if(q>t*t)continue;
++                float w=Mathf.Pow(1+q,-1.5f);sum+=values[j*size+i]*w;all+=w;
++            }
++            float mean=sum/all/peak;
++            var pixels=new Color[size*size];
++            for(int i=0;i<pixels.Length;i++){
++                int x=i%size,y=i/size;
++                float a=x==0||y==0||x==size-1||y==size-1?0:values[i]/peak;
++                pixels[i]=new Color(a,a,a,1);
++            }
++            var map=new Texture2D(size,size,TextureFormat.RGBAHalf,false,true){name=softBeam?"Soft beam":"Low beam",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
++            map.SetPixels(pixels);map.Apply(false,false);
++            return new Beam{cookie=map,peak=peak,mean=mean};
++        }
++
++        static Mesh SkyQuads(string name,int count){
++            var mesh=new Mesh{name=name};
++            if(count*4>65000)mesh.indexFormat=IndexFormat.UInt32;
++            return mesh;
++        }
++        static Mesh StarField(int count){
++            var mesh=SkyQuads("Amherst stars",count);
++            var p=new Vector3[count*4];var uv=new Vector2[count*4];var size=new Vector2[count*4];
++            var col=new Color[count*4];var index=new int[count*6];
++            for(int i=0;i<count;i++){
++                float y=Valley.Hash01(i,101)*2-1,a=Valley.Hash01(i,102)*Mathf.PI*2,r=Mathf.Sqrt(1-y*y);
++                var dir=new Vector3(r*Mathf.Cos(a),y,r*Mathf.Sin(a));
++                // Many faint, few bright.
++                float m=Mathf.Pow(Valley.Hash01(i,103),7);
++                float warmth=Valley.Hash01(i,104);
++                var c=Color.Lerp(new Color(.72f,.82f,1),new Color(1,.86f,.66f),warmth)*(.09f+1.25f*m);
++                c.a=1;
++                float px=1.15f+1.3f*m;
++                for(int k=0;k<4;k++){
++                    int v=i*4+k;
++                    p[v]=dir*SkyRadius;col[v]=c;size[v]=new Vector2(px,0);
++                    uv[v]=new Vector2((k==1||k==2)?1:-1,k>=2?1:-1);
++                }
++                int t=i*6,b=i*4;
++                index[t]=b;index[t+1]=b+1;index[t+2]=b+2;index[t+3]=b;index[t+4]=b+2;index[t+5]=b+3;
++            }
++            mesh.vertices=p;mesh.uv=uv;mesh.uv2=size;mesh.colors=col;mesh.triangles=index;
++            mesh.bounds=new Bounds(Vector3.zero,Vector3.one*SkyRadius*2.1f);
++            return mesh;
++        }
++        static Mesh MoonMesh(){
++            var moonMesh=SkyQuads("Amherst moon",1);
++            var p=new Vector3[4];var uv=new Vector2[4];var size=new Vector2[4];var col=new Color[4];
++            for(int k=0;k<4;k++){
++                uv[k]=new Vector2((k==1||k==2)?1:-1,k>=2?1:-1);
++                col[k]=new Color(1.05f,1.02f,.93f,1);size[k]=new Vector2(12*3.2f,0);
++            }
++            moonMesh.vertices=p;moonMesh.uv=uv;moonMesh.uv2=size;moonMesh.colors=col;
++            moonMesh.triangles=new[]{0,1,2,0,2,3};
++            moonMesh.bounds=new Bounds(Vector3.zero,Vector3.one*200);
++            return moonMesh;
++        }
++    }
++}
+diff --git a/Assets/Editor/BakeStartupLighting.cs.meta b/Assets/Editor/BakeStartupLighting.cs.meta
+new file mode 100644
+index 0000000..b7a8676
+--- /dev/null
++++ b/Assets/Editor/BakeStartupLighting.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: b12b779c7f9a4f369b798cce195efc04
+diff --git a/Assets/Editor/BuildAmherst.cs b/Assets/Editor/BuildAmherst.cs
+index 0d39619..42e8e09 100644
+--- a/Assets/Editor/BuildAmherst.cs
++++ b/Assets/Editor/BuildAmherst.cs
+@@ -6,8 +6,8 @@ using UnityEditor.Build;
+ using UnityEditor.Build.Reporting;
+ using UnityEngine;
+ 
+-// Builds the game on URP. The materials in Resources are finished assets; nothing is made here except the project settings
+-// and the light scene, which are both safe to repeat. Converted town cells go into the build as scenes of their own.
++// Builds the game on URP. The materials in Resources are finished assets; the editor prepares startup lighting, project settings
++// and the light scene. Converted town cells go into the build as scenes of their own.
+ public static class BuildAmherst {
+     const string MainScene="Assets/Amherst.unity";
+     [MenuItem("Amherst/Build for Apple Silicon")]
+@@ -24,6 +24,7 @@ public static class BuildAmherst {
+     }
+     static void Ready(){
+         Amherst.Town.UrpSetup.Apply();
++        Amherst.BakeStartupLighting.Ensure();
+         if(!File.Exists("Assets/Town/Light/Light.unity"))Amherst.Town.LightSetup.Apply();
+         PlayerSettings.defaultScreenWidth=1920;PlayerSettings.defaultScreenHeight=1080;PlayerSettings.enableFrameTimingStats=true;
+         EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(MainScene,true)};
