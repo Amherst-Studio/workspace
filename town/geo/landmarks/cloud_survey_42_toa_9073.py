@@ -10,9 +10,9 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cloud_common import tile
-from cloud_downtown_route9_common import Body, stand
-from old_campus_common import W, bx
+from cloud_common import runs, side, tile
+from cloud_downtown_route9_common import Body, profile, roof, upwall
+from old_campus_common import W, bx, face
 
 NAME = "cloud_survey_42_toa_9073"
 IDS = ["toa-9073"]
@@ -71,7 +71,42 @@ def build(record, lod, mesh, pieces):
         return dict(color=BLOCK if north else "#a79f90", slot="block", ops=openings,
                     base=(.29, "concrete", "#9d9a90"), extra=details if length > 8 else None)
 
-    stand(mesh, zones, lod, -.66, facade)
+    bodies = [zone["o"]["bodies"][0] for zone in zones]
+    for zone, neighbor, a, b in runs(zones):
+        if neighbor is None:
+            continue
+        length = ((b[0]-a[0])**2+(b[1]-a[1])**2)**.5
+        nx, ny = (b[1]-a[1])*.05/length, (a[0]-b[0])*.05/length
+        top = profile(zone["o"]["bodies"], a, b, -.015)
+        bottom = profile(neighbor["o"]["bodies"],
+                         (a[0]+nx,a[1]+ny), (b[0]+nx,b[1]+ny), -.024)
+        if bottom and min(z for run in bottom for _,z in run) > 2:
+            face(mesh, a, b, lambda f, l: upwall(f, bottom, top, BLOCK, [], lod, "block"))
+    # Build each exterior wall once, even where the higher roof meets it.
+    ring = record["ring"]
+    for start, end in zip(ring, ring[1:] + ring[:1]):
+        dx, dy = end[0]-start[0], end[1]-start[1]
+        cuts = [0., 1.]
+        for coordinate, delta, at in ((start[0], dx, 3.0), (start[1], dy, 2.8)):
+            if abs(delta) > .001:
+                fraction = (at-coordinate)/delta
+                if .006 < fraction < .994:
+                    cuts.append(fraction)
+        cuts.sort()
+        for left, right in zip(cuts, cuts[1:]):
+            a = (start[0]+dx*left, start[1]+dy*left)
+            b = (start[0]+dx*right, start[1]+dy*right)
+            crown = profile(bodies, a, b, -.02)
+
+            def wall(f, length):
+                opts = facade(None, None, length, side(a,b), a, b)
+                openings = upwall(f, [[(0, -.66), (length, -.66)]], crown,
+                                  opts["color"], opts["ops"], lod, opts["slot"], opts["base"])
+                if opts["extra"]:
+                    opts["extra"](f, length, openings)
+
+            face(mesh, a, b, wall)
+    roof(mesh, bodies, lod)
     for x, y, w, d, z in [(-10.4, -2.2, .85, .60, 5.58), (-5.8, 6.3, 1.10, .80, 6.38),
                           (11.1, -5.0, 1.15, .78, 5.19), (9.9, -4.1, .44, .54, 5.22)]:
         mesh.box(x-w/2, x+w/2, y-d/2, y+d/2, z-.08, z+.48, "metal", "#9b9a90")
