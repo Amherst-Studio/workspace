@@ -260,7 +260,7 @@ def lun(m,p0,p1):
         R=r+.18;O=[(x+R*math.cos(math.pi*i/n),z0+R*math.sin(math.pi*i/n)) for i in range(n+1)]
         for i in range(n):
             (ax,za),(bx_,zb)=O[i],O[i+1]
-            f.poly([(ax,-.14,za),(bx_,-.14,zb),(bx_,(zb-z0)/SL+.12,zb),(ax,(za-z0)/SL+.12,za)],'roof_slate',SLATE2)
+            f.poly([(ax,-.14,za),(bx_,-.14,zb),(bx_,(zb-z0)/SL+.12,zb),(ax,(za-z0)/SL+.12,za)][::-1],'roof_slate',SLATE2)
             P=lambda k:(x+r*math.cos(math.pi*k/n),z0+r*math.sin(math.pi*k/n))
             f.poly([(O[i+1][0],-.14,O[i+1][1]),(O[i][0],-.14,O[i][1]),(P(i)[0],-.14,P(i)[1]),(P(i+1)[0],-.14,P(i+1)[1])],'paint',CREAM)
     face(m,a,b,fn)

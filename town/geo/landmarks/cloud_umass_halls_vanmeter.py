@@ -286,7 +286,7 @@ def dormer_lunette(m,u,side,sl):
         R=r+.22;O=[(x+R*math.cos(math.pi*i/n),z0+R*math.sin(math.pi*i/n)) for i in range(n+1)]
         for i in range(n):
             (a,za),(b,zb)=O[i],O[i+1];ya=(za-z0)/sl+.15;yb=(zb-z0)/sl+.15
-            f.poly([(a,-.14,za),(b,-.14,zb),(b,yb,zb),(a,ya,za)],'roof_slate',SLATE2)
+            f.poly([(a,-.14,za),(b,-.14,zb),(b,yb,zb),(a,ya,za)][::-1],'roof_slate',SLATE2)
             f.poly([(O[i][0],-.14,O[i][1]),(P[i][0],-.14,P[i][1]),(P[i+1][0],-.14,P[i+1][1]),(O[i+1][0],-.14,O[i+1][1])][::-1],'paint',CREAM)
     face(m,p0,p1,fn)
 

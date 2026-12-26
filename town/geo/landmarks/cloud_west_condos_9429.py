@@ -68,7 +68,7 @@ def west_block(m, lod):
     wins = [(x+4.3-.42, x+4.3+.42, z, z+1.2) for x, z in ((5.6, 4.6), (-2.5, 3.7), (-2.5, 1.1), (2.0, 7.3))]
     done(m, wall(m, (-4.3, YW), (7.2, YW), -1.1, top, C, lod, wins=wins, k=25))
     # east side: past the row's back wall, and the gable standing above the main roof
-    done(m, wall(m, (7.2, YE), (6.1, YE), -.85, [(0, ZB(7.2)-.05), (1.1, ZB(6.1)-.05)], C, lod, k=26))
+    done(m, wall(m, (7.2, YE), (5.1, YE), -.85, [(0, ZB(7.2)-.05), (1.1, ZB(6.1)-.05), (1.1, 9.2-.75*6.1), (2.1, 9.2-.75*5.1)], C, lod, k=26))
     g = [(0., YE, 9.2), (6.1, YE, 9.2-.75*6.1), (6.1, YE, ZB(6.1)-.05), (2.0, YE, ZB(2.0)-.05)]
     m.poly(g[::-1], 'clapboard', C['wall'])
     # roof

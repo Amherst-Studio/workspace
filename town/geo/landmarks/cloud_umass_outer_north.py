@@ -52,6 +52,10 @@ B={'toa-3587':dict(a=23.2,lift=0.,foot=-1.2,
 
 def tri(m,p,slot,c):m.poly(p,slot,c)
 
+def up(m,p,slot,c):
+    """A roof plane that faces up whatever the order of its corners: the game does not draw the back of a surface."""
+    n=sum(p[i][0]*p[(i+1)%len(p)][1]-p[(i+1)%len(p)][0]*p[i][1] for i in range(len(p)));m.poly(p if n>0 else p[::-1],slot,c)
+
 def gable(f,x,big,lod,end=0):
     """Wall gable centred at x: front, two roof planes and the rake boards. end: -1/+1 leaves out the outer plane at a wing end."""
     zr,ze,hw=BG if big else SM;pr=.25 if big else 0;ov=.3;w=hw+(.0 if big else .22);z0=ze-(0 if big else .22*(zr-ze)/hw)
@@ -139,7 +143,7 @@ def shape(m,b,K,lod):
             if not w:return
             a,c=w[1];e0,e1=(at(a) if abs(a)>1 else 0),(at(c) if abs(c)>1 else L)
             s0,s1=e0+(D*(1 if a==1 else -1) if abs(a)==1 else 0),e1-(D*(1 if c==1 else -1) if abs(c)==1 else 0)
-            f.poly([(e0,0,EV),(e1,0,EV),(s1,D,TOP),(s0,D,TOP)],'roof_asphalt',ROOF)
+            f.poly([(e0,0,EV),(e1,0,EV),(s1,D,TOP)]+([(e0+2.32,D,TOP),(e0,(15.0-EV)/1.72,15.0)] if a==0 else [(s0,D,TOP)]),'roof_asphalt',ROOF)
             t=e0 if abs(a)<=1 else e0                          # eaves and gutter between the gables
             cut=sorted((x-(BG if big else SM)[2]-(0 if big else .2),x+(BG if big else SM)[2]+(0 if big else .2)) for x,big in G_)
             for x0,x1 in cut+[(e1+(.4 if c==1 else 0),1e3)]:
@@ -196,22 +200,22 @@ def shape(m,b,K,lod):
     else:cheek([(0,EV),(d,EV),(d,zs(d))],False);cheek([(d,zs(d)),(d+2.32,zs(d+2.32)),(d+2.32,TOP),(d,15.0)],True)
     i=K['door'];(a0,a1),(b0,b1)=R[i],R[(i+1)%n];ux=1 if b0>a0 else -1;ny=-ux;L=abs(b0-a0)          # shoulder roof over the entrance
     X=lambda x,d,z:(a0+ux*x,a1-ny*d,z);e0,e1=0,L+.25
-    m.poly([X(e0,-.3,14.5),X(e1,-.3,14.5),X(e1,2.32,18.95),X(e0,2.32,18.95)],'roof_asphalt',ROOF2)
+    up(m,[X(e0,-.3,14.5),X(e1,-.3,14.5),X(e1,2.32,18.95),X(e0,2.32,18.95)],'roof_asphalt',ROOF2)
     if not lod:m.poly([X(e0,-.3,14.26),X(e1,-.3,14.26),X(e1,-.3,14.5),X(e0,-.3,14.5)],'wood',FR);m.poly([X(e0,0,14.26),X(e1,0,14.26),X(e1,-.3,14.26),X(e0,-.3,14.26)],'wood',FR)
     # ---- wing ends: the end slope, and the block that stands in front of it
     for p,r,(nx,ny) in K['ends']:
         L=math.dist(p,r);ux,uy=(r[0]-p[0])/L,(r[1]-p[1])/L;X=lambda s,d,z:(p[0]+ux*s-nx*d,p[1]+uy*s-ny*d,z)
         # s along the end wall, d inwards. The shoulders reach to the long walls.
         Rn=[q for q in R if abs((q[0]-p[0])*nx+(q[1]-p[1])*ny)<.01];S=[(q[0]-p[0])*ux+(q[1]-p[1])*uy for q in Rn];s0,s1=min(S)-.25,max(S)+.25
-        m.poly([X(s0,-.3,14.5),X(s1,-.3,14.5),X(s1,2.32,18.95),X(s0,2.32,18.95)],'roof_asphalt',ROOF2)
+        up(m,[X(s0,-.3,14.5),X(s1,-.3,14.5),X(s1,2.32,18.95),X(s0,2.32,18.95)],'roof_asphalt',ROOF2)
         if not lod:
             for a_,b_ in ((s0,0),(L,s1)):
                 m.poly([X(a_,-.3,14.26),X(b_,-.3,14.26),X(b_,-.3,14.5),X(a_,-.3,14.5)],'wood',FR);m.poly([X(a_,0,14.26),X(b_,0,14.26),X(b_,-.3,14.26),X(a_,-.3,14.26)],'wood',FR)
         dp=max(abs((q[0]-p[0])*nx+(q[1]-p[1])*ny) for q in R if -.1<(q[0]-p[0])*ux+(q[1]-p[1])*uy<L+.1 and (q[0]-p[0])*nx+(q[1]-p[1])*ny>.5 and math.dist(q,p)<12);h=L/2;y=1.52;e=2.32
-        m.poly([X(-.12,-dp,14.76),X(h-y,-dp,18.96),X(h-y,e,18.96),X(-.12,e,14.76)][::-1],'roof_asphalt',ROOF)
-        m.poly([X(L+.12,-dp,14.76),X(h+y,-dp,18.96),X(h+y,e,18.96),X(L+.12,e,14.76)],'roof_asphalt',ROOF)
-        m.poly([X(h-y,-dp,18.96),X(h,-dp+1.9,18.96),X(h+y,-dp,18.96),X(h+y,e,18.96),X(h-y,e,18.96)],'roof_membrane','#8a8b88')
-        m.poly([X(h-y,-dp,18.96),X(h,-dp,17.02),X(h,-dp+1.9,18.96)],'roof_asphalt',ROOF2);m.poly([X(h+y,-dp,18.96),X(h,-dp+1.9,18.96),X(h,-dp,17.02)],'roof_asphalt',ROOF2)
+        up(m,[X(-.12,-dp,14.76),X(h-y,-dp,18.96),X(h-y,e,18.96),X(-.12,e,14.76)],'roof_asphalt',ROOF)
+        up(m,[X(L+.12,-dp,14.76),X(h+y,-dp,18.96),X(h+y,e,18.96),X(L+.12,e,14.76)],'roof_asphalt',ROOF)
+        up(m,[X(h-y,-dp,18.96),X(h,-dp+1.9,18.96),X(h+y,-dp,18.96),X(h+y,e,18.96),X(h-y,e,18.96)],'roof_membrane','#8a8b88')
+        up(m,[X(h-y,-dp,18.96),X(h,-dp,17.02),X(h,-dp+1.9,18.96)],'roof_asphalt',ROOF2);up(m,[X(h+y,-dp,18.96),X(h,-dp+1.9,18.96),X(h,-dp,17.02)],'roof_asphalt',ROOF2)
     # ---- entrance canopy
     u0,u1,v0,v1,z=K['porch'];m.box(u0,u1,v0,v1,z-.35,z,'metal_panel',FR,'');s=1 if v1>22 else -1;vo=v1-.35 if s>0 else v0+.35;vi=v0 if s>0 else v1
     if not lod:

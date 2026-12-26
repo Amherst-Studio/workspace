@@ -34,7 +34,7 @@ def roof(m,s,lod):
     h=(V1-V0)/2;vm=(V0+V1)/2;zr=E+h*K;zc=E+(UR-UC)*K;a,b=U0+h,U1-h
     P([(U1,V1,E),(U0,V1,E),(a,vm,zr),(b,vm,zr)],ROOF);P([(U0,V0,E),(U1,V0,E),(b,vm,zr),(a,vm,zr)],ROOF)
     P([(U0,V1,E),(U0,V0,E),(a,vm,zr)],ROOF2);P([(U1,V0,E),(U1,V1,E),(b,vm,zr)],ROOF2)
-    k=(zc-zr)/K;P([(UR-k,vm,zr),(UR+k*1.005,vm,zr),(UR,vm-k,zc)][::1],ROOF)
+    k=(zc-zr)/K;P([(UR-k,vm,zr),(UR+k*1.005,vm,zr),(UR,vm-k,zc)][::-1],ROOF)
     for u0,u1,v,z0 in ((U0,UC,V0,E-.28),(0,14.9,V0,11.3),(14.9,U1,V0,E-.28)):P([(u0,v,z0),(u1,v,z0),(u1,v,E),(u0,v,E)],TRIM,'wood')
     P([(U1,V1,E-.28),(U0,V1,E-.28),(U0,V1,E),(U1,V1,E)],TRIM,'wood');P([(U0,V1,E-.28),(U0,V0,E-.28),(U0,V0,E),(U0,V1,E)],TRIM,'wood');P([(U1,V0,E-.28),(U1,V1,E-.28),(U1,V1,E),(U1,V0,E)],TRIM,'wood')
     if lod:return

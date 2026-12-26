@@ -150,7 +150,8 @@ def done(m, F):
 
 # ------------------------------------------------------------ roofs and odds
 def slab(m, P, color, lod, t=.11, slot='roof_asphalt', edge=None, hide=None):
-    """A roof plane, corners counter-clockwise from above, with underside and edge."""
+    """A roof plane with underside and edge; the shingles face up whatever the order of the corners (the game does not draw backs)."""
+    if sum(P[i][0]*P[(i+1) % len(P)][1]-P[(i+1) % len(P)][0]*P[i][1] for i in range(len(P))) < 0: P = P[::-1]
     m.poly(P, slot, color)
     if lod: return
     Q = [(x, y, z-t) for x, y, z in P]
@@ -169,8 +170,8 @@ def beam(m, a, b, w, h, color, slot='paint'):
     c = [u*w/2+v*h/2, -u*w/2+v*h/2, -u*w/2-v*h/2, u*w/2-v*h/2]
     for i in range(4):
         j = (i+1) % 4
-        m.poly([a+c[i], a+c[j], b+c[j], b+c[i]], slot, color)
-    m.poly([a+q for q in c[::-1]], slot, color); m.poly([b+q for q in c], slot, color)
+        m.poly([a+c[j], a+c[i], b+c[i], b+c[j]], slot, color)
+    m.poly([a+q for q in c], slot, color); m.poly([b+q for q in c[::-1]], slot, color)
 
 def shrub(m, x, y, z, r, color):
     m.lathe([(r*.75, z-.05), (r, z+r*.55), (r*.7, z+r*1.1), (0, z+r*1.35)], 7, (x, y), 'paint', color, False)
@@ -496,7 +497,7 @@ def garage(m, lod, G, C):
         F = wall(g, p0, p1, gr-.6, T, C, lod, wins=wins, k=3+end)
         done(g, F)
         if not lod:
-            x_ = x-.285 if end == 0 else x+.285
+            x_ = x-.3 if end == 0 else x+.3
             for t, z in ((-.3, zf-(zr-zf)/rt*.3), (D+.3, zb-(zr-zb)/(D-rt)*.3)):
                 beam(g, (x_, t, z-.04), (x_, rt, zr-.04), .07, .17, C['trim'])
             for t, z in ((0, zf), (D, zb)):
@@ -560,7 +561,7 @@ def end_piece(m, lod, C, x, y, xr, zr, ze, g, bay=None):
         o = e+(.28 if e > xr else -.28)
         roof4(m, [(o, ya, Z(o, e)), (o, yb+s*.3, Z(o, e)), (xr, yb+s*.3, zr), (xr, ya, zr)], C, lod)
         if not lod:
-            beam(m, (o, yb+s*.285, Z(o, e)-.07), (xr, yb+s*.285, zr-.07), .07, .17, C['trim'])
+            beam(m, (o, yb+s*.3, Z(o, e)-.07), (xr, yb+s*.3, zr-.07), .07, .17, C['trim'])
     if bay:
         b0, b1, d = bay; yc = yb+s*d; z1, z0 = ze+.62, ze+.12
         p0, p1 = ((b1, yc), (b0, yc)) if s > 0 else ((b0, yc), (b1, yc))

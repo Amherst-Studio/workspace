@@ -166,7 +166,7 @@ def hall(m,lod):
         if lod:return
         bx(f,.4,L-.4,.13,2.4,3.0,3.2,STEEL,'metal','b');bx(f,.0,L,0,7.4,-1.0,.1,'#b5b1a6','concrete','bd')
         for x in (1.0,L-1.0):lamp(f,x,1.9);bench(f,x+(.2 if x<4 else -.2),5.2,.1)
-    face(m,a,b,entry);m.box(a[0]-.0,b[0],NB-.9,NB,16.6,16.95,'metal',STEEL,'')
+    face(m,a,b,entry);m.poly([(C0+inner+.2,NB+.05,11.1),(C0-inner-.2,NB+.05,11.1),(C0-inner-.2,NB+.05,16.6),(C0+inner+.2,NB+.05,16.6)],'metal_panel',PAN);m.box(a[0]-.0,b[0],NB-.9,NB,16.6,16.95,'metal',STEEL,'')
     for zz in (9.1,):                                          # tie beams across the court, seen in the scan
         for v in (VS+.3,-33.2):m.box(C0-4.0,C0+4.0,v-.15,v+.15,zz-.4,zz,'metal',STEEL,'lr')
     # --- the slot: deck, clerestory walls, ducts, walkway, units
@@ -247,7 +247,7 @@ def yard(m,lod):
                 if i==2:rollup(f,L*.5,4.2,-.45,2.9,'#7c8486')
                 if i==gate:q(f,L*.3-.5,L*.3+.5,-.1,2.1,.05,'#5b6467','metal');lamp(f,L*.3+1,2.2)
             face(m,R[i],R[(i+1)%4],fn);
-            p,r=R[i],R[(i+1)%4];face(m,r,p,lambda f,L:q(f,.25,L-.25,-.2,3.2,-.25,shade(BASE,.88),'concrete'))
+            p,r=R[i],R[(i+1)%4];face(m,r,p,lambda f,L:q(f,.25,L-.25,-.2,3.2,.25,shade(BASE,.88),'concrete'))
             beam(m,(*p,3.35),(*r,3.35),.5,.16,'concrete',shade(BASE,1.05),'')
         m.poly([(a,c,.12),(b,c,.12),(b,d,.12),(a,d,.12)],'concrete',shade(BASE,.85))
         for v in (-8.6,2.2) if lod else (-8.6,2.2):

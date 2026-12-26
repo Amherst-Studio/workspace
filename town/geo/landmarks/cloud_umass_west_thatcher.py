@@ -98,7 +98,7 @@ def portico(f,x,zd,gz,lod,columns=True):
         bx(f,x+s*.78-.09,x+s*.78+.09,0,.05,zd,zt-.1,CREAM2,'paint','b')
     bx(f,x-1.45,x+1.45,0,1.14,zt,zt+.3,CREAM,'paint','b');bx(f,x-1.56,x+1.56,0,1.26,zt+.3,zt+.42,CREAM2,'paint','b')
     n=8;A=[(x+1.3*math.cos(math.pi*(1-i/n)),zt+.42+.7*math.sin(math.pi*(1-i/n))) for i in range(n+1)]
-    f.poly([(a,-1.16,b) for a,b in A],'paint',CREAM)
+    f.poly([(a,-1.16,b) for a,b in A][::-1],'paint',CREAM)
     for (a,za),(b,zb) in zip(A,A[1:]):f.poly([(a,-1.26,za+.07),(b,-1.26,zb+.07),(b,0,zb+.07),(a,0,za+.07)],'roof_seam',LEAD)
     for (a,za),(b,zb) in zip(A,A[1:]):f.poly([(a,-1.26,za-.02),(b,-1.26,zb-.02),(b,-1.26,zb+.07),(a,-1.26,za+.07)],'paint',CREAM2)
     door_set(f,x,zd)
@@ -173,7 +173,8 @@ def end_wall(m,lod,g,sign,fancy,door_ground):
     def extra(f,L,gz):
         # gable above the eaves: slopes, then the parapet between the chimneys
         P=[(0,ZW),(L,ZW),(c+UB,ZB),(c+UB,14.55),(c-UB,14.55),(c-UB,ZB)]
-        f.poly([(x,0,z) for x,z in P],'brick',BRICK)
+        f.poly([(x,0,z) for x,z in P],'brick',BRICK);f.poly([(x,.3,z) for x,z in P][::-1],'brick',BRICK)      # and its back above the roof
+        f.poly([(c-UB,0,14.55),(c+UB,0,14.55),(c+UB,.3,14.55),(c-UB,.3,14.55)],'stone',STONE)
         flat=[W(c,9.98,11.6,1.0)]
         for o in flat:                                              # the attic window sits on the gable face
             q(f,o['x0'],o['x1'],o['z0'],o['z1'],.004,'#2b3940','glass')

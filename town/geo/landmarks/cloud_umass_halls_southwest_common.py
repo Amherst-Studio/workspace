@@ -223,7 +223,7 @@ def lower(f, L, c, gf, lod, levels, sdoor=None):
         for x, s in ((x0, -1), (x1, 1)):
             if 0 < x < L:
                 pts = [(x, -.02, g), (x, .3, g), (x, .3, h), (x, -.02, h)]
-                f.poly(pts[::-1] if s > 0 else pts, 'concrete', CONC2)
+                f.poly(pts if s > 0 else pts[::-1], 'concrete', CONC2)
     for k in range(n):
         a, b = k * p + .22, (k + 1) * p - .22
         if k == 0:
