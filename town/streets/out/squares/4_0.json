@@ -1,0 +1,29 @@
+{
+"about": {
+"square": [
+4000.0,
+0.0,
+5000.0,
+1000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"North Valley Road","type":1,"side":"right","p":[4449.2,898.7,4461.59,894.72,4478.41,892.24,4492.44,892.09,4508.46,892.89,4533.38,895.53,4540.38,895.89,4555.4,895.65,4573.19,893.24,4582.79,890.59,4593.78,885.98,4613.72,872.76,4630.14,859.82],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"North Valley Road","type":1,"side":"left","p":[4449.2,898.7,4461.59,894.72,4478.41,892.24,4492.44,892.09,4508.46,892.89,4533.38,895.53,4540.38,895.89,4555.4,895.65,4573.19,893.24,4582.79,890.59,4593.78,885.98,4613.72,872.76,4630.14,859.82],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

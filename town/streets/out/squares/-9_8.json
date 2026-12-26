@@ -1,0 +1,47 @@
+{
+"about": {
+"square": [
+-9000.0,
+8000.0,
+-8000.0,
+9000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Valley Street","type":1,"side":"right","p":[-8817.69,8364.46,-8769.7,8299.0],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Valley Street","type":1,"side":"left","p":[-8817.69,8364.46,-8769.7,8299.0],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Henry Street","type":1,"side":"right","p":[-8825.0,8469.5,-8803.04,8453.9,-8780.39,8435.88,-8769.72,8426.88,-8758.32,8415.71,-8692.9,8342.4,-8655.89,8296.22,-8623.57,8257.87,-8614.0,8247.6],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Henry Street","type":1,"side":"left","p":[-8825.0,8469.5,-8803.04,8453.9,-8780.39,8435.88,-8769.72,8426.88,-8758.32,8415.71,-8692.9,8342.4,-8655.89,8296.22,-8623.57,8257.87,-8614.0,8247.6],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Hockanum Road","type":1,"side":"right","p":[-8823.03,8471.68,-8803.99,8492.46,-8773.24,8524.16,-8760.4,8535.4,-8695.35,8586.8,-8676.56,8603.22,-8579.85,8718.96,-8531.56,8777.54,-8499.1,8815.5],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Hockanum Road","type":1,"side":"left","p":[-8823.03,8471.68,-8803.99,8492.46,-8773.24,8524.16,-8760.4,8535.4,-8695.35,8586.8,-8676.56,8603.22,-8579.85,8718.96,-8531.56,8777.54,-8499.1,8815.5],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Venturers Field Road","type":1,"side":"right","p":[-8692.9,8342.4,-8692.76,8329.41,-8692.19,8324.48,-8689.83,8315.84,-8686.77,8309.58,-8681.86,8302.07,-8636.51,8242.35,-8614.86,8214.85,-8599.78,8197.49,-8496.52,8088.71,-8450.56,8026.96,-8411.52,7970.05,-8381.54,7919.19,-8344.26,7850.62,-8338.64,7837.8,-8334.06,7825.63,-8328.37,7807.49,-8323.68,7788.04,-8319.95,7766.35,-8317.24,7742.49,-8313.97,7692.57,-8311.91,7646.58,-8310.9,7604.57,-8311.05,7567.54,-8312.13,7535.54,-8315.85,7467.6,-8318.57,7423.65,-8319.65,7414.72,-8321.25,7405.86,-8323.02,7399.09,-8324.88,7393.4,-8327.39,7387.97,-8330.61,7382.93,-8334.49,7378.36,-8338.88,7374.32,-8343.0,7371.5],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Venturers Field Road","type":1,"side":"left","p":[-8692.9,8342.4,-8692.76,8329.41,-8692.19,8324.48,-8689.83,8315.84,-8686.77,8309.58,-8681.86,8302.07,-8636.51,8242.35,-8614.86,8214.85,-8599.78,8197.49,-8496.52,8088.71,-8450.56,8026.96,-8411.52,7970.05,-8381.54,7919.19,-8344.26,7850.62,-8338.64,7837.8,-8334.06,7825.63,-8328.37,7807.49,-8323.68,7788.04,-8319.95,7766.35,-8317.24,7742.49,-8313.97,7692.57,-8311.91,7646.58,-8310.9,7604.57,-8311.05,7567.54,-8312.13,7535.54,-8315.85,7467.6,-8318.57,7423.65,-8319.65,7414.72,-8321.25,7405.86,-8323.02,7399.09,-8324.88,7393.4,-8327.39,7387.97,-8330.61,7382.93,-8334.49,7378.36,-8338.88,7374.32,-8343.0,7371.5],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Montview Avenue","type":1,"side":"right","p":[-8802.42,8280.37,-8769.7,8299.0,-8709.9,8334.7,-8692.9,8342.4],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Montview Avenue","type":1,"side":"left","p":[-8802.42,8280.37,-8769.7,8299.0,-8709.9,8334.7,-8692.9,8342.4],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":null,"type":2,"side":"right","p":[-8611.0,8711.9,-8585.4,8675.0],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":null,"type":2,"side":"left","p":[-8611.0,8711.9,-8585.4,8675.0],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":null,"type":2,"side":"right","p":[-8585.4,8675.0,-8548.84,8620.04,-8523.94,8580.16,-8493.68,8528.34,-8465.3,8476.59,-8442.63,8432.02,-8420.71,8385.95,-8401.27,8342.05,-8375.24,8278.13,-8351.41,8212.29,-8334.93,8162.96,-8320.99,8117.02,-8307.58,8067.8,-8290.7,7995.74,-8277.81,7934.05,-8267.62,7873.9,-8260.68,7823.36,-8254.53,7767.69,-8250.32,7712.84,-8247.78,7656.88,-8246.82,7605.88,-8247.16,7549.87,-8249.57,7480.89,-8252.96,7431.0,-8258.35,7376.25,-8264.69,7325.64,-8273.25,7271.29,-8282.89,7219.17,-8295.66,7160.53,-8312.38,7092.53,-8324.63,7049.23,-8332.91,7022.47,-8344.56,6987.34,-8361.6,6938.2],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":null,"type":2,"side":"left","p":[-8585.4,8675.0,-8548.84,8620.04,-8523.94,8580.16,-8493.68,8528.34,-8465.3,8476.59,-8442.63,8432.02,-8420.71,8385.95,-8401.27,8342.05,-8375.24,8278.13,-8351.41,8212.29,-8334.93,8162.96,-8320.99,8117.02,-8307.58,8067.8,-8290.7,7995.74,-8277.81,7934.05,-8267.62,7873.9,-8260.68,7823.36,-8254.53,7767.69,-8250.32,7712.84,-8247.78,7656.88,-8246.82,7605.88,-8247.16,7549.87,-8249.57,7480.89,-8252.96,7431.0,-8258.35,7376.25,-8264.69,7325.64,-8273.25,7271.29,-8282.89,7219.17,-8295.66,7160.53,-8312.38,7092.53,-8324.63,7049.23,-8332.91,7022.47,-8344.56,6987.34,-8361.6,6938.2],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":null,"type":2,"side":"right","p":[-8607.0,8657.5,-8633.6,8694.5],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":null,"type":2,"side":"left","p":[-8607.0,8657.5,-8633.6,8694.5],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":null,"type":2,"side":"right","p":[-8633.6,8694.5,-8650.24,8719.44,-8811.98,8953.21],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":null,"type":2,"side":"left","p":[-8633.6,8694.5,-8650.24,8719.44,-8811.98,8953.21],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":null,"type":2,"side":"right","p":[-8807.35,8994.53,-8689.58,8823.97,-8611.0,8711.9],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":null,"type":2,"side":"left","p":[-8807.35,8994.53,-8689.58,8823.97,-8611.0,8711.9],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

@@ -1,0 +1,31 @@
+{
+"about": {
+"square": [
+-7000.0,
+11000.0,
+-6000.0,
+12000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Sullivan Lane","type":1,"side":"right","p":[-6819.87,11814.64,-6825.3,11773.8],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Sullivan Lane","type":1,"side":"left","p":[-6819.87,11814.64,-6825.3,11773.8],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Hadley Street","type":3,"side":"right","p":[-6440.47,11806.26,-6468.96,11798.3,-6507.65,11793.49,-6760.1,11775.5],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Hadley Street","type":3,"side":"left","p":[-6440.47,11806.26,-6468.96,11798.3,-6507.65,11793.49,-6760.1,11775.5],"road_half":5.9,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

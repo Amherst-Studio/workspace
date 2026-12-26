@@ -1,0 +1,29 @@
+{
+"about": {
+"square": [
+-5000.0,
+11000.0,
+-4000.0,
+12000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Pearl Street","type":1,"side":"right","p":[-4260.19,11803.35,-4242.62,11799.87,-4220.69,11797.93,-4199.67,11798.6,-4181.43,11802.13],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Pearl Street","type":1,"side":"left","p":[-4260.19,11803.35,-4242.62,11799.87,-4220.69,11797.93,-4199.67,11798.6,-4181.43,11802.13],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

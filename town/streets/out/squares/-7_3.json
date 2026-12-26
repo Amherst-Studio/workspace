@@ -1,0 +1,29 @@
+{
+"about": {
+"square": [
+-7000.0,
+3000.0,
+-6000.0,
+4000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"South Street","type":1,"side":"right","p":[-6746.2,3198.5,-6757.64,3100.19,-6779.09,2942.69,-6794.75,2819.72,-6798.04,2795.96,-6808.15,2731.77,-6810.07,2713.88,-6810.0,2700.9],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"South Street","type":1,"side":"left","p":[-6746.2,3198.5,-6757.64,3100.19,-6779.09,2942.69,-6794.75,2819.72,-6798.04,2795.96,-6808.15,2731.77,-6810.07,2713.88,-6810.0,2700.9],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

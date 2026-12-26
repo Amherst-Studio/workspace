@@ -1,0 +1,31 @@
+{
+"about": {
+"square": [
+-7000.0,
+-3000.0,
+-6000.0,
+-2000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Depot Road","type":2,"side":"right","p":[-6451.1,-2275.2,-6431.24,-2278.22,-6417.21,-2278.92,-6399.15,-2278.12,-6373.2,-2275.1],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Depot Road","type":2,"side":"left","p":[-6451.1,-2275.2,-6431.24,-2278.22,-6417.21,-2278.92,-6399.15,-2278.12,-6373.2,-2275.1],"road_half":5.0,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Old Farms Road","type":1,"side":"right","p":[-6373.2,-2275.1,-6150.65,-2242.93,-6044.34,-2229.83,-5957.8,-2220.0],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"},
+{"name":"Old Farms Road","type":1,"side":"left","p":[-6373.2,-2275.1,-6150.65,-2242.93,-6044.34,-2229.83,-5957.8,-2220.0],"road_half":4.3,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.0,"sidewalk_from":"inferred","curb_from":"inferred"}
+]
+}

@@ -1,0 +1,29 @@
+{
+"about": {
+"square": [
+3000.0,
+9000.0,
+4000.0,
+10000.0
+],
+"see": "../streets.json"
+},
+"models": {},
+"placements": [],
+"flats": [],
+"bays": [],
+"doors": [],
+"areas": [],
+"mouths": [],
+"wires": [],
+"walks": [],
+"paths": [],
+"lawn": [],
+"zones": [],
+"trees": [],
+"shrubs": [],
+"streets": [
+{"name":"Harris Mountain Road","type":1,"side":"right","p":[3646.2,9154.3,3643.74,9135.49,3611.83,8954.49,3603.9,8907.21,3586.29,8816.01,3579.7,8776.6],"road_half":2.4,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.5,"sidewalk_from":"recorded: none","curb_from":"recorded"},
+{"name":"Harris Mountain Road","type":1,"side":"left","p":[3646.2,9154.3,3643.74,9135.49,3611.83,8954.49,3603.9,8907.21,3586.29,8816.01,3579.7,8776.6],"road_half":2.4,"sidewalk":0,"surface":null,"strip":0,"curb":null,"homes_per_100m":0.5,"sidewalk_from":"recorded: none","curb_from":"recorded"}
+]
+}
