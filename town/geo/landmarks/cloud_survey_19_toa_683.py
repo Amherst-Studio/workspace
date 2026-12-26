@@ -12,9 +12,9 @@ from shapely.geometry import Polygon, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cloud_common import tile
-from cloud_downtown_route9_common import Body, stand
+from cloud_downtown_route9_common import Body, profile, stand, upwall
 from mesh import Mesh
-from old_campus_common import W, bx, uv
+from old_campus_common import W, bx, face, uv
 
 NAME = "cloud_survey_19_toa_683"
 IDS = ["toa-683"]
@@ -66,12 +66,22 @@ def build(record, lod, mesh, pieces):
             x = span*.46
             bx(f,x-.79,x+.79,0,.56,-.22,.06,"#a19b8b","concrete")
             bx(f,x+.72,x+.88,.01,.15,1.93,2.25,"#45413b","metal")
+            f.extrude([(-.64,2.39),(0,2.65),(0,2.77),(-.64,2.51)],
+                      x-.78,x+.78,"roof_asphalt","#716c5e")
 
         return dict(color="#98917f" if zone["name"] == "home" else "#918975",
                     slot="clapboard", ops=ops, base=(.27,"concrete","#958f81"), extra=finish)
 
     local = Mesh()
     stand(local, zones, lod, -.52, details)
+    a,b=ring[4],ring[5]
+    fraction=1.978/math.dist(a,b)
+    start=tuple(x+(y-x)*fraction for x,y in zip(a,b))
+    profile_top=profile(roofs,start,b)
+    def return_wall(f, length):
+        upwall(f,[[(0,-.52),(length,-.52)]],profile_top,
+               "#98917f",(),lod,"clapboard",(.27,"concrete","#958f81"))
+    face(local,start,b,return_wall)
     # Close the cross-gable end where it rises through the east slope.
     gable_end = 8.57
     eave = roofs[1].z(gable_end, 0)
