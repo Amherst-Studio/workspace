@@ -3,13 +3,14 @@
 Each script partitions its record into the volumes visible in the aerial and
 supplies the measured laser planes for each of those volumes.
 """
+from dataclasses import dataclass
 import math
 
 from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import split
 
-from old_campus_common import W, bx, face, wall
+from old_campus_common import W, bx, face, q, wall
 
 
 def z(plane, x, y):
@@ -76,7 +77,20 @@ def roof_faces(mesh, region, outer, plan, planes, roof_z, colour):
             mesh.poly([(x, y, roof_z(x, y)-.17) for x, y in xy], "paint", "#c5c0b4")
 
 
-def draw_house(record, lod, mesh, boundaries, groups, colour, roof, layouts):
+@dataclass(frozen=True)
+class Finish:
+    siding: str
+    trim: str
+    door: str
+    foundation: str
+    sash_width: float
+    bars: tuple
+    canopy: str
+    shutter: str | None = None
+    slot: str = "clapboard"
+
+
+def draw_house(record, lod, mesh, boundaries, groups, finish, roof, layouts):
     rim = [tuple(p) for p in record["ring"]]
     plan = orient(Polygon(rim))
     edges = [LineString((a, b)) for a, b in zip(rim, rim[1:]+rim[:1])]
@@ -120,64 +134,125 @@ def draw_house(record, lod, mesh, boundaries, groups, colour, roof, layouts):
                         if min(t, 1-t)*math.dist(a, b) > .003:
                             x, y = (m+t*(n-m) for m, n in zip(a, b))
                             profile.append((t, roof_z(x, y)))
-            draw_side(mesh, a, b, sorted(set(profile)), colour, lod, external,
+            draw_side(mesh, a, b, sorted(set(profile)), finish, lod, external,
                       edges[e], layout)
 
 
-def draw_side(mesh, a, b, profile, colour, lod, outside, edge, layout):
-    trim = "#d9d5c8"
+def entry(frame, x, width, bottom, top, kind, finish, lod):
+    trim = finish.trim
+    porch = kind in ("portico", "porch")
+    half = width / 2 + (.36 if porch else .19)
+    depth = .96 if porch else .53
+    if kind == "stoop":
+        depth = .57
+    bx(frame, x-half, x+half, .009, depth, -.38, bottom-.018,
+       finish.foundation, "stone")
+    if bottom > .22:
+        bx(frame, x-half+.07, x+half-.07, depth, depth+.29,
+           -.36, bottom-.16, finish.foundation, "stone")
+    if kind in ("portico", "hood"):
+        eave = top+.23
+        ridge = eave+(.51 if porch else .32)
+        if porch:
+            for post in (x-half+.13,x+half-.13):
+                bx(frame, post-.062, post+.062, depth-.16, depth-.03,
+                   bottom-.019, eave-.15, trim, "wood")
+        bx(frame, x-half, x+half, .005, depth+.09, eave-.15, eave, trim, "wood")
+        d = depth+.09
+        frame.poly([(x-half,-d,eave),(x+half,-d,eave),(x,-d,ridge)],"wood",trim)
+        frame.poly([(x-half,-d,eave),(x,-d,ridge),(x,0,ridge),(x-half,0,eave)],
+                   "roof_asphalt","#6b716d")
+        frame.poly([(x,-d,ridge),(x+half,-d,eave),(x+half,0,eave),(x,0,ridge)],
+                   "roof_asphalt","#6b716d")
+    elif kind in ("shed", "porch"):
+        eave = top+.21
+        if kind == "porch":
+            for post in (x-half+.13,x+half-.13):
+                bx(frame,post-.07,post+.07,depth-.17,depth-.03,bottom-.019,eave,trim,"wood")
+        frame.extrude([(-depth,eave-.09),(0,eave+.14),(0,eave+.26),(-depth,eave+.02)],
+                      x-half,x+half,"wood",trim)
+    if not lod:
+        bx(frame,x+width/2+.12,x+width/2+.21,.02,.15,bottom+1.68,bottom+1.91,
+           "#48403a","metal")
 
+
+def casing(frame, centre, width, low, high, trim, sill=True):
+    left,right = centre-width/2,centre+width/2
+    for x in (left-.07,right):
+        bx(frame,x,x+.07,.005,.043,low,high,trim,"wood")
+    bx(frame,left-.07,right+.07,.005,.043,high,high+.075,trim,"wood")
+    if sill:
+        bx(frame,left-.075,right+.075,.005,.065,low-.056,low,trim,"wood")
+
+
+def draw_side(mesh, a, b, profile, finish, lod, outside, edge, layout):
     def draw(frame, length):
         top = min(h for _, h in profile)
-        openings = []
-        existing = []
-        if outside:
-            for t, level, kind in layout:
-                mark = edge.interpolate(t, normalized=True)
-                centre = ((mark.x-a[0])*(b[0]-a[0])+(mark.y-a[1])*(b[1]-a[1]))/length
-                width = {"sash": .93, "entry": 1.03, "garage": 2.56}[kind]
-                if not width/2+.08 < centre < length-width/2-.08:
-                    continue
-                tall = level+(1.22 if kind == "sash" else 2.10)
-                if tall > top-.05:
-                    continue
-                options = dict(depth=.13, frame=trim, bars=(2, 2), head=None)
-                if kind == "entry":
-                    options.update(door=True, leaf="#3d4c49", depth=.16)
-                if kind == "garage":
-                    existing.append((centre, width, level))
-                else:
-                    openings.append(W(centre, width, level, tall, **options))
-                if kind == "entry":
-                    bx(frame, centre-.70, centre+.70, .01, .43, level-.36, level-.01,
-                       "#8e8b81", "concrete")
-                    bx(frame, centre-.68, centre+.68, .01, .40, tall+.15, tall+.26,
-                       trim, "paint")
+        openings, garages, door_spans = [], [], []
+        for t, level, kind in layout:
+            mark = edge.interpolate(t, normalized=True)
+            centre = ((mark.x-a[0])*(b[0]-a[0])+(mark.y-a[1])*(b[1]-a[1]))/length
+            is_sash = kind in ("sash","pair")
+            is_entry = not is_sash and kind != "garage"
+            width = (1.62 if kind == "pair" else finish.sash_width) if is_sash else (
+                1.04 if is_entry else 2.56)
+            if not width/2+.11 < centre < length-width/2-.11:
+                continue
+            tall = level+(1.36 if is_sash else 2.10)
+            if tall > top-.07:
+                continue
+            options = dict(depth=.14, frame=finish.trim, bars=finish.bars,
+                           head=None, sill=False)
+            if is_entry:
+                options.update(door=True, leaf=finish.door, depth=.16)
+                door_spans.append((centre-width/2,centre+width/2))
+                entry(frame,centre,width,level,tall,
+                      finish.canopy if kind == "entry" else kind,finish,lod)
+            if kind == "garage":
+                garages.append((centre,width,level))
+            elif kind == "pair":
+                for delta in (-.45,.45):
+                    openings.append(W(centre+delta,.72,level,tall,**options))
                     if not lod:
-                        for x in (centre-width/2-.08, centre+width/2):
-                            bx(frame, x, x+.08, .005, .055, level, tall, trim, "paint")
-                        bx(frame, centre-width/2-.08, centre+width/2+.08, .005, .055,
-                           tall, tall+.09, trim, "paint")
-                        bx(frame, centre+.63, centre+.74, .02, .18, 1.85, 2.07,
-                           "#454743", "metal")
-        wall(frame, length, -.72, top, colour, openings, lod, slot="clapboard")
-        for x, width, level in existing:
-            bx(frame, x-width/2, x+width/2, .015, .06, level, level+2.10, trim, "paint")
+                        casing(frame,centre+delta,.72,level,tall,finish.trim)
+            else:
+                openings.append(W(centre,width,level,tall,**options))
+                if not lod:
+                    casing(frame,centre,width,level,tall,finish.trim,sill=is_sash)
+                    if is_sash and finish.shutter and width/2+.39<centre<length-width/2-.39:
+                        for x in (centre-width/2-.33,centre+width/2+.08):
+                            bx(frame,x,x+.25,.008,.054,level+.04,tall-.035,
+                               finish.shutter,"wood")
+        wall(frame,length,-.72,top,finish.siding,openings,lod,slot=finish.slot)
+        for x,width,level in garages:
+            bx(frame,x-width/2,x+width/2,.015,.06,level,level+2.10,finish.trim,"paint")
+            door_spans.append((x-width/2,x+width/2))
             if not lod:
-                for k in range(1, 5):
-                    h = level+k*.42
-                    bx(frame, x-width/2+.10, x+width/2-.10, .061, .072,
-                       h, h+.024, "#a4a39c", "paint")
-        for (t, h), (u, k) in zip(profile, profile[1:]):
+                for k in range(1,5):
+                    h=level+k*.42
+                    bx(frame,x-width/2+.10,x+width/2-.10,.061,.072,h,h+.024,
+                       "#a4a39c","paint")
+        if outside:
+            end=0
+            for left,right in sorted(door_spans)+[(length,length)]:
+                if left-end > .02:
+                    q(frame,end,left,-.71,.32,.013,finish.foundation,"stone")
+                end=max(end,right)
+            if not lod and length>.65:
+                for end in (a,b):
+                    if min(math.dist(end,p) for p in edge.coords)<.015:
+                        x=.02 if end==a else length-.13
+                        bx(frame,x,x+.11,.014,.044,.31,top-.015,finish.trim,"wood")
+        for (t,h),(u,k) in zip(profile,profile[1:]):
             if length*(u-t) < .002:
                 continue
-            x, y = t*length, u*length
-            if max(h, k) > top+.002:
-                frame.poly([(x, 0, top), (y, 0, top)]
-                           + ([(y, 0, k)] if k > top+.002 else [])
-                           + ([(x, 0, h)] if h > top+.002 else []), "clapboard", colour)
+            x,y=t*length,u*length
+            if max(h,k)>top+.002:
+                frame.poly([(x,0,top),(y,0,top)]
+                           + ([(y,0,k)] if k>top+.002 else [])
+                           + ([(x,0,h)] if h>top+.002 else []),finish.slot,finish.siding)
 
-    face(mesh, a, b, draw)
+    face(mesh,a,b,draw)
 
 
 def sash(fractions, z=1):

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cloud_survey_28_common import cuts, draw_house, local, sash
+from cloud_survey_28_common import Finish, cuts, draw_house, local, sash
 
 NAME = "cloud_survey_28_ma_112295_902789"
 IDS = ["ma-112295_902789"]
@@ -29,12 +29,13 @@ def group(x, y):
 
 def build(record, lod, mesh, pieces):
     layouts = {
-        0: sash((.23, .76))+sash((.49,), 3.2)+[(.50, .12, "entry")],
+        0: sash((.20, .76))+[(.83, 3.05, "pair")]+sash((.49,), 3.2)+[(.50, .12, "entry")],
         1: sash((.12, .29, .49, .67, .86))+sash((.17, .35, .63, .83), 3.3),
         2: sash((.26, .72))+sash((.38, .68), 3.32),
         3: [(t,.09,"garage") for t in (.26, .74)],
-        4: sash((.23,.73))+sash((.46,), 3.3), 5: sash((.26,.76))+[(.50,.05,"entry")],
-        8: sash((.50,)), 9: sash((.45,)), 13: sash((.45,)),
+        4: sash((.23,.73))+sash((.46,), 3.3), 5: sash((.26,.76))+[(.50,.13,"stoop")],
+        7: sash((.47,)), 8: sash((.50,)), 9: sash((.45,)),
+        10: sash((.28,.73))+sash((.48,),3.08), 12: sash((.50,)), 13: sash((.45,)),
     }
     draw_house(record, lod, mesh, cuts(ANGLE,v=(-2.0,)), group,
-               "#b2b0a5", "#99998c", layouts)
+               Finish("#8198aa", "#f2e8d1", "#865041", "#8f8e85", .90, (1, 2), "hood"), "#99998c", layouts)

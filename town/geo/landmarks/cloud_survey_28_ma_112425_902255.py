@@ -15,14 +15,15 @@ from shapely.geometry.polygon import orient
 from shapely.ops import split
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from old_campus_common import W, bx, face, wall
+from old_campus_common import W, bx, face, q, wall
 
 NAME = "cloud_survey_28_ma_112425_902255"
 IDS = ["ma-112425_902255"]
 HIP = ((.256,.153,6.698), (-.331,.044,8.911), (-.062,-.344,7.25))
 SOUTH = ((-.089,.370,7.517), (-.030,-.009,5.156))
 PROJECTION = ((.36,.025,6.02), (-.39,.04,6.51), (-.01,.31,9.68), (.055,-.29,2.35))
-COLOUR, TRIM = "#b7ada1", "#d8d0c0"
+COLOUR, TRIM = "#c6a77d", "#ece0c8"
+BASE = "#887569"
 ROOF = "#737f7e"
 JOIN = LineString([(-40,-9.52),(40,-9.52)])
 
@@ -39,8 +40,8 @@ def roof_height(v, projection):
 
 def roof_lines(planes):
     for i, p in enumerate(planes):
-        for q in planes[:i]:
-            a,b,c = (x-y for x,y in zip(p,q))
+        for other in planes[:i]:
+            a,b,c = (x-y for x,y in zip(p,other))
             if max(abs(a),abs(b)) < .00001:
                 continue
             if abs(a)>abs(b):
@@ -96,8 +97,8 @@ def draw_walls(mesh, plan, edges, lod):
             external = edges[index].distance(mid) < .003
             profile = [(0.,roof_height(a,projection)),(1.,roof_height(b,projection))]
             for i,p in enumerate(planes):
-                for q in planes[:i]:
-                    da,db = (height(p,v)-height(q,v) for v in (a,b))
+                for other in planes[:i]:
+                    da,db = (height(p,v)-height(other,v) for v in (a,b))
                     if da*db < 0:
                         t = da/(da-db)
                         if min(t,1-t)*length > .004:
@@ -113,16 +114,34 @@ def draw_walls(mesh, plan, edges, lod):
                              21:(.18,.44,.77),22:(.22,.40,.86)}
                 ops = []
                 for t in fractions.get(index, ()) if external else ():
-                    width = min(1.31, length*.27)
-                    if length > 1.75 and t*length-width/2 > .1 and top>2.9:
-                        ops.append(W(t*length,width,1.08,2.39,frame=TRIM,bars=(2,1),
-                                     head=None,depth=.15))
+                    width = min(1.30,length*.27)
+                    if index == 3:
+                        width = min(2.12,length*.22) if t == .16 else .92
+                    x=t*length
+                    if length>1.75 and x-width/2>.1 and x+width/2<length-.1 and top>2.9:
+                        low, high = (.87,2.35) if width>1.8 else (1.04,2.39)
+                        ops.append(W(x,width,low,high,frame=TRIM,bars=(3,1) if width>1.8
+                                     else (1,1),head=None,sill=False,depth=.13))
+                        if not lod:
+                            xa,xb=x-width/2,x+width/2
+                            for x0 in (xa-.065,xb):
+                                bx(frame,x0,x0+.065,.005,.044,low,high,TRIM,"wood")
+                            bx(frame,xa-.065,xb+.065,.005,.066,low-.05,low,TRIM,"wood")
+                            bx(frame,xa-.065,xb+.065,.005,.044,high,high+.065,TRIM,"wood")
                 if external and index in entries and length > 2.4:
                     x = entries[index]*length
-                    ops.append(W(x,1.07,.09,2.19,door=True,frame=TRIM,leaf="#4c5550"))
-                    bx(frame,x-.72,x+.72,.01,.52,-.29,.07,"#8d887f","concrete")
+                    ops.append(W(x,1.07,.19,2.29,door=True,frame=TRIM,leaf="#754932"))
+                    depth = .92 if index==3 else .50
+                    bx(frame,x-.82,x+.82,.01,depth,-.29,.17,BASE,"concrete")
+                    bx(frame,x-.68,x+.68,depth,depth+.24,-.3,.075,BASE,"concrete")
                     if index == 3:
-                        bx(frame,x-.83,x+.83,.01,.61,2.35,2.51,TRIM,"paint")
+                        bx(frame,x-.93,x+.93,.01,1.03,2.46,2.59,TRIM,"wood")
+                        for post in (x-.76,x+.76):
+                            bx(frame,post-.062,post+.062,.79,.91,.17,2.46,TRIM,"wood")
+                    q(frame,0,x-.54,-.58,.30,.014,BASE,"stone")
+                    q(frame,x+.54,length,-.58,.30,.014,BASE,"stone")
+                elif external:
+                    q(frame,0,length,-.58,.30,.014,BASE,"stone")
                 wall(frame,length,-.59,top,COLOUR,ops,lod,slot="clapboard")
                 for (t,h),(u,k) in zip(profile,profile[1:]):
                     x,y=t*length,u*length

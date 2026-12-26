@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cloud_survey_28_common import cuts, draw_house, local, sash
+from cloud_survey_28_common import Finish, cuts, draw_house, local, sash
 from old_campus_common import bx, face
 
 NAME = "cloud_survey_28_ma_111689_903163"
@@ -35,10 +35,10 @@ def build(record, lod, mesh, pieces):
         0: sash((.28, .74)), 2: sash((.13, .30, .67, .86))+sash((.59, .78), 3.28),
         4: sash((.31, .68)), 7: [(t, -.29, "garage") for t in (.26, .74)],
         8: sash((.31, .73)), 10: sash((.18, .34, .68, .86))+sash((.21, .49, .79), 3.32)
-        +[(.50, .13, "entry")], 12: sash((.13, .34, .64, .86)), 13: sash((.23, .68)),
+        +[(.50, .29, "entry")], 12: sash((.13, .34, .64, .86)), 13: sash((.23, .68)),
     }
     draw_house(record, lod, mesh, cuts(ANGLE, u=(-1.38, 9.28), v=(-4,)), group,
-               "#b8b5aa", "#9da5a0", window_layouts)
+               Finish("#ead69e", "#f3e9d1", "#594338", "#969184", .89, (2, 1), "portico", "#57634f"), "#9da5a0", window_layouts)
     ring = record["ring"]
 
     def deck(frame, length):

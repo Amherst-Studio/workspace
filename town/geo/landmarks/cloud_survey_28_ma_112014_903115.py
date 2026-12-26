@@ -14,14 +14,15 @@ from shapely.geometry.polygon import orient
 from shapely.ops import split
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from old_campus_common import W, bx, face, wall
+from old_campus_common import W, bx, face, q, wall
 
 NAME = "cloud_survey_28_ma_112014_903115"
 IDS = ["ma-112014_903115"]
 
-SIDING = "#c4c1b4"
-TRIM = "#d6d2c3"
-STONE = "#797972"
+SIDING = "#e5dfcd"
+TRIM = "#f5efdf"
+STONE = "#8a8174"
+SHUTTER = "#52654f"
 ROOF = "#b7bfbc"
 
 MAIN = ((.231, .609, 4.824), (-.219, -.611, 11.644))
@@ -62,16 +63,38 @@ def facade(mesh, a, b, planes, lod, layout):
             entry, bays, upper = layout
             for fraction in bays:
                 x = fraction * span
-                ops.append(W(x, .88, 1.04, 2.26, bars=(2, 2), head=None, frame=TRIM))
-                if upper and top > 4.22:
-                    ops.append(W(x, .81, 2.97, 4.08, bars=(2, 2), head=None, frame=TRIM))
+                for low, high, width in [(1.01, 2.42, .91)] + (
+                    [(2.89, 4.19, .84)] if upper and top > 4.28 else []
+                ):
+                    ops.append(W(x, width, low, high, bars=(3, 2), head=None,
+                                 sill=False, frame=TRIM))
+                    if not lod:
+                        left, right = x-width/2, x+width/2
+                        for jamb in (left-.075,right):
+                            bx(frame,jamb,jamb+.075,.006,.042,low,high,TRIM,"wood")
+                        bx(frame,left-.075,right+.075,.006,.052,low-.053,low,TRIM,"wood")
+                        bx(frame,left-.075,right+.075,.006,.042,high,high+.067,TRIM,"wood")
+                        for shutter in (left-.335,right+.081):
+                            bx(frame,shutter,shutter+.25,.011,.045,low+.026,
+                               high-.023,SHUTTER,"wood")
             if entry:
                 x = entry * span
-                ops.append(W(x, 1.0, .14, 2.24, door=True, frame=TRIM, leaf="#474f4a"))
-                bx(frame, x-.72, x+.72, .02, .41, -.36, .12, STONE, "stone")
-                bx(frame, x-.74, x+.74, .012, .48, 2.36, 2.49, TRIM, "paint")
+                ground = .29 if span > 13 else .16
+                head = ground+2.12
+                ops.append(W(x,1.0,ground,head,door=True,frame=TRIM,leaf="#793f31"))
+                bx(frame,x-.76,x+.76,.015,.58,-.36,ground-.018,STONE,"stone")
+                if ground > .2:
+                    bx(frame,x-.73,x+.73,.58,.87,-.37,ground-.17,STONE,"stone")
+                    bx(frame,x-.67,x+.67,.015,.30,head+.17,head+.29,TRIM,"wood")
+                    if not lod:
+                        for post in (x-.59,x+.50):
+                            bx(frame,post,post+.09,.014,.070,ground,head+.28,TRIM,"wood")
                 if not lod:
-                    bx(frame, x+.66, x+.77, .005, .17, 1.84, 2.07, "#48413a", "metal")
+                    bx(frame,x+.66,x+.77,.005,.17,ground+1.63,ground+1.87,"#48413a","metal")
+                q(frame,0,x-.51,-.55,.34,.013,STONE,"stone")
+                q(frame,x+.51,span,-.55,.34,.013,STONE,"stone")
+            else:
+                q(frame,0,span,-.55,.34,.013,STONE,"stone")
         wall(frame, span, -.58, top, SIDING, ops, lod, slot="clapboard")
         if not lod and layout:
             bx(frame, .08, .15, .005, .075, -.05, top-.08, TRIM, "paint")
@@ -85,7 +108,7 @@ def build(record, lod, mesh, pieces):
         frozenset((p[0], p[1])): (None, (.29, .70), True),
         frozenset((p[1], p[2])): (None, (.18, .48, .81), False),
         frozenset((p[2], p[3])): (None, (.28, .70), False),
-        frozenset((p[3], p[4])): (.48, (.14, .29, .68, .86), False),
+        frozenset((p[3], p[4])): (.48, (.11, .26, .72, .87), False),
         frozenset((p[4], p[5])): (None, (.23, .64), False),
         frozenset((p[5], p[6])): (.75, (.19, .43), True),
         frozenset((p[6], p[7])): (None, (.27, .63), True),

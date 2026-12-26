@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cloud_survey_28_common import cuts, draw_house, local, sash, z
+from cloud_survey_28_common import Finish, cuts, draw_house, local, sash, z
 
 NAME = "cloud_survey_28_ma_111818_903028"
 IDS = ["ma-111818_903028"]
@@ -58,9 +58,9 @@ def build(record, lod, mesh, pieces):
         0: [(t, -.13, "garage") for t in (.27, .66)], 1: sash((.39, .73)),
         2: sash((.19, .46, .77)), 6: sash((.18, .37, .70, .85))+sash((.23, .48, .76), 3.29),
         8: sash((.30, .70)), 9: sash((.26, .68)), 10: sash((.46,)),
-        11: sash((.44,)), 12: sash((.17, .34, .67, .82))+sash((.20, .49, .78), 3.10)
+        11: sash((.44,)), 12: sash((.15, .40, .91))+[(.73, 1, "pair")]+sash((.20, .49, .78), 3.10)
         +[(.51, .14, "entry")], 13: sash((.40,)), 15: sash((.36,)),
     }
     draw_house(record, lod, mesh, cuts(ANGLE, u=(-6.17, -4.12, 6.55, 11.05), v=(5.05,)),
-               group, "#c6c5b6", "#9fa7a3", layouts)
+               group, Finish("#e4ddc4", "#f5ebd2", "#40596a", "#a39b89", .90, (1, 1), "porch"), "#9fa7a3", layouts)
     solar(mesh, lod)
