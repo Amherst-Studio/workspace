@@ -5,7 +5,7 @@ from math import hypot, dist
 from shapely import constrained_delaunay_triangles, get_parts, orient_polygons
 from shapely.geometry import LineString, Point, Polygon
 
-from old_campus_common import W, bx, face, lamp, q, wall
+from old_campus_common import W, bx, face, lamp, offset, q, wall
 
 
 def height(plane, point):
@@ -70,7 +70,7 @@ def segments(line, cuts):
             yield a, b, line.interpolate((a+b)/2)
 
 
-def wall_panel(m, p0, p1, line, cuts, grade, entries, colors, lod):
+def wall_panel(m, p0, p1, line, cuts, grade, entries, colors, lod, eaves):
     siding, trim, _ = colors
     runs = list(cuts)
     plate = min(min(height(p, line.interpolate(s).coords[0]) for s in (a, b))
@@ -89,6 +89,17 @@ def wall_panel(m, p0, p1, line, cuts, grade, entries, colors, lod):
                               sill=kind == 'window', head=None))
         wall(f, length, base, plate, siding, openings, lod, 'clapboard')
         if not lod:
+            if eaves:
+                for o in openings:
+                    if o['door'] or o['z1']-.02 < o['z0']:
+                        continue
+                    if any(kind == 'garage' and abs((o['x0']+o['x1'])/2-x)<.01
+                           for x, _, _, _, kind in entries):
+                        continue
+                    a, b, lo, hi = (o[k] for k in ('x0','x1','z0','z1'))
+                    q(f, a-.085, a+.04, lo-.07, hi+.085, .023, trim, 'wood')
+                    q(f, b-.04, b+.085, lo-.07, hi+.085, .023, trim, 'wood')
+                    q(f, a+.04, b-.04, hi-.045, hi+.085, .023, trim, 'wood')
             for x, width, lo, hi, kind in entries:
                 if kind == 'garage' and hi <= plate:
                     a, b = x-width/2+.09, x+width/2-.09
@@ -100,7 +111,7 @@ def wall_panel(m, p0, p1, line, cuts, grade, entries, colors, lod):
             z0, z1 = (height(plane, line.interpolate(s).coords[0]) for s in (a, b))
             f.poly([(a, 0, plate), (b, 0, plate), (b, 0, z1), (a, 0, z0)],
                    'clapboard', siding)
-            if not lod:
+            if not lod and not eaves:
                 f.poly([(a, -.022, z0-.12), (b, -.022, z1-.12),
                         (b, -.022, z1), (a, -.022, z0)], 'paint', trim)
         if not lod:
@@ -109,12 +120,15 @@ def wall_panel(m, p0, p1, line, cuts, grade, entries, colors, lod):
                     x, y = o['x0'], o['x1']
                     bx(f, x-.04, y+.04, -.1, .25, o['z0']-.10, o['z0']-.004,
                        '#9b978c', 'concrete')
+                    if eaves and o['z0']-grade > .10:
+                        bx(f, x-.12, y+.12, .21, .49, max(-1.49, grade-.08),
+                           (grade+o['z0'])/2, '#aaa397', 'concrete')
                     if y+.4 < length and o['z1']+.2 < plate:
                         lamp(f, y+.26, o['z1']-.15)
     face(m, p0, p1, draw)
 
 
-def house(m, ring, sections, grades, openings, colors, lod):
+def house(m, ring, sections, grades, openings, colors, lod, eaves=0):
     """Draw visible roof planes and exterior walls for one measured footprint."""
     outline = orient_polygons(Polygon(ring))
     faces = list(envelope(outline, sections))
@@ -122,7 +136,8 @@ def house(m, ring, sections, grades, openings, colors, lod):
     for region, plane in faces:
         for tri in get_parts(constrained_delaunay_triangles(region)):
             coords = list(orient_polygons(tri).exterior.coords)[:-1]
-            m.poly([(*p, height(plane, p)) for p in coords], 'roof_asphalt', roof_color)
+            slot, color = roof_color(plane) if callable(roof_color) else ('roof_asphalt', roof_color)
+            m.poly([(*p, height(plane, p)) for p in coords], slot, color)
 
     for region, plane in faces:
         for a, b in pairwise(region.exterior.coords):
@@ -149,6 +164,8 @@ def house(m, ring, sections, grades, openings, colors, lod):
                     pts.pop(2)
                 m.poly(pts, 'clapboard', siding)
 
+    boundary = list(outline.exterior.coords)[:-1]
+    over = offset(boundary, eaves) if eaves else boundary
     for i, (a, b) in enumerate(pairwise(outline.exterior.coords)):
         line = LineString([a,b])
         dx, dy = (b[0]-a[0])/line.length, (b[1]-a[1])/line.length
@@ -159,4 +176,16 @@ def house(m, ring, sections, grades, openings, colors, lod):
             if candidates:
                 runs.append((start, end, max(candidates, key=lambda p: height(p, mid.coords[0]))))
         if runs:
-            wall_panel(m, a, b, line, runs, grades[i], openings.get(i, ()), colors, lod)
+            wall_panel(m, a, b, line, runs, grades[i], openings.get(i, ()), colors, lod, eaves)
+        if not eaves:
+            continue
+        outer = LineString([over[i], over[(i+1)%len(over)]])
+        for lo, hi, plane in runs:
+            p, q_ = (line.interpolate(t).coords[0] for t in (lo, hi))
+            a, b = (outer.interpolate(t/line.length, normalized=True).coords[0] for t in (lo, hi))
+            inner_a, inner_b, out_a, out_b = ((*xy, height(plane, xy)) for xy in (p,q_,a,b))
+            slot, color = roof_color(plane) if callable(roof_color) else ('roof_asphalt', roof_color)
+            m.poly([inner_a, out_a, out_b, inner_b], slot, color)
+            lower = lambda pt: (*pt[:2], pt[2]-.13)
+            m.poly([lower(out_a), lower(out_b), out_b, out_a], 'wood', trim)
+            m.poly([lower(inner_b), lower(out_b), lower(out_a), lower(inner_a)], 'wood', trim)
