@@ -27,22 +27,40 @@ def draw(mesh, record, lod, pieces):
     ring = square(uv(record["ring"], ANGLE))
     west, south = map(min, zip(*ring))
     east, north = map(max, zip(*ring))
-    extent = (west - .2, east + .2, south - .2, north + .2)
+    overhang = .38
+    fascia_height = 2.46
+    extent = (west - overhang, east + overhang, south - overhang, north + overhang)
     options = dict(color=ROOF, trim=TRIM, thick=.17)
-    # Outer skirt and the steeper ridge above it. The transverse hips
-    # intersect both pitches instead of sitting on top as separate blocks.
-    skirt = Body(extent, [(.35, 0, 5.6), (-.42, 0, 6.22)], **options)
+
+    # The two outer pitches form an uninterrupted fascia on the long walls.
+    # End hips meet them inboard, so their valleys cannot raise the wall tops.
+    west_pitch, east_pitch = .35, -.42
+    west_level = fascia_height + west_pitch * overhang
+    east_level = fascia_height - east_pitch * overhang
+    skirt_planes = [
+        (west_pitch, 0, west_level - west_pitch * west),
+        (east_pitch, 0, east_level - east_pitch * east),
+    ]
+    skirt = Body(extent, skirt_planes, **options)
+    hip_feet = [
+        (1.12, 0, west_level - 1.12 * west),
+        (-1.12, 0, east_level + 1.12 * east),
+    ]
+
+    # Bring the upper pitches into the same straight rake at the south end.
+    # The north hip already falls back under the skirt before the north wall.
+    south_rake = [(slope, 1.12, base - 1.12 * south)
+                  for slope, _, base in skirt_planes]
     ridge = Body(extent, [
         (.66, 0, 6.94), (-.66, 0, 7.46),
         (0, -.70, 7.62), (0, .42, 10.81),
+        *south_rake,
     ], **options)
-    north_hip = Body((west - .2, east + .2, .65, north + .2), [
-        (0, .54, 2.92), (0, -.77, 8.13),
-        (.58, 0, 8.89), (-.58, 0, 9.29),
+    north_hip = Body((extent[0], extent[1], .65, extent[3]), [
+        (0, .54, 2.92), (0, -.77, 8.13), *hip_feet,
     ], **options)
-    south_hip = Body((west - .2, east + .2, south - .2, -6.8), [
-        (0, -.58, -1.04), (0, .60, 10.68),
-        (.54, 0, 8.96), (-.54, 0, 9.18),
+    south_hip = Body((extent[0], extent[1], extent[2], -6.8), [
+        (0, -.58, -1.04), (0, .60, 10.68), *hip_feet, *south_rake,
     ], **options)
     zones = tile(ring, [], ("hall", 0, dict(bodies=[skirt, ridge, north_hip, south_hip])))
 
