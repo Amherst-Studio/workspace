@@ -45,6 +45,10 @@ def build(b, lod, m, pieces):
                            'metal_panel','#929f9d')
                 if not lod and (row,sign) in ((0,-1),(2,1)):
                     field.tube(point(a,p),point(c,p),.073,n=6,slot='metal',color=FRAME,caps=False)
+                    if i % 4 == 0:
+                        # Foot clamps and skirt tensioners on the exposed runs.
+                        field.box(a+.06,a+.28,t-.09,t+.09,-.16,.33,'metal',FRAME,'d')
+                        field.tube((a+.17,t,.23),(a+.17,t+sign*.115,.23),.036,n=6,slot='metal',color=LIGHT)
                     field.box(a+.13,a+.21,t-.05,t+.05,-.6,point(a,p)[2],'metal',FRAME,'ud')
         for sign in (-1,1):
             f = Mesh()
@@ -60,8 +64,25 @@ def build(b, lod, m, pieces):
             if not lod:
                 # Sliding panels run in a recessed track above the gravel.
                 f.box(-1.22,1.22,-.24,.16,-.32,.15,'concrete','#8e897e','bd')
+                f.box(-1.21,1.21,-.135,.18,.15,.2,'metal',FRAME,'bd')
                 for t in (-.18,.18):
-                    f.box(t-.035,t+.035,-.065,.16,.96,1.29,'metal','#454949','b')
+                    for z in (.96,1.29):
+                        f.tube((t,-.075,z),(t,.175,z),.023,n=8,slot='metal',color=FRAME)
+                    f.tube((t,-.075,.96),(t,-.075,1.29),.026,n=8,slot='metal',color='#454949')
+                for t in (-.61,.61):
+                    f.box(t-.49,t+.49,.096,.172,.24,.46,'metal',FRAME,'b')
+                    f.box(t-.51,t+.51,-.025,.172,.765,.829,'metal',LIGHT,'b')
+                    for u in (t-.45,t+.45):
+                        f.box(u-.035,u+.035,-.02,.084,2.19,2.42,'metal',FRAME,'b')
+                        f.tube((u,-.18,2.42),(u,-.155,2.42),.051,n=8,slot='metal',color=LIGHT)
+                if sign > 0 and row == 0:
+                    # Hand crank and control enclosure beside the access track.
+                    f.box(1.51,1.95,-.165,.02,1.03,1.61,'metal',FRAME,'b')
+                    f.box(1.56,1.9,-.183,-.16,1.28,1.55,'metal_panel','#5b6967','b')
+                    f.tube((1.69,-.09,-.25),(1.69,-.09,1.04),.034,n=8,slot='metal',color=FRAME)
+                    f.tube((-1.79,-.05,.52),(-1.79,-.05,2.41),.036,n=8,slot='metal',color=FRAME)
+                    f.tube((-1.79,-.05,.52),(-1.52,-.05,.66),.025,n=8,slot='metal',color=FRAME)
+                    f.tube((-1.52,-.05,.66),(-1.52,-.24,.66),.036,n=8,slot='metal',color='#4c514d')
                 for p,q in zip(arch,arch[1:]):
                     f.tube((p[0],-.04,p[1]),(q[0],-.04,q[1]),.062,n=6,slot='metal',color=FRAME,caps=False)
                 for t in (-1.18,0,1.18):
