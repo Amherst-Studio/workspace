@@ -156,8 +156,8 @@ def draw(m,b,lod,pieces):
     dM=Body((-19.3,-15.5,WV-.3,1.6),[S_(-5.6,8.19,.19)],**dict(k_,thick=.18))
     head=Body((ST-.4,-10.05+.12,-1.45-.1,2.9+.1),[E_(-10.05,7.72,.22)],**dict(k_,thick=.16))
     lean=Body((-25.03-.25,-22.68,-5.09,9.29+.25),[W_(-25.03,4.35,.261)],**k_)
-    Z=tile(R,[('dormer',(-21.05,-13.75,WV,.2),0,dict(bodies=[dL,dR,dM,tall])),('head',(ST,-10.05,-1.45,2.9),0,dict(bodies=[head,main])),('lean',(-26,-22.68,-5.15,10),0,dict(bodies=[lean])),
-        ('canopy',[(-28,-10.5),(27,-10.5),(27,WV),(-23.6,WV),(-23.6,-5.15),(-28,-5.15)],0,dict(bodies=[low,main],open=True)),
+    Z=tile(R,[('dormer',(-21.05,-13.75,WV,.2),0,dict(bodies=[dL,dR,dM,tall])),('head',(ST,-10.05,-1.45,2.9),0,dict(bodies=[head,main])),('lean',(-26,-22.68,-5.09,10),0,dict(bodies=[lean])),
+        ('canopy',[(-28,-10.5),(27,-10.5),(27,WV),(-23.6,WV),(-23.6,-5.09),(-28,-5.09)],0,dict(bodies=[low,main],open=True)),
         ('shop',(-23.6,ST,WV,10),0,dict(bodies=[tall,low])),('end',(ST,-9.2,WV,-1.45),0,dict(bodies=[main]))],('store',0,dict(bodies=[main])))
     w=dict(frame=TRM,depth=.1,case=TRM);dr=dict(door=True,frame=TRM,depth=.18,case=TRM,nostep=True)
     def look(z,nb,L,s,p0,p1):

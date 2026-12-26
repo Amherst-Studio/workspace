@@ -45,6 +45,8 @@ def edge(m,p0,p1,top,color,lod,ops=(),slot='block',foot=FOOT,base=True,cope=WHT,
                 if a-t>.05:bx(f,t,a,0,.042,foot,g+.75,BLK,'block','bd')
                 t=max(t,b)
         if cope:bx(f,0,L,0,.05,top-.2,top,cope,'metal','b')
+        if cope and top in(6.55,5.75):          # the back of the roof edge and its cap
+            f.poly([(L-.02,.25,top-1),(.02,.25,top-1),(.02,.25,top),(L-.02,.25,top)],slot,color);f.poly([(0,0,top),(L,0,top),(L,.25,top),(0,.25,top)],'metal',cope)
         if extra:extra(f,L)
     face(m,p0,p1,fn)
 def flat(m,P,z,color=MEM,slot='roof_membrane'):m.poly([(u,v,z(u,v) if callable(z) else z) for u,v in P],slot,color)
