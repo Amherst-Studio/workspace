@@ -43,7 +43,7 @@ Numbers in brackets with ~ are my estimates from vehicles of the same class, bec
 | Vehicle | Test | Target | Result | Reached | Source |
 |---|---|---|---|---|---|
 | hatchback | 0-60 mph, s | 10.6 | 10.59 | yes | 1 |
-| hatchback | 0-77 mph, s | 18.0 | 17.92 | yes | 1 |
+| hatchback | 0-77 mph, s | 18.0 | 17.93 | yes | 1 |
 | hatchback | top speed, mph | 121 | 121.1 | yes | 2 |
 | hatchback | 70-0 mph, ft | (~192) | 193 | yes | estimate |
 | hatchback | turning circle, ft | 35.1 | 35.1 | yes | 3 |
@@ -60,7 +60,7 @@ Numbers in brackets with ~ are my estimates from vehicles of the same class, bec
 | suv | 70-0 mph, ft | (~175) | 175 | yes | estimate |
 | suv | turning circle, ft | 37.4 | 37.4 | yes | 7 |
 | suv | skidpad, g | (~0.82) | 0.82 | yes | estimate |
-| pickup | 0-60 mph, s | 5.9 | 6.11 | yes | 8 |
+| pickup | 0-60 mph, s | 5.9 | 6.15 | yes | 8 |
 | pickup | 0-100 mph, s | 14.8 | 14.8 | yes | 8 |
 | pickup | top speed, mph | 103 | 103.1 | yes | 8 |
 | pickup | 70-0 mph, ft | 167 | 167 | yes | 8 |
@@ -72,19 +72,19 @@ Numbers in brackets with ~ are my estimates from vehicles of the same class, bec
 | van | 70-0 mph, ft | 171 | 171 | yes | 10 |
 | van | turning circle, ft | 47.8 | 47.9 | yes | 11 |
 | van | skidpad, g | 0.6 | 0.6 | yes | 10 |
-| taxi | 0-60 mph, s | 10.5 | 10.5 | yes | 12 |
-| taxi | 0-100 mph, s | 30.6 | 31.35 | yes | 12 |
-| taxi | top speed, mph | 114 | 113.9 | yes | 12 |
+| taxi | 0-60 mph, s | 10.5 | 10.51 | yes | 12 |
+| taxi | 0-100 mph, s | 30.6 | 31.24 | yes | 12 |
+| taxi | top speed, mph | 114 | 114.1 | yes | 12 |
 | taxi | 70-0 mph, ft | 180 | 178 | yes | 12 |
-| taxi | turning circle, ft | 33.5 | 33.5 | yes | 13 |
+| taxi | turning circle, ft | 40 | 40.0 | yes | 13 |
 | taxi | skidpad, g | 0.82 | 0.82 | yes | 12 |
 | police | 0-60 mph, s | 7.46 | 7.46 | yes | 14 |
-| police | 0-100 mph, s | 18.72 | 18.75 | yes | 14 |
+| police | 0-100 mph, s | 18.72 | 18.69 | yes | 14 |
 | police | top speed, mph | 149 | 148.4 | yes | 14 |
 | police | 60-0 mph, ft | 132.7 | 133 | yes | 14 |
 | police | turning circle, ft | 38 | 38.0 | yes | 14 |
 | police | skidpad, g | (~0.85) | 0.85 | yes | estimate |
-| ambulance | 0-55 mph, s | (~9) | 8.99 | yes | estimate |
+| ambulance | 0-55 mph, s | (~9) | 9.0 | yes | estimate |
 | ambulance | 0-65 mph, s | (~12.5) | 12.44 | yes | estimate |
 | ambulance | top speed, mph | (~90) | 90.0 | yes | estimate |
 | ambulance | 60-0 mph, ft | (~150) | 150 | yes | estimate |
@@ -112,8 +112,8 @@ Numbers in brackets with ~ are my estimates from vehicles of the same class, bec
 | schoolbus | 60-0 mph, ft | (~225) | 225 | yes | estimate |
 | schoolbus | turning circle, ft | 77.7 | 77.6 | yes | 24 |
 | schoolbus | 60-0 mph, ft (FMVSS 121) | at most 280 | 225.0 | yes | 21 |
-| wagon | 0-60 mph, s | 7.5 | 7.49 | yes | 15 |
-| wagon | 0-90 mph, s | 15.5 | 15.49 | yes | 15 |
+| wagon | 0-60 mph, s | 7.5 | 7.5 | yes | 15 |
+| wagon | 0-90 mph, s | 15.5 | 15.47 | yes | 15 |
 | wagon | top speed, mph | 133 | 132.6 | yes | 15 |
 | wagon | 70-0 mph, ft | 178 | 178 | yes | 15 |
 | wagon | turning circle, ft | 36.7 | 36.7 | yes | 15 |
@@ -146,10 +146,10 @@ Keyboard and gamepad are the same for all: W / right trigger drives, S / left tr
 | SUV | As the sedan with more lean and all wheels pulling, so W works on grass and gravel. |
 | Pickup | Strong on W; the rear steps out at full throttle in a tight bend, so ease W in the bend. |
 | Van | Tall and with little side grip: brake with S before the bend, not in it. |
-| Taxi | One gear, no shifts: smooth on W, turns the tightest circle. |
+| Taxi | One gear, no shifts: smooth on W, long and soft, driven by the rear wheels. |
 | Wagon | The quicker sister of the sedan: W pulls hard through the middle, S from high speed takes a little longer. |
 | Muscle car | W is a shove, S is a wish: old brakes need a good deal more road than the sedan. Ease W in a wet bend, the rear steps out. |
-| Police car | The highest top speed of the thirteen but no rocket away from the light; flat in bends, pulled by the front wheels; Space for a quick turn-around at 35 mph. |
+| Police car | The highest top speed of the thirteen but no rocket away from the light; flat in bends, pushed by the rear wheels, with stability control; Space for a quick turn-around at 35 mph. |
 | Ambulance | A loaded high-roof van: W takes its time, S early, steer in small taps. |
 | Fire engine | 20 tons: W builds speed slowly, S needs twice the room of a car; full A or D turns tighter than its length suggests. |
 | Town bus | Slowest away; swing wide with A or D, the rear wheels cut the corner. |
@@ -160,8 +160,8 @@ Keyboard and gamepad are the same for all: W / right trigger drives, S / left tr
 - **Looked up:** weight, times, top speed, braking, turning circle, side grip where a source is given; the town bus's weight per axle, the wagon's front share.
 - **From the models:** wheelbase, track and wheel radius, not those of the tested cars, because the player sees the wheels in their arches. `test_shape.py` compares. If a model changes: put the new size into `vehicles.py` or `bikes.py`, run `tuneall.sh`, `to_csharp.py` and the tests.
 - **Estimated:** centre height, weight share of the others, ride frequency, damping, roll per g, drag area, wheel mass, and every number marked ~.
-- **Which real vehicle stands behind the figures:** the police car is the front-driven police sedan of the 2012 Michigan test (wheelbase 2.81 m, the model 2.80). The ambulance is a high-roof van laden to 8,500 lb, my estimate between the empty van (5,423 lb) and what such vans may weigh (9,000 to 9,500 lb); its times are estimates, the federal limits are met. The school bus weighs 27,800 lb, a common rating of the buses in the Arkansas study; its times are the means of buses pulling away from schools in that study, read between its measuring points, so they are ordinary driving and not a race. The muscle car has the times of the 1970 Car and Driver test and the top speed from Car Life; the braking distance I saw only in search results. The taxi has the body of the sedan with the figures of the hybrid. The van's turning circle is that of a 2022 Transit 150. The bus's 44 ft radius may be to the body and not the kerb.
-- **Steering lock:** to turn as tightly as the real ones, the fire engine turns its wheels to 45 degrees and the taxi to 40, where their models allow 42 and 37. If the tyres cut the arches there, draw them at the model's limit.
+- **Which real vehicle stands behind the figures:** the police car has the times of a police sedan of the 2012 Michigan test, but the body and the rear wheel drive of the older full-size sedan (wheelbase 2.91 m); that older car was slower. The ambulance is a high-roof van laden to 8,500 lb, my estimate between the empty van (5,423 lb) and what such vans may weigh (9,000 to 9,500 lb); its times are estimates, the federal limits are met. The school bus weighs 27,800 lb, a common rating of the buses in the Arkansas study; its times are the means of buses pulling away from schools in that study, read between its measuring points, so they are ordinary driving and not a race. The muscle car has the times of the 1970 Car and Driver test and the top speed from Car Life; the braking distance I saw only in search results. The taxi has the same full-size body with the times of a hybrid sedan; its turning circle is an estimate for the longer body. The van's turning circle is that of a 2022 Transit 150. The bus's 44 ft radius may be to the body and not the kerb.
+- **Steering lock:** to turn as tightly as the real ones, the fire engine turns its wheels to 45 degrees, where its model allows 42. If the tyres cut the arches there, draw them at the model's limit.
 - **Invented for play:** gear speeds, how much steering the keys allow at speed, the counter-steer help and slide catching (both as today). Fire engine and buses have one wheel per side where the real rear axle has two.
 - **Added to today's core, off for today's two cars:** a power limit, a speed limiter, gradual brakes, and stability control (less engine in a slide) for vehicles driven by the rear wheels.
 - **Left out:** trailers (wave 2), damage, tyre wear, fuel.

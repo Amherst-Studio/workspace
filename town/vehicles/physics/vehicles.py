@@ -37,7 +37,7 @@ CLASS={
  'van':dict(rollout=FT,kg=5423*LB+80,size=(5.98,2.07,2.75),wheelbase=3.75,track=(1.735,1.735),front=.56,cg=.90,hz=(1.4,1.8),zeta=.5,lean=5.6,cda=1.55,wheel=(0.356,30),driven=(0,1),lat=6.8,
    rev=(700,6000,2000),gears=(12.5,22,33,44,56,70),fit=dict(t60=6.8,mark=(90,15.3),top=100,limited=True,turn=47.8,skid=.60,stop70=171),guess=('top',)),
  'taxi':dict(rollout=FT,kg=3113*LB+80,size=(5.385,1.99,1.48),wheelbase=2.91,track=(1.6,1.6),front=.57,cg=.54,hz=(1.4,1.55),zeta=.5,lean=5.0,cda=.55,wheel=(0.345,24),driven=(0,1),lat=8.8,
-   rev=(900,5200,1900),gears=(80,),fit=dict(t60=10.5,mark=(100,30.6),top=114,turn=33.5,skid=.82,stop70=180)),
+   rev=(900,5200,1900),gears=(80,),fit=dict(t60=10.5,mark=(100,30.6),top=114,turn=40,skid=.82,stop70=180),guess=('turn',)),
  'police':dict(kg=3745*LB+80,size=(5.385,1.99,1.48),wheelbase=2.91,track=(1.6,1.6),front=.57,cg=.55,hz=(1.55,1.65),zeta=.6,lean=3.8,cda=.68,wheel=(0.345,26),driven=(0,1),lat=9.4,
    rev=(700,7000,2400),gears=(19,30,46,64,82,100),fit=dict(t60=7.46,mark=(100,18.72),top=149,limited=True,turn=38,skid=.85,stop60=132.7),guess=('skid',)),
  'ambulance':dict(kg=8500*LB,size=(5.98,2.07,2.85),wheelbase=3.75,track=(1.735,1.735),front=.46,cg=.95,hz=(1.4,1.7),zeta=.5,lean=5.4,cda=1.75,wheel=(0.356,32),driven=(0,1),lat=6.0,
