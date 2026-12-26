@@ -14,11 +14,11 @@ from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cloud_west_condos_rows_common import bar, done, door, lamp, stoop, wall
+from cloud_west_condos_rows_common import bar, beam, done, door, lamp, slab, stoop, wall
 
 NAME = "cloud_survey_25_ma_111902_898286"
 IDS = ["ma-111902_898286"]
-PALETTE = dict(wall="#b4ada0", trim="#d0c9b8", sash="#c5c2b5", door="#50544c")
+PALETTE = dict(wall="#c8bb9e", trim="#e4dbc3", sash="#ddd7c7", door="#50544c")
 PLANES = (
     (1.5989, -.3704, 18.5531),
     (.5105, -.1167, 10.833),
@@ -80,18 +80,29 @@ def build(record, lod, mesh, pieces):
     for i, start in enumerate(ring):
         end = ring[(i+1)%len(ring)]
         doors = (4.5, 12.7) if i == 1 else (14.1,) if i == 2 else ()
-        edge = wall(mesh,start,end,-.66,wall_profile(start,end),PALETTE,lod,
+        rim = wall_profile(start,end)
+        edge = wall(mesh,start,end,-.66,rim,PALETTE,lod,
                     wins=openings[i],holes=[(u-.46,u+.46,.22,2.32) for u in doors],k=i)
         for u in doors:
             door(edge,u,.22,PALETTE,lod)
             if not lod:
                 stoop(edge,u,0,.22,-.12,1.28,lod)
                 lamp(edge,u+.67,2.41)
+                if i==1:
+                    slab(edge,[(u-.72,-.72,2.64),(u+.72,-.72,2.64),
+                               (u+.72,0,2.85),(u-.72,0,2.85)],
+                         "#999a95",lod,t=.075,edge=PALETTE["trim"])
+                    for b in (u-.55,u+.55):
+                        beam(edge,(b,-.51,2.58),(b,-.04,2.39),.065,.07,PALETTE["trim"])
         if not lod:
             length = math.dist(start,end)
             for u in (.15,length-.15):
                 bar(edge,u-.042,u+.042,-.4,roof_height(start if u<1 else end)-.13,0,.08,
                     PALETTE["trim"],"metal")
+        for (s0,z0),(s1,z1) in zip(rim,rim[1:]):
+            if s1-s0>.08:
+                beam(edge,(s0+.019,-.148,z0-.065),(s1-.019,-.148,z1-.065),
+                     .334,.126,PALETTE["trim"])
         done(mesh,edge)
 
     for x,y in ((-4.8,3.1),(-6.6,-5.7)):
