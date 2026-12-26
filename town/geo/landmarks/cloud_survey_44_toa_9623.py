@@ -15,10 +15,10 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cloud_downtown_2_common import stand, lamp, spout
 from cloud_common import slope, square, tile
-from old_campus_common import W, bays, turned, uv
+from old_campus_common import W, bays, bx, turned, uv
 
 TRIM = '#dad8cd'
-WALL = '#b8b5a7'
+WALL = '#b9aa93'
 ROOF = '#535957'
 GLASS = '#4b5658'
 GRADE = {
@@ -55,20 +55,24 @@ def draw(mesh, record, lod, pieces):
             if side == 'S' and zone['name'] in ('main','south addition'):
                 entry = xs[len(xs)//2]
                 openings.append(W(entry,.98,grade+.17,grade+2.27,door=True,
-                                  frame=TRIM,leaf='#555950',glass=GLASS,depth=.14))
+                                  frame=TRIM,leaf='#4c544b',case=TRIM,glass=GLASS,depth=.14))
             for x in xs:
                 if x != entry:
                     openings.append(W(x,.93,.77,2.18,bars=(1,1),frame=TRIM,
-                                      glass=GLASS,depth=.14,head=None))
+                                      glass=GLASS,depth=.14,head=None,case=TRIM,sill=False))
                 if z >= 4.64:
                     sill = 3.05 if z < 5 else 3.52
                     openings.append(W(x,.89,sill,sill+1.12,bars=(1,1),frame=TRIM,
-                                      glass=GLASS,depth=.14,head=None))
+                                      glass=GLASS,depth=.14,head=None,case=TRIM,sill=False))
 
         def detail(f, length, actual):
+            # Continue the fascia above a lower adjoining roof.
+            bx(f,.004,length-.004,0,.095,z-.14,z,TRIM,'wood','b')
             if lod or neighbor is not None:
                 return
             if entry is not None:
+                bx(f,entry-.78,entry+.78,0,.57,grade+2.45,grade+2.57,
+                   TRIM,'wood','b')
                 lamp(f,entry+.71,grade+2.01)
             if length > 6.0:
                 spout(f,length-.28,color=TRIM)
