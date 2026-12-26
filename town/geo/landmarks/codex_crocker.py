@@ -14,11 +14,46 @@ from old_campus_common import *
 
 NAME = 'codex_crocker'
 IDS = ['toa-15585']
-SAND = '#ce9a6c'
-CREAM = '#cec1a6'
-GREEN = '#40544e'
+SAND = '#d2a55f'
+CREAM = '#fcf5e4'
+GREEN = '#60796f'
 ZINC = '#74796e'
 FRAME_TAN = '#a79376'
+
+
+def seat(f,x):
+    for j in range(5):
+        bx(f,x-.97,x+.97,.89+.092*j,.97+.092*j,.46,.515,CREAM,'paint','')
+        bx(f,x-.97,x+.97,.86,.92,.56+.089*j,.633+.089*j,CREAM,'paint','')
+    for t in (x-.84,x+.84):
+        for d in (.94,1.28):
+            bx(f,t-.04,t+.04,d-.04,d+.04,-.09,.46,IRON,'metal','')
+        bx(f,t-.03,t+.03,.82,.86,.4,1,IRON,'metal','')
+        bx(f,t-.028,t+.028,.92,1.34,.686,.738,IRON,'metal','')
+        bx(f,t-.034,t+.034,1.28,1.34,.51,.69,IRON,'metal','')
+
+
+def hardware(f,x,z,main):
+    dp=.86 if main else .4
+    bx(f,x-1.15,x+1.15,-dp,.105,-.23,z-.008,STONE,'concrete','bd')
+    bx(f,x-1.12,x+1.12,-dp,.09,z+2.11,z+2.2,ZINC,'metal')
+    for sign in (-1,1):
+        t=x+sign*1.015
+        bx(f,t-.048,t+.048,-dp+.04,-dp+.145,z+.01,z+2.1,GREEN,'metal')
+        t=x+sign*.56
+        bx(f,t-.23,t+.23,-dp+.065,-dp+.16,z+1.96,z+2.065,METAL,'metal')
+        bx(f,t-.425,t+.425,-dp+.037,-dp+.06,z+.028,z+.205,METAL,'metal')
+        if main:
+            t=x+sign*.24
+            bx(f,t-.052,t+.052,-dp+.036,-dp+.102,z+.85,z+1.4,GREEN,'metal')
+            for h in (.91,1.36):
+                f.tube((t,dp-.045,z+h),(t,dp-.187,z+h),.025,n=8,slot='metal',color=METAL)
+            f.tube((t,dp-.185,z+.89),(t,dp-.185,z+1.38),.023,n=8,slot='metal',color=CREAM)
+    if main:
+        bx(f,x-.05,x+.05,-dp+.04,-dp+.115,z,z+2.09,DARK,'metal')
+        bx(f,x+1.46,x+1.59,.65,.71,1.05,1.34,DARK,'metal')
+        bx(f,x+1.482,x+1.566,.71,.727,1.23,1.28,'#83a384','paint')
+        bx(f,x-.55,x+.55,.13,.27,2.41,2.51,CREAM,'lit_glass')
 
 
 def canopy(m,lod):
@@ -29,7 +64,7 @@ def canopy(m,lod):
         return (13.32+4.25*math.sin(a),y,1.02+4.25*math.cos(a))
     for i in range(n):
         p=[arc(i,-31.28),arc(i+1,-31.28),arc(i+1,-22),arc(i,-22)]
-        m.poly(p,'roof_seam','#b2b3a2',True)
+        m.poly(p,'roof_seam','#dfdece',True)
         m.poly([(x,y,z-.085) for x,y,z in p[::-1]],'metal',CREAM,True)
         for y in (-31.28,-22):
             a,b=arc(i,y),arc(i+1,y)
@@ -39,6 +74,12 @@ def canopy(m,lod):
         for x in (10.04,16.6):
             m.box(x-.081,x+.081,y-.081,y+.081,.36,3.56,'metal',GREEN)
             m.box(x-.21,x+.21,y-.21,y+.21,-.18,.59,'concrete',CREAM)
+            if not lod:
+                m.box(x-.17,x+.17,y-.17,y+.17,.59,.63,'metal',GREEN,'d')
+                for dx in (-.12,.12):
+                    for dy in (-.12,.12):
+                        m.tube((x+dx,y+dy,.63),(x+dx,y+dy,.66),.025,n=6,slot='metal',color=METAL)
+                m.box(x-.101,x+.101,y-.11,y+.11,2.63,2.71,'metal',GREEN)
         if not lod:
             for x in (11.43,13.32,15.21):
                 z=1+math.sqrt(4.25**2-(x-13.32)**2)
@@ -50,6 +91,8 @@ def canopy(m,lod):
         for y in (-30.9,-28.55,-26.4):
             m.box(10,16.64,y-.075,y+.075,2.87,3,'metal',GREEN)
         m.box(9.45,17.12,-31.45,-25.24,-.4,.15,'concrete','#bdb29e')
+        m.extrude([(-33.5,-.18),(-33.5,.012),(-31.45,.15),(-31.45,-.18)],
+                  10.28,16.36,'concrete','#bdb29e')
         for i in range(1,n):
             x,y,z=arc(i,-31.2)
             m.tube((x,y,z),(x,-22.2,z),.022,n=4,slot='metal',color=ZINC,caps=False)
@@ -61,15 +104,31 @@ def draw(m,b,lod,pieces):
     def elevation(f,L,i):
         front=i==28
         top=3.02 if front else (3.42 if i in (0,1,2,3,4,5,33) else 3.39 if i in (6,32) else 3.78)
-        brick=(SAND,'#cd9867','#d1a274')[i%3]
+        brick=(SAND,'#e5bf7e','#d3a868')[i%3]
         ops=[]
         def light(x,w):
             ops.append(W(x,w,.87,2.63,frame=FRAME_TAN,glass='#293437',
                          bars=(max(1,round(w/.86)-1),1),head=None,sill=False,depth=.2))
-            if not lod:bx(f,x-w/2-.08,x+w/2+.08,0,.07,.07,.84,CREAM,'concrete')
+            if lod:return
+            left,right=x-w/2,x+w/2
+            bx(f,left-.08,right+.08,0,.07,.07,.84,CREAM,'concrete')
+            bx(f,left-.09,right+.09,-.035,.17,.813,.861,STONE)
+            bx(f,left-.07,right+.07,0,.08,2.65,2.77,FRAME_TAN,'metal')
+            panes=max(2,round(w/.86))
+            for t in range(panes+1):
+                u=left+.052+(w-.104)*t/panes
+                bx(f,u-.032,u+.032,-.158,-.097,.88,2.62,FRAME_TAN,'metal','bud')
+            bx(f,left+.078,right-.078,-.154,-.076,1.715,1.785,FRAME_TAN,'metal')
+            if front or (i==10 and x<L*.5):
+                for t in (x-.75,x+.75):
+                    q(f,t-.16,t+.16,.52,.64,.078,DARK,'metal')
+                    for j in range(3):
+                        bx(f,t-.155,t+.155,.08,.106,.533+j*.04,.545+j*.04,METAL,'metal')
         def entry(x,h=.14):
             ops.append(W(x,2.14,h,h+2.1,door=True,depth=.86 if front else .4,leaf=GREEN))
-            if not lod:lamp(f,x+1.43,2.38)
+            if not lod:
+                hardware(f,x,h,front)
+                if not front:lamp(f,x+1.43,2.38)
         if front:
             # Broad piers flank the entry and a display panel just to the west.
             entry(41,.17)
@@ -84,11 +143,13 @@ def draw(m,b,lod,pieces):
                         g=a+j*step+.045
                         bx(f,g,g+.34,0,.78,-.65,2.93,brick,'brick')
                         bx(f,g+.1,g+.19,.79,.91,.02,2.87,ZINC,'metal')
+                        for h in (.48,2.055):
+                            bx(f,g+.065,g+.225,.91,.94,h,h+.047,METAL,'metal')
             if not lod:
                 bx(f,31,34.83,0,.84,-1,2.96,brick,'brick')
-                bx(f,31.9,34.1,.84,.93,1.23,2.11,CREAM,'paint')
+                bx(f,31.9,34.1,.84,.93,1.23,2.11,'#efeada','paint')
                 for x in (36.8,45.4):
-                    bench(f,x,1.14,.04)
+                    seat(f,x)
                 for x in (39.36,42.53):
                     bx(f,x-.16,x+.16,0,.65,-.4,2.81,brick,'brick',skip="bud")
                 for x in (30.65,35.18):
@@ -106,8 +167,12 @@ def draw(m,b,lod,pieces):
             if not lod:
                 downpipe(f,L-.3,top-.4)
                 if i==32:
-                    louvre(f,.6,.95,1.1,2.4)
+                    louvre(f,.55,.84,1.1,2.4)
                     dumpster(f,L-2,1.45)
+                    for u in (4.34,5.02):
+                        bx(f,u-.25,u+.25,0,.21,1.06,1.72,METAL,'metal')
+                        f.tube((u,-.12,.01),(u,-.12,1.06),.037,n=6,color=METAL,slot='metal')
+                        f.tube((u,-.21,1.41),(u,-.26,1.41),.135,n=10,color=DARK,slot='metal')
         elif i==19:entry(L/2)
         elif L>4.5:
             for x in bays(L,round(L/4.3)):light(x,2.58)
@@ -126,9 +191,9 @@ def draw(m,b,lod,pieces):
     for tri in shapely.constrained_delaunay_triangles(deck).geoms:
         m.poly([(x,y,3.78) for x,y in shapely.orient_polygons(tri).exterior.coords[:-1]],'roof_membrane','#dad8cf')
 
-    def slope(P,height,base,slot='roof_asphalt'):
+    def slope(P,height,base,color='#708158',slot='roof_asphalt'):
         vertices=[(x,y,height(x,y)) for x,y in P]
-        m.poly(vertices,slot,ZINC)
+        m.poly(vertices,slot,color)
         for j,v in enumerate(vertices):
             u=vertices[j-1]
             m.poly([(*u[:2],base),(*v[:2],base),v,u],'brick','#b2825d')
@@ -136,7 +201,7 @@ def draw(m,b,lod,pieces):
 
     # Classroom roof overhang and the high end wall behind it.
     slope([(-27.8,-26.34),(31.26,-26.34),(31.26,-11.83),(-27.8,-11.83)],
-          lambda x,y:5.69+.191*(y+11.83)+.0018*x,2.77)
+          lambda x,y:5.69+.191*(y+11.83)+.0018*x,2.77,'#818f67')
     m.box(-27.78,31.24,-26.32,-25.25,2.735,2.81,'metal',CREAM)
     m.box(-27.84,31.3,-26.46,-26.32,2.71,2.96,'metal',GREEN)
     # Raised gables on either side of the central courts.
@@ -145,7 +210,7 @@ def draw(m,b,lod,pieces):
               lambda x,y:7.34-.19*abs(y-2.16),3.73)
     for x0,x1 in [(26.42,41.05),(41.05,66.83)]:
         slope([(x0,-8.57),(x1,-8.57),(x1,9.41),(x0,9.41)],
-              lambda x,y:6.99-.125*abs(x-41.05),3.71)
+              lambda x,y:6.99-.125*abs(x-41.05),3.71,'#a9b699')
     slope([(-85.74,14.92),(-68.9,-15.35),(-56.5,-8.44),(-73.35,21.83)],
           lambda x,y:5.45+.165*(x+85.74)+.092*(y-14.92),3.7)
     slope([(-70.45,22.46),(-61.45,4.28),(-56.4,8.95),(-57.74,22.46)],lambda x,y:6.16,3.76)
@@ -154,7 +219,7 @@ def draw(m,b,lod,pieces):
     m.box(54.39,77.1,-12.83,-.38,3.29,3.39,'roof_membrane','#d8d5cb')
     pavilion=[(73.2,-21.3)]+ring[1:5]+[(73.2,.5),(67,-6),(67,-15)]
     for i,p in enumerate(pavilion):
-        m.poly([(*pavilion[i-1],3.42),(*p,3.42),(78,-10.42,5.54)],'roof_asphalt',ZINC)
+        m.poly([(*pavilion[i-1],3.42),(*p,3.42),(78,-10.42,5.54)],'roof_asphalt','#778960')
     # The pitched pavilion meets the lower connector on two oblique faces.
     for j in (5,7):
         a,c=pavilion[j],pavilion[(j+1)%8]
