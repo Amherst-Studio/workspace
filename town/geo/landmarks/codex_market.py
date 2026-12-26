@@ -14,7 +14,7 @@ from letters import sign
 NAME = 'codex_market'
 IDS = ['toa-328']
 WOOD, TRIM, STONE = '#995431', '#703b27', '#89796a'
-TAN, DARK = '#b79670', '#514e47'
+TAN, DARK = '#af9570', '#535244'
 
 
 def draw(m, b, lod, pieces):
@@ -76,12 +76,38 @@ def draw(m, b, lod, pieces):
                 if not lod:
                     bx(f,0,L,0,.07,z-.14,z,TRIM,'wood')
                     bx(f,.03,.16,0,.06,base,z-.15,TRIM,'wood')
+
+                    # Timber casings, exposed stops and projecting drip sills.
+                    for o in ops:
+                        l,r,bottom,top = (o[k] for k in ('x0','x1','z0','z1'))
+                        if bottom>3: continue
+                        for u in (l-.074,r-.012):
+                            bx(f,u,u+.086,-.018,.055,bottom+.008,top-.008,WOOD,'wood')
+                        bx(f,l-.096,r+.096,.006,.083,top+.005,top+.097,TRIM,'wood')
+                        if not o.get('door'):
+                            bx(f,l-.09,r+.09,.002,.128,bottom-.088,bottom-.006,TRIM,'wood')
+                            center = (l+r)/2
+                            bx(f,center-.025,center+.025,-.143,-.078,bottom+.08,top-.08,WOOD,'wood',skip='')
+                            continue
+                        bx(f,l+.01,r-.01,-.365,.098,bottom-.018,bottom+.035,'#938777','metal',skip='')
+                        for u in bays(r-l,max(1,round((r-l)/1.1))):
+                            u += l
+                            bx(f,u-.18,u+.18,-.345,-.265,top-.16,top-.074,'#766959','metal',skip='')
+                            bx(f,u-.37,u+.37,-.346,-.327,bottom+.08,bottom+.23,'#98784d','metal')
+                            for v in (-.265,.265):
+                                bx(f,u+v-.027,u+v+.027,-.349,-.301,bottom+.86,top-.19,WOOD,'wood',skip='')
+                            bx(f,u-.236,u+.236,-.348,-.318,bottom+1.64,bottom+1.69,WOOD,'wood',skip='')
+                        if side=='s' and a==3.65:
+                            for u in (l-.16,r+.16):
+                                bx(f,u-.072,u+.072,.01,.18,1.62,1.98,TRIM,'metal')
+                                bx(f,u-.056,u+.056,.18,.21,1.68,1.92,'#f0d597','lit_glass')
+                                bx(f,u-.098,u+.098,.015,.246,1.97,2.035,DARK,'metal')
                     if side in service:
                         for i in range(5):
                             bx(f,L-.94,L-.26,0,.09,z-.9+i*.1,z-.84+i*.1,DARK,'metal')
             face(m,p,r,elevation)
 
-    block(-27.8,13,-2,19,2.83,.018,True,'#bcbcb0',service='n')
+    block(-27.8,13,-2,19,2.83,.018,True,'#c0bc9c',service='n')
     block(-27.77,-2.2,18.95,21.4,1.91,color=DARK)
     block(-2.2,24,18.94,27.4,1.36,color=DARK,service='n')
     block(16.1,26,27.35,33.7,1.41,color=DARK)
@@ -113,6 +139,21 @@ def draw(m, b, lod, pieces):
     for x in (4, 24.1):
         m.box(x-.24,x+.24,-21.67,-21.29,-.65,2.96,"stone",STONE)
     m.box(15.25,27.08,-25.55,-21.34,-.41,.06,"concrete","#b5a997")
+    if not lod:
+        for x in (15.7,26.7):
+            for y in (-25.08,-21.85,-18):
+                m.box(x-.33,x+.33,y-.33,y+.33,.74,.84,'stone','#ab9681')
+                m.box(x-.165,x+.165,y-.165,y+.165,.84,.98,'metal',TRIM)
+                m.box(x-.19,x+.19,y-.19,y+.19,2.21,2.35,'wood',WOOD)
+        # Low slatted display crates under the shop windows.
+        for x in (16.48,22.07):
+            m.box(x,x+1.35,-22.16,-21.61,.11,.48,'wood','#67412e')
+            for k in range(4):
+                m.box(x-.04,x+1.39,-22.2,-22.14,.14+k*.106,.224+k*.106,'wood','#b58052')
+            for u in (x+.075,x+1.275):
+                m.box(u-.05,u+.05,-22.23,-21.56,.06,.61,'wood',TRIM)
+            m.box(x+.03,x+1.32,-22.13,-21.63,.48,.55,'wood','#493528')
+        m.box(19.12,21.35,-22.35,-21.36,.063,.084,'paint','#423c36')
     for x in (-27,-21,-15.6):
         m.box(x-.12,x+.12,-28,-27.73,-.32,4.2,'wood',WOOD)
     for x,y,z in [(-9,8,2.8),(-6,-4,1.32),(2,-5,1.32),(11,-5,1.32),(6,22,1.35)]:
