@@ -1,0 +1,94 @@
+{
+ "id": "ma-114338_901842",
+ "name": "Hotel by Hampshire Mall, Route 9, Hadley (Courtyard)",
+ "looked_up": "2026-12-25",
+ "old_model": "Beige plaster over grey stone, stone columns at the canopy, a closed low front, cross gables instead of dormers, no chimneys, no rails, no sign; walls and colours were guesses.",
+ "new_model": "White clapboard and red brick, black shutters, white dormers and lanterns, brick chimneys and white roof rails, open front porch on white posts, canopy with a pediment on round columns, sign on the north-east tower, east porch, terrace with brick walls, iron fence and pergola.",
+ "features": {
+  "outline, roof planes, canopy, porch and low back heights": {
+   "basis": "measured",
+   "source": "laser scan 2015; the record's outline"
+  },
+  "towers: 8 m wide, the east one stands free of the long front": {
+   "basis": "measured",
+   "source": "laser scan 2015; P1"
+  },
+  "roof rails, chimneys, dormers, east porch, garden walls (1.9 m), pergola (2.7 m): places and heights": {
+   "basis": "measured",
+   "source": "laser scan 2015; aerials 2021, 2025"
+  },
+  "long front: white clapboard, white windows, black shutters, grey units below": {
+   "basis": "seen",
+   "source": "P1, P2"
+  },
+  "middle block and east end block: red brick, pale lintels": {
+   "basis": "seen",
+   "source": "P1, P2"
+  },
+  "towers: white over a brick ground floor, rows of small windows, white lantern with small windows and dark roof": {
+   "basis": "seen",
+   "source": "P1"
+  },
+  "green COURTYARD and small red Marriott, four lamps over them, on the north-east tower": {
+   "basis": "seen",
+   "source": "P1"
+  },
+  "dark shingles, white dormers, brick chimneys, white rails": {
+   "basis": "seen",
+   "source": "P1"
+  },
+  "front porch: white posts, deep white edge, rail on top, open below": {
+   "basis": "seen",
+   "source": "P1"
+  },
+  "canopy: white pediment, dark roof, clusters of round columns on brick feet": {
+   "basis": "seen",
+   "source": "P1",
+   "note": "three columns on each foot, four feet"
+  },
+  "east porch: round columns on brick feet, balcony with a white rail": {
+   "basis": "seen",
+   "source": "P1, P2"
+  },
+  "terrace: brick walls with stone caps and lanterns, black iron fence": {
+   "basis": "seen",
+   "source": "P3",
+   "note": "which openings are gates is inferred"
+  },
+  "pale paving, white pergola, white rail on the low back roof": {
+   "basis": "seen",
+   "source": "aerials 2021, 2025"
+  },
+  "wall behind the front porch: glass near the entrance, brick in the middle, doors towards the tower": {
+   "basis": "inferred",
+   "source": "P1, partly hidden by the porch and cars"
+  },
+  "west end like the east end, without a porch": {
+   "basis": "inferred",
+   "source": "dormers and rail are in the scan"
+  },
+  "walls and windows of the back and the wings": {
+   "basis": "inferred",
+   "source": "white in the aerials, windows in the rhythm of the front"
+  },
+  "back doors, roof units, lamps, vents": {
+   "basis": "invented"
+  },
+  "white octagonal gazebo with a dark roof": {
+   "basis": "seen",
+   "source": "P3; aerials 2021, 2025",
+   "note": "left out: it stands on the lawn about 20 m behind the building, too far out for this model"
+  }
+ },
+ "sources": {
+  "P1": "hotel listing on hotelplanner.com: the north front from the north-east (looked at, not copied)",
+  "P2": "the same listing: north-east corner",
+  "P3": "the same listing: terrace and lawn",
+  "aerials": "MassGIS / USGS orthophotos 2021 and 2025",
+  "laser scan 2015": "town/geo/scan/ma-114338_901842.npz"
+ },
+ "for_the_owner": [
+  "A picture of the back and of the west end.",
+  "May the gazebo on the lawn get a small model of its own?"
+ ]
+}

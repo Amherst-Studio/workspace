@@ -466,7 +466,7 @@ namespace Amherst
         /// Signals: 64 s round, two axes; stop signs: full stop at the line, then 4.3 m/s until past. Yield signs do not count, as today.
         internal sealed class Driver
         {
-            readonly DriversToday world; readonly Neighbor car; Sign free; int freeCluster = -1; Vector2 freeAt; public int ranRed; public Driver(DriversToday w, Neighbor c) { world = w; car = c; } public void Reset() { free = null; }
+            readonly DriversToday world; readonly Neighbor car; Sign free; int freeCluster = -1; Vector2 freeAt; public Driver(DriversToday w, Neighbor c) { world = w; car = c; } public void Reset() { free = null; }
             public float Limit(Controls c, Vector2 lane, Vector2 dir, float speed, float time, float dt, Vector2? player)
             {
                 var line = car.road.points; float far = Vector2.Distance(car.position, line[car.to]); if (freeCluster >= 0 && (car.lane - freeAt).sqrMagnitude > 45 * 45) freeCluster = -1;
@@ -477,7 +477,7 @@ namespace Amherst
                     if (s.kind == 0)
                     {
                         if (s.cluster == freeCluster) continue; int light = world.Light(s.cluster, dir, time); bool stop = light == 2 || light == 1 && bar > speed * speed / 7;
-                        if (!stop || bar < 1) { if (bar < 4) { freeCluster = s.cluster; freeAt = line[i]; if (light == 2 && speed > 2) ranRed++; } continue; } return Mathf.Sqrt(7.4f * Mathf.Max(0, bar - 3.05f));
+                        if (!stop || bar < 1) { if (bar < 4) { freeCluster = s.cluster; freeAt = line[i]; if (light == 2 && speed > 2) world.ranRed++; } continue; } return Mathf.Sqrt(7.4f * Mathf.Max(0, bar - 3.05f));
                     }
                     if (s == free) return 4.3f; if (bar < 5 && speed < .3f) { free = s; return 4.3f; } if (bar < .5f) continue; return Mathf.Sqrt(7.4f * Mathf.Max(0, bar - 3.05f));
                 }
@@ -487,7 +487,7 @@ namespace Amherst
         readonly List<Vector2> clusterDir = new List<Vector2>(), clusterAt = new List<Vector2>();
         public int Light(int cluster, Vector2 dir, float time) { float t = (time + cluster * 17) % 64; if (Mathf.Abs(Vector2.Dot(dir, clusterDir[cluster])) < .7f) t = (t + 32) % 64; return t < 26 ? 0 : t < 30 ? 1 : 2; }
 
-        public bool clear = true; public int cleared; public float x0, y0, x1, y1; public float[] posts, zebra; readonly Random dice; int nextId = 1; float focusX, focusY; readonly int most; public int removed;
+        public bool clear = true; public int cleared, ranRed; public float x0, y0, x1, y1; public float[] posts, zebra; readonly Random dice; int nextId = 1; float focusX, focusY; readonly int most; public int removed;
         public DriversToday(string file, Area13 area, int seed, int most = 52)
         {
             this.most = most; dice = new Random(seed); x0 = area.x0 - 200; y0 = area.y0 - 200; x1 = area.x0 + area.w * .5f + 200; y1 = area.y0 + area.h * .5f + 200;

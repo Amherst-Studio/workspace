@@ -65,3 +65,16 @@ class Pack:
             if e:s.im.paste(e,(x,y))
             s.im.paste(im,(x+g,y+g));s.r[n]=[round((x+g+.5)/W,5),round(1-(y+g+h-.5)/H_,5),round((x+g+w-.5)/W,5),round(1-(y+g+.5)/H_,5)];x+=w+2*g;row=max(row,h+2*g)
         s.im.save(f'{H}/{s.name}.png',optimize=True);json.dump(s.r,open(f'{H}/{s.name}.json','w'));print(s.name,len(s.items),'pictures at',round(k,2),'used to row',y+row,'of',H_)
+def note(w,h,ground,lines,size=16,ink='#24425a',seed=1,pen=2):
+    """A hand-written note, lines in the middle."""
+    im=paper(w,h,ground,seed,5);d=ImageDraw.Draw(im);k=h/(len(lines)+.35);[hand(d,w//2,int(k*(i+.3)),t,size,ink,pen,i+seed,'c') for i,t in enumerate(lines)];return im
+def plaque(w,h,ground,lines,ink='#2a2420',rim=None,seed=1):
+    """A printed sign. lines: (text, font, size)."""
+    im=paper(w,h,ground,seed,4);d=ImageDraw.Draw(im);T=sum(q[2] for q in lines);g=(h-T)/(len(lines)+1);y=g
+    if rim:d.rectangle([5,5,w-6,h-6],outline=rim,width=3)
+    for t,f,z,*c in lines:text(d,w/2,y+z/2,t,f,z,c[0] if c else ink,fit=w-24);y+=z+g
+    return im
+def prices(w,h,ground,head,rows,ink='#f3e6c4',ink2='#f0c46a',size=24,seed=1):
+    im=paper(w,h,ground,seed,5);d=ImageDraw.Draw(im);text(d,w/2,size*1.1,head,'serif',int(size*1.5),ink2,fit=w-40);k=(h-size*2.4)/len(rows)
+    for i,(a,b) in enumerate(rows):y=size*2.2+k*(i+.5);text(d,22,y,a,'book',size,ink,'lm');text(d,w-22,y,b,'serif',size,ink2,'rm')
+    return im

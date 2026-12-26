@@ -280,8 +280,8 @@ def cross_piece(m, lod, i, cy, zc):
     done(m, wall(m, (XC, a), (XP, a), t, top, C, lod))
     if not lod:                                                  # what shows through the opening
         inner = shade(C['wall'], .9)
-        poly3(m, [(XC, a+.02, t), (XC, a+.02, top), (XP-.02, a+.02, top), (XP-.02, a+.02, t)][::-1], lod, color=inner)
-        poly3(m, [(XC, b-.02, t), (XC, b-.02, top), (XP-.02, b-.02, top), (XP-.02, b-.02, t)], lod, color=inner)
+        poly3(m, [(XC, a+.02, t), (XC, a+.02, top), (XP-.02, a+.02, top), (XP-.02, a+.02, t)], lod, color=inner)
+        poly3(m, [(XC, b-.02, t), (XC, b-.02, top), (XP-.02, b-.02, top), (XP-.02, b-.02, t)][::-1], lod, color=inner)
         m.poly([(XC, a, top-.02), (XC, b, top-.02), (XP, b, top-.02), (XP, a, top-.02)], 'paint', C['trim'])
         m.poly([(XC, a, t+.01), (XP, a, t+.01), (XP, b, t+.01), (XC, b, t+.01)], 'wood', '#777f84')
         rest = [(XP-.02, a, t), (XP-.02, a+op[0], t), (XP-.02, a+op[0], top), (XP-.02, a, top)]

@@ -3,7 +3,7 @@
  "name": "Mountain Farms, Route 9, Hadley",
  "looked_up": "2026-12-25",
  "old_model": "A row of invented fronts: every height, colour, portal and window made up, shops placed by guess, a brick grocer at the far west end, flat grey roofs. Match with the laser scan 0.51.",
- "new_model": "The measured roofs and parapets; the grocer with its green gable roof, tan boards and porch as on the owner's picture; the corner with the arched café front, link and outdoor shop as on the second picture; the shops where the centre's directory map puts them; Walmart with its arched entrance between sloping shingled porches and its white roof. Match 0.96.",
+ "new_model": "The measured roofs and parapets; the grocer with its green gable roof, tan boards and porch as on the owner's picture; the corner with the arched caf\u00e9 front, link and outdoor shop as on the second picture; the shops where the centre's directory map puts them; the fronts of Barnes & Noble, the gabled unit and Famous Footwear as on two pictures of 2007; Walmart as on a newspaper picture of 2021, with its low peaked entrance between sloping shingled porches and its white roof. Match 0.96.",
  "features": {
   "outline, all roof heights, parapets, entrance pieces": {
    "basis": "measured",
@@ -17,7 +17,7 @@
    "basis": "inferred",
    "source": "one is on picture 1, the others are made alike; the scan shows roofs of 3 to 3.9 m along that wall"
   },
-  "corner: arched café front with dark green field, striped awning, planters, tables; link with round-headed upright; outdoor shop's angled front": {
+  "corner: arched caf\u00e9 front with dark green field, striped awning, planters, tables; link with round-headed upright; outdoor shop's angled front": {
    "basis": "read",
    "source": "owner's page, picture 2 (some years old); heights from the laser scan"
   },
@@ -33,10 +33,6 @@
    "basis": "open",
    "source": "their shops on the map are no longer in the shop list; boards left blank"
   },
-  "arched entrance of Marshalls, high front of Michaels and of Old Navy, gable of HomeGoods, bow front of Barnes & Noble, Walmart's arch": {
-   "basis": "measured",
-   "source": "laser scan 2024; shadows in the aerials"
-  },
   "Walmart's sloping porch roofs of dark shingles with small gablets": {
    "basis": "measured",
    "source": "laser scan 2024; aerials 2019 to 2025"
@@ -49,7 +45,61 @@
    "basis": "inferred",
    "source": "both pictures show it on the walls next to them"
   },
-  "colours and windows of those fronts, Walmart's walls, form and colour of their letters, doors at the back": {
+  "arched entrance of Marshalls, high front of Michaels and of Old Navy, gable of HomeGoods, bow fronts of Barnes & Noble and Famous Footwear, Walmart's low peak": {
+   "basis": "measured",
+   "source": "laser scan 2024; shadows in the aerials"
+  },
+  "Barnes & Noble: caramel field, stepped pale cornices, lighter flanks with a dark square, beam on brick piers with lanterns, two round columns, flat-arched windows, white letters in two lines": {
+   "basis": "seen",
+   "source": "P1 (2007)",
+   "note": "the shapes agree with the scan of 2024; the present colours were not checked"
+  },
+  "gabled unit: cream plaster, stepped gable, two small dark windows, square posts, pale ribbed roof, tan block below": {
+   "basis": "seen",
+   "source": "P2 (2007)",
+   "note": "shapes agree with the scan of 2024"
+  },
+  "letters of HomeGoods on it": {
+   "basis": "inferred",
+   "source": "the older shop's letters stood in the same place on P2"
+  },
+  "Famous Footwear: brown field under a bowed white cornice, white letters": {
+   "basis": "seen",
+   "source": "P1 (2007)",
+   "note": "bow in the scan of 2024"
+  },
+  "Ulta's unit: tall stepped white cornice": {
+   "basis": "seen",
+   "source": "P1 (2007), then another shop",
+   "note": "Ulta's letters are guessed"
+  },
+  "Old Navy: flat front, 9.9 m high": {
+   "basis": "measured",
+   "source": "laser scan 2024; straight shadows in the aerials 2019 to 2025",
+   "note": "P2 (2007) shows a broad glass arch there. It is gone, so it is not built. Colours, windows and letters of the present front are guessed after the walls beside it"
+  },
+  "Walmart's entrance: tan plaster with a darker coping, blue field, round grille, white letters and yellow spark, split-face piers with a green diamond in a white square, window bands": {
+   "basis": "seen",
+   "source": "P3 (August 2021); heights from the scan"
+  },
+  "Walmart's porches: brown-grey shingles, red-brown fascia, block piers, plastered dormer with a white gridded window; double doors in the side of the entrance": {
+   "basis": "seen",
+   "source": "P3 (August 2021)",
+   "note": "the porch beside the entrance; the others are made alike"
+  },
+  "Walmart's Pickup and Subway signs": {
+   "basis": "inferred",
+   "source": "P3, small in the picture"
+  },
+  "Walmart's garden side, second pair of doors": {
+   "basis": "inferred",
+   "source": "P3"
+  },
+  "pickup canopy at Walmart, approved in 2026": {
+   "basis": "open",
+   "note": "left out: whether it stands is not known"
+  },
+  "colours, windows and letters of Marshalls and Michaels, all doors at the back": {
    "basis": "guessed"
   }
  },
@@ -59,15 +109,20 @@
   "owner's page": "https://www.wsdevelopment.com/our-properties/mountain-farms/ (two pictures of these fronts, one of the newer row by the road)",
   "directory map": "https://www.mountainfarmshadley.com/ (PDF 'Directory Map')",
   "shop list": "https://www.mountainfarmshadley.com/directory",
-  "older map": "https://www.mallsinamerica.com/massachusetts/mountain-farms"
+  "older map": "https://www.mallsinamerica.com/massachusetts/mountain-farms",
+  "P1": "https://commons.wikimedia.org/wiki/File:Mountain_Farms_Mall_1.JPG (2007; looked at, not copied)",
+  "P2": "https://commons.wikimedia.org/wiki/File:Mountain_Farms_Mall_2.JPG (2007; looked at, not copied)",
+  "P3": "Gazette photo, August 2021 (looked at, not copied)"
  },
  "closed_or_empty": [
   "leasing brochure on cityfeet.com: refused",
   "pictures on mountainfarmshadley.com show no building"
  ],
  "for_the_owner": [
-  "Pictures from the car park of: Walmart's front, Barnes & Noble and Ulta, Old Navy and HomeGoods, Michaels and Marshalls.",
-  "Is HomeGoods in the unit with the gable? Which shops are in the two small units beside J.Crew Factory and beside Michaels?",
-  "Has the café front kept its green field and striped awning?"
+  "Pictures from the car park of: Old Navy as it is now, Ulta, Michaels and Marshalls.",
+  "Have Barnes & Noble and the unit with the gable kept the colours of 2007? Is HomeGoods in that unit?",
+  "Does Walmart's pickup canopy stand yet?",
+  "Which shops are in the two small units beside J.Crew Factory and beside Michaels?",
+  "Has the caf\u00e9 front kept its green field and striped awning?"
  ]
 }

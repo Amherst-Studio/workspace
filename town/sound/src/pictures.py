@@ -68,7 +68,7 @@ def scenes(_):
 
 
 def variants(m, name):
-    x = snd.read_wav(os.path.join(BANK, m['file']))
+    x = snd.read(os.path.join(BANK, m['file']))
     return [x[a:a + n] for a, n in zip(m['at'][::2], m['at'][1::2])]
 
 

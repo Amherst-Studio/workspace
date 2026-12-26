@@ -1,0 +1,17 @@
+{
+ "id": "16 blocks, landmarks/cloud_newer_2_village*.py and cloud_extra_*",
+ "name": "University Village, student townhouses, Amherst",
+ "looked_up": "2026-12-25",
+ "opened": "August 2022",
+ "features": {
+  "outlines, heights, roof form, depth of the hoods, recessed corner porches": {"basis": "measured", "source": "laser scan"},
+  "panels one home wide, lap siding and boards with battens in turn, cream, light grey, medium grey and taupe; white trim and downpipes; dark red doors; hoods on white brackets; steps with black pipe rails; light grey roofs with small vents; white double windows; lamps with glass lanterns": {"basis": "seen", "source": "aerial and ground photographs, page of the modular builder"},
+  "backs in the same colours, in simpler form": {"basis": "seen", "source": "aerial photograph, small and far away"},
+  "which block has which order of colours": {"basis": "inferred", "source": "followed from the blocks that can be told apart in the aerial photograph"},
+  "things beside the doors, light wear": {"basis": "invented", "source": ""}
+ },
+ "not_followed": "A drawing of 2022 with rust-red panels and grey doors.",
+ "sources": {
+  "photographs": "https://signaturebuildingsystems.com/student-housing-modular-townhouses"
+ }
+}

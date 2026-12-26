@@ -1,8 +1,9 @@
-"""Tools for making sound with numpy only: shaped noise, damped grains, resonances, loudness, WAV files.
+"""Tools for making sound with numpy only: shaped noise, damped grains, resonances, loudness, files.
 
 Everything that is a loop is made on a ring: noise is shaped by a circular FFT and grains wrap round the end,
 so the last sample runs into the first one like any other pair of neighbours.
 """
+import subprocess
 import zlib
 import numpy as np
 
@@ -224,27 +225,20 @@ def trim(x, floor=-62, lead=0.001):
     return x
 
 
-def write_wav(path, x):
-    """16 bit, 48 kHz; x is [samples] or [samples, channels] within -1 .. 1. A little triangular dither."""
+def write(path, x):
+    """16 bit, 48 kHz, one channel, FLAC; x within -1 .. 1. A little triangular dither. ffmpeg only packs, losslessly."""
     r = np.random.default_rng(len(x))
-    x = np.asarray(x)
-    d = (r.random(x.shape) - r.random(x.shape)) / 32768
+    d = (r.random(len(x)) - r.random(len(x))) / 32768
     y = np.clip(np.round((x + d) * 32767), -32768, 32767).astype('<i2')
     y[np.asarray(x) == 0] = 0
-    ch = 1 if y.ndim == 1 else y.shape[1]
-    b = y.tobytes()
-    h = b'RIFF' + (36 + len(b)).to_bytes(4, 'little') + b'WAVEfmt ' + (16).to_bytes(4, 'little') + (1).to_bytes(2, 'little') \
-        + ch.to_bytes(2, 'little') + SR.to_bytes(4, 'little') + (SR * ch * 2).to_bytes(4, 'little') + (ch * 2).to_bytes(2, 'little') \
-        + (16).to_bytes(2, 'little') + b'data' + len(b).to_bytes(4, 'little')
-    with open(path, 'wb') as f:
-        f.write(h + b)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact',
+                    '-c:a', 'flac', '-compression_level', '12', path], input=y.tobytes(), check=True)
 
 
-def read_wav(path):
-    """Only the plain files written here and by the C# tool."""
-    b = open(path, 'rb').read()
-    assert b[:4] == b'RIFF' and b[36:40] == b'data', path
-    ch = int.from_bytes(b[22:24], 'little')
-    assert int.from_bytes(b[24:28], 'little') == SR and int.from_bytes(b[34:36], 'little') == 16, path
-    x = np.frombuffer(b[44:44 + int.from_bytes(b[40:44], 'little')], '<i2') / 32767.0
-    return x if ch == 1 else x.reshape(-1, ch)
+def pcm(path):
+    """The 16-bit samples of a file of the bank."""
+    return np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', path, '-f', 's16le', '-'], capture_output=True, check=True).stdout, '<i2')
+
+
+def read(path):
+    return pcm(path) / 32767.0

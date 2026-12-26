@@ -48,7 +48,7 @@ def build():
     for i in range(4):r.put('bag',3.14,4.35+i*.14,-90,1.5,label=f'label_0{(i*3)%4}')
     for i in range(7):r.put('bag',2.92+.1*(i%2),.62+i*.15,-90+r.rng.uniform(-8,8),.95,label=f'label_0{i%4}')
     for i in range(4):r.put('jar',3.05,1.85+i*.17,0,.95,h=.2,fill=['#c98a3a','#5a2f1a','#e0d0a8','#3a2010'][i])
-    r.put('clock',*p.at(u(5.42),.0),p.yaw,2.45)
+    r.put('clock',*p.at(u(5.42),.0),p.yaw,2.45,t=(9, 20))
     # ---- kitchen
     r.put('stove',5.5,4.6,-90);r.put('fridge',5.48,.62,-90,h=1.8);r.put('table',4.5,2.6,90,w=1.5,d=.65,h=.9,top='#c9a878',leg='#e4dcc8');r.put('counter',5.52,3.3,-90,L=1.6,d=.62,body='#c9c4b0',top='#b9bcbc',stone=True);r.put('shelf',4.6,6.02,0,w=1.6,h=1.9,d=.34,n=5,wood='#8a6238')
     for z in(.09,.445,.81,1.175,1.54):

@@ -74,6 +74,8 @@ import walls as W
 import detail
 import dormers
 import period
+import farm
+import farmbuild
 import stairs
 from mesh import Mesh, save
 from roofs import roof
@@ -1043,6 +1045,9 @@ def seat_dormers(pieces, roofs):
 
 
 def compile_record(rec, want_info=False):
+    what = farm.kind(rec)
+    if what:                                                # a barn, a shed, a greenhouse: none of the house's rules below
+        return farmbuild.compile_farm(rec, what)
     rng = random.Random(zlib.crc32(rec['id'].encode()))
     b = Building(rec, rng)
     name, design = pick_style(rec)

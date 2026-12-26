@@ -1,0 +1,17 @@
+{
+ "id": "toa-9264",
+ "name": "Boyden & Perron, South Whitney Street, Amherst",
+ "looked_up": "2026-12-25",
+ "model": "unchanged, no name shown on it",
+ "features": {
+  "name": {"basis": "inferred", "source": "power equipment and car repair shop listed on this street; the record is a repair building of 1956 there"},
+  "look of walls and front": {"basis": "guessed", "source": "no picture found"}
+ },
+ "sources": {
+  "listing": "https://local.recorder.com/places/view/4017/boyden_perron.html",
+  "dealer page": "https://www.toro.com/en/toro-location/4625"
+ },
+ "for_the_owner": [
+  "A picture of the front."
+ ]
+}

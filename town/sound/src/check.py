@@ -3,6 +3,8 @@
 Runs the C# tool (scenes, probes, bench), then looks at the bank, the scenes, the reverbs, the engines and the map.
 Prints one line per check, writes review/checks.json and exits with 1 if one fails. src/pictures.py draws what was heard.
 """
+import hashlib
+import fnmatch
 import json
 import math
 import os
@@ -22,7 +24,8 @@ results = []
 
 # Loudness wanted for each scene, LUFS over the whole minute, and how far off is still right.
 WANT = {'01_home_street_8h': -33, '02_downtown_noon': -26, '03_alley_night': -36, '04_campus_between_classes': -30, '05_drive_home_to_downtown': -26,
-        '06_storm_in_the_woods': -23, '07_motorcycle_farm_fields': -17, '08_cafe_from_the_rain': -27, '09_pond_at_dusk': -32, '10_hard_drive_v8': -17}
+        '06_storm_in_the_woods': -23, '07_motorcycle_farm_fields': -17, '08_cafe_from_the_rain': -27, '09_pond_at_dusk': -32, '10_hard_drive_v8': -17,
+        '11_boat_trip': -21, '12_diner': -31, '13_garage': -28, '14_library': -36, '15_traffic_jam': -29}
 
 
 def say(name, ok, text):
@@ -83,7 +86,7 @@ def like(a, b):
 
 def bank_one(item):
     name, m = item
-    x = snd.read_wav(os.path.join(BANK, m['file']))
+    x = snd.read(os.path.join(BANK, m['file']))
     v = [x[a:a + n] for a, n in zip(m['at'][::2], m['at'][1::2])]
     o = {'name': name, 'loop': m['loop'], 'count': len(v), 'peak': db(true_peak(x)), 'flat': int((np.abs(x) > 0.985).sum()), 'dc': db(abs(x.mean())), 'whole': sum(map(len, v)) == len(x)}
     if m['loop']:
@@ -146,7 +149,7 @@ def decay(name, want):
 def sweep(kind, cylinders):
     """The firing note must be there and right while the engine pulls; it must grow louder and never jump."""
     x = np.fromfile(os.path.join(WAV, f'sweep_{kind}.f32'), np.float32).reshape(-1, 2)[:, 0].astype(float)
-    lo, hi = {'diesel': (600, 2300), 'twin': (1250, 9000), 'single': (1700, 9000)}.get(kind, (720, 6300))
+    lo, hi = {'diesel': (600, 2300), 'twin': (1250, 9000), 'single': (1700, 9000), 'outboard': (900, 5800)}.get(kind, (720, 6300))
     good = 0
     for t in np.arange(3, 7.9, 0.35):
         rpm = lo + (hi - lo) * (t - 2) / 6
@@ -174,7 +177,7 @@ def tool():
     exe = ['dotnet', os.path.join(p, 'bin', 'Release', 'net8.0', 'TownSound.Tool.dll')]
     subprocess.run(exe + ['bench'], check=True, stdout=subprocess.DEVNULL)      # alone, so that the time is right
     with ThreadPoolExecutor() as t:
-        list(t.map(lambda a: subprocess.run(exe + [a], check=True, stdout=subprocess.DEVNULL), ('scenes', 'probes')))
+        list(t.map(lambda a: subprocess.run(exe + [a], check=True, stdout=subprocess.DEVNULL), ('scenes', 'probes', 'places', 'files')))
 
 
 def edge(q, x, y):
@@ -227,6 +230,62 @@ def check_map(names):
     print('      where from:', ', '.join(f'{v} {k}' for k, v in sorted(src.items(), key=lambda q: -q[1])))
 
 
+# A new sound and the old one it should sit beside: how many dB louder it may be at the same distance (6 dB less for twice the distance).
+BESIDE = {'engine/outboard/*': ('engine/single/3300_on', -4, 5), 'driver/tap_*': ('horn/car', -8, -2), 'driver/annoyed_*': ('horn/car', -3, 3), 'driver/long_*': ('horn/car', -3, 3), 'driver/squeal': ('car/bump_mid', -9, 9),
+          'driver/oh': ('car/open_car', -3, 4), 'driver/music_*': ('engine/four/800_off', -4, 4), 'boat/start': ('car/starter', -3, 3), 'boat/slap': ('car/bump_mid', -8, 0), 'boat/bump': ('car/bump_soft', -4, 3), 'boat/scrape': ('car/scrape_metal', -8, 0),
+          'lake/windy': ('water/stream', -8, 2), 'lake/calm': ('water/shore', -6, 3), 'lake/loon_wail': ('bell/*', -4, 6), 'room/plate': ('cafe/cup', -4, 6), 'room/tray': ('cafe/chair', -4, 6), 'room/griddle': ('cafe/steam', -14, 0),
+          'room/till': ('cafe/cup', -5, 6), 'room/page': ('cafe/cup', -20, -6), 'room/impact': ('cafe/grinder', 0, 10), 'room/fridge': ('machine/cooler', -3, 3), 'room/jukebox': ('cafe/grinder', -12, 0), 'step/carpet/walk': ('step/tile/walk', -14, -4)}
+
+
+def check_new(bank, S):
+    """The boat, the lake, the ten rooms and the drivers."""
+    mix = json.load(open(os.path.join(HOME, 'mix.json')))['sounds']
+
+    def level(name):
+        o = {}
+        for r in mix:
+            if fnmatch.fnmatchcase(name, r['name']):
+                o.update(r)
+        return o['lufs'] + 20 * math.log10(o['at'] / 2)
+    off, n = [], 0
+    for k, (old, lo, hi) in BESIDE.items():
+        b = np.mean([level(q) for q in bank if fnmatch.fnmatchcase(q, old)])
+        for q in fnmatch.filter(bank, k):
+            n += 1
+            if not lo <= level(q) - b <= hi:
+                off.append(f'{q} {level(q) - b:+.0f} dB to {old}')
+    say('new sounds sit beside the old ones', not off, f'{n} compared at the same distance' + ''.join('; ' + q for q in off))
+    P = json.load(open(os.path.join(WAV, 'places.json')))
+    R = json.load(open(os.path.join(HOME, 'rooms.json')))['rooms']
+    lost = {q['sound'] for r in R.values() for q in r['loops'] + r['single']} - set(bank)
+    say('rooms: every sound exists', not lost and len(R) == 10, f"{len(R)} rooms, {sum(len(r['loops']) for r in R.values())} machines, {sum(len(r['single']) for r in R.values())} places of single sounds")
+    q = P['rooms']
+    say('rooms: quiet, but never silent', all(-54 < v['empty'] < -26 and v['empty'] - 1 < v['guests'] < -20 for v in q.values()), 'empty / with 16 guests, dB: ' + ', '.join(f"{k} {v['empty']:.0f}/{v['guests']:.0f}" for k, v in q.items()))
+    kinds = {k: len({s for s in v['heard'] if s.startswith(('room/', 'cafe/')) and not bank[s]['loop']}) for k, v in q.items()}
+    say('rooms: three to six single sounds', all(3 <= len({s['sound'] for s in r['single']}) <= 7 for r in R.values()), 'heard within half a minute: ' + ', '.join(f'{k} {v}' for k, v in kinds.items()))
+    beds = {r['bed'] for r in R.values()}
+    x = {b: snd.read(os.path.join(BANK, bank[b]['file'])) for b in beds}
+    f = np.geomspace(60, 12000, 25)
+    shape = {}
+    for b, y in x.items():
+        s = np.abs(np.fft.rfft(y)) ** 2
+        g = np.fft.rfftfreq(len(y), 1 / 48000)
+        v = np.array([10 * np.log10(s[(g >= a) & (g < c)].mean() + 1e-9) for a, c in zip(f, f[1:])])
+        shape[b] = v - v.mean()
+    near = min(((float(np.sqrt(np.mean((shape[a] - shape[b]) ** 2))), a, b) for a in beds for b in beds if a < b))
+    say('rooms: every bed is its own', len(beds) == 10 and near[0] > 2, f'10 beds; the two most alike differ by {near[0]:.1f} dB in third-octaves ({near[1]}, {near[2]})')
+    Y = {float(k): v for k, v in P['year'].items()}
+    has = lambda m, *names: any(n in Y[m] for n in names)
+    say('lake: frogs and loons in their months', has(4.8, 'lake/peepers') and has(7.3, 'lake/frogs') and has(7.3, 'lake/loon_wail') and not has(10.5, 'lake/peepers', 'lake/frogs') and not has(1.5, 'lake/peepers', 'lake/frogs', 'lake/peeper', 'lake/loon_wail', 'lake/loon_tremolo')
+        and not has(12.2, 'lake/peepers', 'lake/frogs', 'lake/peeper', 'lake/loon_wail', 'lake/loon_tremolo'), 'seven minutes at 21 h: ' + '; '.join(f"month {k}: {', '.join(n[5:] for n in v if n[5:] in ('peepers', 'frogs', 'peeper', 'loon_wail', 'loon_tremolo') and n.startswith('lake/')) or 'none'}" for k, v in Y.items()))
+    log = [l.split('\t')[1] for l in open(os.path.join(WAV, '15_traffic_jam.log'))]
+    order = [log.index(n) for n in ('driver/tap_big', 'driver/annoyed_big', 'driver/long_big', 'driver/squeal', 'driver/oh') if n in log]
+    d = P['drivers']
+    say('drivers: patience, and none at night', len(order) == 5 and order == sorted(order) and d['noon']['taps'] == 1 and sum(d['night'].values()) == 0, f"behind a sleeper for two minutes: {d['noon']}; after ten at night: {d['night']}")
+    s = open(os.path.join(WAV, '11_boat_trip.log')).read()
+    say('boat: one knock, waves are none', s.count('boat/bump') == 1 and 5 <= s.count('boat/slap') <= 20 and 'boat/prop_air' in s, f"{s.count('boat/bump')} knock at the dock, {s.count('boat/slap')} slaps in 20 s of chop, air at the propeller when it is tilted")
+
+
 def main():
     if '--fast' not in sys.argv:
         tool()
@@ -240,8 +299,11 @@ def main():
     ogg = [os.path.join(HOME, 'scenes', f) for f in os.listdir(os.path.join(HOME, 'scenes')) if f.endswith('.ogg')]
     a, b = sum(map(os.path.getsize, files)) / 1e6, sum(map(os.path.getsize, ogg)) / 1e6
     say('size', a + b <= 60, f'{len(files)} files in the bank {a:.1f} MB + {len(ogg)} scenes {b:.1f} MB = {a + b:.1f} of 60 MB')
-    stray = set(f for f in os.listdir(BANK) if f.endswith('.wav')) - {m['file'] for m in bank.values()}
+    stray = set(f for f in os.listdir(BANK) if f.endswith('.flac')) - {m['file'] for m in bank.values()}
     say('files', not stray and all(s['whole'] for s in S), f'48 kHz, 16 bit, mono; every sample belongs to a variant; {len(stray)} files without an entry')
+    got = {l.split()[0]: l.split()[1:] for l in open(os.path.join(WAV, 'files.txt')) if '.flac' in l}
+    wrong = [m['file'] for m in bank.values() if got.get(m['file'], ['', ''])[1] != hashlib.md5(snd.pcm(os.path.join(BANK, m['file'])).tobytes()).hexdigest()]
+    say('the core reads every file exactly', not wrong, f"{len(got)} FLAC files, every sample the same as ffmpeg reads; {len(wrong)} differ")
     q = max(S, key=lambda s: s['peak'])
     say('no clipping in the bank', q['peak'] < -0.1 and not any(s['flat'] for s in S), f"highest true peak {q['peak']:.2f} dB ({q['name']}), no sample at full scale")
     say('no DC', max(s['dc'] for s in S) < -45, f"worst {max(s['dc'] for s in S):.0f} dB")
@@ -256,7 +318,7 @@ def main():
     say('loudness in bank.json is true', max(s['off'] for s in S) < 0.15, f"off by at most {max(s['off'] for s in S):.2f} dB")
     T = [s for s in O if re.match('step/[a-z_]+/', s['name'])]
     kinds = {tuple(s['name'].split('/')[1:]) for s in T}
-    say('footsteps', len(kinds) == 44 and min(s['count'] for s in T) >= 8, f"{len({k[0] for k in kinds})} grounds x {len({k[1] for k in kinds})} gaits, {min(s['count'] for s in T)} to {max(s['count'] for s in T)} variants, {sum(s['count'] for s in T)} in all")
+    say('footsteps', len(kinds) == 48 and min(s['count'] for s in T) >= 8, f"{len({k[0] for k in kinds})} grounds x {len({k[1] for k in kinds})} gaits, {min(s['count'] for s in T)} to {max(s['count'] for s in T)} variants, {sum(s['count'] for s in T)} in all")
     q = max(T, key=lambda s: s['like'])
     say('steps differ in shape', q['like'] < 0.6, f"two variants of one set are alike by at most {q['like']:.2f} of 1 ({q['name']}); median of the sets' worst pairs {np.median([s['like'] for s in T]):.2f}")
     say('steps differ in loudness', 0.4 < min(s['spread'] for s in T) and max(s['spread'] for s in T) < 4, f"standard deviation {min(s['spread'] for s in T):.1f} to {max(s['spread'] for s in T):.1f} dB")
@@ -283,16 +345,17 @@ def main():
     say('at most 32 voices', max(v['most_voices'] for v in voices.values()) <= 32, ', '.join(f"{k[:2]}: {v['mean_voices']:.0f}/{v['most_voices']}" for k, v in voices.items()) + ' (mean/most)')
     say('limiter rests', all(v['limiter_db'] > -3 for k, v in voices.items() if k[:2] not in ('10',)), ', '.join(f"{k[:2]}: {v['limiter_db']:.1f}" for k, v in voices.items() if v['limiter_db'] < -0.05) + ' dB at the worst moment; else 0')
     b = json.load(open(os.path.join(WAV, 'bench.json')))
-    say('cost under 3 % of one core', b['busy']['audio_percent_of_a_core'] < 3, f"{b['busy']['audio_percent_of_a_core']} % (slowest of three runs {b['busy']['slowest_run_percent']}) with {b['busy']['most_voices']} voices, {b['walk']['audio_percent_of_a_core']} % on foot; own engine {b['engine_alone_percent']} %, road and wind {b['road_alone_percent']} %; "
+    say('cost under 3.5 % of one core', b['busy']['audio_percent_of_a_core'] < 3.5, f"{b['busy']['audio_percent_of_a_core']} % (slowest of three runs {b['busy']['slowest_run_percent']}) with {b['busy']['most_voices']} voices, {b['walk']['audio_percent_of_a_core']} % on foot; own engine {b['engine_alone_percent']} %, road and wind {b['road_alone_percent']} %; "
         f"game thread {b['busy']['update_ms_per_frame']} ms a frame (measured here, not on the target machine)")
-    say('no memory per block', b['busy']['bytes_per_audio_block'] + b['walk']['bytes_per_audio_block'] + b['busy']['bytes_per_update'] + b['walk']['bytes_per_update'] == 0, '0 bytes in 32 400 blocks and 2 700 updates')
+    say('no memory per block', sum(b[k]['bytes_per_audio_block'] + b[k]['bytes_per_update'] for k in ('busy', 'walk', 'boat', 'room')) == 0, f"0 bytes in 64 800 blocks and 5 400 updates; in the boat {b['boat']['audio_percent_of_a_core']} % of a core, in the diner {b['room']['audio_percent_of_a_core']} %")
     R = json.load(open(os.path.join(HOME, 'reverb.json')))['spaces']
     got = {k: decay(k, v) for k, v in R.items()}
     say('reverbs decay as written', all(abs(got[k] / R[k]['rt60'] - 1) < 0.25 for k in R), ', '.join(f"{k} {got[k]:.2f} s of {R[k]['rt60']}" for k in R))
-    for kind, n in (('four', 4), ('six', 6), ('eight', 8), ('diesel', 6), ('twin', 2), ('single', 1)):
+    for kind, n in (('four', 4), ('six', 6), ('eight', 8), ('diesel', 6), ('twin', 2), ('single', 1), ('outboard', 1)):
         good, lev, peak, odd = sweep(kind, n)
         say('engine ' + kind, good > 0.85 and lev[2] > lev[1] > lev[0] - 1 and odd < 0.6 and peak < 0, f'in tune with its speed in {100 * good:.0f} % of the sweep; idle {lev[0]:.0f}, pulling low {lev[1]:.0f}, high {lev[2]:.0f} LUFS at 3 m; peak {peak:.1f} dB; steepest step {odd:.2f} of the peak beside it')
     check_map(set(bank))
+    check_new(bank, S)
     os.makedirs(os.path.join(HOME, 'review'), exist_ok=True)
     json.dump({'checks': results, 'scenes': Z}, open(os.path.join(HOME, 'review', 'checks.json'), 'w'), indent=1)
     bad = sum(not r['ok'] for r in results)

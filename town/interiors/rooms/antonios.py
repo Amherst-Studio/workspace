@@ -56,20 +56,20 @@ def build():
         r.put('napkins',-.5,y0+.68,90,.75);r.put('shaker',-.5,y0+.55,0,.75);r.put('shaker',-.5,y0+.8,0,.75,fill='#d8c890')
     r.put('pizza',.08,5.85,0,.752,r=.19,seed=2,gone=2);r.put('cup',.32,6.05,20,.75,color='#a8442c',saucer=False);r.put('flat_paper',.05,7.8,80,.75,name='news',w=.26)
     # the ladder, where a table should be
-    r.put('ladder',1.55,8.65,-12);r.put('plant',1.52,8.6,0,2.03,h=.5,seed=6,scale=.6,n=14,hang=True);r.put('pendant',1.45,8.35,0,3.35,drop=.62,shade_=RED,bulb='#4a4640');r.hang('paper',p,x(.98),1.5,name='bulb',sheet='sign',w=.27,tilt=-4)
+    r.put('ladder',1.55,8.65,-12);r.put('plant',1.52,8.6,0,2.03,h=.5,seed=6,scale=.6,n=14,hang=True);r.put('pendant',1.45,8.35,0,3.35,drop=.62,shade_=RED,bulb='#4a4640');r.hang('paper',p,x(.98),1.72,name='bulb',sheet='sign',w=.27,tilt=-4)
     r.story('A step ladder stands under a dead bulb where a table should be. The note says tomorrow, twice, since August. A plant has moved in.',1.5,8.6,2.1)
     r.hang('plates',N,N.u(6.9),2.75,n=36,cols=12,step=.255);r.hang('paper',N,N.u(5.15),2.05,name='draw',sheet='sign',w=.42,tilt=2);r.story('Paper plates drawn on by customers, 36 of them; one is a proposal, to a pizza.',-.6,6.9,2.5)
     r.story("One slice in the case carries a flag: reserved, do not ask. Behind the counter nobody will say for whom.",1.7,1.85,1.0)
     r.put('neon',1.82,.42,0,2.2,text='SLICES',h=.3,solid=False);r.hang('paper',S,S.u(5.35),1.95,name='poster_owls',w=.3,tilt=2);r.hang('paper',p,x(.98),2.0,name='poster_kazoo',w=.26,tilt=-2)
-    r.hang('clock',S,S.u(1.0),2.5,r=.16);r.hang('paper',p,x(2.1),2.24,name='staff',sheet='sign',w=.42);r.put('bin_',.95,.55,0,color='#4a4a48',h=.75)
+    r.hang('clock',S,S.u(1.0),2.5,r=.16,t=(12, 47));r.hang('paper',p,x(2.1),2.24,name='staff',sheet='sign',w=.42);r.put('bin_',.95,.55,0,color='#4a4a48',h=.75)
     r.put('mat',.08,.82,0,w=1.0,d=.7,color='#33302c')
     # ---- back room
     r.put('mixer',2.65,12.75,0) ;r.put('dough_rack',2.75,11.3,-90);r.put('table',.9,12.95,0,w=1.8,d=.72,h=.9,top='#d9c9a4',leg='#8a8d8d');r.put('sink',-.36,11.7,90,w=.8,d=.52)
     for i,(X,Y) in enumerate(((1.95,10.05),(2.45,10.02),(2.95,10.05))):r.put('sack',X,Y,170+i*9,0)
-    r.put('sack',2.2,10.03,176,.63);r.put('can',.4,12.9,0,.9,label='label_08',r=.075,h=.17);r.put('can',.58,12.98,0,.9,label='label_13',r=.06,h=.2);r.put('pizza',1.1,12.9,0,.902,r=.2,seed=5)
+    r.put('sack',2.2,10.03,176,.665);r.put('can',.4,12.9,0,.9,label='label_08',r=.075,h=.17);r.put('can',.58,12.98,0,.9,label='label_13',r=.06,h=.2);r.put('pizza',1.1,12.9,0,.902,r=.2,seed=5)
     # ---- wear
     for n,X,Y,w in(('path',.5,1.4,1.5),('path',.65,3.2,1.4),('path',.75,5,1.4),('scuff',.4,2.3,1.1),('stain',.9,4.4,.3),('grime',2.33,4,.5),('scuff',.9,7.2,1.0),('stain',1.1,7.6,.4)):r.decal(n,X,Y,w,w*(1.5 if n=='path' else 1),z=.004+.0015*(n!='path'))
-    r.smear(N,N.u(4.9),.14,1.0,.35);r.smear(S,S.u(5.1),1.55,1.2,1.0,'drip','#ffffff');r.smear(p,x(.9),.14,.7,.35);r.smear(S,S.u(7.35),.14,.7,.35);r.shadows()
+    r.smear(N,N.u(4.9),.14,1.0,.35);r.smear(p,x(.9),.14,.7,.35);r.smear(S,S.u(7.35),.14,.7,.35);r.shadows()
     # ---- light
     for i,(X,Y) in enumerate(((1.55,2.1),(1.55,3.7),(-.05,3.0),(-.05,5.88),(-.05,7.8))):r.put('pendant',X,Y,0,3.35,drop=[1.25,1.25,1.2,1.5,1.5][i],shade_='#d8cba4' if i<3 else RED);r.light(X,Y,[2.04,2.04,2.09,1.79,1.79][i],2700,[700,700,420,460,460][i],.05,5,i==0 or i==3,of='pendant')
     r.light(2.35,5.75,1.28,1900,420,.25,3.5,of='oven mouth',color=[1,.52,.2]);r.light(1.82,.62,2.35,1900,170,.3,3,of='neon',color=[1,.42,.3]);r.put('tube_light',1.3,11.6,0,3.35);r.light(1.3,11.6,3.2,4000,1100,.3,6,of='tube light')
