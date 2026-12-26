@@ -170,17 +170,26 @@ const ghHeaders = (token) => ({
   'user-agent': 'grok-progress-bot',
 });
 
-async function gh(api, token, method, route, body) {
+// The Git work between two requests can take minutes. GitHub closes the idle connection in that time, and the next
+// request is written into a dead socket. Asking again opens a new one. A POST is repeated only when it cannot have arrived.
+const DROPPED = ['EPIPE', 'ECONNRESET', 'UND_ERR_SOCKET', 'EAI_AGAIN', 'timeout'];
+
+async function gh(api, token, method, route, body, retryDelayMs = 2000) {
   let res;
-  try {
-    res = await fetch(`${api}${route}`, {
-      method,
-      headers: { ...ghHeaders(token), ...(body ? { 'content-type': 'application/json' } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(30000),
-    });
-  } catch (e) {
-    throw new Error(`GitHub API request failed (${errCode(e)})`);
+  for (let attempt = 0; !res; attempt++) {
+    try {
+      res = await fetch(`${api}${route}`, {
+        method,
+        headers: { ...ghHeaders(token), ...(body ? { 'content-type': 'application/json' } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(30000),
+      });
+    } catch (e) {
+      const code = errCode(e);
+      const again = method === 'POST' ? code === 'EPIPE' : DROPPED.includes(code);
+      if (!again || attempt === 3) throw new Error(`GitHub API request failed (${code})`);
+      await sleep(retryDelayMs * attempt);
+    }
   }
   if (!res.ok) throw new Error(`GitHub API ${method} ${route.split('?')[0]} returned HTTP ${res.status}`);
   return res.json();
