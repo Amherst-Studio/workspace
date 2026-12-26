@@ -11,6 +11,7 @@ What stands and lies between the buildings round the Hampshire Mall and Mountain
 | `ground.py` | lots, walks and ways in, into `out/ground.npz` and `out/lots.json`. Run it first |
 | `doors.py` | doors and docks of the finished models, and what those models have standing outside, into `out/doors.json`. Run it again when a model changes |
 | `lay.py` | writes `out/malls.json`, fixed seed: great lots (`big.py`), store fronts (`fronts.py`), service yards (`service.py`), small lots and drive-through lanes (`small.py`), verges (`verge.py`), then `settle`, `finish` and `wear` of `town/downtown`. Five to twelve minutes |
+| `ramps.py` | paving that rises to doors whose sill stands above the ground: the list `ramps`. `lay.py` calls it last |
 | `kit.py` | helpers: trees, shrubs, islands, the paving outlines |
 | `check.py` | the downtown tests on this file, with the differences named at its top. Exit 1 when one fails; `--list` prints every line |
 | `view.py`, `render.py` | eye-height pictures of the places in `views.json`, into `out/shots` (not in git). The kept ones are in `review/` |
@@ -25,6 +26,7 @@ Run from `town/geo`: `./run.sh py ../malls/ground.py`, `doors.py`, `lay.py`, `ch
 - `raised` shapes are planted islands with a curb: a car cannot cross them.
 - `lie` tilts a thing with the ground; trailers do that here.
 - Models named without `game/` or `kit/` are in `town/malls`, `town/downtown` or `town/campus`; `models` has the file of each.
+- `ramps`: triangles to walk on (`p`) and their upright edges (`side`). **Their z is in the heights of the terrain, not above it**, and they need a collider. Things standing on a ramp already have their height raised.
 - The shapes with `pond` are the water of the retention basin.
 - Everything else is as in `town/downtown/README.md`.
 
@@ -38,6 +40,8 @@ Run from `town/geo`: `./run.sh py ../malls/ground.py`, `doors.py`, `lay.py`, `ch
 
 ## Known limits
 
+- The finished models stand level and the ground does not. Where the ground is too low at a door, `ramps` mends it: at most 1 in 12, or a few steps where the ground falls away faster. Where it is too **high** (22 doors, 15 cm to 1.1 m, most of them back doors of Mountain Farms), the terrain itself has to be cut; `check.py --list` names them.
+- The sill is read from the finished models. Doors of buildings without one, and doors outside the box, are not tested.
 - Two scraps of paving, 49 and 207 m2, beside a restaurant and a small shop have no drive of their own.
 - Trailers stand at some of the docks only. At the others the ground is too steep, the hood of the building is in the way, or the lane is too close.
 - Corners of the street outline itself are kept as the map has them, also where a lot opens straight onto a lane.
