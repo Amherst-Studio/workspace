@@ -14,7 +14,7 @@ from old_campus_common import face, wall, W, bx, q, plant, louvre, lamp, shade
 
 NAME = 'codex_rcc'
 IDS = ['toa-482']
-BLOCK = '#a4977f'
+BLOCK = '#bdad90'
 BAR = '#d2d5ce'
 GLASS = '#536571'
 
@@ -55,13 +55,25 @@ def build(b, lod, m, pieces):
                     if not lod:
                         louvre(f,7,2,1.3,2.6)
                         lamp(f,4.5,2.6)
+                        bx(f,1.87,4.13,-.38,.32,.042,.103,BAR,'metal')
+                        bx(f,1.85,4.15,0,.31,2.37,2.47,BAR,'metal')
+                        bx(f,8.5,9,0,.24,1.1,1.79,'#747875','metal')
+                        f.tube((8.7,-.11,.12),(8.7,-.11,1.16),.034,slot='metal',color=BAR)
                 wall(f,L,-1.2,9.66,color,ops,lod,'block')
                 return
             stair = i == 8
             public = i in (6,7,8,13,14)
             sill = .14 if public else 3.65
-            q(f,0,L,-1.2,sill,0,color,'block')
-            q(f,0,L,sill,5.98,-.012,GLASS,'glass')
+            entry = i in (6,13,14)
+            mid = L*.46
+            spans = [(0,mid-1.12),(mid+1.12,L)] if entry and not lod else [(0,L)]
+            for left,right in spans:
+                q(f,left,right,-1.2,sill,0,color,'block')
+                q(f,left,right,sill,5.98,-.012,GLASS,'glass')
+            if entry and not lod:
+                q(f,mid-1.12,mid+1.12,2.29,5.98,-.012,GLASS,'glass')
+                q(f,mid-1.12,mid+1.12,-1.2,.06,0,color,'block')
+
             if stair:
                 profile = [(0,.14),(.15,.14),(.15,1.1),(.25,1.1),(.53,3.37),
                            (.64,3.37),(.83,4.85),(1,4.85),(1,.14)]
@@ -69,12 +81,39 @@ def build(b, lod, m, pieces):
                 for z in (3,3.34,3.51,3.68,3.91):
                     bx(f,.12,L*.55,0,.04,z,z+(.29 if z==3 else .034),BAR,'metal')
             for z in ([5.9] if lod else [sill,5.9]+([1.06,3.1] if public else [])):
-                bx(f,0,L,-.06,.065,z,z+.085,BAR,'metal')
+                for left,right in spans if z < 2.3 else [(0,L)]:
+                    bx(f,left,right,-.06,.065,z,z+.085,BAR,'metal')
             if not lod:
                 for k in range(n):
                     x = k*L/n+.014
-                    bx(f,x,x+.086,-.07,.074,sill+.09,5.89,BAR,'metal')
-            if i in (6,13,14):
+                    bx(f,x,x+.086,-.07,.074,2.34 if entry and abs(x-mid)<1.18 else sill+.09,5.89,BAR,'metal')
+            if entry and not lod:
+                # Recess the pair behind the curtain wall. Return the head and
+                # jambs through the full depth of the vestibule.
+                bx(f,mid-1.21,mid+1.21,-.32,.15,2.17,2.33,BAR,'metal',skip='')
+                bx(f,mid-1.19,mid+1.19,-.33,.29,.043,.098,'#888984','metal')
+                for side in (-1,1):
+                    jamb = mid+side*1.11
+                    bx(f,jamb-.064,jamb+.064,-.34,.115,.1,2.16,BAR,'metal',skip='')
+                    center = mid+side*.526
+                    q(f,center-.526,center+.526,.099,2.17,-.306,'#273a40','glass')
+                    for edge in (center-.49,center+.49):
+                        bx(f,edge-.032,edge+.032,-.305,-.225,.1,2.16,BAR,'metal')
+                    for z,h in ((.11,.19),(.97,.085),(2.04,.12)):
+                        bx(f,center-.455,center+.455,-.299,-.213,z,z+h,BAR,'metal')
+                    bx(f,center-.18,center+.18,-.203,-.131,2.055,2.14,'#535956','metal')
+                    pull = mid+side*.16
+                    for z in (.87,1.32):
+                        bx(f,pull-.02,pull+.02,-.298,-.083,z,z+.032,BAR,'metal')
+                    f.tube((pull,.08,.86),(pull,.08,1.36),.021,slot='metal',color=BAR)
+                bx(f,mid+1.04,mid+1.18,.12,.185,1.11,1.38,'#373c40','metal')
+                if i == 6:
+                    bx(f,mid-1.57,mid+1.57,.01,1.33,-.25,.042,'#9e988c','concrete')
+                    for sign in (-1,1):
+                        post = mid+sign*1.73
+                        f.tube((post,-1,-.32),(post,-1,.8),.082,slot='metal',color='#596268')
+                        f.tube((post,-1,.69),(post,-1,.74),.09,slot='metal',color=BAR)
+            elif entry:
                 x = L*.46
                 bx(f,x-1.14,x+1.14,-.07,.09,.04,2.35,BAR,'metal')
                 for dx in (-1.04,.05):
