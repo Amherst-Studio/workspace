@@ -14,6 +14,7 @@ Status is one of `Todo`, `In progress`, `Blocked`, `Review` or `Done`. List exac
 
 | Task | Assigned Agent | Locked Files | Status |
 | --- | --- | --- | --- |
+| Startup bake | Codex | town/urp/codex/fix-startup.patch, town/urp/codex/REPORT-fix-startup.md | In progress |
 
 ## Grok-Build
 
