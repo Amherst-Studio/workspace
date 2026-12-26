@@ -1,0 +1,973 @@
+diff --git a/Assets/Amherst/AirVoice.cs b/Assets/Amherst/AirVoice.cs
+index e1ea355..8c5a94e 100644
+--- a/Assets/Amherst/AirVoice.cs
++++ b/Assets/Amherst/AirVoice.cs
+@@ -45,7 +45,7 @@ namespace Amherst
+ 
+         readonly int rate;
+         readonly AudioState s;
+-        Noise nl,nr,odd;
++        Noise nl,nr,odd,vehicles,voices;
+         float wind,gust,leaves,traffic,murmur,lap,lapPan,falls,fallsPan,cricket,rain,rainNear,indoor,cutoff=16000,air=1,time;
+         float windL,windL2,windR,windR2,humL,humL2,humR,humR2,brownL,brownR,leafL,leafR,leafTL,leafTR,leafClock,
+             lapL,lapR,fallL,fallL2,fallR,fallR2,rainHi,rainLo,rainHiR,rainLoR,cabL,cabR;
+@@ -53,6 +53,7 @@ namespace Amherst
+ 
+         public AirVoice(int rate,AudioState state,int seed){
+             this.rate=rate;s=state;nl=new Noise(seed*5);nr=new Noise(seed*5+1);odd=new Noise(seed*5+2);
++            vehicles=new Noise(seed*5+3);voices=new Noise(seed*5+4);
+             rustleL.Set(3600,.8f,rate);rustleR.Set(4300,.8f,rate);
+             for(int i=0;i<crickets.Length;i++){
+                 ref var c=ref crickets[i];
+@@ -125,34 +126,67 @@ namespace Amherst
+             }
+         }
+         static float Ease(float from,float to,float k)=>from+(to-from)*k;
++        // Each output has its own clock and noise so callback order is immaterial.
++        float trafficTime;
++        internal void Traffic(float[] left,float[] right,int n){
++            float dt=(float)n/rate,tr0=traffic;
++            traffic=Ease(traffic,s.traffic,1-(float)Math.Exp(-dt/.6f));
++            trafficTime+=dt;
++            float aHum=Dsp.Coef(210,rate),aBrown=Dsp.Coef(45,rate);
++            // Slow swells as far traffic comes and goes, out of step between the ears.
++            float swellL=.7f+.22f*Dsp.Sin(trafficTime*.071f)+.14f*Dsp.Sin(trafficTime*.163f+.3f),swellR=.7f+.22f*Dsp.Sin(trafficTime*.071f+.19f)+.14f*Dsp.Sin(trafficTime*.127f+.7f);
++            for(int i=0;i<n;i++){
++                float f=(i+1f)/n,wl=vehicles.White(),wr=vehicles.White();
++                float tg=tr0+(traffic-tr0)*f;
++                if(tg>.0001f){
++                    humL+=(wr-humL)*aHum;humL2+=(humL-humL2)*aHum;brownL+=(wr-brownL)*aBrown;
++                    humR+=(wl-humR)*aHum;humR2+=(humR-humR2)*aHum;brownR+=(wl-brownR)*aBrown;
++                    left[i]+=(humL2*.22f+brownL*.28f)*tg*swellL;right[i]+=(humR2*.22f+brownR*.28f)*tg*swellR;
++                }
++            }
++        }
++        internal void People(float[] left,float[] right,int n){
++            float dt=(float)n/rate,mu0=murmur,aTalk=Dsp.Coef(7,rate);
++            murmur=Ease(murmur,s.murmur,1-(float)Math.Exp(-dt/.6f));
++            for(int j=0;j<talkers.Length;j++){
++                ref var v=ref talkers[j];
++                v.clock-=dt;
++                if(v.clock<=0){v.clock=.09f+.2f*voices.Unit();float a=voices.Unit();v.target=a<.3f?0:a*a;}
++            }
++            for(int i=0;i<n;i++){
++                float f=(i+1f)/n,wl=voices.White(),wr=voices.White();
++                float mg=mu0+(murmur-mu0)*f;
++                if(mg>.0001f){
++                    for(int j=0;j<talkers.Length;j++){
++                        ref var v=ref talkers[j];
++                        v.env+=(v.target-v.env)*aTalk*.1f;
++                        float x=v.voice.Band(j%2==0?wl:wr)*v.env*mg*.085f;
++                        left[i]+=x*v.gl;right[i]+=x*v.gr;
++                    }
++                }
++            }
++        }
++        internal bool mixerFiltersExterior;
+         public void Render(float[] left,float[] right,int n){
+             float dt=(float)n/rate,k=1-(float)Math.Exp(-dt/.6f),kq=1-(float)Math.Exp(-dt/.12f);
+-            float w0=wind,le0=leaves,tr0=traffic,mu0=murmur,la0=lap,fa0=falls,cr0=cricket,ra0=rain,rn0=rainNear,ai0=air;
+-            wind=Ease(wind,s.wind,k);gust=Ease(gust,s.gust,kq);leaves=Ease(leaves,s.leaves,k);traffic=Ease(traffic,s.traffic,k);
+-            murmur=Ease(murmur,s.murmur,k);lap=Ease(lap,s.lap,k);lapPan=Ease(lapPan,s.lapPan,kq);falls=Ease(falls,s.falls,k);fallsPan=Ease(fallsPan,s.fallsPan,kq);
++            float w0=wind,le0=leaves,la0=lap,fa0=falls,cr0=cricket,ra0=rain,rn0=rainNear,ai0=air;
++            wind=Ease(wind,s.wind,k);gust=Ease(gust,s.gust,kq);leaves=Ease(leaves,s.leaves,k);
++            lap=Ease(lap,s.lap,k);lapPan=Ease(lapPan,s.lapPan,kq);falls=Ease(falls,s.falls,k);fallsPan=Ease(fallsPan,s.fallsPan,kq);
+             cricket=Ease(cricket,s.crickets,k);rain=Ease(rain,s.rain,k);rainNear=Ease(rainNear,s.rainNear,k);indoor=Ease(indoor,s.indoor,kq);
+             cutoff=Ease(cutoff,s.cutoff,kq);air=Ease(air,s.air,kq);
+             Take();
+             time+=dt;
+             float sway=.62f+.55f*gust+.12f*Dsp.Sin(time*.11f);
+             float sway2=.62f+.55f*gust+.12f*Dsp.Sin(time*.083f+.4f);
+-            float aWind=Dsp.Coef(170+330*gust,rate),aHum=Dsp.Coef(210,rate),aBrown=Dsp.Coef(45,rate),aFall=Dsp.Coef(2600,rate),aFallLow=Dsp.Coef(320,rate);
++            float aWind=Dsp.Coef(170+330*gust,rate),aFall=Dsp.Coef(2600,rate),aFallLow=Dsp.Coef(320,rate);
+             float aLap=Dsp.Coef(820,rate),aLeaf=Dsp.Coef(9,rate),aRainHi=Dsp.Coef(6500,rate),aRainLo=Dsp.Coef(650,rate),aCab=Dsp.Coef(cutoff,rate);
+-            // Slow swells as far traffic comes and goes, out of step between the ears.
+-            float swellL=.7f+.22f*Dsp.Sin(time*.071f)+.14f*Dsp.Sin(time*.163f+.3f),swellR=.7f+.22f*Dsp.Sin(time*.071f+.19f)+.14f*Dsp.Sin(time*.127f+.7f);
+             float lapWaveL=.5f+.5f*Dsp.Sin(time*.47f),lapWaveR=.5f+.5f*Dsp.Sin(time*.39f+.4f);
+             MixBus.Pan(fallsPan,out float fpl,out float fpr);
+             MixBus.Pan(lapPan,out float lpl,out float lpr);
+             leafClock-=dt;
+             if(leafClock<=0){leafClock=.05f+.09f*odd.Unit();float a=odd.Unit(),b=odd.Unit();leafTL=a*a*1.6f;leafTR=b*b*1.6f;}
+-            for(int j=0;j<talkers.Length;j++){
+-                ref var v=ref talkers[j];
+-                v.clock-=dt;
+-                if(v.clock<=0){v.clock=.09f+.2f*odd.Unit();float a=odd.Unit();v.target=a<.3f?0:a*a;}
+-            }
+             float dropRate=(14+110*rain)*rainNear/rate;
+             float inv=1f/n;
+-            float aTalk=Dsp.Coef(7,rate);
+             int chorus=Math.Min(crickets.Length,(int)s.cricketCount);
+             for(int i=0;i<n;i++){
+                 float f=(i+1)*inv;
+@@ -167,21 +201,6 @@ namespace Amherst
+                     l+=rustleL.Band(wl)*lg*(.25f+leafL)*sway;
+                     r+=rustleR.Band(wr)*lg*(.25f+leafR)*sway2;
+                 }
+-                float tg=tr0+(traffic-tr0)*f;
+-                if(tg>.0001f){
+-                    humL+=(wr-humL)*aHum;humL2+=(humL-humL2)*aHum;brownL+=(wr-brownL)*aBrown;
+-                    humR+=(wl-humR)*aHum;humR2+=(humR-humR2)*aHum;brownR+=(wl-brownR)*aBrown;
+-                    l+=(humL2*.22f+brownL*.28f)*tg*swellL;r+=(humR2*.22f+brownR*.28f)*tg*swellR;
+-                }
+-                float mg=mu0+(murmur-mu0)*f;
+-                if(mg>.0001f){
+-                    for(int j=0;j<talkers.Length;j++){
+-                        ref var v=ref talkers[j];
+-                        v.env+=(v.target-v.env)*aTalk*.1f;
+-                        float x=v.voice.Band(j%2==0?wl:wr)*v.env*mg*.085f;
+-                        l+=x*v.gl;r+=x*v.gr;
+-                    }
+-                }
+                 float pg=la0+(lap-la0)*f;
+                 if(pg>.0001f){
+                     lapL+=(wl-lapL)*aLap;lapR+=(wr-lapR)*aLap;
+@@ -236,6 +255,7 @@ namespace Amherst
+                 left[i]+=l;right[i]+=r;
+             }
+             Birds(left,right,n);
++            if(mixerFiltersExterior)return;
+             // What reaches the driver: quieter and duller with the roof on.
+             for(int i=0;i<n;i++){
+                 float f=(i+1)*inv,g=ai0+(air-ai0)*f;
+diff --git a/Assets/Amherst/AudioSystem.cs b/Assets/Amherst/AudioSystem.cs
+index 74e7bc4..9bc7bae 100644
+--- a/Assets/Amherst/AudioSystem.cs
++++ b/Assets/Amherst/AudioSystem.cs
+@@ -154,7 +154,8 @@ namespace Amherst
+ 
+             // Indoors or out: the open GT lets the world in, the coupe shuts it away.
+             float quiet=1-.45f*Mathf.Clamp01(v/25);
+-            if(foot){s.air=1;s.cutoff=15000;}
++            if(sound.Split){s.air=foot?1:quiet;s.cutoff=15000;}
++            else if(foot){s.air=1;s.cutoff=15000;}
+             else if(touring){s.air=(Valley.FirstPerson?.42f:.55f)*quiet;s.cutoff=Valley.FirstPerson?1700:3200;}
+             else {s.air=.75f*quiet;s.cutoff=8000;}
+ 
+diff --git a/Assets/Amherst/Homecoming.cs b/Assets/Amherst/Homecoming.cs
+index 897e682..1e46454 100644
+--- a/Assets/Amherst/Homecoming.cs
++++ b/Assets/Amherst/Homecoming.cs
+@@ -556,7 +556,7 @@ namespace Amherst
+             if(testing)RecordFrame(startStream,startDraw,page==0?dt:0);
+             Climate(page==0?dt:0);
+             float falls=1-Mathf.SmoothStep(0,1,(Vector2.Distance(player,new Vector2(-355,-2857))-21)/93);
+-            sound.Level(speed,walking,mute||page!=0,Near(1,100),rain,falls);
++            sound.Level(speed,walking,mute,page!=0,aboard14,touring,hood,Near(1,100),rain,falls);
+         }
+     }
+ }
+diff --git a/Assets/Amherst/Hooks.cs b/Assets/Amherst/Hooks.cs
+index 1e8dd69..a9714ed 100644
+--- a/Assets/Amherst/Hooks.cs
++++ b/Assets/Amherst/Hooks.cs
+@@ -285,7 +285,7 @@ namespace Amherst
+         void BeginHooks(float dt,float elapsed){
+             Game=this;
+             bool paused=page!=0||cleanFrame;
+-            Valley.Page=page;Valley.Paused=paused;Valley.Muted=mute||page!=0;
++            Valley.Page=page;Valley.Paused=paused;Valley.Muted=mute||(page!=0&&!sound.HasMixer);
+             Valley.RealDt=elapsed;Valley.Dt=paused?0:dt;Valley.Time+=Valley.Dt;Valley.Frame++;
+             if(Valley.TakeWeather(out int wanted,out bool jump)){
+                 if(wanted!=weather){weather=wanted;LightingPreset();}
+diff --git a/Assets/Amherst/MixBus.cs b/Assets/Amherst/MixBus.cs
+index 7038bc6..cf66ffd 100644
+--- a/Assets/Amherst/MixBus.cs
++++ b/Assets/Amherst/MixBus.cs
+@@ -9,15 +9,17 @@ namespace Amherst
+     {
+         // Per-bus volume, readable and writable from anywhere (menus, settings).
+         public static float EngineVolume=1,TyreVolume=1,AmbienceVolume=1,UiVolume=1;
+-        public const int Block=64,BusCount=4;
++        public const int Block=64,BusCount=6;
+         public readonly AudioState state=new AudioState();
+         public readonly EngineVoice engine;
+         public readonly RoadVoice road;
+         public readonly AirVoice air;
+-        readonly float[] el=new float[Block],er=new float[Block],tl=new float[Block],tr=new float[Block],
+-            al=new float[Block],ar=new float[Block],ul=new float[Block],ur=new float[Block];
+-        float gEngine,gTyre,gAir,gUi,master;
+-        float dcInL,dcInR,dcL,dcR,envelope;
++        internal enum Part { Engine, Road, Nature, Traffic, People, Phone }
++        sealed class Output {
++            public readonly float[] left=new float[Block],right=new float[Block];
++            public float gain,master,dcInL,dcInR,dcL,dcR,envelope;
++        }
++        readonly Output[] outputs=new Output[BusCount];
+         readonly float dcPole,attack,release;
+         // Probe tap: the final mix, interleaved stereo, preallocated by the probe.
+         public float[] tap;
+@@ -31,6 +33,7 @@ namespace Amherst
+ 
+         public MixBus(int rate,int seed){
+             sampleRate=rate;
++            for(int i=0;i<BusCount;i++)outputs[i]=new Output();
+             engine=new EngineVoice(rate,state,seed);
+             road=new RoadVoice(rate,state,seed+1);
+             air=new AirVoice(rate,state,seed+2);
+@@ -43,48 +46,54 @@ namespace Amherst
+             float a=(Math.Max(-1,Math.Min(1,pan))+1)*.7853982f;
+             left=(float)Math.Cos(a);right=(float)Math.Sin(a);
+         }
+-        public void Render(float[] data,int channels){
+-            long began=Stopwatch.GetTimestamp();
+-            if(channels<1)return;
+-            int total=data.Length/channels;
+-            lastChannels=channels;lastLength=total;
++        // Unity pulls one part per source. The offline warmup and silent probe
++        // pull all six into one buffer, without running a second copy of any voice.
++        internal void RenderPart(Part part,float[] data,int channels){
++            var output=outputs[(int)part];
++            float[] left=output.left,right=output.right;
+             float k=1-(float)Math.Exp(-(double)Block/(.03*sampleRate));
++            int total=data.Length/channels;
+             for(int at=0;at<total;at+=Block){
+                 int n=Math.Min(Block,total-at);
+-                Array.Clear(el,0,n);Array.Clear(er,0,n);Array.Clear(tl,0,n);Array.Clear(tr,0,n);
+-                Array.Clear(al,0,n);Array.Clear(ar,0,n);Array.Clear(ul,0,n);Array.Clear(ur,0,n);
+-                engine.Render(el,er,n);
+-                road.Render(tl,tr,n);
+-                air.Render(al,ar,n);
+-                Chime(ul,ur,n);
+-                float e=gEngine,t=gTyre,a=gAir,u=gUi,m=master;
+-                gEngine+=(EngineVolume-gEngine)*k;gTyre+=(TyreVolume-gTyre)*k;
+-                gAir+=(AmbienceVolume-gAir)*k;gUi+=(UiVolume-gUi)*k;
+-                master+=(state.master-master)*k;
+-                if(state.master<=0&&master<.0002f)master=0;
+-                float inv=1f/n;
++                Array.Clear(left,0,n);Array.Clear(right,0,n);
++                float target;
++                switch(part){
++                    case Part.Engine: engine.Render(left,right,n);target=EngineVolume;break;
++                    case Part.Road: road.Render(left,right,n);target=TyreVolume;break;
++                    case Part.Nature: air.Render(left,right,n);target=AmbienceVolume*(air.mixerFiltersExterior?state.air:1);break;
++                    case Part.Traffic: air.Traffic(left,right,n);target=AmbienceVolume*state.air;break;
++                    case Part.People: air.People(left,right,n);target=AmbienceVolume*state.air;break;
++                    default: Chime(left,right,n);target=UiVolume;break;
++                }
++                float gain=output.gain,master=output.master;
++                output.gain+=(target-gain)*k;
++                output.master+=(state.master-master)*k;
++                if(state.master<=0&&output.master<.0002f)output.master=0;
+                 for(int i=0;i<n;i++){
+-                    float f=(i+1)*inv;
+-                    float ge=e+(gEngine-e)*f,gt=t+(gTyre-t)*f,ga=a+(gAir-a)*f,gu=u+(gUi-u)*f,gm=m+(master-m)*f;
+-                    float l=el[i]*ge+tl[i]*gt+al[i]*ga+ul[i]*gu,r=er[i]*ge+tr[i]*gt+ar[i]*ga+ur[i]*gu;
+-                    if(l!=l||r!=r){nans++;l=r=0;}
+-                    // DC blocker
+-                    float ol=l-dcInL+dcPole*dcL,or=r-dcInR+dcPole*dcR;
+-                    dcInL=l;dcInR=r;dcL=ol;dcR=or;
+-                    l=ol*gm;r=or*gm;
+-                    // Linked peak limiter, then a soft knee that can never pass .95.
++                    float f=(i+1f)/n,g=gain+(output.gain-gain)*f,m=master+(output.master-master)*f;
++                    float l=left[i]*g,r=right[i]*g;
++                    if(float.IsNaN(l)||float.IsNaN(r)){nans++;l=r=0;}
++                    output.dcL=l-output.dcInL+dcPole*output.dcL;
++                    output.dcR=r-output.dcInR+dcPole*output.dcR;
++                    output.dcInL=l;output.dcInR=r;
++                    l=output.dcL*m;r=output.dcR*m;
+                     float peak=Math.Max(Math.Abs(l),Math.Abs(r));
+-                    envelope+=(peak-envelope)*(peak>envelope?attack:release);
+-                    if(envelope>.62f){float cut=.62f/envelope;l*=cut;r*=cut;}
+-                    l=Soft(l);r=Soft(r);
++                    output.envelope+=(peak-output.envelope)*(peak>output.envelope?attack:release);
++                    if(output.envelope>.62f){float cut=.62f/output.envelope;l*=cut;r*=cut;}
+                     int o=(at+i)*channels;
+-                    if(channels==1)data[o]=(l+r)*.5f;
+-                    else{
+-                        data[o]=l;data[o+1]=r;
+-                        for(int c=2;c<channels;c++)data[o+c]=0;
+-                    }
++                    if(channels==1)data[o]+=Soft((l+r)*.5f);
++                    else{data[o]+=Soft(l);data[o+1]+=Soft(r);}
+                 }
+             }
++        }
++        public void Render(float[] data,int channels){
++            long began=Stopwatch.GetTimestamp();
++            if(channels<1)return;
++            int total=data.Length/channels;
++            lastChannels=channels;lastLength=total;
++            Array.Clear(data,0,data.Length);
++            for(int i=0;i<BusCount;i++)RenderPart((Part)i,data,channels);
++            for(int i=0;i<data.Length;i++)data[i]=Soft(data[i]);
+             frames+=total;
+             if(tapping&&tap!=null){
+                 int w=tapCount;
+diff --git a/Assets/Amherst/Phone14.cs b/Assets/Amherst/Phone14.cs
+index ba1f7c5..7d47615 100644
+--- a/Assets/Amherst/Phone14.cs
++++ b/Assets/Amherst/Phone14.cs
+@@ -39,6 +39,7 @@ namespace Amherst
+         string say14="",sayWho14="";float sayTime14=99,sayLong14;
+         int sayDraw14;
+         Phone14Sound voice14;
++        RideSound rideSound14;
+ 
+         Screen14 Showing14=>stack14[depth14];
+         bool Raw14(Key k)=>testing?castTaps.Contains(k):Keys!=null&&Keys[k].wasPressedThisFrame;
+@@ -63,10 +64,21 @@ namespace Amherst
+                 Tell("Phone: "+Friends14.trouble,12);
+             }
+             RoadsStart14();ModelStart14();
+-            if(GetComponent<AudioSource>()!=null)voice14=gameObject.AddComponent<Phone14Sound>();
++            if(sound!=null){
++                var source=sound.Source("Phone",true);
++                voice14=source.gameObject.AddComponent<Phone14Sound>();
++                source.Play();
++                var rideSource=sound.Source("Engine",true);
++                rideSound14=rideSource.gameObject.AddComponent<RideSound>();
++                rideSource.Play();
++            }
+             HandStart14();
+         }
+-        partial void ErrandsDispose(){if(voice14!=null)Destroy(voice14);CabinDispose14();HandDispose14();ModelDispose14();}
++        partial void ErrandsDispose(){
++            if(voice14!=null)Destroy(voice14.gameObject);
++            if(rideSound14!=null)Destroy(rideSound14.gameObject);
++            CabinDispose14();HandDispose14();ModelDispose14();
++        }
+         partial void ErrandsSave(Valley.Store store){
+             if(!live14)return;
+             store.SetInt("errands.ring14",ring14Kind);store.SetInt("errands.paper14",paper14);store.SetBool("errands.silent14",silent14);
+@@ -312,10 +324,14 @@ namespace Amherst
+ 
+         // ------------------------------------------------------------ once a frame
+         double cost14;long heap14;      // milliseconds and bytes of the last tick, read by the probe
++        partial void ErrandsLate(float dt){
++            float gain=Valley.Muted?0:.9f;
++            if(voice14!=null)voice14.master=gain;
++            if(rideSound14!=null)rideSound14.master=gain;
++        }
+         partial void ErrandsTick(float dt){
+             if(!live14)return;
+             long began=System.Diagnostics.Stopwatch.GetTimestamp(),bytes=testing?GC.GetAllocatedBytesForCurrentThread():0;
+-            if(voice14!=null)voice14.master=Valley.Muted?0:.9f;
+             lift14=Mathf.MoveTowards(lift14,up14?1:0,dt*4.2f);
+             bannerTime14+=dt;sayTime14+=dt;
+             CarTick14(dt);
+diff --git a/Assets/Amherst/Phone14Cabin.cs b/Assets/Amherst/Phone14Cabin.cs
+index 6f10b59..60d0930 100644
+--- a/Assets/Amherst/Phone14Cabin.cs
++++ b/Assets/Amherst/Phone14Cabin.cs
+@@ -54,7 +54,7 @@ namespace Amherst
+             fromEye14=lens.transform.position;fromAim14=lens.transform.forward;fromFov14=lens.fieldOfView;blend14=0;
+             look14=pitch=gaze=0;skipHeld14=0;told14=0;
+             headingWas14=heading;speed=pace=runWeight=0;move10Live=false;onFootView=inspecting=false;
+-            voice14?.Door(1);
++            rideSound14?.Door(1);
+             Ride14Follow();
+         }
+         void StepOut14(){
+@@ -80,7 +80,7 @@ namespace Amherst
+             heading=Heading(c.forward);bodyAngle=Heading(spot-c.lane);
+             gaze=pitch=0;footDistance=3.12f;ResetSlide();
+             run14++;replanning14=pending14=false;roam14=false;stand14=true;c.speed=0;
+-            voice14?.Door(1);
++            rideSound14?.Door(1);
+             ride14.StepOut();
+         }
+         // Out without a choice: the car was wrecked, or the player was taken elsewhere.
+@@ -138,7 +138,7 @@ namespace Amherst
+         void Aboard14(float dt){
+             blend14=Mathf.MoveTowards(blend14,1,dt/.7f);
+             fade14=Mathf.MoveTowards(fade14,fadeWant14,dt/.45f);
+-            voice14?.Hum(aboard14&&!skipping14?.6f:0,rideCar14!=null?rideCar14.speed:0);
++            rideSound14?.Hum(aboard14&&!skipping14?.6f:0,rideCar14!=null?rideCar14.speed:0);
+             if(aboard14){
+                 if(rideCar14==null){Eject14();return;}
+                 Ride14Follow();
+diff --git a/Assets/Amherst/Phone14Sound.cs b/Assets/Amherst/Phone14Sound.cs
+index 26834cf..e8300fa 100644
+--- a/Assets/Amherst/Phone14Sound.cs
++++ b/Assets/Amherst/Phone14Sound.cs
+@@ -2,20 +2,17 @@ using UnityEngine;
+ 
+ namespace Amherst
+ {
+-    // The phone's voice and the few sounds of the ride, made from sines and noise like the horn of the
+-    // traffic (TrafficHorn.cs), added onto the finished mix. Nothing here allocates.
++    // Calls, notifications and keypad sounds. The ride has its own engine output.
+     public sealed class Phone14Sound:MonoBehaviour
+     {
+         public volatile float master;
+         public volatile int sounded;
+-        volatile int askTone,askClick,askDoor;
++        volatile int askTone,askClick;
+         volatile bool ringback;
+-        int tone,toneKind,toneCount;volatile int nextKind,nextCount;volatile float nextLevel,clickLevel,doorLevel;
+-        int tookTone,tookClick,tookDoor;
+-        float toneAge=99,toneLevel,clickAge=99,doorAge=99,backAge;
+-        double a,b,c,hum,hum2;
+-        volatile float humLevel,humSpeed;float humNow,speedNow,low,rough;
+-        uint noise=2463534242;
++        int tone,toneKind,toneCount;volatile int nextKind,nextCount;volatile float nextLevel,clickLevel;
++        int tookTone,tookClick;
++        float toneAge=99,toneLevel,clickAge=99,backAge;
++        double a,b,c;
+         int rate;
+         // Notes of the three tones: semitones above A4, one every step; 99 is a rest.
+         static readonly int[][] tunes={new[]{-5,2,7,2,10,7},new[]{3,10},new[]{7,5,2,5,0,2,-2,0}};
+@@ -26,17 +23,12 @@ namespace Amherst
+         public void Chime(float level){nextKind=1;nextLevel=level;nextCount=1;askTone++;}
+         public void Click(float level){clickLevel=level;askClick++;}
+         public void Hang(){clickLevel=.9f;askClick++;}
+-        public void Door(float level){doorLevel=level;askDoor++;}
+         public void Ringback(bool on)=>ringback=on;
+-        public void Hum(float level,float speed){humLevel=level;humSpeed=speed;}
+-
+-        float Noise(){noise^=noise<<13;noise^=noise>>17;noise^=noise<<5;return noise*(2f/uint.MaxValue)-1;}
+-        static float Sine(ref double phase,float hertz,float dt){phase+=hertz*dt;phase-=(int)phase;return Mathf.Sin((float)phase*6.2831853f);}
++        internal static float Sine(ref double phase,float hertz,float dt){phase+=hertz*dt;phase-=(int)phase;return Mathf.Sin((float)phase*6.2831853f);}
+         void OnAudioFilterRead(float[] data,int channels){
+             if(rate<=0||channels<1)return;
+             if(tookTone!=askTone){tookTone=askTone;toneKind=nextKind;toneLevel=nextLevel;toneCount=nextCount;toneAge=0;tone++;sounded++;}
+             if(tookClick!=askClick){tookClick=askClick;clickAge=0;}
+-            if(tookDoor!=askDoor){tookDoor=askDoor;doorAge=0;sounded++;}
+             float gain=master*MixBus.UiVolume,dt=1f/rate;
+             int frames=data.Length/channels;
+             var tune=tunes[toneKind];float step=steps[toneKind],whole=tune.Length*step+.5f;
+@@ -57,20 +49,6 @@ namespace Amherst
+                     if(t<1.9f){float env=Mathf.Clamp01(t/.02f)*Mathf.Clamp01((1.9f-t)/.03f);s+=(Sine(ref a,440,dt)+Sine(ref c,480,dt))*.022f*env;}
+                 }else backAge=0;
+                 if(clickAge<.03f){s+=Mathf.Sin(clickAge*6.2831853f*1900)*Mathf.Exp(-clickAge*260)*.05f*clickLevel;clickAge+=dt;}
+-                if(doorAge<.4f){
+-                    // Latch and thump.
+-                    float t=doorAge;doorAge+=dt;
+-                    low+=(Noise()-low)*.05f;
+-                    s+=(Mathf.Sin(t*6.2831853f*(78-60*t))*Mathf.Exp(-t*17)*.34f+low*Mathf.Exp(-t*24)*.5f+(t<.012f?Noise()*.10f:0))*doorLevel;
+-                }
+-                // The engine through the floor and the wheels on the road, heard from the seat.
+-                humNow+=(humLevel-humNow)*dt*3;speedNow+=(humSpeed-speedNow)*dt*2;
+-                if(humNow>.002f){
+-                    float gear=speedNow<6?speedNow/6:speedNow<12?.45f+.55f*(speedNow-6)/6:.55f+.35f*Mathf.Clamp01((speedNow-12)/12);
+-                    float hertz=33+34*gear;
+-                    rough+=(Noise()-rough)*(.02f+.0016f*speedNow);
+-                    s+=((Sine(ref hum,hertz,dt)+.42f*Sine(ref hum2,hertz*2,dt))*.040f+rough*.012f*speedNow)*humNow;
+-                }
+                 s*=gain;
+                 if(s==0)continue;
+                 int o=i*channels;
+diff --git a/Assets/Amherst/Rag10Folk.cs b/Assets/Amherst/Rag10Folk.cs
+index 0c52edc..2ab7042 100644
+--- a/Assets/Amherst/Rag10Folk.cs
++++ b/Assets/Amherst/Rag10Folk.cs
+@@ -221,7 +221,7 @@ namespace Amherst
+             var dir=Direction(heading);
+             if(speed<-.5f)dir=-dir;
+             Rag10Threat(player,dir,Mathf.Abs(speed),26,3.6f);
+-            if(hornVoice!=null){hornVoice.master=Valley.Muted?0:.9f;hornVoice.Honk(.95f,0,1,1);}
++            if(hornVoice!=null){hornVoice.master=Valley.Muted?0:.9f;hornVoice.Honk(.95f,data.spans.Position(player,floor,.8f),1,1);}
+         }
+         // ---------------------------------------------------------- each frame
+         partial void Rag10Tick(float dt){
+diff --git a/Assets/Amherst/RideSound.cs b/Assets/Amherst/RideSound.cs
+new file mode 100644
+index 0000000..96db2d4
+--- /dev/null
++++ b/Assets/Amherst/RideSound.cs
+@@ -0,0 +1,50 @@
++using UnityEngine;
++using static Amherst.Phone14Sound;
++
++namespace Amherst
++{
++    public sealed class RideSound:MonoBehaviour
++    {
++        public volatile float master;
++        volatile float doorLevel;
++        volatile int askDoor;
++        int tookDoor,rate;
++        float doorAge=99;
++        double hum,hum2;
++        volatile float humLevel,humSpeed;float humNow,speedNow,low,rough;
++        uint noise=2463534242;
++
++        void Awake(){rate=AudioSettings.outputSampleRate;}
++        public void Door(float level){doorLevel=level;askDoor++;}
++        public void Hum(float level,float speed){humLevel=level;humSpeed=speed;}
++
++        float Noise(){noise^=noise<<13;noise^=noise>>17;noise^=noise<<5;return noise*(2f/uint.MaxValue)-1;}
++        void OnAudioFilterRead(float[] data,int channels){
++            if(rate<=0||channels<1)return;
++            if(tookDoor!=askDoor){tookDoor=askDoor;doorAge=0;}
++            float gain=master*MixBus.EngineVolume,dt=1f/rate;
++            int frames=data.Length/channels;
++            for(int i=0;i<frames;i++){
++                float s=0;
++                if(doorAge<.4f){
++                    // Latch and thump.
++                    float t=doorAge;doorAge+=dt;
++                    low+=(Noise()-low)*.05f;
++                    s+=(Mathf.Sin(t*6.2831853f*(78-60*t))*Mathf.Exp(-t*17)*.34f+low*Mathf.Exp(-t*24)*.5f+(t<.012f?Noise()*.10f:0))*doorLevel;
++                }
++                // The engine through the floor and the wheels on the road, heard from the seat.
++                humNow+=(humLevel-humNow)*dt*3;speedNow+=(humSpeed-speedNow)*dt*2;
++                if(humNow>.002f){
++                    float gear=speedNow<6?speedNow/6:speedNow<12?.45f+.55f*(speedNow-6)/6:.55f+.35f*Mathf.Clamp01((speedNow-12)/12);
++                    float hertz=33+34*gear;
++                    rough+=(Noise()-rough)*(.02f+.0016f*speedNow);
++                    s+=((Sine(ref hum,hertz,dt)+.42f*Sine(ref hum2,hertz*2,dt))*.040f+rough*.012f*speedNow)*humNow;
++                }
++                s*=gain;
++                if(s==0)continue;
++                int o=i*channels;
++                for(int k=0;k<channels&&k<2;k++)data[o+k]=Mathf.Clamp(data[o+k]+s,-.97f,.97f);
++            }
++        }
++    }
++}
+diff --git a/Assets/Amherst/RideSound.cs.meta b/Assets/Amherst/RideSound.cs.meta
+new file mode 100644
+index 0000000..3c51487
+--- /dev/null
++++ b/Assets/Amherst/RideSound.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: dcdb7ee5a88f4c049cb495cb6a857252
+diff --git a/Assets/Amherst/SoundPart.cs b/Assets/Amherst/SoundPart.cs
+new file mode 100644
+index 0000000..5a4104c
+--- /dev/null
++++ b/Assets/Amherst/SoundPart.cs
+@@ -0,0 +1,16 @@
++using UnityEngine;
++
++namespace Amherst
++{
++    // Each audio filter must be on its own source or Unity chains the filters.
++    public sealed class SoundPart:MonoBehaviour
++    {
++        internal MixBus.Part part;
++        internal volatile MixBus bus;
++
++        void OnAudioFilterRead(float[] data,int channels){
++            var mix=bus;
++            if(mix!=null&&channels>0)mix.RenderPart(part,data,channels);
++        }
++    }
++}
+diff --git a/Assets/Amherst/SoundPart.cs.meta b/Assets/Amherst/SoundPart.cs.meta
+new file mode 100644
+index 0000000..43ba033
+--- /dev/null
++++ b/Assets/Amherst/SoundPart.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: c8e9ddc331bd491fa52f30de8cc5b275
+diff --git a/Assets/Amherst/Soundscape.cs b/Assets/Amherst/Soundscape.cs
+index 41d84bd..f961df7 100644
+--- a/Assets/Amherst/Soundscape.cs
++++ b/Assets/Amherst/Soundscape.cs
+@@ -1,5 +1,6 @@
+ using UnityEngine;
+ using System;
++using UnityEngine.Audio;
+ namespace Amherst
+ {
+     [RequireComponent(typeof(AudioSource))]
+@@ -11,33 +12,97 @@ namespace Amherst
+         double t,phase,wind,low;
+         uint seed=8427;
+         int rate;
+-        // The stereo mix that replaces the old mono synth while the audio system runs (null: the original sound).
++        AudioMixer mixer;
++        AudioMixerSnapshot outside,openCar,coupe,cabin,menu,currentMix;
++        AudioClip silence;
+         volatile MixBus bus;
++        readonly System.Collections.Generic.List<SoundPart> parts=new();
++        internal bool HasMixer=>mixer!=null;
++        internal bool Split=>HasMixer&&!probe;
++        bool probe;
++
++        void Awake(){
++            rate=AudioSettings.outputSampleRate;
++            if(rate<=0)return;
++            probe=Valley.Has("-audioProbe");
++            if(!Valley.Off("soundMixer")){
++                mixer=Resources.Load<AudioMixer>("AmherstSound");
++                if(HasMixer){
++                    outside=mixer.FindSnapshot("Outside");
++                    openCar=mixer.FindSnapshot("OpenCar");
++                    coupe=mixer.FindSnapshot("Coupe");
++                    cabin=mixer.FindSnapshot("Cabin");
++                    menu=mixer.FindSnapshot("Menu");
++                    mixer.updateMode=AudioMixerUpdateMode.UnscaledTime;
++                }else Debug.LogWarning("AmherstSound missing. Run Amherst/Create sound mixer.");
++            }
++            silence=AudioClip.Create("Valley stereo",rate,2,rate,false);
++            var speaker=GetComponent<AudioSource>();
++            Route(speaker,"Nature",true);
++            speaker.Play();
++        }
++        void Route(AudioSource source,string group,bool loop){
++            source.playOnAwake=false;
++            if(HasMixer)source.outputAudioMixerGroup=mixer.FindMatchingGroups("/"+group)[0];
++            source.loop=loop;
++            if(loop)source.clip=silence;
++            source.spatialBlend=0;
++            source.mute=probe&&source.gameObject!=gameObject;
++        }
++        internal AudioSource Source(string group,bool loop){
++            var child=new GameObject(group);
++            child.transform.SetParent(transform,false);
++            var source=child.AddComponent<AudioSource>();
++            Route(source,group,loop);
++            return source;
++        }
++        void AddPart(MixBus mix,MixBus.Part part,string group){
++            var source=Source(group,true);
++            var filter=source.gameObject.AddComponent<SoundPart>();
++            filter.part=part;filter.bus=mix;
++            parts.Add(filter);
++            source.Play();
++        }
+         internal void Attach(MixBus next){
+-            if(next!=null){
+-                var speaker=GetComponent<AudioSource>();
+-                var old=speaker.clip;
+-                speaker.Stop();
+-                speaker.clip=AudioClip.Create("Valley air stereo",rate,2,rate,false);
+-                speaker.loop=true;speaker.panStereo=0;speaker.Play();
+-                if(old!=null)Destroy(old);
++            foreach(var filter in parts)if(filter!=null){
++                filter.bus=null;
++                Destroy(filter.gameObject);
++            }
++            parts.Clear();
++            if(next!=null&&Split){
++                next.air.mixerFiltersExterior=true;
++                AddPart(next,MixBus.Part.Engine,"Engine");
++                AddPart(next,MixBus.Part.Road,"Traffic");
++                AddPart(next,MixBus.Part.Traffic,"Traffic");
++                AddPart(next,MixBus.Part.People,"People");
++                AddPart(next,MixBus.Part.Phone,"Phone");
+             }
++            split=Split;
+             bus=next;
+         }
+-        void Awake(){
+-            rate=AudioSettings.outputSampleRate;
+-            var speaker=GetComponent<AudioSource>();
+-            speaker.clip=AudioClip.Create("Valley air",rate,1,rate,false);
+-            speaker.loop=true;speaker.spatialBlend=0;speaker.Play();
++        volatile bool split;
++        void OnDestroy(){
++            if(silence!=null)Destroy(silence);
+         }
+-        public void Level(float mph,bool foot,bool muted,bool pond,float wet,float falls){
++        public void Level(float mph,bool foot,bool muted,bool inMenu,bool passenger,bool touring,bool hood,bool pond,float wet,float falls){
++            if(HasMixer){
++                var next=inMenu?menu:passenger?cabin:foot?outside:!touring?openCar:hood?cabin:coupe;
++                if(next!=currentMix){
++                    next.TransitionTo(currentMix==null?0:.25f);
++                    currentMix=next;
++                }
++            }else muted|=inMenu;
+             storm=wet;flow=falls;
+             velocity=Math.Abs(mph);target=muted?0:.32f;engine=foot?0:1;shore=pond?1:0;
+         }
+         void OnAudioFilterRead(float[] data,int channels){
+-            if(rate==0)return;
++            if(rate<=0||channels<1)return;
+             var mix=bus;
+-            if(mix!=null){mix.Render(data,channels);return;}
++            if(mix!=null){
++                if(split)mix.RenderPart(MixBus.Part.Nature,data,channels);
++                else mix.Render(data,channels);
++                return;
++            }
+             for(int i=0;i<data.Length;i+=channels){
+                 double dt=1.0/rate;t+=dt;
+                 speed+=(velocity-speed)*.00036f;
+diff --git a/Assets/Amherst/TrafficHorn.cs b/Assets/Amherst/TrafficHorn.cs
+index 76c5568..4dc9467 100644
+--- a/Assets/Amherst/TrafficHorn.cs
++++ b/Assets/Amherst/TrafficHorn.cs
+@@ -2,62 +2,82 @@ using UnityEngine;
+ 
+ namespace Amherst
+ {
+-    // A car horn voice for the traffic. It sits after Soundscape on the same
+-    // AudioSource, so it is added onto the finished stereo mix and follows the
+-    // same mute. Nothing here allocates.
+     public sealed class TrafficHorn:MonoBehaviour
+     {
+         const int Voices=3;
+-        readonly float[] age=new float[Voices],level=new float[Voices],left=new float[Voices],right=new float[Voices],pitch=new float[Voices];
+-        readonly int[] taps=new int[Voices];
+-        readonly double[] low=new double[Voices],high=new double[Voices];
+-        // Main thread writes one request, the audio thread takes it.
+-        volatile int asked;
+-        float askLevel,askPan,askPitch;int askTaps;
+-        int taken,next,rate;
+-        public volatile float master;
+-        public volatile int sounded;
+-        void Awake(){
+-            rate=AudioSettings.outputSampleRate;
+-            for(int i=0;i<Voices;i++)age[i]=99;
++        readonly AudioSource[] voices=new AudioSource[Voices];
++        AudioClip blast,pair;
++        int next;
++        public int sounded;
++        public float master {
++            set {
++                float gain=value*MixBus.AmbienceVolume;
++                if(gain==lastGain)return;
++                lastGain=gain;
++                for(int i=0;i<voices.Length;i++)if(voices[i]!=null)voices[i].volume=gain*levels[i];
++            }
+         }
+-        public void Honk(float volume,float pan,int count,float tune){
+-            askLevel=volume;askPan=pan;askTaps=count;askPitch=tune;asked++;
++        float lastGain;
++        readonly float[] levels=new float[Voices];
++
++        void Awake(){
++            int rate=AudioSettings.outputSampleRate;
++            if(rate<=0)return;
++            blast=Bake(rate,false);pair=Bake(rate,true);
++            var sound=GetComponent<Soundscape>();
++            // Unity evaluates the custom distance curve in units of maxDistance.
++            var curve=new AnimationCurve();
++            for(int i=0;i<=16;i++){
++                float x=i/16f;
++                curve.AddKey(x,1/(1+220*x/22));
++            }
++            for(int i=0;i<voices.Length;i++){
++                var source=voices[i]=sound.Source("Horn",false);
++                source.spatialBlend=1;
++                source.dopplerLevel=0;
++                source.maxDistance=220;
++                source.SetCustomCurve(AudioSourceCurveType.CustomRolloff,curve);
++                source.rolloffMode=AudioRolloffMode.Custom;
++            }
+         }
+-        void OnAudioFilterRead(float[] data,int channels){
+-            if(rate<=0||channels<1)return;
+-            if(taken!=asked){
+-                taken=asked;
+-                int v=next;next=(next+1)%Voices;
+-                age[v]=0;level[v]=askLevel;taps[v]=askTaps;pitch[v]=askPitch;
+-                MixBus.Pan(askPan,out left[v],out right[v]);
+-                low[v]=high[v]=0;sounded++;
++        public void Honk(float volume,Vector3 position,int count,float tune){
++            if(blast==null)return;
++            int slot=next;
++            for(int i=0;i<voices.Length;i++){
++                int candidate=(next+i)%voices.Length;
++                if(!voices[candidate].isPlaying){slot=candidate;break;}
+             }
+-            float gain=master*MixBus.AmbienceVolume;
+-            float dt=1f/rate;
+-            int frames=data.Length/channels;
+-            for(int v=0;v<Voices;v++){
+-                float end=taps[v]>1?.52f:.36f;
+-                if(age[v]>end)continue;
+-                for(int i=0;i<frames;i++){
+-                    float t=age[v];age[v]+=dt;
+-                    if(t>end)break;
+-                    // One blast, or two short taps.
+-                    float local=taps[v]>1?(t<.2f?t:t<.3f?-1:t-.3f):t;
+-                    float span=taps[v]>1?.2f:.36f;
+-                    if(local<0)continue;
+-                    float env=Mathf.Clamp01(local/.03f)*Mathf.Clamp01((span-local)/.05f);
+-                    low[v]+=420*pitch[v]*dt;high[v]+=520*pitch[v]*dt;
+-                    float a=(float)(low[v]-(int)low[v])*6.2831853f,b=(float)(high[v]-(int)high[v])*6.2831853f;
+-                    float s=(Mathf.Sin(a)+.45f*Mathf.Sin(2*a)+.2f*Mathf.Sin(3*a)+Mathf.Sin(b)+.45f*Mathf.Sin(2*b)+.2f*Mathf.Sin(3*b))*.075f*env*level[v]*gain;
+-                    int o=i*channels;
+-                    if(channels==1)data[o]=Mathf.Clamp(data[o]+s,-.97f,.97f);
+-                    else{
+-                        data[o]=Mathf.Clamp(data[o]+s*left[v],-.97f,.97f);
+-                        data[o+1]=Mathf.Clamp(data[o+1]+s*right[v],-.97f,.97f);
+-                    }
+-                }
++            next=(slot+1)%voices.Length;
++            var source=voices[slot];
++            source.Stop();
++            source.transform.position=position;
++            source.clip=count>1?pair:blast;
++            source.pitch=tune;
++            levels[slot]=volume;
++            source.volume=volume*lastGain;
++            source.Play();
++            sounded++;
++        }
++        static AudioClip Bake(int rate,bool twice){
++            var samples=new float[Mathf.CeilToInt(rate*(twice?.52f:.36f))];
++            double low=0,high=0;
++            for(int i=0;i<samples.Length;i++){
++                float t=(float)i/rate;
++                float local=twice?(t<.2f?t:t<.3f?-1:t-.3f):t;
++                if(local<0)continue;
++                float span=twice?.2f:.36f;
++                float env=Mathf.Clamp01(local/.03f)*Mathf.Clamp01((span-local)/.05f);
++                low+=420.0/rate;high+=520.0/rate;
++                float a=(float)(low-(int)low)*6.2831853f,b=(float)(high-(int)high)*6.2831853f;
++                samples[i]=(Mathf.Sin(a)+.45f*Mathf.Sin(2*a)+.2f*Mathf.Sin(3*a)+Mathf.Sin(b)+.45f*Mathf.Sin(2*b)+.2f*Mathf.Sin(3*b))*.075f*env;
+             }
++            var clip=AudioClip.Create(twice?"Horn taps":"Horn blast",samples.Length,1,rate,false);
++            clip.SetData(samples,0);
++            return clip;
++        }
++        void OnDestroy(){
++            foreach(var voice in voices)if(voice!=null)Destroy(voice.gameObject);
++            Destroy(blast);Destroy(pair);
+         }
+     }
+ }
+diff --git a/Assets/Amherst/TrafficSolid.cs b/Assets/Amherst/TrafficSolid.cs
+index 87c1696..215476a 100644
+--- a/Assets/Amherst/TrafficSolid.cs
++++ b/Assets/Amherst/TrafficSolid.cs
+@@ -187,12 +187,9 @@ namespace Amherst
+         void Sound(Neighbor c,int taps,float volume){
+             solidHorns++;
+             if(hornVoice==null)return;
+-            var at=data.spans.Position(c.lane,c.deck,.8f)-Valley.CamPos;
+-            float far=at.magnitude;
+-            var right=Valley.Cam!=null?Valley.Cam.transform.right:Vector3.right;
+-            float pan=far<.5f?0:Mathf.Clamp(Vector3.Dot(at/far,right),-1,1)*.8f;
++            var at=data.spans.Position(c.lane,c.deck,.8f);
+             hornVoice.master=Valley.Muted?0:.9f;
+-            hornVoice.Honk(volume/(1+far/22),pan,taps,.9f+.2f*Valley.Hash01(c.uid,71));
++            hornVoice.Honk(volume,at,taps,.9f+.2f*Valley.Hash01(c.uid,71));
+         }
+         // Held up by the player with nothing else to wait for: two taps.
+         void SolidWaiting(Neighbor c,float signal,float dt){
+diff --git a/Assets/Editor/AmherstSoundSetup.cs b/Assets/Editor/AmherstSoundSetup.cs
+new file mode 100644
+index 0000000..abe7256
+--- /dev/null
++++ b/Assets/Editor/AmherstSoundSetup.cs
+@@ -0,0 +1,100 @@
++using System;
++using System.Linq;
++using UnityEditor;
++using UnityEngine.Audio;
++using Object=UnityEngine.Object;
++
++// Mixer authoring lives in UnityEditor.Audio internal classes in 6000.7.0f1.
++// Keep reflection here, out of the player. Use Unity's constructors and GUID
++// allocation so all snapshot values address real mixer parameters.
++public static class AmherstSoundSetup
++{
++    const string Path="Assets/Resources/AmherstSound.mixer";
++    static readonly string[] Groups={"Traffic","Nature","People","Horn","Engine","Phone"};
++    static readonly string[] Snapshots={"Outside","OpenCar","Coupe","Cabin","Menu"};
++    static Type EditorType(string name)=>TypeCache.GetTypesDerivedFrom<AudioMixer>()
++        .Single(t=>t.FullName=="UnityEditor.Audio.AudioMixerController").Assembly
++        .GetType("UnityEditor.Audio."+name,true);
++    static object Call(object target,string method,params object[] args){
++        var type=target as Type??target.GetType();
++        return type.GetMethod(method).Invoke(target is Type?null:target,args);
++    }
++
++    [MenuItem("Amherst/Create sound mixer")]
++    public static void Apply(){
++        var mixer=AssetDatabase.LoadAssetAtPath<AudioMixer>(Path);
++        if(mixer==null){
++            if(System.IO.File.Exists(Path))throw new InvalidOperationException("Cannot load "+Path);
++            try{
++                Create();
++                AssetDatabase.SaveAssets();
++                AssetDatabase.ImportAsset(Path);
++                mixer=AssetDatabase.LoadAssetAtPath<AudioMixer>(Path);
++                Validate(mixer);
++            }catch{
++                AssetDatabase.DeleteAsset(Path);
++                throw;
++            }
++        }else Validate(mixer);
++    }
++    static void Validate(AudioMixer mixer){
++        if(mixer==null||Groups.Any(g=>mixer.FindMatchingGroups("/"+g).Length!=1)
++            ||Snapshots.Any(s=>mixer.FindSnapshot(s)==null))
++            throw new InvalidOperationException("Incomplete sound mixer at "+Path);
++    }
++    static void Create(){
++        var controller=EditorType("AudioMixerController");
++        var mixer=(AudioMixer)Call(controller,"CreateMixerControllerAtPath",Path);
++        var master=(AudioMixerGroup)controller.GetProperty("masterGroup").GetValue(mixer);
++        var views=(Array)controller.GetProperty("views").GetValue(mixer);
++        AudioMixerGroup Group(string name,AudioMixerGroup parent){
++            var group=(AudioMixerGroup)Call(mixer,"CreateNewGroup",name,false);
++            Call(mixer,"AddChildToParent",group,parent);
++            if(views.Length>0)Call(mixer,"AddGroupToCurrentView",group);
++            EditorUtility.SetDirty(parent);
++            EditorUtility.SetDirty(group);
++            return group;
++        }
++        var exterior=Group("Exterior",master);
++        foreach(string name in Groups)Group(name,name=="Engine"||name=="Phone"?master:exterior);
++
++        // Read the native effect's actual parameter spelling from this editor.
++        var definitions=EditorType("MixerEffectDefinitions");
++        var effects=(string[])Call(definitions,"GetEffectList");
++        string lowpass=effects.Single(e=>e.Replace(" ","").Equals("Lowpass",StringComparison.OrdinalIgnoreCase));
++        var parameters=(Array)Call(definitions,"GetEffectParameters",lowpass);
++        string cutoff=parameters.Cast<object>().Select(p=>(string)p.GetType().GetField("name").GetValue(p))
++            .Single(p=>p.Replace(" ","").StartsWith("Cutoff",StringComparison.OrdinalIgnoreCase));
++        var filter=(Object)Activator.CreateInstance(EditorType("AudioMixerEffectController"),lowpass);
++        Call(filter,"PreallocateGUIDs");
++        AssetDatabase.AddObjectToAsset(filter,mixer);
++        Call(exterior,"InsertEffect",filter,1);
++        EditorUtility.SetDirty(filter);
++        EditorUtility.SetDirty(exterior);
++
++        var start=(AudioMixerSnapshot)controller.GetProperty("startSnapshot").GetValue(mixer);
++        var snapshots=Array.CreateInstance(start.GetType(),Snapshots.Length);
++        // Match the original open roof, coupe and driver-seat attenuation.
++        float[] levels={0,-2.5f,-5.2f,-7.5f,-6};
++        float[] frequencies={22000,8000,3200,1700,1700};
++        for(int i=0;i<Snapshots.Length;i++){
++            var snapshot=i==0?start:Object.Instantiate(start);
++            snapshot.name=Snapshots[i];
++            if(i!=0)AssetDatabase.AddObjectToAsset(snapshot,mixer);
++            snapshots.SetValue(snapshot,i);
++        }
++        controller.GetProperty("snapshots").SetValue(mixer,snapshots);
++        for(int i=0;i<snapshots.Length;i++){
++            var snapshot=(AudioMixerSnapshot)snapshots.GetValue(i);
++            Call(master,"SetValueForVolume",mixer,snapshot,snapshot.name=="Menu"?-16f:0f);
++            Call(exterior,"SetValueForVolume",mixer,snapshot,levels[i]);
++            Call(filter,"SetValueForParameter",mixer,snapshot,cutoff,frequencies[i]);
++            float actual=(float)Call(filter,"GetValueForParameter",mixer,snapshot,cutoff);
++            if(Math.Abs(actual-frequencies[i])>1)
++                throw new InvalidOperationException("Lowpass cutoff failed for "+snapshot.name);
++            EditorUtility.SetDirty(snapshot);
++        }
++        controller.GetProperty("TargetSnapshot").SetValue(mixer,start);
++        EditorUtility.SetDirty(mixer);
++    }
++}
+diff --git a/Assets/Editor/AmherstSoundSetup.cs.meta b/Assets/Editor/AmherstSoundSetup.cs.meta
+new file mode 100644
+index 0000000..cec1668
+--- /dev/null
++++ b/Assets/Editor/AmherstSoundSetup.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 7af502f2c2f845788f5e7ccc35231c38
+diff --git a/Assets/Editor/BuildAmherst.cs b/Assets/Editor/BuildAmherst.cs
+index 0d39619..7eb8fa6 100644
+--- a/Assets/Editor/BuildAmherst.cs
++++ b/Assets/Editor/BuildAmherst.cs
+@@ -6,8 +6,8 @@ using UnityEditor.Build;
+ using UnityEditor.Build.Reporting;
+ using UnityEngine;
+ 
+-// Builds the game on URP. The materials in Resources are finished assets; nothing is made here except the project settings
+-// and the light scene, which are both safe to repeat. Converted town cells go into the build as scenes of their own.
++// Builds the game on URP. The materials in Resources are finished assets. Prepare the sound mixer, project settings
++// and the light scene, which are safe to repeat. Converted town cells go into the build as scenes of their own.
+ public static class BuildAmherst {
+     const string MainScene="Assets/Amherst.unity";
+     [MenuItem("Amherst/Build for Apple Silicon")]
+@@ -24,6 +24,7 @@ public static class BuildAmherst {
+     }
+     static void Ready(){
+         Amherst.Town.UrpSetup.Apply();
++        AmherstSoundSetup.Apply();
+         if(!File.Exists("Assets/Town/Light/Light.unity"))Amherst.Town.LightSetup.Apply();
+         PlayerSettings.defaultScreenWidth=1920;PlayerSettings.defaultScreenHeight=1080;PlayerSettings.enableFrameTimingStats=true;
+         EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(MainScene,true)};
