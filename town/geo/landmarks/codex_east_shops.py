@@ -14,9 +14,9 @@ from letters import sign, width
 
 NAME='codex_east_shops'
 IDS=['toa-9143']
-FRAME='#d3d2c9'
+FRAME='#efe4d1'
 GLASS='#293539'
-BLOCK='#b8ab9c'
+BLOCK='#ccc8c6'
 IRON='#434449'
 BROWN='#805940'
 R=[(-31.3,-16.84),(23,-16.84),(23,-15.1),(29.9,-15.1),(29.9,22.7),
@@ -31,6 +31,39 @@ def pane(x,w,sill=.61,bars=2,glass=GLASS):
 
 def door(x,z=.17,w=1.05,leaf="#797972"):
     return W(x,w,z,z+2.1,head=None,depth=.13,door=True,leaf=leaf)
+
+
+def storefront(f,o,trim,transom=False):
+    a,b,z,h=o['x0'],o['x1'],o['z0'],o['z1']
+    lintel=2.66 if transom else h
+    for x in (a,b):
+        bx(f,x-.046,x+.046,-.094,.047,z+.007,lintel,trim,'metal')
+    bx(f,a-.063,b+.063,0,.077,lintel,lintel+.076,trim,'metal')
+    if not o.get('door'):
+        bx(f,a-.056,b+.056,-.14,.12,z-.075,z,trim,'metal','bu')
+        bx(f,a-.053,b+.053,-.14,.122,z,z+.035,trim,'metal','bd')
+        for j in range(o['bars'][0]):
+            x=a+(j+1)*(b-a)/(o['bars'][0]+1)
+            bx(f,x-.028,x+.028,-.119,-.044,z+.04,h-.018,trim,'metal')
+        return
+    if transom:
+        q(f,a,b,h,lintel,.011,'#3b4242','glass')
+        bx(f,a,b,-.088,.064,h-.022,h+.067,trim,'metal')
+    bx(f,a,b,-.124,.134,z,z+.026,'#939591','metal','bd')
+    count=2 if b-a>1.5 else 1
+    w=(b-a)/count
+    for j in range(count):
+        l=a+j*w+.06
+        r=l+w-.12
+        bx(f,l,r,-.097,-.073,z+.033,z+.236,trim,'metal')
+        bx(f,l,r,-.096,-.07,z+.802,z+.866,trim,'metal')
+        x=r-.18 if j==0 else l+.18
+        for t in (.89,1.33):
+            bx(f,x-.027,x+.027,-.1,.016,z+t,z+t+.043,IRON,'metal')
+        f.tube((x,-.014,z+.88),(x,-.014,z+1.398),.024,n=8,color=trim)
+        u=l+.05 if j==0 else r-.34
+        bx(f,u,u+.29,-.095,-.023,h-.15,h-.066,'#444846','metal')
+        f.tube((u+.09,.023,h-.069),(u+.23,-.018,h+.02),.016,n=6,color=IRON)
 
 
 def shops(m,lod):
@@ -48,9 +81,14 @@ def shops(m,lod):
             if lod:return
             for o in ops:
                 l,r=o['x0'],o['x1']
+                storefront(f,o,IRON if j in (2,3) else FRAME,o.get('door'))
+
                 if o.get('door'):
                     bx(f,l-.06,r+.06,0,.69,-.6,o['z0'],'#a6a49b','concrete','blr')
-                    q(f,l,r,o['z1']+.05,2.66,.024,'#3b4242','glass')
+                    if j in (1,5):
+                        bx(f,r+.097,r+.18,0,.065,1.08,1.34,IRON,'metal')
+                        q(f,r+.112,r+.165,1.22,1.31,.072,'#779595','glass')
+                        bx(f,l+.055,r-.055,.14,.61,o['z0'],o['z0']+.013,IRON,'paint')
                     if j%2:lamp(f,l-.19,2.19)
                 else:
                     if j in (2,5,6):
@@ -73,7 +111,7 @@ def shops(m,lod):
 
     # Sloped shingle fascia and light soffit. Keep the western return over the side window.
     profile=[(-18.03,2.93),(-16.86,2.93),(-16.86,4.41),(-17.04,4.41),(-18.03,3.09)]
-    m.extrude(profile,-31.98,22.96,'roof_asphalt','#73533e')
+    m.extrude(profile,-31.98,22.96,'roof_asphalt','#875541')
     m.box(-32,22.99,-18.08,-16.8,2.84,2.98,'metal',FRAME)
     m.box(-32,23,-17.09,-16.79,4.38,4.47,'metal',FRAME)
     if not lod:
@@ -83,12 +121,14 @@ def shops(m,lod):
             m.box(-31.96,22.95,y,y+.035,z,z+.019,'roof_asphalt','#543e32','b')
             for k in range(119):
                 x=-31.92+k*.456+.2*(j%2)
-                col=('#714f3b','#815d44','#795341','#684936')[(j*7+k*3+k//5)%4]
+                tiles=(('#84513a','#955d41','#8b5541','#774936') if x<0 else
+                       ('#925938','#a36541','#995c3f','#855034'))
+                col=tiles[(j*7+k*3+k//5)%4]
                 m.poly([(x,y,z+.021),(x+.441,y,z+.021),(x+.441,y+.09,z+.141),
                         (x,y+.09,z+.141)],'roof_asphalt',col)
     # Lettering only for corroborated shops. Empty faces for closed or uncertain units.
-    for x,w,col in [(-27.7,3.96,'#78858b'),(-20.7,4.48,'#eee5d4'),(-13.6,3.94,'#923f38'),
-                    (-5.3,3.22,'#d6d2bc'),(3.45,3.79,'#afa48e'),(11.64,6.64,'#ebe0be'),
+    for x,w,col in [(-27.7,3.96,'#78858b'),(-20.7,4.48,'#cbc1b3'),(-13.6,3.94,'#923f38'),
+                    (-5.3,3.22,'#d6d2bc'),(3.45,3.79,'#afa48e'),(11.64,6.64,'#c2ae84'),
                     (19.26,2.26,'#dcd6c5')]:
         m.box(x-w/2,x+w/2,-17.97,-17.18,3.23,4.17,'metal','#594e46','b')
         m.box(x-w/2+.04,x+w/2-.04,-18.02,-17.97,3.27,4.13,'paint',col,'b')
@@ -114,9 +154,10 @@ def shops(m,lod):
 
 def corner(m,lod):
     def entry(f,L):
-        wall(f,L,-1.19,4.33,'#885e42',
-             [door(2.68,.12),door(5.82,.12)],lod,'wood')
+        ops=[door(2.68,.12),door(5.82,.12)]
+        wall(f,L,-1.19,4.33,'#885e42',ops,lod,'wood')
         if lod:return
+        for o in ops:storefront(f,o,IRON)
         for j in range(14):
             z=.28+j*.17
             for a,b in [(0,2.1),(3.26,5.2),(6.41,L)]:q(f,a,b,z,z+.018,.01,'#664734','wood')
@@ -124,11 +165,17 @@ def corner(m,lod):
     face(m,R[2],R[3],entry)
     face(m,R[1],R[2],lambda f,L:wall(f,L,-1.19,4.33,BLOCK,[pane(.86,1.45,.87,0)],lod,'block'))
     m.box(22.99,29.92,-17.31,-15.09,3.62,4.43,'metal_panel','#6a554a')
-    m.box(23,29.95,-17.89,-17.23,-1.13,.72,'stone','#917960')
-    m.box(22.94,30,-17.95,-17.17,.72,.81,'stone','#99938c')
-    for x in (23.29,29.56):
+    m.box(23,29.94,-18.08,-15.1,-.46,.12,'concrete','#afa998','d')
+    for a,b in [(23,24.67),(26.67,27.96),(29.53,29.95)]:
+        m.box(a,b,-17.89,-17.23,.12,.72,'stone','#917960')
+        m.box(a-.05,b+.05,-17.95,-17.17,.72,.81,'stone','#99938c')
+    for x in (23.29,29.72):
         for y in (-17.57,-15.45):
             m.box(x-.16,x+.16,y-.16,y+.16,.04,2.94,'paint',FRAME)
+            if not lod:
+                z=.81 if y<-17 else .12
+                m.box(x-.204,x+.204,y-.204,y+.204,z,z+.135,'metal',IRON)
+                m.box(x-.218,x+.218,y-.218,y+.218,2.59,2.77,'wood',FRAME)
     m.extrude([(-18.12,2.77),(-15.03,2.77),(-15.03,3.7),(-17.3,3.7),(-18.12,3.06)],
               22.88,30.73,'metal_panel','#38393c')
     m.box(29.91,30.72,-15.02,-10.8,2.78,3.13,'metal',IRON)
@@ -147,6 +194,12 @@ def service(m,lod):
             wall(f,L,-1.19,h,shade('#b7afa4',1-.021*(i%3)),ops,lod,'block')
             bx(f,0,L,0,.063,h-.1,h+.07,FRAME,'metal','blr')
             if lod:return
+            for o in ops:
+                if o.get('door'):
+                    storefront(f,o,IRON)
+                    bx(f,o['x0']-.05,o['x1']+.05,0,.61,-.35,o['z0'],'#a49f94','concrete')
+                    if o['z0']>.28:
+                        bx(f,3.4,4.6,.61,.94,-.31,.19,'#a49f94','concrete')
             if L>7:
                 downpipe(f,.32,h)
                 lamp(f,L-1.12,2.38)
@@ -159,6 +212,10 @@ def service(m,lod):
                     bx(f,a+.18,a+.22,0,.07,-.3,.85,IRON,'metal')
             if i==13:
                 dumpster(f,15,1.14)
+                for x in (9.27,12.73):
+                    bx(f,x-.07,x+.07,0,.15,.12,3.18,IRON,'metal')
+                    bx(f,x-.11,x+.11,.15,.26,.26,.95,'#312f2e','paint')
+                    bx(f,x-.08,x+.08,.15,.19,1.13,1.32,'#cfab56','paint')
                 bx(f,9.1,12.92,0,1.4,3.21,3.37,IRON,'metal')
                 for x in (9,13):f.tube((x,-.61,-.2),(x,-.61,1.14),.095,n=8,color='#c89839')
             if i==16:
@@ -174,13 +231,13 @@ def draw(m,b,lod,pieces):
     service(m,lod)
     # Low fall toward the rear with distinct resurfaced fields.
     def z(x,y):return 3.817-.0097*y+.002*x
-    m.poly([(x,y,z(x,y)) for x,y in R],'roof_membrane','#464746')
+    m.poly([(x,y,z(x,y)) for x,y in R],'roof_membrane','#363e26')
     for i,(x,y) in enumerate(R):
         a,c=R[(i+1)%len(R)]
         h=4.39 if i==0 else 4.33 if i<3 else 4.06 if i in (3,16) else 3.91
         m.poly([(x,y,h),(a,c,h),(a,c,z(a,c)),(x,y,z(x,y))],'metal','#696964')
-    m.box(-9.78,-.55,-16.82,5.12,3.57,4.22,'roof_membrane','#51514d','d')
-    m.box(9.6,23.11,-16.72,-9.93,3.78,4.23,'roof_membrane','#515451','d')
+    m.box(-9.78,-.55,-16.82,5.12,3.57,4.22,'roof_membrane','#454c37','d')
+    m.box(9.6,23.11,-16.72,-9.93,3.78,4.23,'roof_membrane','#474f3a','d')
     for x,y in [(-11.55,-10.8),(-11.52,-3.2),(20.2,-6.2),(1,1.8)]:
         plant(m,x,y,z(x,y)-.04,1.19,1.65,.92 if x<0 else 1.23,lod)
     if not lod:
