@@ -12,8 +12,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from codex_care import street_wall, landing
 from old_campus_common import (W, bays, bx, cornice, downpipe, face, flat_roof,
-                               lamp, louvre, plant, q, shade, turned, uv, wall)
+                               lamp, louvre, plant, q, shade, turned, uv)
 
 NAME = 'codex_store'
 IDS = ['ma-114079_901680']
@@ -39,7 +40,18 @@ def draw(m, b, lod, pieces):
                                  head=None, sill=False))
             elif i in (0, 6, 9, 10):
                 ops = [W(3, 1.1, .12, 2.22, door=True, leaf=FRAME)]
-            wall(f, length, -1.2, 6.65, shade(TAN, .98+.015*(i%3)), ops, lod, 'block')
+            street_wall(f, length, -1.2, 6.65, shade(TAN, .98+.015*(i%3)), ops, lod, 'block', mode='slide')
+            if not lod and i == 3:
+                landing(f, x, 3.2, 1.85, .1)
+                for side in (-1, 1):
+                    jamb = x+side*1.089
+                    bx(f, jamb-.05, jamb+.05, 0, .08, .1, 3.42, '#c8c8c5', 'metal_panel')
+                    # Low kick sill beneath each display group.
+                    center = x+side*4.64
+                    bx(f, center-2.4, center+2.4, 0, .14, .79, .85, FRAME, 'metal')
+                for k in range(3):
+                    bx(f, x-1.08, x+1.08, .018+k*.022, .028+k*.022, .125, .131,
+                       '#797979', 'metal', 'd')
             if i == 3:
                 for t in (1, length-1):
                     bx(f, t-.78, t+.78, 0, .59, -.48, 7.41, '#dfd6d4', 'stone')
@@ -58,6 +70,12 @@ def draw(m, b, lod, pieces):
                     bx(f, c-1.74, c+1.74, 0, .16, .1, 4.22, '#383735', 'metal')
                     q(f, c-1.49, c+1.49, .16, 3.98, .18, '#99958e', 'metal_panel')
                     if not lod:
+                        for side in (-1, 1):
+                            pad = c+side*1.41
+                            bx(f, pad-.13, pad+.13, .17, .41, .15, .62, '#363437', 'metal_panel')
+                            guard = c+side*1.96
+                            for z in (.69, .94):
+                                bx(f, guard-.1, guard+.1, .435, .46, z, z+.085, '#333637', 'paint')
                         for k in range(1, 13):
                             q(f, c-1.49, c+1.49, .16+.29*k, .2+.29*k, .2, FRAME, 'metal')
                         for t in (-1.96, 1.96):
