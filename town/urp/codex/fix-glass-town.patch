@@ -1,0 +1,2821 @@
+diff --git a/Assets/Amherst/Cabin.cs b/Assets/Amherst/Cabin.cs
+index 0a40d15..f5a8c21 100644
+--- a/Assets/Amherst/Cabin.cs
++++ b/Assets/Amherst/Cabin.cs
+@@ -1,70 +1,22 @@
+ using UnityEngine;
+ namespace Amherst {
+-    public sealed partial class Neighborhood {
+-        // Estimate the local reflection from the same visible tree placements
+-        // as the street. No extra camera, cubemap rendering or probe refresh.
+-        public void ReflectedCanopy(Vector3 car,Vector4[] points){
+-            int count=0;float far=36*36;
+-            foreach(var b in active.Values){
+-                var c=WorldData.Origin(b.tile.cell)+Vector2.one*72;
+-                if(Mathf.Abs(c.x-car.x)>110||Mathf.Abs(c.y+car.z)>110)continue;
+-                foreach(var entry in b.grove){
+-                    var m=entry.pose;
+-                    int species=entry.species;
+-                    if(entry.brushRange>0)continue;
+-                    Vector3 root=m.GetColumn(3);
+-                    var t=root-car;
+-                    float d=t.x*t.x+t.z*t.z;
+-                    if(d>=far)continue;
+-                    float h=Canopy.Heights[species]*m.m11;
+-                    var tree=new Vector4(t.x,t.y+.725f*h,t.z,Mathf.Min(h*.365f,(species>=15?3.19f:5.15f)*Mathf.Sqrt(m.m00*m.m00+m.m20*m.m20)));
+-                    if(count<points.Length)points[count++]=tree;
+-                    else{
+-                        int k=0;float score=0;
+-                        for(int j=0;j<points.Length;j++){
+-                            float q=points[j].x*points[j].x+points[j].z*points[j].z;
+-                            if(q>score){score=q;k=j;}
+-                        }
+-                        if(score>d)points[k]=tree;
+-                        far=score;
+-                    }
+-                }
+-            }
+-            while(count<points.Length)points[count++]=Vector4.zero;
++    // Comparison mode keeps transparency and the same Lit shader variants.
++    static class TownPane {
++        internal static Material Clear(){
++            var m=new Material(Resources.Load<Material>("AutoGlass"));
++            if(Valley.Off("townglass"))m.SetFloat("_Smoothness",.45f);
++            return m;
+         }
+     }
+     public sealed partial class Homecoming {
+-        readonly Vector4[] crownsInGlass=new Vector4[24];
+         Material windshield;
+-        Vector3 reflectionOrigin=new Vector3(-100000,0,0);
+-        int reflectionTileCount=-1;
+-        float glassWet=-1;
+         void CabinSky(){
+-            if(!windshield)return;
+-            windshield.SetTexture("_SkyLayer",skyCube);
+-            windshield.SetFloat("_Grey",weather==0?0:1);
+-            windshield.SetFloat("_Mist",weather==3?1:weather==2?.31f:0);
+-            windshield.SetFloat("_Evening",clearDay?0:1);
+-            windshield.SetVector("_SunVector",-sun.transform.forward);
++            if(windshield&&!Valley.Off("townglass"))windshield.SetFloat("_Smoothness",Mathf.Lerp(.96f,.86f,rain));
+         }
+         void CabinPose(){
+             var p=walking?parked:player;
+             var deck=walking?parkFloor:floor;
+             town.Contact=Matrix4x4.TRS(data.spans.Position(p,deck,.048f),data.spans.Rotation(p,walking?parkedHeading:heading,deck),Vector3.one);
+-            // Keep the origin paired with its tree positions. The shader
+-            // computes per-pixel rays from world space, so the reflection
+-            // still moves every frame between updates to the set of trees.
+-            if((car.position-reflectionOrigin).sqrMagnitude>1.44f||reflectionTileCount!=town.LiveCount){
+-                reflectionOrigin=car.position;
+-                reflectionTileCount=town.LiveCount;
+-                town.ReflectedCanopy(reflectionOrigin,crownsInGlass);
+-                windshield.SetVectorArray("_TreeCaps",crownsInGlass);
+-                windshield.SetVector("_CarCenter",reflectionOrigin);
+-            }
+-            if(glassWet!=rain){
+-                windshield.SetFloat("_Drops",rain);
+-                glassWet=rain;
+-            }
+         }
+     }
+ }
+diff --git a/Assets/Amherst/Fabric.cs b/Assets/Amherst/Fabric.cs
+index 7646ff7..2610921 100644
+--- a/Assets/Amherst/Fabric.cs
++++ b/Assets/Amherst/Fabric.cs
+@@ -21,7 +21,10 @@ namespace Amherst {
+         Material[] fabricMats;
+         Material[] fabricDayMats;       // the same, with the day glass in the glazed slots (null: -noglassday)
+         Material[] fabricShown;         // whichever of the two the hour calls for
+-        Material fabricGlow;
++        Material fabricGlow,fabricKitLight,fabricDark,fabricDarkShell;
++        Texture2D fabricPanes,fabricMask;
++        readonly Color32[] fabricRooms=new Color32[256];
++        int fabricSchedule=-1;
+         Texture2D fabricPalette;
+         Transform fabricRoot;
+         sealed class FabricLive {
+@@ -30,7 +33,6 @@ namespace Amherst {
+             internal FabricGroup[] groups;
+             internal HomeLight[] lights;
+             internal Vector3[] floors;
+-            internal int[] nearGlass,farGlass;    // sub-meshes of painted glass
+             internal int[] nearSlots,farSlots;    // material slot of every sub-mesh
+             internal int[] nearPaints,farPaints;  // and its colour, -1: from the palette
+             internal Bounds bounds;
+@@ -74,7 +76,7 @@ namespace Amherst {
+         }
+         // Unity's Lit, one material for each kind of wall in each paint, made when first seen and shared by the whole town:
+         // the paint is the base colour, the wall texture the base map and normal map. Slots without a wall texture (paint,
+-        // metal, glass), and every far shape, take their colours from one palette texture as the base map.
++        // metal), and far walls, take their colours from one palette texture as the base map.
+         const float WallGain=1.25f;      // the wall textures are stored 1.25 times darker, to have room above the mean
+         readonly Dictionary<int,Material> fabricPaints=new Dictionary<int,Material>();
+         Texture2D[] fabricShade,fabricRelief;
+@@ -95,6 +97,19 @@ namespace Amherst {
+             for(int i=0;i<fabric.palette.Length&&i<pixels.Length;i++)pixels[i]=fabric.palette[i];
+             fabricPalette=new Texture2D(256,128,TextureFormat.RGBA32,false,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+             fabricPalette.SetPixels32(pixels);fabricPalette.Apply(false,true);
++            fabricPanes=FabricPaneMap();
++            fabricMask=new Texture2D(16,16,TextureFormat.RGBA32,false,true){filterMode=FilterMode.Point};
++            fabricMask.SetPixels32(fabricRooms);fabricMask.Apply(false);
++            fabricKitLight=Valley.NewMaterial("HomeGlass");
++            fabricKitLight.SetTexture("_BaseMap",fabricPanes);
++            fabricDark=Valley.NewMaterial("FabricGlass");
++            fabricDark.SetTexture("_BaseMap",fabricPanes);
++            fabricDark.SetColor("_BaseColor",new Color(.55f,.56f,.6f));
++            fabricDark.SetFloat("_Metallic",.32f);
++            if(Valley.Off("townglass")){
++                fabricKitLight.SetFloat("_Smoothness",.45f);
++                fabricDark.SetFloat("_Smoothness",.45f);
++            }
+             int n=fabric.slots.Length;
+             fabricMats=new Material[n];fabricShade=new Texture2D[n];fabricRelief=new Texture2D[n];
+             for(int i=0;i<n;i++){
+@@ -105,15 +120,16 @@ namespace Amherst {
+                     fabricRelief[i]=Resources.Load<Texture2D>("Fabric/"+slot+"_normal");
+                 }
+                 if(!fabricShade[i]||!fabricRelief[i])fabric.periods[i]=0;
+-                var m=Valley.NewMaterial(glow?"FabricGlow":"FabricPlain");
++                var m=Valley.NewMaterial(glass?"HomeGlass":"FabricPlain");
+                 m.name="Fabric "+slot;
+-                m.SetTexture("_BaseMap",fabricPalette);
+-                // Glass: neutral, about 12% reflective (two panes) over a nearly black room, so it mirrors sky and trees.
+-                m.SetColor("_BaseColor",glass?new Color(2.22f,1.86f,1.65f):Color.white);
+-                m.SetFloat("_Smoothness",FabricSmooth(slot));
+-                m.SetFloat("_Metallic",glass?.9f:FabricMetal(slot));
++                m.SetTexture("_BaseMap",glass?fabricPanes:fabricPalette);
++                if(glass)m.SetTexture("_EmissionMap",fabricMask);
++                m.SetColor("_BaseColor",glass?new Color(.55f,.56f,.6f):Color.white);
++                m.SetFloat("_Smoothness",glass?fabricDark.GetFloat("_Smoothness"):FabricSmooth(slot));
++                m.SetFloat("_Metallic",glass?.32f:FabricMetal(slot));
+                 fabricMats[i]=m;
+                 if(glow)fabricGlow=m;
++                else if(glass)fabricDarkShell=m;
+             }
+             FabricGlassDay();
+             Shops12Materials();
+@@ -128,20 +144,39 @@ namespace Amherst {
+             m.name="Fabric "+kind+" "+paint;
+             return fabricPaints[key]=m;
+         }
+-        // Daytime windows (FabricGlass.shader): pale curtains and blinds, dim rooms, sky and trees at a slant.
+-        // Swapped in by the hour; after dark the materials above are used, unchanged. -noglassday turns it off.
++        // Paint once at load. A two-pixel gutter keeps trilinear sampling inside a room.
++        static Texture2D FabricPaneMap(){
++            var map=new Texture2D(1024,1024,TextureFormat.RGBA32,true);
++            var pixels=new Color32[1024*1024];
++            bool plain=Valley.Off("glassday")||Valley.Off("townglass");
++            for(int rank=0;rank<256;rank++){
++                int style=rank%5,cols=rank%3+1;
++                for(int y=0;y<64;y++)for(int x=0;x<64;x++){
++                    bool curtain=style<2&&(x<14||x>49);
++                    bool blind=style==2&&y>21;
++                    bool bar=style!=4&&(y==31||y==32||Mathf.Abs((x-2)*cols%60)<2);
++                    Color32 c=new Color32(42,56,63,255);
++                    if(!plain){
++                        if(curtain||blind){
++                            byte shade=(byte)(blind?139-y%4*9:145-x%6*7);
++                            c=new Color32(shade,(byte)(shade-8),(byte)(shade-19),255);
++                        }
++                        if(bar)c=new Color32(183,181,168,255);
++                    }
++                    pixels[((rank>>4)*64+y)*1024+(rank&15)*64+x]=c;
++                }
++            }
++            map.SetPixels32(pixels);map.Apply(true,true);return map;
++        }
+         const float FabricGlassDusk=.3f;
+         void FabricGlassDay(){
+             fabricShown=fabricMats;
+-            if(Valley.Off("glassday"))return;
++            if(Valley.Off("glassday")||Valley.Off("townglass"))return;
+             var day=Valley.NewMaterial("FabricGlass");
+-            if(day==null||day.shader.name!="Amherst/Fx/FabricGlass"){
+-                Debug.LogWarning("AMHERST day glass: shader material missing, staying off");return;
+-            }
+-            day.name="Fabric day glass";
++            day.SetTexture("_BaseMap",fabricPanes);
++            day.SetFloat("_Metallic",.32f);
+             fabricDayMats=(Material[])fabricMats.Clone();
+             for(int i=0;i<fabricDayMats.Length;i++)if(fabric.slots[i].EndsWith("glass"))fabricDayMats[i]=day;
+-            fabric.paneUv=true;
+         }
+         void FabricGlassHour(){
+             var want=fabricDayMats!=null&&Valley.Night<FabricGlassDusk?fabricDayMats:fabricMats;
+@@ -161,21 +196,23 @@ namespace Amherst {
+                 var kit=fabric.kits[group.kit];
+                 if(!(group.stands=kit.Large))continue;
+                 var batch=kit.Batch(group.scheme,group.lit,0)??FabricMake(kit,group.scheme,group.lit,0);
+-                foreach(var pose in group.poses){
++                for(int i=0;i<group.poses.Length;i++){
++                    var pose=group.poses[i];
+                     var go=Make(live.near.transform,kit.name,batch.mesh,fabricMats[0]);
+                     go.transform.SetPositionAndRotation(pose.GetColumn(3),pose.rotation);
+                     go.transform.localScale=pose.lossyScale;
+-                    var piece=new FabricPiece{view=go.GetComponent<MeshRenderer>(),batch=batch};
+-                    if(batch.props!=null)for(int s=0;s<batch.slots.Length;s++)
+-                        if(fabric.slots[batch.slots[s]].EndsWith("glass"))piece.view.SetPropertyBlock(batch.props,s);
++                    var piece=new FabricPiece{view=go.GetComponent<MeshRenderer>(),batch=batch,rank=group.rank==null?-1:group.rank[i]};
+                     FabricDress(piece);live.pieces.Add(piece);
+                 }
+             }
+         }
+         void FabricDress(FabricPiece piece){
+             var batch=piece.batch;var mats=new Material[batch.slots.Length];
++            bool lit=homesOn?piece.rank>=0&&HomeHours.Lit((byte)piece.rank,homeShare):batch.lit;
+             for(int s=0;s<mats.Length;s++)
+-                mats[s]=!homesOn&&batch.lit&&fabricShown==fabricMats&&fabric.slots[batch.slots[s]]=="glass"?fabricGlow:FabricMaterial(batch.slots[s],batch.paints[s]);
++                mats[s]=fabricShown==fabricMats&&fabric.slots[batch.slots[s]].EndsWith("glass")
++                    ?(lit||(!homesOn&&fabric.slots[batch.slots[s]]=="lit_glass")?fabricKitLight:fabricDark)
++                    :FabricMaterial(batch.slots[s],batch.paints[s]);
+             piece.view.sharedMaterials=mats;
+         }
+         void FabricDress(GameObject go,int[] slots,int[] paints){
+@@ -183,24 +220,26 @@ namespace Amherst {
+             for(int k=0;k<slots.Length;k++)mats[k]=FabricMaterial(slots[k],paints[k]);
+             go.GetComponent<MeshRenderer>().sharedMaterials=mats;
+         }
+-        // What the day glass needs to know about a kit piece: its size, its kind and the bars its far shape lacks.
+-        MaterialPropertyBlock FabricGlassProps(FabricKit kit,int scheme,int lod){
+-            string n=kit.name;
+-            bool shop=n.StartsWith("storefront")||n.StartsWith("punched_")||n.StartsWith("ribbon_")||n.StartsWith("curtain_")||
+-                n.StartsWith("lab_window")||n=="win_colleg"||n=="clerestory";
+-            bool home=!shop&&(n.StartsWith("win")||n.StartsWith("dorm"));
+-            var bars=n switch{
+-                "win_dh_12x12"=>new Vector3(3,3,8),"win_dh_6x6"=>new Vector3(3,3,4),"win_dh_6x1"=>new Vector3(3,1,4),
+-                "win_dh_2x2"=>new Vector3(2,2,2),"win_dh_1x1"=>new Vector3(1,1,2),"win_dh_pair"=>new Vector3(1,1,2),
+-                "win_bay"=>new Vector3(1,1,2),"win_colleg"=>new Vector3(2,3,2),"win_awning_low"=>new Vector3(2,2,1),
+-                _=>Vector3.zero};
+-            var p=new MaterialPropertyBlock();
+-            p.SetFloat("_Kit",1);
+-            p.SetVector("_Pane",new Vector4(Mathf.Max(kit.width,.3f),Mathf.Max(kit.height,.3f),shop?1:home?0:2,lod>0&&bars!=Vector3.zero?1:0));
+-            p.SetVector("_Bars",bars);
+-            var sash=((Color)fabric.palette[fabric.schemes[scheme*4+3]]).linear;
+-            p.SetVector("_Sash",new Vector4(sash.r,sash.g,sash.b,1));
+-            return p;
++        void FabricWindowLights(float night){
++            var warm=new Color(1,.55f,.22f)*(homesOn?.47f*HomeDark:.55f*Mathf.Clamp01((night-.04f)*5));
++            LitGlow.Shown(fabricKitLight,warm);
++            if(!homesOn){
++                if(fabricGlow){
++                    if(fabricGlow.GetTexture("_EmissionMap"))fabricGlow.SetTexture("_EmissionMap",null);
++                    LitGlow.Shown(fabricGlow,warm);
++                }
++                return;
++            }
++            if(fabricGlow)LitGlow.Shown(fabricGlow,warm);
++            if(fabricDarkShell)LitGlow.Shown(fabricDarkShell,warm);
++            int step=Mathf.CeilToInt(homeShare.x*16-.5f)*64+Mathf.CeilToInt(homeShare.y*16-.5f)*2+(HomeHours.ShopsOpen?1:0);
++            if(step==fabricSchedule)return;
++            fabricSchedule=step;
++            // Rank 255 is reserved for shop kits, which select a lit material separately.
++            for(int i=0;i<255;i++)fabricRooms[i]=HomeHours.Lit((byte)i,homeShare)?Color.white:Color.black;
++            fabricMask.SetPixels32(fabricRooms);fabricMask.Apply(false);
++            if(fabricShown==fabricMats)foreach(var live in fabricLive.Values)
++                foreach(var piece in live.pieces)if(piece.rank>=0)FabricDress(piece);
+         }
+         void FabricRelease(){
+             if(fabric==null)return;
+@@ -216,6 +255,7 @@ namespace Amherst {
+                 if(fabric.slots[i].EndsWith("glass")){Destroy(fabricDayMats[i]);break;}
+             FabricWearRelease();
+             Shops12Release();
++            Destroy(fabricPanes);Destroy(fabricMask);Destroy(fabricKitLight);Destroy(fabricDark);
+             Destroy(fabricPalette);
+             fabric=null;
+         }
+@@ -410,9 +450,6 @@ namespace Amherst {
+             }
+             mesh.bounds=built.bounds;
+             mesh.UploadMeshData(true);
+-            var glazed=new List<int>();
+-            for(int k=0;k<built.slots.Length;k++)if(fabric.slots[built.slots[k]].EndsWith("glass"))glazed.Add(k);
+-            if(built.near)live.nearGlass=glazed.ToArray();else live.farGlass=glazed.ToArray();
+             if(built.near){live.nearSlots=built.slots;live.nearPaints=built.paints;}else{live.farSlots=built.slots;live.farPaints=built.paints;}
+             var go=Make(fabricRoot,mesh.name,mesh,mats[0]);
+             go.transform.position=new Vector3(built.cell.x*144+72,0,-(built.cell.y*144+72));
+@@ -455,13 +492,9 @@ namespace Amherst {
+             double streamed=fabricClock.Elapsed.TotalMilliseconds-from;
+             fabricStreamWorst=Math.Max(fabricStreamWorst,streamed);
+             float night=Valley.Night;
+-            // Lamps come on through dusk. The template ignores exposure, so this is the brightness on screen.
+             fabricNight=night>.04f;
+-            // With night homes on the baked "always lit" panes stay dark and HomeGlass chooses by the hour instead.
+-            if(fabricGlow)LitGlow.Shown(fabricGlow,homesOn?Color.black:new Color(1f,.6f,.27f)*(Mathf.Clamp01((night-.04f)*5)*.55f));
++            FabricWindowLights(night);
+             bool homes=homesOn&&fabricNight;
+-            if(homes)foreach(var entry in fabricLive)
+-                if(GeometryUtility.TestPlanesAABB(planes,entry.Value.bounds)||!entry.Value.nearShown)HomeShellDraw(entry.Value,entry.Key);
+             int made=0,pieces=0,calls=0;
+             foreach(var pair in fabricLive){
+                 var live=pair.Value;
+@@ -471,7 +504,7 @@ namespace Amherst {
+                 if(near2>FabricKitDistant*FabricKitDistant)continue;
+                 foreach(var group in live.groups){
+                     var kit=fabric.kits[group.kit];
+-                    if(group.stands&&(!homes||group.rank==null))continue;
++                    if(group.stands)continue;
+                     float range=group.stands?FabricNearOut:FabricRange13(kit),full=group.stands?range:FabricFull13(kit);
+                     if(near2>range*range)continue;
+                     var poses=group.poses;
+@@ -494,14 +527,12 @@ namespace Amherst {
+                             float f=Mathf.Lerp(1,.4f,(Mathf.Sqrt(d2)-sink)/(range-sink));
+                             m.m02*=f;m.m12*=f;m.m22*=f;
+                         }
+-                        if(!group.stands){batch.poses[batch.count++]=m;pieces++;}
++                        int index=batch.count++;
+                         if(homes&&group.rank!=null&&HomeHours.Lit(group.rank[i],homeShare)){
+-                            if(batch.litCount==batch.lit_.Length){
+-                                if(batch.lit_.Length<1023)Array.Resize(ref batch.lit_,Math.Min(1023,batch.lit_.Length*2+16));
+-                                else calls+=FabricFlush(batch);
+-                            }
+-                            if(batch.litCount<batch.lit_.Length)batch.lit_[batch.litCount++]=m;
++                            batch.poses[index]=batch.poses[batch.litCount];
++                            index=batch.litCount++;
+                         }
++                        batch.poses[index]=m;pieces++;
+                         if(batch.count==batch.poses.Length){
+                             if(batch.poses.Length<1023){Array.Resize(ref batch.poses,Math.Min(1023,batch.poses.Length*2));}
+                             else calls+=FabricFlush(batch);
+@@ -528,17 +559,19 @@ namespace Amherst {
+             var args=new RenderParams(fabricMats[0]){shadowCastingMode=batch.lod==0?ShadowCastingMode.On:ShadowCastingMode.Off,receiveShadows=true};
+             if(batch.count>0)for(int s=0;s<batch.slots.Length;s++){
+                 int slot=batch.slots[s];
+-                if(!homesOn&&batch.lit&&fabricNight&&fabric.slots[slot]=="glass")args.material=fabricGlow;
+-                else args.material=FabricMaterial(slot,batch.paints[s]);
+-                args.matProps=batch.props!=null&&fabricShown==fabricDayMats&&fabric.slots[slot].EndsWith("glass")?batch.props:null;
+-                Graphics.RenderMeshInstanced(args,batch.mesh,s,batch.poses,batch.count);
+-            }
+-            if(batch.litCount>0){
+-                var lit=new RenderParams(homeGlass){shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false};
+-                for(int s=0;s<batch.slots.Length;s++)if(fabric.slots[batch.slots[s]].EndsWith("glass"))
+-                    Graphics.RenderMeshInstanced(lit,batch.mesh,s,batch.lit_,batch.litCount);
+-                batch.litCount=0;
++                int lit=0;
++                bool pane=fabric.slots[slot].EndsWith("glass");
++                if(pane)lit=homesOn?batch.litCount:(batch.lit||fabric.slots[slot]=="lit_glass")&&fabricNight?batch.count:0;
++                if(lit>0){
++                    args.material=fabricKitLight;
++                    Graphics.RenderMeshInstanced(args,batch.mesh,s,batch.poses,lit);
++                }
++                if(lit<batch.count){
++                    args.material=pane&&fabricShown==fabricMats?fabricDark:FabricMaterial(slot,batch.paints[s]);
++                    Graphics.RenderMeshInstanced(args,batch.mesh,s,batch.poses,batch.count-lit,lit);
++                }
+             }
++            batch.litCount=0;
+             batch.count=0;
+             return batch.slots.Length;
+         }
+@@ -558,6 +591,15 @@ namespace Amherst {
+                 mesh.SetVertexBufferParams(count,fabricLayout);
+                 var order=new NativeArray<uint>(shape.index,Allocator.Temp);
+                 int[] slots=shape.slots,counts=shape.counts;
++                int tile=kit.name.StartsWith("win")||kit.name.StartsWith("dorm")?colour*5+lod:4;
++                for(int s=0,start=0;s<slots.Length;start+=counts[s],s++){
++                    if(!fabric.slots[slots[s]].EndsWith("glass"))continue;
++                    for(int j=start;j<start+counts[s];j++){
++                        int index=(int)order[j];var v=verts[index];
++                        v.at=FabricVertex.Pane(tile,.5f+v.position.x/Mathf.Max(.3f,kit.width),v.position.y/Mathf.Max(.3f,kit.height));
++                        verts[index]=v;
++                    }
++                }
+                 kit.paints[lod*12+colour]=FabricVertex.Group(fabric.periods,verts,order,ref slots,ref counts);
+                 kit.slots[lod*12+colour]=slots;
+                 mesh.SetVertexBufferData(verts,0,0,count);
+@@ -573,8 +615,6 @@ namespace Amherst {
+                 kit.meshes[lod*12+colour]=mesh;
+             }
+             var batch=new FabricBatch{mesh=mesh,slots=kit.slots[lod*12+colour],paints=kit.paints[lod*12+colour],lit=lit,lod=lod,poses=new Matrix4x4[32]};
+-            if(fabricDayMats!=null)foreach(int slot in shape.slots)
+-                if(fabric.slots[slot].EndsWith("glass")){batch.props=FabricGlassProps(kit,scheme,lod);break;}
+             kit.batches[FabricKit.Key(scheme,lit,lod)]=batch;
+             kit.used.Add(batch);
+             return batch;
+@@ -586,6 +626,8 @@ namespace Amherst {
+         internal uint normal,tangent;
+         internal Vector2 at;     // UV0: the wall texture's tiles, or the colour's place in the palette
+         internal Vector2 uv;     // UV1: metres on the face
++        internal static Vector2 Pane(int rank,float x,float y)=>new Vector2(
++            ((rank&15)*64+2+60*Mathf.Clamp01(x))/1024,((rank>>4)*64+2+60*Mathf.Clamp01(y))/1024);
+         static uint Pack(int x,int y,int z,int w)=>(uint)((byte)x|(byte)y<<8|(byte)z<<16|(byte)w<<24);
+         // Tangent follows u on the face (see mesh.py): level, to the right of the normal.
+         internal static FabricVertex Make(Vector3 p,sbyte nx,sbyte ny,sbyte nz,int colour,Vector2 uv){
+@@ -663,16 +705,14 @@ namespace Amherst {
+         internal int[] slots,counts;
+         internal bool roles;
+     }
+-    struct FabricPiece {internal MeshRenderer view;internal FabricBatch batch;}
++    struct FabricPiece {internal int rank;internal MeshRenderer view;internal FabricBatch batch;}
+     sealed class FabricBatch {
+         internal Mesh mesh;
+         internal int[] slots,paints;
+         internal bool lit;
+         internal int lod,count;
+         internal Matrix4x4[] poses;
+-        internal Matrix4x4[] lit_=Array.Empty<Matrix4x4>();   // poses whose glass is lit this frame
+         internal int litCount;
+-        internal MaterialPropertyBlock props;   // day glass, for pieces that have any
+     }
+     sealed class FabricKit {
+         internal string name;
+@@ -709,7 +749,6 @@ namespace Amherst {
+     // Everything read at start. Immutable afterwards (the datum cache writes the same value from any thread).
+     sealed class FabricData {
+         internal readonly string path;
+-        internal bool paneUv;           // day glass: painted panes carry their own coordinates (HomePanes)
+         internal Color32[] palette;
+         internal string[] slots;
+         internal float[] periods;
+@@ -886,7 +925,6 @@ namespace Amherst {
+                         lo=Vector3.Min(lo,p);hi=Vector3.Max(hi,p);
+                         outVerts[vertex++]=FabricVertex.Make(p,(sbyte)raw[nrm+v*3],(sbyte)raw[nrm+v*3+1],(sbyte)raw[nrm+v*3+2],
+                             BitConverter.ToUInt16(raw,col+v*2),new Vector2(BitConverter.ToInt16(raw,uv+v*4)*.01f,BitConverter.ToInt16(raw,uv+v*4+2)*.01f));
+-                        if(near){var made=outVerts[vertex-1];FabricWearGround(ref made,key);outVerts[vertex-1]=made;}
+                     }
+                     if(walked)for(int t=paneFrom;t+2<index;t+=3)
+                         NoteFloor(built,key,ground,outVerts[(int)outIndex[t]],outVerts[(int)outIndex[t+1]],outVerts[(int)outIndex[t+2]]);
+diff --git a/Assets/Amherst/FabricWear.cs b/Assets/Amherst/FabricWear.cs
+index df6f485..2b1f587 100644
+--- a/Assets/Amherst/FabricWear.cs
++++ b/Assets/Amherst/FabricWear.cs
+@@ -3,8 +3,7 @@ using System.Collections.Generic;
+ using UnityEngine;
+ using UnityEngine.Rendering;
+ 
+-// Weathering for the record-built shells (Fabric.cs): splash and moss at the foot of walls, rain runs, streaks
+-// under every window sill, faded south faces, patched and stained roofs. -noweathering (and -classic) turn it off.
++// Roof patches, rain runs and sill stains on near shells. -noweathering disables them.
+ namespace Amherst {
+     public sealed partial class Neighborhood {
+         Material fabricWearWall,fabricWearRoof,fabricWearNone,fabricWearSill;
+@@ -16,11 +15,34 @@ namespace Amherst {
+             fabricWearOn=true;
+             Debug.Log($"AMHERST weathering ready: {fabric.slots.Length} slots, walls, roofs and sill runs");
+         }
+-        static Material FabricWearMaterial(float kind){
+-            var m=Valley.NewMaterial("FabricWear");m.name="Fabric wear "+kind;m.SetFloat("_Kind",kind);return m;
++        // Lit alpha overlays. UV0 already tiles on textured walls and roofs.
++        static Material FabricWearMaterial(int kind){
++            var m=Valley.NewMaterial("FabricWear");m.name="Fabric wear "+kind;
++            if(kind==2){
++                m.SetColor("_BaseColor",Color.clear);
++                m.SetShaderPassEnabled("UniversalForward",false);
++                return m;
++            }
++            var map=new Texture2D(128,128,TextureFormat.RGBA32,true);
++            var pixels=new Color32[128*128];
++            for(int y=0;y<128;y++)for(int x=0;x<128;x++){
++                float u=x/128f,v=y/128f;
++                float runs=Mathf.PerlinNoise(u*32,v*2);
++                float patches=Mathf.PerlinNoise(u*5,v*5);
++                float alpha=kind==3?(1-v)*runs*.48f:
++                    Mathf.Max(0,runs+patches-.85f)*(kind==1?.26f:.19f);
++                pixels[y*128+x]=new Color(.14f,.15f,.09f,alpha);
++            }
++            if(kind==3)map.wrapModeV=TextureWrapMode.Clamp;
++            map.SetPixels32(pixels);map.Apply(true,true);
++            m.SetTexture("_BaseMap",map);
++            return m;
+         }
+         void FabricWearRelease(){
+             if(!fabricWearOn)return;
++            Destroy(fabricWearWall.GetTexture("_BaseMap"));
++            Destroy(fabricWearRoof.GetTexture("_BaseMap"));
++            Destroy(fabricWearSill.GetTexture("_BaseMap"));
+             Destroy(fabricWearWall);Destroy(fabricWearRoof);Destroy(fabricWearNone);Destroy(fabricWearSill);
+             fabricWearOn=false;
+         }
+@@ -37,8 +59,7 @@ namespace Amherst {
+             var runs=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,name="Fabric sill runs "+built.cell};
+             if(built.sillPosition.Length>65000)runs.indexFormat=IndexFormat.UInt32;
+             runs.vertices=built.sillPosition;runs.normals=built.sillNormal;runs.tangents=null;
+-            runs.SetUVs(1,built.sillUv);
+-            // the shader reads height in normal.w, which a plain mesh leaves at zero
++            runs.SetUVs(0,built.sillUv);
+             runs.triangles=built.sillIndex;
+             runs.RecalculateBounds();runs.UploadMeshData(true);
+             var child=FabricWearChild(near,runs,new[]{fabricWearSill});
+@@ -63,12 +84,6 @@ namespace Amherst {
+         readonly List<Vector3> wearPosition=new List<Vector3>(),wearNormal=new List<Vector3>();
+         readonly List<Vector2> wearUv=new List<Vector2>();
+         readonly List<int> wearIndex=new List<int>();
+-        // Height of this vertex above the real ground, less its face v, kept in the spare byte of the normal.
+-        void FabricWearGround(ref FabricVertex v,Vector2Int cell){
+-            float ground=data.Height(new Vector2(cell.x*144+72+v.position.x,cell.y*144+72-v.position.z));
+-            float off=Mathf.Clamp((v.position.y-ground-v.uv.y)/4,-1,1);
+-            v.normal=(v.normal&0x00ffffffu)|(uint)(byte)(sbyte)Mathf.RoundToInt(off*127)<<24;
+-        }
+         void FabricWearSills(FabricBuilt built){
+             wearPosition.Clear();wearNormal.Clear();wearUv.Clear();wearIndex.Clear();
+             if(built.groups==null)return;
+diff --git a/Assets/Amherst/Fleet.cs b/Assets/Amherst/Fleet.cs
+index e6de616..ff1b8bc 100644
+--- a/Assets/Amherst/Fleet.cs
++++ b/Assets/Amherst/Fleet.cs
+@@ -118,7 +118,7 @@ namespace Amherst {
+                 }
+                 Resources.UnloadAsset(src);
+                 Car10Motion();
+-                glass=Keep(new Material(Resources.Load<Material>("AutoGlass")));
++                glass=Keep(TownPane.Clear());
+                 shade=Keep(new Material(Resources.Load<Material>("TireShade")));
+                 const float w=1.49f,l=1.19f;
+                 // All contacts, including the school buses, use signed local UVs.
+@@ -147,13 +147,6 @@ namespace Amherst {
+                 // The file stores half extents; callers want whole body sizes.
+                 for(int i=0;i<Shapes&&i<length.Length&&i<width.Length;i++){length[i]=sizes[i].length*2;width[i]=sizes[i].width*2;}
+             }
+-            public void Sky(Texture sky,bool day,int weather,Vector3 sun){
+-                glass.SetTexture("_SkyLayer",sky);
+-                glass.SetFloat("_Grey",weather==0?0:1);
+-                glass.SetFloat("_Mist",weather==3?1:weather==2?.31f:0);
+-                glass.SetFloat("_Evening",day?0:1);
+-                glass.SetVector("_SunVector",sun);
+-            }
+             public void Reset(){
+                 near=middle=far=rolling=lit=0;contact.Clear();dented.Clear();Car10Turn();
+                 foreach(var part in parts)part.Clear();
+diff --git a/Assets/Amherst/Hearth.cs b/Assets/Amherst/Hearth.cs
+index c7351f2..c23846f 100644
+--- a/Assets/Amherst/Hearth.cs
++++ b/Assets/Amherst/Hearth.cs
+@@ -12,6 +12,74 @@ namespace Amherst
+         // diagonals. This pavement belongs to the private walk, not the car.
+         readonly List<Vector3> hearthFloor=new List<Vector3>(900);
+         Material hearthGlass;
++        // UV0.x contains the window number, with fractional positions within a pane.
++        readonly Texture2D[] marketLights=new Texture2D[4];
++        Texture2D marketCurtains;
++        // The two residential sets carry a pane key plus a fractional horizontal UV.
++        static Texture2D MarketCurtains(){
++            var map=new Texture2D(8192,32,TextureFormat.RGBA32,true);
++            var pixels=new Color32[8192*32];
++            for(int key=0;key<512;key++){
++                float draw=Noise1(key+82),shade=Noise1(key+9);
++                for(int y=0;y<32;y++)for(int x=0;x<16;x++){
++                    bool hem=draw>.62f&&y>14+shade*14;
++                    bool cloth=draw<.47f&&Mathf.Min(x,15-x)<2+shade*4;
++                    float gain=cloth?.64f+.11f*(x%3):hem?.8f-.09f*(y%3):.28f;
++                    pixels[y*8192+key*16+x]=new Color(gain,gain*.97f,gain*.92f);
++                }
++            }
++            map.SetPixels32(pixels);map.Apply(true,true);return map;
++        }
++        readonly Color32[] marketPixels=new Color32[4096],housePixels=new Color32[512];
++        int marketStep=-1;
++        void MarketPane(Material m,int kind){
++            bool residential=kind>=2;
++            int width=residential?512:4096;
++            var map=marketLights[kind]=new Texture2D(width,1,TextureFormat.RGBA32,false,true){
++                filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
++            map.SetPixels32(new Color32[width]);map.Apply(false);
++            m.SetTexture("_EmissionMap",map);
++            m.SetTextureScale("_BaseMap",new Vector2(1f/width,1));
++            m.SetTextureOffset("_BaseMap",new Vector2(kind==1?.5f/4096:0,0));
++            m.SetColor("_BaseColor",kind==1?new Color(.19f,.24f,.27f):
++                kind==0?new Color(.15f,.19f,.22f):new Color(.19f,.18f,.16f));
++            if(Valley.Off("townglass"))m.SetFloat("_Smoothness",.45f);
++            else if(residential){
++                if(!marketCurtains)marketCurtains=MarketCurtains();
++                m.SetTexture("_BaseMap",marketCurtains);
++                m.SetColor("_BaseColor",new Color(.61f,.6f,.56f));
++            }
++            marketStep=-1;
++        }
++        void MarketHour(bool day){
++            int step=day?0:1+Mathf.FloorToInt(ShopHour*60);
++            if(step==marketStep)return;
++            marketStep=step;
++            var share=HomeHours.At(Valley.Hour);
++            bool shops=!Valley.Off("shopfronts"),hand=!Valley.Off("homewindows");
++            for(int kind=0;kind<4;kind++){
++                if(!marketLights[kind])continue;
++                var m=kind==3?hearthGlass:fronts[kind==0?9:kind==1?10:14];
++                if(!day){
++                    var pixels=kind>=2?housePixels:marketPixels;
++                    for(int key=0;key<pixels.Length;key++){
++                        float pick=Noise1(key+13);
++                        bool on=kind switch{
++                            0=>key>=1000&&shops&&(ShopHour<ShopCloses(key%1000)||ShopHour>31),
++                            1=>key>=512&&pick>.72f,
++                            2=>pick>.34f,
++                            _=>hand?share.x>.3f&&pick<=share.y*1.3f:pick>=.49f};
++                        pixels[key]=on?Color.white:Color.black;
++                    }
++                    marketLights[kind].SetPixels32(pixels);marketLights[kind].Apply(false);
++                }
++                LitGlow.Shown(m,day?Color.black:kind==1?new Color(.18f,.19f,.17f):new Color(.42f,.23f,.096f));
++            }
++        }
++        void ReleaseMarketPanes(){
++            if(marketCurtains)Destroy(marketCurtains);
++            foreach(var map in marketLights)if(map)Destroy(map);
++        }
+         byte[] meadowData;
+         void ReadApproach(SurfaceBuffers mesh){
+             void Keep(int surface){
+@@ -60,7 +128,7 @@ namespace Amherst
+         }
+         void LoadHearth(){
+             hearthGlass=new Material(fronts[14]);
+-            hearthGlass.SetFloat("_Cherry",1);
++            MarketPane(hearthGlass,3);
+             var file=Resources.Load<TextAsset>("Hearth");
+             using(var input=new BinaryReader(new MemoryStream(file.bytes))){
+                 if(input.ReadUInt32()!=0x31545248)throw new InvalidDataException("Expected HRT1 details");
+diff --git a/Assets/Amherst/Lighting.cs b/Assets/Amherst/Lighting.cs
+index 42eb09c..a289570 100644
+--- a/Assets/Amherst/Lighting.cs
++++ b/Assets/Amherst/Lighting.cs
+@@ -38,6 +38,7 @@ namespace Amherst
+             bounceLight.lightTransportBouncePatchAllocation.Override(true);
+             var mirrors=profile.Add<ScreenSpaceReflectionVolumeSettings>();Town.TownLight.Mirrors(mirrors);
+             if(Valley.Off("mirrors"))mirrors.mode.Override(ScreenSpaceReflectionVolumeSettings.ReflectionMode.Disabled);
++            else if(!Valley.Off("townglass"))mirrors.mode.Override(ScreenSpaceReflectionVolumeSettings.ReflectionMode.OpaquesAndTransparents);
+             // URP has no eye adaptation, and an eye opens in deep shade. DayCycle.cs sets how much by the hour.
+             shade=profile.Add<ShadowsMidtonesHighlights>();shade.shadowsStart.Override(0);shade.shadowsEnd.Override(.05f);
+             profile.Add<Tonemapping>().mode.Override(TonemappingMode.Neutral);
+diff --git a/Assets/Amherst/Neighborhood.cs b/Assets/Amherst/Neighborhood.cs
+index 11dbf1b..e24b8b4 100644
+--- a/Assets/Amherst/Neighborhood.cs
++++ b/Assets/Amherst/Neighborhood.cs
+@@ -46,10 +46,10 @@ namespace Amherst
+             fronts=new[]{walls,brick,Lit(Resources.Load<Texture2D>("red_bricks_04"),.21f),
+                 Lit(Resources.Load<Texture2D>("red_sandstone_wall"),.22f),Lit(Resources.Load<Texture2D>("roof_slates_03"),.3f),windows,
+                 Lit(Resources.Load<Texture2D>("CampusConcrete"),.127f),siding,
+-                Lit(Resources.Load<Texture2D>("ApronBitumen"),.18f),new Material(Resources.Load<Shader>("MarketGlass")),
+-                new Material(Resources.Load<Shader>("MarketGlass")),Lit(Resources.Load<Texture2D>("PlaygroundBark"),.063f),
++                Lit(Resources.Load<Texture2D>("ApronBitumen"),.18f),Valley.NewMaterial("HomeGlass"),
++                Valley.NewMaterial("HomeGlass"),Lit(Resources.Load<Texture2D>("PlaygroundBark"),.063f),
+                 Lit(Resources.Load<Texture2D>("ScoredConcrete"),.13f),Lit(Resources.Load<Texture2D>("CastWarning"),.27f),
+-                new Material(Resources.Load<Shader>("MarketGlass")),
++                Valley.NewMaterial("HomeGlass"),
+                 Lit(Resources.Load<Texture2D>("ChapelStone"),.16f),
+                 Lit(Resources.Load<Texture2D>("roof_slates_03"),.28f),
+                 Lit(Resources.Load<Texture2D>("LibraryPavers"),.22f),
+@@ -83,12 +83,13 @@ namespace Amherst
+                 t.filterMode=FilterMode.Trilinear;t.anisoLevel=8;
+             }
+             fronts[16].SetColor("_BaseColor",new Color(.55f,.50f,.56f));
+-            fronts[14].SetFloat("_House",1);
++            MarketPane(fronts[9],0);
++            MarketPane(fronts[10],1);
++            MarketPane(fronts[14],2);
+             for(int k=12;k<=13;k++){
+                 var texture=fronts[k].GetTexture("_BaseMap");
+                 texture.filterMode=FilterMode.Trilinear;texture.anisoLevel=8;
+             }
+-            fronts[10].SetFloat("_Classroom",1);
+             var mulch=fronts[11].GetTexture("_BaseMap");
+             mulch.wrapMode=TextureWrapMode.Repeat;mulch.filterMode=FilterMode.Trilinear;mulch.anisoLevel=8;
+             fronts[4].SetColor("_BaseColor",new Color(.92f,.54f,.435f));
+@@ -227,24 +228,8 @@ namespace Amherst
+         Vector2Int previous=new Vector2Int(int.MaxValue,0);
+         Material walls,groundMix,foliage,lake;
+         public void Sky(Texture sky,bool day,int weather,Vector3 sun){
+-            fleet.Sky(sky,day,weather,sun);
+             LampSky(day);
+-            shelterPane.SetTexture("_SkyLayer",sky);
+-            shelterPane.SetFloat("_Grey",weather==0?0:1);
+-            shelterPane.SetFloat("_Evening",day?0:1);
+-            if(hearthGlass){
+-                hearthGlass.SetTexture("_SkyLayer",sky);
+-                hearthGlass.SetFloat("_Grey",weather==0?0:1);
+-                hearthGlass.SetFloat("_Mist",weather==3?1:weather==2?.31f:0);
+-                hearthGlass.SetFloat("_Evening",day?0:1);
+-            }
+-            for(int i=9;i<=14;i++){
+-                if(i>10&&i!=14)continue;
+-                fronts[i].SetTexture("_SkyLayer",sky);
+-                fronts[i].SetFloat("_Grey",weather==0?0:1);
+-                fronts[i].SetFloat("_Mist",weather==3?1:weather==2?.31f:0);
+-                fronts[i].SetFloat("_Evening",day?0:1);
+-            }
++            MarketHour(day);
+         }
+         int highResWood,highResLeaves;
+         readonly List<Matrix4x4>[] closeTrees=new List<Matrix4x4>[18];
+@@ -1128,7 +1113,7 @@ namespace Amherst
+             foreach(var mesh in loopMeshes)Destroy(mesh);
+             foreach(var mesh in strollMeshes)Destroy(mesh);
+             foreach(var mesh in eastPaving)if(mesh)Destroy(mesh);
+-            Destroy(hearthGlass);ReleaseSiding();
++            ReleaseMarketPanes();Destroy(hearthGlass);ReleaseSiding();
+             Destroy(yardSurface);Destroy(enamel);Destroy(swatches);Destroy(walls);fleet?.Release();Destroy(groundMix);
+         }
+     }
+diff --git a/Assets/Amherst/NightHomes.cs b/Assets/Amherst/NightHomes.cs
+index 5a5cccc..df0ad20 100644
+--- a/Assets/Amherst/NightHomes.cs
++++ b/Assets/Amherst/NightHomes.cs
+@@ -26,7 +26,7 @@ namespace Amherst {
+             float t=Mathf.Clamp01((h-Hour[i-1])/(Hour[i]-Hour[i-1]));
+             return new Vector3(Mathf.Lerp(Home[i-1],Home[i],t),Mathf.Lerp(Window[i-1],Window[i],t),Mathf.Lerp(Porch[i-1],Porch[i],t));
+         }
+-        // High nibble: the house. Low nibble: the window within it. The same test runs in HomeGlass.shader.
++        // High nibble: the house. Low nibble: the window within it.
+         // 255 is a shop window: lit while shops are open, not by the house's hours.
+         internal static bool Lit(byte rank,in Vector3 share)=>rank==Shop?ShopsOpen:((rank>>4)+.5f)/16<share.x&&((rank&15)+.5f)/16<share.y;
+         internal const byte Shop=255;
+@@ -41,7 +41,6 @@ namespace Amherst {
+         const int HomeSpills=384,HomeRealLights=3;
+         const float HomeSpillRange=85;
+         bool homesOn;
+-        Material homeGlass,homeShell;
+         EffectCards homeWashes;
+         int homeCount;
+         int homeCoronaCount;
+@@ -58,11 +57,8 @@ namespace Amherst {
+         void HomesInit(){
+             homesOn=!Valley.Off("nighthomes")&&!Valley.Off(Valley.Sys.Night);
+             if(!homesOn)return;
+-            homeGlass=Valley.NewMaterial("HomeGlass");homeShell=Valley.NewMaterial("HomeGlass");var homeSpill=Valley.NewMaterial("HomeSpill");
+-            if(homeGlass==null||homeSpill==null||homeGlass.shader.name!="Amherst/Fx/HomeGlass"||!homeSpill.shader.isSupported){
+-                Debug.LogWarning("AMHERST night homes: shader materials missing, staying off");homesOn=false;return;
+-            }
+-            homeShell.SetFloat("_Shell",1);
++            var homeSpill=Valley.NewMaterial("HomeSpill");
++            if(!homeSpill||!homeSpill.shader.isSupported){homesOn=false;return;}
+             homeWashes=new EffectCards(homeSpill,EffectCards.Shape.Pool);
+             homeRoot=new GameObject("Porch lamps");
+             homeLights=new Light[HomeRealLights];
+@@ -76,7 +72,7 @@ namespace Amherst {
+             }
+         }
+         void HomesRelease(){
+-            if(homeGlass)Destroy(homeGlass);if(homeShell)Destroy(homeShell);homeWashes?.Release();
++            homeWashes?.Release();
+             if(homeRoot)Destroy(homeRoot);
+         }
+         // 0 by day .. 1 in the dark, continuous with the clock.
+@@ -86,8 +82,6 @@ namespace Amherst {
+         void HomesBegin(){
+             if(!homesOn)return;
+             homeShare=HomeHours.At(Valley.Hour);
+-            var v=new Vector4(homeShare.x,homeShare.y,.47f*HomeDark,0);
+-            homeGlass.SetVector("_Homes",v);homeShell.SetVector("_Homes",v);
+             NightTownShares();
+         }
+         // Colour, radius and strength of one light, into the spill batch.
+@@ -198,15 +192,6 @@ namespace Amherst {
+                 return;
+             }
+         }
+-        // The painted glass of a shell mesh.
+-        void HomeShellDraw(FabricLive live,Vector2Int cell){
+-            var mesh=live.nearShown?live.nearMesh:live.farMesh;
+-            var subs=live.nearShown?live.nearGlass:live.farGlass;
+-            if(mesh==null||subs==null||(!live.nearShown&&(live.far==null||!live.far.activeSelf)))return;
+-            var args=new RenderParams(homeShell){shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false};
+-            var at=Matrix4x4.Translate(new Vector3(cell.x*144+72,0,-(cell.y*144+72)));
+-            foreach(int s in subs)Graphics.RenderMesh(args,mesh,s,at);
+-        }
+     }
+ 
+     // Worker side: rank every pane and note where light should land.
+@@ -235,18 +220,12 @@ namespace Amherst {
+                 for(int i=0;i<n;i++)centre+=vertex[(int)index[t+i]].position;
+                 centre/=n;
+                 byte rank=HomeHours.Rank(house,HomeWindow(cell,centre,centre.y-ground));
+-                if(set.paneUv)HomePaneUv(built,t,n);
+-                for(int i=0;i<n;i++){
+-                    var v=vertex[(int)index[t+i]];
+-                    v.normal=(v.normal&0x00ffffffu)|(uint)(byte)(sbyte)(rank-127)<<24;
+-                    vertex[(int)index[t+i]]=v;
+-                }
++                HomePaneUv(built,t,n,rank);
+                 t+=n;
+             }
+         }
+-        // For the day glass (FabricGlass.shader): where on its pane each corner is, 0..1 along and up, plus twice
+-        // the pane's size in centimetres. Along is the same direction as the vertex tangent.
+-        void HomePaneUv(FabricBuilt built,int from,int count){
++        // Each rank has one tile in the Lit base map and one texel in the emission mask.
++        void HomePaneUv(FabricBuilt built,int from,int count,byte rank){
+             var index=built.indices;var vertex=built.vertices;
+             uint packed=vertex[(int)index[from]].normal;
+             var along=new Vector3(-(sbyte)(packed>>16),0,(sbyte)packed).normalized;
+@@ -256,11 +235,10 @@ namespace Amherst {
+                 float s=Vector3.Dot(p,along);
+                 left=Mathf.Min(left,s);right=Mathf.Max(right,s);low=Mathf.Min(low,p.y);high=Mathf.Max(high,p.y);
+             }
+-            float wide=Mathf.Round((right-left)*100),tall=Mathf.Round((high-low)*100);
+-            if(wide<1||tall<1)return;   // lying flat: the shader reads it as plain glass
++            float width=Mathf.Max(right-left,.01f),height=Mathf.Max(high-low,.01f);
+             for(int i=0;i<count;i++){
+                 var v=vertex[(int)index[from+i]];
+-                v.uv=new Vector2((Vector3.Dot(v.position,along)-left)/(right-left)+wide*2,(v.position.y-low)/(high-low)+tall*2);
++                v.at=FabricVertex.Pane(rank,(Vector3.Dot(v.position,along)-left)/width,(v.position.y-low)/height);
+                 vertex[(int)index[from+i]]=v;
+             }
+         }
+diff --git a/Assets/Amherst/Phone14Model.cs b/Assets/Amherst/Phone14Model.cs
+index 82abe79..7dbdeb7 100644
+--- a/Assets/Amherst/Phone14Model.cs
++++ b/Assets/Amherst/Phone14Model.cs
+@@ -276,7 +276,10 @@ namespace Amherst
+                 m.SetTexture("_BaseMap",colours);m.SetTexture("_MetallicGlossMap",finish);m.SetTexture("_OcclusionMap",finish);m.SetTexture("_EmissionMap",glow);LitGlow.Set(m,Color.black);
+                 return m;
+             }
+-            clear=new Material(Resources.Load<Shader>("Phone14Glass"));clear.SetTexture("_Colours",colours);
++            clear=TownPane.Clear();
++            clear.SetFloat("_Cull",0);
++            clear.SetColor("_BaseColor",Color.white);
++            clear.SetTexture("_BaseMap",colours);
+             plain=Make();running=Make();brake=Make();left=Make();right=Make();
+             about=$"{triangles} triangles near, {palette.Count} colours";
+         }
+diff --git a/Assets/Amherst/Roadster.cs b/Assets/Amherst/Roadster.cs
+index e0135f8..a57796a 100644
+--- a/Assets/Amherst/Roadster.cs
++++ b/Assets/Amherst/Roadster.cs
+@@ -45,8 +45,8 @@ namespace Amherst
+             Material m;
+             switch(key){
+                 case 1:
+-                    m=windshield=new Material(Resources.Load<Material>("AutoGlass"));
+-                    m.SetFloat("_Cabin",1);break;
++                    m=windshield=TownPane.Clear();
++                    m.SetColor("_BaseColor",new Color(.14f,.2f,.22f,.36f));break;
+                 case 2:case 4:m=Paint(.142f,.15f,.154f,.025f,.28f);break;
+                 case 3:case 7:case 28:m=Paint(.258f,.233f,.205f,.04f,.38f);break;
+                 case 5:m=Paint(.42f,.445f,.461f,.66f,.67f);break;
+diff --git a/Assets/Amherst/Shops12Data.cs b/Assets/Amherst/Shops12Data.cs
+index 0fed62e..41bf92e 100644
+--- a/Assets/Amherst/Shops12Data.cs
++++ b/Assets/Amherst/Shops12Data.cs
+@@ -280,7 +280,6 @@ namespace Amherst {
+                 for(int i=0;i<4;i++){
+                     var p=c+a*(i==1||i==2?ha:-ha)+b*(i>=2?hb:-hb);
+                     var v=FabricVertex.Make(p,(sbyte)Mathf.RoundToInt(n.x*127),(sbyte)Mathf.RoundToInt(n.y*127),(sbyte)Mathf.RoundToInt(n.z*127),colour,new Vector2(i==1||i==2?ha*2:0,i>=2?hb*2:0));
+-                    FabricWearGround(ref v,cell);
+                     verts.Add(v);
+                 }
+                 bool flip=Vector3.Dot(Vector3.Cross(a*ha*2,b*hb*2),n)<0;     // clockwise seen from n
+diff --git a/Assets/Amherst/Transit.cs b/Assets/Amherst/Transit.cs
+index b8ba561..2c1096a 100644
+--- a/Assets/Amherst/Transit.cs
++++ b/Assets/Amherst/Transit.cs
+@@ -33,6 +33,21 @@ namespace Amherst {
+             m.RecalculateNormals();m.RecalculateTangents();m.UploadMeshData(true);
+             return m;
+         }
++        // Four columns per repeat, four metres high. Mips merge distant dots.
++        static Texture2D ShelterDots(){
++            var map=new Texture2D(64,1280,TextureFormat.RGBA32,true);
++            var pixels=new Color32[64*1280];
++            for(int y=0;y<1280;y++){
++                float h=(y+.5f)/320;
++                float r=.095f+.21f*Mathf.InverseLerp(1.67f,1.34f,h);
++                for(int x=0;x<64;x++){
++                    var d=new Vector2(x%16-7.5f,y%16-7.5f)/16;
++                    pixels[y*64+x]=h>1.08f&&h<1.65f&&d.sqrMagnitude<r*r
++                        ?new Color32(207,216,212,175):new Color32(60,90,91,62);
++                }
++            }
++            map.SetPixels32(pixels);map.Apply(true,true);return map;
++        }
+         void LoadTransit(){
+             var file=Resources.Load<TextAsset>("Transit");
+             using(var r=new BinaryReader(new MemoryStream(file.bytes))){
+@@ -53,7 +68,11 @@ namespace Amherst {
+                 if(r.BaseStream.Position!=r.BaseStream.Length)throw new InvalidDataException("Trailing transit geometry");
+             }
+             Resources.UnloadAsset(file);
+-            shelterPane=new Material(Resources.Load<Shader>("ShelterPane"));
++            shelterPane=TownPane.Clear();
++            shelterPane.SetFloat("_Cull",0);
++            shelterPane.SetColor("_BaseColor",Color.white);
++            shelterPane.SetTexture("_BaseMap",ShelterDots());
++            shelterPane.SetTextureScale("_BaseMap",new Vector2(5,.25f));
+             var cards=Resources.Load<Texture2D>("TransitCards");
+             cards.filterMode=FilterMode.Trilinear;cards.anisoLevel=4;
+             stopBoard=Lit(cards,.23f);
+@@ -104,6 +123,7 @@ namespace Amherst {
+                 if(s==null)continue;
+                 Destroy(s.body);Destroy(s.glass);Destroy(s.board);
+             }
++            if(shelterPane)Destroy(shelterPane.GetTexture("_BaseMap"));
+             Destroy(shelterPane);Destroy(stopBoard);
+         }
+     }
+diff --git a/Assets/Resources/AutoGlass.mat b/Assets/Resources/AutoGlass.mat
+index eb4f6b5..a05ec76 100644
+--- a/Assets/Resources/AutoGlass.mat
++++ b/Assets/Resources/AutoGlass.mat
+@@ -1,5 +1,18 @@
+ %YAML 1.1
+ %TAG !u! tag:unity3d.com,2011:
++--- !u!114 &-8081582795363580827
++MonoBehaviour:
++  m_ObjectHideFlags: 11
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 0}
++  m_Enabled: 1
++  m_EditorHideFlags: 0
++  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
++  m_Name:
++  m_EditorClassIdentifier:
++  version: 11
+ --- !u!21 &2100000
+ Material:
+   serializedVersion: 8
+@@ -8,31 +21,142 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: AutoGlass
+-  m_Shader: {fileID: 4800000, guid: 39ff6ee946efd4134b7fa503ba58c288, type: 3}
++  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+-  m_ValidKeywords: []
++  m_ValidKeywords:
++  - _SURFACE_TYPE_TRANSPARENT
++  - _TRANSPARENT_RECEIVE_FOG
++  - _ALPHAPREMULTIPLY_ON
+   m_InvalidKeywords: []
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+   m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
+-  disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_CustomRenderQueue: 3000
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - MOTIONVECTORS
++  - SHADOWCASTER
++  - DEPTHONLY
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+     m_TexEnvs:
+-    - _SkyLayer:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _BumpMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _ClearCoatMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _Cube:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _DetailAlbedoMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _DetailMask:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _DetailNormalMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _EmissionMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _MainTex:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _MetallicGlossMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _MetallicSpecGlossMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _OcclusionMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _ParallaxMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _SpecGlossMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - unity_Lightmaps:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - unity_LightmapsInd:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - unity_ShadowMasks:
+         m_Texture: {fileID: 0}
+         m_Scale: {x: 1, y: 1}
+         m_Offset: {x: 0, y: 0}
+     m_Ints: []
+     m_Floats:
+-    - _Evening: 0
+-    - _Grey: 0
+-    - _Mist: 0
++    - _AlphaClip: 0
++    - _AlphaToMask: 0
++    - _Blend: 0
++    - _BlendModePreserveSpecular: 1
++    - _BumpScale: 1
++    - _ClearCoat: 0
++    - _ClearCoatMask: 0
++    - _ClearCoatSmoothness: 0
++    - _Cull: 2
++    - _Cutoff: 0.5
++    - _DetailAlbedoMapScale: 1
++    - _DetailNormalMapScale: 1
++    - _DstBlend: 10
++    - _DstBlendAlpha: 10
++    - _EnvironmentReflections: 1
++    - _GlossMapScale: 1
++    - _Glossiness: 0.5
++    - _GlossinessSource: 0
++    - _GlossyReflections: 1
++    - _Metallic: 0
++    - _Mode: 0
++    - _OcclusionStrength: 1
++    - _Parallax: 0.02
++    - _QueueOffset: 0
++    - _ReceiveShadows: 1
++    - _ReceiveFog: 1
++    - _ReflectionSource: 0
++    - _Shininess: 1
++    - _ScreenSpaceReflections: 1
++    - _ScreenSpaceReflectionsContributeTransparent: 1
++    - _Smoothness: 0.96
++    - _SmoothnessTextureChannel: 0
++    - _SpecSource: 0
++    - _SpecularHighlights: 1
++    - _SrcBlend: 1
++    - _SrcBlendAlpha: 1
++    - _Surface: 1
++    - _UVSec: 0
++    - _WorkflowMode: 1
++    - _ZWrite: 0
+     m_Colors:
+-    - _SunVector: {r: 0, g: 1, b: 0, a: 0}
++    - _BaseColor: {r: 0.106, g: 0.156, b: 0.176, a: 0.71}
++    - _Color: {r: 0.106, g: 0.156, b: 0.176, a: 0.71}
++    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
++    - _SpecColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/AutoGlass.shader b/Assets/Resources/AutoGlass.shader
+deleted file mode 100644
+index 291f6f9..0000000
+--- a/Assets/Resources/AutoGlass.shader
++++ /dev/null
+@@ -1,105 +0,0 @@
+-Shader "Amherst/AutoGlass" {
+- Properties {
+-   _Cabin("Driver",float)=0
+-   _Drops("Beads",float)=0
+-   _SkyLayer("Sky",Cube)="grey"{}
+-   _Grey("Clouds",float)=0
+-   _Mist("Visibility",float)=0
+-   _Evening("Evening",float)=0
+-   _SunVector("Light direction",Vector)=(0,1,0,0)
+- }
+- SubShader {
+-  Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent-14" "RenderType"="Transparent" }
+-  Pass {
+-   Name "Forward"
+-   Tags { "LightMode"="UniversalForwardOnly" }
+-   ZWrite On ZTest LEqual Cull Back
+-   Blend SrcAlpha OneMinusSrcAlpha
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma multi_compile_instancing
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   TEXTURECUBE(_SkyLayer);
+-   SAMPLER(sampler_SkyLayer);
+-   CBUFFER_START(UnityPerMaterial) float4 _SunVector;float _Grey,_Mist,_Evening,_Cabin,_Drops; CBUFFER_END
+-   float4 _CarCenter;
+-   float4 _TreeCaps[24];
+-   float4 _ValleyClimate;float _AmherstCycle;
+-   struct A{float3 p:POSITION;float3 n:NORMAL;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   struct V{float4 pos:SV_POSITION;float3 toEye:TEXCOORD0;float3 normal:TEXCOORD1;float2 pane:TEXCOORD2;float3 local:TEXCOORD3;};
+-   V Vert(A p){
+-     UNITY_SETUP_INSTANCE_ID(p);
+-     V o;
+-     float3 world=TransformObjectToWorld(p.p);
+-     o.pos=TransformWorldToHClip(world);
+-     o.toEye=_WorldSpaceCameraPos-world;
+-     o.normal=TransformObjectToWorldNormal(p.n);
+-     o.pane=p.uv;o.local=p.p;
+-     return o;
+-   }
+-   float4 Frag(V i):SV_Target {
+-     float gain=lerp(1.,.07,_ValleyClimate.x);
+-     float evening=_AmherstCycle>.5?saturate(_ValleyClimate.x+_ValleyClimate.y*.5):_Evening;
+-     float d=length(i.toEye);
+-     float3 e=normalize(i.toEye),n=normalize(i.normal);
+-     float3 r=reflect(-e,n);
+-     float fresnel=pow(1.-saturate(dot(e,n)),3.1);
+-     float3 env=normalize(float3(.423*r.x+.906*r.z,max(.018,r.y),.423*r.z-.906*r.x));
+-     float3 sky=SAMPLE_TEXTURECUBE_LOD(_SkyLayer,sampler_SkyLayer,env,1.55).rgb;
+-     sky=lerp(float3(.3,.45,.54),sky/(.48+sky),.68);
+-     sky=lerp(sky,float3(.29,.34,.376),_Grey*.66);
+-     float horizon=.12+.028*sin(dot(r.xz,float2(24.,19.)))+.039*sin(r.z*14.)+.018*sin(r.x*73.);
+-     float3 tint=float3(.011,.021,.026);
+-     float3 view=lerp(float3(.045,.062,.057),sky,smoothstep(horizon-.096,horizon+.092,r.y));
+-     view=lerp(float3(.107,.105,.093),view,smoothstep(-.13,.02,r.y));
+-     if(_Cabin>.5){
+-       // Spherical crowns in the reflected ray, in metres relative to
+-       // the moving vehicle. The sky cube stays fixed as the car moves.
+-       float3 from=_WorldSpaceCameraPos-i.toEye-_CarCenter.xyz;
+-       float obstruction=0.;
+-       float scallop=sin(r.x*48.+r.z*2.)*sin(r.z*43.+r.y*27.)*.073+sin(r.y*158.+r.z*53.)*.032;
+-       [loop] for(int j=0;j<24;j++){
+-         float4 cap=_TreeCaps[j];
+-         float3 t=cap.xyz-from;
+-         float k=dot(t,r);
+-         float dist2=dot(t,t);
+-         float hit=1.-smoothstep(.48,1.1,(dist2-k*k)/max(.02,cap.w*cap.w)+scallop);
+-         obstruction=max(obstruction,hit*step(1.,k)*step(.01,cap.w)*(1.-smoothstep(330.,1200.,dist2)));
+-       }
+-       float3 boughs=lerp(float3(.029,.048,.039),float3(.118,.147,.064),saturate(.42+scallop*3.+.44*dot(r,_SunVector.xyz)));
+-       view=lerp(view,boughs,obstruction*.91);
+-       float3 pane=(.152+.442*fresnel)*view+float3(.007,.016,.02);
+-       pane+=pow(saturate(dot(r,_SunVector.xyz)),270.)*(1.-_Grey)*(1.-obstruction)*.32;
+-       pane*=1.-evening*.33-_Grey*.13;
+-       // Cabin glass above the lamp clusters. Preserve the rear hatch tint,
+-       // soften near-normal front and side angles, keep grazing reflections.
+-       float front=smoothstep(-.77,-.20,i.local.z)*smoothstep(.794,.85,i.local.y);
+-       float opacity=lerp(.51+.4*fresnel,.33+.53*fresnel,front);
+-       pane*=1.+.18*front*(1.-fresnel);
+-       // Fine horizontal heater elements on the rear pane only.
+-       float t=i.local.z*10.;
+-       float heat=(1.-smoothstep(.02,.044+fwidth(t)*.6,abs(frac(t)-.5)))*(1.-smoothstep(.28,.69,fwidth(t)));
+-       if(i.local.z<-.49 && abs(i.local.x)<.67)pane=lerp(pane,float3(.042,.027,.016),heat*.29);
+-       if(_Drops>0.){
+-         float2 cell=i.local.xz*float2(82.,74.)+i.local.yy*47.;
+-         float2 q=floor(cell);
+-         float f=frac(52.982*frac(dot(q,float2(.06711056,.00583715))));
+-         float2 delta=frac(cell)-.5-(float2(f,frac(f*27.))-.5)*.67;
+-         float drop=(1.-smoothstep(.07,.205,length(delta)))*step(.57,f)*_Drops;
+-         pane+=drop*(.056+delta.y*.5);
+-       }
+-       return float4(pane*gain,opacity);
+-     }
+-     float3 color=tint+(.137+.59*fresnel)*view;
+-     color+=pow(saturate(dot(r,_SunVector.xyz)),500.)*(1.-_Grey)*.52;
+-     color*=1.-evening*.41-_Grey*.23;
+-     color*=1.-.29*smoothstep(.78,.99,i.pane.y);
+-     float f=1.-exp(-d*lerp(.00059,.0085,_Mist));
+-     return float4(lerp(color,float3(.282,.32,.345),f)*gain,saturate(.71+.27*fresnel+smoothstep(38.,100.,d)*.17));
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/AutoGlass.shader.meta b/Assets/Resources/AutoGlass.shader.meta
+deleted file mode 100644
+index 7c8e65c..0000000
+--- a/Assets/Resources/AutoGlass.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 39ff6ee946efd4134b7fa503ba58c288
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/FabricGlass.mat b/Assets/Resources/Fx/FabricGlass.mat
+index 609806d..98a0e97 100644
+--- a/Assets/Resources/Fx/FabricGlass.mat
++++ b/Assets/Resources/Fx/FabricGlass.mat
+@@ -1,5 +1,18 @@
+ %YAML 1.1
+ %TAG !u! tag:unity3d.com,2011:
++--- !u!114 &-8081582795363580827
++MonoBehaviour:
++  m_ObjectHideFlags: 11
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 0}
++  m_Enabled: 1
++  m_EditorHideFlags: 0
++  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
++  m_Name:
++  m_EditorClassIdentifier:
++  version: 11
+ --- !u!21 &2100000
+ Material:
+   serializedVersion: 8
+@@ -8,7 +21,7 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: FabricGlass
+-  m_Shader: {fileID: 4800000, guid: 4a0e7fdec907b42b9a9d9b277ba95092, type: 3}
++  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+   m_ValidKeywords: []
+@@ -16,19 +29,128 @@ Material:
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+   m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
+-  disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_CustomRenderQueue: 2000
++  stringTagMap:
++    RenderType: Opaque
++  disabledShaderPasses:
++  - MOTIONVECTORS
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+-    m_TexEnvs: []
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _BumpMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _ClearCoatMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _Cube:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _DetailAlbedoMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _DetailMask:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _DetailNormalMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _EmissionMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _MainTex:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _MetallicGlossMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _MetallicSpecGlossMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _OcclusionMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _ParallaxMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _SpecGlossMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - unity_Lightmaps:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - unity_LightmapsInd:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - unity_ShadowMasks:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
+     m_Ints: []
+     m_Floats:
+-    - _Kit: 0
++    - _AlphaClip: 0
++    - _AlphaToMask: 0
++    - _Blend: 0
++    - _BlendModePreserveSpecular: 1
++    - _BumpScale: 1
++    - _ClearCoat: 0
++    - _ClearCoatMask: 0
++    - _ClearCoatSmoothness: 0
++    - _Cull: 2
++    - _Cutoff: 0.5
++    - _DetailAlbedoMapScale: 1
++    - _DetailNormalMapScale: 1
++    - _DstBlend: 0
++    - _DstBlendAlpha: 0
++    - _EnvironmentReflections: 1
++    - _GlossMapScale: 1
++    - _Glossiness: 0.5
++    - _GlossinessSource: 0
++    - _GlossyReflections: 1
++    - _Metallic: 0
++    - _Mode: 0
++    - _OcclusionStrength: 1
++    - _Parallax: 0.02
++    - _QueueOffset: 0
++    - _ReceiveShadows: 1
++    - _ReflectionSource: 0
++    - _Shininess: 1
++    - _ScreenSpaceReflections: 1
++    - _ScreenSpaceReflectionsContributeTransparent: 1
++    - _Smoothness: 0.96
++    - _SmoothnessTextureChannel: 0
++    - _SpecSource: 0
++    - _SpecularHighlights: 1
++    - _SrcBlend: 1
++    - _SrcBlendAlpha: 1
++    - _Surface: 0
++    - _UVSec: 0
++    - _WorkflowMode: 1
++    - _ZWrite: 1
+     m_Colors:
+-    - _Bars: {r: 1, g: 1, b: 1, a: 0}
+-    - _Pane: {r: 1, g: 1, b: 0, a: 0}
+-    - _Sash: {r: 0.72, g: 0.71, b: 0.66, a: 1}
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
++    - _Color: {r: 1, g: 1, b: 1, a: 1}
++    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
++    - _SpecColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/FabricGlass.shader b/Assets/Resources/Fx/FabricGlass.shader
+deleted file mode 100644
+index 505a378..0000000
+--- a/Assets/Resources/Fx/FabricGlass.shader
++++ /dev/null
+@@ -1,245 +0,0 @@
+-// The town's window glass by day (Fabric.cs swaps it in while it is light; after dark the mirror glass and
+-// HomeGlass are used as before). Opaque, unlit, display referred like MarketGlass; URP fog.
+-//   _Kit 1: a kit piece, instanced. The window is the piece's own SIZE (_Pane), bars by kind (_Style, _Bars).
+-//   _Kit 0: the painted glass of the shell meshes. uv = where on the pane (0..1) + twice its size in cm
+-//           (NightHomes.cs, HomePanes).
+-// What stands behind a pane comes from the same hash of its foot as HomeGlass uses, so a window with curtains
+-// by day has them at night and a kit window agrees with the painted one behind it.
+-Shader "Amherst/Fx/FabricGlass" {
+- Properties{
+-  _Kit("Kit piece",Float)=0
+-  _Pane("Width, height, kind, painted bars",Vector)=(1,1,0,0)
+-  _Bars("Columns above, columns below, rows",Vector)=(1,1,1,0)
+-  _Sash("Bar colour (linear)",Vector)=(.72,.71,.66,1)
+- }
+- SubShader{
+-  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Geometry" "RenderType"="Opaque"}
+-  HLSLINCLUDE
+-   #pragma target 4.5
+-   #pragma multi_compile_instancing
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   CBUFFER_START(UnityPerMaterial) float4 _Pane,_Bars,_Sash;float _Kit; CBUFFER_END
+-  ENDHLSL
+-  Pass{
+-   Name "DepthOnly" Tags{"LightMode"="DepthOnly"}
+-   ZWrite On Cull Back ColorMask R
+-   HLSLPROGRAM
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   struct A{float3 p:POSITION;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   float4 Vert(A a):SV_POSITION{UNITY_SETUP_INSTANCE_ID(a);return TransformObjectToHClip(a.p);}
+-   float Frag(float4 pos:SV_POSITION):SV_Target{return pos.z;}
+-   ENDHLSL
+-  }
+-  Pass{
+-   Name "DepthNormals" Tags{"LightMode"="DepthNormals"}
+-   ZWrite On Cull Back
+-   HLSLPROGRAM
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+-   struct A{float3 p:POSITION;float3 n:NORMAL;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   struct V{float4 pos:SV_POSITION;float3 n:TEXCOORD0;};
+-   V Vert(A a){
+-     UNITY_SETUP_INSTANCE_ID(a);V o;
+-     o.pos=TransformObjectToHClip(a.p);o.n=TransformObjectToWorldNormal(a.n);return o;
+-   }
+-   half4 Frag(V i):SV_Target{
+-     float3 n=normalize(i.n);
+-     #if defined(_GBUFFER_NORMALS_OCT)
+-     float2 oct=saturate(PackNormalOctQuadEncode(n)*.5+.5);
+-     return half4(PackFloat2To888(oct),0);
+-     #else
+-     return half4(n,0);
+-     #endif
+-   }
+-   ENDHLSL
+-  }
+-  Pass{
+-   Name "Forward" Tags{"LightMode"="UniversalForwardOnly"}
+-   ZWrite On ZTest LEqual Cull Back
+-   HLSLPROGRAM
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
+-   
+-   float4 _ValleyClimate,_ValleySun;   // night, dusk, wet, rain; sun direction, hour
+-   struct A{float3 p:POSITION;float3 n:NORMAL;float2 uv:TEXCOORD1;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   struct V{
+-     float4 pos:SV_POSITION;
+-     float3 world:TEXCOORD0;                      // from the camera
+-     float2 at:TEXCOORD1;                         // metres from the foot of the window, x from its middle
+-     nointerpolation float3 n:TEXCOORD2;
+-     nointerpolation float4 size:TEXCOORD3;       // width, height, kind, painted bars
+-     nointerpolation float4 seed:TEXCOORD4;       // style (HomeGlass), own, own, house
+-     nointerpolation float3 bars:TEXCOORD5;
+-   };
+-   float Hash(float3 p){p=frac(p*.1031);p+=dot(p,p.zyx+31.32);return frac((p.x+p.y)*p.z);}
+-   V Vert(A a){
+-     UNITY_SETUP_INSTANCE_ID(a);V o;
+-     float3 w=TransformObjectToWorld(a.p);
+-     float3 n=normalize(TransformObjectToWorldNormal(a.n));
+-     float3 foot;
+-     if(_Kit>.5){
+-       float2 scale=float2(length(TransformObjectToWorldDir(float3(1,0,0),false)),length(TransformObjectToWorldDir(float3(0,1,0),false)));
+-       o.at=a.p.xy*scale;
+-       o.size=float4(_Pane.xy*scale,_Pane.zw);o.bars=_Bars.xyz;
+-       foot=TransformObjectToWorld(float3(0,0,0));
+-     }else{
+-       float2 cm=floor(a.uv*.5+.001),q=a.uv-cm*2.;
+-       float2 size=max(cm*.01,.05);
+-       o.at=(q-float2(.5,0))*size;
+-       float large=max(step(2.3,size.x),step(2.3,size.y));
+-       o.size=float4(size,abs(n.y)>.6||cm.x<1.?2.:large,(large>.5?0.:1.)*(1.-_Bars.w));
+-       o.bars=float3(size.x>1.15?2:1,size.x>1.15?2:1,2);
+-       float3 t=normalize(float3(-n.z,0,n.x)+float3(1e-5,0,0));
+-       foot=w-t*o.at.x-float3(0,o.at.y,0)-n*.014;
+-     }
+-     float3 key=floor(foot*4.+.5);
+-     float3 house=floor(foot/17.);
+-     o.seed=float4(Hash(key.zxy+17.),Hash(key),Hash(key.yzx+5.),Hash(house+3.));
+-     o.pos=TransformWorldToHClip(w);o.world=w-_WorldSpaceCameraPos;o.n=n;
+-     return o;
+-   }
+-   // 0 below the edge .. 1 above it, one pixel wide
+-   float Above(float x,float edge,float fw){return saturate((x-edge)/fw+.5);}
+-   // Coverage of a line of half width h at distance d, never more than the line is wide.
+-   float Line(float d,float h,float fw){return saturate((h-d)/fw+.5)*saturate(2.*h/fw);}
+-   float3 Cloth(float pick){
+-     if(pick<.34)return float3(.36,.33,.27);      // off white
+-     if(pick<.56)return float3(.31,.255,.17);     // cream
+-     if(pick<.70)return float3(.27,.28,.29);      // pale grey
+-     if(pick<.82)return float3(.13,.175,.225);    // blue grey
+-     if(pick<.95)return float3(.155,.18,.125);    // sage
+-     return float3(.19,.095,.075);                // faded brick red
+-   }
+-   float4 Frag(V i):SV_Target{
+-     float W=i.size.x,H=i.size.y,kind=i.size.z;
+-     float3 N=normalize(i.n),V0=-normalize(i.world);
+-     float3 T=normalize(float3(-N.z,0,N.x)+float3(1e-5,0,0)),U=cross(T,N);
+-     if(U.y<0)U=-U;
+-     float x=i.at.x,y=i.at.y;
+-     float2 fw=max(fwidth(i.at),.0015);
+-     float style=i.seed.x,r=i.seed.y,q=i.seed.z,home=i.seed.w;
+-     float facing=saturate(dot(V0,N));
+-     // Looking in: metres moved across and up for each metre of depth.
+-     float2 sight=float2(dot(-V0,T),dot(-V0,U))/max(facing,.22);
+-     // ---- the room: back wall, floor, ceiling and side walls of a shallow box
+-     float deep=kind>.5&&kind<1.5?2.6:1.1;
+-     float2 back=i.at+sight*deep;
+-     float2 soft=fw+.05;
+-     float3 wall=lerp(float3(.030,.033,.036),float3(.085,.066,.047),home*.7+q*.3);
+-     float3 room=wall*(.55+.45*saturate(back.y/max(H,.5)));
+-     float side=Above(abs(back.x),W*.5+.22,soft.x);
+-     room=lerp(room,wall*.45,side);
+-     room=lerp(room,wall*.35,1.-Above(back.y,-.15,soft.y));             // floor
+-     room=lerp(room,wall*1.5,Above(back.y,H+.22,soft.y));               // ceiling catches the daylight
+-     float3 inside=room;
+-     if(kind<.5){
+-       // ---- a home
+-       float2 p=i.at+sight*.55;                   // furniture by the far wall
+-       float chair=(1.-Above(abs(p.x-(r-.5)*W*.7),W*(.13+.2*q),soft.x))*(1.-Above(p.y,H*(.16+.24*r),soft.y));
+-       inside=lerp(inside,float3(.012,.010,.009),chair*.8);
+-       float2 c=i.at+sight*.11;                   // cloth hangs just inside the glass
+-       float2 cw=fw+.008;
+-       float3 cloth=Cloth(frac(home*7.13+(q>.8?.37:0.)));
+-       float fold=1.-saturate(fw.x*28.-.25);
+-       float pleat=1.+fold*(.17*sin(c.x*52.+r*30.)+.09*sin(c.x*23.+q*17.));
+-       float hang=.82+.18*saturate(c.y/max(H,.3));
+-       if(style<.34){
+-         // drawn-back curtains, the room between them
+-         float gap=W*(.14+.19*r)*(1.+.5*saturate((c.y-H*.55)/H)*step(.5,q));
+-         float side2=Above(abs(c.x),gap,cw.x);
+-         inside=lerp(inside,cloth*pleat*hang,side2);
+-       }else if(style<.56){
+-         // a blind pulled part way down
+-         float2 b=i.at+sight*.06;
+-         float hem=(.52+.3*frac(style*31.))*1.45/1.45*H;
+-         float drawn=Above(b.y,hem,fw.y+.004);
+-         float3 blind=q<.62?float3(.37,.36,.32):q<.86?float3(.30,.235,.145):float3(.17,.19,.20);
+-         float slat=1.+(1.-saturate(fw.y*24.-.3))*.11*sin(b.y*125.)*step(.45,r);
+-         inside=lerp(inside,blind*slat,drawn);
+-         inside=lerp(inside,blind*.45,Line(abs(b.y-hem),.018,fw.y));    // its bottom rail
+-         inside=lerp(inside,cloth*pleat*hang,Above(abs(c.x),W*.39,cw.x)*step(.62,r));
+-       }else if(style<.72){
+-         // a dim room with a lamp standing in it
+-         float2 l=i.at+sight*.45-float2(.18,.28*H);
+-         float shade=(1.-Above(abs(l.x),.13-l.y*.35,soft.x*.6))*(1.-Above(abs(l.y-.1),.11,soft.y*.6));
+-         inside=lerp(inside,float3(.17,.135,.085),shade);
+-         inside=lerp(inside,cloth*pleat*hang,Above(abs(c.x),W*(.36+.06*q),cw.x));
+-       }else if(style<.83){
+-         // sheer curtain across the whole window
+-         // uneven gathers, and a parting where the two halves meet
+-         float thin=1.+fold*(.075*sin(c.x*29.+r*9.+2.2*sin(c.x*7.+q*11.))+.035*sin(c.x*61.+c.y*3.));
+-         float part=Above(abs(c.x-(q-.5)*.12),.012+.05*(1.-saturate(c.y/H))*r,cw.x);
+-         inside=lerp(inside,float3(.30,.30,.285)*thin*hang,(.62+.2*q)*part);
+-       }else if(style<.92){
+-         // a shade just showing at the head, and a low cafe curtain in some
+-         float drawn=Above(c.y,H*(.74+.16*r),cw.y);
+-         inside=lerp(inside,float3(.33,.30,.23),drawn);
+-         inside=lerp(inside,cloth*pleat,(1.-Above(c.y,H*.42,cw.y))*step(.55,q));
+-       }
+-     }else if(kind<1.5){
+-       // ---- shop, school or office: deep floor, ceiling lamps, some roller shades
+-       float cy=H+.3,up=max(sight.y,.0001),d=(cy-y)/up;
+-       if(sight.y>.02&&d<6.){
+-         float2 lamp=float2(x+sight.x*d,d);
+-         float fade=1.-saturate(fw.x*1.6);
+-         float strip=(1.-Above(abs(frac(lamp.x/2.4+home)-.5)*2.4,.45,fw.x+.05))*(1.-Above(abs(frac(lamp.y/1.9)-.5)*1.9,.11,fw.y*3.+.05));
+-         inside+=float3(.20,.19,.16)*lerp(.12,strip,fade);
+-       }
+-       float2 p=i.at+sight*1.4;
+-       float cell=floor(p.x/.8+r*9.);
+-       float tall=.55+.75*Hash(float3(cell,r*40.,2.));
+-       float stock=(1.-Above(p.y,tall,soft.y))*(1.-saturate(fw.x*4.-.5));
+-       inside=lerp(inside,lerp(float3(.014,.017,.020),float3(.075,.052,.034),Hash(float3(cell,7.,r*20.))),stock*.85);
+-       float shade=step(q,.46);
+-       float drawn=shade*Above(y+sight.y*.08,H*(.40+.52*frac(r*5.3)),fw.y+.004);
+-       inside=lerp(inside,float3(.25,.26,.255)*(.92+.16*home),drawn);
+-     }
+-     // the head and jambs shade what is just inside them
+-     inside*=1.-.38*Above(y,H-.11,fw.y+.06);
+-     inside*=1.-.22*Above(abs(x+sight.x*.07),W*.5-.09,fw.x+.04);
+-     // ---- the reflection: sky over a tree line, ground below; panes are never quite flat
+-     float2 tilt=float2(r-.5,q-.5)*.05;
+-     float upper=step(H*.5,y);
+-     tilt.y+=(upper-.5)*.018;
+-     float2 wave=float2(sin(y*4.3+r*40.)+.6*sin(x*6.1+q*23.),sin(x*3.7+q*31.)+.6*sin(y*5.3+r*11.))*.006;
+-     float3 n2=normalize(N+T*(tilt.x+wave.x)+U*(tilt.y+wave.y));
+-     float3 R=reflect(-V0,n2);
+-     float dusk=_ValleyClimate.y,rain=_ValleyClimate.w;
+-     float3 sky=lerp(float3(.52,.62,.74),float3(.17,.30,.55),saturate(R.y*1.9));
+-     sky=lerp(sky,float3(.56,.40,.30),dusk*(1.-saturate(R.y*3.)));
+-     float cloud=saturate(sin(R.x*7.+R.y*13.)+sin(R.z*9.-R.y*17.)-.7);
+-     sky=lerp(sky,float3(.66,.68,.71),cloud*.55*saturate(R.y*5.));
+-     sky=lerp(sky,float3(.36,.39,.43),saturate(rain*1.4));
+-     float3 world=i.world+_WorldSpaceCameraPos;
+-     float station=dot(world,T)+dot(R,T)*19./max(.35,dot(R,N));
+-     float ridge=.13+.075*sin(station*.33)+.048*sin(station*.87+2.)+.022*sin(station*2.6);
+-     float edge=fwidth(R.y)+.02;
+-     float open=Above(R.y,ridge,edge);
+-     float3 leaves=lerp(float3(.030,.048,.034),float3(.115,.125,.070),saturate(.5+.35*sin(station*1.7+R.y*31.)+.3*sin(station*.41)));
+-     float3 env=lerp(leaves,sky,open);
+-     env=lerp(float3(.105,.102,.094),env,Above(R.y,-.10,edge+.05));
+-     float g=1.-facing;
+-     float F=(kind>.5&&kind<1.5?.21:.14)+.02*r+.66*g*g*g;
+-     // Curtains on a sunlit front are brighter than those on a shaded one.
+-     inside*=.86+.22*saturate(dot(N,_ValleySun.xyz));
+-     float day=(1.-.22*rain)*(1.-smoothstep(.0,.3,_ValleyClimate.x)*.85);
+-     float3 color=(inside*(1.-F)+env*F)*day;
+-     // ---- bars, painted where the piece has none of its own (and on the shell's glass)
+-     if(i.size.w>.5){
+-       float cols=y>H*.5?i.bars.x:i.bars.y,rows=i.bars.z;
+-       float bar=0;
+-       if(cols>1.5){float s=(x/W+.5)*cols;bar=Line(abs(s-clamp(round(s),1.,cols-1.))*W/cols,.016,fw.x);}
+-       if(rows>2.5&&(y>H*.5||i.bars.y>1.5)){float s=y/H*rows;bar=max(bar,Line(abs(s-clamp(round(s),1.,rows-1.))*H/rows,.014,fw.y));}
+-       if(rows>1.5)bar=max(bar,Line(abs(y-H*.5),.034,fw.y));
+-       color=lerp(color,_Sash.rgb*.62*day*(.9+.2*saturate(dot(N,_ValleySun.xyz))),bar);
+-     }
+-     return float4(BlendDistanceFog(color,i.pos),1);
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/Fx/FabricGlass.shader.meta b/Assets/Resources/Fx/FabricGlass.shader.meta
+deleted file mode 100644
+index 8374053..0000000
+--- a/Assets/Resources/Fx/FabricGlass.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 4a0e7fdec907b42b9a9d9b277ba95092
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/FabricWear.mat b/Assets/Resources/Fx/FabricWear.mat
+index b640071..4e9aa8a 100644
+--- a/Assets/Resources/Fx/FabricWear.mat
++++ b/Assets/Resources/Fx/FabricWear.mat
+@@ -1,5 +1,18 @@
+ %YAML 1.1
+ %TAG !u! tag:unity3d.com,2011:
++--- !u!114 &-8081582795363580827
++MonoBehaviour:
++  m_ObjectHideFlags: 11
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 0}
++  m_Enabled: 1
++  m_EditorHideFlags: 0
++  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
++  m_Name:
++  m_EditorClassIdentifier:
++  version: 11
+ --- !u!21 &2100000
+ Material:
+   serializedVersion: 8
+@@ -8,25 +21,146 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: FabricWear
+-  m_Shader: {fileID: 4800000, guid: 85f7984aeac3942b7b53f028a59e5ca0, type: 3}
++  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+-  m_ValidKeywords: []
++  m_ValidKeywords:
++  - _SURFACE_TYPE_TRANSPARENT
++  - _TRANSPARENT_RECEIVE_FOG
++  - _ENVIRONMENTREFLECTIONS_OFF
++  - _SPECULARHIGHLIGHTS_OFF
++  - _SCREENSPACEREFLECTIONS_OFF
+   m_InvalidKeywords: []
+   m_LightmapFlags: 4
+   m_EnableInstancingVariants: 1
+   m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
+-  disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_CustomRenderQueue: 3000
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - MOTIONVECTORS
++  - SHADOWCASTER
++  - DEPTHONLY
++  - DEPTHNORMALS
++  - DEPTHNORMALSONLY
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+-    m_TexEnvs: []
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _BumpMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _ClearCoatMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _Cube:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _DetailAlbedoMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _DetailMask:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _DetailNormalMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _EmissionMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _MainTex:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _MetallicGlossMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _MetallicSpecGlossMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _OcclusionMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _ParallaxMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _SpecGlossMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - unity_Lightmaps:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - unity_LightmapsInd:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - unity_ShadowMasks:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
+     m_Ints: []
+     m_Floats:
+-    - _Kind: 0
+-    - _Strength: 1
+-    m_Colors: []
++    - _AlphaClip: 0
++    - _AlphaToMask: 0
++    - _Blend: 0
++    - _BlendModePreserveSpecular: 0
++    - _BumpScale: 1
++    - _ClearCoat: 0
++    - _ClearCoatMask: 0
++    - _ClearCoatSmoothness: 0
++    - _Cull: 2
++    - _Cutoff: 0.5
++    - _DetailAlbedoMapScale: 1
++    - _DetailNormalMapScale: 1
++    - _DstBlend: 10
++    - _DstBlendAlpha: 10
++    - _EnvironmentReflections: 0
++    - _GlossMapScale: 1
++    - _Glossiness: 0.5
++    - _GlossinessSource: 0
++    - _GlossyReflections: 1
++    - _Metallic: 0
++    - _Mode: 0
++    - _OcclusionStrength: 1
++    - _Parallax: 0.02
++    - _QueueOffset: 0
++    - _ReceiveShadows: 1
++    - _ReceiveFog: 1
++    - _ReflectionSource: 0
++    - _Shininess: 1
++    - _ScreenSpaceReflections: 0
++    - _ScreenSpaceReflectionsContributeTransparent: 0
++    - _Smoothness: 0.12
++    - _SmoothnessTextureChannel: 0
++    - _SpecSource: 0
++    - _SpecularHighlights: 0
++    - _SrcBlend: 5
++    - _SrcBlendAlpha: 1
++    - _Surface: 1
++    - _UVSec: 0
++    - _WorkflowMode: 1
++    - _ZWrite: 0
++    m_Colors:
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
++    - _Color: {r: 1, g: 1, b: 1, a: 1}
++    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
++    - _SpecColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/FabricWear.shader b/Assets/Resources/Fx/FabricWear.shader
+deleted file mode 100644
+index ea8f3f9..0000000
+--- a/Assets/Resources/Fx/FabricWear.shader
++++ /dev/null
+@@ -1,71 +0,0 @@
+-// Weathering laid over the record-built shells: a second draw of the same triangles that only multiplies what
+-// is already there (2x multiply: .5 leaves it alone). No textures, so there is nothing to tile.
+-Shader "Amherst/Fx/FabricWear" {
+- Properties{_Kind("0 wall, 1 roof, 2 none, 3 sill streak",Float)=0 _Strength("Strength",Float)=1}
+- SubShader{
+-  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent"}
+-  Pass{
+-   Name "Forward" Tags{"LightMode"="UniversalForwardOnly"}
+-   ZWrite Off ZTest LEqual Cull Back Offset -1,-1 Blend DstColor SrcColor
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma multi_compile_instancing
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   CBUFFER_START(UnityPerMaterial) float _Kind,_Strength; CBUFFER_END
+-   struct A{float3 p:POSITION;float4 n:NORMAL;float2 uv:TEXCOORD1;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   struct V{float4 pos:SV_POSITION;float3 world:TEXCOORD0;float3 n:TEXCOORD1;float3 uvh:TEXCOORD2;float dist:TEXCOORD3;};
+-   V Vert(A a){UNITY_SETUP_INSTANCE_ID(a);V o;
+-     float3 w=TransformObjectToWorld(a.p);
+-     o.pos=TransformWorldToHClip(w);o.world=w;o.n=TransformObjectToWorldDir(a.n.xyz);
+-     o.uvh=float3(a.uv,a.uv.y+a.n.w*4);o.dist=length(w-_WorldSpaceCameraPos);
+-     if(_Kind>1.5&&_Kind<2.5)o.pos=float4(0,0,0,0);
+-     return o;}
+-   float Hash(float3 p){p=frac(p*.1031);p+=dot(p,p.zyx+31.32);return frac((p.x+p.y)*p.z);}
+-   float Noise(float3 p){float3 i=floor(p),f=frac(p);f=f*f*(3-2*f);
+-     return lerp(lerp(lerp(Hash(i),Hash(i+float3(1,0,0)),f.x),lerp(Hash(i+float3(0,1,0)),Hash(i+float3(1,1,0)),f.x),f.y),
+-                 lerp(lerp(Hash(i+float3(0,0,1)),Hash(i+float3(1,0,1)),f.x),lerp(Hash(i+float3(0,1,1)),Hash(i+float3(1,1,1)),f.x),f.y),f.z);}
+-   float4 Frag(V i):SV_Target{
+-     float fade=saturate((170-i.dist)/80)*_Strength;
+-     float3 f=1;
+-     float3 p=i.world;
+-     if(_Kind>2.5){
+-       // under a sill: two or three thin runs that die out downwards
+-       float u=i.uvh.x,t=i.uvh.y;                       // metres along the sill, 0..1 down the run
+-       float run=smoothstep(.45,.78,Noise(float3(u*11,p.x*.7,p.z*.7)))*saturate(1-t/(.45+.55*Noise(float3(u*5,p.x,p.z))));
+-       float drip=(1-smoothstep(0,.18,t))*.45;
+-       float some=smoothstep(.3,.75,Noise(p*.8+11));
+-       f=lerp(1,float3(.68,.66,.61),saturate(run+drip*Noise(float3(u*4,p.x,p.z)))*some);
+-     }else{
+-       float wide=Noise(p/5.5),middle=Noise(p/1.7),fine=Noise(p*3.1);
+-       float warm=Noise(p/11+17)-.5;
+-       f*=1+(wide-.5)*.34+(middle-.5)*.16+(fine-.5)*.07;
+-       f*=1+warm*float3(.09,.01,-.09);
+-       if(_Kind<.5){
+-         float h=i.uvh.z;
+-         // splash and damp: an uneven line a hand to a knee high, greener on the north side
+-         float edge=.22+.34*Noise(float3(i.uvh.x*2.3,p.x*.4,p.z*.4))+.10*fine;
+-         float splash=(1-smoothstep(edge-.18,edge+.06,h))*(.7+.3*middle);
+-         float north=saturate(i.n.z);
+-         f*=lerp(1,lerp(float3(.66,.62,.55),float3(.55,.64,.44),north*smoothstep(.35,.65,wide)),splash);
+-         f*=1-.11*(1-smoothstep(.2,1.9,h));
+-         // rain runs: narrow, long, broken
+-         float runs=smoothstep(.58,.82,Noise(float3(i.uvh.x*8.5,i.uvh.y*.45,p.x*.13+p.z*.11)))*smoothstep(.42,.7,Noise(float3(i.uvh.x*1.1,i.uvh.y*.6,7)));
+-         f*=lerp(1,float3(.80,.79,.76),runs);
+-         // the south face has had the sun
+-         f*=1+saturate(-i.n.z)*smoothstep(.3,.75,wide)*float3(.10,.085,.06);
+-       }else{
+-         float patchy=smoothstep(.52,.72,Noise(p/2.6+31));
+-         f*=lerp(1,float3(1.20,1.17,1.12),patchy*.7);
+-         float down=smoothstep(.55,.95,Noise(float3(i.uvh.x*7.5,i.uvh.y*.35,p.x*.09+p.z*.07)))*(.4+.6*middle);
+-         f*=lerp(1,float3(.87,.865,.85),down);
+-         float moss=saturate(i.n.z*2.2)*smoothstep(.5,.75,Noise(p/1.9+5))*smoothstep(.35,.65,Noise(p*2.4));
+-         f*=lerp(1,float3(.72,.93,.55),moss);
+-       }
+-     }
+-     f=lerp(1,f,fade);
+-     return float4(saturate(f*.5),1);
+-   }
+-   ENDHLSL
+- }}}
+diff --git a/Assets/Resources/Fx/FabricWear.shader.meta b/Assets/Resources/Fx/FabricWear.shader.meta
+deleted file mode 100644
+index 89bf90a..0000000
+--- a/Assets/Resources/Fx/FabricWear.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 85f7984aeac3942b7b53f028a59e5ca0
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/HomeGlass.mat b/Assets/Resources/Fx/HomeGlass.mat
+index c4282c6..1593af6 100644
+--- a/Assets/Resources/Fx/HomeGlass.mat
++++ b/Assets/Resources/Fx/HomeGlass.mat
+@@ -1,5 +1,18 @@
+ %YAML 1.1
+ %TAG !u! tag:unity3d.com,2011:
++--- !u!114 &-8081582795363580827
++MonoBehaviour:
++  m_ObjectHideFlags: 11
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 0}
++  m_Enabled: 1
++  m_EditorHideFlags: 0
++  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
++  m_Name:
++  m_EditorClassIdentifier:
++  version: 11
+ --- !u!21 &2100000
+ Material:
+   serializedVersion: 8
+@@ -8,25 +21,137 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: HomeGlass
+-  m_Shader: {fileID: 4800000, guid: bd693a41f812248908b1de8469843c92, type: 3}
++  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+-  m_ValidKeywords: []
++  m_ValidKeywords:
++  - _EMISSION
+   m_InvalidKeywords: []
+-  m_LightmapFlags: 4
++  m_LightmapFlags: 9
+   m_EnableInstancingVariants: 1
+   m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
+-  disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_CustomRenderQueue: 2000
++  stringTagMap:
++    RenderType: Opaque
++  disabledShaderPasses:
++  - MOTIONVECTORS
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+-    m_TexEnvs: []
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _BumpMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _ClearCoatMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _Cube:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _DetailAlbedoMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _DetailMask:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _DetailNormalMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _EmissionMap:
++        m_Texture: {fileID: 2800000, guid: 9bc736796021d40649087b074028e24b, type: 2}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _MainTex:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _MetallicGlossMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _MetallicSpecGlossMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _OcclusionMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _ParallaxMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _SpecGlossMap:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - unity_Lightmaps:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - unity_LightmapsInd:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - unity_ShadowMasks:
++        m_Texture: {fileID: 0}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
+     m_Ints: []
+     m_Floats:
+-    - _Shell: 0
++    - _AlphaClip: 0
++    - _AlphaToMask: 0
++    - _Blend: 0
++    - _BlendModePreserveSpecular: 1
++    - _BumpScale: 1
++    - _ClearCoat: 0
++    - _ClearCoatMask: 0
++    - _ClearCoatSmoothness: 0
++    - _Cull: 2
++    - _Cutoff: 0.5
++    - _DetailAlbedoMapScale: 1
++    - _DetailNormalMapScale: 1
++    - _DstBlend: 0
++    - _DstBlendAlpha: 0
++    - _EnvironmentReflections: 1
++    - _GlossMapScale: 1
++    - _Glossiness: 0.5
++    - _GlossinessSource: 0
++    - _GlossyReflections: 1
++    - _Metallic: 0
++    - _Mode: 0
++    - _OcclusionStrength: 1
++    - _Parallax: 0.02
++    - _QueueOffset: 0
++    - _ReceiveShadows: 1
++    - _ReflectionSource: 0
++    - _Shininess: 1
++    - _ScreenSpaceReflections: 1
++    - _ScreenSpaceReflectionsContributeTransparent: 1
++    - _Smoothness: 0.96
++    - _SmoothnessTextureChannel: 0
++    - _SpecSource: 0
++    - _SpecularHighlights: 1
++    - _SrcBlend: 1
++    - _SrcBlendAlpha: 1
++    - _Surface: 0
++    - _UVSec: 0
++    - _WorkflowMode: 1
++    - _ZWrite: 1
+     m_Colors:
+-    - _Homes: {r: 0, g: 0, b: 0, a: 0}
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
++    - _Color: {r: 1, g: 1, b: 1, a: 1}
++    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
++    - _SpecColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/HomeGlass.shader b/Assets/Resources/Fx/HomeGlass.shader
+deleted file mode 100644
+index ef79ac8..0000000
+--- a/Assets/Resources/Fx/HomeGlass.shader
++++ /dev/null
+@@ -1,75 +0,0 @@
+-// Lit windows of the record-built houses, added over the dark glass.
+-//   _Shell 0: window kit pieces, one instance per lit window (the choice was made on the CPU). Tone, curtain and
+-//             blind come from a number hashed from the window's world position, so they never change.
+-//   _Shell 1: the painted glass of the shell meshes. Each pane carries its house and window rank in normal.w
+-//             (NightHomes.cs, HomeRank) and collapses unless both are under the shares of the hour.
+-// Colour is display referred, like NightPane: the caller fades it with Valley.Night.
+-Shader "Amherst/Fx/HomeGlass" {
+- Properties{
+-  _Shell("Painted shell glass",Float)=0
+-  _Homes("Home share, window share, brightness",Vector)=(0,0,0,0)
+- }
+- SubShader{
+-  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Transparent+30" "RenderType"="Transparent"}
+-  Pass{
+-   Name "Forward" Tags{"LightMode"="UniversalForwardOnly"}
+-   ZWrite Off ZTest LEqual Cull Back Offset -1,-1 Blend One One
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma multi_compile_instancing
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   CBUFFER_START(UnityPerMaterial) float4 _Homes;float _Shell; CBUFFER_END
+-   float4 _ValleyFog;
+-   struct A{float3 p:POSITION;float4 n:NORMAL;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   struct V{float4 pos:SV_POSITION;float2 local:TEXCOORD0;float3 glow:TEXCOORD1;nointerpolation float style:TEXCOORD2;};
+-   float Hash(float3 p){p=frac(p*.1031);p+=dot(p,p.zyx+31.32);return frac((p.x+p.y)*p.z);}
+-   V Vert(A a){
+-     UNITY_SETUP_INSTANCE_ID(a);V o;
+-     float3 w=TransformObjectToWorld(a.p);
+-     float on=1,seed,style;
+-     if(_Shell>.5){
+-       float rank=floor(a.n.w*127.+127.5);
+-       float house=floor(rank/16.),window=rank-house*16.;
+-       on=step((house+.5)/16.,_Homes.x)*step((window+.5)/16.,_Homes.y);
+-       seed=Hash(float3(rank,rank*.37,7.));style=0.;
+-     }else{
+-       float3 origin=TransformObjectToWorld(float3(0,0,0));
+-       float3 key=floor(origin*4.+.5);
+-       seed=Hash(key);style=Hash(key.zxy+17.);
+-     }
+-     float3 tone=lerp(float3(1.,.38,.07),float3(1.,.55,.2),smoothstep(0.,.55,seed));
+-     tone=lerp(tone,float3(1.,.72,.42),step(.8,seed));
+-     tone=lerp(tone,float3(.46,.6,.95),step(.95,seed));
+-     float bright=.5+.62*frac(seed*13.7);
+-     float3 rel=w-_WorldSpaceCameraPos;
+-     float dist=max(length(rel),.05);
+-     o.pos=on>.5?TransformWorldToHClip(w-rel/dist*min(.006+.0007*dist,.12)):float4(0,0,0,0);
+-     o.local=a.p.xy;o.style=style;
+-     o.glow=tone*(bright*_Homes.z*exp(-dist*_ValleyFog.a*.7));
+-     return o;
+-   }
+-   float4 Frag(V i):SV_Target{
+-     float3 c=i.glow;
+-     if(_Shell<.5){
+-       // a kit window stands on y=0, about 1.4 m tall, centred on x
+-       float up=saturate(i.local.y/1.45),side=saturate(abs(i.local.x)*2.1);
+-       if(i.style<.34){
+-         // drawn curtains: a bright gap down the middle
+-         c*=lerp(1.,float3(.62,.42,.3),smoothstep(.18,.62,side+(1.-up)*.12));
+-       }else if(i.style<.56){
+-         // blind half down
+-         float blind=step(.52+.3*frac(i.style*31.),up);
+-         c*=lerp(1.,float3(.46,.34,.24),blind);
+-       }else if(i.style<.72){
+-         // one lamp low in the room
+-         c*=.3+.9*exp(-((i.local.x-.18)*(i.local.x-.18)*5.+(up-.28)*(up-.28)*5.));
+-       }else c*=.72+.38*up;
+-     }
+-     return float4(c,1);
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/Fx/HomeGlass.shader.meta b/Assets/Resources/Fx/HomeGlass.shader.meta
+deleted file mode 100644
+index 9245077..0000000
+--- a/Assets/Resources/Fx/HomeGlass.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: bd693a41f812248908b1de8469843c92
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/MarketGlass.shader b/Assets/Resources/MarketGlass.shader
+deleted file mode 100644
+index ed20d3a..0000000
+--- a/Assets/Resources/MarketGlass.shader
++++ /dev/null
+@@ -1,370 +0,0 @@
+-Shader "Amherst/ShopWindows" {
+- Properties {
+-   _SkyLayer("Sky",Cube)="grey"{}
+-   _Grey("Clouds",float)=0
+-   _Mist("Visibility",float)=0
+-   _Evening("Evening",float)=0
+-   _Classroom("Classroom",float)=0
+-   _House("Residential",float)=0
+-   _Cherry("Cherry Lane",float)=0
+- }
+- SubShader {
+-   Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent-25" "RenderType"="Transparent" }
+-   Pass {
+-    Name "Forward"
+-    Tags { "LightMode"="UniversalForwardOnly" }
+-    ZWrite On ZTest LEqual Cull Back
+-    HLSLPROGRAM
+-    #pragma target 4.5
+-    #pragma vertex Vert
+-    #pragma fragment Frag
+-    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-    TEXTURECUBE(_SkyLayer);
+-    SAMPLER(sampler_SkyLayer);
+-    CBUFFER_START(UnityPerMaterial) float _Grey,_Mist,_Evening,_Classroom,_House,_Cherry; CBUFFER_END
+-    float4 _ValleyClimate;float _AmherstCycle;
+-    // Set by NightTown.cs. Zero (feature off) keeps the old fixed choice.
+-    float4 _ValleyHomes;   // share of homes awake, share of their windows lit, -, on
+-    float4 _ValleyShops;   // hour on a 12..36 clock, on
+-    struct V {float4 pos:SV_POSITION;float3 world:TEXCOORD0;float3 n:TEXCOORD1;float2 pane:TEXCOORD2;};
+-    // The static site vertices are already absolute, with their own normals.
+-    V Vert(float3 p:POSITION,float3 n:NORMAL,float2 uv:TEXCOORD0) {
+-      V o;o.pos=TransformObjectToHClip(p);o.world=TransformObjectToWorld(p);o.n=TransformObjectToWorldNormal(n);o.pane=uv;return o;
+-    }
+-    float noise1(float a){return frac(29.75*frac(a*.131)*frac(a*.257));}
+-    float band(float a,float w){
+-       float edge=max(fwidth(a)*.58,.004);
+-       return 1.-smoothstep(w-edge,w+edge,abs(frac(a)-.5));
+-    }
+-    // Cherry Lane's nine lots use one shared material. Pane IDs and
+-    // continuous UVs come from the two triangles of each original sash.
+-    // The world Z flip puts increasing U opposite the general shop axis.
+-    float4 CherryGlass(V i,float3 R,float3 tangent,float facing,float2 ray,float dist){
+-       float key=floor(i.pane.x);
+-       float2 uv=float2(frac(i.pane.x),i.pane.y);
+-       float seed=noise1(key+27.);
+-       float draw=noise1(key+82.);
+-       float dye=noise1(key+9.);
+-       float lit=_Evening*step(.49,noise1(key+13.));
+-       float bright=.8;
+-       if(_ValleyHomes.w>.5){
+-          // Hourly, like the record-built houses. 175 Cherry keeps late hours.
+-          float own=step(length(i.world.xz-float2(661.5,1018.)),11.);
+-          float house=lerp(noise1(dot(floor(i.world.xz/21.),float2(7.,53.))+5.),.3,own);
+-          // An asleep cell keeps a few lamps, so no house reads as abandoned.
+-          float awake=step(house,_ValleyHomes.x);
+-          lit=_Evening*step(noise1(key+13.),_ValleyHomes.y*lerp(.35,1.,awake)*lerp(1.,1.3,own));
+-          bright=1.9;
+-       }
+-       float3 amber=float3(.38,.196,.068)*lit;
+-       float2 sight=ray*float2(-.93,.68);
+-       // Three depths. An unobstructed strip of warm back wall remains
+-       // visible below the linen blind. Off-axis rays meet the jamb.
+-       float2 back=uv+sight*1.94;
+-       float bounce=saturate(1.-.52*abs(back.x-.25-.48*draw)-.64*abs(back.y-.53));
+-       float shelf=1.-smoothstep(.12,.22,back.y+.36*seed);
+-       float3 room=lerp(float3(.016,.022,.025),float3(.066,.057,.045),bounce);
+-       room=(room+amber*(.16+.72*bounce))*(1.-.49*shelf);
+-       float2 cloth=uv+sight*.245;
+-       float2 aa=max(.003,.65*fwidth(cloth));
+-       float track=abs(cloth.x-.43-.15*dye);
+-       float opening=.075+.49*draw;
+-       float curtain=smoothstep(opening-aa.x,opening+aa.x,track);
+-       float fold=cos(cloth.x*71.+dye*4.)*(1.-smoothstep(.012,.032,aa.x));
+-       float3 fabric=lerp(float3(.115,.078,.057),float3(.145,.161,.164),dye);
+-       fabric=(fabric+.65*amber)*(.79+.185*fold)*(.66+.34*saturate(cloth.y));
+-       room=lerp(room,fabric,.89*curtain);
+-       float2 shade=uv+sight*.161;
+-       float drop=.28+.96*seed;
+-       float hem=smoothstep(drop-aa.y,drop+aa.y,shade.y);
+-       float ribs=cos(shade.y*159.)*(1.-smoothstep(.005,.014,aa.y));
+-       float3 linen=lerp(float3(.201,.178,.134),float3(.13,.139,.135),dye);
+-       room=lerp(room,(linen+.51*amber)*(.88+.105*ribs),hem*.91);
+-       float2 behind=.5-abs(uv+sight*.115-.5);
+-       float edge=min(behind.x,behind.y);
+-       float stop=max(aa.x,aa.y);
+-       float sill=1.-smoothstep(-stop,stop,uv.y+sight.y*.115);
+-       float3 liner=float3(.038,.034,.029)+sill*float3(.091,.081,.067)+.13*amber;
+-       float3 interior=lerp(liner,room,smoothstep(-stop,stop,edge));
+-       float2 rim=.5-abs(uv-.5);
+-       interior*=.64+.36*smoothstep(0.,.072,min(rim.x,rim.y));
+-
+-       // Reflect a soft tree line anchored to the existing central grove.
+-       // Use one mip-filtered sample of the weather sky, with a bounded
+-       // highlight. No time, probes, screen history or sun disc here.
+-       float3 dir=float3(.423*R.x+.906*R.z,max(.035,R.y),.423*R.z-.906*R.x);
+-       float3 env=SAMPLE_TEXTURECUBE_LOD(_SkyLayer,sampler_SkyLayer,normalize(dir),3.25).rgb;
+-       env=lerp(float3(.205,.285,.379),env/(.74+env),.58);
+-       env=lerp(env,float3(.28,.306,.324),_Grey*.57);
+-       float2 toward=float2(681.45,1073.5)-i.world.xz;
+-       float along=dot(toward,R.xz);
+-       float across=dot(toward,float2(-R.z,R.x));
+-       float grove=smoothstep(3.,18.,along)*(1.-smoothstep(12.,27.,abs(across)));
+-       float station=dot(i.world,tangent)+dot(R,tangent)*16./max(.36,facing);
+-       float ridge=.062+.13*grove+.076*sin(station*.43)+.049*cos(station*.92);
+-       float canopy=smoothstep(ridge-.072,ridge+.092,R.y);
+-       float3 leaves=lerp(float3(.039,.060,.052),float3(.102,.094,.064),.42+.37*sin(station*.68));
+-       float3 reflection=lerp(leaves,env,canopy);
+-       reflection=lerp(float3(.079,.081,.077),reflection,smoothstep(-.19,-.018,R.y));
+-       float glancing=1.-saturate(facing);
+-       float fresnel=.258+.045*seed+.51*glancing*glancing*glancing;
+-       float gain=lerp(1.,.08,_ValleyClimate.x);
+-       float evening=_AmherstCycle>.5?saturate(_ValleyClimate.x+_ValleyClimate.y*.5):_Evening;
+-       interior*=lerp(gain,bright,lit);
+-       float3 color=lerp(interior,reflection*gain*(1.-.52*evening-.115*_Grey),fresnel);
+-       color=lerp(color,float3(.283,.32,.35)*gain,1.-exp(-dist*lerp(.00076,.0083,_Mist)));
+-       return float4(color,1.);
+-    }
+-    float4 Frag(V i):SV_Target {
+-       float3 N=normalize(i.n);
+-       float3 eye=_WorldSpaceCameraPos-i.world;
+-       float dist=max(.1,length(eye));eye/=dist;
+-       float3 R=reflect(-eye,N);
+-       float facing=max(.14,dot(eye,N));
+-       float3 tangent=float3(N.z,0,-N.x);
+-       float s=dot(i.world,tangent),h=i.pane.y;
+-       // Two different distances behind the glass give the lights and
+-       // displays different parallax. Filter the strips at driving distance.
+-       float2 ray=float2(dot(-eye,tangent),-eye.y)/facing;
+-       if(_Cherry>.5)return CherryGlass(i,R,tangent,facing,ray,dist);
+-       float2 q=float2(s,h)+ray*5.9;
+-       float2 front=float2(s,h)+ray*1.22;
+-       float lamp=band(q.x*.48,.31)*(1.-smoothstep(.058,.094+fwidth(q.y),abs(q.y-3.09)));
+-       float rack=noise1(floor(front.x*.89));
+-       float display=smoothstep(.28,.36,front.y)*(1.-smoothstep(1.02,1.15,front.y-.91*rack));
+-       float3 inside=lerp(float3(.009,.017,.022),float3(.054,.039,.029),noise1(floor(q.x*.32)));
+-       inside+=display*band(front.x*.89,.414)*lerp(float3(.028,.056,.082),float3(.176,.07,.032),rack);
+-       inside+=lamp*float3(.81,.64,.43);
+-       inside+=.025*band(q.x*.56,.031)*step(.08,q.y);
+-       // Painted district shop IDs start at 1000. View rays intersect a
+-       // foreground display, a row of pendants and a deeper counter.
+-       bool store=i.pane.x>=1000.&&_House<.5&&_Classroom<.5;
+-       float3 shopRoom=0;float shopOpen=0;
+-       if(store){
+-          float shop=fmod(i.pane.x,1000.);
+-          bool stacks=i.pane.x>=2000.&&i.pane.x<3000.;
+-          bool doorway=i.pane.x>=3000.;
+-          float seed=noise1(shop+5.);
+-          float2 mid=float2(s,h)+ray*2.97;
+-          float2 nearCase=float2(s,h)+ray*.624;
+-          float warm=.51+.58*_Evening;
+-          float3 gold=float3(.98,.58,.23);
+-          float timber=band(q.x*1.07,.048);
+-          float counter=smoothstep(.12,.17,mid.y)*(1.-smoothstep(.96,1.08,mid.y));
+-          inside=lerp(float3(.013,.023,.026),float3(.106,.059,.033),seed)*warm;
+-          inside*=1.-.41*timber;
+-          inside+=gold*.069*counter;
+-          float ht=mid.y-2.21-.48*seed;
+-          float off=abs(frac(mid.x*(.28+.216*seed))-.5)*2.14;
+-          float glow=1.-smoothstep(.048,.45,length(float2(off,ht)));
+-          float fixture=1.-smoothstep(.086,.11+fwidth(ht),abs(ht));
+-          float shade=1.-smoothstep(.073,.099+fwidth(off),off+ht*(.41+.51*seed));
+-          inside+=gold*warm*(glow*.22+fixture*shade*1.36)*step(.35,seed);
+-          inside*=1.-.58*step(.08,ht)*(1.-smoothstep(.001,.013+fwidth(off),off));
+-          float2 shelf=nearCase*float2(11.18,2.71);
+-          float spine=noise1(floor(shelf.x)+87.*floor(shelf.y));
+-          float mask=smoothstep(.26,.31,nearCase.y)*(1.-smoothstep(1.46,1.53,nearCase.y));
+-          float3 cover=lerp(float3(.044,.164,.192),float3(.45,.081,.032),spine);
+-          cover=lerp(cover,float3(.63,.534,.311),step(.7,noise1(floor(shelf.x)*1.71+floor(shelf.y))));
+-          cover*=.23+.62*band(shelf.x,.44)*step(frac(shelf.y),.61+.32*spine);
+-          cover+=band(shelf.y+.5,.054)*float3(.246,.153,.092);
+-          cover+=band(shelf.y-.092,.039)*.143;
+-          // Books and stacked merchandise share the case. Keep dining
+-          // rooms open above their lower window seats.
+-          float stock=stacks?1.:0.;
+-          float2 seat=front*float2(.87,1.);
+-          float seatBack=band(seat.x,.28)*smoothstep(.43,.51,seat.y)*(1.-smoothstep(.75,.89,seat.y));
+-          float foliage=band(seat.x*.57,.12)*(1.-smoothstep(.07,.38,abs(seat.y-.84)))*(.7+.3*sin(seat.x*49.));
+-          if(!stacks&&!doorway)inside=lerp(inside,float3(.18,.077,.041)*seatBack+float3(.029,.089,.026)*foliage,.27*mask);
+-          if(doorway)inside*=.37;
+-          inside=lerp(inside,cover*warm,mask*stock*(1.-smoothstep(.41,1.35,fwidth(shelf.x))));
+-          inside+=lamp*float3(.185,.128,.068);
+-          // Open shops: most close near 22:00, one in four later. The same
+-          // rule runs in NightTown.cs for the light on the sidewalk.
+-          if(_ValleyShops.y>.5){
+-             float closes=seed<.75?21.75+seed*.66:23.+(seed-.75)*4.;
+-             shopOpen=max(1.-smoothstep(closes-.04,closes+.04,_ValleyShops.x),smoothstep(30.9,31.1,_ValleyShops.x));
+-             float3 wall=lerp(float3(.50,.33,.17),float3(.44,.36,.25),noise1(shop+31.));
+-             wall*=(.55+.55*smoothstep(.2,2.9,mid.y))*(1.-.45*timber);
+-             shopRoom=wall+inside*1.7+gold*(glow*.3+fixture*shade*.9)+lamp*float3(.3,.24,.16);
+-             if(stacks)shopRoom=lerp(shopRoom,cover*1.35+.05,mask*.8);
+-             if(doorway)shopRoom*=.75;
+-             shopRoom*=(.8+.4*noise1(shop+17.))*float3(1.05,.91,.7);
+-          }
+-       }
+-       // Only Wildwood classroom windows carry 512+ keys. The low keys
+-       // identify the door lights, sidelights and transoms.
+-       bool teaching=_Classroom>.5&&i.pane.x>511.5;
+-       if(teaching){
+-          // Look through a near row of notices, low cabinets and a back
+-          // wall. All three stay anchored in the room as the viewer moves.
+-          float key=floor(i.pane.x+.5)-512.;
+-          float2 deep=float2(s,h)+ray*5.4;
+-          float2 cabinet=float2(s,h)+ray*1.42;
+-          float2 notice=float2(s,h)+ray*.072;
+-          float seed=noise1(key+14.);
+-          float panel=band(deep.x*.252,.347)*smoothstep(.97,1.09,deep.y)
+-                     *(1.-smoothstep(2.11,2.26,deep.y));
+-          float3 wall=lerp(float3(.111,.102,.084),float3(.042,.071,.068),panel);
+-          wall+=float3(.05,.048,.039)*smoothstep(2.5,3.05,deep.y);
+-          wall*=.58+.42*smoothstep(-.46,.68,deep.y);
+-          float shelf=(1.-smoothstep(.85,.92,cabinet.y));
+-          float seam=band(cabinet.x*1.23,.45);
+-          float lip=1.-smoothstep(.016,.04+fwidth(cabinet.y),abs(cabinet.y-.907));
+-          float3 wood=float3(.085,.062,.042)*(.62+.38*seam);
+-          inside=lerp(wall,wood,shelf)+float3(.078,.061,.042)*lip;
+-          // Daylight on the diffuser and a quieter glow at dusk.
+-          float2 tile=float2(s,0)+float2(dot(-eye,tangent),facing)*(3.08-h)/max(.04,-eye.y);
+-          float lum=band(tile.x*.43,.234)*band(tile.y*.403,.087)
+-             *smoothstep(.09,.28,-eye.y)*(1.-smoothstep(4.4,6.8,tile.y));
+-          inside+=float3(.32,.285,.218)*lum;
+-          // A few irregular paper sheets sit above the actual horizontal
+-          // sash. Fade their small details as they approach pixel size.
+-          float station=notice.x*1.81+.8*seed+.5;
+-          float slot=floor(station);
+-          float card=noise1(slot+1.23*key);
+-          float shape=noise1(.71*slot+.251*key+42.);
+-          float tilt=noise1(1.43*slot+key);
+-          float2 sheet=float2((frac(station)-.5-.29*(shape-.5))/1.81,
+-                              notice.y-1.46-.18*tilt-.105*(seed-.5));
+-          sheet+=float2(sheet.y,-sheet.x)*(.24*shape-.12);
+-          float2 halfSize=lerp(float2(.079,.118),float2(.128,.083),step(.62,shape))*(.79+.42*tilt);
+-          float2 aa=max(.003,.66*fwidth(notice));
+-          float2 edge=1.-smoothstep(halfSize-aa,halfSize+aa,abs(sheet));
+-          float mask=edge.x*edge.y*step(.59,card)*(1.-smoothstep(.11,.35,fwidth(station)));
+-          float3 paper=lerp(float3(.265,.224,.172),float3(.159,.221,.245),smoothstep(.68,.92,card));
+-          float ink=band(sheet.y*24.+shape,.18)*(1.-smoothstep(.011,.031,aa.y));
+-          float dab=length(sheet-float2(.044*(tilt-.5),.035*(shape-.5)));
+-          paper*=1.-lerp(.26*ink,.31*(1.-smoothstep(.022,.038+aa.y,dab)),step(.53,tilt));
+-          inside=lerp(inside,paper,mask);
+-          inside*=lerp(.91,.55+.54*step(.55,seed),_Evening);
+-       }
+-       else if(_Classroom>.5) {
+-          // Wildwood entrance glass. An inner reveal and a ceiling
+-          // diffuser have independent parallax behind the actual trim.
+-          float2 hall=float2(s,h)+ray*2.48;
+-          float reveal=band(hall.x*.96,.455);
+-          float inset=smoothstep(.58,.89,hall.y)*(1.-smoothstep(2.17,2.36,hall.y));
+-          float3 lining=lerp(float3(.093,.080,.064),float3(.035,.054,.061),inset);
+-          inside=lerp(float3(.027,.031,.036),lining,reveal);
+-          float2 ceiling=float2(s,0)+float2(dot(-eye,tangent),facing)*(3.1-h)/max(.04,-eye.y);
+-          float lighting=band(ceiling.x*.42,.222)*band(ceiling.y*.423,.086)
+-              *smoothstep(.08,.22,-eye.y)*(1.-smoothstep(3.4,5.2,ceiling.y));
+-          inside+=lighting*float3(.24,.213,.172)*(.61+.39*_Evening);
+-       }
+-       if(_House>.5){
+-          // The curtains sit inside the trim, with a second layer of warm
+-          // light on the back wall. Stable pane seeds and filtered slats.
+-          float id=floor(i.pane.x);
+-          float variation=noise1(id+7.);
+-          float2 uv=float2(frac(i.pane.x),h);
+-          float2 drape=uv+ray*float2(.105,.07);
+-          float2 back=uv+ray*float2(1.84,1.27);
+-          float drawn=smoothstep(.295,.348,abs(drape.x-.5)+.11*variation);
+-          float folds=.67+.22*sin(drape.x*93.)+.08*cos(drape.x*54.);
+-          float light=step(.34,noise1(id+13.))*_Evening;
+-          float3 warm=float3(.98,.54,.21);
+-          float glow=1.-smoothstep(.08,.82,length(back-float2(.23+variation*.36,.64)));
+-          inside=float3(.013,.021,.028)+(.06+.49*glow)*warm*light;
+-          inside+=.016*band(back.x*.56,.327);
+-          float3 cloth=lerp(float3(.063,.063,.058),warm*.59,light)*folds;
+-          inside=lerp(inside,cloth,drawn);
+-          float blinds=smoothstep(.94-.37*variation,.96-.37*variation,drape.y);
+-          float slats=band(drape.y*39.,.21)*(1.-smoothstep(.008,.036,fwidth(drape.y)));
+-          inside=lerp(inside,(.064+.035*slats)*float3(1.,.97,.87)+.2*warm*light,blinds);
+-          inside*=.68+.32*smoothstep(.01,.066,min(uv.x,1.-uv.x));
+-       }
+-       // Fixed sky selected by the weather preset. No live probe, screen
+-       // readback or time-varying exposure for this reflection.
+-       float3 dir=float3(.423*R.x+.906*R.z,max(.035,R.y),.423*R.z-.906*R.x);
+-       float3 sky=SAMPLE_TEXTURECUBE_LOD(_SkyLayer,sampler_SkyLayer,normalize(dir),3.).rgb;
+-       sky=lerp(float3(.3,.43,.52),sky/(.6+sky),.58);
+-       sky=lerp(sky,float3(.37,.39,.42),_Grey*.58);
+-       float a=atan2(R.x,R.z)*22.;
+-       float crown=.051+.029*sin(a)+.026*cos(1.91*a)+.018*sin(5.57*a);
+-       float3 env=lerp(float3(.049,.066,.062),sky,smoothstep(crown-.025,crown+.024,R.y));
+-       env=lerp(env,float3(.104,.108,.115),1.-smoothstep(-.11,-.037,R.y));
+-       float fresnel=.275+.57*pow(1.-facing,3.);
+-       // Residential pane keys 256..506. Modulate the interior behind
+-       // a continuous street reflection. Keep sight lines fixed to the
+-       // facade as the player walks, with separate shade and drape depths.
+-       if(_House>.5 && i.pane.x>=256. && i.pane.x<507.){
+-          float key=floor(i.pane.x);
+-          float seed=noise1(key+31.);
+-          float tilt=noise1(key+63.);
+-          float2 pane=float2(frac(i.pane.x),h);
+-          float2 closeUV=pane+ray*float2(.055,.071);
+-          float2 curtain=pane+ray*float2(.14,.19);
+-          float gauze=smoothstep(.25,.63,tilt);
+-          float track=abs(curtain.x-(.47+.14*seed));
+-          float drapeEdge=lerp(.10,.49,seed);
+-          float pulled=smoothstep(drapeEdge-.015,drapeEdge+.015,track);
+-          float fade=1.-smoothstep(.009,.043,fwidth(curtain.x));
+-          float pleat=.81+fade*(.146*cos(curtain.x*92.)+.064*sin(curtain.x*41.));
+-          float3 cloth=lerp(float3(.113,.099,.08),float3(.131,.142,.138),tilt);
+-          cloth*=pleat*(.7+.43*smoothstep(.03,.92,curtain.y));
+-          float3 lampTone=float3(.46,.254,.108)*_Evening*step(.35,noise1(key+13.));
+-          inside=lerp(inside,cloth+lampTone,saturate(pulled+.18*gauze)*.91);
+-          float roll=lerp(.16,1.08,noise1(key+73.));
+-          float hem=smoothstep(roll-.008,roll+.008,closeUV.y);
+-          float louver=band(closeUV.y*32.,.27)*(1.-smoothstep(.008,.033,fwidth(closeUV.y)));
+-          inside=lerp(inside,(.098+.046*louver)*float3(1.,.967,.88)+lampTone*.71,hem*.88);
+-          float3 highSky=lerp(float3(.165,.209,.223),sky,.5);
+-          float canopy=.058+.042*sin(s*.31+R.x*2.)+.038*cos(s*.94+R.z);
+-          float3 street=lerp(float3(.049,.068,.056),highSky,smoothstep(canopy-.115,canopy+.133,R.y));
+-          env=lerp(street,env,.18);
+-          fresnel=.248+.60*pow(1.-saturate(facing),3.);
+-       }
+-       // A negative coordinate marks Town Hall's inset glazing. Vertical
+-       // rails are physical geometry. The glass looks into a dimmer room
+-       // with fabric blinds and a second plane behind the sash.
+-       if(i.pane.x < -1900. && _House<.5 && _Classroom<.5){
+-          float along=i.pane.x+2048.;
+-          float2 recess=float2(along,h)+ray*.38;
+-          float2 deep=float2(along,h)+ray*3.6;
+-          float bay=noise1(floor((along+32.)*.72));
+-          float drawn=smoothstep(9.7,10.,recess.y+bay*1.87)*step(.38,bay);
+-          float linen=.72+.16*cos(recess.x*15.7)+.08*cos(recess.x*23.5);
+-          float dusk=lerp(.12,.8,_Evening);
+-          float shaft=band(deep.x*.315,.14)*smoothstep(7.,8.,deep.y);
+-          inside=float3(.012,.017,.019)+float3(.16,.098,.033)*shaft*dusk;
+-          inside=lerp(inside,linen*float3(.19,.16,.119),drawn*.67);
+-          float dust=.97+.03*noise1(floor(along*3.)+floor(h*2.)*11.);
+-          env*=float3(.66,.73,.79)*dust;
+-          fresnel=.21+.45*pow(1.-facing,2.);
+-       }
+-       if(_Classroom>.5){
+-          // Replace the schematic tree peaks with a soft skyline. Keep
+-          // the shared HDR sky, haze, rain and time-of-day controls.
+-          float skylineHeight=.029+.017*sin(.38*s+R.z)+.014*cos(.76*s+R.x);
+-          float3 ground=lerp(float3(.107,.109,.11),float3(.071,.091,.078),
+-             smoothstep(-.21,-.045,R.y));
+-          float3 cloud=lerp(float3(.172,.201,.23),sky,.57);
+-          env=lerp(ground,cloud,smoothstep(skylineHeight-.10,skylineHeight+.138,R.y));
+-          fresnel=.295+.525*pow(1.-saturate(facing),3.);
+-       }
+-       if(store){
+-          float2 opposite=float2(dot(R,tangent),R.y)*20./facing;
+-          float brick=band((s+opposite.x)*.301,.195)*band((h+opposite.y)*.293,.328);
+-          float edge=1.-smoothstep(8.,10.,h+opposite.y);
+-          float3 across=lerp(float3(.216,.136,.091),float3(.089,.126,.152),brick);
+-          env=lerp(env,across,edge*.63*smoothstep(.15,1.89,h+opposite.y));
+-          fresnel=.32+.51*pow(1.-facing,2.);
+-       }
+-       // At night only warm lamp-lit parts of a room keep their brightness.
+-       float gain=lerp(1.,.08,_ValleyClimate.x);
+-       float evening=_AmherstCycle>.5?saturate(_ValleyClimate.x+_ValleyClimate.y*.5):_Evening;
+-       float warmLit=_Evening*saturate((inside.r-inside.b-.03)*7.);
+-       inside*=lerp(gain,.75,warmLit);
+-       float shopping=shopOpen*_Evening*saturate(max(_ValleyClimate.x,_ValleyClimate.y*.8));
+-       inside=lerp(inside,shopRoom,shopping);
+-       fresnel=lerp(fresnel,.1,shopping);
+-       float3 color=inside*(1.-fresnel)+env*gain*fresnel*(1.-evening*.43-_Grey*.14);
+-       color*=.89+.12*noise1(floor(i.pane.x+(_Classroom>.5 ? .5 : 0.)));
+-       color=lerp(color,float3(.283,.32,.35)*gain,1.-exp(-dist*lerp(.00076,.0083,_Mist)));
+-       return float4(color,1);
+-    }
+-    ENDHLSL
+-   }
+- }
+-}
+diff --git a/Assets/Resources/MarketGlass.shader.meta b/Assets/Resources/MarketGlass.shader.meta
+deleted file mode 100644
+index ba002bf..0000000
+--- a/Assets/Resources/MarketGlass.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 7d24bbf0ef03d491e8520534e7d1e971
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Phone14Glass.shader b/Assets/Resources/Phone14Glass.shader
+deleted file mode 100644
+index 3f6ac51..0000000
+--- a/Assets/Resources/Phone14Glass.shader
++++ /dev/null
+@@ -1,43 +0,0 @@
+-Shader "Amherst/Phone14Glass" {
+- // Car panes seen from the seats: a faint tint, the coloured band at the top of the windscreen, a little
+- // reflection at a flat angle. Colour and strength of each kind of pane stand in the car's own table.
+- Properties { _Colours("Colours",2D)="black"{} }
+- SubShader {
+-  Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent-14" "RenderType"="Transparent" }
+-  Pass {
+-   Name "Forward"
+-   Tags { "LightMode"="UniversalForwardOnly" }
+-   ZWrite Off ZTest LEqual Cull Off
+-   Blend SrcAlpha OneMinusSrcAlpha
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   TEXTURE2D(_Colours);
+-   SAMPLER(sampler_Colours);
+-   float4 _ValleyClimate;
+-   struct A{float3 p:POSITION;float3 n:NORMAL;float2 uv:TEXCOORD0;};
+-   struct V{float4 pos:SV_POSITION;float3 toEye:TEXCOORD0;float3 normal:TEXCOORD1;float2 uv:TEXCOORD2;};
+-   V Vert(A p){
+-     V o;
+-     float3 world=TransformObjectToWorld(p.p);
+-     o.pos=TransformWorldToHClip(world);
+-     o.toEye=_WorldSpaceCameraPos-world;
+-     o.normal=TransformObjectToWorldNormal(p.n);
+-     o.uv=p.uv;
+-     return o;
+-   }
+-   float4 Frag(V i):SV_Target {
+-     float gain=lerp(1.,.07,_ValleyClimate.x);
+-     float4 pane=SAMPLE_TEXTURE2D_LOD(_Colours,sampler_Colours,i.uv,0);
+-     float flat=pow(1.-saturate(abs(dot(normalize(i.toEye),normalize(i.normal)))),4.);
+-     float shine=.22*flat;
+-     float alpha=saturate(pane.a+shine);
+-     float3 color=(pane.rgb*pane.a+float3(.26,.31,.35)*shine)/max(.001,alpha);
+-     return float4(color*gain,alpha);
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/Phone14Glass.shader.meta b/Assets/Resources/Phone14Glass.shader.meta
+deleted file mode 100644
+index cce0f55..0000000
+--- a/Assets/Resources/Phone14Glass.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 3773f96fe53ff47ab8d0d1b9af880a29
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/ShelterPane.shader b/Assets/Resources/ShelterPane.shader
+deleted file mode 100644
+index 5b0b7bf..0000000
+--- a/Assets/Resources/ShelterPane.shader
++++ /dev/null
+@@ -1,49 +0,0 @@
+-Shader "Amherst/ShelterPane" {
+- Properties {
+-   _SkyLayer("Sky",Cube)="grey"{}
+-   _Grey("Clouds",float)=0
+-   _Evening("Evening",float)=0
+- }
+- SubShader {
+-   Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" }
+-   Pass {
+-    Name "Forward"
+-    Tags { "LightMode"="UniversalForwardOnly" }
+-    Blend SrcAlpha OneMinusSrcAlpha
+-    ZWrite Off ZTest LEqual Cull Off
+-    HLSLPROGRAM
+-    #pragma target 4.5
+-    #pragma vertex Vert
+-    #pragma fragment Frag
+-    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-    TEXTURECUBE(_SkyLayer);
+-    SAMPLER(sampler_SkyLayer);
+-    CBUFFER_START(UnityPerMaterial) float _Grey,_Evening; CBUFFER_END
+-    float4 _ValleyClimate;float _AmherstCycle;
+-    struct V {float4 pos:SV_POSITION;float3 world:TEXCOORD0;float3 n:TEXCOORD1;float2 pane:TEXCOORD2;};
+-    V Vert(float3 p:POSITION,float3 n:NORMAL,float2 uv:TEXCOORD0){
+-       V o;o.pos=TransformObjectToHClip(p);o.world=p;o.n=n;o.pane=uv;return o;
+-    }
+-    float4 Frag(V i):SV_Target {
+-       float3 N=normalize(i.n),E=normalize(_WorldSpaceCameraPos-i.world);
+-       float3 R=reflect(-E,N);
+-       float3 dir=float3(.423*R.x+.906*R.z,max(.035,R.y),.423*R.z-.906*R.x);
+-       float3 sky=SAMPLE_TEXTURECUBE_LOD(_SkyLayer,sampler_SkyLayer,normalize(dir),2.4).rgb;
+-       sky=lerp(sky/(.7+sky),float3(.38,.43,.45),.26+_Grey*.35);
+-       float3 tint=lerp(float3(.045,.103,.105),sky,smoothstep(.005,.26,R.y));
+-       float2 uv=i.pane*20.;
+-       float blur=max(.014,length(fwidth(uv))*.52);
+-       float y=i.pane.y;
+-       float radius=.095+.21*smoothstep(1.67,1.34,y);
+-       float dots=1.-smoothstep(radius-blur,radius+blur,length(frac(uv)-.5));
+-       dots=lerp(dots,3.14159*radius*radius,smoothstep(.24,.54,blur));
+-       dots*=smoothstep(1.06,1.11,y)*(1.-smoothstep(1.51,1.72,y));
+-       float grazing=pow(1.-saturate(abs(dot(E,N))),3.);
+-       float3 c=lerp(tint,float3(.63,.69,.67),dots*.77);
+-       float evening=_AmherstCycle>.5?saturate(_ValleyClimate.x+_ValleyClimate.y*.5):_Evening;
+-       return float4(c*(1.-.56*evening)*lerp(1.,.09,_ValleyClimate.x),saturate(.245+.43*grazing+.44*dots));
+-    }
+-    ENDHLSL
+-   }
+- }
+-}
+diff --git a/Assets/Resources/ShelterPane.shader.meta b/Assets/Resources/ShelterPane.shader.meta
+deleted file mode 100644
+index e146b43..0000000
+--- a/Assets/Resources/ShelterPane.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 0f9a2efee28384ff7b6acba009bec709
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/ValleyDrive.graphicsstate b/Assets/Resources/ValleyDrive.graphicsstate
+index 7169e51..572d5ba 100644
+--- a/Assets/Resources/ValleyDrive.graphicsstate
++++ b/Assets/Resources/ValleyDrive.graphicsstate
+@@ -1330,41 +1330,6 @@
+                 "graphicsStateInfoSet": []
+             }
+         },
+-        {
+-            "first": {
+-                "serializedVersion": "2",
+-                "Hash": "985450a365ad8fb4fe8150f88ff0c3d1"
+-            },
+-            "second": {
+-                "shaderName": "Amherst/ShopWindows",
+-                "shaderAssetGUID": "7d24bbf0ef03d491e8520534e7d1e971",
+-                "shaderAssetLocalIdentifierInFile": 4800000,
+-                "keywordNames": "",
+-                "subShaderIndex": 0,
+-                "passIndex": 0,
+-                "graphicsStateInfoSet": [
+-                    {
+-                        "vertexLayout": 3633328445689846823,
+-                        "renderPass": 7562088926169900260,
+-                        "renderState": 15649462741326987297,
+-                        "subPassIndex": -1,
+-                        "topology": 0,
+-                        "forceCullMode": -1,
+-                        "shadingRateCombinerPrimitive": 0,
+-                        "shadingRateCombinerFragment": 0,
+-                        "baseShadingRate": 0,
+-                        "depthBias": 0.0,
+-                        "slopeDepthBias": 0.0,
+-                        "userBackface": false,
+-                        "appBackface": false,
+-                        "wireframe": false,
+-                        "invertProjectionMatrix": true,
+-                        "unfilterableTextureBindings": 0,
+-                        "nonfilteringSamplerBindings": 0
+-                    }
+-                ]
+-            }
+-        },
+         {
+             "first": {
+                 "serializedVersion": "2",
+@@ -2014,60 +1979,6 @@
+                 ]
+             }
+         },
+-        {
+-            "first": {
+-                "serializedVersion": "2",
+-                "Hash": "2db740ab96dcfdd13776c383729862fe"
+-            },
+-            "second": {
+-                "shaderName": "Amherst/AutoGlass",
+-                "shaderAssetGUID": "39ff6ee946efd4134b7fa503ba58c288",
+-                "shaderAssetLocalIdentifierInFile": 4800000,
+-                "keywordNames": "INSTANCING_ON",
+-                "subShaderIndex": 0,
+-                "passIndex": 0,
+-                "graphicsStateInfoSet": [
+-                    {
+-                        "vertexLayout": 2678698996222534488,
+-                        "renderPass": 7562088926169900260,
+-                        "renderState": 15155922576437154043,
+-                        "subPassIndex": -1,
+-                        "topology": 0,
+-                        "forceCullMode": -1,
+-                        "shadingRateCombinerPrimitive": 0,
+-                        "shadingRateCombinerFragment": 0,
+-                        "baseShadingRate": 0,
+-                        "depthBias": 0.0,
+-                        "slopeDepthBias": 0.0,
+-                        "userBackface": false,
+-                        "appBackface": false,
+-                        "wireframe": false,
+-                        "invertProjectionMatrix": true,
+-                        "unfilterableTextureBindings": 0,
+-                        "nonfilteringSamplerBindings": 0
+-                    },
+-                    {
+-                        "vertexLayout": 3633328445689846823,
+-                        "renderPass": 7562088926169900260,
+-                        "renderState": 15155922576437154043,
+-                        "subPassIndex": -1,
+-                        "topology": 0,
+-                        "forceCullMode": -1,
+-                        "shadingRateCombinerPrimitive": 0,
+-                        "shadingRateCombinerFragment": 0,
+-                        "baseShadingRate": 0,
+-                        "depthBias": 0.0,
+-                        "slopeDepthBias": 0.0,
+-                        "userBackface": false,
+-                        "appBackface": false,
+-                        "wireframe": false,
+-                        "invertProjectionMatrix": true,
+-                        "unfilterableTextureBindings": 0,
+-                        "nonfilteringSamplerBindings": 0
+-                    }
+-                ]
+-            }
+-        },
+         {
+             "first": {
+                 "serializedVersion": "2",
