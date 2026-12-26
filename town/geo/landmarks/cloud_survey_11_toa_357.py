@@ -108,21 +108,22 @@ def draw(mesh, record, lod, pieces):
     for a,b in ((y0,ridge_y),(ridge_y,y1)):
         mesh.poly([(x,y,west_height(y)) for x,y in
                    ((x0,a),(x1,a),(x1,b),(x0,b))], "roof_asphalt", ROOF)
-    facade(mesh,(x0,y0),(x1,y0),west_height(y0),west_height(y0),lod,
+    facade(mesh,(x0,y0),(.31,y0),west_height(y0),west_height(y0),lod,
            (window(3.3,1.65),window(8.0,1.55),window(12.2,1.25)))
     facade(mesh,(x1,y1),(x0,y1),west_height(y1),west_height(y1),lod,
            (door(7.8,-.65),window(10.5,1.25),window(14.4,1.65)))
-    # Only the southern roof plane crosses the short connection.
-    mesh.poly([(x,y,west_height(y)) for x,y in
-               ((x1,y0),(.31,y0),(.31,1.96),(x1,1.96))], "roof_asphalt", ROOF)
-    facade(mesh,(x1,y0),(.31,y0),west_height(y0),west_height(y0),lod)
-    facade(mesh,(.31,1.96),(x1,1.96),west_height(1.96),west_height(1.96),lod)
-    for x, direction in ((x0,-1),(x1,1)):
-        for a,b in ((y0,ridge_y),(ridge_y,y1)):
-            if direction < 0:
-                a,b = b,a
-            facade(mesh,(x,a),(x,b),west_height(a),west_height(b),lod,
-                   (window(abs(b-a)/2,1.4),) if direction < 0 else ())
+    # The neck continues both planes only as far as the recessed return.
+    return_y = 1.96
+    for a,b in ((y0,ridge_y),(ridge_y,return_y)):
+        mesh.poly([(x,y,west_height(y)) for x,y in
+                   ((x1,a),(.31,a),(.31,b),(x1,b))], "roof_asphalt", ROOF)
+    facade(mesh,(.31,return_y),(x1,return_y),west_height(return_y),
+           west_height(return_y),lod)
+    facade(mesh,(x1,return_y),(x1,y1),west_height(return_y),
+           west_height(y1),lod)
+    for a,b in ((y1,ridge_y),(ridge_y,y0)):
+        facade(mesh,(x0,a),(x0,b),west_height(a),west_height(b),lod,
+               (window(abs(b-a)/2,1.4),))
 
 
 draw.angle = -8.9
