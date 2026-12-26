@@ -3,7 +3,7 @@
 File: 'C18G', length of a JSON text and the text (palette, paints, one entry per car), then per car and level the meshes shell, glass and wheel:
 corners, indices in the paint, indices in the trim, lowest corner and size of the box (6 floats), positions 3 x uint16, normals 2 x int16 (octahedral), place in the texture 2 x uint16, then uint16 indices.
 Our own cars take every colour from the palette and have no trim. A ready-made car (ready/ready.py) has its paint in the palette's first cell; its trim, wheels and lamps are on the
-texture sheet Cars18/sheet.bytes: 'C18T', width, height, mip levels, then BC7 colour, at half the size BC7 surface (metal, shade, -, smoothness), and at a quarter of the size BC1 lights and BC1 brakes.
+texture sheet Cars18/sheet.bytes: 'C18T', width, height, mip levels, then BC1 colour (looks the same as BC7 at half the bytes), at half the size BC7 surface (metal, shade, -, smoothness), and at a quarter of the size BC1 lights and BC1 brakes.
 Game space: x right, y up, z ahead; the middle of the body's length at z = 0. In the near shell and glass the triangles stand in the order body, then each piece (doors, steering wheel), so that a piece can be drawn by itself."""
 import sys, os, json, struct
 import numpy as np
@@ -56,7 +56,7 @@ def sheet(folder, dst):
             q = pic.resize((max(1, w >> k), max(1, h >> k)), Image.BOX) if k else pic; q = np.asarray(q.convert('RGBA') if q.mode != 'RGBA' else q); H, W = q.shape[:2]; q = np.pad(q, ((0, -H % 4), (0, -W % 4), (0, 0)), 'edge'); b += f(q)
         return b
     bc7 = lambda q: etcpak.compress_bc7(q.tobytes(), q.shape[1], q.shape[0], None); bc1 = lambda q: etcpak.compress_bc1(q.tobytes(), q.shape[1], q.shape[0]); small = max(1, mips - 2)
-    out = b'C18T' + struct.pack('<iii', w, h, mips) + chain(im['color'], bc7, mips, w, h) + chain(Image.fromarray(x, 'RGBA').resize((w // 2, h // 2), Image.BOX), bc7, mips - 1, w // 2, h // 2) + b''.join(chain(im[k], bc1, small, w // 4, h // 4) for k in ('lights', 'brakes')); open(dst, 'wb').write(out); print('sheet', w, 'x', h, mips, 'levels', round(len(out) / 1e6, 2), 'MB')
+    out = b'C18T' + struct.pack('<iii', w, h, mips) + chain(im['color'], bc1, mips, w, h) + chain(Image.fromarray(x, 'RGBA').resize((w // 2, h // 2), Image.BOX), bc7, mips - 1, w // 2, h // 2) + b''.join(chain(im[k], bc1, small, w // 4, h // 4) for k in ('lights', 'brakes')); open(dst, 'wb').write(out); print('sheet', w, 'x', h, mips, 'levels', round(len(out) / 1e6, 2), 'MB')
 def main(dst, src, made_ready):
     cells, look = {}, []; body = []; blob = b''; own = []
     def cell(slot, color, lamp, name):
