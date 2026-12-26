@@ -29,3 +29,5 @@ townbus,0,0.0001
 townbus,1,0.0005
 schoolbus,0,0.0002
 schoolbus,1,0.0008
+sedan3,0,0.1074
+sedan3,1,0.2036
