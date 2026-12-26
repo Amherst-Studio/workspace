@@ -4,7 +4,8 @@ FOUND  Map label and https://stores.staples.com/ma/hadley support the shop.
 White roof, west parking, south truck apron in the 2025 aerial
 https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer
 INFERRED  Customer front on edge 3, loading on edge 6.
-MADE UP  All elevations, lettering size and position, colours, door and dock details.
+FOUND  Local store cover shows white letters, red ribs, light stone and central sliders.
+MADE UP  Other elevations, lettering scale, side doors and dock details.
 """
 import math
 import os
@@ -18,8 +19,8 @@ NAME = 'codex_store'
 IDS = ['ma-114079_901680']
 from letters import sign
 
-TAN = '#c9b99e'
-RED = '#a72e30'
+TAN = '#a5a096'
+RED = '#be2834'
 FRAME = '#525457'
 
 
@@ -30,27 +31,28 @@ def draw(m, b, lod, pieces):
             x = length/2
             ops = []
             if i == 3:
-                for dx in (-5.96, -2.1, 2.1, 5.96):
-                    if abs(dx) < 3:
-                        ops.extend([W(x+dx, 2.2, .1, 2.2, door=True, leaf=FRAME),
-                                    W(x+dx, 2.2, 2.35, 3.55, bars=(1, 0), head=None, sill=False)])
-                    else:
-                        ops.append(W(x+dx, 4.45, .36, 3.55, bars=(3, 1), frame=FRAME,
-                                     sill=False, head=None))
-            elif i in (1, 5):
-                ops = [W(c, 3.3, .73, 3.45, bars=(2, 1), head=None, frame=FRAME)
-                       for c in bays(length, 3, .6)]
+                ops = [W(x, 2.1, .1, 2.2, door=True, leaf='#c8c8c5'),
+                       W(x, 2.1, 2.33, 3.42, bars=(1, 0), head=None, sill=False)]
+                for dx in (-1, 1):
+                    ops.append(W(x+dx*1.64, .98, .12, 3.42, bars=(0, 1), head=None, sill=False))
+                    ops.append(W(x+dx*4.64, 4.77, .91, 3.42, bars=(3, 0), frame='#623e3a',
+                                 head=None, sill=False))
             elif i in (0, 6, 9, 10):
                 ops = [W(3, 1.1, .12, 2.22, door=True, leaf=FRAME)]
             wall(f, length, -1.2, 6.65, shade(TAN, .98+.015*(i%3)), ops, lod, 'block')
             if i == 3:
-                bx(f, .1, length-.1, 0, .22, 3.88, 6.51, '#e0d6c3', 'stucco')
-                bx(f, .2, length-.2, 0, 1.38, 3.6, 3.87, RED, 'metal_panel')
-                sign(f, 'STAPLES', x, -.25, 4.38, 1.56, color=RED, lod=lod)
+                for t in (1, length-1):
+                    bx(f, t-.78, t+.78, 0, .59, -.48, 7.41, '#dfd6d4', 'stone')
+                bx(f, 1.78, length-1.78, 0, .43, 3.45, 7.28, '#d4d0d0', 'metal_panel')
+                bx(f, 2, length-2, .43, .5, 3.72, 7.07, RED, 'metal_panel')
                 if not lod:
-                    for j in (-4, -1, 1, 4):
-                        f.tube((x+j, -1.65, -.3), (x+j, -1.65, .92), .1, n=8,
-                               color='#bf943e', slot='metal')
+                    for j in range(1, 16):
+                        z = 3.72+.204*j
+                        bx(f, 2, length-2, .5, .53, z, z+.027, '#79282b', 'metal_panel', 'blr')
+                sign(f, 'STAPLES', x, -.58, 4.61, 1.56, color='#eeeae6', lod=lod)
+            if i in (1, 5):
+                bx(f, 0, length, 0, .11, 3.44, 6.42, RED, 'metal_panel', 'blr')
+                bx(f, 0, length, 0, .14, 3.28, 3.44, '#cecac1', 'metal_panel', 'blr')
             if i == 6:
                 for c in (25, 30):
                     bx(f, c-1.74, c+1.74, 0, .16, .1, 4.22, '#383735', 'metal')
@@ -63,7 +65,7 @@ def draw(m, b, lod, pieces):
                 bx(f, 22, 33, 0, 1.42, 4.32, 4.54, FRAME, 'metal')
             if lod:
                 return
-            if length > 12 and i != 3:
+            if length > 12 and i not in (1, 3, 5):
                 for c in bays(length, round(length/7)):
                     if i == 6 and c > 20:
                         continue
