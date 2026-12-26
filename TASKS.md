@@ -14,7 +14,6 @@ Status is one of `Todo`, `In progress`, `Blocked`, `Review` or `Done`. List exac
 
 | Task | Assigned Agent | Locked Files | Status |
 | --- | --- | --- | --- |
-| Glass shops | Codex | town/urp/codex/fix-glass-shops.patch, town/urp/codex/REPORT-fix-glass-shops.md | Active |
 
 ## Grok-Build
 
