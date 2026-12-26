@@ -362,7 +362,7 @@ def row(m, lod, P):
         slab(m, [(xf, cy+h, ze+up), (xf, cy, gz+up), (xt, cy, gz+up), (xv, cy+h, ze+up)], C['roof'], lod, edge=C['trim'])
         if not lod:
             for e in (-h, h):
-                beam(m, (xf+.03, cy+e, ze-.06), (xf+.03, cy, gz-.06), .06, .2, C['trim'])
+                beam(m, (xf+.01, cy+e, ze-.06), (xf+.01, cy, gz-.06), .06, .2, C['trim'])
     if lod:
         for x, y, top in P['chimneys']:
             m.box(x-.55, x+.55, y-.38, y+.38, Z(x+.55)-.1, top, 'clapboard', C['wall'], 'd')
@@ -496,7 +496,7 @@ def garage(m, lod, G, C):
         F = wall(g, p0, p1, gr-.6, T, C, lod, wins=wins, k=3+end)
         done(g, F)
         if not lod:
-            x_ = x-.27 if end == 0 else x+.27
+            x_ = x-.285 if end == 0 else x+.285
             for t, z in ((-.3, zf-(zr-zf)/rt*.3), (D+.3, zb-(zr-zb)/(D-rt)*.3)):
                 beam(g, (x_, t, z-.04), (x_, rt, zr-.04), .07, .17, C['trim'])
             for t, z in ((0, zf), (D, zb)):
@@ -560,7 +560,7 @@ def end_piece(m, lod, C, x, y, xr, zr, ze, g, bay=None):
         o = e+(.28 if e > xr else -.28)
         roof4(m, [(o, ya, Z(o, e)), (o, yb+s*.3, Z(o, e)), (xr, yb+s*.3, zr), (xr, ya, zr)], C, lod)
         if not lod:
-            beam(m, (o, yb+s*.27, Z(o, e)-.07), (xr, yb+s*.27, zr-.07), .07, .17, C['trim'])
+            beam(m, (o, yb+s*.285, Z(o, e)-.07), (xr, yb+s*.285, zr-.07), .07, .17, C['trim'])
     if bay:
         b0, b1, d = bay; yc = yb+s*d; z1, z0 = ze+.62, ze+.12
         p0, p1 = ((b1, yc), (b0, yc)) if s > 0 else ((b0, yc), (b1, yc))
