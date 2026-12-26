@@ -24,7 +24,7 @@ Only Hadley is sorted. Amherst, protected records and buildings with a model of 
 | Really a house, shop or school | the rest | 593 |
 | Total | 340 farm buildings | 866 |
 
-The order spoke of about 980 long buildings; 866 have no model of their own and are not protected.
+The order for this work spoke of about 980 long buildings; 866 have no model of their own and are not protected.
 
 ## How often the sorter is wrong
 
@@ -36,7 +36,7 @@ Checked by eye against the 2023 public aerials of MassGIS (looked at only, no pi
 
 ## Where each thing comes from
 
-**Measured** (outlines, `records/hadley-heights.json`, `records/roofs.json`): outline, length, eaves, ridge, roof kind and its parts, ground height along every wall, distance to the street and to neighbours. Two single slopes that lean together are read as one gable measured in halves (four buildings, seen on the aerial).
+**Measured** (outlines, `records/hadley-heights.json`, `records/roofs.json`): outline, length, eaves, ridge, roof kind and its parts, ground height along every wall, distance to the street and to neighbours. Two single slopes that lean together are read as one gable measured in halves (five buildings, seen on the aerial).
 
 **Read** (text only):
 - [Connecticut barns, survey entry 4492](https://connecticutbarns.org/find/details/id-4492) and [entry 21137](https://connecticutbarns.org/find/details/id-21137): long, low, windowless; frames every 15 feet; every second board hinged at the top and tilted out at the foot by one long cleat, or hinged at the side; less often horizontal boards hinged at their upper edge; one or two pairs of hinged doors in the gable ends; gable roof; concrete piers.
@@ -44,19 +44,33 @@ Checked by eye against the 2023 public aerials of MassGIS (looked at only, no pi
 
 **Inferred**: roof colours from what the aerials show in general (white and grey metal, dark shingles, green, a few rusty). The open side of an equipment shed faces the other buildings of the farm. Greenhouses wider than 12.5 m have several arches. Barns with a pitch under 26° are drawn as steel or post-frame halls, some with the open curtain sides of a cow barn. Storage rows closer than 130 m, and greenhouses closer than 45 m, belong together and share colours.
 
-**Invented**, from a fixed seed per id: wall colour (weathered grey and brown, some dark red), which way the boards hinge, how many bays stand open, door pattern, a door ajar, missing boards, replaced or rusty roof sheets, ridge ventilator, the lean-to on about one shed in ten, hatches, curtains, light strips. Weathered grey and dark red come from the order; the pages above do not name colours.
+**Invented**, from a fixed seed per id: wall colour (weathered grey and brown, dark red on 44 of the 181 tobacco sheds), which way the boards hinge, how many bays stand open, door pattern, a door ajar, missing boards, replaced or rusty roof sheets, ridge ventilator, the lean-to on 23 of the 181 tobacco sheds, hatches, curtains, light strips. Weathered grey and dark red come from the order; the pages above do not name colours.
 
 Neighbours of one kind within 260 m avoid sharing a wall colour or a roof while there is a choice. No windows, porches, chimneys, condensers, meters or gutters on any of them.
 
 ## Results
 
-The full comparison is being computed and follows in the next commit.
+All 12,034 buildings were compiled twice, from `main` and from this branch, and every array in the files compared byte by byte. **340 differ, and they are exactly the 340 farm buildings. No ordinary house changed.**
+
+| Triangles of the 340 (median) | Before | After |
+| --- | --- | --- |
+| Near shell | 705 | 534 |
+| Near, with kit pieces | 5,539 | 534 |
+| Far shell | 108 | 38 |
+
+Without kit pieces, 88 of them have a heavier near shell than before and 26 a heavier far shell, mostly greenhouses and barns of several parts. The whole compile takes 15 minutes on four cores, as before.
+
+- `cloud/houses_gate.sh`: 260 shells, 0 failed; scan match of the 200 houses unchanged, one farm building 5 points better, none worse.
+- `test_roofs.py` and `test_walls.py`: 0 failed. `cloud/check.sh`: READY.
+- `lib/check.py`: all 340 pass. Over the whole town 52 shells fail, the same 52 as on `main`.
+
+Pictures: `town/review/houses/farms-eye.jpg` (14 m or more away), `farms-road.jpg` (eye height, far enough back to see the whole building) and `farms-above.jpg`, each with 24 buildings before and after. They were drawn at random with a fixed seed, leaving out 60 looked at while working; two of the 24 (toa-4601, ma-112341_906391) had been seen in an earlier trial. Nothing was changed after looking at them.
 
 ## Open
 
 - Barns with a house style in the record stay houses (see the second check). Buildings under 200 m² or shorter than 25 m are mostly left alone, because many of them are houses.
 - Silos are drawn only where the record has a round outline of its own. Those beside ma-111099_904418 and the dairy farms, seen on the aerial, have none and are missing.
 - ma-109308_894235, a range of about 155 by 102 m, is called a barn but is a range of glasshouses.
-- A 47 by 20 m barn in the records was gone on the 2023 aerial. It should be found again and taken out by whoever keeps the records.
+- ma-113379_898299, a building of 47 by 20 m in the records, was gone on the 2023 aerial. The laser scan shows only ground there too. Whoever keeps the records should take it out; it is still drawn as before.
 - Solar panels on some barn roofs are not drawn.
 - Not looked at inside the game: the pictures come from `cloud/houses_render.py`, which copies the game's light and materials.
