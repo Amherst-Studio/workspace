@@ -305,7 +305,7 @@ def draw(m,b,lod,pieces):
         bx(f,Xe(1.2)+1.0,Xe(1.2)+1.4,0,.14,.9,1.5,'#a8abab','metal')                # meter
     wallface(m,(U1,VS),(U1,VE),prof,lod,ops,extra=hood)
     roofs(m,lod);solar(m,lod);porch(m,lod);west_things(m,lod)
-    lamp_post(m,-3.0,-13.7,.0001 if lod else -.45,lod);lamp_post(m,-15.0,-11.6,.45,lod)
+    lamp_post(m,1.1,-13.7,.0001 if lod else -.45,lod);lamp_post(m,-15.0,-11.6,.45,lod)
     if lod:return
     # steps and pads at the north doors
     for u in (Rb-6.1,Rb+10.4):
