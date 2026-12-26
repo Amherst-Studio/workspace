@@ -9,7 +9,7 @@ from meshoptimizer.simplifier import lib
 _u, _f, _n = ctypes.POINTER(ctypes.c_uint), ctypes.POINTER(ctypes.c_float), ctypes.c_size_t
 lib.meshopt_simplifyWithAttributes.argtypes = [_u, _u, _n, _f, _n, _n, _f, _n, _f, _n, ctypes.POINTER(ctypes.c_ubyte), _n, ctypes.c_float, ctypes.c_uint, _f]; lib.meshopt_simplifyWithAttributes.restype = _n
 AIM = dict(middle=(3600, 420, 220, 210), far=(1300, 0, 80, 0))                                     # triangles: outside, cabin, glass, one wheel
-def thin(P, N, U, G, aim, rough=False):
+def thin(P, N, U, G, aim, rough=False, most=.06):
     """-> triangles as (corner positions, normals, places, group)."""
     if not len(P): return P, N, U, G
     n = len(P); V = np.c_[P.reshape(-1, 3), N.reshape(-1, 3), U.reshape(-1, 2), np.repeat(G, 3)]; K = np.round(V / np.array([.001] * 3 + [.6 if rough else .02] * 3 + [.0002] * 2 + [1])).astype(np.int64)
@@ -18,8 +18,9 @@ def thin(P, N, U, G, aim, rough=False):
     if len(ids) > aim * 3:
         out = np.zeros_like(ids); at_ = np.ascontiguousarray(np.c_[V[:, 3:6], V[:, 6:8] * 6].astype(np.float32)); w = np.array([.15] * 3 + [.4] * 2, np.float32) if not rough else np.array([.05] * 3 + [.2] * 2, np.float32)
         # a little more error at a time, or whole cars are given up as a small part
-        for e in (.005, .01, .015, .02, .025, .03, .035, .04, .05, .06):
-            k = mo.simplify_with_attributes(out, ids, pos, at_, w, target_index_count=aim * 3, target_error=e, options=8)
+        for e in (.004, .007, .01, .015, .02, .025, .03, .035, .04, .05, .06):
+            if e > most: break
+            k = mo.simplify_with_attributes(out, ids, pos, at_, w, target_index_count=aim * 3, target_error=e, options=8 if rough or most < .02 else 0)                # 8: may give up small parts
             if k <= aim * 3.3: break
         ids = out[:k].copy()
     t = ids.reshape(-1, 3); return pos[t].astype(float), V[t][:, :, 3:6], V[t][:, :, 6:8], V[t[:, 0], 8].astype(int)
@@ -38,7 +39,7 @@ def main(O, names):
         z, s = np.load(f'{O}/{name}_near.npz'), np.load(f'{O}/{name}_seen.npz'); P, N, U, part, group = z['pos'].astype(float), z['nrm'].astype(float), z['uv'].astype(float), z['part'], z['group'].astype(int); info = json.loads(str(z['info'])); body = part != 4
         for level, aim in AIM.items():
             far = level == 'far'; hull = s['out'] & ~s['inner'] & ~(s['low'] & far); r = [(*thin(P[hull], N[hull], U[hull], group[hull], aim[0], far), 0)]
-            if aim[1]: i = body & s['inner']; r.append((*thin(P[i], N[i], U[i], group[i], aim[1]), 0))
+            if aim[1]: i = body & s['inner']; r.append((*thin(P[i], N[i], U[i], group[i], aim[1], True, .01), 0))         # more error, and the cabin comes out through the doors
             i = body & (group == 2); r.append((*thin(P[i], N[i], U[i], group[i], aim[2]), 0)); i = part == 4; r.append((*(disc(P[i], U[i], info['wheel_radius'], sheet) if far else thin(P[i], N[i], U[i], group[i], aim[3])), 4))
             c = lambda k: np.concatenate([v[k] for v in r]).astype(np.float32)
             np.savez_compressed(f'{O}/{name}_{level}.npz', pos=c(0), nrm=c(1), uv=c(2), part=np.concatenate([np.full(len(v[0]), v[4], np.uint8) for v in r]), group=np.concatenate([v[3] for v in r]).astype(np.uint8)); print('LEVEL', name, level, [len(v[0]) for v in r])

@@ -10,11 +10,14 @@ def seen(P):
     """Which triangles can be seen from anywhere outside, above the road."""
     t = BVHTree.FromPolygons(P.reshape(-1, 3).tolist(), np.arange(len(P) * 3).reshape(-1, 3).tolist()); n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; m = P.mean(1); ok = np.zeros(len(P), bool)
     D = [np.array([np.cos(h) * np.cos(e), np.sin(h) * np.cos(e), np.sin(e)]) for e in (.03, .35, .9) for h in np.arange(0, 6.28, 6.283 / 12)] + [np.array([0, 0, 1.])]
-    for i in range(len(P)):
+    size = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) / 2; more = [(.8, .1, .1), (.1, .8, .1), (.1, .1, .8), (.45, .45, .1), (.45, .1, .45), (.1, .45, .45)]
+    def free(i, p):
         for d in D:
             f = n[i] @ d
-            if abs(f) < .08: continue
-            if t.ray_cast(Vector(m[i] + n[i] * np.sign(f) * .002), Vector(d), 9)[0] is None: ok[i] = True; break
+            if abs(f) >= .08 and t.ray_cast(Vector(p + n[i] * np.sign(f) * .002), Vector(d), 9)[0] is None: return True
+        return False
+    # a handle or a mirror can hide the middle of a large triangle
+    for i in range(len(P)): ok[i] = free(i, m[i]) or size[i] > .0015 and any(free(i, np.array(w) @ P[i]) for w in more)
     return ok
 bpy.ops.wm.read_factory_settings(use_empty=True)
 for name in names:
