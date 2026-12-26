@@ -100,23 +100,23 @@ def vault(m,V,u0,u1,lod,free=(True,True),end1=None,seed=1,ribstep=.62):
     r=random.Random(seed)
     for i,(p,s) in enumerate(zip(P,P[1:])):
         col=shade(ROOF,(.98,1.0,1.02,.99)[i%4])
-        m.poly([pt(a(p[0]),p),pt(b(p[0]),p),pt(b(s[0]),s),pt(a(s[0]),s)][::-1],'metal',col,True)
+        m.poly([pt(a(p[0]),p),pt(b(p[0]),p),pt(b(s[0]),s),pt(a(s[0]),s)],'metal',col,True)
     # thickness: eaves, curved verges and the soffit under the overhangs
     for p,sg in ((P[0],-1),(P[-1],1)):
         Q=[pt(a(p[0]),p),pt(b(p[0]),p),pt(b(p[0]),p,-.16),pt(a(p[0]),p,-.16)]
-        m.poly(Q if sg<0 else Q[::-1],'metal',VERGE)
+        m.poly(Q if sg>0 else Q[::-1],'metal',VERGE)
     for f_,fn,sg in ((free[0],a,-1),(free[1],b,1)):
         if not f_:continue
         for p,s in zip(P,P[1:]):
             Q=[pt(fn(p[0]),p,.035),pt(fn(s[0]),s,.035),pt(fn(s[0]),s,-.19),pt(fn(p[0]),p,-.19)]
-            m.poly(Q if sg>0 else Q[::-1],'metal',VERGE,True)
+            m.poly(Q if sg<0 else Q[::-1],'metal',VERGE,True)
             if lod:continue
             in_=lambda x:fn(x)-sg*.09
             for off,rev in ((.035,False),(-.19,True)):
                 Q=[pt(in_(p[0]),p,off),pt(fn(p[0]),p,off),pt(fn(s[0]),s,off),pt(in_(s[0]),s,off)]
                 if sg<0:Q=Q[::-1]
                 m.poly(Q[::-1] if rev else Q,'metal',VERGE if off>0 else shade(VERGE,.85),True)
-    under=lambda x0,x1:[m.poly([pt(x0(p[0]),p,-.16),pt(x1(p[0]),p,-.16),pt(x1(s[0]),s,-.16),pt(x0(s[0]),s,-.16)],'paint',SOFT,True) for p,s in zip(P,P[1:])]
+    under=lambda x0,x1:[m.poly([pt(x0(p[0]),p,-.16),pt(x1(p[0]),p,-.16),pt(x1(s[0]),s,-.16),pt(x0(s[0]),s,-.16)][::-1],'paint',SOFT,True) for p,s in zip(P,P[1:])]
     if not lod:
         if free[0]:under(a,lambda v:u0+.02)
         if free[1]:under(lambda v:(end1(v) if end1 else u1)-.02,b)
@@ -124,16 +124,16 @@ def vault(m,V,u0,u1,lod,free=(True,True),end1=None,seed=1,ribstep=.62):
     if not lod:
         for p,q_ in ((P[0],P[1]),(P[-1],P[-2])):
             Q=[pt(u0+.02,p,-.16),pt((end1(p[0]) if end1 else u1)-.02,p,-.16),pt((end1(q_[0]) if end1 else u1)-.02,q_,-.16),pt(u0+.02,q_,-.16)]
-            m.poly(Q if p is P[0] else Q[::-1],'paint',SOFT)
+            m.poly(Q[::-1] if p is P[0] else Q,'paint',SOFT)
         k=int((min(b(v0),b(v0-h),b(v0+h))-a(v0))/ribstep)
         for j in range(1,k+1):                                      # standing seams
             u=a(v0)+j*ribstep
             if u>min(b(P[0][0]),b(P[-1][0]))-.12:break
             col=r.choice((RIB,RIB,shade(RIB,.93),shade(RIB,.97)))
             for p,s in zip(P,P[1:]):
-                m.poly([pt(u-.022,p,.045),pt(u-.022,s,.045),pt(u+.022,s,.045),pt(u+.022,p,.045)],'metal',col,True)
-                m.poly([pt(u-.022,p),pt(u-.022,s),pt(u-.022,s,.045),pt(u-.022,p,.045)],'metal',shade(col,.86))
-                m.poly([pt(u+.022,p,.045),pt(u+.022,s,.045),pt(u+.022,s),pt(u+.022,p)],'metal',shade(col,.9))
+                m.poly([pt(u-.022,p,.045),pt(u-.022,s,.045),pt(u+.022,s,.045),pt(u+.022,p,.045)][::-1],'metal',col,True)
+                m.poly([pt(u-.022,p),pt(u-.022,s),pt(u-.022,s,.045),pt(u-.022,p,.045)][::-1],'metal',shade(col,.86))
+                m.poly([pt(u+.022,p,.045),pt(u+.022,s,.045),pt(u+.022,s),pt(u+.022,p)][::-1],'metal',shade(col,.9))
 
 def tri(m,pts,z,slot,color,up=True):
     for t in SH_.constrained_delaunay_triangles(Polygon(pts)).geoms:
@@ -341,7 +341,7 @@ def bay(m,g,lod,em):
         m.poly([(a,vg,head(a)),(b,vg,head(b)),(b,vf,head(b)),(a,vf,head(a))][::-1],'paint',FR)
     m.poly([(wx0,vg,sill),(wx0,vf,sill),(wx1,vf,sill),(wx1,vg,sill)][::-1],'paint',FR)
     for u,s in ((wx0,1),(wx1,-1)):
-        P=[(u,vg,sill),(u,vf,sill),(u,vf,head(u)),(u,vg,head(u))];m.poly(P if s<0 else P[::-1],'paint',FR)
+        P=[(u,vg,sill),(u,vf,sill),(u,vf,head(u)),(u,vg,head(u))];m.poly(P if s>0 else P[::-1],'paint',FR)
     if lod:return
     k=9
     for i in range(k):
@@ -412,7 +412,7 @@ def porch(m,g,lod):
     z=lambda v:za+(zb-za)*(v-va)/(vb-va);t=.14
     m.poly([(u0,va,za),(u0,vb,zb),(u1,vb,zb),(u1,va,za)][::-1],'metal',ROOF)
     m.poly([(u0,va,za-t),(u0,vb,zb-t),(u1,vb,zb-t),(u1,va,za-t)],'wood',shade(TRIM,.8))
-    m.poly([(u0,vb,zb-t),(u0,vb,zb),(u1,vb,zb),(u1,vb,zb-t)][::-1],'metal',VERGE)
+    m.poly([(u0,vb,zb-t),(u0,vb,zb),(u1,vb,zb),(u1,vb,zb-t)],'metal',VERGE)
     for u,s in ((u0,-1),(u1,1)):
         P=[(u,va,za-t),(u,vb,zb-t),(u,vb,zb),(u,va,za)];m.poly(P if s>0 else P[::-1],'metal',VERGE)
     vp=vb-.4
