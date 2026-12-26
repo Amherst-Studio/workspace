@@ -70,7 +70,7 @@ def draw(mesh, record, lod, pieces):
                            'wood', SIDING)
             else:
                 bx(f, 0, length, 0, .11, eave-.19, eave-.02, FASCIA, 'metal_panel')
-                bx(f, 0, length, .07, .17, eave-.24, eave-.15, TRIM, 'metal_panel')
+                bx(f, 0, length, .07, .17, eave-.24, eave-.19, TRIM, 'metal_panel')
             if i == 3:
                 bx(f, length/2-2.4, length/2+2.4, .01, .09, 4.12, 5.13,
                    '#353133', 'metal_panel')
