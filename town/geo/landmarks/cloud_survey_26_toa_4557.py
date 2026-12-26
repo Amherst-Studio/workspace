@@ -37,7 +37,7 @@ OPENINGS = {
 
 def draw(m, b, lod, pieces):
     ring = uv(b['ring'], ANGLE)
-    house(m, ring, SECTIONS, GRADES, OPENINGS, COLORS, lod)
+    house(m, ring, SECTIONS, GRADES, OPENINGS, COLORS, lod, eaves=.34)
     m.box(-2.55,-1.92,-2.69,-2.12,7.05,8.02,'brick','#72605a','d')
 
 
