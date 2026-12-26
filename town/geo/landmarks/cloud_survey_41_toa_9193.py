@@ -14,13 +14,13 @@ from shapely.geometry import Polygon, box
 
 from cloud_common import flat, parts, tile
 from cloud_downtown_route9_common import Body, stand
-from old_campus_common import W, bx, turned, uv
+from old_campus_common import W, bx, q, turned, uv
 
 NAME = "Echo Hill Road residence"
 IDS = ["toa-9193"]
 ANGLE = 8.0
-CLAP = "#aba094"
-TRIM = "#ded9c9"
+CLAP = "#6388a1"
+TRIM = "#f2ede0"
 BASE = "#9b9389"
 ROOF = "#6a6863"
 
@@ -76,14 +76,14 @@ def draw(m, b, lod, pieces):
         if not adjacent and length > 2.4:
             centres = (.22, .55, .81) if length > 9 else ((.26, .73) if length > 5 else (.50,))
             if front:
-                windows.append(W(length*.56, 1.02, .10, 2.20, door=True, head=None,
-                                 leaf="#6d5047", frame=TRIM, case=TRIM, depth=.19))
+                windows.append(W(length*.56, 1.02, .22, 2.32, door=True, head=None,
+                                 leaf="#ac784b", frame=TRIM, case=TRIM, depth=.19))
                 centres = (.23, .83)
             for at in centres:
-                windows.append(W(length*at, .80, .73, 1.99,
+                windows.append(W(length*at, 1.22 if front else .99, .68, 2.14,
                                  frame=TRIM, case=TRIM, depth=.17, bars=(0, 1), sill=False))
             if side in "EW" and length > 6:
-                windows.append(W(length*.55, .70, 3.02, 4.06,
+                windows.append(W(length*.55, .90, 2.95, 4.16,
                                  frame=TRIM, case=TRIM, depth=.16, bars=(0, 1), sill=False))
 
         def detail(f, width, openings):
@@ -92,12 +92,18 @@ def draw(m, b, lod, pieces):
             for opening in openings:
                 if opening.get("door"):
                     a, c = opening["x0"], opening["x1"]
-                    bx(f, a-.24, c+.24, 0, .52, -.42, .10, BASE, "stone")
-                    bx(f, a-.26, c+.26, .52, .82, -.42, -.08, BASE, "stone", "")
-                    bx(f, a-.30, c+.30, .025, .65, 2.35, 2.49,
-                       "#68675f", "roof_asphalt", "")
-                    for x in (a-.16, c+.16):
-                        bx(f, x-.037, x+.037, 0, .19, 2.20, 2.35, TRIM, "wood")
+                    # Brick stoop, shallow hood and a vertical lite in the stained door.
+                    bx(f, a-.28, c+.28, 0, .70, -.37, .19, "#936552", "brick")
+                    bx(f, a-.32, c+.32, .70, 1.02, -.37, .035, "#936552", "brick", "")
+                    bx(f, a-.28, c+.28, -.012, .71, .19, .22, BASE, "stone", "")
+                    f.extrude([(-.76, 2.43), (.015, 2.56), (.015, 2.68), (-.76, 2.53)],
+                              a-.36, c+.36, "roof_asphalt", "#68675f")
+                    for x in (a-.18, c+.18):
+                        f.extrude([(-.54, 2.47), (.008, 2.31), (.008, 2.45), (-.32, 2.51)],
+                                  x-.045, x+.045, "wood", TRIM)
+                    q(f, a+.15, c-.15, .58, 2.20, -.147, "#ac784b", "wood")
+                    q(f, a+.35, a+.63, 1.29, 2.06, -.134, "#506570", "glass")
+                    bx(f, c+.25, c+.39, .02, .16, 1.68, 1.91, "#7d694e", "metal", "")
             if width > 8:
                 bx(f, .14, .20, .015, .10, -.19, 2.7, "#858478", "metal")
 

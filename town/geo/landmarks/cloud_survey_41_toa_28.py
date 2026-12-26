@@ -14,14 +14,14 @@ from shapely.geometry import Polygon, box
 
 from cloud_common import flat, parts, tile
 from cloud_downtown_route9_common import Body, stand
-from old_campus_common import W, bx, turned, uv
+from old_campus_common import W, bx, q, turned, uv
 
 NAME = "Bay Road duplex"
 IDS = ["toa-28"]
 SEAT = {"toa-28": .49}
 ANGLE = 4.39
-SIDING = "#bcbaae"
-TRIM = "#e0dbca"
+SIDING = "#e6dac6"
+TRIM = "#f6efe1"
 STONE = "#928b7e"
 ROOF = "#666765"
 
@@ -80,12 +80,12 @@ def draw(m, b, lod, pieces):
                     z = .24 if front else .35
                     openings.append(W(length*at, 1.03, z, z+2.10, door=True,
                                       head=None, case=TRIM, frame=TRIM, depth=.19,
-                                      leaf="#514939" if front else "#617063"))
+                                      leaf="#8d433b" if front else "#4e6156"))
                 else:
-                    openings.append(W(length*at, .80, .94, 2.22, bars=(0, 1),
+                    openings.append(W(length*at, 1.00 if front else .91, .83, 2.25, bars=(2, 1),
                                       frame=TRIM, case=TRIM, depth=.19, sill=False))
                 if n in ("front house", "west house") and length > 5.5:
-                    openings.append(W(length*at, .78, 3.73, 5.00, bars=(0, 1),
+                    openings.append(W(length*at, .92, 3.66, 5.00, bars=(2, 1),
                                       frame=TRIM, case=TRIM, depth=.18, sill=False))
 
         def detail(f, width, cuts):
@@ -93,15 +93,29 @@ def draw(m, b, lod, pieces):
                 return
             for cut in cuts:
                 if not cut.get("door"):
+                    if front:
+                        for x0, x1 in ((cut["x0"]-.42, cut["x0"]-.13),
+                                       (cut["x1"]+.13, cut["x1"]+.42)):
+                            bx(f, x0, x1, .012, .062, cut["z0"], cut["z1"],
+                               "#4e6659", "wood")
                     continue
                 left, right, z = cut["x0"], cut["x1"], cut["z0"]
                 bx(f, left-.22, right+.22, 0, .57, z-.52, z, STONE, "stone")
                 bx(f, left-.27, right+.27, .57, .84, z-.52, z-.17, STONE, "stone", "")
                 bx(f, left-.31, right+.31, .84, 1.09, z-.52, z-.34, STONE, "stone", "")
-                bx(f, left-.19, right+.19, .006, .14, cut["z1"]+.08,
-                   cut["z1"]+.17, TRIM, "wood")
+                if front:
+                    bx(f, left-.26, right+.26, .01, .34, 2.53, 2.66, TRIM, "wood", "")
+                    for x in (left-.095, right+.095):
+                        bx(f, x-.083, x+.083, .012, .099, z, 2.53, TRIM, "wood")
+                    q(f, left+.15, right-.15, z+.18, z+2.02, -.147, "#8d433b", "wood")
+                    for row in (.35, .99, 1.63):
+                        for x in (left+.30, right-.30):
+                            q(f, x-.11, x+.11, z+row, z+row+.23,
+                              -.136, "#a45a4d", "wood")
+                else:
+                    bx(f, left-.30, right+.30, .01, .51, 2.58, 2.70, ROOF, "wood", "")
 
-        shade = SIDING if n.endswith("house") else "#aeb2a7"
+        shade = SIDING if n.endswith("house") else "#bbc2b1"
         return dict(color=shade, slot="clapboard", ops=openings, extra=detail,
                     base=(.25, "stone", STONE))
 

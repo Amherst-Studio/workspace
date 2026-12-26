@@ -20,8 +20,8 @@ from old_campus_common import W, bx, q, turned, uv
 NAME = "Hawthorn Road contemporary residence"
 IDS = ["toa-15232"]
 ANGLE = 12.856
-CLAP = "#a7aaa2"
-TRIM = "#e4e1d4"
+CLAP = "#52887c"
+TRIM = "#f1eadb"
 BASE = "#96948a"
 ROOF = "#747875"
 
@@ -77,9 +77,9 @@ def draw(m, b, lod, pieces):
         openings = []
         if not adjacent and length > 2.3:
             if primary:
-                openings.extend([W(length*.51, 1.10, .12, 2.22, door=True, head=None,
-                                   frame=TRIM, case=TRIM, depth=.22, leaf="#46595a"),
-                                 W(length*.77, .65, .92, 2.16, bars=(0, 1),
+                openings.extend([W(length*.51, 1.12, .22, 2.32, door=True, head=None,
+                                   frame=TRIM, case=TRIM, depth=.22, leaf="#79543b"),
+                                 W(length*.79, .58, .55, 2.32, bars=(0, 1),
                                    frame=TRIM, case=TRIM, depth=.17)])
             elif garage:
                 for at in (.28, .70):
@@ -90,11 +90,11 @@ def draw(m, b, lod, pieces):
                     (.24, .70) if length > 5.4 else (.50,))
                 for at in fractions:
                     wide = name == "east bay" or (side == "S" and name != "west gable")
-                    openings.append(W(length*at, 1.18 if wide else .88, .82, 2.12,
+                    openings.append(W(length*at, 1.57 if wide else 1.02, .78, 2.24,
                                       bars=(0, 1), frame=TRIM, case=TRIM, depth=.17))
             if length > 5.3 and name in ("centre", "hip wing", "west gable") and not garage:
                 for at in (.28, .70):
-                    openings.append(W(length*at, .82, 3.42, 4.77, bars=(0, 1),
+                    openings.append(W(length*at, .94, 3.40, 4.85, bars=(0, 1),
                                       frame=TRIM, case=TRIM, depth=.18))
 
         def detail(f, width, cuts):
@@ -104,25 +104,28 @@ def draw(m, b, lod, pieces):
                 if garage:
                     left, right = opening["x0"], opening["x1"]
                     q(f, left+.09, right-.09, opening["z0"]+.08, opening["z1"]-.08,
-                      -.163, "#858b80", "wood")
+                      -.163, "#e4ddce", "wood")
                     for z in (.31, .79, 1.27, 1.75):
-                        q(f, left+.09, right-.09, z, z+.022, -.156, "#71786f", "wood")
+                        q(f, left+.09, right-.09, z, z+.022, -.156, "#b6b5a8", "wood")
                     continue
                 if not opening.get("door"):
                     continue
                 left, right, z = opening["x0"], opening["x1"], opening["z0"]
-                bx(f, left-.16, right+.16, 0, .50, z-.31, z, BASE, "concrete")
                 if primary:
-                    bx(f, left-.27, right+.27, .50, .77, z-.31, z-.09,
-                       BASE, "concrete", "")
-                    bx(f, left-.40, right+.40, 0, .74, 2.39, 2.52,
-                       ROOF, "roof_asphalt", "")
-                    for x in (left-.20, right+.20):
-                        bx(f, x-.043, x+.043, 0, .19, 2.23, 2.40, TRIM, "wood")
+                    # A square timber canopy, a full landing and a dark glazed sidelight.
+                    bx(f, left-.35, right+.56, 0, .92, z-.32, z-.014, BASE, "concrete")
+                    bx(f, left-.40, right+.62, .92, 1.22, z-.32, z-.15, BASE, "concrete", "")
+                    bx(f, left-.29, right+.55, .04, .97, 2.48, 2.67, "#5e5143", "wood", "")
+                    for x in (left-.21, right+.47):
+                        bx(f, x-.049, x+.049, .77, .87, z, 2.48, "#7a6150", "wood", "")
+                    q(f, left+.15, right-.15, z+.30, z+1.82, -.172, "#79543b", "wood")
+                    for rail_z in (z+.77, z+1.14, z+1.51):
+                        q(f, left+.17, right-.17, rail_z, rail_z+.022, -.162,
+                          "#a47b53", "wood")
             if width > 7.5:
                 bx(f, .18, .245, .012, .083, .05, 2.85, "#8a9188", "metal")
 
-        siding = CLAP if name in ("hip wing", "centre", "west gable") else "#a0a59a"
+        siding = CLAP if name in ("hip wing", "centre", "west gable") else "#77a398"
         return dict(color=siding, slot="clapboard", ops=openings, extra=detail,
                     base=(.20, "concrete", BASE))
 

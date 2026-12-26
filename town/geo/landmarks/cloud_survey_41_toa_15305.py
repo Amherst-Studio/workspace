@@ -15,13 +15,13 @@ from shapely.geometry import Polygon, box
 
 from cloud_common import parts, tile
 from cloud_downtown_route9_common import Body, stand
-from old_campus_common import W, bx, turned, uv
+from old_campus_common import W, bx, q, turned, uv
 
 NAME = "Hawthorn Road colonial residence"
 IDS = ["toa-15305"]
 ANGLE = -5.75
-SIDING = "#b0a592"
-TRIM = "#e1d8c9"
+SIDING = "#d7b671"
+TRIM = "#f5eee1"
 BASE = "#98908a"
 ROOF = "#686762"
 
@@ -81,14 +81,14 @@ def draw(m, b, lod, pieces):
                  (.26, .73) if length > 5.2 else (.52,))
             for at in xs:
                 if street and at == .62:
-                    openings.append(W(length*at, 1.04, .17, 2.27, door=True,
+                    openings.append(W(length*at, 1.09, .25, 2.35, door=True,
                                       head=None, frame=TRIM, case=TRIM, depth=.19,
-                                      leaf="#575b52"))
+                                      leaf="#3f5463"))
                 else:
-                    openings.append(W(length*at, .83, .98, 2.23, bars=(0, 1),
+                    openings.append(W(length*at, .99, .80, 2.29, bars=(1, 1),
                                       frame=TRIM, case=TRIM, depth=.17, sill=False))
                 if name in ("main house", "north gable", "ridge link") and length > 5.6:
-                    openings.append(W(length*at, .81, 3.88, 5.18, bars=(0, 1),
+                    openings.append(W(length*at, .96, 3.81, 5.13, bars=(1, 1),
                                       frame=TRIM, case=TRIM, depth=.16, sill=False))
             if name == "south return" and side == "S" and length > 5:
                 openings = [W(length*.49, 2.62, .03, 2.29, door=True, head=None,
@@ -103,10 +103,22 @@ def draw(m, b, lod, pieces):
                 x0, x1, z = opening["x0"], opening["x1"], opening["z0"]
                 bx(f, x0-.21, x1+.21, 0, .55, z-.39, z, BASE, "stone")
                 if street:
-                    bx(f, x0-.26, x1+.26, .55, .84, z-.39, z-.13, BASE, "stone", "")
-                    bx(f, x0-.38, x1+.38, .02, .72, 2.46, 2.61, ROOF, "roof_asphalt", "")
-                    for x in (x0-.20, x1+.20):
-                        bx(f, x-.04, x+.04, 0, .19, 2.29, 2.46, TRIM, "wood")
+                    # Low posted portico with a closed gable and a slate stoop.
+                    bx(f, x0-.40, x1+.40, .55, 1.06, z-.39, z-.012, BASE, "stone", "")
+                    bx(f, x0-.45, x1+.45, 1.06, 1.34, z-.39, z-.16, BASE, "stone", "")
+                    l, r, ridge = x0-.46, x1+.46, (x0+x1)/2
+                    d, eave, top = 1.11, 2.53, 2.94
+                    f.poly([(l,-d,eave), (r,-d,eave), (ridge,-d,top)], "wood", TRIM)
+                    f.poly([(l,.02,eave), (l,-d,eave), (ridge,-d,top),
+                            (ridge,.02,top)], "roof_asphalt", ROOF)
+                    f.poly([(ridge,.02,top), (ridge,-d,top), (r,-d,eave),
+                            (r,.02,eave)], "roof_asphalt", ROOF)
+                    bx(f, l, r, .005, d, eave-.10, eave, TRIM, "wood", "")
+                    for x in (x0-.25, x1+.25):
+                        bx(f, x-.065, x+.065, .86, .99, z, eave-.1, TRIM, "wood", "")
+                    q(f, x0+.16, x1-.16, z+.20, z+1.45, -.146, "#3f5463", "wood")
+                    for x in (x0+.32, x1-.32):
+                        q(f, x-.095, x+.095, z+.35, z+1.31, -.135, "#526c7a", "wood")
             if width > 7.0:
                 bx(f, .20, .27, .012, .086, .18, 2.75, "#8e887d", "metal")
 

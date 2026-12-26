@@ -17,14 +17,14 @@ from shapely.geometry import Polygon, box
 
 from cloud_common import parts, tile
 from cloud_downtown_route9_common import Body, stand
-from old_campus_common import W, bx, turned, uv
+from old_campus_common import W, bx, q, turned, uv
 from mesh import Mesh, ears
 
 NAME = "Station Road residence"
 IDS = ["toa-15091"]
 ANGLE = -14.97
-SIDING = "#9d9c87"
-CASING = "#ddd6c4"
+SIDING = "#a75946"
+CASING = "#f0e5d4"
 STONE = "#8c887f"
 ROOF = "#747572"
 
@@ -75,20 +75,23 @@ def draw(m, b, lod, pieces):
         primary = side == "E" and min(a[0], c[0]) > 13.9 and length > 4.3
         openings = []
         if primary:
-            openings.append(W(length*.48, 1.06, .08, 2.18, door=True, head=None,
-                              depth=.17, frame=CASING, case=CASING, leaf="#475c55"))
+            openings.append(W(length*.48, 1.08, .22, 2.32, door=True, head=None,
+                              depth=.17, frame=CASING, case=CASING, leaf="#314849"))
         else:
-            fractions = (.24, .52, .78) if length > 9.5 else ((.35, .72) if length > 5.6 else (.50,))
+            fractions = (.17, .39, .63, .84) if length > 10.5 else ((.24, .52, .78) if length > 9.5 else ((.35, .72) if length > 5.6 else (.50,)))
             for x in fractions:
                 if length > 2.6:
-                    openings.append(W(length*x, .81, .71, 1.97, bars=(0, 1),
+                    openings.append(W(length*x, .99, .71, 2.18, bars=(1, 1),
                                       depth=.19, frame=CASING, case=CASING, sill=False))
                 if length > 6 and side in "EW" and .28 < x < .76:
-                    openings.append(W(length*x, .76, 3.30, 4.45, bars=(0, 1),
+                    openings.append(W(length*x, .89, 3.28, 4.60, bars=(0, 1),
                                       depth=.17, frame=CASING, case=CASING, sill=False))
         if side == "S" and length > 10:
-            openings[1] = W(length*.52, 1.78, .02, 2.12, door=True,
-                            frame=CASING, case=CASING, leaf="#686957", depth=.18)
+            patio = W(length*.52, 1.78, .02, 2.12, door=True,
+                      frame=CASING, case=CASING, leaf="#686957", depth=.18)
+            openings = [o for o in openings if o["z0"] > patio["z1"] or
+                        o["x1"] < patio["x0"]-.20 or o["x0"] > patio["x1"]+.20]
+            openings.append(patio)
 
         def finish(f, width, kept):
             if lod:
@@ -98,11 +101,18 @@ def draw(m, b, lod, pieces):
                     continue
                 left, right, sill = cut["x0"], cut["x1"], cut["z0"]
                 bx(f, left-.24, right+.24, 0, .46, sill-.32, sill, STONE, "concrete")
-                bx(f, left-.27, right+.27, .46, .77, sill-.32, sill-.16, STONE, "concrete", "")
+                bx(f, left-.27, right+.27, .46, .77, sill-.32, sill-.15, STONE, "concrete", "")
                 if primary:
-                    bx(f, left-.29, right+.29, .01, .70, 2.36, 2.50, ROOF, "roof_asphalt", "")
+                    # A shallow shed hood with timber knee braces over the blue-green door.
+                    f.extrude([(-.86, 2.44), (.03, 2.63), (.03, 2.77), (-.86, 2.57)],
+                              left-.35, right+.35, "roof_asphalt", ROOF)
                     for x in (left-.19, right+.19):
-                        bx(f, x-.04, x+.04, 0, .20, 2.21, 2.36, CASING, "wood")
+                        f.extrude([(-.61, 2.47), (.01, 2.31), (.01, 2.42), (-.48, 2.53)],
+                                  x-.042, x+.042, "wood", CASING)
+                    q(f, left+.18, right-.18, sill+.43, sill+1.46, -.122, "#314849", "wood")
+                    x = left-.34
+                    bx(f, x-.073, x+.073, .03, .19, 1.68, 1.91, "#423b31", "metal")
+                    bx(f, x-.049, x+.049, .19, .199, 1.71, 1.86, "#dfc588", "glass")
 
         return dict(color=SIDING, slot="clapboard", ops=openings, extra=finish,
                     base=(.19, "stone", STONE))

@@ -19,5 +19,7 @@ No same-light white reference or matched facade photo was available for normaliz
 roof, siding or trim measurements. Roof transitions were reviewed at the five
 rendered angles.
 
-Scan match .70 to .92, offset −.03 m and near/far triangles 3021/484.
+Scan match .70 to .92, offset −.03 m and near/far triangles 3411/484.
 Landmark check passed, no neighbour overlaps and zero models with holes.
+
+Warm ivory clapboard, a muted sage wing, green shutters and a red paneled front door are inferred. The main entrance has a heavy molded cap and stone stoop. The wing entrance has its own shallow hood. Larger divided sash keep the street facade rhythm.
