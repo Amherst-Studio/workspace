@@ -15,10 +15,10 @@ from old_campus_common import face, q, bx, bays, lamp, louvre, plant
 
 NAME = 'codex_field'
 IDS = ['toa-10804']
-BRICK = ('#b29682','#9e704c','#a6734b')
-COURT = ('#a67550','#a1714e','#a87953')
-CRETE = '#c6b983'
-SASH = '#d8d6c6'
+BRICK = ('#b19589','#9e7059','#a67358')
+COURT = ('#a37661','#9d705b','#a87c66')
+CRETE = '#bebcb3'
+SASH = '#d8d9d8'
 IRON = '#313535'
 BLUE = '#4c5e70'
 GLASS = ('#313c43','#3e484b','#536062','#2d3338')
