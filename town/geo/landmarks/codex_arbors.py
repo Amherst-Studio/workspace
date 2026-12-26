@@ -13,12 +13,26 @@ from old_campus_common import (turned, face, wall, W, q, bx, column, lamp, pitch
 NAME='codex_arbors'
 IDS=['toa-17012']
 TRIM='#eeeae0'
-SIDING='#d7cdb6'
-SLATE='#52575b'
+SIDING='#fbefda'
+SLATE='#788669'
 GLASS='#394851'
 OUT=[(-29,-34),(33.7,-34),(33.7,20.7),(-6,47.1),(-29,11.3)]
 IN=[(-13.5,-18.6),(18.5,-18.6),(18.5,12.3),(-1.6,25.7),(-12,8.8)]
 RIDGE=[(-21.3,-26.1),(26,-26.1),(26,16.5),(-3.55,36.4),(-21.85,9.6)]
+
+
+def casing(f,o):
+    a,b,z,h=o['x0'],o['x1'],o['z0'],o['z1']
+    for x in (a,b):
+        bx(f,x-.046,x+.046,-.08,.052,z+.01,h,TRIM,'wood')
+    bx(f,a-.073,b+.073,0,.077,h,h+.11,TRIM,'wood')
+    if not o.get('door'):return
+    bx(f,a,b,-.38,.14,z,z+.026,'#aaa89f','metal','bd')
+    for x in (a+.13,b-.41):
+        bx(f,x,x+.28,-.344,-.27,h-.13,h-.058,'#867e6a','metal')
+        f.tube((x+.1,.27,h-.062),(x+.27,.18,h+.028),.016,n=6,color='#82796c')
+    for x in (a+.12,(a+b)/2+.12):
+        bx(f,x,x+(b-a)/2-.24,-.35,-.326,z+.06,z+.19,'#b69d64','metal')
 
 
 def facade(m,p,r,lod,n,door=None,paired=True,base=.12,high=6.23,blank=(),bank=False):
@@ -44,6 +58,8 @@ def facade(m,p,r,lod,n,door=None,paired=True,base=.12,high=6.23,blank=(),bank=Fa
             lamp(f,x+1.21,2.01)
             bx(f,x-1.18,x+1.18,0,1.25,-1.2,base,'#aba69b','concrete')
         for o in ops:
+            if o.get('door') or (o['z0']<1 and door is not None):
+                casing(f,o)
             if o.get('door'):continue
             a,b,z=o['x0'],o['x1'],o['z0']
             for x in (a+.37,b-.37):
@@ -62,6 +78,26 @@ def portico(m,lod):
         wall(f,L,-1.15,6.25,SIDING,ops,lod,'clapboard')
         f.poly([(1.2,0,6.25),(10.6,0,6.25),(5.9,0,9.25)],'clapboard',SIDING)
         if lod:return
+        for o in ops:
+            if o['z0']<1:casing(f,o)
+        bx(f,4.68,7.12,0,.19,2.33,2.4,TRIM,'wood')
+        for x in (5.41,6.39):
+            bx(f,x-.02,x+.02,-.35,-.301,1,2.03,TRIM,'wood')
+            for z in (1.29,1.66):
+                bx(f,x-.30,x+.30,-.35,-.297,z,z+.036,TRIM,'wood')
+        bx(f,4.69,4.82,0,.08,1.09,1.31,'#837e74','metal')
+        q(f,4.71,4.8,1.14,1.22,.088,'#ede4cd','paint')
+        # Slatted bench on the sheltered side of the porch.
+        for x in (7.77,9.21):
+            for d in (.23,.66):
+                bx(f,x,x+.073,d,d+.07,.12,.72 if d>.6 else .55,TRIM,'wood')
+            bx(f,x,x+.073,.21,.28,.55,1.1,TRIM,'wood')
+            bx(f,x-.008,x+.081,.263,.74,.72,.79,TRIM,'wood')
+        for j in range(5):
+            d=.2+.116*j
+            bx(f,7.68,9.38,d,d+.1,.55,.603,TRIM,'wood','d')
+        for z in (.76,.92,1.05):
+            bx(f,7.7,9.36,.28,.33,z,z+.1,TRIM,'wood')
         arc=[(5.9+1.68*math.cos(t*math.pi/16),-.04,5.74+1.68*math.sin(t*math.pi/16)) for t in range(17)]
         f.poly(arc,'glass',GLASS)
         for a,b in zip(arc,arc[1:]):f.tube(a,b,.086,n=6,color=TRIM)
@@ -81,8 +117,15 @@ def portico(m,lod):
     for x in (-40.73,-35.36,-32.32):
         for y in (.59,7.81):
             if lod:m.box(x-.21,x+.21,y-.21,y+.21,-.4,3.15,'stone',TRIM)
-            else:column(m,x,-y,-.15,3.15,.25,10,TRIM)
+            else:
+                column(m,x,-y,-.05,3.15,.25,10,TRIM)
+                m.tube((x,y,.23),(x,y,.31),.306,.27,12,'stone',TRIM)
+                m.tube((x,y,2.73),(x,y,2.79),.234,n=12,slot='wood',color=TRIM)
     if lod:return
+    m.box(-41.23,-31,.02,8.38,-.45,.12,'concrete','#c6bfb1','d')
+    for x in (-40,-38,-36,-34,-32):
+        m.box(x,x+.022,.07,8.33,.12,.125,'concrete','#918b80','d')
+    m.box(-32.27,-31,3.1,5.3,.12,.141,'paint','#56524b','d')
     for x in (-40.61,-35.49):
         for j in range(29):
             y=1.28+j*.2
@@ -173,7 +216,7 @@ def draw(m,b,lod,pieces):
 
     # Lower court wing, membrane and plant.
     m.box(-15.6,-8,-.2,8.2,-1.15,4.39,'clapboard',SIDING,'lur')
-    m.box(-15.69,-7.92,-.26,8.28,4.39,4.53,'roof_membrane','#d3d2cb','d')
+    m.box(-15.69,-7.92,-.26,8.28,4.39,4.53,'roof_membrane','#d3d3d1','d')
     def patio(f,L):
         ops=[W(4.2,1.76,.11,2.21,door=True,leaf=TRIM,head=None)]
         for x in (1.72,6.68):
