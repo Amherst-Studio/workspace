@@ -15,11 +15,12 @@ from old_campus_common import face, q, bx, bays, lamp, louvre, plant
 
 NAME = 'codex_field'
 IDS = ['toa-10804']
-BRICK = ('#985f50','#925747','#995b4e')
-CRETE = '#bab09b'
+BRICK = ('#b29682','#9e704c','#a6734b')
+COURT = ('#a67550','#a1714e','#a87953')
+CRETE = '#c6b983'
 SASH = '#d8d6c6'
 IRON = '#313535'
-BLUE = '#394453'
+BLUE = '#4c5e70'
 GLASS = ('#313c43','#3e484b','#536062','#2d3338')
 DECK = 20.08
 BASE = 3.28
@@ -49,6 +50,42 @@ def balcony(f,x,lod):
             bx(f,u-.04,u+.04,1.68,1.76,z,z+1,IRON,'metal')
 
 
+def court_doors(f, x):
+    """Pale aluminium storefront leaves below a glazed transom."""
+    def section(a, b, low, high, front, color=SASH):
+        bx(f, x+a, x+b, -.52, front, low, high, color, 'metal')
+
+    section(-1.17,1.17,.122,.164,-.16,'#85827a')
+    section(-1.2,1.2,2.26,2.38,-.245)
+    for side in (-1,1):
+        c = side*.527
+        section(2*c-.055,2*c+.055,.165,2.253,-.28)
+        section(2*c-.04,2*c+.04,2.39,3.02,-.335)
+        q(f,x+c-.49,x+c+.49,.17,2.26,-.495,'#2c3d41','glass')
+        for u in (c-.46,c+.46):
+            section(u-.035,u+.035,.166,2.254,-.337)
+        section(c-.425,c+.425,.17,.362,-.33)
+        section(c-.425,c+.425,2.126,2.254,-.33)
+        section(c-.41,c+.41,1.018,1.105,-.318)
+        section(c-.4,c+.4,.182,.32,-.316,'#87857e')
+        for u in (c-.336,c+.336):
+            section(u-.038,u+.038,1.024,1.098,-.19,IRON)
+        bx(f,x+c-.376,x+c+.376,-.22,-.157,1.032,1.087,SASH,'metal')
+        section(c-.18,c+.18,2.142,2.233,-.226,'#6e7472')
+        f.tube((x+c,.23,2.21),(x+1.53*c,.215,2.29),.018,n=6,slot='metal',color=IRON)
+    section(1.13,1.255,1.067,1.31,-.24,IRON)
+    q(f,x+1.151,x+1.226,1.244,1.26,-.23,'#b4c19c','lit_glass')
+
+
+def haunch(f, u, side):
+    """Round the inside corner where a narrow post carries the deep beam."""
+    points = [(u+side*.31*(1-math.cos(i*math.pi/10)),2.803+.31*math.sin(i*math.pi/10))
+              for i in range(6)]
+    for (a,z),(b,h) in zip(points,points[1:]):
+        f.poly([(a,-.084,z),(a,.627,z),(b,.627,h),(b,-.084,h)][::side],'concrete',CRETE)
+        f.poly([(u,-.084,3.116),(a,-.084,z),(b,-.084,h)][::side],'concrete',CRETE)
+
+
 def lobby(f,L,n,entry,lod):
     # Recess behind the columns, with high transoms over the blue infill.
     q(f,0,L,-1.35,BASE,-.63,BLUE,'metal_panel')
@@ -73,19 +110,35 @@ def lobby(f,L,n,entry,lod):
     for j,x in enumerate(bays(L,n)):
         a,b=x-pitch/2+.14,x+pitch/2-.14
         bx(f,max(.042,a-.24),a+.04,-.65,.09,-1.34,BASE-.12,CRETE,'concrete','d')
+        # Split the high glazing over each panel and return the sill to the pier.
+        for u in (x-.24*pitch, x+.24*pitch):
+            bx(f,u-.029,u+.029,-.62,-.513,2.267,3.016,SASH,'metal','bdu')
+        bx(f,a+.057,b-.105,-.63,-.452,2.17,2.252,SASH,'metal')
+        bx(f,a+.056,b-.107,-.64,-.472,3.025,3.115,IRON,'metal')
+        if j:
+            haunch(f, a+.04, 1)
+            haunch(f, a-.24, -1)
+            bx(f,a-.27,a+.071,-.68,.125,-.15,.19,'#9f9788','concrete','d')
+        if not entry or abs(j-n//2)>=2:
+            bx(f,a+.052,b-.109,-.64,-.487,.135,.245,'#777871','block')
+            for u in (x-.64,x+.64):
+                bx(f,u-.014,u+.014,-.632,-.595,.249,2.153,'#363f48','metal','bdu')
         q(f,a,b,2.26,3.02,-.61,'#293335','glass')
-        q(f,a,b,2.17,2.26,-.56,SASH,'metal')
         if entry and abs(j-n//2)<2:
             q(f,a,b,.2,2.15,-.57,'#354048','glass')
+            bx(f,x-.165,x+.165,-.45,-.12,3.166,3.262,IRON,'metal')
+            bx(f,x-.13,x+.13,-.42,-.15,3.145,3.162,'#e1d8b7','lit_glass')
+            if j!=n//2:
+                bx(f,a+.1,b-.17,-.62,-.38,.154,.256,CRETE,'concrete')
+                bx(f,a+.1,b-.17,-.602,-.44,1.02,1.077,IRON,'metal')
             for u in (a+.08,b-.08,x):
                 bx(f,u-.04,u+.04,-.61,-.48,.17,3.04,IRON,'metal')
             if j==n//2:
-                bx(f,x-1.12,x+1.12,-.6,-.39,.11,2.3,SASH,'metal')
-                for u in (x-.51,x+.51):
-                    q(f,u-.46,u+.46,.23,2.21,-.37,'#24373f','glass')
-                    bx(f,u-.38,u+.38,-.36,-.3,1.01,1.08,SASH,'metal')
+                court_doors(f,x)
                 bx(f,a,b,-.61,1.34,-1.37,.12,'#a5a099','concrete')
-                lamp(f,a+.18,2.81)
+                # Exit panel on the beam, plain red with a pale border.
+                bx(f,x-.29,x+.29,.10,.143,3.14,3.301,SASH,'metal')
+                q(f,x-.264,x+.264,3.158,3.282,.15,'#94463c','paint')
         elif j==0:
             louvre(f,x,1.34,.69,1.55)
             bx(f,x-.77,x+.77,-.63,0,.56,1.69,BLUE,'metal')
@@ -107,7 +160,7 @@ def rooms(f,L,lod,stack=None,entry=False):
         for u in bays(b-a,5):
             q(f,a+u-.06,a+u+.06,BASE,DECK,-.1,SASH,'metal')
     if lod:
-        q(f,start,end,BASE,DECK,0,BRICK[0])
+        q(f,start,end,BASE,DECK,0,COURT[0])
         for x in centers:
             q(f,x-.81,x+.81,BASE,DECK,.025,CRETE,'concrete')
     for k in range(6):
@@ -121,7 +174,7 @@ def rooms(f,L,lod,stack=None,entry=False):
         prev=start
         for j,x in enumerate(centers):
             a,b=x-.83,x+.83
-            q(f,prev,a,z,z+FLOOR,0,BRICK[(j+k//3)%3])
+            q(f,prev,a,z,z+FLOOR,0,COURT[(j+k//3)%3])
             prev=b
             q(f,a,b,z,z+FLOOR,-.17,SASH,'metal_panel')
             for u in (a,b):
@@ -133,7 +186,7 @@ def rooms(f,L,lod,stack=None,entry=False):
                 if (j*5+k+side)%4:
                     q(f,u-.31,u+.31,z+1.75+(j%3)*.18,z+2.55,-.12,'#b8b9b1','paint')
             bx(f,x-.082,x+.082,-.17,.055,z+.045,z+2.64,CRETE,'concrete','bdu')
-        q(f,prev,end,z,z+FLOOR,0,BRICK[k%3])
+        q(f,prev,end,z,z+FLOOR,0,COURT[k%3])
     bx(f,0,L,-.22,.15,19.81,DECK+.12,CRETE,'concrete','blr')
 
 
@@ -150,11 +203,18 @@ def stair(g,s,lod):
         bx(f,.54,L-.54,-.15,.01,.06,2.16,'#bfb8a7','metal')
         if not lod:
             q(f,.71,.94,.55,1.92,.025,IRON,'glass')
+            for u in (.5,L-.5):
+                bx(f,u-.041,u+.041,-.14,.07,.04,2.17,SASH,'metal')
+            bx(f,.45,L-.45,-.13,.08,2.17,2.27,SASH,'metal')
+            bx(f,.44,L-.44,-.14,.38,-.135,.052,CRETE,'concrete')
+            bx(f,1.57,1.62,.015,.098,.93,1.24,IRON,'metal')
+            bx(f,.76,1.64,.014,.048,.08,.27,'#949084','metal')
+            bx(f,.62,.96,.023,.1,2.017,2.116,'#85847a','metal')
             lamp(f,1.22,2.55)
         for k in range(6):
             z=BASE+.55+k*FLOOR
             q(f,.02,L-.02,z,z+1.25,-.12,SASH,'metal')
-            q(f,.09,L-.09,z-1.43,z-.05,-.13,'#ccbe9f','concrete')
+            q(f,.09,L-.09,z-1.43,z-.05,-.13,'#ccc7bf','concrete')
             if not lod:
                 q(f,.81,1.59,z+.53,z+.59,-.07,SASH,'metal')
                 q(f,.81,1.59,z+.6,z+1.19,-.08,'#c6c5b6','paint')
