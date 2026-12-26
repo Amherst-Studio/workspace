@@ -25,7 +25,7 @@ def build(b, lod, m, pieces):
             low = eave - pitch * .23
             a, d = -.24, length + .24
             panel = [(0,a,ridge), (edge,a,low), (edge,d,low), (0,d,ridge)]
-            wing.poly(panel[::side], 'roof_seam', tone)
+            wing.poly(panel[::side], 'metal_panel', tone)
             wing.box(min(edge, side*w), max(edge, side*w), a,d,low-.17,low,'metal',TRIM,'u')
             if not lod:
                 for end in (a,d):
@@ -44,6 +44,13 @@ def build(b, lod, m, pieces):
                 for j in range(n+1):
                     t = .09+(length-.18)*j/n
                     f.box(t-.08,t+.08,-.04,.17,.55,eave-.1,'wood',TRIM,'ud')
+                    if yaw:
+                        f.box(t-.105,t+.105,-.067,.16,.43,.76,'metal','#777772','b')
+                        for z in (.55,.7,1.14,1.47):
+                            f.tube((t,-.095,z),(t,-.035,z),.026,n=6,slot='metal',color=DARK)
+                        if j % 3 == 1:
+                            f.box(t-.05,t+.05,-.092,-.039,2.1,2.31,'metal','#716958','b')
+                            f.tube((t,-.11,2.2),(t+.28,-.11,2.02),.024,n=6,slot='metal',color=TRIM)
                 for z in (.86,1.18,1.49,eave-.67):
                     f.box(0,length,.04,.1,z,z+.055,'metal','#929188','lr')
                 for t in (.3,length-.3):
@@ -61,8 +68,28 @@ def build(b, lod, m, pieces):
                     f.box(t-.075,t+.075,-.065,.135,-.1,3.1 if not t else eave-.06,'paint',TRIM,'ud')
                 f.box(-2.3,2.3,-.14,.02,3.04,3.19,'paint',TRIM,'b')
                 for t in (-1,1):
-                    f.box(t-.65,t+.65,.055,.15,1.5,2.28,'metal',TRIM,'b')
-                    f.box(t-.57,t+.57,.035,.05,1.58,2.2,'glass','#42545c','b')
+                    f.box(t-.65,t+.65,.088,.15,1.5,2.28,'metal',TRIM,'b')
+                    f.box(t-.57,t+.57,.065,.075,1.58,2.2,'glass','#42545c','b')
+                    for z in (1.52,2.24):
+                        f.box(t-.66,t+.66,-.018,.08,z-.045,z+.045,'metal',TRIM,'b')
+                    for dx in (-.61,0,.61):
+                        f.box(t+dx-.036,t+dx+.036,.006,.074,1.56,2.21,'metal',TRIM,'bud')
+                if yaw and not end:
+                    # Recessed sliding leaves, runner brackets and pull bars.
+                    f.box(-2.2,2.2,-.74,.17,-.27,.07,'concrete','#9f9889','bd')
+                    for side in (-1,1):
+                        t = .23*side
+                        f.box(t-.06,t+.06,.09,.16,.81,1.38,'metal','#77746e','b')
+                        for z in (.89,1.31):
+                            f.tube((t,-.05,z),(t,.11,z),.024,n=8,slot='metal',color=TRIM)
+                        f.tube((t,-.05,.89),(t,-.05,1.31),.03,n=8,slot='metal',color=TRIM)
+                        for x0 in (.46,1.64):
+                            u = side*x0
+                            f.box(u-.065,u+.065,-.025,.16,2.76,3.06,'metal','#7c807b','b')
+                            f.tube((u,-.07,2.85),(u,0,2.85),.037,n=6,slot='metal',color=DARK)
+                        u = side*2.36
+                        f.tube((u,-.51,-.3),(u,-.51,.91),.097,n=10,slot='metal',color='#ab8134')
+                        f.tube((u,-.51,.68),(u,-.51,.8),.105,n=10,slot='paint',color=TRIM,caps=False)
                 f.box(-.56,.56,-.06,.01,eave+.04,eave+.49,'metal',DARK,'b')
                 for j in range(5):
                     z = eave+.06+j*.09
@@ -87,13 +114,13 @@ def build(b, lod, m, pieces):
                 wing.box(t-.18,t+.18,-.24,0,2.65,2.73,'metal',DARK,'b')
         site.add(wing,(x,y,0),yaw)
 
-    range_roof(27.9,-13.1,16.55,53.8,3.22,5.96,'#dbd8ca',pi/2)
-    range_roof(-20.25,-10.2,14.95,31.8,3.78,6.29,'#c9ccc5')
-    range_roof(.12,-7.4,14.2,35.2,3.85,4.72,'#b1afa4',middle=True)
-    range_roof(20.4,-10.1,14.75,31.8,3.77,6.28,'#cdd0c8')
+    range_roof(27.9,-13.1,16.55,53.8,3.22,5.96,'#ddd9cf',pi/2)
+    range_roof(-20.25,-10.2,14.95,31.8,3.78,6.29,'#cfccc4')
+    range_roof(.12,-7.4,14.2,35.2,3.85,4.72,'#ddd8cd',middle=True)
+    range_roof(20.4,-10.1,14.75,31.8,3.77,6.28,'#c6c6bf')
     for x,y,w,l,h in [(-31,-12.2,5.3,3.5,3.35),(11.7,.1,1.5,9.8,3.54)]:
         site.box(x,x+w,y,y+l,-1,h,'board_batten','#94584d','udr')
-        site.box(x-.12,x+w+.1,y-.1,y+l+.1,h,h+.14,'roof_seam','#bbbdb7','d')
+        site.box(x-.12,x+w+.1,y-.1,y+l+.1,h,h+.14,'metal_panel','#e3e2db','d')
         if not lod:
             site.box(x-.035,x+.01,y+.45,y+1.53,.08,2.18,'metal',TRIM,'b')
             site.box(x-.14,x,y+1.8,y+2.25,1,1.65,'metal','#696964','b')
