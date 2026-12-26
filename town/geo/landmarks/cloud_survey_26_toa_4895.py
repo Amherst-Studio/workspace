@@ -41,7 +41,7 @@ OPENINGS = {
 
 def draw(m, b, lod, pieces):
     house(m, uv(b['ring'], ANGLE), SECTIONS, GRADES, OPENINGS,
-          ('#aaa99d','#dad8cd','#79766e'), lod)
+          ('#aaa99d','#dad8cd','#79766e'), lod, eaves=.32, close_returns=True)
     m.box(-4.3,-3.79,7.80,8.28,5.27,5.91,'brick','#71645c','d')
 
 

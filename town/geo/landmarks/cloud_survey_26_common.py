@@ -128,7 +128,7 @@ def wall_panel(m, p0, p1, line, cuts, grade, entries, colors, lod, eaves):
     face(m, p0, p1, draw)
 
 
-def house(m, ring, sections, grades, openings, colors, lod, eaves=0):
+def house(m, ring, sections, grades, openings, colors, lod, eaves=0, close_returns=False):
     """Draw visible roof planes and exterior walls for one measured footprint."""
     outline = orient_polygons(Polygon(ring))
     faces = list(envelope(outline, sections))
@@ -189,3 +189,6 @@ def house(m, ring, sections, grades, openings, colors, lod, eaves=0):
             lower = lambda pt: (*pt[:2], pt[2]-.13)
             m.poly([lower(out_a), lower(out_b), out_b, out_a], 'wood', trim)
             m.poly([lower(inner_b), lower(out_b), lower(out_a), lower(inner_a)], 'wood', trim)
+            if close_returns:
+                m.poly([lower(inner_a), lower(out_a), out_a, inner_a], 'wood', trim)
+                m.poly([lower(out_b), lower(inner_b), inner_b, out_b], 'wood', trim)
