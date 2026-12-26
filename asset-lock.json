@@ -5,13 +5,11 @@
     "files": {
       "Unity/Assets/StreamingAssets/Amherst/aprons.bin": "6c4e97015a78536f83350e809e77a7aa259c6faa6c674b0c7fb7c6ad15cf2c34",
       "Unity/Assets/StreamingAssets/Amherst/college.bin": "00296e1d09bef3738057193235ef04468da060a9514ab7778ac897395b650cd6",
-      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": "f67e159ccb8386aa70593ac1f230e6b63f4b26769354423d5114bdf9d999e6da",
       "Unity/Assets/StreamingAssets/Amherst/garage.bin": "28513c64d912c351a3cb50fdfdfeb0fb94a5c16275b491e8a19ee3f03c88b67c",
       "Unity/Assets/StreamingAssets/Amherst/gardens.bin": "89febaed11d4e37bdaf242db89722917b1ee5fd4efeec25a86f87fdcbb20b548",
       "Unity/Assets/StreamingAssets/Amherst/girders.bin": "3d0c9ead9a8ad8b54b4a89f972637eaf8b047d00a88da3a1d4b1492859c92fa9",
       "Unity/Assets/StreamingAssets/Amherst/grading.bin": "45b14d165c68990ca4917d1276a27d925cb018afe57dbfbc77cc948ddad462ea",
       "Unity/Assets/StreamingAssets/Amherst/ground.bin": "5995a3210c73edd2e2aba6b3490bf1ed55775ba2dd4aa6c3b34b26beba03d8e1",
-      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": "32200ac28cd3f405bcb354450776b991a9a44d33314f2507596187e7bfc516ad",
       "Unity/Assets/StreamingAssets/Amherst/heights.bin": "db3526a2af16adb30838cb2d0668d733c893570d38db339112780fdb21da04f5",
       "Unity/Assets/StreamingAssets/Amherst/index.bin": "20c928fb08049871625e82fd9693fdb5a7eab55ca1d47fd653fc3027cc8094d7",
       "Unity/Assets/StreamingAssets/Amherst/inlet.bin": "72ff5f44e70f48eb38aebec8b100d0e890bcde9bca85240dfd2805d1954d9471",
@@ -205,6 +203,14 @@
       "native/data/routes.bin": "53438644c385ed2bd549c4eb11751f487ce711f83b069be51957686ca837a4e9",
       "native/data/survey.bin": "ce0a6150ea084c608bd0bfaeb3ad3df5958941e723d750feedccec9571fd4899",
       "native/data/world.bin": "1898214b02c0bf1d29cc41c3944a38f27ab5fefd0a148f4eccf52b6f311491b0"
+    }
+  },
+  "unity-building-update.zip": {
+    "tag": "assets-buildings-ed963421",
+    "sha256": "28c4d8ae5c25f00efd0d94d5c7817a36f9438bbdebd0044919db3f4b742ae244",
+    "files": {
+      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": "8463c1db61d74d49b85cd92d9fd8eaf61c9f8a8936cbceeeac5e1a0d680d0764",
+      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": "fbe4b3aa97d7e5bc5c2ad6bfc10cb5f6115ae795a33f16d197f436dd6d79c7fb"
     }
   }
 }
