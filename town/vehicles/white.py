@@ -23,6 +23,10 @@ def car():
         if bulb.any():
             for s in (-1, 1): q = P[bulb & (mid[:, 0] * s > .3)].reshape(-1, 3); red |= (sl == 'lens_red') & (mid[:, 0] * s > .3) & (mid[:, [0, 2]] >= q.min(0)[[0, 2]] - .01).all(1) & (mid[:, [0, 2]] <= q.max(0)[[0, 2]] + .01).all(1) if len(q) else False
         tint = np.array(['accent' if a == 'paint' else 'brake' if r else LAMP.get(a) or '#' + ''.join('%02x' % min(255, round(int(c[i:i + 2], 16) / 12) * 12) for i in (1, 3, 5)) for a, c, r in zip(sl, hexes, red)]); k = ~off; tones = sorted(set(tint[k]))
+        # The bulbs are a few millimetres wide and gone from the middle version on: the round mirrors behind the low and high beams shine with them.
+        for q in m['lamps']:
+            if q['kind'] in ('low', 'high') and q['part'] == 'body': bowl = (sl == 'reflector') & (np.linalg.norm(mid[:, [0, 2]] - np.array(q['point'])[[0, 2]], axis=1) < (.062 if L == 0 else .11)); sl[bowl] = 'lamp_low'; tint[bowl] = 'head'
+        k = ~off; tones = sorted(set(tint[k]))
         home = np.array([INTO.get(q, q if q in KEEP else 'body') for q in names]); three = lambda v: np.repeat(np.array(v), 3)
         out |= {f'pos{L}': P[k].reshape(-1, 3), f'nrm{L}': N[k].reshape(-1, 3), f'part{L}': three([KEEP.index(q) for q in home[k]]), f'slot{L}': three([made.index(SLOT.get(q, 'plastic')) for q in sl[k]]), f'color{L}': three([tones.index(q) for q in tint[k]]), f'colors{L}': np.array(tones)}
     at = {p['name']: p for p in m['parts']}; seats = {q['name']: q for q in m['seats']}; S = at['steering']; way = lambda p: [float(q) for q in p['axis']]; one = lambda d: next(q for q in m['plates']); w = m['wheel']; half = m['spec']['width'] / 2
