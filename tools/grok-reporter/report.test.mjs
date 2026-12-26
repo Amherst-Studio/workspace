@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import * as L from './lib.mjs';
 import {
   callGrok, computeRisks, ensureCommit, makeGit, mergeConflicts, listAgentRefs,
-  selectPushCommits, selectSummaryCommits, upsertIssueEntry,
+  latestSuccessfulSha, selectPushCommits, selectSummaryCommits, upsertIssueEntry,
 } from './report.mjs';
 
 const REPORT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'report.mjs');
@@ -644,4 +644,19 @@ test('TASKS.md is edited by every agent, so it is never reported as an overlap',
   const files = new Map([['TASKS.md', false], ['a.cs', false]]);
   const overlaps = L.findOverlaps(new Map([['agent/claude', files], ['agent/grok', files]]));
   assert.deepEqual(overlaps.map((o) => o.path), ['a.cs']);
+});
+
+test('a connection that GitHub dropped is opened again', async (t) => {
+  let asked = 0;
+  const server = http.createServer((req, res) => {
+    asked++;
+    if (asked === 1) { req.socket.destroy(); return; }
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify({ workflow_runs: [{ head_sha: 'abc' }] }));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  t.after(() => server.close());
+  const sha = await latestSuccessfulSha({ api: `http://127.0.0.1:${server.address().port}`, token: 't', repo: 'o/r', branch: 'main' });
+  assert.equal(sha, 'abc');
+  assert.equal(asked, 2);
 });
