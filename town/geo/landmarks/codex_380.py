@@ -17,8 +17,49 @@ NAME = 'codex_multisport'
 IDS = ['toa-380']
 PANEL = '#c5c6bc'
 TRIM = '#475e59'
-ROOF = '#afb4a4'
+ROOF = '#dfe0c5'
 LIGHT = '#e1e0d5'
+
+
+def entry_trim(f,L,north):
+    x=L/2
+    # Recessed storefront stops, threshold and a pair of narrow pull bars.
+    for side in (-1,1):
+        j=x+side*1.06
+        bx(f,j-.047,j+.047,-.34,.06,.24,2.42,TRIM,'metal')
+        u=x+side*.52
+        bx(f,u-.42,u+.42,-.345,-.322,.28,.56,'#788381','metal')
+        bx(f,u-.32,u+.32,-.339,-.223,2.185,2.292,'#68716c','metal')
+        bx(f,u-.03,u+.03,-.225,-.12,2.239,2.365,IRON,'metal')
+        v=x+side*.132
+        for z in (1.16,1.61):
+            bx(f,v-.02,v+.02,-.34,-.16,z-.02,z+.02,METAL,'metal')
+        f.tube((v,.16,1.12),(v,.16,1.65),.021,n=8,slot='metal',color='#bcc1b9')
+        if north:
+            # Canopy stays, shoes and two side lights.
+            u=x+side*1.63
+            f.tube((u,-1.28,2.92),(u,-.055,3.4),.024,n=6,slot='metal',color=TRIM)
+            bx(f,u-.065,u+.065,0,.095,3.31,3.48,TRIM,'metal')
+            v=x+side*2.51
+            for edge in (v-.965,v+.965):
+                bx(f,edge-.035,edge+.035,0,.074,.73,2.51,TRIM,'metal')
+            bx(f,v-1.01,v+1.01,0,.082,2.51,2.587,TRIM,'metal')
+            bx(f,v-.041,v+.041,-.18,.025,.746,2.492,TRIM,'metal')
+            bx(f,v-.91,v+.91,-.173,-.13,2.04,2.099,TRIM,'metal')
+    bx(f,x-1.11,x+1.11,0,.071,2.35,2.435,TRIM,'metal')
+    bx(f,x-1.03,x+1.03,-.35,.157,.246,.275,'#969991','metal','d')
+    if north:
+        bx(f,x-.72,x+.72,.23,1.17,.247,.26,'#383e40','paint','d')
+        bx(f,x-.46,x+.46,.44,.85,2.665,2.72,'#ebdfba','lit_glass','u')
+        f.extrude([(-1.78,.24),(-4.75,.02),(-4.75,-.28),(-1.78,-.28)],
+                  x-1.27,x+1.27,'concrete','#aba89c')
+        for u in (x-1.65,x+1.65):
+            f.tube((u,-1.48,.24),(u,-1.48,1.12),.067,n=10,slot='metal',color=TRIM)
+            f.tube((u,-1.48,1.12),(u,-1.48,1.2),.068,n=10,slot='metal',color=STONE)
+    else:
+        for u in (x-1.32,x+1.32):
+            bx(f,u-.155,u+.155,2.385,2.695,-.35,.37,'#98978c','concrete','')
+            bx(f,u-.122,u+.122,2.418,2.662,.37,.43,IRON,'metal','')
 
 
 def draw(m,b,lod,pieces):
@@ -32,14 +73,14 @@ def draw(m,b,lod,pieces):
                 level=(h+z)/2 if half else z
                 pts=[(l,a,h),(r,a,h),(r,edge,level),(l,edge,level)]
                 if half:
-                    m.poly([(l,bottom,z),(r,bottom,z),(r,edge,level),(l,edge,level)],'roof_seam','#d0cfc3')
+                    m.poly([(l,bottom,z),(r,bottom,z),(r,edge,level),(l,edge,level)],'roof_seam','#ede9d4')
                 m.poly(pts if side>0 else pts[::-1],'roof_seam',color)
             if side>0:
-                sheet(-40,40.2,ROOF if not u else '#b4b8a9')
+                sheet(-40,40.2,ROOF if not u else '#dfe1c7')
             else:
                 cuts=[-40,-39,-29,-25,-12,-3,9,14,40.2]
                 for j,(l,r) in enumerate(zip(cuts,cuts[1:])):
-                    sheet(l,r,LIGHT if u or j in (1,3,5,7) else '#c9c9bb',not u)
+                    sheet(l,r,'#faf5df' if u or j in (1,3,5,7) else '#e0decb',not u)
             m.box(-40,40.2,bottom-.06,bottom+.06,z-.23,z+.01,'metal',TRIM,'d')
             if not lod:
                 for j in range(1,80):
@@ -81,6 +122,8 @@ def draw(m,b,lod,pieces):
         if not lod:
             for x in bays(L,round(L/16)):
                 downpipe(f,x,3.35)
+                for z in (.61,2.41):
+                    bx(f,x-.095,x+.095,0,.195,z,z+.042,TRIM,'metal')
             if L>30:
                 lamp(f,L-5,2.48)
                 louvre(f,6,1.5,1.2,2.1)
@@ -107,6 +150,9 @@ def draw(m,b,lod,pieces):
                 bx(f,x-.06,x+.06,2.48,2.6,-.25,2.83,TRIM,'metal','')
         bx(f,L/2-1.9,L/2+1.9,0,1.78,-.45,.24,STONE,'concrete')
         if not lod:
+            # The entrance has pull bars in place of the stock handles.
+            f.f=[face for face in f.f if face[2] != "#b09a5e"]
+            entry_trim(f,L,north)
             for x in (L/2-1.27,L/2+1.27):
                 lamp(f,x,2.12)
             if not north:
@@ -115,12 +161,20 @@ def draw(m,b,lod,pieces):
     face(m,(-18.9,-23.15),(-11.9,-23.15),lambda f,L:portal(f,L,False))
     face(m,(-10.65,26),(-18.65,26),lambda f,L:portal(f,L,True))
     pitched(m,-18.65,-10.65,18.4,26,3.52,24,'v',False,.18,LIGHT,PANEL,lod)
-    pitched(m,-18.9,-11.9,-23.15,-11,6.12,34,'v',False,.2,ROOF,PANEL,lod)
+    pitched(m,-18.9,-11.9,-23.15,-11,6.12,34,'v',False,.2,'#d5d6c1',PANEL,lod)
     for x in (-18.9,-11.9):
         m.box(x-.04,x+.04,-23.14,-18.45,3.48,6.12,'metal_panel',PANEL,'udbf')
     if not lod:
         m.box(-8.4,-6.6,-23.8,-23.14,.15,1.72,'metal','#8c9489')
+        # Meter cans, lockable access covers and conduit clamps.
+        for x in (-7.99,-7.11):
+            m.box(x-.39,x+.39,-23.84,-23.8,.27,1.61,'metal','#757e77','b')
+            m.tube((x,-23.84,1.32),(x,-24.04,1.32),.18,n=12,slot='metal',color=METAL)
+            m.tube((x,-24.04,1.32),(x,-24.08,1.32),.141,n=12,slot='glass',color='#8b978f')
+            m.box(x+.21,x+.245,-23.92,-23.84,.57,.76,'metal',IRON,'b')
         for x in (-8,-7.4):
+            for z in (1.96,2.87):
+                m.box(x-.106,x+.106,-23.41,-23.15,z,z+.05,'metal',IRON,'b')
             m.tube((x,-23.34,.1),(x,-23.34,3.25),.05,slot='metal',color=DARK)
 
 draw.angle = -3
