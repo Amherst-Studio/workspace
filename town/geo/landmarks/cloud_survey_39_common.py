@@ -1,4 +1,4 @@
-"""Roof and joint geometry for the stepped North East Street apartment blocks."""
+"""Joint geometry for stepped apartment roofs and trim for the Salem Place pair."""
 import math
 from shapely import constrained_delaunay_triangles
 from shapely.geometry import Point, Polygon
@@ -112,3 +112,56 @@ def shell(m, outline, cells, facade, roof, siding, lod):
                 facade(m, p, end, heights[i], heights[j], lod)
             else:
                 risers(m, p, end, (a, b, c), facets, siding)
+
+
+def salem_facade(entries, patios):
+    """Wall treatment for the two adjacent Salem Place townhouse blocks."""
+    from old_campus_common import W, bx, face, wall
+
+    siding = '#c3b9a6'
+    trim = '#e2ddce'
+    base = '#908276'
+
+    def draw_face(m, p0, p1, h0, h1, lod):
+        high = min(h0, h1)
+        along = p1[0] - p0[0]
+        across = p1[1] - p0[1]
+        north = -along > 2 * abs(across)
+        south = along > 2 * abs(across)
+
+        def draw_wall(f, length):
+            doors = []
+            ops = []
+            if high > 2.58 and (south or north):
+                for u in entries if north else patios:
+                    x = length * (u - p0[0]) / along
+                    width = 1.01 if north else 1.66
+                    if width/2+.15 < x < length-width/2-.15:
+                        doors.append((x, width))
+                        ops.append(W(x, width, .08, 2.23, door=True, frame=trim,
+                                     leaf='#5d5144', depth=.25))
+            if length > 1.55:
+                count = max(1, round(length/2.55))
+                for i in range(count):
+                    x = (i + .5) * length/count
+                    if high > 2.55 and all(abs(x-d) > w/2+.70 for d, w in doors):
+                        ops.append(W(x, 1.00, .96, 2.25, frame=trim, bars=(1, 1), head=None))
+                    if high > 4.90:
+                        ops.append(W(x, 1.05, 3.40, 4.66, frame=trim, bars=(1, 1), head=None))
+            wall(f, length, -.92, .025, base, lod=lod, slot='block')
+            wall(f, length, .025, high, siding, ops, lod, 'clapboard')
+            if not lod:
+                for x, width in doors:
+                    bx(f, x-width/2-.12, x+width/2+.12, 0, .41, -.18, .08,
+                       base, 'concrete', '')
+                    if north and x+width/2+.20 < length:
+                        bx(f, x+width/2+.05, x+width/2+.13, 0, .08, 1.80,
+                           2.01, '#575651', 'metal', '')
+            if abs(h0-h1) > .003:
+                panel(f, [(0, 0, high), (length, 0, high), (length, 0, h1),
+                          (0, 0, h0)], 'clapboard', siding)
+            f.poly([(0, -.02, h0-.14), (length, -.02, h1-.14),
+                    (length, -.02, h1), (0, -.02, h0)], 'wood', trim)
+        face(m, p0, p1, draw_wall)
+
+    return draw_face, siding
