@@ -73,8 +73,8 @@
   ]
  ],
  "budget": {
-  "triangles": 31051,
-  "of_the_room": 19087,
+  "triangles": 31081,
+  "of_the_room": 19117,
   "models": {
    "counter~1.5~b9bcbc~0.5~0.92~True~c9cccc": 208,
    "mug_row~6": 768,

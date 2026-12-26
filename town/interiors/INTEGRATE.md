@@ -57,7 +57,7 @@ Leaves, pages and cloth have single faces: use a double-sided material for `leaf
 
 **The tower goes by lift.** Its `place` is not a door but a point on the west face, 61.5 m up. `entry` lists two street doors, north and east, each with map place, heading, floor and width, all within 2 cm of the glass of the model in this repository. Offer "go up" there, fade, play a few seconds of lift, and open at `spawn`, which is in front of the lift doors; the action `ride` leads back down. The four windows lie on windows of the outer model (`outer_windows`, checked). The game has a hand-made tower, so compare doors and windows there. **Load by the distance to `entry`, not to `place`,** and keep the far view of the valley loaded: from up there the player looks west over several kilometres.
 
-**A neighbour reaches into Antonio's:** 32 faces of `toa-9583`, by the look of it an outside ladder, pass through the room near x 2.7, y 8.4, z 2.6. Hide that model, or those faces, while the player is inside.
+**A neighbour reaches into Antonio's:** 44 faces of `toa-9583`, by the look of it an outside ladder, pass through the room near x 2.7, y 8.4, z 2.5. Hide that model, or those faces, while the player is inside.
 
 The room stands at its true place, so its windows should show the real street. That works if the walls of the outer model vanish from inside, as single-sided faces do. The "Lit" template is double-sided, so this needs a look; else hide the outer building while the player is inside.
 
@@ -86,16 +86,16 @@ A closed room should still show a lit window or none; what a passer-by sees is u
 
 The last run:
 
-    antonios    18460 triangles  33 groups  17.5 MB  8 lights  11 seats   17.1 m2 to walk  door fade, on the surveyed outline, off by 0.00 m
-       note  32 faces of the neighbour toa-9583 reach into the room around x 2.7, y 8.4, z 2.6: hide them while the player is inside
+    antonios    18922 triangles  33 groups  17.5 MB  8 lights  11 seats   17.0 m2 to walk  door fade, on the surveyed outline, off by 0.00 m
+       note  44 faces of the neighbour toa-9583 reach into the room around x 2.7, y 8.4, z 2.5: hide them while the player is inside
     barber      18712 triangles  27 groups  15.4 MB  6 lights   9 seats   11.4 m2 to walk  door fade, outer door -0.56..0.56 m, wall plane -0.00 m
-    books       39974 triangles  31 groups  17.5 MB  8 lights   5 seats   67.1 m2 to walk  door fade, on the surveyed outline, off by 0.00 m
-    diner       38884 triangles  44 groups  15.4 MB  8 lights  49 seats   60.2 m2 to walk  door fade, outer door -0.94..0.94 m, wall plane -0.00 m
-    franklin    31051 triangles  33 groups  13.3 MB  8 lights  47 seats  155.6 m2 to walk  door fade, outer door -1.24..1.22 m, wall plane +0.00 m, porch glass +0.00 m
+    books       39994 triangles  31 groups  17.5 MB  8 lights   5 seats   67.1 m2 to walk  door fade, on the surveyed outline, off by 0.00 m
+    diner       39116 triangles  44 groups  15.4 MB  8 lights  49 seats   60.1 m2 to walk  door fade, outer door -0.94..0.94 m, wall plane -0.00 m
+    franklin    31081 triangles  33 groups  13.3 MB  8 lights  47 seats  155.6 m2 to walk  door fade, outer door -1.24..1.22 m, wall plane +0.00 m, porch glass +0.00 m
     garage      18676 triangles  17 groups  13.3 MB  7 lights   3 seats   78.7 m2 to walk  door fade, outer door -0.48..0.50 m, wall plane +0.00 m
-    library     32666 triangles  29 groups  15.4 MB  8 lights  17 seats   60.6 m2 to walk  door fade, on the surveyed outline, off by 0.00 m
+    library     32885 triangles  29 groups  15.4 MB  8 lights  17 seats   60.6 m2 to walk  door fade, on the surveyed outline, off by 0.00 m
     lookout     38659 triangles  26 groups  15.4 MB  8 lights  20 seats   29.9 m2 to walk  door fade, outer door -0.84..0.84 m, wall plane -0.03 m
-    store       38121 triangles  42 groups  13.3 MB  8 lights   3 seats   50.0 m2 to walk  door fade, on the surveyed outline, off by 0.00 m
+    store       38353 triangles  42 groups  13.3 MB  8 lights   3 seats   50.0 m2 to walk  door fade, on the surveyed outline, off by 0.00 m
     tower       30180 triangles  29 groups  11.2 MB  8 lights  14 seats   69.8 m2 to walk  door lift, entry north glass -0.02 m; entry east glass +0.02 m; 4 windows on the outer glass
     all good
 

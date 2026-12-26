@@ -381,6 +381,9 @@ class Room:
           walk=s.walk(),instances=inst,boxes=[r(b) for b in s.boxes],spots=[r(b) for b in s.spots],actions=[r(b) for b in s.acts],lights=[r(b) for b in s.lights],stories=[r(b) for b in s.stories],views=s.views)
         json.dump(d,open(f'{OUT}/{s.name}.json','w'),indent=1);print(s.name,d['budget']);return d
 def shelf_z(h,n,plinth=.08):return [plinth+(h-plinth)*i/n for i in range(n)]
+def samples(t):
+    """Seven points of every triangle: corners, middles of the edges, centre. For long thin faces the centre alone says too little."""
+    a,b,c=t[:,0],t[:,1],t[:,2];return np.stack([a,b,c,(a+b)/2,(b+c)/2,(c+a)/2,(a+b+c)/3],1)
 def gaps(a,b,cuts):
     o=[];x=a
     for c,d in sorted(cuts):

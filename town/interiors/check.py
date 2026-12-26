@@ -1,7 +1,7 @@
 """Checks the finished rooms (out/*.json, *.npz).  From town/geo: ./run.sh py ../interiors/check.py [room ...]      ends with 'all good' or a list of faults."""
 import sys,os,json,math,glob,numpy as np
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H)
-from lib import OUT,GEO,NAMES,SLOTS,building
+from lib import OUT,GEO,NAMES,SLOTS,building,samples
 from shapely.geometry import Polygon,Point,LineString,box
 from shapely.affinity import rotate,translate
 from shapely.ops import unary_union
@@ -106,9 +106,9 @@ def check(name):
     for f in glob.glob(GEO+'/out/landmarks/*.npz'):                                                  # neighbours whose stairs or signs reach into the room
         i=os.path.basename(f)[:-4];n=building(i) if i!=d['record'] else None
         if not n or math.dist(n['origin'],(pl['x'],pl['y']))>60:continue
-        t=np.load(f)['pos0'].reshape(-1,3,3).mean(1);X=t[:,0]+n['origin'][0]-pl['x'];Y=t[:,1]-(n['origin'][1]-pl['y']);x,y,z_=X*c-Y*s,X*s+Y*c,t[:,2]-pl['floor'];O=np.array(d['outline']);k=np.where((z_>.05)&(z_<d['height'])&(x>O[:,0].min())&(x<O[:,0].max())&(y>.05)&(y<O[:,1].max()))[0]
-        k=[j for j in k if out.contains(Point(x[j],y[j]))]
-        if k:notes.append(f"{len(k)} faces of the neighbour {i} reach into the room around x {x[k].mean():.1f}, y {y[k].mean():.1f}, z {z_[k].mean():.1f}: hide them while the player is inside")
+        t=samples(np.load(f)['pos0'].reshape(-1,3,3));X=t[...,0]+n['origin'][0]-pl['x'];Y=t[...,1]-(n['origin'][1]-pl['y']);x,y,z_=X*c-Y*s,X*s+Y*c,t[...,2]-pl['floor'];O=np.array(d['outline']);k,h=np.where((z_>.05)&(z_<d['height']-.02)&(x>O[:,0].min()+.02)&(x<O[:,0].max()-.02)&(y>.05)&(y<O[:,1].max()-.02))
+        j=np.array([out.contains(Point(x[a],y[a])) for a in zip(k,h)],bool)
+        if j.any():notes.append(f"{len(set(k[j]))} faces of the neighbour {i} reach into the room around x {x[k,h][j].mean():.1f}, y {y[k,h][j].mean():.1f}, z {z_[k,h][j].mean():.1f}: hide them while the player is inside")
     if d['place']['floor']+d['height']>b['height']:say('room is higher than the building')
     if len(d['stories'])<3:say('fewer than three story things')
     if len(d['views'])!=4:say('not four pictures')

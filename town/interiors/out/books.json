@@ -60,8 +60,8 @@
   ]
  ],
  "budget": {
-  "triangles": 39974,
-  "of_the_room": 16708,
+  "triangles": 39994,
+  "of_the_room": 16728,
   "models": {
    "bookcase~(1,1,0.55,1,1,1)~2.35~4~6b4526": 736,
    "bookcase~(0.9,1,1,1,0.7,1)~2.35~3~6b4526": 722,

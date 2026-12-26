@@ -4,7 +4,7 @@ from ink import Pack,note,plaque,prices
 RED,WHITE,BLUE='#a8342a','#dcd8cc','#2f4a6a'
 def signs():
     p=Pack('sign_store',1024,512,back='#2f4a6a');p.add('name',plaque(540,100,'#23385a',[('THE LONG NIGHT','black',56,'#f0c46a'),('open until it is not','serifi',22,'#f0ece0')],rim='#f0c46a'))
-    p.add('goose',note(260,150,'#f2e08a',['GOOSE FOOD','ONE BAG PER GOOSE.','HE KNOWS IF YOU TAKE','TWO.'],14,'#7a1f1c',2));p.add('coffee',prices(330,190,'#23211f','HOT THINGS',[('Cocoa','2.00'),('Coffee, fresh','1.75'),('Coffee, brave','0.50'),('Sausage, turning','2.50')],size=20))
+    p.add('goose',note(260,150,'#f2e08a',['GOOSE FOOD','ONE BAG PER GOOSE.','HE KNOWS IF YOU TAKE','TWO.'],14,'#7a1f1c',2));p.add('bag',plaque(170,190,'#e8dcb8',[('GOOSE','black',40,'#2f5a4a'),('FOOD','black',40,'#2f5a4a'),('for one','serifi',22,'#7a1f1c'),('goose','serifi',22,'#7a1f1c')],rim='#2f5a4a',seed=14));p.add('coffee',prices(330,190,'#23211f','HOT THINGS',[('Cocoa','2.00'),('Coffee, fresh','1.75'),('Coffee, brave','0.50'),('Sausage, turning','2.50')],size=20))
     for i,l in enumerate((['I OWE 1 COCOA','- M.'],['I OWE 2 COCOAS','- STILL M.'],['PAID! (HALF)','- M.'],['BATTERIES, 4.','IT WAS DARK. - O.'],['ONE SMILE. PAID','IN FULL. - ?'],['7 DOUGHNUTS.','NO REGRETS. - D.'])):p.add(f'iou_{i}',note(180,80,['#f2e9c8','#dfe6dc','#f0d6c0','#e8e4da','#e6dcea','#f2e08a'][i],l,12,['#24425a','#7a1f1c','#23262e'][i%3],i+3))
     p.add('iou',plaque(300,54,'#d8c49a',[('THE WALL OF TRUST','serif',28,'#4a2f1c')],seed=9));p.add('batt',plaque(200,60,'#a8342a',[('BATTERIES? ASK','black',24,'#f0ece0')],seed=10));p.add('wet',plaque(130,190,'#e8c22a',[('WET','black',40,'#1d1a18'),('since','serifi',22,'#1d1a18'),('nine','serifi',22,'#1d1a18')],seed=11));p.add('cat',note(210,80,'#e8e4da',['THE CAT IS NOT','ON OFFER.'],14,'#23262e',12));p.save()
 def build():
@@ -24,7 +24,7 @@ def build():
     for i in range(6):r.put('cooler',-7.68+i*.74,8.97,0,seed=1+i%2,color=BLUE)
     r.put('ice_chest',-5.9,.72,180);r.put('news_rack',-1.35,.85,170);r.put('crate',-3.4,.62,186,.0);r.put('crate',-2.9,.6,176,.0,fill='');r.put('crate',-3.4,.62,180,.262)
     # goose food at the end of the middle shelf
-    for i,(y,z,l) in enumerate(((4.64,0,'label_04'),(5.26,0,'label_12'))):r.put('sack',-1.95,y,90+4*i,z,label=l)
+    for i,(y,z,l) in enumerate(((4.64,0,'#b8935e'),(5.26,0,'#a9845a'))):r.put('sack',-1.95,y,90+4*i,z,label='bag',sheet='sign',color=l)
     q=Mesh();q.quad(-.24,.24,0,.277,0,'sign','#ffffff',Sheet('sign')['goose']);q.box(-.25,.25,.002,.01,-.01,.287,'grain','#8a5a34');r.m.add(q,(-2.27,4.95,.98),90);r.story('Goose food has its own place, and a rule: one bag per goose. He knows.',-2.0,4.95,1.1)
     # ---- the counter
     r.put('counter',1.25,3.1,-90,L=2.6,d=.62,h=1.0,body=BLUE,top='#c9b98f');r.put('till',1.2,2.6,-90,1.0);r.put('jar',1.1,3.15,0,1.0,h=.22,r=.07,fill='#b5382a',level=.8,lid='#c9cccc');r.put('jar',1.1,3.33,0,1.0,h=.22,r=.07,fill='#d9a03a',level=.45,lid='#c9cccc');r.put('flat_paper',1.28,3.72,-84,1.0,name='news',w=.34);r.put('cat',1.3,3.75,-70,1.004,color='#3f3a36');r.put('paper',.925,3.72,-90,.75,name='cat',sheet='sign',w=.24)
@@ -50,5 +50,5 @@ def build():
     r.light(1.2,3.05,1.98,2600,800,.3,5,of='two pendants over the counter');r.light(1.55,8.75,2.3,2600,480,.1,4,of='lamp over the hot counter');r.put('pendant',1.55,8.75,0,3.0,drop=.62,shade_=BLUE,r=.15)
     r.info['spawn']=dict(x=0,y=1.25,yaw=180);r.spot('stand',2.05,2.7,90,'staff',does='till');r.spot('stand',.62,2.65,-90,does='order');r.spot('stand',-4.7,8.15,180,does='browse');r.spot('stand',-4.7,4.05,0,does='browse');r.spot('stand',-4.7,5.85,180,does='browse')
     r.act('buy',.62,2.6,-90,'what one needs at night',goods=[['cocoa',2],['batteries',4],['goose food',3],['doughnut',1.5],['newspaper',1]]);r.act('take',-1.2,4.95,90,'goose food; one bag',item='goose food');r.act('pour',1.2,8.3,180,'a hot cocoa from the flask, paid at the counter',goods=[['cocoa',2]]);r.act('read',2.0,1.0,0,'the wall of trust');r.act('look',.6,3.75,-90,'the cat on the newspapers')
-    r.view('door',(.35,.9,1.64),(-3.6,7.6,1.15),78);r.view('counter',(-1.1,5.3,1.6),(2.2,2.1,1.2),72);r.view('aisle',(-7.0,4.05,1.6),(-.4,4.7,1.0),76);r.view('hot',(-1.6,6.0,1.6),(1.7,9.2,1.15),70);return r
+    r.view('door',(.35,.9,1.64),(-3.6,7.6,1.15),78);r.view('counter',(-1.1,5.3,1.6),(2.2,2.1,1.2),72);r.view('aisle',(-7.0,4.05,1.6),(-.4,4.7,1.0),76);r.view('hot',(-.3,5.6,1.6),(1.7,9.2,1.15),70);return r
 if __name__=='__main__':build().save()

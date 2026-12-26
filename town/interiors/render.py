@@ -84,7 +84,7 @@ def scene(room,when,own):
     to=lambda e,n:((e*c-n*s),(e*s+n*c));B=json.load(open(lib.GEO+'/records/buildings.json'));gm=bpy.data.materials.new('out');gm.use_nodes=True;gn=gm.node_tree;v=gn.nodes.new('ShaderNodeVertexColor');v.layer_name='col';y=gn.nodes.new('ShaderNodeGamma');y.inputs[1].default_value=2.2;gn.links.new(v.outputs[0],y.inputs[0]);gn.links.new(y.outputs[0],gn.nodes['Principled BSDF'].inputs['Base Color']);gn.nodes['Principled BSDF'].inputs['Roughness'].default_value=.8
     ev=gn.nodes.new('ShaderNodeMixRGB');ev.blend_type='MULTIPLY';ev.inputs[0].default_value=1;ev.inputs[2].default_value=(.42,.42,.42,1);gn.links.new(y.outputs[0],ev.inputs[1]);gn.links.new(ev.outputs[0],gn.nodes['Principled BSDF'].inputs['Base Color'])   # the eye adapts to the room: outside a good stop darker
     def clip(g,o):                                                                                 # pieces of the neighbours that reach into this room are left out, as check.py asks of the game
-        t=g['pos'].reshape(-1,3,3).mean(1);dx,dy=o[0]-pl['x'],pl['y']-o[1];x,y=to(t[:,0]+dx,t[:,1]+dy);z=t[:,2]-pl['floor'];O=np.array(d['outline']);k=(x>O[:,0].min()-.1)&(x<O[:,0].max()+.1)&(y>.1)&(y<O[:,1].max()+.1)&(z>-.1)&(z<d['height']+.1);k=np.repeat(~k,3)
+        t=lib.samples(g['pos'].reshape(-1,3,3));dx,dy=o[0]-pl['x'],pl['y']-o[1];x,y=to(t[...,0]+dx,t[...,1]+dy);z=t[...,2]-pl['floor'];O=np.array(d['outline']);k=(x>O[:,0].min()-.1)&(x<O[:,0].max()+.1)&(y>.1)&(y<O[:,1].max()+.1)&(z>-.1)&(z<d['height']+.1);k=np.repeat(~k.any(1),3)
         return {a:(v if a=='colors' else v[k]) for a,v in g.items()}
     class M(dict):
         def __missing__(s,k):return gm

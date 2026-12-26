@@ -162,16 +162,18 @@ def can(m,label='label_08',r=.036,h=.11,top='#b9bcbc'):
     for i in range(n):a,b=L[i],L[i+1];q=lambda t:u[0]+(u[2]-u[0])*((t/n*2+.5)%1.0001);u0=u[0]+(u[2]-u[0])*(((i*2)%n)/n);u1=u0+(u[2]-u[0])*2/n;m.poly([(*a,.004),(*b,.004),(*b,h-.004),(*a,h-.004)],'print','#ffffff',[(u0,u[1]),(u1,u[1]),(u1,u[3]),(u0,u[3])])
     m.lathe([(r,h-.004),(r*.93,h),(0,h-.002)],n,(0,0),'metal',top)
 @prop(solid=())
-def picture(m,name='light_0',w=.5,frame='#5a3a22',f=.03,sheet='print',mat=0,nail=False):
-    """Framed picture, back at y=0, foot at z=0."""
+def picture(m,name='light_0',w=.5,frame='#5a3a22',f=.03,sheet='print',mat=0,nail=False,back=False):
+    """Framed picture, back at y=0, foot at z=0. back: closed behind, for one that stands free."""
     h=w/Sheet(sheet).ratio(name);W,H_=w+2*(f+mat),h+2*(f+mat);a,b=-W/2,W/2
     for q in((a,b,0,f),(a,b,H_-f,H_),(a,a+f,f,H_-f),(b-f,b,f,H_-f)):m.box(q[0],q[1],-.026,0,q[2],q[3],'grain',frame,'b')
+    if back:m.box(a+f,b-f,-.006,-.003,f,H_-f,'grain',shade(frame,.8),'f')
     if mat:m.quad(a+f,b-f,f,H_-f,-.010,'leaf','#ece4d0')
     m.quad(-w/2,w/2,f+mat,f+mat+h,-.0145,sheet if sheet=='print' else 'sign','#ffffff',Sheet(sheet)[name])
 @prop(solid=())
-def paper(m,name='poster_owls',w=.3,sheet='print',tilt=0,tape=True):
-    """Sheet of paper on a wall, pinned or taped."""
+def paper(m,name='poster_owls',w=.3,sheet='print',tilt=0,tape=True,back=False):
+    """Sheet of paper on a wall, pinned or taped. back: folded card that stands free, blank behind."""
     h=w/Sheet(sheet).ratio(name);q=Mesh();q.quad(-w/2,w/2,-h/2,h/2,-.004,'print' if sheet=='print' else 'sign','#ffffff',Sheet(sheet)[name])
+    if back:q.box(-w/2,w/2,-.002,0,-h/2,h/2,'leaf','#e4d9a8','f')
     if tape:
         for a in(-1,1):q.quad(a*w*.42-.025,a*w*.42+.025,h/2-.014,h/2+.012,-.0085,'leaf','#d9cfae')
     c,s=math.cos(math.radians(tilt)),math.sin(math.radians(tilt));q.v=[(x*c-z*s,y,x*s+z*c) for x,y,z in q.v];m.add(q)

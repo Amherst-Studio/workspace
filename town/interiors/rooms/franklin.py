@@ -38,9 +38,9 @@ def build():
     for y in(3.6,5.9):
         r.put('hall_table',5.6,y,90,top='#d0b68a')
         for k,(dy,s) in enumerate(((-.45,-1),(.45,-1),(-.45,1),(.45,1))):r.put('hall_chair',5.6+s*.62,y+dy,(90 if s<0 else -90)+r.rng.uniform(-8,8)+180*0,color=ch[0])
-    T=.745;r.put('bowl_tower',-7.0,5.65,0,T);r.put('paper',-6.62,5.62,0,T+.12,name='tower',sheet='sign',w=.28,tape=False);r.story('Thirty-one bowls, stacked since Monday. The committee asks everybody not to breathe here.',-7.0,5.65,1.2)
-    r.put('party',-9.9,3.25,0,T);r.put('paper',-9.25,3.05,8,T+.1,name='party',sheet='sign',w=.26,tape=False);r.story('A birthday table with five paper hats, a whole cake and nobody. The note says: we are hiding.',-9.9,3.25,.9)
-    q_=Mesh();q_.box(-.11,.11,-.15,.15,0,.045,'leaf','#8a2f22','',.004);q_.box(-.105,.112,-.145,.145,.006,.039,'leaf','#e8dfc8','ud');r.m.add(q_,(5.6,5.0,0),14);q_=Mesh();r.put('paper',5.6,5.2,-90,T+.1,name='table',sheet='sign',w=.24,tape=False);r.story('One table leg stands on Statistics, Volume 2. It has never been so useful.',5.6,5.0,.05)
+    T=.745;r.put('bowl_tower',-7.0,5.65,0,T);r.put('paper',-6.62,5.66,122,T+.12,name='tower',sheet='sign',w=.28,tape=False,back=True);r.story('Thirty-one bowls, stacked since Monday. The committee asks everybody not to breathe here.',-7.0,5.65,1.2)
+    r.put('party',-9.9,3.25,0,T);r.put('paper',-9.25,3.05,8,T+.1,name='party',sheet='sign',w=.26,tape=False,back=True);r.story('A birthday table with five paper hats, a whole cake and nobody. The note says: we are hiding.',-9.9,3.25,.9)
+    q_=Mesh();q_.box(-.11,.11,-.15,.15,0,.045,'leaf','#8a2f22','',.004);q_.box(-.105,.112,-.145,.145,.006,.039,'leaf','#e8dfc8','ud');r.m.add(q_,(5.6,5.0,0),14);q_=Mesh();r.put('paper',5.6,5.2,-90,T+.1,name='table',sheet='sign',w=.24,tape=False,back=True);r.story('One table leg stands on Statistics, Volume 2. It has never been so useful.',5.6,5.0,.05)
     pl=['eggs','stack','crumbs'];c=0
     for x,y in((-12.8,3.25),(-12.8,8.05),(-9.9,5.65),(-7.0,8.05),(-4.1,5.65),(-4.1,8.05),(-7.0,3.25)):
         r.m.flat(x-.68,x-.26,y-.34,y-.06,T+.004,'paint',['#a8442c','#3f6f73','#7a5230'][c%3]);r.put('plate',x-.5,y-.2,0,T+.006,food=pl[c%3]);r.put('cup',x-.31,y-.15,40*c,T+.006,color='#e8e0cc',saucer=False)
