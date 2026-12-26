@@ -7,14 +7,15 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from cloud_survey_36_common import hipped_roofs
-from old_campus_common import W, bx, face, q, turned, uv, wall
+from cloud_survey_36_common import corner_caps, entry_canopy, hipped_roofs, residential_wall
+from old_campus_common import W, bx, face, q, turned, uv
 
 NAME = 'cloud_survey_36_toa_554'
 IDS = ['toa-554']
 ANGLE = 11.1
-SIDING = '#8d989c'
-CASING = '#dbdcd0'
+SIDING = '#9eb9ca'
+FOUNDATION = '#9fa5a6'
+CASING = '#faf2df'
 ROOF = '#777973'
 TOP = 2.57
 WINGS = (
@@ -26,8 +27,8 @@ WINGS = (
 )
 
 
-def pane(x,z= .58, width=.94):
-    return W(x,width,z,z+1.37,frame=CASING,bars=(0,1),
+def pane(x,z=.49, width=1.06):
+    return W(x,width,z,z+1.56,frame=CASING,bars=(1,1),
              head=None,sill=False,depth=.14,glass='#415059')
 
 
@@ -35,29 +36,32 @@ def draw(mesh,record,lod,pieces):
     ring = uv(record['ring'],ANGLE)
     front_bay = (((-10.72,-9.1),(-9.65,-10.42),(-7.4,-10.42),
                   (-6.18,-8.58),(-6.18,-5.27),(-10.72,-5.27)),7.31,.82)
-    hipped_roofs(mesh,ring,WINGS,TOP,lod,ROOF,SIDING,CASING,'clapboard',
+    roof_z = hipped_roofs(mesh,ring,WINGS,TOP,lod,ROOF,SIDING,CASING,'clapboard',
                  angled_bays=(front_bay,))
     for i,(a,b) in enumerate(zip(ring,ring[1:]+ring[:1])):
         def facade(f,L):
-            centers = {4:(.5,),7:(.5,),11:(.22,.51,.78),12:(.23,.74),
-                       17:(.58,),20:(.5,),21:(.31,.71),23:(.17,.40,.64,.84),
+            centers = {4:(.5,),7:(.5,),11:(.18,.40,.63,.85),12:(.19,.48,.78),
+                       17:(.28,.73),20:(.5,),21:(.31,.71),23:(.17,.40,.64,.84),
                        24:(.28,.64)}
-            ops = [pane(L*t,width=.89 if L<3 else 1.03)
-                   for t in centers.get(i,()) if L*min(t,1-t)>.48]
+            ops = [pane(L*t,width=.95 if L<3 else 1.18)
+                   for t in centers.get(i,()) if L*min(t,1-t)>.65]
             if i in (14,23):
                 x=L*(.56 if i == 14 else .53)
-                ops.append(W(x,1.08,.10,2.24,door=True,frame=CASING,
+                ops.append(W(x,1.12,.20,2.30,door=True,frame=CASING,leaf='#394654',
                              head=None,depth=.19))
-            if i in (11,12):
+            if i in (7,11,12,14):
                 # The central high volume has a second window level.
-                for t in ((.20,.50,.80) if i == 11 else (.24,.73)):
+                for t in {7:(.5,),11:(.20,.50,.80),12:(.24,.73),14:(.56,)}[i]:
                     x=L*t
                     if lod == 0:
-                        bx(f,x-.54,x+.54,0,.063,3.84,5.32,CASING,'wood','b')
-                    q(f,x-.46,x+.46,3.92,5.24,.067,'#415059','glass')
+                        bx(f,x-.65,x+.65,.004,.067,3.72,5.39,CASING,'wood','b')
+                    q(f,x-.55,x+.55,3.81,5.30,.071,'#415059','glass')
                     if lod == 0:
-                        bx(f,x-.46,x+.46,.068,.084,4.55,4.61,'#b8bdb0','wood','b')
-            wall(f,L,-1.44,TOP,SIDING,ops,lod,'clapboard')
+                        bx(f,x-.55,x+.55,.073,.090,4.51,4.58,CASING,'wood','b')
+                        bx(f,x-.031,x+.031,.073,.091,3.81,5.30,CASING,'wood','b')
+            garage = ((L*.54-2.54,L*.54+2.54),) if i == 19 else ()
+            residential_wall(f,L,-1.44,TOP,SIDING,CASING,FOUNDATION,ops,lod,excluded=garage,
+                             corner_heights=corner_caps(roof_z,a,b,L,TOP))
             if i == 19:
                 x=L*.54
                 bx(f,x-2.54,x+2.54,0,.077,-1.02,2.04,CASING,'wood','b')
@@ -65,12 +69,11 @@ def draw(mesh,record,lod,pieces):
                 if lod == 0:
                     for z in (-.45,.07,.59,1.12,1.63):
                         q(f,x-2.43,x+2.43,z,z+.017,.087,'#83877d','wood')
-            if lod == 0 and i in (14,23):
-                bx(f,x-.71,x+.71,0,.64,-.27,-.066,'#a3a59c','concrete','bd')
-                bx(f,x-.65,x+.65,0,.41,-.066,.095,'#afb0a9','concrete','bd')
-                if i == 14:
-                    bx(f,x-.78,x+.78,0,.67,2.35,2.48,CASING,'wood','b')
-                    bx(f,x-.81,x+.81,0,.73,2.48,2.56,ROOF,'roof_asphalt','b')
+            if i in (14,23):
+                x = L*(.56 if i == 14 else .53)
+                entry_canopy(f,x,.20,width=2.0,depth=1.07 if i == 14 else .47,
+                             trim=CASING,roof=ROOF,foundation=FOUNDATION,
+                             style='gable' if i == 14 else 'shed',posts=i == 14,lod=lod)
         face(mesh,a,b,facade)
 
 

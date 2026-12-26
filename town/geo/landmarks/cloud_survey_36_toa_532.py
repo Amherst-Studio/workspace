@@ -12,14 +12,16 @@ from shapely.geometry.polygon import orient
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE),str(HERE.parent/'engine')]
-from old_campus_common import W, bx, face, turned, uv, wall
+from cloud_survey_36_common import entry_canopy, residential_wall
+from old_campus_common import W, face, turned, uv
 from roofs import TH, _Wing, _convex_parts, _emit
 
 NAME = 'cloud_survey_36_toa_532'
 IDS = ['toa-532']
 ANGLE = .50
-WALL = '#ae9983'
-CASING = '#d9d4bd'
+WALL = '#b77860'
+FOUNDATION = '#9d9184'
+CASING = '#fae9ce'
 ROOF = '#9a897d'
 TOP = 2.22
 SOUTH_PITCH = .742
@@ -76,27 +78,25 @@ def draw(mesh,record,lod,pieces):
     for i,(a,b) in enumerate(zip(ring,ring[1:]+ring[:1])):
         def facade(f,L):
             windows = {0:(.51,),2:(.27,.68),6:(.26,.72),7:(.50,),9:(.28,.70),
-                       10:(.25,.72),11:(.35,.72),13:(.16,.40,.86),
-                       16:(.16,.34,.72,.86),17:(.21,.43,.72)}
+                       10:(.25,.72),11:(.35,.72),13:(.13,.28,.43,.82,.93),
+                       16:(.13,.30,.69,.83,.94),17:(.17,.38,.60,.83)}
             ops = []
             for t in windows.get(i,()):
-                if min(t,1-t)*L<.56:
+                if min(t,1-t)*L<.69:
                     continue
-                ops.append(W(t*L,1.04,.53,1.93,bars=(0,1),frame=CASING,
+                ops.append(W(t*L,1.14,.44,2.01,bars=(1,1),frame=CASING,
                              head=None,sill=False,depth=.17,glass='#4a4943'))
             door = {13:.63,16:.53}.get(i)
             if door is not None:
                 x=L*door
-                low = .07 if i == 13 else -.04
+                low = .105 if i == 13 else -.04
                 ops.append(W(x,1.15,low,low+2.10,door=True,
-                             frame=CASING,head=None,depth=.21))
-            wall(f,L,-1.24,TOP,WALL,ops,lod,'clapboard')
-            if lod == 0 and door is not None:
-                bx(f,x-.80,x+.80,0,.73,-.31,-.15,'#9e9380','stone','bd')
-                bx(f,x-.73,x+.73,0,.44,-.15,low+.003,'#ada28c','stone','bd')
-                if i == 13:
-                    bx(f,x-.86,x+.86,0,.66,2.22,2.36,CASING,'wood','b')
-                    bx(f,x-.90,x+.90,0,.70,2.36,2.45,ROOF,'roof_asphalt','b')
+                             frame=CASING,head=None,depth=.21,leaf='#58493b'))
+            residential_wall(f,L,-1.24,TOP,WALL,CASING,FOUNDATION,ops,lod)
+            if door is not None:
+                entry_canopy(f,x,low,width=2.0,depth=1.13 if i == 13 else .52,
+                             trim=CASING,roof=ROOF,foundation=FOUNDATION,
+                             style='shed',posts=i == 13,lod=lod)
         face(mesh,a,b,facade)
 
 

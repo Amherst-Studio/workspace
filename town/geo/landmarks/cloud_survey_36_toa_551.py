@@ -11,15 +11,17 @@ from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.polygon import orient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from old_campus_common import W, bx, face, q, turned, uv, wall
+from cloud_survey_36_common import entry_canopy, residential_wall
+from old_campus_common import W, bx, face, q, turned, uv
 
 NAME = 'cloud_survey_36_toa_551'
 IDS = ['toa-551']
 ANGLE = 14.1
-CLAPBOARD = '#9faaa1'
-TRIM = '#e0d8c6'
+CLAPBOARD = '#aebc97'
+FOUNDATION = '#a39f8f'
+TRIM = '#faf1d9'
 SASH = '#394447'
-TOP = 2.09
+TOP = 2.36
 SHED_START, SHED_END = -.68, 8.68
 SHED_EDGE = -.92
 RIDGE = 3.12
@@ -79,14 +81,18 @@ def draw(mesh, record, lod, pieces):
     for i,(a,b) in enumerate(zip(ring,ring[1:] + ring[:1])):
         def side(f,L):
             ops = []
-            centers = {0:(.20,.43,.76), 2:(.31,), 5:(.20,.41,.72), 6:(.18,.45,.82)}
+            centers = {0:(.14,.32,.50,.69,.86), 2:(.17,.35,.80), 5:(.13,.32,.74,.89), 6:(.13,.30,.53,.77,.90)}
             for t in centers.get(i,()):
-                ops.append(W(L*t,.98,.54,1.93,bars=(0,1),
+                ops.append(W(L*t,1.13,.45,2.02,bars=(1,1),
                              frame=TRIM,glass=SASH,depth=.13,head=None,sill=False))
             if i in (2,5):
-                ops.append(W(L*(.57 if i == 2 else .56),1.04,-.06,2.04,
-                             door=True,frame=TRIM,head=None,depth=.18))
-            wall(f,L,-.79,TOP,CLAPBOARD,ops,lod,'clapboard')
+                ops.append(W(L*(.57 if i == 2 else .56),1.06,.17,2.27,
+                             door=True,frame=TRIM,head=None,depth=.18,leaf='#614735'))
+            siding = CLAPBOARD
+            gaps = ((L*.49-1.4,L*.49+1.4),) if i == 4 else ()
+            shutters = tuple((L*t,'#626e55') for t in (.17,.35,.80)) if i == 2 else ()
+            residential_wall(f,L,-.79,TOP,siding,TRIM,FOUNDATION,ops,lod,
+                             excluded=gaps,shutters=shutters)
             if i == 4:
                 cx = L*.49
                 bx(f,cx-1.40,cx+1.40,0,.06,-.47,1.99,TRIM,'wood','b')
@@ -94,14 +100,11 @@ def draw(mesh, record, lod, pieces):
                 if lod == 0:
                     for z in (-.03,.44,.91,1.38):
                         q(f,cx-1.33,cx+1.33,z,z+.016,.067,'#71746c','wood')
-            if lod == 0 and i in (2,5):
+            if i in (2,5):
                 x = L*(.57 if i == 2 else .56)
-                bx(f,x-.72,x+.72,0,.71,-.36,-.20,'#a49f94','concrete','bd')
-                bx(f,x-.65,x+.65,0,.40,-.20,-.06,'#aca69b','concrete','bd')
-                bx(f,x-.11,x+.11,0,.11,2.20,2.32,'#57554e','metal','b')
-                if i == 2:
-                    bx(f,x-.76,x+.76,0,.61,2.23,2.37,TRIM,'wood','b')
-                    bx(f,x-.80,x+.80,0,.66,2.37,2.44,'#5e625c','roof_asphalt','b')
+                entry_canopy(f,x,.17,width=1.76,depth=.89 if i == 2 else .48,
+                             trim=TRIM,roof='#646c64',foundation=FOUNDATION,
+                             style='gable' if i == 2 else 'shed',posts=i == 2,lod=lod)
         face(mesh,a,b,side)
 
 
