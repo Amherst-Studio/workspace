@@ -10,10 +10,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cloud_hadley_route9_middle_house import gable, slab
+from cloud_hadley_route9_middle_house import gable
 from old_campus_common import bx, face, q, turned
 
-from cloud_survey_24_common import siding_palette
+from cloud_survey_24_common import shed_slab, siding_palette
 
 NAME = "cloud_survey_24_ma_110368_900654"
 IDS = ["ma-110368_900654"]
@@ -33,7 +33,7 @@ def lean_to(mesh, west, east, south, north, low, high, lod):
         ((west,north,high),(west,south,low)),
     ):
         mesh.poly([(x,y,-.45),(u,v,-.45),(u,v,h),(x,y,z)],"clapboard","#b8afa0")
-    slab(mesh,[(west,south,low),(east,south,low),(east,north,high),
+    shed_slab(mesh,[(west,south,low),(east,south,low),(east,north,high),
                (west,north,high)],LINK,lod)
 
 
@@ -60,8 +60,8 @@ def draw(mesh, record, lod, pieces):
 
     if not lod:
         def steps(frame, length):
-            bx(frame,3.93,5.27,0,.47,-.18,.06,"#9c9388","stone","d")
-            bx(frame,4.01,5.19,0,.23,.06,.17,"#a79e91","stone","d")
+            bx(frame,3.93,5.27,-.015,.47,-.18,.06,"#9c9388","stone","d")
+            bx(frame,4.01,5.19,-.015,.23,.06,.17,"#a79e91","stone","d")
             bx(frame,5.23,5.38,.03,.15,1.83,2.06,"#595245","metal","")
         face(mesh,(-13.08,8.06),(-26.65,8.06),steps)
 
@@ -69,9 +69,9 @@ def draw(mesh, record, lod, pieces):
         q(frame,1.5,7.0,.08,2.52,.025,"#817068","wood")
         if not lod:
             for x in (1.48,7.0):
-                bx(frame,x,x+.11,0,.11,.05,2.60,"#c2b5a5","paint","d")
-            bx(frame,1.44,7.16,0,.13,2.52,2.65,"#c2b5a5","paint","")
-            bx(frame,1.45,7.13,0,.38,-.04,.08,"#928880","concrete","d")
+                bx(frame,x,x+.11,0,.11,.08,2.52,"#c2b5a5","paint","d")
+            bx(frame,1.44,7.16,-.012,.13,2.52,2.65,"#c2b5a5","paint","")
+            bx(frame,1.45,7.13,-.012,.38,-.04,.08,"#928880","concrete","d")
     face(mesh,(7.03,-11.78),(20.24,-11.78),apron)
 
 

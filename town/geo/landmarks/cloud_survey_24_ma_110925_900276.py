@@ -32,11 +32,11 @@ def loading_door(f, x, width, height, grade, lod):
     if lod:
         return
     for edge in (left, right):
-        bx(f, edge-.07, edge+.07, 0, .10, grade, height+.12, TRIM, "wood", "")
-    bx(f, left-.08, right+.08, 0, .14, height, height+.14, TRIM, "wood", "")
-    bx(f, left+.17, right-.17, .025, .06, height-.60, height-.48, RED, "wood", "")
-    bx(f, x-.14, x+.14, .026, .08, grade+1.02, grade+1.07, "#a39782", "metal", "")
-    bx(f, left-.05, right+.05, 0, .24, grade-.09, grade+.025, FOUNDATION, "concrete", "d")
+        bx(f, edge-.07, edge+.07, -.012, .10, grade, height, TRIM, "wood", "b")
+    bx(f, left-.08, right+.08, -.012, .14, height, height+.14, TRIM, "wood", "b")
+    bx(f, left+.17, right-.17, .017, .06, height-.60, height-.48, RED, "wood", "")
+    bx(f, x-.14, x+.14, .018, .08, grade+1.02, grade+1.07, "#a39782", "metal", "")
+    bx(f, left-.05, right+.05, -.012, .24, grade-.09, grade+.025, FOUNDATION, "concrete", "d")
     bx(f, left-.09, right+.09, .09, .16, height+.14, height+.21, DOOR, "metal", "")
 
 
@@ -46,14 +46,14 @@ def elevation(f, length, top, color, grade, lod, entries, cargo):
     for x, width, height in cargo:
         loading_door(f, x, width, height, grade, lod)
     if not lod:
-        bx(f, .03, .16, 0, .06, grade+.27, top, TRIM, "wood", "")
-        bx(f, length-.16, length-.03, 0, .06, grade+.27, top, TRIM, "wood", "")
+        bx(f, .03, .16, -.012, .06, grade+.27, top, TRIM, "wood", "b")
+        bx(f, length-.16, length-.03, -.012, .06, grade+.27, top, TRIM, "wood", "b")
         for x in range(1, int(length)):
             if any(abs(x-c) <= w/2+.13 for c,w,_ in cargo):
                 continue
             if any(o["x0"]-.05 <= x <= o["x1"]+.05 for o in entries):
                 continue
-            bx(f, x-.018, x+.018, 0, .027, grade+.28, top-.02, color, "wood", "")
+            bx(f, x-.018, x+.018, -.012, .027, grade+.28, top-.02, color, "wood", "b")
 
 
 def draw(m, record, lod, pieces):

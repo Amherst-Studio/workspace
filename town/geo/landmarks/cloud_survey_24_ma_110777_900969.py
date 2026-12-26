@@ -11,11 +11,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cloud_hadley_route9_middle_house import gable, slab, wall
+from cloud_hadley_route9_middle_house import gable, wall
 from mesh import Mesh
 from old_campus_common import turned
 
-from cloud_survey_24_common import siding_palette
+from cloud_survey_24_common import shed_slab, siding_palette
 
 NAME = "cloud_survey_24_ma_110777_900969"
 IDS = ["ma-110777_900969"]
@@ -37,7 +37,7 @@ def draw(mesh, record, lod, pieces):
     gable(mesh,-13.84,-4.64,-1.03,6.27,2.04,3.85,6.04,3.43,DARK,lod,
           N=dict(wins=row((2.0,6.3))),S=dict(wins=row((2.8,6.6))),
           W=dict(wins=row((2.2,5.0))))
-    gable(mesh,-4.69,5.40,.11,6.38,2.93,4.02,5.91,3.84,LIGHT,lod,
+    gable(mesh,-4.72,5.40,.11,6.38,2.93,4.02,5.91,3.84,LIGHT,lod,
           S=dict(wins=row((2.2,7.6)),doors=((4.81,.90),)),
           N=dict(wins=row((1.75,4.68,8.17))))
     gable(mesh,5.33,15.49,.27,8.08,3.29,6.20,9.08,6.15,DARK,lod,
@@ -53,7 +53,7 @@ def draw(mesh, record, lod, pieces):
     wall(mesh,(11.23,-1.09),(15.66,-1.09),[(0,3.81),(4.43,3.81)],lod,
          wins=row((1.16,)),doors=((3.1,1.02),))
     wall(mesh,(15.66,-1.09),(15.66,.38),[(0,3.81),(1.47,4.53)],lod)
-    slab(mesh,[(11.23,-1.09,3.84),(15.66,-1.09,3.84),(15.66,.43,4.55),
+    shed_slab(mesh,[(11.23,-1.09,3.84),(15.66,-1.09,3.84),(15.66,.43,4.55),
                (11.23,.43,4.55)],LIGHT,lod)
     for col in range(5):
         x = -12.50+col*1.12

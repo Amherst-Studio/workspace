@@ -10,11 +10,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cloud_hadley_route9_middle_house import gable, slab, wall
+from cloud_hadley_route9_middle_house import gable, wall
 from mesh import Mesh
 from old_campus_common import turned
 
-from cloud_survey_24_common import siding_palette
+from cloud_survey_24_common import shed_slab, siding_palette
 
 NAME = "cloud_survey_24_ma_109535_900287"
 IDS = ["ma-109535_900287"]
@@ -40,7 +40,7 @@ def shed(mesh, west, east, south, north, low, high, lod, color, doors=()):
     wall(mesh,(west,south),(east,south),[(0,low),(width,low)],lod,doors=doors)
     wall(mesh,(east,south),(east,north),[(0,low),(depth,high)],lod)
     wall(mesh,(west,north),(west,south),[(0,high),(depth,low)],lod)
-    slab(mesh,[(west,south,low),(east,south,low),(east,north,high),
+    shed_slab(mesh,[(west,south,low),(east,south,low),(east,north,high),
                (west,north,high)],color,lod)
 
 
@@ -64,7 +64,7 @@ def draw(mesh, record, lod, pieces):
                    (x-.31,hi,h(hi))],"glass","#515654")
 
     # East porch is under the short light edge visible in the aerial.
-    slab(mesh,[(19.17,-1.11,4.28),(20.76,-1.11,3.96),(20.76,6.50,3.96),
+    shed_slab(mesh,[(19.17,-1.11,4.28),(20.76,-1.11,3.96),(20.76,6.50,3.96),
                (19.17,6.50,4.28)],GREY,lod)
     mesh.box(19.24,20.58,-.95,6.35,-.31,.07,"stone","#a0988c","d")
     for y in (-.80,1.25,4.36,6.16):

@@ -10,10 +10,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cloud_hadley_route9_middle_house import gable, slab, wall
+from cloud_hadley_route9_middle_house import gable, wall
 from old_campus_common import turned
 
-from cloud_survey_24_common import siding_palette
+from cloud_survey_24_common import shed_slab, siding_palette
 
 NAME = "cloud_survey_24_ma_110773_901093"
 IDS = ["ma-110773_901093"]
@@ -40,7 +40,7 @@ def draw(mesh, record, lod, pieces):
                  doors=((5.00,1.04),)))
     # Pale low roof at the edge of the south yard.
     west,east,a,b=3.71,14.88,-7.24,-5.40
-    slab(mesh,[(west,a,3.71),(east,a,3.71),(east,b,4.18),(west,b,4.18)],PALE,lod)
+    shed_slab(mesh,[(west,a,3.71),(east,a,3.71),(east,b,4.18),(west,b,4.18)],PALE,lod)
     wall(mesh,(west,a),(west,b),[(0,3.71),(b-a,4.18)],lod)
     mesh.box(west+.07,east-.06,a+.05,b,-.29,.13,"concrete","#9e9789","d")
     for x in (4.2,7.0,10.2,14.59):
@@ -48,7 +48,7 @@ def draw(mesh, record, lod, pieces):
     if not lod:
         mesh.box(9.43,11.2,a-.40,a+.06,-.12,.04,"stone","#9d9585","d")
 
-    slab(mesh,[(14.14,-5.78,4.15),(15.12,-5.78,3.78),
+    shed_slab(mesh,[(14.14,-5.78,4.15),(15.12,-5.78,3.78),
                (15.12,.08,3.78),(14.14,.08,4.15)],PALE,lod)
     wall(mesh,(15.12,-5.78),(15.12,.08),[(0,3.76),(5.86,3.76)],lod)
     wall(mesh,(14.14,-5.78),(15.12,-5.78),[(0,4.15),(.98,3.78)],lod)
