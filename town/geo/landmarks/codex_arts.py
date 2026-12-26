@@ -14,9 +14,9 @@ from old_campus_common import turned, face, wall, W, bx, q, lamp, plant, louvre,
 
 NAME = 'codex_arts'
 IDS = ['toa-444']
-BLUE = '#315576'
+BLUE = '#638095'
 SASH = '#343638'
-PANEL = '#b4ada2'
+PANEL = '#a99480'
 SILVER = '#c1c6c5'
 DECK = '#777675'
 
@@ -46,6 +46,7 @@ def draw(m,b,lod,pieces):
                         if mode == "lobby":
                             return
                         lamp(f,x-1.36,base+1.92)
+
                 if mode in ('ribbon','rear'):
                     width = L-5.1
                     for lo in (1.03,4.89):
@@ -84,6 +85,42 @@ def draw(m,b,lod,pieces):
                         if not lod:
                             for k in range(8):
                                 q(f,4.37,8.23,.3+k*.4,.34+k*.4,.13,SASH,'metal')
+                if not lod:
+                    for o in ops:
+                        a0,a1,z0,z1 = (o[k] for k in ('x0','x1','z0','z1'))
+                        if z0 >= 4:
+                            continue
+                        if o.get('door'):
+                            bx(f,a0-.05,a1+.05,-.39,.16,z0-.05,z0+.012,SILVER,'metal')
+                            for jamb in (a0,a1):
+                                bx(f,jamb-.045,jamb+.045,-.37,.027,z0+.02,z1+.04,SILVER,'metal')
+                            for side in (-1,1):
+                                mid = (a0+a1)/2
+                                u = mid+side*.21
+                                bx(f,u-.022,u+.022,-.34,-.25,z0+.88,z0+1.41,SASH,'metal')
+                                u = mid+side*.72
+                                bx(f,u-.15,u+.15,-.36,-.26,z1-.15,z1-.06,SASH,'metal')
+                                bx(f,u-.24,u+.24,-.35,-.32,z0+.04,z0+.23,SASH,'metal')
+                        else:
+                            bx(f,a0,a1,-.14,.06,z0-.038,z0+.014,SILVER,'metal')
+                            if mode in ('lobby','gallery'):
+                                bx(f,a0,a1,-.13,-.055,2.35,2.405,SILVER,'metal')
+                                for j in range(1,o['bars'][0]+1):
+                                    u = a0+(a1-a0)*j/(o['bars'][0]+1)
+                                    bx(f,u-.024,u+.024,-.125,-.035,z0+.03,z1-.035,SILVER,'metal')
+                    if mode == 'load' and L > 11:
+                        for u in (4.08,8.52):
+                            bx(f,u-.12,u+.12,0,.26,.27,.94,SASH,'metal')
+                            f.tube((u,-.72,-.25),(u,-.72,1.04),.096,slot='metal',color='#ae812f')
+                        bx(f,4.25,8.35,0,.19,3.42,3.58,BLUE,'metal')
+                    if mode in ('ribbon','rear'):
+                        for u in bays(width,6):
+                            for row in range(3):
+                                vent_z = .67+row*.106
+                                bx(f,u+2.25,u+4.67,.05,.117,vent_z,vent_z+.032,'#555453','metal')
+                    if mode == 'lobby':
+                        bx(f,L-.49,L-.24,.01,.126,1.07,1.42,SASH,'metal')
+                        q(f,L-.45,L-.28,1.16,1.33,.134,SILVER,'metal')
                 wall(f,L,-1.22,h,finish,ops,lod,'metal_panel')
                 if abs(z(a)-z(c))>.001:
                     f.poly([(0,0,h),(L,0,h),(0,0,z(a)) if z(a)>h else (L,0,z(c))],
@@ -107,7 +144,7 @@ def draw(m,b,lod,pieces):
     # Film center and the stepped roof above the screening room.
     wing(rect(13,44.1,-1.3,20.6),5.54,'#b9b8af',{0:'studio',2:'clerestory',3:'studio'})
     wing([(44,-.7),(74.6,-.7),(74.6,8),(64.3,8),(64.3,25.4),(46.8,25.4),
-          (46.8,19.8),(44,19.8)],3.94,SILVER,{1:'studio',3:'studio',4:'load'},.023)
+          (46.8,19.8),(44,19.8)],3.94,"#afb8b7",{1:'studio',3:'studio',4:'load'},.023)
     wing(rect(44.2,56.4,1,20),6.38,'#b4b9ba',{2:'clerestory'})
     # Canted glass vestibule facing the parking approach.
     wing([(46.8,-3.5),(54.8,-5.3),(56,-.63),(47.6,-.63)],3.36,SILVER,{0:'lobby'})
@@ -137,6 +174,8 @@ def draw(m,b,lod,pieces):
         for u in (x+.27,X-.27):
             for v in bays(Y-y,max(1,round((Y-y)/5))):
                 m.box(u-.105,u+.105,y+v-.11,y+v+.11,-1.17,4.43,'metal',BLUE,'du')
+                if not lod:
+                    m.box(u-.19,u+.19,y+v-.2,y+v+.2,-.35,.32,'concrete','#928c81','d')
     if not lod:
         for k in range(15):
             y = -50+k*4.48
