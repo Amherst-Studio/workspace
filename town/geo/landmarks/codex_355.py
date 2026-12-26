@@ -15,7 +15,51 @@ from old_campus_common import *
 NAME = 'codex_applewood'
 IDS = ['toa-355']
 WHITE = '#eeeae1'
-ROOF = '#838183'
+ROOF = '#9f9b93'
+
+
+def finish_bay(f,o,main):
+    """Cased openings with the outer stop standing proud of the siding."""
+    a,b,z,h=(o[k] for k in ('x0','x1','z0','z1'))
+    for edge in (a-.082,b):
+        bx(f,edge,edge+.082,0,.057,z,h,WHITE,'wood','bd')
+    bx(f,a-.103,b+.103,0,.077,h,h+.088,WHITE,'wood')
+    if not o.get('door'):
+        bx(f,a-.098,b+.098,0,.135,z-.085,z,WHITE,'wood')
+        bx(f,a,b,.083,.137,z-.106,z-.085,'#b4b4a7','metal','u')
+        n=o['bars'][0]+1
+        for i in range(1,n):
+            u=a+(b-a)*i/n
+            bx(f,u-.032,u+.032,-.179,-.092,z+.064,h-.064,WHITE,'wood')
+        return
+
+    x=(a+b)/2
+    bx(f,a-.02,b+.02,-.32,.11,z+.006,z+.032,'#a39d90','metal','d')
+    for side in (-1,1):
+        u=x+side*.5
+        bx(f,u-.4,u+.4,-.34,-.323,z+.07,z+.27,'#9d9b91','metal')
+        bx(f,u-.36,u+.36,-.339,-.25,h-.151,h-.055,'#8c8e88','metal')
+        bx(f,u-.026,u+.026,-.24,-.15,h-.09,h+.011,'#646864','metal')
+        bx(f,u-.032,u+.032,-.32,-.14,h-.055,h-.022,'#83847c','metal')
+        if main:
+            u=x+side*.135
+            for level in (.86,1.48):
+                bx(f,u-.018,u+.018,-.33,-.204,z+level-.014,z+level+.014,METAL,'metal')
+            f.tube((u,.203,z+.82),(u,.203,z+1.52),.022,n=8,slot='metal',color='#c9b894')
+    if main:
+        # Flush mat, canopy light, push plate and a shallow approach ramp.
+        bx(f,x-.92,x+.92,.15,1.05,z+.006,z+.018,'#494942','paint','d')
+        bx(f,a-.42,a-.21,0,.089,1.28,1.57,IRON,'metal')
+        bx(f,a-.388,a-.242,.09,.105,1.32,1.51,METAL,'metal')
+        bx(f,x-.78,x+.78,0,.57,h+.32,h+.41,WHITE,'metal','')
+        bx(f,x-.66,x+.66,.16,.53,h+.27,h+.32,'#ffe6ae','lit_glass','u')
+        f.extrude([(-1.6,.35),(-5.5,.03),(-5.5,-.28),(-1.6,-.28)],
+                  a+.04,b-.04,'concrete','#bbb6ac')
+        for u in (x-.92,x+.92):
+            for d in (1.9,5.2):
+                top=1.27-(d-1.6)*.082
+                f.tube((u,-d,top-.99),(u,-d,top),.029,n=8,slot='metal',color=IRON)
+            f.tube((u,-1.75,1.26),(u,-5.35,.963),.038,n=8,slot='metal',color=IRON)
 
 
 def draw(m, b, lod, pieces):
@@ -62,8 +106,14 @@ def draw(m, b, lod, pieces):
                         for k in range(25):
                             u=x-2.7+k*.225
                             q(f,u-.025,u+.025,3.28,4.1,1.58,WHITE,'wood')
-            wall(f,length,-1.2,height,'#d2ccc2' if count%2 else '#dad6cd',ops,lod,'clapboard')
+            wall(f,length,-1.2,height,'#ded6ca' if count%2 else '#e0dbd0',ops,lod,'clapboard')
             if not lod:
+                if p == (-19.8,-20.8):
+                    # Replace the stock brass handles with full-length pulls.
+                    f.f=[face for face in f.f if face[2] != "#b09a5e"]
+                for o in ops:
+                    if o['z0'] < 3:
+                        finish_bay(f,o,p==(-19.8,-20.8))
                 bx(f,.09,length-.09,0,.07,2.97,3.06,WHITE,'wood')
                 if length > 2:
                     downpipe(f,.19,height-.15)
@@ -111,6 +161,15 @@ def draw(m, b, lod, pieces):
     wing(-19.4,-2,-26,-20.4,3.48)
     for x in (-18.8,-13,-7,-2.6):
         m.box(x-.16,x+.16,-25.6,-25.28,-.32,3.62,'wood',WHITE)
+        if not lod:
+            m.box(x-.23,x+.23,-25.67,-25.21,-.37,.58,'concrete','#afa89c')
+            m.box(x-.26,x+.26,-25.7,-25.18,.58,.67,'stone',STONE)
+            m.box(x-.24,x+.24,-25.68,-25.2,3.04,3.25,'wood',WHITE)
+    if not lod:
+        m.box(-19.18,-2.18,-25.62,-25.23,3.25,3.48,'wood',WHITE)
+        for x in (-16,-10,-5):
+            m.box(x-.28,x+.28,-23.45,-22.88,3.19,3.31,'metal',METAL)
+            m.box(x-.24,x+.24,-23.41,-22.92,3.15,3.19,'lit_glass','#f6e5bc','u')
     # Corner rooms turn diagonally out of the main roof.
     for x,y,angle in [(-53,35.5,135),(5.8,37,45),(56,-15,45)]:
         room=Mesh()
