@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cloud_downtown_2_common import Body, N_, S_, E_, W_, W, bx, slope, square, stand, tile, turned, uv
+from cloud_route9_2_common import awning, cased
 from shapely.geometry import box
 
 NAME = "cloud_survey_07_ma_112662_908414"
@@ -65,14 +66,23 @@ def draw(mesh, record, lod, pieces):
                 if length > 6:
                     openings.append(window(length*.52, 3.57, .85, 1.18))
 
-        def detail(face, _, ops):
+        def detail(face, width, ops):
+            if neighbour is None and width > 1.0:
+                heights = [z for path in face.top for _, z in path]
+                if heights and max(heights)-min(heights) < .055:
+                    z = min(heights)
+                    bx(face,.024,width-.024,.002,.34,z-.15,z+.02,TRIM,"wood","b")
             if lod:
                 return
+            cased(face, ops, TRIM, w=.092, d=.041, slot="wood")
             for op in ops:
                 if op.get("door") and op["x1"]-op["x0"] < 1.7:
+                    if side == "S":
+                        awning(face, op["x0"]-.22, op["x1"]+.22, op["z1"]+.48,
+                               out=.52, drop=.22, color="#635e53")
                     x, z = op["x1"]+.20, op["z1"]-.10
                     bx(face, x-.055, x+.055, 0, .14, z-.16, z+.06, "#494a43", "metal", "b")
-        return dict(color="#c6c2b6", slot="clapboard", ops=openings,
+        return dict(color="#b8b0a0", slot="clapboard", ops=openings,
                     base=(.39, "concrete", "#8d8b84"), extra=detail)
 
     ground = {
