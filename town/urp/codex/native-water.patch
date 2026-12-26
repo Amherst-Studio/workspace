@@ -1,0 +1,3363 @@
+diff --git a/Assets/Amherst/MillRiver.cs b/Assets/Amherst/MillRiver.cs
+index 78a4952..31fc8f1 100644
+--- a/Assets/Amherst/MillRiver.cs
++++ b/Assets/Amherst/MillRiver.cs
+@@ -1,4 +1,5 @@
+ using System.IO;
++using System.Collections.Generic;
+ using UnityEngine;
+ using UnityEngine.Rendering;
+ 
+@@ -7,6 +8,62 @@ namespace Amherst {
+         GameObject river;
+         Material masonry,cascade;
+         readonly Mesh[] riverMeshes=new Mesh[7];
++        // Clip the upper pond to the weir so it cannot cover the lower reach.
++        static void WaterTriangle(List<Vector3> bed,List<int> indices,int a,int b,int c){
++            float Side(Vector3 p)=>p.x+352.3f-(2866.1f-p.z)*.08276f;
++            if(bed[a].z<=2832||bed[a].z>=2867||Mathf.Min(Side(bed[a]),Mathf.Min(Side(bed[b]),Side(bed[c])))>=0){
++                indices.Add(a);indices.Add(b);indices.Add(c);return;
++            }
++            int first=-1,last=-1;
++            void Emit(int i){
++                if(first<0)first=i;
++                else if(last!=first){indices.Add(first);indices.Add(last);indices.Add(i);}
++                last=i;
++            }
++            void Edge(int i,int j){
++                float x=Side(bed[i]),y=Side(bed[j]);
++                if(x>=0)Emit(i);
++                if(x*y<0){
++                    bed.Add(Vector3.Lerp(bed[i],bed[j],x/(x-y)));
++                    Emit(bed.Count-1);
++                }
++            }
++            Edge(a,b);Edge(b,c);Edge(c,a);
++        }
++
++        // The survey encodes travel time on the sheet and negative downstream distance on spray.
++        Vector2[] cascadeUV,sprayUV;
++        int[] sprayIndices;
++        void MoveCascade(float time){
++            if(!river||!river.activeInHierarchy||cascadeUV==null)return;
++            cascade.SetTextureOffset("_BaseMap",Vector2.down*time);
++            // Particles/Unlit reads UV0 directly, without Lit's base-map transform.
++            var drift=new Vector2(.04f,-.26f)*time;
++            for(int i=0;i<sprayIndices.Length;i++)cascadeUV[sprayIndices[i]]=sprayUV[i]+drift;
++            riverMeshes[3].uv=cascadeUV;
++        }
++        void CascadeFaces(Mesh mesh,int[] order,Vector2[] flow){
++            var sheet=new List<int>();var spray=new List<int>();
++            var colors=new Color[flow.Length];
++            for(int i=0;i<order.Length;i+=3){
++                bool foam=flow[i].y+flow[i+1].y+flow[i+2].y<0;
++                for(int j=i;j<i+3;j++){
++                    (foam?spray:sheet).Add(order[j]);
++                    float u=flow[j].x,d=-flow[j].y;
++                    float fade=Mathf.Clamp01((d-1)/1.1f)*Mathf.Clamp01((11-d)/6)
++                        *Mathf.Clamp01((u+1.8f)/2.65f)*Mathf.Clamp01((17.6f-u)/3.3f);
++                    colors[j]=new Color(1,1,1,foam?Mathf.Lerp(.12f,1,fade):1);
++                    flow[j]=new Vector2(u/3,foam?d/3:-d);
++                }
++            }
++            cascadeUV=flow;
++            sprayIndices=spray.ToArray();
++            sprayUV=new Vector2[sprayIndices.Length];
++            for(int i=0;i<sprayIndices.Length;i++)sprayUV[i]=flow[sprayIndices[i]];
++            mesh.MarkDynamic();
++            mesh.uv=flow;mesh.colors=colors;mesh.subMeshCount=2;
++            mesh.SetTriangles(sheet,0);mesh.SetTriangles(spray,1);
++        }
+         void LoadRiver(){
+             course=Way("mill280487388");path=Way("beach545329497");
+             river=new GameObject("Mill River · Puffer’s Pond");
+@@ -14,7 +71,7 @@ namespace Amherst {
+             var tex=Resources.Load<Texture2D>("MillMaterials");
+             tex.filterMode=FilterMode.Trilinear;tex.anisoLevel=8;
+             masonry=Lit(tex,.217f);
+-            cascade=new Material(Resources.Load<Shader>("Falls"));
++            cascade=new Material(Resources.Load<Material>("Fx/Falls"));
+             var file=Resources.Load<TextAsset>("MillRiver");
+             using var input=new BinaryReader(new MemoryStream(file.bytes));
+             string[] names={"Dressed stone and footbridge","Mill Street crossing","South Beach","Cascade","Mill River · lower reach","Deck"};
+@@ -29,11 +86,15 @@ namespace Amherst {
+                 }
+                 for(int j=0;j<n;j++)st[j]=new Vector2(input.ReadSingle(),input.ReadSingle());
+                 var mesh=riverMeshes[k]=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,indexFormat=n>65535?IndexFormat.UInt32:IndexFormat.UInt16,vertices=v,uv=st};
+-                mesh.SetTriangles(order,0);
+-                mesh.RecalculateNormals();mesh.RecalculateTangents();mesh.RecalculateBounds();
+-                mesh.UploadMeshData(true);
++                if(k==3)CascadeFaces(mesh,order,st);
++                else mesh.SetTriangles(order,0);
++                if(k==4)WaterFrame(mesh,v);
++                else {mesh.RecalculateNormals();mesh.RecalculateTangents();}
++                mesh.RecalculateBounds();
++                if(k!=3)mesh.UploadMeshData(true);
+                 if(k==5)continue;
+                 var part=Make(river.transform,names[k],mesh,k==4?lake:k==3?cascade:masonry);
++                if(k==3)part.GetComponent<MeshRenderer>().sharedMaterials=new[]{cascade,Resources.Load<Material>("Fx/Spray")};
+                 if(k>=3)part.GetComponent<MeshRenderer>().shadowCastingMode=ShadowCastingMode.Off;
+             }
+             Resources.UnloadAsset(file);
+@@ -41,7 +102,8 @@ namespace Amherst {
+             void Pool(int i,float x,float z,float X,float Z,float h){
+                 var mesh=riverMeshes[i]=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,
+                     vertices=new[]{new Vector3(x,h,-z),new Vector3(x,h,-Z),new Vector3(X,h,-Z),new Vector3(X,h,-z)},
+-                    uv=new[]{Vector2.right*3,Vector2.right*3,Vector2.right*3,Vector2.right*3}};
++                };
++                WaterFrame(mesh,mesh.vertices);
+                 mesh.SetTriangles(new[]{0,1,2,2,3,0},0);
+                 mesh.RecalculateBounds();
+                 var water=Make(river.transform,"Mill River",mesh,lake);
+diff --git a/Assets/Amherst/Neighborhood.cs b/Assets/Amherst/Neighborhood.cs
+index ef3aca5..ffa6099 100644
+--- a/Assets/Amherst/Neighborhood.cs
++++ b/Assets/Amherst/Neighborhood.cs
+@@ -232,13 +232,6 @@ namespace Amherst
+             shelterPane.SetTexture("_SkyLayer",sky);
+             shelterPane.SetFloat("_Grey",weather==0?0:1);
+             shelterPane.SetFloat("_Evening",day?0:1);
+-            lake.SetTexture("_SkyLayer",sky);
+-            lake.SetFloat("_Grey",weather==0?0:1);lake.SetFloat("_Mist",weather==3?1:weather==2?.31f:0);
+-            lake.SetFloat("_Gust",weather==2?1:0);lake.SetFloat("_Evening",day?0:1);
+-            lake.SetVector("_SunVector",sun);
+-            cascade.SetFloat("_Grey",weather==0?0:1);
+-            cascade.SetFloat("_Evening",day?0:1);
+-            cascade.SetFloat("_Mist",weather==3?1:weather==2?.31f:0);
+             if(hearthGlass){
+                 hearthGlass.SetTexture("_SkyLayer",sky);
+                 hearthGlass.SetFloat("_Grey",weather==0?0:1);
+@@ -338,7 +331,7 @@ namespace Amherst
+         }
+         public void Initialize(WorldData geo)
+         {
+-            InitStream();Data=geo;FabricInit();HomesInit();lake=new Material(Resources.Load<Shader>("StillWater"));Plants();InitHorizon();ReservoirSurfaces();
++            InitStream();Data=geo;FabricInit();HomesInit();lake=new Material(Resources.Load<Material>("Fx/StillWater"));Plants();InitHorizon();ReservoirSurfaces();
+             signIndex=Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string,int>>(Resources.Load<TextAsset>("streetSignsIndex").text);
+             enamel=Lit(Resources.Load<Texture2D>("streetSigns"),.27f);
+             var palette=new Color32[256*128];
+@@ -670,7 +663,12 @@ namespace Amherst
+             mat.SetColor("_BaseColor",Color.Lerp(Color.white,new Color(.66f,.70f,.74f),wet));
+         }
+         public void Rain(float wet){
++            // Lit samples its normal through the base map transform. Scroll even in dry weather.
++            float time=Time.time;
++            lake.SetTextureOffset("_BaseMap",new Vector2(.009f,.027f)*time);
++            MoveCascade(time);
+             if(wet==damp)return;
++            lake.SetFloat("_BumpScale",Mathf.Lerp(.15f,.38f,wet));
+             damp=wet;
+             foreach(var b in active.Values)SetWet(b.mat,wet);
+             if(slope!=null){
+@@ -747,20 +745,23 @@ namespace Amherst
+             bool reservoir=depths!=null&&depths[0].y>0;
+             if(reservoir){Lakeside(block,origin,depths);RockBank(block,origin,depths);}
+             else if(depths!=null){
+-                var bed=new Vector3[vertices.Length];
++                var bed=new List<Vector3>(vertices.Length);
+                 Shoreline(block,origin,depths);
+                 var tris=new List<int>();
+                 for(int k=0;k<vertices.Length;k++){
+                     var pt=vertices[k];
+-                    bed[k]=new Vector3(pt.x,origin.x< -860?-29.08f:-28.96f,pt.z);
++                    bed.Add(new Vector3(pt.x,origin.x< -860?-29.08f:-28.96f,pt.z));
+                 }
+                 for(int k=0;k<indices.Length;k+=3){
+                     int a=indices[k],b=indices[k+1],c=indices[k+2];
+                     if(depths[a].x<0&&depths[b].x<0&&depths[c].x<0)continue;
+-                    tris.Add(a);tris.Add(b);tris.Add(c);
++                    WaterTriangle(bed,tris,a,b,c);
+                 }
+                 if(tris.Count>0){
+-                    block.water=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,vertices=bed,uv=depths};block.water.SetTriangles(tris,0);
++                    block.water=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices};
++                    block.water.SetVertices(bed);
++                    block.water.SetTriangles(tris,0);
++                    WaterFrame(block.water,bed);
+                     block.water.RecalculateBounds();
+                     var pond=Make(block.root.transform,origin.x< -860?"Campus Pond · surface":"Puffer’s Pond · surface",block.water,lake);
+                     pond.GetComponent<MeshRenderer>().shadowCastingMode=ShadowCastingMode.Off;
+diff --git a/Assets/Amherst/NightTown.cs b/Assets/Amherst/NightTown.cs
+index dacf30b..7ab2be6 100644
+--- a/Assets/Amherst/NightTown.cs
++++ b/Assets/Amherst/NightTown.cs
+@@ -112,17 +112,19 @@ namespace Amherst {
+         }
+ 
+         // ---- wet streets ----
+-        // There is no screen space reflection in this project's pipeline asset, so lamps and shop windows are
+-        // mirrored by hand: a box laid from the light toward the camera, shaded where its mirror image falls.
+-        const int WetStreaks=160;
+-        readonly Matrix4x4[] wetPoses=new Matrix4x4[WetStreaks];
++        // Batch additive glints into one terrain-following ribbon mesh.
++        const int WetStreaks=160,WetSteps=10;
++        readonly List<Vector3> wetPoints=new List<Vector3>(WetStreaks*(WetSteps+1)*2);
++        readonly List<Color> wetColors=new List<Color>(WetStreaks*(WetSteps+1)*2);
++        readonly List<Vector2> wetUV=new List<Vector2>(WetStreaks*(WetSteps+1)*2);
++        readonly List<int> wetIndices=new List<int>(WetStreaks*WetSteps*6);
+         int wetCount;
+         Material wetSheen;
+-        Mesh wetBox;
++        Mesh wetMesh;
+         bool wetAnnounced,wetMissing;
+         void NightTownRelease(){
+             Shader.SetGlobalVector(ValleyHomesId,Vector4.zero);Shader.SetGlobalVector(ValleyShopsId,Vector4.zero);
+-            if(wetSheen)Destroy(wetSheen);if(wetBox)Destroy(wetBox);
++            if(wetMesh)Destroy(wetMesh);
+         }
+         void WetAdd(Vector3 eye,Vector3 source,float ground,Vector3 colour,float halfWidth){
+             float x=source.x-eye.x,z=source.z-eye.z,far=Mathf.Sqrt(x*x+z*z);
+@@ -135,28 +137,43 @@ namespace Amherst {
+             var centre=new Vector3(eye.x,ground+.05f,eye.z)+along*((from+to)*.5f);
+             var half=new Vector3(halfWidth*2.2f,1.1f,(to-from)*.5f);
+             if(!Valley.Visible(centre,half.z+half.x))return;
+-            ref var m=ref wetPoses[wetCount++];
+-            m.m00=source.x;m.m10=source.y;m.m20=source.z;m.m30=0;
+-            m.m01=colour.x;m.m11=colour.y;m.m21=colour.z;m.m31=0;
+-            m.m02=half.x;m.m12=half.z;m.m22=halfWidth;m.m32=0;
+-            m.m03=centre.x;m.m13=centre.y;m.m23=centre.z;m.m33=1;
++            wetCount++;
++            var side=new Vector3(-along.z,0,along.x)*half.x;
++            var tint=new Color(colour.x,colour.y,colour.z,1);
++            for(int row=0;row<=WetSteps;row++){
++                float t=(float)row/WetSteps;
++                float distance=Mathf.Lerp(from,to,t);
++                var point=eye+along*distance;
++                int start=wetPoints.Count;
++                for(int edge=0;edge<2;edge++){
++                    var p=point+side*(edge*2-1);
++                    p.y=Data.Height(new Vector2(p.x,-p.z))+.035f;
++                    wetPoints.Add(p);
++                    wetColors.Add(tint);
++                    float peak=far*share;
++                    float v=distance<peak?.5f*Mathf.InverseLerp(from,peak,distance):
++                        .5f+.5f*Mathf.InverseLerp(peak,to,distance);
++                    wetUV.Add(new Vector2(edge,v));
++                }
++                if(row==0)continue;
++                wetIndices.Add(start-2);wetIndices.Add(start);wetIndices.Add(start-1);
++                wetIndices.Add(start-1);wetIndices.Add(start);wetIndices.Add(start+1);
++            }
+         }
+         void WetDraw(Camera cam){
+             if(wetMissing||Valley.Off("wetstreets")||nightRig==null)return;
+             float wet=Mathf.Clamp01(damp),lamps=NightRig.Lamps,shops=Valley.Off("shopfronts")?0:ShopDark;
+             if(wet<=.02f||lamps<=0&&shops<=0)return;
+             if(wetSheen==null){
+-                wetSheen=Valley.NewMaterial("WetSheen");
+-                if(wetSheen==null||wetSheen.shader.name!="Amherst/Fx/WetSheen"){
++                wetSheen=Resources.Load<Material>("Fx/WetSheen");
++                if(!wetSheen||wetSheen.shader.name!="Universal Render Pipeline/Particles/Unlit"){
+                     Debug.LogWarning("AMHERST wet streets: shader material missing, staying off");wetMissing=true;return;
+                 }
+-                var v=new Vector3[8];
+-                for(int i=0;i<8;i++)v[i]=new Vector3((i&1)*2-1,(i>>1&1)*2-1,(i>>2&1)*2-1);
+-                wetBox=new Mesh{name="Wet streak box",vertices=v,triangles=new[]{
+-                    0,2,3,0,3,1, 4,5,7,4,7,6, 0,1,5,0,5,4, 2,6,7,2,7,3, 0,4,6,0,6,2, 1,3,7,1,7,5}};
+-                wetBox.bounds=new Bounds(Vector3.zero,Vector3.one*2);
++                wetMesh=new Mesh{name="Wet reflections"};
++                wetMesh.MarkDynamic();
+             }
+             wetCount=0;
++            wetPoints.Clear();wetColors.Clear();wetUV.Clear();wetIndices.Clear();
+             var eye=cam.transform.position;
+             if(lamps>0)foreach(var pair in nightRig.lamps)foreach(var lamp in pair.Value)
+                 WetAdd(eye,lamp.lens,lamp.ground.y,new Vector3(.62f,.43f,.21f)*(lamps*wet),.32f);
+@@ -173,7 +190,10 @@ namespace Amherst {
+             if(wetCount==0)return;
+             var args=new RenderParams(wetSheen){camera=cam,shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false,
+                 worldBounds=new Bounds(eye,Vector3.one*600)};
+-            Graphics.RenderMeshInstanced(args,wetBox,0,wetPoses,wetCount);
++            wetMesh.Clear();
++            wetMesh.SetVertices(wetPoints);wetMesh.SetColors(wetColors);wetMesh.SetUVs(0,wetUV);
++            wetMesh.SetTriangles(wetIndices,0);
++            Graphics.RenderMesh(args,wetMesh,0,Matrix4x4.identity);
+             if(!wetAnnounced&&wet>.9f){
+                 wetAnnounced=true;
+                 Debug.Log($"AMHERST wet streets: {wetCount} reflected lights");
+diff --git a/Assets/Amherst/Reservoirs.cs b/Assets/Amherst/Reservoirs.cs
+index ce9f327..7a636d1 100644
+--- a/Assets/Amherst/Reservoirs.cs
++++ b/Assets/Amherst/Reservoirs.cs
+@@ -14,7 +14,6 @@ namespace Amherst
+         const int Width=218,Height=150,Side=48;
+         internal sealed class Sector {
+             public Vector3[] points;
+-            public Vector2[] depths;
+             public int[] indices;
+         }
+         sealed class Page {
+@@ -52,12 +51,11 @@ namespace Amherst
+                 int body=r.ReadByte(),v=r.ReadInt32(),n=r.ReadInt32();
+                 if(body<1||body>bodies||v<3||v>65535||n%3!=0||n<3||n>v*9)
+                     throw new InvalidDataException("Lake patch");
+-                var mesh=new Sector{points=new Vector3[v],depths=new Vector2[v],indices=new int[n]};
++                var mesh=new Sector{points=new Vector3[v],indices=new int[n]};
+                 var data=r.ReadBytes(12*v);var ix=r.ReadBytes(2*n);
+                 if(data.Length!=12*v||ix.Length!=2*n)throw new EndOfStreamException("Lake geometry");
+                 for(int j=0;j<v;j++){
+                     mesh.points[j]=new Vector3(BitConverter.ToSingle(data,j*12),levels[body],-BitConverter.ToSingle(data,j*12+4));
+-                    mesh.depths[j]=new Vector2(BitConverter.ToSingle(data,j*12+8),body==5?2:1);
+                 }
+                 for(int j=0;j<n;j++){
+                     int id=ix[j*2]|ix[j*2+1]<<8;
+@@ -121,9 +119,22 @@ namespace Amherst
+     public sealed partial class Neighborhood
+     {
+         readonly List<Mesh> openWater=new List<Mesh>();
++        // Shared world-space mapping keeps ripples continuous across streamed tile seams.
++        static void WaterFrame(Mesh mesh,IList<Vector3> points){
++            var uv=new Vector2[points.Count];
++            var normals=new Vector3[points.Count];
++            var tangents=new Vector4[points.Count];
++            for(int i=0;i<points.Count;i++){
++                uv[i]=new Vector2(points[i].x,points[i].z)/6;
++                normals[i]=Vector3.up;
++                tangents[i]=new Vector4(1,0,0,-1);
++            }
++            mesh.uv=uv;mesh.normals=normals;mesh.tangents=tangents;
++        }
+         void ReservoirSurfaces(){
+             foreach(var data in Data.lakes.sectors){
+-                var wet=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,vertices=data.points,uv=data.depths,triangles=data.indices};
++                var wet=new Mesh{vertexBufferTarget=LitMesh.Vertices,indexBufferTarget=LitMesh.Indices,vertices=data.points,triangles=data.indices};
++                WaterFrame(wet,data.points);
+                 wet.RecalculateBounds();wet.UploadMeshData(true);
+                 var face=Make(transform,"Reservoir · open water",wet,lake);
+                 face.GetComponent<MeshRenderer>().shadowCastingMode=ShadowCastingMode.Off;
+diff --git a/Assets/Amherst/Weather.cs b/Assets/Amherst/Weather.cs
+index ff6b243..da19f06 100644
+--- a/Assets/Amherst/Weather.cs
++++ b/Assets/Amherst/Weather.cs
+@@ -25,8 +25,9 @@ namespace Amherst {
+         sealed class WeatherCurtain {
+             const int Count=4608;
+             readonly Mesh mesh=new Mesh{name="Pioneer Valley · shower"};
+-            readonly Material glass=new Material(Resources.Load<Shader>("Shower"));
++            readonly Material glass=new Material(Resources.Load<Material>("Fx/Shower"));
+             readonly Vector3[] points=new Vector3[Count*3],seeds=new Vector3[Count];
++            readonly Color32[] tint=new Color32[Count*3];
+             float seconds;
+             public WeatherCurtain(){
+                 var random=new System.Random(748513);
+@@ -34,7 +35,7 @@ namespace Amherst {
+                 for(int i=0;i<Count;i++){
+                     seeds[i]=new Vector3((float)random.NextDouble()*34,(float)random.NextDouble()*14,(float)random.NextDouble()*34);
+                     int k=i*3;idx[k]=k;idx[k+1]=k+1;idx[k+2]=k+2;
+-                    uv[k]=new Vector2(-1,0);uv[k+1]=new Vector2(1,0);uv[k+2]=new Vector2(0,1);
++                    uv[k]=Vector2.zero;uv[k+1]=Vector2.right;uv[k+2]=new Vector2(.5f,1);
+                 }
+                 mesh.MarkDynamic();mesh.vertices=points;mesh.triangles=idx;mesh.uv=uv;
+                 mesh.bounds=new Bounds(Vector3.zero,new Vector3(40,20,40));
+@@ -55,13 +56,20 @@ namespace Amherst {
+                         points[i*3]=points[i*3+1]=points[i*3+2]=Vector3.zero;
+                         continue;
+                     }
+-                    var side=right*(.008f+.00065f*v.magnitude);
++                    float distance=v.magnitude;
++                    float fade=NightRig.Ramp(.85f,3,distance)*(1-NightRig.Ramp(10,17,distance));
++                    tint[i*3]=tint[i*3+1]=tint[i*3+2]=new Color32(255,255,255,(byte)(255*fade));
++                    var side=right*(.008f+.00065f*distance);
+                     var tail=new Vector3(-.034f,.212f,-.009f)*(.67f+.092f*(i%7));
+                     int k=i*3;points[k]=v-side;points[k+1]=v+side;points[k+2]=v+tail;
+                 }
+                 mesh.vertices=points;
+-                glass.SetFloat("_Rain",wet);
+-                glass.SetFloat("_Boost",Valley.Off("wetstreets")?0:1);
++                mesh.colors32=tint;
++                bool boost=!Valley.Off("wetstreets");
++                float night=Valley.Night;
++                Color color=new Color(.61f,.73f,.88f)*Mathf.Lerp(1,boost?.3f:.13f,night);
++                color.a=wet*Mathf.Lerp(.65f,.42f,night)*(boost?1.7f:1);
++                glass.SetColor("_BaseColor",color.gamma);
+                 var args=new RenderParams(glass){camera=camera,shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false};
+                 Graphics.RenderMesh(args,mesh,0,Matrix4x4.Translate(eye));
+             }
+diff --git a/Assets/Resources/Bounce/TownUrp.hlsl b/Assets/Resources/Bounce/TownUrp.hlsl
+index d5e43d7..c27d702 100644
+--- a/Assets/Resources/Bounce/TownUrp.hlsl
++++ b/Assets/Resources/Bounce/TownUrp.hlsl
+@@ -1,6 +1,6 @@
+-// The one pass file of the town's own surface shaders (TownLit, GroundLit, Grass9, Flora13, YardCover, NearLeaf,
+-// StillWater, Falls) in URP. A shader says what it is (SURF_LIT, SURF_GROUND, SURF_GRASS, SURF_FLORA, SURF_YARD,
+-// SURF_LEAF, SURF_WATER, SURF_FALLS) and which pass (TOWN_FORWARD, TOWN_SHADOW, TOWN_DEPTH, TOWN_NORMAL, TOWN_META,
++// The one pass file of the town's own surface shaders (TownLit, GroundLit, Grass9, Flora13, YardCover, NearLeaf)
++// in URP. A shader says what it is (SURF_LIT, SURF_GROUND, SURF_GRASS, SURF_FLORA, SURF_YARD,
++// SURF_LEAF) and which pass (TOWN_FORWARD, TOWN_SHADOW, TOWN_DEPTH, TOWN_NORMAL, TOWN_META,
+ // TOWN_MOTION), and includes this with include_with_pragmas. Its surface file fills a TownSurf.
+ #pragma target 4.5
+ #pragma multi_compile_instancing
+@@ -63,9 +63,6 @@ struct TownSurf {
+ 
+ // The same content in every pass and in every shader of the family that has these properties.
+ CBUFFER_START(UnityPerMaterial)
+-#if defined(SURF_WATER) || defined(SURF_FALLS)
+-    float _Gust;
+-#else
+     float4 _BaseColorMap_ST, _DetailMap_ST, _BaseColor, _EmissiveColor, _DoubleSidedConstants, _UVDetailsMappingMask;
+     float _Metallic, _Smoothness, _MetallicRemapMin, _MetallicRemapMax, _SmoothnessRemapMin, _SmoothnessRemapMax;
+     float _AORemapMin, _AORemapMax, _NormalScale, _DetailAlbedoScale, _DetailNormalScale, _DetailSmoothnessScale;
+@@ -80,14 +77,12 @@ CBUFFER_START(UnityPerMaterial)
+         float4 _Flora13Ceil;  // albedo luminance knee and ceiling, share of the sky mirrored, least N.V
+         float _Flora13Lift;
+     #endif
+-#endif
+ CBUFFER_END
+ 
+ // Lamps and the bounce field are still given in nits. _TownNits is how many of them make 1 (light code), 0 or 1: none.
+ float _TownNits;
+ float TownNits(){ return _TownNits>0. ? 1./_TownNits : 1.; }
+ 
+-#if !defined(SURF_WATER) && !defined(SURF_FALLS)
+ TEXTURE2D(_BaseColorMap); SAMPLER(sampler_BaseColorMap);
+ TEXTURE2D(_NormalMap); SAMPLER(sampler_NormalMap);
+ TEXTURE2D(_MaskMap); SAMPLER(sampler_MaskMap);
+@@ -154,7 +149,6 @@ TownSurf TownStock(TownPixel i, bool front) {
+     #endif
+     return s;
+ }
+-#endif
+ 
+ // Leaf and needle cards that crowd the lens (under 1.5 m), or stand between it and the walking character,
+ // dissolve in a screen-space dither. Shadows are left alone, so nothing else in the picture changes.
+@@ -187,8 +181,6 @@ void TownLeafCut(TownPixel i) {
+     #include "Assets/Resources/Yard/YardCover.hlsl"
+ #elif defined(SURF_LEAF)
+     #include "Assets/Resources/Fx/NearLeafData.hlsl"
+-#elif defined(SURF_WATER) || defined(SURF_FALLS)
+-    #include "Assets/Resources/Bounce/TownWater.hlsl"
+ #endif
+ 
+ float3 _LightDirection, _LightPosition;
+@@ -201,13 +193,8 @@ TownPixel TownVertex(TownMesh a) {
+         TownBend(a);
+     #endif
+     o.world = TransformObjectToWorld(a.positionOS);
+-    #if defined(SURF_WATER) || defined(SURF_FALLS)
+-        o.normal = float3(0, 1, 0);   // these meshes carry positions and flow only
+-        o.tangent = float4(1, 0, 0, 1);
+-    #else
+-        o.normal = TransformObjectToWorldNormal(a.normalOS);
+-        o.tangent = float4(TransformObjectToWorldDir(a.tangentOS.xyz), a.tangentOS.w * GetOddNegativeScale());
+-    #endif
++    o.normal = TransformObjectToWorldNormal(a.normalOS);
++    o.tangent = float4(TransformObjectToWorldDir(a.tangentOS.xyz), a.tangentOS.w * GetOddNegativeScale());
+     o.uv = float4(a.uv0, a.uv1);
+     o.color = a.color;
+     #if defined(TOWN_SHADOW)
+@@ -313,7 +300,7 @@ half4 TownFragment(TownPixel i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC
+         return MetaFragment(meta);
+     #else
+         bool transparent = false;
+-        #if defined(_SURFACE_TYPE_TRANSPARENT) || defined(SURF_FALLS)
++        #if defined(_SURFACE_TYPE_TRANSPARENT)
+             transparent = true;
+         #endif
+         ValleyBounceApply(i.world, s);
+diff --git a/Assets/Resources/Bounce/TownWater.hlsl b/Assets/Resources/Bounce/TownWater.hlsl
+deleted file mode 100644
+index dad09fb..0000000
+--- a/Assets/Resources/Bounce/TownWater.hlsl
++++ /dev/null
+@@ -1,107 +0,0 @@
+-// The pond, river and lake surface (StillWater.shader) and the falling sheet at the weir (Falls.shader).
+-// The original waves, rain rings and foam; light, reflected sky, sun and fog come from URP.
+-float hash(float2 p){
+-  float3 q=frac(p.xyx*float3(.1031,.1030,.0973));
+-  q+=dot(q,q.yzx+33.33);return frac((q.x+q.y)*q.z);
+-}
+-float shape(float2 p){
+-  float2 a=floor(p),b=frac(p);b=b*b*(3.-2.*b);
+-  return lerp(lerp(hash(a),hash(a+float2(1,0)),b.x),lerp(hash(a+float2(0,1)),hash(a+1),b.x),b.y);
+-}
+-// Directional ripples. Integrate short wavelengths out as their
+-// projected width falls below one pixel.
+-float2 slope(float2 p,float2 dir,float k,float t,float steep){
+-  float phase=dot(dir,p)*k+sqrt(9.81*k)*t;
+-  return dir*cos(phase)*steep*(1-smoothstep(1.,3.14,fwidth(phase)));
+-}
+-// Each impact spawns a short, expanding wave train in world space.
+-// Contain it within one cell and suppress it below pixel resolution.
+-float2 impact(float2 p,float t){
+-  float2 cell=floor(p);
+-  float phase=hash(cell+.74);
+-  float age=frac(phase+t*1.74);
+-  float2 center=.29+.42*float2(hash(cell+11.),hash(cell-7.));
+-  float2 delta=frac(p)-center;
+-  float radius=length(delta);
+-  float ring=radius-.282*sqrt(age);
+-  float wave=sin(146.*ring)*exp(-ring*ring*615.)*(1.-age)*smoothstep(.0,.065,age);
+-  return delta/max(radius,.006)*wave*(1.-smoothstep(.247,.287,radius));
+-}
+-#if defined(SURF_WATER)
+-TownSurf TownSurface(TownPixel i, bool front, float3 view) {
+-      float inland=i.uv.x,open=i.uv.y;
+-      if(open<.5&&i.world.y> -30. && i.world.z>2832. && i.world.z<2867.)
+-        clip(i.world.x+352.3-(2866.1-i.world.z)*.08276);
+-      float d=max(.01,distance(GetCameraPositionWS(),i.world));
+-      float2 p=i.world.xz-float2(-180,2940);
+-      float t=_Time.y;
+-      float broad=shape(p*.36+float2(.023,.14)*t);
+-      float2 q=p+float2(broad,shape(p*.2+.06*t))*.78
+-              +.075*float2(shape(p*2.43+.24*t),shape(p*2.07-.28*t));
+-      float2 n=slope(q,float2(.27,.96),5.17,t,.032)+slope(q,float2(-.53,.84),8.31,t,.028)
+-        +slope(q,float2(.82,.57),15.32,t,.031)+slope(q,float2(.12,.99),24.4,t,.044)
+-        +slope(q,float2(-.45,.89),33.4,t,.035)+slope(q,float2(.94,-.34),50.1,t,.02);
+-      if(open>.5){
+-        n+=slope(p,float2(.83,.56),1.62,t,.023)+slope(p,float2(-.29,.96),3.06,t,.026);
+-        if(open>1.5)n+=slope(p,float2(.92,-.39),.92,t,.052);
+-      }
+-      n*=.42+_Gust*.64;
+-      float filterWidth=length(fwidth(p));
+-      if(_Gust>.01&&d<31.){
+-        float visible=(1.-smoothstep(.019,.128,filterWidth))*(1.-smoothstep(18.,31.,d));
+-        n+=.091*visible*_Gust*(impact(p*1.31,t)+impact(p.yx*1.64+3.5,t*.87).yx);
+-      }
+-      TownSurf s=(TownSurf)0;
+-      s.normal=normalize(float3(n.x,1,n.y));
+-      float3 deep=float3(.013,.043,.042)*(.85+broad*.33);
+-      if(open>.5)deep=lerp(deep,float3(.012,.068,.085),.29+.26*step(1.5,open));
+-      float3 bed=float3(.105,.087,.043)*(.74+.38*shape(p*5.5)+.12*shape(p*29.));
+-      s.albedo=lerp(bed,deep,smoothstep(-.05,2.9,inland));
+-      // The wooded bank stands in front of the low sky: the mirror image is dark there, less so on open water.
+-      float3 r=reflect(-view,s.normal);
+-      float2 polar=normalize(r.xz+float2(.00001,0));
+-      float tree=shape(polar*21.+.26*n),foliage=shape(polar*55.);
+-      float limit=.065+tree*.063+foliage*.031;
+-      float sky=smoothstep(limit-.019,limit+.017,r.y);
+-      if(open>.5)sky=lerp(lerp(sky,1.,.32+.52*step(1.5,open)),1.,smoothstep(120.,520.,d));
+-      s.mirror=lerp(.16+.14*tree*foliage,1.,sky);
+-      s.alpha=1.;s.smoothness=.94;s.occlusion=1.;
+-      return s;
+-}
+-#else
+-TownSurf TownSurface(TownPixel i, bool front, float3 view) {
+-      float age=i.uv.y,u=i.uv.x,time=_Time.y;
+-      float3 white=float3(.79,.86,.88),water=float3(.036,.081,.083);
+-      float alpha,light;
+-      if(age<0.){
+-        float2 w=float2(u,-age);
+-        float side=smoothstep(-1.8,.85,u)*(1.-smoothstep(14.3,17.6,u));
+-        float eddy=shape(w*1.19-time*float2(.22,.71));
+-        float wave=shape(w*3.92+eddy-time*float2(-.16,1.78));
+-        float fleck=shape(w*13.+1.7*wave-time*float2(.57,3.83));
+-        float r=abs(w.y-3.85);
+-        float f=saturate(1.-r*.127+eddy*.54+wave*.37+fleck*.27-.54);
+-        alpha=side*smoothstep(.12,.76,f)*smoothstep(1.,2.1,w.y);
+-        light=f*(.48+.26*wave+.21*fleck);
+-      }else{
+-        float path=age-time;
+-        float broad=shape(float2(u*1.32,.48*time));
+-        float lane=u+.064*age*(broad-.5);
+-        float streak=shape(float2(lane*5.4,path*2.89));
+-        float fine=shape(float2(lane*16.73,path*6.89));
+-        float grain=shape(float2(lane*25.1,path*14.2));
+-        float tongue=shape(float2(lane*2.53,.22*time));
+-        float tier=.19*broad+.33*streak+.28*fine+.13*grain+.07*tongue;
+-        float warp=smoothstep(.02,.27,age);
+-        float thickness=smoothstep(.04,.45,tongue+.38*fine);
+-        light=saturate((tier-.13)*(.53+1.01*warp)+.23*age)*(.47+.53*thickness);
+-        alpha=saturate(.29+tier+.18*age)*smoothstep(.0,.16,min(u,15.24-u))*(.39+.61*thickness);
+-      }
+-      TownSurf s=(TownSurf)0;
+-      s.albedo=lerp(water,white,light);
+-      s.alpha=saturate(alpha);
+-      s.normal=normalize(float3(view.x,.8,view.z)+float3(0,.001,0));
+-      s.smoothness=.35;s.occlusion=1.;s.mirror=.5;
+-      return s;
+-}
+-#endif
+diff --git a/Assets/Resources/Bounce/TownWater.hlsl.meta b/Assets/Resources/Bounce/TownWater.hlsl.meta
+deleted file mode 100644
+index a35e9f7..0000000
+--- a/Assets/Resources/Bounce/TownWater.hlsl.meta
++++ /dev/null
+@@ -1,7 +0,0 @@
+-fileFormatVersion: 2
+-guid: 9aa52f4e4e745446b9737b5cafacd636
+-ShaderIncludeImporter:
+-  externalObjects: {}
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Bounce/ValleyBounce.hlsl b/Assets/Resources/Bounce/ValleyBounce.hlsl
+index d680622..9cf7f53 100644
+--- a/Assets/Resources/Bounce/ValleyBounce.hlsl
++++ b/Assets/Resources/Bounce/ValleyBounce.hlsl
+@@ -39,7 +39,6 @@ float TownFarShade(float3 world, float3 n) {
+ 
+ void ValleyBounceApply(float3 world, inout TownSurf s) {
+     float3 n = s.normal;
+-    #if !defined(SURF_WATER) && !defined(SURF_FALLS)
+     if (_BounceGain.w > 0.) {
+         // Roughness varies over a metre or so, and matte things mirror little of the sky at a slant.
+         float vary = ValleyNoise(world.xz * 1.7 + world.y * 1.3) - .5;
+@@ -48,7 +47,6 @@ void ValleyBounceApply(float3 world, inout TownSurf s) {
+         float matte = 1. - saturate((smooth - .12) / .48);
+         s.mirror *= lerp(1., .4, matte * _BounceGain.w * (1. - s.metallic));
+     }
+-    #endif
+     if (_BounceFrame.w <= 0.) return;
+     // Sampled a little out along the normal, so a wall reads the air in front of it and not its own footprint.
+     float3 at = world + float3(n.x, 0, n.z) * 1.3;
+diff --git a/Assets/Resources/Falls.shader b/Assets/Resources/Falls.shader
+deleted file mode 100644
+index 1044b57..0000000
+--- a/Assets/Resources/Falls.shader
++++ /dev/null
+@@ -1,31 +0,0 @@
+-// The falling water at the weir of the Mill River: see Bounce/TownWater.hlsl.
+-Shader "Amherst/Mill River cascade"
+-{
+-    Properties
+-    {
+-        [HideInInspector] _Gust("Rain, unused", Float) = 0
+-        // Set by the game's scripts; light and haze now come from the scene.
+-        _Grey("Clouds, unused", Float) = 0
+-        _Mist("Visibility, unused", Float) = 0
+-        _Evening("Evening, unused", Float) = 0
+-    }
+-    SubShader
+-    {
+-        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent-10" "RenderType"="Transparent" }
+-        HLSLINCLUDE
+-        #define SURF_FALLS 1
+-        ENDHLSL
+-        Pass
+-        {
+-            Name "UniversalForward"
+-            Tags { "LightMode"="UniversalForward" }
+-            Cull Off
+-            Blend One OneMinusSrcAlpha
+-            ZWrite Off
+-            HLSLPROGRAM
+-            #define TOWN_FORWARD 1
+-            #include_with_pragmas "Assets/Resources/Bounce/TownForward.hlsl"
+-            ENDHLSL
+-        }
+-    }
+-}
+diff --git a/Assets/Resources/Falls.shader.meta b/Assets/Resources/Falls.shader.meta
+deleted file mode 100644
+index 70dfaea..0000000
+--- a/Assets/Resources/Falls.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 75e924cd0d1ef4a7fae86f8d3a9b156d
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Fx/DropFade.png b/Assets/Resources/Fx/DropFade.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb9c68fda97df31fb9a845f7238eb124de1810a5
+GIT binary patch
+literal 1766
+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
+IM6N<$g6!WlCIA2c
+
+literal 0
+HcmV?d00001
+
+diff --git a/Assets/Resources/Fx/DropFade.png.meta b/Assets/Resources/Fx/DropFade.png.meta
+new file mode 100644
+index 0000000..17b6598
+--- /dev/null
++++ b/Assets/Resources/Fx/DropFade.png.meta
+@@ -0,0 +1,119 @@
++fileFormatVersion: 2
++guid: e593895b67614cde872ddad5fab4c45a
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 1
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 1
++    wrapV: 1
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 512
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Resources/Fx/Falls.mat b/Assets/Resources/Fx/Falls.mat
+new file mode 100644
+index 0000000..14fc50b
+--- /dev/null
++++ b/Assets/Resources/Fx/Falls.mat
+@@ -0,0 +1,62 @@
++%YAML 1.1
++%TAG !u! tag:unity3d.com,2011:
++--- !u!21 &2100000
++Material:
++  serializedVersion: 8
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_Name: Falls
++  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
++  m_Parent: {fileID: 0}
++  m_ModifiedSerializedProperties: 0
++  m_ValidKeywords:
++  - _ALPHAPREMULTIPLY_ON
++  - _NORMALMAP
++  - _SURFACE_TYPE_TRANSPARENT
++  m_InvalidKeywords: []
++  m_LightmapFlags: 4
++  m_EnableInstancingVariants: 0
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 2990
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  - MOTIONVECTORS
++  m_LockedProperties:
++  m_SavedProperties:
++    serializedVersion: 3
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 2800000, guid: a1b2c5eda4534c4c8163145a7d6bf3a1, type: 3}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    - _BumpMap:
++        m_Texture: {fileID: 2800000, guid: f4081d5827a74f79babeb26ba4b4a2da, type: 3}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    m_Ints: []
++    m_Floats:
++    - _Surface: 1
++    - _Blend: 0
++    - _Cull: 0
++    - _ZWrite: 0
++    - _SrcBlend: 1
++    - _DstBlend: 10
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 10
++    - _QueueOffset: -10
++    - _AlphaClip: 0
++    - _AlphaToMask: 0
++    - _BlendModePreserveSpecular: 1
++    - _BumpScale: 0.65
++    - _Smoothness: 0.35
++    - _Metallic: 0
++    - _WorkflowMode: 1
++    m_Colors:
++    - _BaseColor: {r: 0.66, g: 0.78, b: 0.8, a: 0.94}
++  m_BuildTextureStacks: []
++  m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/Falls.mat.meta b/Assets/Resources/Fx/Falls.mat.meta
+new file mode 100644
+index 0000000..a73dc21
+--- /dev/null
++++ b/Assets/Resources/Fx/Falls.mat.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: bfd6669211e3434e9ec00aba888a0ce0
++NativeFormatImporter:
++  externalObjects: {}
++  mainObjectFileID: 2100000
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Resources/Fx/Shower.mat b/Assets/Resources/Fx/Shower.mat
+new file mode 100644
+index 0000000..a32b5ab
+--- /dev/null
++++ b/Assets/Resources/Fx/Shower.mat
+@@ -0,0 +1,53 @@
++%YAML 1.1
++%TAG !u! tag:unity3d.com,2011:
++--- !u!21 &2100000
++Material:
++  serializedVersion: 8
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_Name: Shower
++  m_Shader: {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
++  m_Parent: {fileID: 0}
++  m_ModifiedSerializedProperties: 0
++  m_ValidKeywords:
++  - _SURFACE_TYPE_TRANSPARENT
++  m_InvalidKeywords: []
++  m_LightmapFlags: 4
++  m_EnableInstancingVariants: 0
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 3000
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  - MOTIONVECTORS
++  m_LockedProperties:
++  m_SavedProperties:
++    serializedVersion: 3
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 2800000, guid: e593895b67614cde872ddad5fab4c45a, type: 3}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    m_Ints: []
++    m_Floats:
++    - _Surface: 1
++    - _Blend: 0
++    - _Cull: 0
++    - _ZWrite: 0
++    - _SrcBlend: 5
++    - _DstBlend: 10
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 10
++    - _QueueOffset: 0
++    - _AlphaClip: 0
++    - _AlphaToMask: 0
++    - _ColorMode: 0
++    - _BlendOp: 0
++    m_Colors:
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
++  m_BuildTextureStacks: []
++  m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/Shower.mat.meta b/Assets/Resources/Fx/Shower.mat.meta
+new file mode 100644
+index 0000000..5fa1298
+--- /dev/null
++++ b/Assets/Resources/Fx/Shower.mat.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: a42acd57b3ef4b15b0b76723cca56d12
++NativeFormatImporter:
++  externalObjects: {}
++  mainObjectFileID: 2100000
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Resources/Fx/Spray.mat b/Assets/Resources/Fx/Spray.mat
+new file mode 100644
+index 0000000..cc7cf6a
+--- /dev/null
++++ b/Assets/Resources/Fx/Spray.mat
+@@ -0,0 +1,53 @@
++%YAML 1.1
++%TAG !u! tag:unity3d.com,2011:
++--- !u!21 &2100000
++Material:
++  serializedVersion: 8
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_Name: Spray
++  m_Shader: {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
++  m_Parent: {fileID: 0}
++  m_ModifiedSerializedProperties: 0
++  m_ValidKeywords:
++  - _SURFACE_TYPE_TRANSPARENT
++  m_InvalidKeywords: []
++  m_LightmapFlags: 4
++  m_EnableInstancingVariants: 0
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 2991
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  - MOTIONVECTORS
++  m_LockedProperties:
++  m_SavedProperties:
++    serializedVersion: 3
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 2800000, guid: a1b2c5eda4534c4c8163145a7d6bf3a1, type: 3}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    m_Ints: []
++    m_Floats:
++    - _Surface: 1
++    - _Blend: 0
++    - _Cull: 0
++    - _ZWrite: 0
++    - _SrcBlend: 5
++    - _DstBlend: 10
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 10
++    - _QueueOffset: -9
++    - _AlphaClip: 0
++    - _AlphaToMask: 0
++    - _ColorMode: 0
++    - _BlendOp: 0
++    m_Colors:
++    - _BaseColor: {r: 0.9, g: 0.94, b: 0.95, a: 0.78}
++  m_BuildTextureStacks: []
++  m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/Spray.mat.meta b/Assets/Resources/Fx/Spray.mat.meta
+new file mode 100644
+index 0000000..b922c6f
+--- /dev/null
++++ b/Assets/Resources/Fx/Spray.mat.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 60fa1f5dac8743eabe0101acd14d85a2
++NativeFormatImporter:
++  externalObjects: {}
++  mainObjectFileID: 2100000
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Resources/Fx/StillWater.mat b/Assets/Resources/Fx/StillWater.mat
+new file mode 100644
+index 0000000..9ce2311
+--- /dev/null
++++ b/Assets/Resources/Fx/StillWater.mat
+@@ -0,0 +1,58 @@
++%YAML 1.1
++%TAG !u! tag:unity3d.com,2011:
++--- !u!21 &2100000
++Material:
++  serializedVersion: 8
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_Name: StillWater
++  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
++  m_Parent: {fileID: 0}
++  m_ModifiedSerializedProperties: 0
++  m_ValidKeywords:
++  - _ALPHAPREMULTIPLY_ON
++  - _NORMALMAP
++  - _SURFACE_TYPE_TRANSPARENT
++  m_InvalidKeywords: []
++  m_LightmapFlags: 4
++  m_EnableInstancingVariants: 0
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 2980
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  - MOTIONVECTORS
++  m_LockedProperties:
++  m_SavedProperties:
++    serializedVersion: 3
++    m_TexEnvs:
++    - _BumpMap:
++        m_Texture: {fileID: 2800000, guid: f4081d5827a74f79babeb26ba4b4a2da, type: 3}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
++    m_Ints: []
++    m_Floats:
++    - _Surface: 1
++    - _Blend: 0
++    - _Cull: 0
++    - _ZWrite: 0
++    - _SrcBlend: 1
++    - _DstBlend: 10
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 10
++    - _QueueOffset: -20
++    - _AlphaClip: 0
++    - _AlphaToMask: 0
++    - _BlendModePreserveSpecular: 1
++    - _BumpScale: 0.15
++    - _Smoothness: 0.94
++    - _Metallic: 0
++    - _WorkflowMode: 1
++    m_Colors:
++    - _BaseColor: {r: 0.118, g: 0.235, b: 0.234, a: 0.83}
++  m_BuildTextureStacks: []
++  m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/StillWater.mat.meta b/Assets/Resources/Fx/StillWater.mat.meta
+new file mode 100644
+index 0000000..856d6ec
+--- /dev/null
++++ b/Assets/Resources/Fx/StillWater.mat.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 7e767b2a40cc463a8b411fb35adce349
++NativeFormatImporter:
++  externalObjects: {}
++  mainObjectFileID: 2100000
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Resources/Fx/StreetGlint.png b/Assets/Resources/Fx/StreetGlint.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..381f1fb4e3dedfe88d2f8f876899bf19d63c84cb
+GIT binary patch
+literal 13356
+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
+Cd_LL$
+
+literal 0
+HcmV?d00001
+
+diff --git a/Assets/Resources/Fx/StreetGlint.png.meta b/Assets/Resources/Fx/StreetGlint.png.meta
+new file mode 100644
+index 0000000..ea63ea2
+--- /dev/null
++++ b/Assets/Resources/Fx/StreetGlint.png.meta
+@@ -0,0 +1,119 @@
++fileFormatVersion: 2
++guid: 8bad2e22757240d3a0478e225faced37
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 1
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 1
++    wrapV: 1
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 512
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Resources/Fx/WaterRipples.png b/Assets/Resources/Fx/WaterRipples.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4aa1eb9222571fb838113c0590e06cd9d999d22d
+GIT binary patch
+literal 34235
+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
+z_D#83C1ReB%0A-rL*Ad}7(#=n2VGCXOeVaSm+R19JG*ApE4|aOWAzZ!mzV?z16YzO
+zurdfoNd>cJss2K-L*L}|1CTT2NwsHJPF{RU?pT~x<mxcLW4Tq^8JF3$&*A@H!hJ2<
+zm0bsdopbr^j=lZ@iL?|+RVhkcAJ9=>-ml%!tq4VxD2ZemAOT!|>~_n}*$?#@<7K4Y
+zJk{-v<nPDaKS%u*)*i1{?&3;!?*XrJw0ZP$`o)DaCnD}xYzzL`X9IIkcCW-v$iTHD
+zc~z?05Y}_DITHHGjC<!FCBBqqE?dHjLftT%uQ85pzqQXxaS-Ge1q<3<E(tFtrIWBO
+zskQH!)6U@D^nXj^^Poy@J1sxd+dr$DAJ5&oCzFn>&ZGVOB+t9a*81HK?h5Mr)-RVs
+zKEvVP+uvvR`wQ-0L!2^Rn0njR??roC7WEuGzCCF?>G>_5#yk<R5L${3aO>0J$lU7P
+zQt+0en}_uj+nT9SM|E`whC*%2q66RRsGt<a$dW<TwQvSPjd59`$;T|z(eR5B`%;g2
+zU33IBU1hjV6N_Ol#qS*dR~nyBaf(6~-70(0uKw8Gen;!=Boqza9ADl3D};TP44aKq
+zEz?zus}PZPlbNHq@bXg8x=v7~L6m)vFN1wM=<|~ZJA#lk3ci=>Lff6uuM_SD`E*_=
+zO{=cl*WnKRk5E`@ua<;sCUd}??Lgw|v+6&k@^IFNu_3rE-PJo>T93keFZYM;@uB|m
+zIUUEDEY&w`|0xSgdC2}jg}>nOYaWI(DYP3?eW<GMpuP>Ni!5mlY77=gA_FK<tRy9r
+z5w0=qQZ74Q)k)Z>&T6Lm(1>W}+05`gxQn`e?Y76@0yV&u;6Y=s$Q4!u3jQgoC`188
+zSPCY|$0a2cR!KfXQ}`+iUlgenO#Ym;uvH2?PeY#lQp?NMZ8pvI`_gV^0O<GC%aeI~
+zrQnNmVzrj*OH#`;WqdnSr_3Qhh+G-C$e<4_zREb-JgFhmAaZnBET!29y#P?<>^U^D
+zr}`q&DvdVAtK+Exs<D0kR)@<}TueolUhtDl|4STq`T2b6!z_?i+xDieez?S|ZdAY1
+z_^~;i+~X^~jU$QNu2uD|yS(7-MTnBV3L|z^WbhC`my1ftrPT`*x)d*ca$~}A628aM
+z7ootcrR^$bWW5&c4Rzb7T}%o1sM4zx4_Jep*RtFtd!5t!!yW(!X%8x&P$h7hsUofl
+z3sCuTrh?>E=@pz5^cXw}0urpZpdBw<ahClor$L@(oSPE=tl`@WmvANImBkBFny1WP
+z^$_GK%ATocwj0$oxO7xyf@g(AFaoPWhBDwV;oFl+zeju;d>?Y*&RKccr0;6l3f|_Z
+z$tR9LeMkO#3D+w-bk*q1oMdLP4~Fb%vgv|m1<z*z4<&pW=i>lWs>ay6<>ephi+9N=
+z9}i;uRlWY4US7{Jr`kxnsqICxFscnjA21<|QN)(ZpN06YvL5RQE|Gd8dO}|`5hUga
+z6tR#3WdvT!YK7}<Y1fl$z0^697$-Albw0~8vYO#yue36?$*rET4Z|jl3z_E<C#{mG
+z5Q-r%MY)rmTp0z8BIf|^O>T~`L|Crac9bs4P(jLK>eY0_6hK(EKQgS6a1@g~zghXa
+zEMJQr5@4x1(`_^?fF!erxI;a$ETjy$R@zzw<Z0xx3-KlQr_d&_wd<T}mo~4hw{kq<
+zdC(q95+y6rj>R35EgpFcCJ&a6h-auKrZ0K^0yFTjq>xH(5u4UpeYv%l?{WQZcFQmV
+z?5sO_dl<?L5`0=IS+}k>(nP?$NM}<BiGT#K;<BW$1PUS?g?b~{<<ch#MFLoZqEWcf
+zu9M4KUR?O5^VVbpCU5*~#?hQ7IT-R6z!7c1ZpPI|)xI>Qb)}(M^UPunvP?oobdqIF
+zs{M=28j~nJq(G_axN*i1tYmO=@oyqj+DkkW$BMKPHKUqT$<j;ef#=A632e=_h+2}=
+zkOU6}r;$TXIDpOU1dCkU8DK|#p5qitgbIy%*Ddd4b5p3{Imz%U!$V0Qlgy>6q}Zx_
+zEk(;tqGCXRQgP@?yu%@={vf9ZD9?$9Y$VFHDenZ{m1<d98S4Pm1m<jm5R(zRZ}RS*
+z!eq_4+4izcypSY;W5nRmj~I>webI%LlVUB(7UwnR1(vObS0zqaWNxjLTd8l+UF51u
+zP8B^VJn0gYpX4;DaYR3J&ddm)fi18ADhO|Yzk%oh12O?=B8R#H=g?ZI!lzRDqKWDj
+z)QvJX0v9DDoZqB)AvhN&aIvxT9h7y9Sn^S+FDRdjjMTKsextf?le(C*EIi9;=Y}_&
+zM~=Yy66qZhi`<ic;r=O1{X`U{mCdTX{m^{)HgwxQ8$NjV@N8atN`15;Hz+zO$*S4H
+zj07IC7d(TZVl9dVo;yBY$K#sH2hognO|olPT&B1QzDi>e<zVxhT|E>t(Zb+-p{DB;
+zuIKn}9!a;8ZU&SC=1~kM*zHq11lQ+v=2fNIY^YYJ3wT?m@f{^E%q$mKb&6e`WR*cO
+zXAw_^&O%H`5ktl);xLjw7n+M<u#IvTN?$^1cqb$r5MCzSj~Mg9D!H!JwL>W>f;t)D
+zE0zT|LWm%-N0HzdFu#iBV{ZCr+25R!o9nOd%wv~&jI@A;)nzi*jo2)*6^UozlO7Ld
+zc$L%0%E0OZ&1F_qIZg8Ivl&tvQc4osvT5&|+wbMg)>oYAs~tY8mq&gZ$5D`Ibn|`F
+zZDhNkQZXv<%yR@v?9SL8srIo!*eu+9XZ?Nf?>$>4mNF>kg?h6I?FifloHF{XHiuw_
+zdHYe|)|qd+>6-wHG;|4yQF}E%^YIYJn2H6}Ri@JGx~%F1u9%=gkaJt|)`Mn1L=u>g
+zf=r`Mlf+Tj30z_%Aci1es9;8rMl2#O1ujAnXB=AGD?VQVN!Kp*#h8~sO^u++$ap}h
+z<d4XmAc0~Qd_dT7>M8qD5<mtimCn(fr_~V4bDiE>{sZU#V|42v4O7tRt%BdG@H320
+z$<LmZXxG}_C{ZAt<#14^6ZHF(Z4uwPdets(ae0wzmFANgf41Q-)BN}r=g=tGZM*8q
+zv_GJ|@!(1%k-bba_`<=EsFfa+m{UE>^}~Gk(YovU@WUd!%el=xVVETBWj-SZ%FI0z
+zL<Fl>1h$lmA-a$HcyN7VXNGBFJY|@uD0CaAZbWy*Rg-{A8CeXdd+28A7fviCG?^s(
+zB+H~=ka-j(pv)i(6b6MXG^m<oSD;Qsaw;nIl8>N9umhMH@v5Y6^C+;Is>Kd)pOr6`
+z$S$P1x{0tTdr{6Fb0vjUrWRGux?oB?4N@G?^s~(2ve0UQJ*wlnOxq!-^f0;K&YDkb
+zzl7#_Y-4GStS2K+D*mb>U<6JYL?`M?-P}UE&CV50V!t=zXE8rUDA_iqt?kyS^+vZ%
+zmLB3Bdt)MrIbp~p69e+lmRD3PtJM?Q{Umq&W;b-7s&L!P-&Wy<2TdM0OjKTy7_$-5
+zEwsLpVxw8hGKusm(&t!Cfinps_1fxNE$;z08LOxOD2Qp$*n^t5Bw-LbFR>TV8893r
+zXGSha0905_s77{)lw#ANT7ujZz4deDGx9NM8eMlZYLpFOQj8iB(2<Jl6p~s8Xf&x+
+zQs!03-z@`Cli?!C_k*lcK^O-+Kh*s%dR1@(u!Xc}$ha{*=)GTjYS+K1@|a>jC)R!a
+z2Ys<ws5fd)9*z^eWd=0Hbc@PdSG-hW2?`l^I(Xv;7$^2r%6p;yp)n0Ai<a2TBu|7-
+z1U~~r00d!Cb*MW*6_bXsCf<mdU8`g}*gB_HgDfGQV6XK<Elwr(F2j;KqqeAT7P#q>
+zXv(1E8;B>zL&cKhLfP%5UVcaTZl1ezW*m;DJecYM;XpcPsaaO69BN`ih#9eBY=|s*
+z$CJVsg$z)RTus?PX^y-+tNN(*^>TOV{A%VVhN}}^q3}8!>*2wTzbiVBAi*_?6{)MN
+zb>S@4<G;|fn_7U2o67z7s=N#1#c+~wzmSuum0a9ZO?zleo(%<@Dg4hczD{|_74mvv
+z<cG@tLBLPt^bed~?C`hl>XTTFb0cB3GUeWmce3wbOz3}uav+#9D6Chqx|499<aX9|
+z0>OPy;b6^YD-X=4P|mX<SUIh|89+{gQ=w3Z8N^E1ON+I(b#^La0vbT}EKZ0Ta0U1c
+z$Yl`{xR>Pt%fAV~r$CWcQh%@7@8RNhT-UR~lClnC^|m*=XP{kLO`=M;DQr0lKmf=}
+z7Y(Wcv;@c@V<sFE4KhIuxs{a{-8ocmUVhA#P#3kUt{eYDP2WeloP*7WAa(~ly#?BH
+zH_A(`t_^MLXiWA&?;fpsdmdHc3!~o6as3OIP<^?tPb+_t!%(8yoOA`pU9){O@JQh~
+z?cc)w?0rfNVn<BMj;7uTK5qPBJ<b1Q=)<BLmn-&7l~bL;ihWUsiRP)8#GSxJEvpqm
+zM@e$<I?XyJ3_(H=pg`P9-PQK&%tUo&El~x45&Ig+u~=}`(4xz2<E6^Ji23Z!NuPJX
+zp0`@9R|38nVLeTZKfkp4Q(b+X>(^nU<$crYJI+78<#nF~4|CPOwQtXEzhh5D-b4OT
+z29#k^<%qH;6S>ZXXX!I$kU0TmU|=>tuB4U@2BgxmIG%IsqXNIkxh*-JZTJs0VC4yB
+zq^ZhrP3jKq1vYiEh2Y5ZC-?dlAK$#Popl$c>4Yu`k6wHXtruHoclUPs)|ZPk+WggI
+zCC!=`Bu;CcHXUoB1XjeVQ2P?}pv09u-xqmZ_`@6p#*y5KsmFX0A)yC~Yfx9xXxSO6
+zbSVk@uO{|5pNU5{45k(G3i&3}PiX|0&ssfc@yyEeBBN;}y^nh9ogoOK>`Z*B{j)gt
+z*fS@Cb|Y2`)`01$KJ45pm7_1ToL2wcd_P}(knyG)O^W`bdV9P2iso@t`=js^qk`2M
+z-DRkjo=rYv8P8SyP^sTld4lqsDR3qz04UHJY#S^KHMTh!I^Jb{p<UQEp{sJjz;h47
+zYdL=Gr+$K*wni^5SLvVE@Gj~5K1=?(YhFLq^h*pcb7odIe{^yKpn2cxeijg>xSyIh
+zet1;%CwKm);X5&P@VX(cO*3g#{&y+>31FB(pBVd6WxkrQJ1VZYQl%I^7g-|EAbgL4
+z*i|SSQ7u8c!obPnd=keUoDMM!xyn!*b)ldtoR|&*-jI8lNkil0M&i{H)J68|FjRSr
+z^7vB8|EZh5&ehQyiQA2%ceYq40mBo-HwI5tE9pCpfA-z|4(fFFvVJh#-)#ODD6hy_
+zh*qdeS>J%W;-(@eQIH@KBfwb^IFL%}$a=^s7A1vpGCRQvbB5Fdvf?YQ-<9_IgpHqo
+z@?g?Kcl>v|8@#tslIyU#Z0+L4NmKe~^*XIy3lAs2eX1*5+|`RpDDz`3lMDm)9*dKB
+zRio7~CYR_c;POqD%BTg~i<AscUf@CH9hM_g0nh*&6t@Z_7zRne1DH`Ff+wcP93cP*
+zh9)2lXb6>oMC@nmdp?b2Miy&jYQ0>*s!mqY{49^3DnC<SvJg}|S#Mz7B%RCoQ+1fT
+zr$gzFQTOSxQ|}ku%8_;8q3j>Tu_r%78L2k%!f3O=(r{3m7$1s$i(P#%_IbqJq_e;3
+z%_3HbtsvC1l&_Ysn=?)xhKbWi(wElY>Kj`*Fb+rq5tjdr5(Vvs>-Vv_9ZWZ&Eazax
+zY)^ykfy#Sj{;*kHh;CClnQf2x0rJ0;d`ti=7gF46^Jn4K<WyGsn&P0!3GhH75=z8t
+z3)-OuXRvV~8%6;%s7P=aMBD+qW!;yWpsuC8kh}!HEu$-up-hraQk~EYAR==C5-1cX
+z1xzS=pv1v*@+D?Q1+G<YEtV^=u9O7hQJvqgKPD=rs?lxrszq0oGKugi_m9+{Cl<wS
+zRQ;V>d?34sIYW9g=TGWzE`dp2+U1?v+~;=X1@ioC(!bvfZ!q<Qg=@i!4^8t;trJy&
+zb>y;3d_)$I8A9ZFN-<;rGFH`Fw|b{m_r)#~Nsdv@lS~P<;l(O7YwwzXNO9L4pW6K|
+zYW$MfC%e?!ALR0<(OvYQ^P9KRm*x1V(&)ty7Xq&v<0_>#iMBBcR>#kJoQNXZ%&q5!
+zz*R!Fk}n}IOHoi}EN>#eap-eMISD{3<XR~$I?b&uBJ-30TJ}|*n%G-478{SaJd`R?
+z<%C!%Y=y5N5{CgrW)>hMRthDc9l=acvX~;246{VMR@F+m1zW=^(|i*18-zm{3yY1}
+zUMlyFyW3cG5hNYF9v3`*OZ*KsjaY4bx0sa9KC9Df_wvP@|Kj0ksv<3GyM9+yKS;VQ
+zv*me`=}F>OQm;V_sboq3SpsWeoo!mZU8uDxcBGu-h$4_El5I`(BGp}#vZQl$c&c9h
+zQ=b1m@NTXOUM!lsrP<mfa-Pn1SK5cYd3(Zu!F~{%cZ-b{myT<b=mmzon@}kAe@&{B
+zaV^tI#0yntFoCPSz?o+u&WL^H;3LmjCN@gcORcY!xg)nuXfhO*5nPn@K^>3EmooT*
+zKFpv1&=u}N?q(hveOThTEB=PLfbc?$0?t53hQ}oOtYS7A>XmNa>*iZHT&A<8X%_Qd
+zJ5<#Y%$;0ZK(md-&X@%sZ2H`Z6M#Z<S>*d!Tn?u48n^_VhU$2z9}eo-`S}mU-PJdP
+zUM9HJsXitz<;zy?9PMvQ(!v?Dc$0Ocx{~Trg&Uv+X+}OnegXNB*pt$-UZTAeqJZ&Q
+zd@=qg-d^~5=a1tlm+WfYxcYvj-|0|)E#c9P!JKDtjwy;P8ey-cTY=Ce&Im8Ed@BAm
+zurF%y+sk^<fLNz*Rs0ZU&EZws|CHwE3HPJO<ecWEEgK^js;NcSK(i_OBEZ&D6GwnD
+zxbR^5U)21V*%vTWS_~DB?{u6c4$1j!UdR?>jX2(gu?qnyOftS1epF72O=T8YcRDYs
+zET~jZI-T69V(+qOv%5}p6KfY)QD5Zg>`q?|eH6>ba-HaM360}C(=f}SR6{U%SCtnN
+zCInmDeSy`4Hjl;b_U-aF<Gy(Nx3CcAw6Oav&uvP71dXbba$yVCzIS{eIGpA2s23w_
+zPqa*_bEP%p4|+P`aK`W&!_m(v3xj5(<xNvvs>&%DxtuV3;rX0=C=6&Ewv8}SbzU|j
+zkb>QaVMpmPh^Mn2XVo}!Q^7*bk?29dr#d}cMW0kv)TL}TW8NA8OB1ejyhPcORn&;m
+zc)~Y1o$DRxmxI}T2LJmEho~6WOCxHn?iiYU^isT-^%FK@+`LR(F<sVAx8kMq-o<e5
+z@g5|~#5#CAKTGwif!{*d4VJ|9MZNwn7XIs`Z+fM3nC$p@_4;?Sdx*hDYt-V()(f%J
+zq0Tw~n=JF{9MwROBq)ov2CHRF=165i3N}1$IdM0pdi8VQ*RXs{W$l_D4F8mx+d;Wl
+z3g*#HJ9m7=^Rd93s8-!~PD@?OoC#+S{gF=Rlzfs3jdR<jS>Eb+3$&z!v^z;SnK}XI
+z1OQIU)`?h4twj}4?I0yMjpc9*frGWMC9CTHakmv?#~~jm{af?8YV&HIF6Vd$l590K
+z-C4Ma9dQs)2#|oHC@+Rz*}rgq$bCG|l1ioQ#xAaHcL#EtVv{}cDTts<l;-*cmuFu+
+zO!%x}<@o&)zn}cw2^XWXF_C;2n&-52KUa$(FDAcK`Hn$_H1BbjyQk4S{VL8s&$R0m
+zi0x&){?2W`kE)61UiQCM;jd|a>`N@IQMh*E!iY}fGth6k29>MEuS!_b-f+I8HM_3T
+z=9I3uTpy8NWYIQuvd`kM*ZT(?_L&kjm2PfCwIpG3%slt%e3HH3sRjV8wWy6S7RbVg
+zJdGj{90QXS%UU}|nYl3%7AmZfI%dIsMxS^f8Y>R9&L66UwkrOQ>3l?dwEPI-A#a}L
+z-A(0wK)M+9;xvi#n>Y2b(mR7EDS9lkJfHaVlH$|kkCP9<31QpHESlyUSN#-m>%FB&
+z7`*Tdvn*5#(JJt!@hpAXWUht1boO8tCsJpXjseD#DyL9i;eA^#O0~p!Nr8P#|BspW
+zayLvTPSK*fX)f;F^*dgyXQ9{+=Iu?-Ctx5`n@W}zSxvEgNggm}PPs_tg%(|F;L_l&
+z#4V4vC0|23+U~^FQ1r)AeiLU^os1kUO*)lJHb%A<7lxc5F6gruPz)9V0vDkXwL+yp
+zN@f8FzzK3@iXaL|fx=2_xwU8-@D<D!ykc*7sySYP)UxidUQkufY5;sg6>8KMkQ~~8
+zmm^evufm(7%Pck_HYqJUn8MoOCxZ_~JbCT|XX4h0ZQIqlUFziqYZdWCBkEK^Kps3#
+zJ%}UmnOqP}qpAfslbvM41wTXno122mvV=t`H`%<)?T;thCeOG#xcTpO`d2*s;`?E;
+zMqb=C^1s^lPrlh4wBWh7;jtRO$azmWvD`?$sAU2?XL$^C4k=^+P)3Q?;?l^aQk@Wh
+z9Dp>CrD;`?5i=_HRMb8SA6q528-w?HS|(f;)RdC+XDN=NoN(?T_)<~<Vkw2Ovg%MR
+zAT$69QemG7GKeB-iBJozNGcFabQJlBS)*#$tyyfcTLiXQ3!tpj`BPPSbX>r3uwt5V
+zK0<jc?jzM!xT}V~q2Vg+O+JV?o1!c(9j>M8T5azX+yZwb3-Af>0OpMWgs-${Fz7f^
+z6p5XXawDsjTpLl*H0t9g^Y*teJRK;etJ+=v!wUaV!S}DU>>2rate?G=$4ZxCE=BdB
+zUEN9bZN}>%H_;>XUiYJ#0vA!F1uM`96beF(bETn`Vz9=OLs)cD-blWKw8_b&oCKW}
+z9|g{W8KQ=4V7^y+DfNM5pI4`3lNv`8?wGfER`3R>2f?3He4gSI1+%fbUD(wIIzo&H
+zBmgiHcp@RNw16lCF(gbA`@X~}LFU?uZmqe<$(UY3ALJA<jar2XQa~D!XU>s5@hCVu
+zXlm&IR$~@_2l>e!D?2-XR#E*R%#Zd8^+uP<##nK$q0eFjHO+c)1a(L{=FX^gE7F}3
+z?@Dv&t9p_p=U$9Y_0!+=!>{vv7%jr(#p3->cJbe4|89H}<;%JIx--X5Mtl*QA>ZGq
+z^({2lvuI;x5eAb!ul!NY34)<em3&de3VD>WM-xFApli%)pcY7@AgFVxAhG7r@<HNB
+z@-!i2XpYc%t{sXErWH&ZP8$JFMn5IH4;LroS2JIke!;uMVHbJuCdLZ5t?c5mTHHyu
+zV!;r42uC7MT647$xIx)KChiaDcg%0GjERYj5*0}&2$HnVDpzi(DY{Y=s@&3{U^!#;
+zHHjfOA-3BpeK7Kli>0xb_yqYOSCLl>Dc?JMpWVi@4#7*^3ml|iK^kUD^R*a-X+X+j
+zS|EJq)YU!GPor548Ts+l(${7Gzp(%9oP2VN>h`<l`#<^h&0g4q=i2{z@#PbLeL0tT
+zUaD%jt=?Vb?ZpT#_et#z_5PDipR(G|wt#I_b*=hqnz}r#GS<>%*(!3YT(11Q^1-H=
+zkoqb;SN5xdgMciO=F#RN3vH#Fr1n(pN<4{JiIe4d#i~-vvs#{t9TMz=CoYm_P2321
+zy{xz9`jWb35-J9-h8HzX9EOaURzec0EFm+WJfC_peRjUo0F6^sD{YNJKn^6vR7<g3
+zN_nYrLn>x?!E&f@*{Kcjs+5Zy@eHAn!v>Engj>u;mm@7Rcdy9B=#g<*yeU|*vIU7W
+zU|^U8&sXeQv5IzS%Ej8}%Q!F}`+7I){Z~7E%$Q1ZVJ?^5H{asjyP>N`j5z(a{_>yI
+z$B)x6^;+htahF^BPQ%5V>n~z1_2}(Ok8eZdP&#Its5z8&%GE(1uk?ILV#%V)MwU)y
+z^lXlHC*3iM*S%4nbn{!OUuThMRV#66#w#clpDoKC=q+oXJ0s!3p6}7WqcgC7Q|2S$
+z!%S0bwRBgN`q6Yh=H*3iR8C%oqdSkP4;X7uRyzq+BS@G$oMs+!$(G%{5_e`PurX9=
+z2EiFb$_RuOVP(+NJOC;_VYVf|1GtlFH1&>}V{pgdM${|IH)`JSu*_jZd_nh0?caIv
+zS+uv(eMfK;Vw)1;?Df>ERHUw0tg?1l$)qyy!IZytrzd<ng&s0>-2O?e?%`@Pb~3>T
+z{;8e*Zk~V64{ygY2W6mXn`Yfyu1zDE4-f`1_Z;R}0Kjr_7&;Y5R*_7kHjsRVFiYHE
+zy<%yRi+~Z!Nyak_a~X3+E{P?sOb5^c;6(6|N20l~D5wb5PA(iaqEx+lP4a-{9J5$L
+z)zqzO*Bw@CR*NEl;nDd~rZWbQK>#<bu2>po!ZZW-SON$MW+n8d*mX1&f#8xLN5m*f
+z7DS>XK|%0@;1NfmS|v=&smUbh<OwSU&TY@J$;srXj!;PV6%3G4%e9m)sfFU}HdZml
+zBOHP~qUtk@38di0a-~=j#NPFf=I{#~K9AGjt-$88u5YWw_o2S&rAf!x9A3NpyYU~x
+ze2P(kT{d`O#hqy`MO8ye&>s~fF%LP8$uKV}MOK-$Qd>w)lqAa;>Bzb#^NHOjMr2<&
+zcsh@93K@~>Mw?69-YL7{#4x|%`S&=#j4&l9Ww)wV_olsM)ErK7e#~hfR4%I1?%S&U
+zM{@UrFeMIV_*BvVC*)Ue{A??=yf)>7^p|C-$!7??#E1$&HLzI1;v(}VU>lUlggh6_
+zQHe>H-h`tH2Nh3HCME{$K&`fPHk^`(o=X5L*xx~Zk5nX%NC&{*iz!@n!n}j#r{pdM
+zlEt4Telhu9Wqt$<Xgdk_Qrwg7N}BQXrs5|UAHsC@iAXNocH=JY)$+3FL~-YOtlwsJ
+zKFT0SZlyD|MQj#I+zGfZu=cF!G^^ff4k}NWBd9_vAsh;;KsF_A^5{yRaXu?}Qq5=N
+z$B5^kQXwfsW9)q+uBEyJ*O3+_c|0C)cTNKY=y0)U)~$Vify;F!4f{!d8DKX>N~r^R
+zt>l#{8glQ&!>GSJ%Kq=O{SvN@<vrqU!?odn>Sb2vN%a%w5nSQQV%M-~3u#JG=92>i
+z0LTO>%6QiPMTJM8UDA;&E9^$%8k7Yn5$8lHb1lIcs9g~%&jn{zhe4gOXn=Q0H48GE
+z0PA5Aw1?K0ia#g&%fZe5)@b$6<+o<IGiS-;iPMk~Nw4f;W!ih$-IS&Yh8d5NKif1*
+zpLxU*bdh%`S$8N_mfa##Rc1wl;9ik;r7S^a=^D`hb{4vtE0fW)KMP_!yF9Mu$>6Rs
+zORH}m#O0LM6<pjY|0AF8=HAeF*5Nl3f5~wdNU*uk<{zuYJykCAi2hN8-{5%26La2b
+z^+(sN#mbb{XZRIQ|6==zPv8fWs}Fkn)3TAgpxNfczcVC}39}?HXlvCeSSA)dhRLLY
+zc^2FQojH$`J<W+`_8Gxw*|l=L6wQiC%}PBB-LhV0yh_R>C@S|V9Srw4CNViEKL}Uz
+z+Lg6Q`dLqJ+pjD?PVhF&e8t<)e7iFjIWGJNU-Eu#=L;QL_TQlevk>y4f<>29ok_wl
+z%P?sF1b&w>QDsrCg}6YyWNC^bHj&{)mM6`CGt$7sCfjRaKq?7FvKAzPL;-UUZm+B`
+zU{cT_yHI{A?t|NU)uvcO^e35)?r9c}$1ooTJyWOk^_6S?fa1HUEW(&YA8VYo?vsji
+zxzraQB>WJ>GM=NDzB+oqahF7<)yBAQt^KB$&JVNPeYW-&IX}cW3>L9#G_G_fpq6Zy
+zdBj3u@_0Vx{1(-2c0(|QDx>YXrgyczlg)}Pk_rq5RLzmEH5wz%9VMI2v2YX-OharG
+zua+FPnd*`=j(erQn()lz0W0DSg!kq2quQs{<pK238=pYtfZEprRt0SVU`!}Iij$7B
+zI1Qpdm2k>96%DXvC0Kz0s0%9|CXvokzH%N}0=o)RCvwB65fKD}LKc!qKmsw1a(csj
+z$R<<UsC*;bJ&2n$6tVlF`+tM^=kww4#8jHv>f6r!vAg^SSYOS?ltAL}Qtt;bjv%|d
+z{DZp8dJSZ#q~FzG^<W?fra!XyqjD0iEG1Wp=3MYOiXL?3lx#%iY>AZ=im)!^3aHFc
+zV9GEA+Ls)4ww+v?rj=s7Q1(ifYxGNs0OKgqk@d`~(NqO6uS&#b-=<&_w^7tZ2GInp
+zB8o|jz3Kz@1F9Ji3LvktfMh43)VgptpAf4Nx`W}9r~<8mq(LPp#lQ#%vk(t3KcwN{
+zeMo@lDzn(w?pmr#j+O^6rU=uBYQT!YSTF)>4LQMd0LaXl1)$b!ERYg&k#A?*?~^|V
+z8Oyd;CMgvazrpJWkG}={<zU_pHiV^Ax5l)s)$b|a_~6PgoBqw7_m~T-iqw`!(Kt)-
+zB&*L^9aAmQUF!4`#t(B?c`rCl+8<1Q);Nm7$eQvGD8DrrEO<~69CIz%Dnj6rL?{>p
+zr4{B|W0pcKMO{-ZvPvn;D)(w0kY}hf7|jZ55CO~+w6BU5DqL!@jacW|Lh22kb$$~0
+z%nTqJ;7j0du?WNjb_Ow{`lKs^!f}v<#AGm#kOk^lBt|wo6&NN+o>EFsvO(;u-mdlP
+z3e37hiQz26gg!7MC=2oiWyOS$Joq#FbCDxa6oNovK`tfX9B@kHfwBVIncAqT0DaEA
+z&&N58F<=et`^!6RZaaCsDpl+AS9yB2FG7z(jGD=?F$f^&2w{fM!`PQa!HZ6BT&bJH
+zBlI85i>i(V_MybY5}>tEcU*Nv*12d(f|-yqswk63*$Y04IbkAJ3cH08SJYjn<uVAJ
+zr!2}~rlXn?Cj#RT5s*R64I*NRpqaZFt4BqziUjx!DL|Q6%w#jP8X5qlD0Jo677uhD
+zFgy$QMO4o$#;hfoR?=3bt&lAU0T7{_FwGn@#hS_=jJDQk*#NewIA8dclNYg+B2YRs
+zjc6@YikM+4FcJ^C_yw6pq@q&5I3f2O#vErt;>rlN+SFRtG9!e-vy=I<63fcoisfx-
+z+YFifn<~Fy`dIvak_8uyRa-Nx#3*^5DV?(LR4L^y%<>0luDnn=o|XSqAOGJpz4W5w
+zt~LC=G5?^dyXY243Wh8=3JE}(xXPhPl*LqO(k3Ei35LKBnv<xLtY3{XR1|v!b5&xK
+z7@!o9y!0cgu>-AuB9wq}g!n>q%rGR#EEHm`M5lBkjD{)}_rz{5a--i`8kIlmS*%44
+zwn_3T=7o=Hkj}Wkb`N+SO6kdDs9U+XRs128?F^C*y-gqM?yt%|dI-rm#Ty-4ffjIv
+z`~o}>7f=<NwV*A_j>zOG$<v_pNu?9aJ<(KDEQ+8CWUPQ&slO?B8|`Xho3vn8Wb)=P
+z=)RTWof4H0JH|t?=S*Mc@UZ}M(G0b!Htzaf-@HrRc4AZdU|)lMJ90RAGtC|GjgpH@
+z63Z;8XBb8m-wZxUd*)hzUIAQETIJakze-V4c7l&W_W-XfGAKZ2h3wF7L0*)8Nwdj;
+zfs`t!R8MF|!F!H9O}>Oo0apd6`b4aaaFQLMW)O*GWMoJga4g&x6?mb<c`L&=y1bA1
+zpQq8PX;P~vr9Lw~6#DB_GLr$d(2Faxy$5?8LY;P5z72BN33)6RByMZHZK!RrUck}8
+zDMNoG`I_u0s!SUv>&Z^Sq^iiS&@#>!5RwR^98O|>lVXR92^xjhmsEW>Pd^NA7vrnW
+z`=E~dMt)hWpWIc(YLnr9_J4|Fk<()x{<VU?46+Zk#BSM{|KjRDg=T%!1@hkb|7>5s
+z;A5YUl*)U%__4jT>e}YDjS%wTqd9T4pQzs@{o=Q$vPiV9&|R8%Z+16&YH1+yqM#wy
+zN?9WyN<oHM=VIPa9wgS97d*EmYGMYp`xV4%GW(<x87t++<ZD4oNCL!+vIjGhBE|wU
+z;ZOw4xtx7f=)1|?FT4EDLj3q7+wrN$*S8Jk>+<iud_A~A-KuG?s_uQ!S1}6gztrbv
+zJnn;!*(yw(6<6BmWSMf};$aLlP!SH=td?`B6E(ZAN*o8BZxpPFG|d@@0sEc;k==^T
+zH)_3(7hPY~em)C7T>LtkPp@&@<#s47!+J?K>`PA1Q9Ka-F8pxgE1~bg_PeFH{3eL|
+z-Q1;f)^CsP{1-$2KEq+IlrXmq{-E8DQ7;FdV0e?_i=2OhaEhTMFLIQkUTG*;V`{z6
+zzo+u-hFYIngqGxr-6mGcBwdaSr$LKHCw>?3SZpXOC(Tli3z(7B^f@2`w5l;;(FwW5
+zu;sohlctd{&XNXEjY3QuJ<Nbnpjw(G!u<*tSAl&x?%PN2z65-F(DUhBw|uv$KCpPd
+zmCMBp8IK3`>dnI|zwJW`$!fW*^|}+brc!Vo<<tv5Q7%*j=N6}0>!?kjI#Wf3cO1`R
+z0vrR)KF3_75#6O(e<!cL@pU_~r|{66|LR_U&C@ifx>UDz@snA9lbs1-pz_x$eKm7m
+zl8tx+^`Ch2ZdkOVfmD*7kKNaY>gf~3*QvIAaamtAYH=;)qGY6)@l4_bhCz9zS!AtM
+zwbt?)^#(~poJ8DddIdO9J?Bl5i%Q!z)thL#nROY9oB-lliODuWwQpG;Q?*M`;3!xv
+zZ!EkAcUg=rB9iQd9;7+zsF-S^iv6mT8pR;Wh^a#~!Y;UOQ>CKyg+D3vf7js!PGK6<
+z9Giq!RsON7jA)8?b4<Sr3J`#!Bfb){)2<S=0+l(BIG#i~^3<2)i(obixDu*GTuZ8e
+zkaK{1;PEw$dmqNYOpP_wWxZ_GqAHc=yl<X9$@71N)7Qi3eQR`GFYR5s_|Z3;`4rUt
+zsqO!R&%YeR<lj}M>Q`4Qy}nFVi#a#PUHkcyeR_&xNOC3h54zc6Q|B5oMhq`HPR<96
+z843d33t@HJQnM(sOV;Hg`IvFKlhEtbOPs}mK`M4<VSEMJO&XGf0ckAEP3$l9BFbha
+zH75nobXtA;f6jjGgDyU)@!;U>@Pv3|Ti99w4N?uoa*}{6(gvKR%8+83dp$n5;g`Js
+z(w~RXLAmG*-?q(dy}1Q)`83G*=t^JWDc8uCD{a==Z!)Y>mgzL>z*-*!jya!F^hq+;
+zRv9I0E9wi@>s%D{v*?`|P!(f!v2CN*S8{n(Or0p<`B&HfmdD324?$>IuQylMRr5iq
+zZOMDpKQAATa`%!aig;<7XfB1k%jM$VlKUv5UA+nYM)Fv4lI*s6v6WX>Wwi>z<e^~b
+z-5f-k5qmZQ^b+B+q;>YLL<UF#M<*DBEnKC%jI)3_sI<50LGy1y^<)6*TBd~@8qSc%
+nv4}$mM<jyH#%?a9`i}p9L0tAXyGT&t00000NkvXXu0mjfoJpBJ
+
+literal 0
+HcmV?d00001
+
+diff --git a/Assets/Resources/Fx/WaterRipples.png.meta b/Assets/Resources/Fx/WaterRipples.png.meta
+new file mode 100644
+index 0000000..eaf29f6
+--- /dev/null
++++ b/Assets/Resources/Fx/WaterRipples.png.meta
+@@ -0,0 +1,119 @@
++fileFormatVersion: 2
++guid: f4081d5827a74f79babeb26ba4b4a2da
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 1
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 512
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Resources/Fx/WeirFoam.png b/Assets/Resources/Fx/WeirFoam.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b76c28d4763dd14abd0e91681b0283505257c316
+GIT binary patch
+literal 22819
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/Assets/Resources/Fx/WeirFoam.png.meta b/Assets/Resources/Fx/WeirFoam.png.meta
+new file mode 100644
+index 0000000..c10d1b0
+--- /dev/null
++++ b/Assets/Resources/Fx/WeirFoam.png.meta
+@@ -0,0 +1,119 @@
++fileFormatVersion: 2
++guid: a1b2c5eda4534c4c8163145a7d6bf3a1
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 1
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 512
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Resources/Fx/WetSheen.mat b/Assets/Resources/Fx/WetSheen.mat
+index 42b7b06..a5ebc0a 100644
+--- a/Assets/Resources/Fx/WetSheen.mat
++++ b/Assets/Resources/Fx/WetSheen.mat
+@@ -8,23 +8,46 @@ Material:
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_Name: WetSheen
+-  m_Shader: {fileID: 4800000, guid: 867113e9739404e19b1aaa188620a625, type: 3}
++  m_Shader: {fileID: 4800000, guid: 0406db5a14f94604a8c57ccfbc9f3b46, type: 3}
+   m_Parent: {fileID: 0}
+   m_ModifiedSerializedProperties: 0
+-  m_ValidKeywords: []
++  m_ValidKeywords:
++  - _SURFACE_TYPE_TRANSPARENT
+   m_InvalidKeywords: []
+   m_LightmapFlags: 4
+-  m_EnableInstancingVariants: 1
+-  m_DoubleSidedGI: 0
+-  m_CustomRenderQueue: -1
+-  stringTagMap: {}
+-  disabledShaderPasses: []
+-  m_LockedProperties: 
++  m_EnableInstancingVariants: 0
++  m_DoubleSidedGI: 1
++  m_CustomRenderQueue: 2972
++  stringTagMap:
++    RenderType: Transparent
++  disabledShaderPasses:
++  - DepthOnly
++  - ShadowCaster
++  - MOTIONVECTORS
++  m_LockedProperties:
+   m_SavedProperties:
+     serializedVersion: 3
+-    m_TexEnvs: []
++    m_TexEnvs:
++    - _BaseMap:
++        m_Texture: {fileID: 2800000, guid: 8bad2e22757240d3a0478e225faced37, type: 3}
++        m_Scale: {x: 1, y: 1}
++        m_Offset: {x: 0, y: 0}
+     m_Ints: []
+-    m_Floats: []
+-    m_Colors: []
++    m_Floats:
++    - _Surface: 1
++    - _Blend: 2
++    - _Cull: 0
++    - _ZWrite: 0
++    - _SrcBlend: 5
++    - _DstBlend: 1
++    - _SrcBlendAlpha: 1
++    - _DstBlendAlpha: 1
++    - _QueueOffset: -28
++    - _AlphaClip: 0
++    - _AlphaToMask: 0
++    - _ColorMode: 0
++    - _BlendOp: 0
++    m_Colors:
++    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+   m_BuildTextureStacks: []
+   m_AllowLocking: 1
+diff --git a/Assets/Resources/Fx/WetSheen.shader b/Assets/Resources/Fx/WetSheen.shader
+deleted file mode 100644
+index fb8386d..0000000
+--- a/Assets/Resources/Fx/WetSheen.shader
++++ /dev/null
+@@ -1,81 +0,0 @@
+-// The reflection of one lamp or shop window in a wet street. A box laid on the ground from below the light
+-// toward the camera is drawn from the inside; the shader takes the surface behind each pixel from the depth
+-// buffer, mirrors the view ray in it and adds light where the mirrored ray passes the source. Narrow across,
+-// long down the line of sight, as on real wet asphalt. Only surfaces that face up take it.
+-// Instance matrix: column 0 source position, column 1 colour, column 2 (box half width, box half length,
+-// source half width), column 3 box centre.
+-Shader "Amherst/Fx/WetSheen" {
+- SubShader{
+-  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Transparent-28" "RenderType"="Transparent"}
+-  Pass{
+-   Name "Forward" Tags{"LightMode"="UniversalForwardOnly"}
+-   ZWrite Off ZTest GEqual Cull Front Blend One One, Zero One
+-   HLSLPROGRAM
+-   #pragma target 4.5
+-   #pragma multi_compile_instancing
+-   #pragma instancing_options assumeuniformscaling nolightprobe nolightmap nolodfade
+-   #pragma vertex Vert
+-   #pragma fragment Frag
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+-   float4 _ValleyFog;
+-   struct A{float3 p:POSITION;UNITY_VERTEX_INPUT_INSTANCE_ID};
+-   struct V{float4 pos:SV_POSITION;nointerpolation float3 source:TEXCOORD0;nointerpolation float3 tint:TEXCOORD1;
+-            nointerpolation float wide:TEXCOORD2;};
+-   V Vert(A a){
+-     UNITY_SETUP_INSTANCE_ID(a);V o;
+-     float4x4 m=GetObjectToWorldMatrix();                 // columns 0 and 3 are world positions
+-     float3 centre=m._m03_m13_m23-_WorldSpaceCameraPos,extent=float3(m._m02,1.1,m._m12);
+-     o.source=m._m00_m10_m20-_WorldSpaceCameraPos;
+-     o.tint=float3(m._m01,m._m11,m._m21);o.wide=m._m22;
+-     float2 along=normalize(o.source.xz+float2(1e-5,0)),across=float2(along.y,-along.x);
+-     float3 p=centre+float3(across.x*a.p.x*extent.x+along.x*a.p.z*extent.z,a.p.y*extent.y,across.y*a.p.x*extent.x+along.y*a.p.z*extent.z);
+-     o.pos=TransformWorldToHClip(p+_WorldSpaceCameraPos);
+-     return o;
+-   }
+-   float Hash(float2 p){
+-     float3 a=frac(float3(p.xyx)*.1031);
+-     a+=dot(a,a.yzx+33.33);
+-     return frac((a.x+a.y)*a.z);
+-   }
+-   float Noise(float2 p){
+-     float2 a=floor(p),b=frac(p);b=b*b*(3.-2.*b);
+-     return lerp(lerp(Hash(a),Hash(a+float2(1,0)),b.x),lerp(Hash(a+float2(0,1)),Hash(a+1),b.x),b.y);
+-   }
+-   float4 Frag(V i):SV_Target{
+-     float2 screen=i.pos.xy/_ScaledScreenParams.xy;
+-     float depth=SampleSceneDepth(screen);
+-     if(depth==UNITY_RAW_FAR_CLIP_VALUE)discard;
+-     float3 p=ComputeWorldSpacePosition(screen,depth,UNITY_MATRIX_I_VP)-_WorldSpaceCameraPos;
+-     float3 n=normalize(cross(ddy(p),ddx(p)));
+-     if(dot(n,p)>0.)n=-n;
+-     float up=smoothstep(.93,.98,n.y);
+-     if(up<=0.)discard;
+-     float dist=length(p);
+-     float3 ray=p/dist;                                   // camera at the origin
+-     float3 to=i.source-p;
+-     float run=length(to.xz),seen=length(ray.xz);
+-     if(run<.3||seen<.02||to.y<.2)discard;
+-     float2 r=ray.xz/seen,l=to.xz/run;
+-     if(dot(r,l)<=0.)discard;
+-     // The same patches of standing water the ground bake uses, in map metres.
+-     float3 site=p+_WorldSpaceCameraPos;
+-     float2 map=float2(site.x,-site.z);
+-     float pool=smoothstep(.46,.68,.57*Noise(map*.43)+.3*Noise(map*1.16)+.13*Noise(map*2.8));
+-     // Ripples break the image, more on the rough asphalt between puddles.
+-     float shake=Noise(map*float2(2.3,7.1))+Noise(map*6.3)-1.;
+-     float side=(r.x*l.y-r.y*l.x)*run+shake*lerp(.3,.08,pool);
+-     side/=i.wide*lerp(1.25,1.,pool);
+-     float rise=-ray.y/seen-to.y/run;
+-     float tall=lerp(.14,.055,pool);
+-     rise=(rise+shake*tall*.6)/(tall*(rise>0.?1.:1.6));
+-     float image=exp(-side*side-rise*rise);
+-     float grazing=1.-saturate(-ray.y);grazing*=grazing;
+-     float light=image*up*(.25+.75*grazing)*lerp(.55,1.25,pool)*exp(-dist*_ValleyFog.a);
+-     if(light<.002)discard;
+-     return float4(i.tint*light,0.);
+-   }
+-   ENDHLSL
+-  }
+- }
+-}
+diff --git a/Assets/Resources/Fx/WetSheen.shader.meta b/Assets/Resources/Fx/WetSheen.shader.meta
+deleted file mode 100644
+index ced5751..0000000
+--- a/Assets/Resources/Fx/WetSheen.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 867113e9739404e19b1aaa188620a625
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/Shower.shader b/Assets/Resources/Shower.shader
+deleted file mode 100644
+index f2ce769..0000000
+--- a/Assets/Resources/Shower.shader
++++ /dev/null
+@@ -1,34 +0,0 @@
+-Shader "Amherst/Shower" {
+- Properties { _Rain("Rain", Range(0,1))=0 }
+- SubShader {
+-   Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" }
+-   Pass {
+-    Name "Forward"
+-    Tags { "LightMode"="UniversalForwardOnly" }
+-    ZWrite Off ZTest LEqual Cull Off
+-    Blend SrcAlpha OneMinusSrcAlpha
+-    HLSLPROGRAM
+-    #pragma target 4.5
+-    #pragma vertex Vert
+-    #pragma fragment Frag
+-    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+-    CBUFFER_START(UnityPerMaterial) float _Rain; CBUFFER_END
+-    float _Boost;   // 0 the old faint rain, 1 rain that can be seen
+-    float4 _ValleyClimate;
+-    struct V{float4 pos:SV_POSITION;float3 data:TEXCOORD0;};
+-    V Vert(float3 positionOS:POSITION,float2 uv:TEXCOORD0){
+-      V o;
+-      o.pos=TransformObjectToHClip(positionOS);
+-      o.data=float3(uv,length(positionOS));return o;
+-    }
+-    float4 Frag(V i):SV_Target {
+-      float d=i.data.z;
+-      float a=smoothstep(.85,3.,d)*(1-smoothstep(10.,17.,d));
+-      float w=saturate(1-i.data.y-abs(i.data.x))*smoothstep(0.,.2,i.data.y);
+-      float n=_ValleyClimate.x;
+-      return float4(float3(.61,.73,.88)*lerp(1.,lerp(.13,.3,_Boost),n),saturate(w*a*_Rain*lerp(.65,.42,n)*(1.+.7*_Boost)));
+-    }
+-    ENDHLSL
+-   }
+- }
+-}
+diff --git a/Assets/Resources/Shower.shader.meta b/Assets/Resources/Shower.shader.meta
+deleted file mode 100644
+index 7308253..0000000
+--- a/Assets/Resources/Shower.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: 2a7211927bf484b348a17539db7b50bb
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/StillWater.shader b/Assets/Resources/StillWater.shader
+deleted file mode 100644
+index f011f60..0000000
+--- a/Assets/Resources/StillWater.shader
++++ /dev/null
+@@ -1,68 +0,0 @@
+-// Pond, river and reservoir: see Bounce/TownWater.hlsl. Opaque in URP, so it takes part in the depth passes.
+-Shader "Amherst/Puffers"
+-{
+-    Properties
+-    {
+-        _Gust("Rain", Float) = 0
+-        // Set by the game's scripts; the sky, sun and haze now come from the scene.
+-        _SkyLayer("Sky, unused", Cube) = "grey" {}
+-        _Grey("Clouds, unused", Float) = 0
+-        _Mist("Visibility, unused", Float) = 0
+-        _Evening("Evening, unused", Float) = 0
+-        _SunVector("Sun, unused", Vector) = (0, 1, 0, 0)
+-    }
+-    SubShader
+-    {
+-        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Geometry+50" "RenderType"="Opaque" }
+-        HLSLINCLUDE
+-        #define SURF_WATER 1
+-        ENDHLSL
+-        Pass
+-        {
+-            Name "UniversalForward"
+-            Tags { "LightMode"="UniversalForward" }
+-            Cull Off
+-            ZWrite On
+-            HLSLPROGRAM
+-            #define TOWN_FORWARD 1
+-            #include_with_pragmas "Assets/Resources/Bounce/TownForward.hlsl"
+-            ENDHLSL
+-        }
+-        Pass
+-        {
+-            Name "ShadowCaster"
+-            Tags { "LightMode"="ShadowCaster" }
+-            Cull Off
+-            ColorMask 0
+-            HLSLPROGRAM
+-            #define TOWN_SHADOW 1
+-            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+-            #include_with_pragmas "Assets/Resources/Bounce/TownUrp.hlsl"
+-            ENDHLSL
+-        }
+-        Pass
+-        {
+-            Name "DepthOnly"
+-            Tags { "LightMode"="DepthOnly" }
+-            Cull Off
+-            ColorMask R
+-            HLSLPROGRAM
+-            #define TOWN_DEPTH 1
+-            #include_with_pragmas "Assets/Resources/Bounce/TownUrp.hlsl"
+-            ENDHLSL
+-        }
+-        Pass
+-        {
+-            Name "DepthNormals"
+-            Tags { "LightMode"="DepthNormals" }
+-            Cull Off
+-            HLSLPROGRAM
+-            #define TOWN_NORMAL 1
+-            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+-            #pragma multi_compile _ _WRITE_SMOOTHNESS
+-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
+-            #include_with_pragmas "Assets/Resources/Bounce/TownUrp.hlsl"
+-            ENDHLSL
+-        }
+-    }
+-}
+diff --git a/Assets/Resources/StillWater.shader.meta b/Assets/Resources/StillWater.shader.meta
+deleted file mode 100644
+index 2205d09..0000000
+--- a/Assets/Resources/StillWater.shader.meta
++++ /dev/null
+@@ -1,10 +0,0 @@
+-fileFormatVersion: 2
+-guid: f642f638a7fb94dc2a730c9a6798255e
+-ShaderImporter:
+-  externalObjects: {}
+-  defaultTextures: []
+-  nonModifiableTextures: []
+-  ignoreFastBuildMode: 0
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
+diff --git a/Assets/Resources/ValleyDrive.graphicsstate b/Assets/Resources/ValleyDrive.graphicsstate
+index 4902669..7169e51 100644
+--- a/Assets/Resources/ValleyDrive.graphicsstate
++++ b/Assets/Resources/ValleyDrive.graphicsstate
+@@ -396,41 +396,6 @@
+                 "graphicsStateInfoSet": []
+             }
+         },
+-        {
+-            "first": {
+-                "serializedVersion": "2",
+-                "Hash": "c210188229224cc3a9a0aed5f72e0952"
+-            },
+-            "second": {
+-                "shaderName": "Amherst/Mill River cascade",
+-                "shaderAssetGUID": "75e924cd0d1ef4a7fae86f8d3a9b156d",
+-                "shaderAssetLocalIdentifierInFile": 4800000,
+-                "keywordNames": "",
+-                "subShaderIndex": 0,
+-                "passIndex": 0,
+-                "graphicsStateInfoSet": [
+-                    {
+-                        "vertexLayout": 2678698996222534488,
+-                        "renderPass": 7562088926169900260,
+-                        "renderState": 2874810695172648804,
+-                        "subPassIndex": -1,
+-                        "topology": 0,
+-                        "forceCullMode": -1,
+-                        "shadingRateCombinerPrimitive": 0,
+-                        "shadingRateCombinerFragment": 0,
+-                        "baseShadingRate": 0,
+-                        "depthBias": 0.0,
+-                        "slopeDepthBias": 0.0,
+-                        "userBackface": false,
+-                        "appBackface": false,
+-                        "wireframe": false,
+-                        "invertProjectionMatrix": true,
+-                        "unfilterableTextureBindings": 0,
+-                        "nonfilteringSamplerBindings": 0
+-                    }
+-                ]
+-            }
+-        },
+         {
+             "first": {
+                 "serializedVersion": "2",
+@@ -952,60 +917,6 @@
+                 ]
+             }
+         },
+-        {
+-            "first": {
+-                "serializedVersion": "2",
+-                "Hash": "09ab073fa382a9a595d5765f2e01eb15"
+-            },
+-            "second": {
+-                "shaderName": "Amherst/Puffers",
+-                "shaderAssetGUID": "f642f638a7fb94dc2a730c9a6798255e",
+-                "shaderAssetLocalIdentifierInFile": 4800000,
+-                "keywordNames": "",
+-                "subShaderIndex": 0,
+-                "passIndex": 0,
+-                "graphicsStateInfoSet": [
+-                    {
+-                        "vertexLayout": 2678698996222534488,
+-                        "renderPass": 7562088926169900260,
+-                        "renderState": 14693167734986563443,
+-                        "subPassIndex": -1,
+-                        "topology": 0,
+-                        "forceCullMode": -1,
+-                        "shadingRateCombinerPrimitive": 0,
+-                        "shadingRateCombinerFragment": 0,
+-                        "baseShadingRate": 0,
+-                        "depthBias": 0.0,
+-                        "slopeDepthBias": 0.0,
+-                        "userBackface": false,
+-                        "appBackface": false,
+-                        "wireframe": false,
+-                        "invertProjectionMatrix": true,
+-                        "unfilterableTextureBindings": 0,
+-                        "nonfilteringSamplerBindings": 0
+-                    },
+-                    {
+-                        "vertexLayout": 1433109904469103815,
+-                        "renderPass": 7562088926169900260,
+-                        "renderState": 14693167734986563443,
+-                        "subPassIndex": -1,
+-                        "topology": 0,
+-                        "forceCullMode": -1,
+-                        "shadingRateCombinerPrimitive": 0,
+-                        "shadingRateCombinerFragment": 0,
+-                        "baseShadingRate": 0,
+-                        "depthBias": 0.0,
+-                        "slopeDepthBias": 0.0,
+-                        "userBackface": false,
+-                        "appBackface": false,
+-                        "wireframe": false,
+-                        "invertProjectionMatrix": true,
+-                        "unfilterableTextureBindings": 0,
+-                        "nonfilteringSamplerBindings": 0
+-                    }
+-                ]
+-            }
+-        },
+         {
+             "first": {
+                 "serializedVersion": "2",
+@@ -2333,41 +2244,6 @@
+                 "graphicsStateInfoSet": []
+             }
+         },
+-        {
+-            "first": {
+-                "serializedVersion": "2",
+-                "Hash": "7dafd7e07048b2972f8aa3855dec6593"
+-            },
+-            "second": {
+-                "shaderName": "Amherst/Shower",
+-                "shaderAssetGUID": "2a7211927bf484b348a17539db7b50bb",
+-                "shaderAssetLocalIdentifierInFile": 4800000,
+-                "keywordNames": "",
+-                "subShaderIndex": 0,
+-                "passIndex": 0,
+-                "graphicsStateInfoSet": [
+-                    {
+-                        "vertexLayout": 1433109904469103815,
+-                        "renderPass": 7562088926169900260,
+-                        "renderState": 2874810695172648804,
+-                        "subPassIndex": -1,
+-                        "topology": 0,
+-                        "forceCullMode": -1,
+-                        "shadingRateCombinerPrimitive": 0,
+-                        "shadingRateCombinerFragment": 0,
+-                        "baseShadingRate": 0,
+-                        "depthBias": 0.0,
+-                        "slopeDepthBias": 0.0,
+-                        "userBackface": false,
+-                        "appBackface": false,
+-                        "wireframe": false,
+-                        "invertProjectionMatrix": true,
+-                        "unfilterableTextureBindings": 0,
+-                        "nonfilteringSamplerBindings": 0
+-                    }
+-                ]
+-            }
+-        },
+         {
+             "first": {
+                 "serializedVersion": "2",
+diff --git a/REPORT-water.md b/REPORT-water.md
+new file mode 100644
+index 0000000..73e9b37
+--- /dev/null
++++ b/REPORT-water.md
+@@ -0,0 +1,9 @@
++# Water and wetness
++
++- Ponds, reservoirs, Mill River and its tailwater use transparent URP Lit with a gently scrolling, world-aligned normal map. Rain strengthens the ripples. The upper pond mesh clips at the weir.
++- The falling sheet uses transparent Lit with faster flow along the survey UVs. The negative-distance faces use URP Particles/Unlit for drifting spray.
++- Shower uses Particles/Unlit with a tapered texture, distance fade and night tint. The original motion, shelter checks and wet-street switch remain.
++- Fx/WetSheen keeps its material GUID and uses additive Particles/Unlit on terrain-following strips. These can clip or float over slopes and raised paving. They approximate the old depth-projected puddles.
++- Water now shows the actual bed through a uniform tint. The old depth gradient, simulated tree reflections, individual rain rings and procedural foam are gone. Transparent water no longer writes opaque depth.
++
++Checked the Unity Graphics 6000.7/staging shader and material editor sources, C# syntax, texture references and shader states. Removed obsolete warmup entries. Unity and generated river data were unavailable. Editor compilation, build variants, spray coverage, shoreline seams, lighting, transparency sorting and frame cost remain unverified.
