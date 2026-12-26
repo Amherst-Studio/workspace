@@ -12,7 +12,7 @@ from letters import sign
 
 NAME = 'codex_alumni'
 IDS = ['toa-16898']
-RED, WHITE, GREY = '#903e24', '#e3e0d6', '#ccc6c2'
+RED, WHITE, GREY = '#903e24', '#e3e0d6', '#b0b0a9'
 
 
 def rect(a,b,c,d):
@@ -177,19 +177,19 @@ def draw(m,b,lod,pieces):
             if not main:
                 for t in (4,8):lamp(f,t,2.45)
             if main:sign(f,'AMHERST ALUMNI GYMNASIUM',6,-4.1,10.71,.44,color=DARK,depth=.025)
-        pitched(f,-.18,12.18,-4.1,8,cap,26,'v',over=.19,color=GREY,gable=WHITE,lod=lod)
+        pitched(f,-.18,12.18,-4.1,8,cap,26,'v',over=.19,color='#ccc6c2',gable=WHITE,lod=lod)
         m.add(f,at=(x-6*math.cos(yaw),y-6*math.sin(yaw),0),yaw=yaw)
 
     # Main cross and two opposing courtyard pavilions.
     block(-43.8,-.8,13,65.4,8.64,skip=(0,))
     block(-43,-.81,3.9,13,7.94,'service',skip=(0,2),roof='#b7a896')
     block(-35.4,-9.2,23.1,54.3,12.2,'clerestory',base=8.55)
-    tier(m,-22.3,38.7,13.55,16,12.2,5.9,8.35,16.2,GREY)
-    tier(m,-22.3,38.7,5.95,8.4,16.23,1.35,3.8,18.38,'#b9ab98')
+    tier(m,-22.3,38.7,13.55,16,12.2,5.9,8.35,16.2,'#bebeba')
+    tier(m,-22.3,38.7,5.95,8.4,16.23,1.35,3.8,18.38,'#bebeba')
     for x,yaw in [(-44.24,-math.pi/2),(-.36,math.pi/2)]:
         block(min(x,-22),max(x,-22),32.22,45.18,12.13,"clerestory",skip=(1,3),base=8.6)
         portico(x,38.7,yaw,x> -22)
-        pitched(m,min(x,-22)+.23,max(x,-22)-.23,32.2,45.2,12.15,27,over=.25,color=GREY,gable=WHITE,lod=lod)
+        pitched(m,min(x,-22)+.23,max(x,-22)-.23,32.2,45.2,12.15,27,over=.25,color='#bebeba',gable=WHITE,lod=lod)
     for y,direction in [(3,1),(68.7,-1)]:
         half=13.3 if direction==1 else 7.5
         block(2.4,46,y-half,y+half,8.63)
@@ -197,7 +197,7 @@ def draw(m,b,lod,pieces):
             c=y+direction*half
             block(a,a+9.4,min(c,c+direction*2.75),max(c,c+direction*2.75),8.68,skip=(0 if direction==1 else 2,))
         block(10,38.2,y-half,y+half,11.07,'clerestory',base=8.55)
-        tier(m,24.1,y,14.4,half+.4,11.08,5.65,max(.3,half-6.85),15.43 if direction==1 else 14.98,GREY)
+        tier(m,24.1,y,14.4,half+.4,11.08,5.65,max(.3,half-6.85),15.43 if direction==1 else 14.98,'#b2b2af')
         portico(24.1,y+direction*(half-1),math.pi if direction==1 else 0)
     portico(24.1,76.25,math.pi)
     block(-.8,2.4,61.6,65.01,8.58,'service')
@@ -227,9 +227,9 @@ def draw(m,b,lod,pieces):
     m.poly([(*a,3.39),(*b,3.39),end,ridge],'roof_slate','#988084')
     m.poly([(*c,3.39),(*d,3.39),ridge,end],'roof_slate','#83655c')
     m.poly([(*d,3.39),(*a,3.39),ridge],'roof_seam','#b9d2e0')
-    tier(m,-22.2,-20.9,25.35,25.35,7.24,12.9,12.9,15.02,'#b0b0a9')
-    tier(m,-22.2,-20.9,12.97,12.97,15.04,5.55,5.55,19.62,'#bdcfd2','metal_panel')
-    tier(m,-22.2,-20.9,5.6,5.6,19.67,.45,.45,23.22,'#c1b5a6')
+    tier(m,-22.2,-20.9,25.35,25.35,7.24,12.9,12.9,15.02,GREY)
+    tier(m,-22.2,-20.9,12.97,12.97,15.04,5.55,5.55,19.62,'#cad5db','metal_panel')
+    tier(m,-22.2,-20.9,5.6,5.6,19.67,.45,.45,23.22,GREY)
     block(2.91,9.3,-43,-14.6,4.35,"service",base=2.8)
     fieldhouse(m,lod)
     if not lod:
