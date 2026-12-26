@@ -21,6 +21,8 @@ This repository ties the project together: world sources in `town/`, the browser
 3. A small, sharp job goes to Codex at medium effort. When Codex has no usage left, Claude-Code claims the files it needs from the Codex lane and hands them to Sonnet.
 4. Opus keeps design, cross-lane changes and final review, and reads diffs and summaries rather than whole files.
 
+**Codex Cloud building batches.** Claude-Code can assign independent batches in parallel. For each batch, claim the exact files first and give one session the building IDs and its own branch. For those files only, [the building brief](town/geo/CODEX-LOOKS.md) takes precedence over the local Codex workload, file lanes and branch rules. Skip protected or already modelled buildings. Submit one PR per batch with the checks, renders and remaining uncertainties. Claude-Code reviews each PR promptly and handles Unity integration.
+
 **Limits for Grok-Build.** Its data and economy work held up in review; its controls and street scenes did not.
 
 - **Yes:** self-contained systems and data whose results are numbers a script can check.
