@@ -38,10 +38,10 @@ def build(record, lod, mesh, pieces):
             (10.05, 1.03, 0.7, 1.36, False)),
         8: ((1.75, 1.03, 0.7, 1.36, False),
             (4.22, 1.03, 0.7, 1.36, False),
-            (7.2, 1.03, 0.7, 1.36, False),
-            (9.7, 1.03, 0.7, 1.36, False),
-            (14.9, 1.03, 0.7, 1.36, False),
-            (17.72, 1.03, 0.7, 1.36, False),
+            (7.2, 1.18, 0.59, 1.52, False),
+            (9.7, 1.18, 0.59, 1.52, False),
+            (14.9, 1.18, 0.59, 1.52, False),
+            (17.72, 1.18, 0.59, 1.52, False),
             (20.25, 1.03, 0.7, 1.36, False),
             (23.08, 1.03, 0.7, 1.36, False),
             (25.41, 1.03, 0.7, 1.36, False),
@@ -53,5 +53,5 @@ def build(record, lod, mesh, pieces):
         7: ((5.28, 0.88, 3.03, 1.25),),
         4: ((3.0, 0.85, 2.64, 1.13),)
     }
-    house(mesh, record, lod, roofs, windows, "#aebca4", "#efe8d7", -0.65,
-          upper, (8, 12.15, 0.06), '#586950', hood='gable')
+    house(mesh, record, lod, roofs, windows, "#bccda8", "#fff4de", -0.65,
+          upper, (8, 12.15, 0.06), '#405d53', hood='gable', shutters=(8,))
