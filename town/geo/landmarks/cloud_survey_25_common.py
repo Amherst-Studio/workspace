@@ -154,7 +154,8 @@ def emit(mesh,record,lod,wings,finishes,openings,entries,roof,roof_slot="roof_as
                 continue
             u,v = [edge.interpolate(t).coords[0] for t in (lo,hi)]
             mid = edge.interpolate((lo+hi)/2)
-            plane = next((p for shape,p in panels if shape.distance(mid)<.003),None)
+            candidates = (p for shape,p in panels if shape.distance(mid)<.003)
+            plane = max(candidates,key=lambda p:height(p,mid.coords[0]),default=None)
             if plane is None:
                 continue
             ds = [x-lo for x in entries.get(i,()) if lo+.48<x<hi-.48]
