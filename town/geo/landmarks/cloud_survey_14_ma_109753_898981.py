@@ -12,8 +12,9 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mesh import Mesh
+from cloud_survey_14_common import trimmed_plane
 from cloud_north_amherst_homes_common import O, wall
-from old_campus_common import face, lamp, steps
+from old_campus_common import bx, face, lamp, steps
 
 
 NAME = 'cloud_survey_14_hadley_cross_gable'
@@ -66,6 +67,7 @@ def build(record, lod, m, pieces):
             def details(frame, length):
                 steps(frame, entry - .71, entry + .71, .24)
                 lamp(frame, entry + .89, 1.97)
+                bx(frame, entry-.78, entry+.78, 0, .35, 2.44, 2.57, TRIM, "wood")
 
             face(local, start, end, details)
 
@@ -99,8 +101,8 @@ def build(record, lod, m, pieces):
     along_y(WEST, JOINT, SOUTH, lambda y: wing(WEST), (),
             [window(2.6), window(6.7, width=1.28), window(10.3)])
 
-    def panel(points, fn, color=SILVER):
-        local.poly([(x, y, fn(x, y)) for x, y in points], 'roof_seam', color)
+    def panel(points, fn, color=SILVER, fascia=()):
+        trimmed_plane(local, points, fn, 'roof_seam', color, fascia, lod, TRIM)
 
     # Clip the valleys at the intersection of the cross gable and the main slope.
     join_height = main(JOINT)
@@ -108,17 +110,17 @@ def build(record, lod, m, pieces):
     right = CROSS + (6.873 - join_height) / .653
     tip = RIDGE + (6.873 - MAIN) / .626
     panel([(WEST, JOINT), (left, JOINT), (CROSS, tip), (right, JOINT),
-           (SEAM, JOINT), (SEAM, RIDGE), (WEST, RIDGE)], lambda x, y: main(y))
+           (SEAM, JOINT), (SEAM, RIDGE), (WEST, RIDGE)], lambda x, y: main(y), fascia=(4, 6))
     panel([(WEST, SOUTH), (CROSS, SOUTH), (CROSS, tip), (left, JOINT),
-           (WEST, JOINT)], lambda x, y: wing(x), '#dedfdf')
+           (WEST, JOINT)], lambda x, y: wing(x), '#dedfdf', (0, 4))
     panel([(CROSS, SOUTH), (WING_EAST, SOUTH), (WING_EAST, JOINT),
-           (right, JOINT), (CROSS, tip)], lambda x, y: wing(x), '#dedfdf')
+           (right, JOINT), (CROSS, tip)], lambda x, y: wing(x), '#dedfdf', (0, 1))
     for low, high in ((RIDGE, BREAK), (BREAK, NORTH)):
         panel([(WEST, low), (SEAM, low), (SEAM, high), (WEST, high)],
-              lambda x, y: main(y))
+              lambda x, y: main(y), fascia=(1, 2, 3) if high == NORTH else (3,))
     for low, high in ((JOINT, EAST_RIDGE), (EAST_RIDGE, EAST_NORTH)):
         panel([(SEAM, low), (EAST, low), (EAST, high), (SEAM, high)],
-              lambda x, y: east(y), '#bec2c1')
+              lambda x, y: east(y), '#bec2c1', (1, 2) if high == EAST_NORTH else (0, 1))
 
     local.poly([(WEST, JOINT, wing(WEST)), (left, JOINT, join_height),
                 (WEST, JOINT, join_height)], 'clapboard', SIDING)
