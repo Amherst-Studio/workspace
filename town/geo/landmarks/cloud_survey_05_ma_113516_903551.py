@@ -18,7 +18,8 @@ from shapely.geometry.polygon import orient
 from shapely.ops import split, unary_union
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from old_campus_common import W, bx, face, q, turned, uv, wall
+from old_campus_common import W, bx, face, offset, q, turned, uv, wall
+from cloud_survey_05_common import casing, entrance, mitred_stations, overhang
 
 NAME = 'cloud_survey_05_ma_113516_903551'
 IDS = ['ma-113516_903551']
@@ -26,9 +27,9 @@ ROAD = .433
 REAR = .102
 PALE = '#cfd1cc'
 BLUE_GRAY = '#b1bcb8'
-SIDING = '#bab7a4'
+SIDING = '#aab49c'
 HOUSE = '#9b7863'
-TRIM = '#e1dfd2'
+TRIM = '#efe3cd'
 BASE = '#aaa497'
 GLASS = '#475451'
 
@@ -94,7 +95,7 @@ def draw(m, b, lod, pieces):
             if patch.geom_type != 'Polygon' or patch.area < .001:
                 continue
             patch = orient(patch)
-            faces.append((patch,coeff))
+            faces.append((patch,coeff,color))
             for tri in constrained_delaunay_triangles(patch).geoms:
                 if tri.area > .00015:
                     m.poly([(x,y,a*x+b*y+c) for x,y in list(orient(tri).exterior.coords)[:-1]],
@@ -105,8 +106,8 @@ def draw(m, b, lod, pieces):
         a,b,c = coeff
         return a*p[0]+b*p[1]+c
 
-    for upper,hi in faces:
-        for lower,lo in faces:
+    for upper,hi,_ in faces:
+        for lower,lo,_ in faces:
             if upper is lower:
                 continue
             joint = upper.boundary.intersection(lower.buffer(.002))
@@ -120,8 +121,19 @@ def draw(m, b, lod, pieces):
                     x,y = (p[0]+t[0])/2,(p[1]+t[1])/2
                     if dist < .025 or plan.boundary.distance(Point(x,y)) < .02:
                         continue
-                    if height(hi,(x,y))-height(lo,(x,y)) < .032:
+                    gap_start = height(hi,p)-height(lo,p)
+                    gap_end = height(hi,t)-height(lo,t)
+                    if max(gap_start,gap_end) < .032:
                         continue
+                    if min(gap_start,gap_end) < 0:
+                        frac = gap_start/(gap_start-gap_end)
+                        crossing = (p[0]+frac*dx,p[1]+frac*dy)
+                        p,t = (crossing,t) if gap_start < 0 else (p,crossing)
+                        dx,dy = t[0]-p[0],t[1]-p[1]
+                        dist = math.hypot(dx,dy)
+                        if dist < .025:
+                            continue
+                        x,y = (p[0]+t[0])/2,(p[1]+t[1])/2
                     if not upper.contains(Point(x-.003*dy/dist,y+.003*dx/dist)):
                         p,t = t,p
                     p0,t0 = height(lo,p),height(lo,t)
@@ -154,10 +166,11 @@ def draw(m, b, lod, pieces):
         10: [(4.2,1.23,.35,1.79,False)],
         12: [(4.5,1.2,-.65,.72,False),(8.9,1.12,-.50,.96,False)],
     }
+    projected = offset(ring,.36)
     for i,(p,t) in enumerate(zip(ring,ring[1:]+ring[:1])):
         line=LineString([p,t])
         cuts=[0.]
-        for x in sorted(line.project(Point(v)) for area,_ in faces
+        for x in sorted(line.project(Point(v)) for area,_,_ in faces
                         for v in area.exterior.coords if line.distance(Point(v)) < .004):
             if x-cuts[-1] > .028 and line.length-x > .028:
                 cuts.append(x)
@@ -165,18 +178,27 @@ def draw(m, b, lod, pieces):
         g0,g1 = GRADE[i],GRADE[(i+1)%len(ring)]
         color = HOUSE if i in (5,6,7,8) else SIDING
 
+        def facet(start,end):
+            mid = line.interpolate((start+end)/2)
+            return max(((coef,c) for a,coef,c in faces if a.distance(mid)<.010),
+                       key=lambda item:height(item[0],(mid.x,mid.y)))
+
         def facade(f,length):
-            for start,end in zip(cuts,cuts[1:]):
+            facets = [facet(a,b) for a,b in zip(cuts,cuts[1:])]
+            heights = [lambda xy,coeff=coef:height(coeff,xy) for coef,_ in facets]
+            projected_cuts = mitred_stations(line,cuts,projected[i],
+                                             projected[(i+1)%len(ring)],heights)
+            for k,(start,end) in enumerate(zip(cuts,cuts[1:])):
                 ga = g0+(g1-g0)*start/length
                 gc = g0+(g1-g0)*end/length
-                mid = line.interpolate((start+end)/2)
-                coeff = max((coef for a,coef in faces if a.distance(mid)<.010),
-                            key=lambda coef:height(coef,(mid.x,mid.y)))
-                za,zc = [height(coeff,line.interpolate(x).coords[0]) for x in (start,end)]
+                inner = [line.interpolate(x).coords[0] for x in (start,end)]
+                roof_height = heights[k]
+                za,zc = (roof_height(xy) for xy in inner)
+                overhang(m,inner,projected_cuts[k:k+2],roof_height,facets[k][1],TRIM)
                 cap = min(za,zc)-.045
                 floor = max(ga,gc)-.23
-                ops = [W(x-start,w,z0,z1,door=door,frame=TRIM,leaf='#625e50',
-                         glass=GLASS,bars=(1,1),head=None,depth=.16,sill=not door)
+                ops = [W(x-start,w,z0,z1,door=door,frame=TRIM,leaf='#3e555a',
+                         glass=GLASS,bars=(1,0),head=None,depth=.16,sill=False)
                        for x,w,z0,z1,door in entries.get(i,())
                        if start+.1<x-w/2 and x+w/2<end-.1 and floor < z0 and z1 < cap-.02]
                 part = type(f)()
@@ -187,11 +209,12 @@ def draw(m, b, lod, pieces):
                 f.poly([(start,0,cap),(end,0,cap),(end,0,zc),(start,0,za)],'wood',color)
                 if lod:
                     continue
-                f.poly([(start,-.034,za-.13),(end,-.034,zc-.13),
-                        (end,-.034,zc),(start,-.034,za)],'wood',TRIM)
+                for o in ops:
+                    casing(f,start+o['x0'],start+o['x1'],o['z0'],o['z1'],TRIM,o.get('door',False))
                 for o in (o for o in ops if o.get('door')):
                     x0,x1,z = start+o['x0'],start+o['x1'],o['z0']
-                    bx(f,x0-.10,x1+.10,.013,.38,z-.17,z,BASE,'stone','bd')
+                    grade = g0+(g1-g0)*(x0+x1)/(2*length)
+                    entrance(f,x0,x1,z,o['z1'],grade,TRIM,BASE,hood=i in (7,9))
                     if i in (7,9):
                         bx(f,x1+.17,x1+.30,.017,.124,z+2.0,z+2.22,'#655c4a','metal')
         face(m,p,t,facade)

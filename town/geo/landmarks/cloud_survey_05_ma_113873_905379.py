@@ -16,15 +16,19 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.polygon import orient
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from old_campus_common import W, bx, face, q, turned, uv, wall
+from old_campus_common import W, bx, face, offset, q, turned, uv, wall
+from cloud_survey_05_common import casing, entrance, mitred_stations, overhang
 
 NAME = 'cloud_survey_05_ma_113873_905379'
 IDS = ['ma-113873_905379']
 ANGLE = math.degrees(.022)
 ROOF = '#d1d2cc'
 PORCH = '#a4a79b'
-CLAPBOARD = '#c4bcab'
-TRIM = '#e2dfd3'
+CLAPBOARD = '#cfc4a5'
+WEST = '#9fa88a'
+EAST = '#aebec0'
+TRIM = '#eee7d5'
+GRADE = [-.27,-.23,.05,-.20,-.13,-.25,-.09,.01,-.13,-.06,-.60,-1.02,-1.04,-.87,-.74,-.75,-.57,-.55,-.38,-.44]
 GLASS = '#414b4a'
 FOUNDATION = '#a6a197'
 
@@ -75,7 +79,7 @@ def roof_faces(m, plan):
             if area.geom_type != 'Polygon' or area.area < .001:
                 continue
             area = orient(area)
-            faces.append((area,a,b))
+            faces.append((area,a,b,color))
             for tri in constrained_delaunay_triangles(area).geoms:
                 if tri.area > .00015:
                     p = list(orient(tri).exterior.coords)[:-1]
@@ -84,11 +88,11 @@ def roof_faces(m, plan):
 
 
 def close_roof_steps(m, faces, plan):
-    for high,a,b in faces:
-        for low,c,d in faces:
+    for high,a,b,roof_color in faces:
+        for low,c,d,_ in faces:
             if high is low:
                 continue
-            joint = high.boundary.intersection(low.boundary)
+            joint = high.boundary.intersection(low.buffer(.002))
             for line in getattr(joint,'geoms',(joint,)):
                 if line.geom_type != 'LineString':
                     continue
@@ -99,8 +103,19 @@ def close_roof_steps(m, faces, plan):
                     x,y = (start[0]+end[0])/2,(start[1]+end[1])/2
                     if length < .025 or plan.boundary.distance(Point(x,y)) < .019:
                         continue
-                    if (a-c)*y+b-d < .025:
+                    gap_start = (a-c)*start[1]+b-d
+                    gap_end = (a-c)*end[1]+b-d
+                    if max(gap_start,gap_end) < .025:
                         continue
+                    if min(gap_start,gap_end) < 0:
+                        frac = gap_start/(gap_start-gap_end)
+                        crossing = (start[0]+frac*dx,start[1]+frac*dy)
+                        start,end = (crossing,end) if gap_start < 0 else (start,crossing)
+                        dx,dy = end[0]-start[0],end[1]-start[1]
+                        length = math.hypot(dx,dy)
+                        if length < .025:
+                            continue
+                        x,y = (start[0]+end[0])/2,(start[1]+end[1])/2
                     if not high.contains(Point(x-.002*dy/length,y+.002*dx/length)):
                         start,end = end,start
                     p = [(*start,c*start[1]+d),(*end,c*end[1]+d)]
@@ -108,7 +123,12 @@ def close_roof_steps(m, faces, plan):
                         if (a-c)*xy[1]+b-d > .002:
                             p.append((*xy,a*xy[1]+b))
                     if len(p) >= 3:
-                        m.poly(p,'wood',CLAPBOARD)
+                        color = WEST if x < -11.2 else CLAPBOARD
+                        m.poly(p,'wood',color)
+                    if x < -11.2 and abs(y-.28) < .012 and abs(dy) < .003 and length > .12:
+                        along_x = (end[0]-start[0])/length
+                        outer = [(u,v-.36*along_x) for u,v in (start,end)]
+                        overhang(m,(start,end),outer,lambda xy:a*xy[1]+b,roof_color,TRIM)
 
 
 def draw(m, record, lod, pieces):
@@ -116,43 +136,62 @@ def draw(m, record, lod, pieces):
     plan = orient(Polygon(ring))
     faces = roof_faces(m,plan)
     close_roof_steps(m,faces,plan)
+    projected = offset(ring,.36)
 
     for i,(p,t) in enumerate(zip(ring,ring[1:]+ring[:1])):
         line = LineString([p,t])
         cuts = [0.]
-        for at in sorted(line.project(Point(v)) for face_,_,_ in faces
+        for at in sorted(line.project(Point(v)) for face_,_,_,_ in faces
                          for v in face_.exterior.coords if line.distance(Point(v)) < .004):
             if at-cuts[-1] > .025 and line.length-at > .025:
                 cuts.append(at)
         cuts.append(line.length)
 
+        def facet(left,right):
+            mid = line.interpolate((left+right)/2)
+            return max(((a,b,c) for area,a,b,c in faces if area.distance(mid) < .009),
+                       key=lambda ab:ab[0]*mid.y+ab[1])
+
         def facade(f,length):
-            for left,right in zip(cuts,cuts[1:]):
+            facets = [facet(left,right) for left,right in zip(cuts,cuts[1:])]
+            heights = [lambda xy,a=a,b=b:a*xy[1]+b for a,b,_ in facets]
+            projected_cuts = mitred_stations(line,cuts,projected[i],
+                                             projected[(i+1)%len(ring)],heights)
+            for at in (0.,length):
+                if not lod and i in (2,4,6,9,11,12):
+                    point = line.interpolate(at)
+                    roof = max(a*point.y+b for area,a,b,_ in faces if area.distance(point)<.012)
+                    lo,hi = (.012,.102) if at == 0 else (length-.102,length-.012)
+                    bx(f,lo,hi,.003,.035,-1.25,roof-.14,TRIM,'wood')
+            for k,(left,right) in enumerate(zip(cuts,cuts[1:])):
                 mid = line.interpolate((left+right)/2)
-                a,b = max(((a,b) for area,a,b in faces if area.distance(mid) < .009),
-                          key=lambda ab:ab[0]*mid.y+ab[1])
-                zl,zr = [a*line.interpolate(x).y+b for x in (left,right)]
+                color = WEST if mid.x < -11.2 else EAST if i in (10,11,12,13,14) else CLAPBOARD
+                inner = [line.interpolate(x).coords[0] for x in (left,right)]
+                height = heights[k]
+                zl,zr = (height(xy) for xy in inner)
+                overhang(m,inner,projected_cuts[k:k+2],height,facets[k][2],TRIM)
                 cap = min(zl,zr)-.05
-                ops = [W(x-left,w,z0,z1,door=door,frame=TRIM,leaf='#6d6654',
-                         glass=GLASS,bars=(1,1),depth=.16,head=None,sill=not door)
+                ops = [W(x-left,w,z0,z1,door=door,frame=TRIM,leaf='#38594f',
+                         glass=GLASS,bars=(1,0),depth=.16,head=None,sill=False)
                        for x,w,z0,z1,door in OPENINGS.get(i,())
                        if left+.12 < x-w/2 and x+w/2 < right-.12 and z1 < cap-.1]
                 part = type(f)()
-                wall(part,right-left,-1.34,cap,CLAPBOARD,ops,lod,'wood')
+                wall(part,right-left,-1.34,cap,color,ops,lod,'wood')
                 f.add(part,at=(left,0,0))
-                f.poly([(left,0,cap),(right,0,cap),(right,0,zr),(left,0,zl)],'wood',CLAPBOARD)
+                f.poly([(left,0,cap),(right,0,cap),(right,0,zr),(left,0,zl)],'wood',color)
                 if lod:
                     continue
-                f.poly([(left,-.038,zl-.13),(right,-.038,zr-.13),(right,-.038,zr),(left,-.038,zl)],
-                       'wood',TRIM)
+                for o in ops:
+                    casing(f,left+o['x0'],left+o['x1'],o['z0'],o['z1'],TRIM,o.get('door',False))
                 last = left
                 for o in sorted((o for o in ops if o.get('door')),key=lambda o:o['x0']):
                     x0,x1 = left+o['x0'],left+o['x1']
                     q(f,last,x0,-1.34,.23,.02,FOUNDATION,'concrete')
-                    bx(f,x0-.06,x1+.06,.015,.32,o['z0']-.17,o['z0'],FOUNDATION,'stone','bd')
+                    grade = GRADE[i]+(GRADE[(i+1)%len(ring)]-GRADE[i])*(x0+x1)/(2*length)
+                    entrance(f,x0,x1,o['z0'],o['z1'],grade,TRIM,FOUNDATION,hood=i in (5,9,11,12))
                     if i == 9:
-                        bx(f,x1+.16,x1+.29,.02,.13,2.19,2.42,'#544f45','metal')
-                        bx(f,x1+.18,x1+.27,.12,.15,2.22,2.37,'#bdad82','glass','b')
+                        bx(f,x1+.43,x1+.56,.02,.13,2.05,2.28,'#544f45','metal')
+                        bx(f,x1+.45,x1+.54,.12,.15,2.08,2.23,'#bdad82','glass','b')
                     last = x1
                 q(f,last,right,-1.34,.23,.02,FOUNDATION,'concrete')
         face(m,p,t,facade)
