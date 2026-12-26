@@ -13,8 +13,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from codex_care import street_wall, landing
 from old_campus_common import (W, bays, bx, cornice, downpipe, face, flat_roof,
-                               lamp, louvre, plant, q, shade, turned, uv, wall)
+                               lamp, louvre, plant, q, shade, turned, uv)
 
 NAME = 'codex_regional'
 IDS = ['ma-114246_901465']
@@ -41,7 +42,16 @@ def portal(f, c, lod):
         bx(f, x-.45, x+.45, 1.86, 2.96, 3.47, 3.65, BAND, 'stone', '')
     bx(f, c-3.07, c+3.07, 0, 2.89, 4.06, 4.35, BAND, 'metal_panel')
     bx(f, .18, 2*c-.18, 0, 1.43, 3.16, 3.77, '#938175', 'metal_panel')
-    bx(f, c-3.4, c+3.4, 0, 3.45, -.8, .12, '#aea79b', 'concrete')
+    if lod:
+        bx(f, c-3.4, c+3.4, 0, 3.45, -.8, .12, '#aea79b', 'concrete')
+    else:
+        landing(f, c, 3.4, 3.45)
+        for x in (c-2.61, c+2.61):
+            bx(f, x-.46, x+.46, 1.85, 2.95, .121, .41, '#8f7a69', 'stone', 'd')
+            bx(f, x-.49, x+.49, 1.82, 2.98, .41, .49, '#b19b83', 'stone', 'd')
+        for x in (c-1.24, c+1.24):
+            bx(f, x-.051, x+.051, 0, .12, .12, 3.14, BRONZE, 'metal_panel')
+        bx(f, c-2.13, c+2.13, 0, .16, 2.23, 2.34, BRONZE, 'metal_panel')
     for d, rad, color in [(2.97, .77, '#b1a79b'), (3.02, .61, '#273537')]:
         f.tube((c, -d+.06, 5.77), (c, -d, 5.77), rad, n=8, slot='paint', color=color)
 
@@ -56,7 +66,12 @@ def draw(m, b, lod, pieces):
                 if i == 9:
                     for k, x in enumerate(bays(length, 3)):
                         if level == 0 and k == 1:
-                            ops.append(W(x, 2.3, .12, 2.22, door=True, leaf=BRONZE))
+                            ops.append(W(x, 2.3, .12, 2.22, door=True, leaf=BRONZE, glass='#67828b'))
+                            ops.append(W(x, 2.3, 2.35, 3.11, bars=(1, 0), glass=GLASS,
+                                         frame=BRONZE, head=None, sill=False))
+                            for dx in (-1.72, 1.72):
+                                ops.append(W(x+dx, .82, .23, 3.11, bars=(0, 2),
+                                             glass=GLASS, frame=BRONZE, head=None, sill=False))
                         else:
                             ops.append(W(x, 3.24 if k else 3, z if level else .28,
                                          z+2.16 if level == 1 or k == 1 else z+1.61, bars=(2, int(k == 1)),
@@ -85,7 +100,7 @@ def draw(m, b, lod, pieces):
                             w *= .6
                         ops.append(W(x, w, z, z+1.58, bars=(2, 0), glass=GLASS, frame=BRONZE,
                                      head=None, sill=False, depth=.18))
-            wall(f, length, -1.2, 13.18, shade(RED, .97+.015*(i%4)), ops, lod)
+            street_wall(f, length, -1.2, 13.18, shade(RED, .97+.015*(i%4)), ops, lod)
             if i == 9:
                 portal(f, c, lod)
             if i == 2:
