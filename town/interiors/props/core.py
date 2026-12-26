@@ -1,5 +1,6 @@
 """Furniture every room uses. Models face -Y (their front), stand on z=0, metres. Colours are options, so that one maker serves many rooms."""
 import math,random
+import numpy as np
 from lib import prop,Mesh,Sheet,shade,mix,H,shelf_z
 P=lambda:Sheet('print')
 def bend(P,n=4):
@@ -33,12 +34,28 @@ def stool(m,wood='#6b4526',metal='#2b2a2a',plate=False):
     if plate:m.box(-.04,.04,-.186,-.172,.712,.732,'metal','#c9a24a')
 @prop(seats=((0,-.03,.44,0),),solid=[(-.4,.4,-.38,.42,0,.8)])
 def armchair(m,cloth='#5c6b4a',legs='#3d2718'):
-    c=cloth;m.box(-.36,.36,-.34,.34,.14,.32,'weave',c,'',.03);m.box(-.26,.26,-.38,.2,.32,.46,'weave',shade(c,1.12),'',.045);t=Mesh();t.box(-.33,.33,0,.17,0,.62,'weave',c,'',.06);m.add(t,(0,.2,.28),0,1,-13)
-    t=Mesh();t.box(-.24,.24,0,.1,0,.42,'weave',shade(c,1.1),'',.045);m.add(t,(0,.13,.45),0,1,-13)
+    c=cloth;soft(m,-.35,.35,-.33,.34,.14,.33,.04,c);soft(m,-.255,.255,-.39,.2,.31,.475,.06,shade(c,1.1),puff=.018,dent=.045);t=Mesh();soft(t,-.33,.33,0,.18,0,.63,.075,c,puff=.015);m.add(t,(0,.2,.28),0,1,-13)
+    t=Mesh();soft(t,-.245,.245,-.01,.12,0,.42,.055,shade(c,1.08),puff=.025);m.add(t,(0,.12,.44),0,1,-13)
     for a in(-1,1):
-        m.box(a*.32-.075,a*.32+.075,-.36,.3,.15,.6,'weave',c,'',.05)
+        soft(m,a*.325-.085,a*.325+.085,-.37,.32,.15,.60,.075,c)
         for y in(-.29,.3):m.tube((a*.31,y,0),(a*.29,y,.15),.015,.022,6,'grain',legs,'a')
-    m.box(.25,.40,-.30,-.02,.602,.612,'weave','#b9925a')                          # a worn arm, patched
+    soft(m,.262,.39,-.32,-.04,.585,.611,.02,'#b9925a',skip='d')                     # a worn arm, patched
+def soft(m,x0,x1,y0,y1,z0,z1,r,color,slot='weave',puff=0,dent=0,skip='d'):
+    """Stuffed box: round edges, faces that swell by `puff`, a hollow of `dent` where somebody sits."""
+    lo,hi=np.array([x0,y0,z0]),np.array([x1,y1,z1]);r=min(r,*((hi-lo)*.49));mid=puff or dent;no={dict(l=(0,0),r=(0,1),f=(1,0),b=(1,1),d=(2,0),u=(2,1))[k] for k in skip}
+    def at(q):
+        q=np.array(q);k=np.clip(q,lo+r,hi-r);d=q-k;L=np.linalg.norm(d);return k+d*(r/L if L>1e-9 else 0)
+    for ax in range(3):
+        a,b=[(1,2),(2,0),(0,1)][ax];A=[lo[a],lo[a]+r]+([(lo[a]+hi[a])/2] if mid else [])+[hi[a]-r,hi[a]];B=[lo[b],lo[b]+r]+([(lo[b]+hi[b])/2] if mid else [])+[hi[b]-r,hi[b]]
+        for k in(0,1):
+            if (ax,k) in no:continue
+            G={}
+            for i,u in enumerate(A):
+                for j,v in enumerate(B):
+                    q=[0,0,0];q[ax]=(lo,hi)[k][ax];q[a]=u;q[b]=v;p=at(q);w=1.0 if mid and i==2 and j==2 else .55 if mid and 0<i<4 and 0<j<4 and (i==2 or j==2) else 0
+                    p[ax]+=(puff*(1 if k else -1)-(dent if (ax,k)==(2,1) else 0))*w;G[i,j]=p
+            for i in range(len(A)-1):
+                for j in range(len(B)-1):Q=[G[i,j],G[i+1,j],G[i+1,j+1],G[i,j+1]];m.poly(Q if k else Q[::-1],slot,color,True)
 @prop(solid=None)
 def bench(m,L=1.6,wood='#6b4526',back=True,cushion=None):
     """Wall bench; seats every .55 m."""
@@ -145,25 +162,31 @@ def can(m,label='label_08',r=.036,h=.11,top='#b9bcbc'):
     for i in range(n):a,b=L[i],L[i+1];q=lambda t:u[0]+(u[2]-u[0])*((t/n*2+.5)%1.0001);u0=u[0]+(u[2]-u[0])*(((i*2)%n)/n);u1=u0+(u[2]-u[0])*2/n;m.poly([(*a,.004),(*b,.004),(*b,h-.004),(*a,h-.004)],'print','#ffffff',[(u0,u[1]),(u1,u[1]),(u1,u[3]),(u0,u[3])])
     m.lathe([(r,h-.004),(r*.93,h),(0,h-.002)],n,(0,0),'metal',top)
 @prop(solid=())
-def picture(m,name='light_0',w=.5,frame='#5a3a22',f=.03,sheet='print',mat=0,nail=False):
-    """Framed picture, back at y=0, foot at z=0."""
+def picture(m,name='light_0',w=.5,frame='#5a3a22',f=.03,sheet='print',mat=0,nail=False,back=False):
+    """Framed picture, back at y=0, foot at z=0. back: closed behind, for one that stands free."""
     h=w/Sheet(sheet).ratio(name);W,H_=w+2*(f+mat),h+2*(f+mat);a,b=-W/2,W/2
     for q in((a,b,0,f),(a,b,H_-f,H_),(a,a+f,f,H_-f),(b-f,b,f,H_-f)):m.box(q[0],q[1],-.026,0,q[2],q[3],'grain',frame,'b')
+    if back:m.box(a+f,b-f,-.006,-.003,f,H_-f,'grain',shade(frame,.8),'f')
     if mat:m.quad(a+f,b-f,f,H_-f,-.010,'leaf','#ece4d0')
     m.quad(-w/2,w/2,f+mat,f+mat+h,-.0145,sheet if sheet=='print' else 'sign','#ffffff',Sheet(sheet)[name])
 @prop(solid=())
-def paper(m,name='poster_owls',w=.3,sheet='print',tilt=0,tape=True):
-    """Sheet of paper on a wall, pinned or taped."""
+def paper(m,name='poster_owls',w=.3,sheet='print',tilt=0,tape=True,back=False):
+    """Sheet of paper on a wall, pinned or taped. back: folded card that stands free, blank behind."""
     h=w/Sheet(sheet).ratio(name);q=Mesh();q.quad(-w/2,w/2,-h/2,h/2,-.004,'print' if sheet=='print' else 'sign','#ffffff',Sheet(sheet)[name])
+    if back:q.box(-w/2,w/2,-.002,0,-h/2,h/2,'leaf','#e4d9a8','f')
     if tape:
         for a in(-1,1):q.quad(a*w*.42-.025,a*w*.42+.025,h/2-.014,h/2+.012,-.0085,'leaf','#d9cfae')
     c,s=math.cos(math.radians(tilt)),math.sin(math.radians(tilt));q.v=[(x*c-z*s,y,x*s+z*c) for x,y,z in q.v];m.add(q)
 @prop(solid=())
 def flat_paper(m,name='news',w=.3,sheet='print'):h=w/Sheet(sheet).ratio(name);m.box(-w/2,w/2,-h/2,h/2,0,.004,'leaf','#ded6c2','ud');m.flat(-w/2,w/2,-h/2,h/2,.004,'print' if sheet=='print' else 'sign','#ffffff',Sheet(sheet)[name])
+def hands(m,r,y,t,z=0):
+    """Clock hands for the time t=(hour, minute) on a face of radius r."""
+    for a,l,w,o in(((t[0]%12+t[1]/60)/12,.5,.055,0),(t[1]/60,.76,.035,.002)):
+        a*=2*math.pi;c,d=math.sin(a),math.cos(a);m.poly([(r*(c*u-d*v),y-o,z+r*(d*u+c*v)) for u,v in((-.12,w),(-.12,-w),(l,-w*.5),(l,w*.5))][::-1],'paint','#1f1c18')
 @prop(solid=())
-def clock(m,r=.17,rim='#2b2a2a'):
+def clock(m,r=.17,rim='#2b2a2a',t=(10,8)):
     m.box(-r*.7,r*.7,-.01,0,-r*.7,r*.7,'paint',rim,'b');n=20;Q=[(math.cos(2*math.pi*i/n),math.sin(2*math.pi*i/n)) for i in range(n)];u=P()['clock']
-    m.poly([(r*a,-.03,r*b) for a,b in Q],'print','#ffffff',[(u[0]+(u[2]-u[0])*(.5+a*.49),u[1]+(u[3]-u[1])*(.5+b*.49)) for a,b in Q])
+    m.poly([(r*a,-.03,r*b) for a,b in Q],'print','#ffffff',[(u[0]+(u[2]-u[0])*(.5+a*.49),u[1]+(u[3]-u[1])*(.5+b*.49)) for a,b in Q]);hands(m,r,-.032,t)
     for (a,b),(c,d) in zip(Q,Q[1:]+Q[:1]):
         m.poly([(r*1.08*a,0,r*1.08*b),(r*1.08*c,0,r*1.08*d),(r*1.08*c,-.04,r*1.08*d),(r*1.08*a,-.04,r*1.08*b)],'metal',rim,True);m.poly([(r*1.08*a,-.04,r*1.08*b),(r*1.08*c,-.04,r*1.08*d),(r*c,-.036,r*d),(r*a,-.036,r*b)],'metal',rim)
 @prop(solid=[(-.17,.17,-.17,.17,0,.8)])
@@ -188,11 +211,14 @@ def coat_rack(m,wood='#4a2f1c'):
         a=i*math.pi/2+.4;c,s=math.cos(a),math.sin(a);m.pipe([(c*.03,s*.03,.12),(c*.17,s*.17,.06),(c*.25,s*.25,.012)],.015,5,'grain',wood);m.pipe([(c*.02,s*.02,1.5),(c*.12,s*.12,1.54),(c*.17,s*.17,1.64)],.01,5,'grain',wood)
     coat(m,(math.cos(.4)*.15,math.sin(.4)*.15,1.6),'#3f4f66',1.0,23);coat(m,(math.cos(.4+math.pi)*.15,math.sin(.4+math.pi)*.15,1.6),'#8a3a2c',.8,203)
 def coat(m,at,color,k=1,yaw=0):
-    q=Mesh();R=[(.03,.04,0),(.13,.07,-.07),(.17,.09,-.3),(.19,.10,-.62*k),(.21,.11,-.98*k)];n=10
-    for (a,b,z),(c,d,w) in zip(R,R[1:]):
-        for i in range(n):
-            t,u=2*math.pi*i/n,2*math.pi*(i+1)/n;f=lambda t,A,B,Z:(A*math.cos(t)*(1+.08*math.sin(5*t)),B*math.sin(t)*(1+.12*math.sin(5*t)),Z);q.poly([f(t,c,d,w),f(u,c,d,w),f(u,a,b,z),f(t,a,b,z)],'weave',color,True)
-    for s in(-1,1):q.tube((s*.12,0,-.09),(s*.2,.02,-.6*k),.05,.045,7,'weave',shade(color,.92))
+    """Hangs from its collar: narrow shoulders, folds that deepen towards the hem, sleeves that bend a little."""
+    q=Mesh();R=[(.035,.03,.015,0),(.075,.05,-.025,.02),(.175,.06,-.085,.03),(.165,.075,-.30,.10),(.16,.085,-.58*k,.20),(.20,.115,-.98*k,.30)];n=16;ph=sum(map(ord,color))%7
+    def f(i,g):A,B,Z,w=g;t=2*math.pi*i/n;e=1+w*(math.sin(5*t+ph)*.6+math.sin(3*t+1.3*ph)*.4);return (A*math.cos(t)*e,B*math.sin(t)*e-.02*(Z<-.1),Z+(.012*math.sin(3*t+ph) if Z<-.9*k else 0))
+    for a,b in zip(R,R[1:]):
+        for i in range(n):q.poly([f(i,b),f(i+1,b),f(i+1,a),f(i,a)],'weave',color,True)
+    for s in(-1,1):q.pipe([(s*.135,-.005,-.09),(s*.205,-.02,-.22),(s*.215,-.045,-.42*k),(s*.185,-.085,-.62*k)],.047,7,'weave',shade(color,.93))
+    q.pipe([(-.07,.02,.0),(-.055,-.05,-.03),(0,-.066,-.085),(.055,-.05,-.03),(.07,.02,.0)],.014,5,'weave',shade(color,.8))            # collar
+    for i in range(3):z=-.2-.17*i*k;q.tube((.012,-.088-.01*i,z),(.012,-.102-.012*i,z),.011,.011,6,'paint','#1d1a18','b')
     m.add(q,at,yaw)
 
 @prop(solid=())

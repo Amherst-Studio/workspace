@@ -1,7 +1,7 @@
 """Things of the bookshop and the library."""
 import math,random
 from lib import prop,Mesh,Sheet,shade,mix,shelf_z,PROPS
-from core import P,bend,shelf,books,book_stack,open_book
+from core import P,bend,shelf,books,book_stack,open_book,hands
 @prop()
 def bookcase(m,w=1.0,h=2.1,d=.28,n=6,wood='#6b4526',seed=1,full=(1,1,1,1,1,1),step=1.5,sign=None,top=False):
     """A bookcase with its books, one model. sign: name in the room's sheet, over the top."""
@@ -75,15 +75,19 @@ def oak_chair(m,wood='#6b3f22',pad=None):
 @prop()
 def fireplace(m,w=1.9,h=1.3,d=.5,wood='#5a3620',stone='#8f8574',lit=True):
     """Hearth with a wooden mantel; its back at +Y stands at the wall."""
-    a=.5;m.box(-w/2,-a,-d/2,d/2,0,h,'grain',wood,'b');m.box(a,w/2,-d/2,d/2,0,h,'grain',wood,'b');m.box(-a,a,-d/2,d/2,.85,h,'grain',wood,'blr');m.box(-w/2-.1,w/2+.1,-d/2-.1,d/2,h,h+.07,'grain',shade(wood,1.1),'',.012);m.box(-w/2-.04,w/2+.04,-d/2-.04,d/2,h-.06,h,'grain',wood,'u')
+    a=.5;m.box(-w/2,-a,-d/2,d/2,0,h,'grain',wood,'br');m.box(a,w/2,-d/2,d/2,0,h,'grain',wood,'bl');m.box(-a,a,-d/2,d/2,.85,h,'grain',wood,'blr');m.box(-w/2-.1,w/2+.1,-d/2-.1,d/2,h,h+.07,'grain',shade(wood,1.1),'',.012);m.box(-w/2-.04,w/2+.04,-d/2-.04,d/2,h-.06,h,'grain',wood,'u')
     for q in((-a-.13,-a,0,.98),(a,a+.13,0,.98),(-a,a,.85,.98)):m.box(q[0],q[1],-d/2-.02,-d/2,q[2],q[3],'plaster',stone,'b')
     f='#2a2421';m.quad(-a,a,.03,.85,d/2-.06,'brick',f);m.poly([(-a,d/2-.06,.03),(-a,-d/2,.03),(-a,-d/2,.85),(-a,d/2-.06,.85)][::-1],'brick',f);m.poly([(a,-d/2,.03),(a,d/2-.06,.03),(a,d/2-.06,.85),(a,-d/2,.85)][::-1],'brick',f);m.box(-w/2+.05,w/2-.05,-d/2-.42,d/2-.06,0,.03,'plaster',stone,'d')
     for i in range(3):m.tube((-.27+.05*i,-.06+.09*i,.12+.05*(i%2)),(.27-.04*i,-.02+.06*i,.13+.05*(i%2)),.045,.04,8,'grain','#3a241a')
     for x in(-.25,.25):m.box(x-.012,x+.012,-.16,.12,.05,.08,'metal','#1c1b1b');m.tube((x,-.17,.03),(x,-.17,.3),.012,.012,6,'metal','#1c1b1b')
     if lit:
         r=random.Random(2)
-        for i in range(9):x,y=r.uniform(-.2,.2),r.uniform(-.06,.06);z=r.uniform(.12,.34);m.poly([(x-.05,y,.14),(x+.05,y,.14),(x+.025,y,.14+z*.55),(x+r.uniform(-.03,.03),y,.14+z)],'glow',r.choice(['#e86a10','#f08a1c','#cc4408']))
-        m.box(-.24,.24,-.08,.08,.05,.09,'glow','#d8401a','d')
+        for i in range(11):                                                                  # tongues: red outside, yellow at the heart
+            x,y=-.22+.044*i+r.uniform(-.015,.015),r.uniform(-.07,.07);H_=r.uniform(.2,.44)*(1-abs(x)*1.3);b=r.uniform(-.05,.05)
+            for g,(c,ws,hs) in enumerate((('#8a3c02',1,1),('#b06a06',.68,.74),('#d8a838',.38,.46))):
+                E=[(x+b*math.sin(3.1*t)*t,.046*ws*(1-t)**.7*(1+1.2*t),.1+H_*hs*t) for t in(0,.22,.45,.7,1)];yy=y-.006*g
+                for (p,u,z),(p2,u2,z2) in zip(E,E[1:]):Q=[(p-u,yy,z),(p+u,yy,z),(p2+u2,yy,z2),(p2-u2,yy,z2)];m.poly(Q if u2>1e-6 else Q[:3],'glow',c)
+        m.box(-.24,.24,-.08,.08,.05,.09,'glow','#8a3602','d')
 @prop()
 def desk(m,L=2.4,d=.8,h=1.05,wood='#6b3f22',top='#8a5a34'):
     """High wooden desk; the public stands at -Y."""
@@ -150,9 +154,10 @@ def gap_shelf(m,w=.8,wood='#5a3620'):
     for a,b,sd in((-w/2+.035,-.02,5),(.04,w/2-.035,8)):q=Mesh();books(q,b-a,.29,.2,sd,1,False);m.add(q,((a+b)/2,0,.901))
     m.quad(-.016,.036,.93,1.04,.02,'sign','#ffffff',Sheet('sign')['gap']);k=.3;m.quad(-k/2,k/2,.62,.62+k/Sheet('sign').ratio('held'),-.1455,'sign','#ffffff',Sheet('sign')['held'])
 @prop(solid=[(-.24,.24,-.15,.15,0,2.1)])
-def tall_clock(m,wood='#4a2a18'):
+def tall_clock(m,wood='#4a2a18',t=(4,41)):
     m.box(-.24,.24,-.14,.14,0,.45,'grain',wood,'',.01);m.box(-.17,.17,-.1,.12,.45,1.55,'grain',wood,'du');m.box(-.23,.23,-.14,.14,1.55,2.05,'grain',wood,'',.01);m.run([(-.16,2.05),(.15,2.05),(.15,2.09),(-.16,2.09)],-.26,.26,'grain',shade(wood,1.1));m.box(-.1,.1,-.115,-.1,.6,1.42,'paint','#1c1512','b');m.tube((0,-.12,.8),(0,-.128,.8),.055,.055,14,'metal','#c9a24a');m.box(-.004,.004,-.124,-.118,.85,1.38,'metal','#c9a24a')
     n=20;u=P()['clock'];Q=[(math.cos(2*math.pi*i/n),math.sin(2*math.pi*i/n)) for i in range(n)];m.poly([(.17*a,-.1455,1.8+.17*b) for a,b in Q],'print','#ffffff',False,[(u[0]+(u[2]-u[0])*(.5+a*.49),u[1]+(u[3]-u[1])*(.5+b*.49)) for a,b in Q])
+    hands(m,.17,-.148,t,1.8)
 @prop(solid=())
 def beam(m,L=6,w=.28,h=.24,wood='#5a3620'):
     """Ceiling beam, top at z=0."""
