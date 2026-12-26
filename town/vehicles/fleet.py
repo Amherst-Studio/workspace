@@ -11,6 +11,7 @@ CONTRAST = {'muscle', 'van'}                                                    
 OWN = {'taxi', 'police'}                                                                                                         # painted as the model says, not in the town's colours
 PAINTS = ['#ede9de', '#1d3c3d', '#365a80', '#98968f', '#171c22', '#76272a', '#b1b3b2', '#2a3446', '#51565c', '#eee9de', '#773636', '#353c44']
 SURFACE = dict(carpaint=(.42, 1., .87), paint=(0., 1., .55), chrome=(.96, 1., .92), metal=(.72, .95, .68), plastic=(0., .9, .42), rubber=(0., .85, .28), fabric=(0., .8, .14), lamp=(.1, 1., .9), glass=(0., 1., .9))
+DEEP = {'#1c1d1f': (0., .12, .04), '#1f2022': (0., .12, .04)}                                                                     # wheel arches and underside: no sky in there, so nothing to shine with
 FIXED = [('paint',), ('second',), ('contrast',)]                                                                                 # cells 0, 1, 2 are filled in per paint; the last three are lamps
 LAST = ['brake', 'head', 'tail']                                                                                                 # cells n-3, n-2, n-1
 def rgb(h): return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
@@ -55,7 +56,7 @@ def main(dst, src):
         made.append(levels)
     n = len(FIXED) + len(cells) + len(LAST)
     if n > 255: raise SystemExit('too many colours')
-    pal = [dict(color=[188, 188, 188], surface=[round(q * 255) for q in SURFACE['carpaint']])] * 3 + [dict(color=rgb(c if c[0] == '#' else '#808080'), surface=[round(q * 255) for q in SURFACE.get(s, SURFACE['plastic'])]) for s, c in cells] + [dict(color=c, surface=[round(q * 255) for q in SURFACE['lamp']]) for c in ([150, 14, 14], [226, 226, 218], [118, 12, 12])]
+    pal = [dict(color=[188, 188, 188], surface=[round(q * 255) for q in SURFACE['carpaint']])] * 3 + [dict(color=rgb(c if c[0] == '#' else '#808080'), surface=[round(q * 255) for q in DEEP.get(c, SURFACE.get(s, SURFACE['plastic']))]) for s, c in cells] + [dict(color=c, surface=[round(q * 255) for q in SURFACE['lamp']]) for c in ([150, 14, 14], [226, 226, 218], [118, 12, 12])]
     out = b''; tell = []
     for b, levels in zip(body, made):
         t = []

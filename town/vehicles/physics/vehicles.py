@@ -32,7 +32,7 @@ CLASS={
    rev=(700,6700,2200),gears=(14,23,33,44,53,62,72,85),fit=dict(t60=7.9,mark=(100,20.5),top=133,limited=True,turn=37.4,skid=.88,stop70=175)),
  'suv':dict(rollout=FT,kg=3690*LB+80,size=(4.53,1.82,1.66),wheelbase=2.619,track=(1.565,1.565),front=.58,cg=.66,hz=(1.4,1.55),zeta=.5,lean=5.2,cda=.83,wheel=(0.362,26),driven=(.75,.25),lat=8.8,
    rev=(700,6800,2200),gears=(14,23,33,44,53,62,72,85),fit=dict(t60=8.0,mark=(88,16.3),top=120,limited=True,turn=37.4,skid=.82,stop70=175),guess=('skid','stop70','top')),
- 'pickup':dict(stability=12.,rollout=FT,shift=.075,kg=4721*LB+80,size=(5.885,2.0,1.93),wheelbase=3.67,track=(1.7,1.7),front=.58,cg=.70,hz=(1.4,1.8),zeta=.5,lean=5.0,cda=1.25,wheel=(0.39,33),driven=(0,1),lat=8.2,
+ 'pickup':dict(stability=4.,rollout=FT,shift=.075,kg=4721*LB+80,size=(5.885,2.0,1.93),wheelbase=3.67,track=(1.7,1.7),front=.58,cg=.70,hz=(1.4,1.8),zeta=.5,lean=5.0,cda=1.25,wheel=(0.39,33),driven=(0,1),lat=8.2,
    rev=(650,6000,1900),gears=(11,18,25,30,36,44,52,60,70),fit=dict(t60=5.9,mark=(100,14.8),top=103,limited=True,turn=47.8,skid=.79,stop70=167)),
  'van':dict(rollout=FT,kg=5423*LB+80,size=(5.98,2.07,2.75),wheelbase=3.75,track=(1.735,1.735),front=.56,cg=.90,hz=(1.4,1.8),zeta=.5,lean=5.6,cda=1.55,wheel=(0.356,30),driven=(0,1),lat=6.8,
    rev=(700,6000,2000),gears=(12.5,22,33,44,56,70),fit=dict(t60=6.8,mark=(90,15.3),top=100,limited=True,turn=47.8,skid=.60,stop70=171),guess=('top',)),
