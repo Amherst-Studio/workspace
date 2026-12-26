@@ -69,7 +69,7 @@ def wings(m,lod):
         cu=[UP+(UC0-UP)*(i+.5)/8 for i in range(8)]
         door=s*cu[3]
         # east
-        cols=[(s*u-a,None if abs(s*u-door)>.1 else (2,3),1.18) for u in cu]
+        cols=[(s*u-a,None if abs(s*u-door)>.1 else (1,2,3),1.18) for u in cu]
         def ex(f,L,gz,x=door-a):
             if not lod:
                 sidedoor(f,x,1.5)
