@@ -13,13 +13,16 @@ from shapely.geometry.polygon import orient
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE),str(HERE.parent/'engine')]
-from old_campus_common import W, bx, face, wall
+from cloud_survey_36_common import entry_canopy, residential_wall
+from old_campus_common import W, face
 from roofs import _Wing, _convex_parts, _emit
 
 NAME = 'cloud_survey_36_toa_217'
 IDS = ['toa-217']
-WALL = '#b2a38b'
-TRIM = '#ddd4bc'
+WALL = '#d8c59f'
+WING_COLORS = ('#dfcfae', '#bed0c4', '#d0c1a6')
+FOUNDATION = '#a69f94'
+TRIM = '#faf0db'
 TOP = 2.41
 
 
@@ -55,9 +58,9 @@ def draw_roof(mesh, ring, lod):
           trim=TRIM,lod=lod))
 
 
-def sash(x,width=.93):
-    return W(x,width,.55,1.94,head=None,sill=False,frame=TRIM,
-             bars=(0,1),glass='#3d4b49',depth=.14)
+def sash(x,width=1.14):
+    return W(x,width,.46,2.05,head=None,sill=False,frame=TRIM,
+             bars=(1,1),glass='#48615c',depth=.14)
 
 
 def build(record,lod,mesh,pieces):
@@ -66,18 +69,19 @@ def build(record,lod,mesh,pieces):
     for i,(a,b) in enumerate(zip(ring,ring[1:] + ring[:1])):
         def facade(f,L):
             door_at = {11:.59,13:.45,14:.65,4:.28}.get(i)
-            windows = {0:(.18,.4,.68,.85),2:(.28,.75),4:(.61,.84),
-                       5:(.45,),6:(.35,.69),11:(.24,.8),12:(.27,.7),
-                       13:(.16,.75),14:(.17,.38,.83),15:(.3,.69)}
+            windows = {0:(.14,.34,.56,.77,.91),2:(.28,.75),4:(.61,.84),
+                       5:(.45,),6:(.35,.69),11:(.24,.8),12:(.19,.47,.78),
+                       13:(.14,.69,.84),14:(.13,.33,.83),15:(.3,.69)}
             opening = [sash(L*t) for t in windows.get(i,())
-                       if door_at is None or L*abs(t-door_at)>1.08]
+                       if door_at is None or L*abs(t-door_at)>1.30]
             if door_at is not None:
                 x = L*door_at
-                opening.append(W(x,1.04,-.05,2.04,door=True,frame=TRIM,
+                opening.append(W(x,1.06,.16,2.26,door=True,frame=TRIM, leaf='#65463b',
                                  head=None,depth=.19))
-            wall(f,L,-.71,TOP,WALL,opening,lod,'clapboard')
-            if lod == 0 and door_at is not None:
-                bx(f,x-.64,x+.64,0,.59,-.29,-.05,'#a49b88','concrete','bd')
-                bx(f,x-.66,x+.66,0,.47,2.17,2.30,TRIM,'wood','b')
-                bx(f,x-.71,x+.71,0,.51,2.30,2.39,'#72746d','roof_asphalt','b')
+            siding = WING_COLORS[0 if i in (0,1,2,14,15) else 1 if i in (3,4,5,13) else 2]
+            residential_wall(f,L,-.71,TOP,siding,TRIM,FOUNDATION,opening,lod)
+            if door_at is not None:
+                entry_canopy(f,x,.16,width=1.68,depth=.79 if i in (11,13,14) else .49,
+                             trim=TRIM,roof='#767c78',foundation=FOUNDATION,
+                             style='gable' if i != 4 else 'shed',posts=i in (11,13,14),lod=lod)
         face(mesh,a,b,facade)

@@ -18,5 +18,9 @@ rise to roughly 5.9 and 6.0 m. The aerial roof patch median #949188
 informed the warm gray roof. Siding and trim are inferred. No matched
 white patch or ground photo was available for normalized color checks.
 
-Match 0.95 from 0.44, offset −0.07 m. 1,317 near and 391 far triangles.
+Match 0.95 from 0.44, offset −0.07 m. 3,016 near and 532 far triangles.
 Zero neighbour overlaps and zero models with backface holes.
+
+## Residential finish review
+
+**LOOKS UNPROVEN.** Warm buff clapboards and ivory casing distinguish this house and its garage. The approach from the curved walk now ends at a post-supported gabled entry with a landing, and the side and rear have wider divided sash. The finish and the exact opening layout are inferred. The primary roof geometry and scan fit are unchanged.
