@@ -21,7 +21,7 @@ NAME = 'cloud_survey_02_ma_112747_898345'
 IDS = ['ma-112747_898345']
 ANGLE = math.atan2(.86136, .50799)
 C, S = math.cos(ANGLE), math.sin(ANGLE)
-SIDING, TRIM = '#a39681', '#dbd9d2'
+SIDING, TRIM = '#e3c58e', '#f1e8d3'
 ASPHALT, METAL = '#49474a', '#777b7b'
 GLASS = '#414c51'
 
@@ -59,6 +59,29 @@ def shape(u, v):
     if u < -9:
         return west
     return west if west(u, v) > link(u, v) else link
+
+
+def porch(f, center, lod):
+    """A small posted gable with a closed fascia and two shallow steps."""
+    left,right = center-1.06,center+1.06
+    y0,y1 = -1.19,.02
+    eave,ridge = 2.71,3.14
+    for x0,x1,h0,h1 in ((left,center,eave,ridge),
+                        (center,right,ridge,eave)):
+        f.poly([(x0,y0,h0),(x1,y0,h1),(x1,y1,h1),(x0,y1,h0)],
+               'roof_asphalt',ASPHALT)
+    f.poly([(left,y0,eave-.13),(right,y0,eave-.13),(right,y0,eave),
+            (center,y0,ridge),(left,y0,eave)],'wood',TRIM)
+    bx(f,left,right,.0,1.19,eave-.13,eave-.035,TRIM,'wood',skip='fbu')
+    bx(f,left+.02,right-.02,0,1.33,-.14,.145,'#9c9381','concrete')
+    bx(f,left+.02,right-.02,1.33,1.62,-.14,.065,'#aaa08c','concrete')
+    for x in (left+.16,right-.16):
+        base_top = .145 if lod else .32
+        bx(f,x-.072,x+.072,.94,1.084,base_top,eave-.07,TRIM,'wood',skip='bd')
+        if not lod:
+            bx(f,x-.091,x+.091,.922,1.102,.145,.32,TRIM,'wood')
+    if not lod:
+        lamp(f,right+.20,2.37)
 
 
 def build(record, lod, mesh, pieces):
@@ -132,16 +155,20 @@ def build(record, lod, mesh, pieces):
         def exterior(f, size):
             openings = []
             if approach:
-                openings.append(W(size*.40,1.05,.04,2.14,door=True,frame=TRIM,glass=GLASS))
+                openings.append(W(size*.44,1.06,.15,2.25,door=True,frame=TRIM,glass=GLASS,
+                                  leaf='#4b5742',depth=.17))
             if size > 4 and lower > 2.4:
-                centers = (size*.16, size*.7) if approach else tuple(size*(j+.5)/max(1,int(size/3.7))
-                                                            for j in range(max(1,int(size/3.7))))
+                count = max(1, int(size/3.10))
+                centers = (size*.15, size*.68, size*.86) if approach else tuple(
+                    size*(j+.5)/count for j in range(count))
                 for center in centers:
-                    openings.append(W(center,1.19,1.00,2.24,frame=TRIM,glass=GLASS,
-                                      bars=(0,1),depth=.15,head=None,sill=False))
-                    if lower > 5.1:
-                        openings.append(W(center,1.19,3.84,4.93,frame=TRIM,glass=GLASS,
-                                          bars=(0,1),depth=.15,head=None,sill=False))
+                    openings.append(W(center,1.10,.88,2.34,frame=TRIM,glass=GLASS,
+                                      bars=(1,1),depth=.15,head=None,sill=False))
+                if lower > 5.10:
+                    upper = (size*.15,size*.44,size*.68,size*.86) if approach else centers
+                    for center in upper:
+                        openings.append(W(center,1.10,3.60,5.02,frame=TRIM,glass=GLASS,
+                                          bars=(1,1),depth=.15,head=None,sill=False))
             wall(f,size,-.40,-.02,'#85827a',slot='concrete')
             wall(f,size,-.02,lower,SIDING,openings,lod,slot='clapboard')
             for a,b,za,zb in spans:
@@ -150,18 +177,17 @@ def build(record, lod, mesh, pieces):
                     f.poly([(a,0,lower),(b,0,lower),*top],'clapboard',SIDING)
             if not lod:
                 for opening in openings:
-                    if opening.get('door'):
-                        continue
                     x0,x1,z0,z1 = (opening[key] for key in ('x0','x1','z0','z1'))
                     for x in (x0,x1):
                         bx(f,x-.025,x+.025,0,.023,z0,z1,TRIM,'wood')
                     for z in (z0,z1):
                         bx(f,x0-.035,x1+.035,0,.036,z-.032,z+.012,TRIM,'wood')
-            if approach and not lod:
-                bx(f,size*.4-.89,size*.4+.89,0,1.01,-.25,-.09,'#9b9388','concrete')
-                bx(f,size*.4-.85,size*.4+.85,0,.72,-.09,.035,'#a29b90','concrete')
-                bx(f,size*.4-.74,size*.4+.74,0,.69,2.22,2.36,TRIM,'wood')
-                lamp(f,size*.4+.98,2.34)
+            if not lod:
+                for start,end,top in ((.012,.105,spans[0][2]),
+                                      (size-.105,size-.012,spans[-1][3])):
+                    bx(f,start,end,.008,.030,-.02,top-.10,TRIM,'wood')
+            if approach:
+                porch(f,size*.44,lod)
 
         face(model,(x,y),(u,v),exterior)
 
