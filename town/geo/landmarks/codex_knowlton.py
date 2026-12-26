@@ -18,11 +18,11 @@ from old_campus_common import (face, q, bx, wall, W, bays, pitched, chimney,
 
 NAME = 'codex_knowlton'
 IDS = ['toa-3548']
-CREAM = '#e1ce9e'
-BRICK = '#934e43'
+CREAM = '#efe5c6'
+BRICK = '#b58671'
 COPPER = '#739184'
 IRON = '#373536'
-SLATE = '#61626a'
+SLATE = '#8d898d'
 
 
 def fan(f, x, z, r, full):
@@ -38,7 +38,43 @@ def fan(f, x, z, r, full):
             f.poly([(x,-.07,z),point(i-.15,r,.07),point(i+.15,r,.07)],'wood',CREAM)
 
 
+def joinery(f, x, center):
+    """Inset paired doors inside the existing stone reveal."""
+    enamel = CREAM if center else IRON
+    brass = '#aa925c'
+    bx(f, x-.86, x+.86, -.37, .085, 1.481, 1.521, '#a89c83', 'metal')
+    for side in (-1, 1):
+        u = x + side*.42
+        # Bottom field panel and projecting rails around each upper light.
+        bx(f, u-.246, u+.246, -.345, -.312, 1.65, 2.17, enamel, 'wood')
+        bx(f, u-.334, u+.334, -.344, -.29, 1.55, 1.64, brass, 'metal')
+        for h in (2.29, 3.38):
+            bx(f, u-.249, u+.249, -.348, -.30, h, h+.046, enamel, 'wood')
+        for t in (-.235, .235):
+            bx(f, u+t-.018, u+t+.018, -.347, -.301, 2.338, 3.375, enamel, 'wood')
+        if center:
+            for h in (2.67, 3.03):
+                q(f, u-.219, u+.219, h, h+.035, -.314, enamel, 'wood')
+            q(f, u-.019, u+.019, 2.33, 3.38, -.307, enamel, 'wood')
+        bx(f, u-.164, u+.164, -.345, -.265, 3.433, 3.523, '#686254', 'metal')
+        f.tube((u,.265,3.48), (u+side*.24,.21,3.57), .018,
+               n=6, slot='metal', color=brass)
+        # The pull in the shared door has a small backing plate.
+        h = x+side*.24
+        q(f, h-.058, h+.058, 2.37, 2.80, -.342, brass, 'metal')
+        bx(f, x+side*.79-.04, x+side*.79+.04, -.36, -.22, 1.53, 3.575, enamel, 'wood')
+    bx(f, x-.845, x+.845, -.34, -.19, 3.585, 3.625, enamel, 'wood')
+    if not center:
+        q(f,x-.74,x+.74,3.665,3.916,.175,'#39332a','glass')
+        for j in range(-2,3):
+            u=x+j*.26
+            bx(f,u-.018,u+.018,.164,.211,3.66,3.925,CREAM,'wood')
+    bx(f,x+.877,x+1.01,.16,.223,2.51,2.765,'#344145','metal')
+    q(f,x+.898,x+.99,2.697,2.72,.234,'#bbcf94','lit_glass')
+
+
 def portal(f, x, center, ramp):
+    joinery(f, x, center)
     bx(f,x-1.44,x+1.44,0,1.25,-1.3,1.48,'#a09783')
     steps(f,x-1.36,x+1.36,1.48,1.25,.29)
     for s in (-1,1):
@@ -64,7 +100,7 @@ def portal(f, x, center, ramp):
         f.add(roof,at=(x,0,0))
     if ramp:
         slab=Mesh()
-        slab.extrude([(1.44,-1.25),(14.4,-1.25),(14.4,.55),(1.44,1.48)],-1.98,-.12,'concrete','#aaa495')
+        slab.extrude([(1.44,-1.25),(14.4,-1.25),(14.4,.55),(1.44,1.48)],-1.98,-.12,'concrete','#b5a98d')
         f.add(slab,at=(x,0,0),yaw=math.pi/2)
         # Ramp descends to the left as seen from outside.
         f.tube((x-1.44,-1.9,2.35),(x-14.4,-1.9,1.42),.04,n=6,slot='metal',color=IRON)
@@ -106,7 +142,16 @@ def elevation(f,L,lod,brick,n,door=None,center=False,ramp=False,stair=False):
     q(f,0,L,4.14,4.26,.035,'#7c453a')
     for o in ops:
         if not o.get('door'):
-            q(f,o['x0']-.05,o['x1']+.05,o['z0']-.074,o['z0'],.06,CREAM,'stone')
+            if o['z0'] < 4:
+                a,b = o['x0'],o['x1']
+                bx(f,a-.075,b+.075,-.035,.162,o['z0']-.103,o['z0']-.008,CREAM,'stone','blr')
+                bx(f,a-.05,b+.05,-.016,.045,o['z1']+.008,o['z1']+.17,'#885747','brick','blr')
+                if b-a > 2:
+                    for t in (-.41,.41):
+                        u=(a+b)/2+t
+                        bx(f,u-.041,u+.041,-.201,-.11,o['z0'],o['z1'],CREAM,'wood','bdu')
+            else:
+                q(f,o['x0']-.05,o['x1']+.05,o['z0']-.074,o['z0'],.06,CREAM,'stone')
     if door is not None:
         portal(f,door,center,ramp)
         fan(f,door,12.5 if center else 13.15,1.12 if center else .42,not center)
@@ -168,7 +213,7 @@ def build(b,lod,m,pieces):
     for side in (-1,1):
         a,e=(-8.75,3.7) if side<0 else (-8.38,4.02)
         end=19.94 if side<0 else 20.5
-        brick='#965346' if side<0 else '#894a41'
+        brick='#bd8d76' if side<0 else '#aa7b6b'
         y0,y1=sorted((44*side,83.34*side))
         center=side*57.2
         facade((a,y1),(a,y0),brick,13,y1-center,False,side<0,side>0)
