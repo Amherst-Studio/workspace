@@ -130,7 +130,7 @@ def wing(f,L,lod,mirror):
     for i,x in enumerate(wx):tallwin(g,x-panel[0],1.7,3.55,8.8,lod,seed=i)
     rocks(g,0,panel[1]-panel[0],3.4,lod)
     if not lod:
-        for x in wx:bx(g,x-panel[0]-.85,x-panel[0]+.85,.07,.13,2.75,3.3,CAP,'concrete','b')
+        for x in wx:bx(g,x-panel[0]-.85,x-panel[0]+.85,.07,.165,2.75,3.3,CAP,'concrete','b')
     f.add(g,at=(panel[0],-.25,0));f.L=L
     for x,s in ((panel[0],1),(panel[1],-1)):
         pts=[(x,0,0),(x,-.25,0),(x,-.25,9.6),(x,0,9.6)];f.poly(pts if s>0 else pts[::-1],'block',STONE_)
