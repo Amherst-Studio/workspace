@@ -20,8 +20,8 @@ NAME = 'codex_regional'
 IDS = ['ma-114246_901465']
 from letters import sign
 
-RED = '#98533c'
-BAND = '#604741'
+RED = '#af8e7b'
+BAND = '#8a7570'
 GLASS = '#496671'
 BRONZE = '#675752'
 
@@ -59,20 +59,31 @@ def draw(m, b, lod, pieces):
                             ops.append(W(x, 2.3, .12, 2.22, door=True, leaf=BRONZE))
                         else:
                             ops.append(W(x, 3.24 if k else 3, z if level else .28,
-                                         z+1.61 if k != 1 else z+2.04, bars=(2, int(k == 1)),
+                                         z+2.16 if level == 1 or k == 1 else z+1.61, bars=(2, int(k == 1)),
                                          sill=False, head=None, frame=BRONZE, glass=GLASS))
                 elif i == 2 and level == 0:
                     ops.append(W(c, 2.1, .12, 2.22, door=True, leaf=BRONZE))
                 else:
                     count = max(1, round(length/5.55))
                     for k, x in enumerate(bays(length, count)):
+                        # Double-height setback beneath the corner lettering
+                        # and at the matching end of the other wing.
+                        if level < 2 and ((i == 7 and k == count-1) or (i == 11 and k == 0)):
+                            if level == 0:
+                                w = length/count - .72
+                                ops.append(W(x, w, .02, 7.04, bars=(2, 0), depth=1.92,
+                                             glass=GLASS, frame=BRONZE, head=None, sill=False))
+                                for z, h in [(0, 1), (2.6, 5.22), (6.8, 7.04)]:
+                                    q(f, x-w/2, x+w/2, z, h, -1.83, RED)
+                                bx(f, x-.24, x+.24, -.48, .02, -.2, 7.04, RED, 'brick', 'du')
+                            continue
                         if i in (5, 11) and k == 0 and level == 0:
                             ops.append(W(x, 1.14, .12, 2.22, door=True, leaf=BRONZE))
                             continue
                         w = length/count - (.63 if k % 2 == 0 else .39)
                         if i in (8, 10) and level == 1:
                             w *= .6
-                        ops.append(W(x, w, z, z+1.58, bars=(3, 0), glass=GLASS, frame=BRONZE,
+                        ops.append(W(x, w, z, z+1.58, bars=(2, 0), glass=GLASS, frame=BRONZE,
                                      head=None, sill=False, depth=.18))
             wall(f, length, -1.2, 13.18, shade(RED, .97+.015*(i%4)), ops, lod)
             if i == 9:
@@ -80,8 +91,8 @@ def draw(m, b, lod, pieces):
             if i == 2:
                 bx(f, .06, length-.06, 0, 1.24, 3.02, 3.38, '#557a70', 'metal_panel')
             if i == 7 and not lod:
-                sign(f, 'U.S. FISH AND', length-5.5, -.08, 8.39, .55, color='#cec7b9')
-                sign(f, 'WILDLIFE SERVICE', length-5.5, -.08, 7.58, .58, color='#cec7b9')
+                sign(f, 'U.S. FISH AND', length-5.5, -.08, 8.39, .55, color='#f1f2f1')
+                sign(f, 'WILDLIFE SERVICE', length-5.5, -.08, 7.58, .58, color='#f1f2f1')
             if not lod and i in (5, 11):
                 lamp(f, length/round(length/5.55)/2, 2.61)
                 downpipe(f, .16, 12.48)
