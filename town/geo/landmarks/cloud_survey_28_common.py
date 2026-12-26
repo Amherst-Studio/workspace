@@ -48,23 +48,58 @@ def cuts(angle, u=(), v=()):
     return [divider((c, s, -x)) for x in u] + [divider((-s, c, -y)) for y in v]
 
 
+def roof_faces(mesh, region, outer, plan, planes, roof_z, colour):
+    for part in subdivide([region], planes):
+        # Plane intersections can meet the polygon at the same corner twice.
+        shape = orient(part.simplify(.006))
+        points = []
+        for v in list(shape.exterior.coords)[:-1]:
+            if not points or math.dist(points[-1], v) > .0001:
+                points.append(v)
+        if len(points) > 2 and math.dist(points[0], points[-1]) < .0001:
+            points.pop()
+        if len(points) < 3 or Polygon(points).area < .0001:
+            continue
+        surface = [(x, y, roof_z(x, y)) for x, y in points]
+        mesh.poly(surface, "roof_asphalt", colour)
+        for a, b in zip(surface, surface[1:]+surface[:1]):
+            mid = Point((a[0]+b[0])/2, (a[1]+b[1])/2)
+            if outer.boundary.distance(mid) < .008:
+                mesh.poly([(a[0], a[1], a[2]-.17), (b[0], b[1], b[2]-.17),
+                           b, a], "paint", "#d9d5c8")
+        overhang = shape.difference(plan)
+        soffits = [overhang] if overhang.geom_type == "Polygon" else overhang.geoms
+        for soffit in soffits:
+            if soffit.geom_type != "Polygon" or soffit.area < .0002:
+                continue
+            xy = list(orient(soffit.simplify(.005), sign=-1).exterior.coords)[:-1]
+            mesh.poly([(x, y, roof_z(x, y)-.17) for x, y in xy], "paint", "#c5c0b4")
+
+
 def draw_house(record, lod, mesh, boundaries, groups, colour, roof, layouts):
     rim = [tuple(p) for p in record["ring"]]
     plan = orient(Polygon(rim))
     edges = [LineString((a, b)) for a, b in zip(rim, rim[1:]+rim[:1])]
-    for region in subdivide([plan], boundaries):
+    outer = plan.buffer(.32, join_style="mitre")
+    for region in subdivide([outer], boundaries):
         sample = region.representative_point()
         recipe = groups(sample.x, sample.y)
         planes = list(dict.fromkeys(p for g in recipe for p in g))
         lines = [divider(difference(p, q)) for i, p in enumerate(planes) for q in planes[:i]]
 
+        def overhang_z(x, y):
+            return max(min(z(p, x, y) for p in g) for g in recipe)
+
+        roof_faces(mesh, region, outer, plan, lines, overhang_z, roof)
+
+    for region in subdivide([plan], boundaries):
+        sample = region.representative_point()
+        recipe = groups(sample.x, sample.y)
+        planes = list(dict.fromkeys(p for g in recipe for p in g))
+
         def roof_z(x, y):
             return max(min(z(p, x, y) for p in g) for g in recipe)
 
-        for part in subdivide([region], lines):
-            xy = list(orient(part.simplify(.006)).exterior.coords)
-            surface = [(x, y, roof_z(x, y)) for x, y in xy]
-            mesh.poly(surface[:-1], "roof_asphalt", roof)
         # Use only the region boundary for walls. At roof steps, the higher
         # volume's wall closes the seam and the lower roof conceals its base.
         xy = list(orient(region).exterior.coords)
@@ -113,10 +148,18 @@ def draw_side(mesh, a, b, profile, colour, lod, outside, edge, layout):
                     existing.append((centre, width, level))
                 else:
                     openings.append(W(centre, width, level, tall, **options))
-                if kind == "entry" and not lod:
+                if kind == "entry":
                     bx(frame, centre-.70, centre+.70, .01, .43, level-.36, level-.01,
                        "#8e8b81", "concrete")
-                    bx(frame, centre+.63, centre+.74, .02, .18, 1.85, 2.07, "#454743", "metal")
+                    bx(frame, centre-.68, centre+.68, .01, .40, tall+.15, tall+.26,
+                       trim, "paint")
+                    if not lod:
+                        for x in (centre-width/2-.08, centre+width/2):
+                            bx(frame, x, x+.08, .005, .055, level, tall, trim, "paint")
+                        bx(frame, centre-width/2-.08, centre+width/2+.08, .005, .055,
+                           tall, tall+.09, trim, "paint")
+                        bx(frame, centre+.63, centre+.74, .02, .18, 1.85, 2.07,
+                           "#454743", "metal")
         wall(frame, length, -.72, top, colour, openings, lod, slot="clapboard")
         for x, width, level in existing:
             bx(frame, x-width/2, x+width/2, .015, .06, level, level+2.10, trim, "paint")
@@ -133,9 +176,6 @@ def draw_side(mesh, a, b, profile, colour, lod, outside, edge, layout):
                 frame.poly([(x, 0, top), (y, 0, top)]
                            + ([(y, 0, k)] if k > top+.002 else [])
                            + ([(x, 0, h)] if h > top+.002 else []), "clapboard", colour)
-            if outside:
-                frame.poly([(x, -.04, h-.13), (y, -.04, k-.13),
-                            (y, -.04, k), (x, -.04, h)], "paint", trim)
 
     face(mesh, a, b, draw)
 
