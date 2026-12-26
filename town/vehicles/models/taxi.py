@@ -11,7 +11,7 @@ def extra(K, lod):
     if lod: band(K, 1, S.wrap(ua(.95), ua(-1.0), .69, .78), 'carpaint', 'trim')
     else:
         s = .05; C = unary_union([S.wrap(ua(1.90 - i * s), ua(1.90 - i * s - s), .690 + s * (i % 2), .690 + s * (i % 2) + s).buffer(1e-4) for i in range(78)]); band(K, 0, C.intersection(S.wrap(ua(.98), ua(-1.95), .6, .85)), 'carpaint', 'trim')
-        words(K, 'VALLEY TAXI', .33, .620, .080, 'trim', 'door_f', 'carpaint'); words(K, '14', -2.12, .76, .11, 'trim', 'body', 'carpaint'); words(K, 'TOWN  AIRPORT', -.66, .630, .05, 'trim', 'door_r', 'carpaint')
+        words(K, 'VALLEY TAXI', .33, .578, .085, 'trim', 'door_f', 'carpaint'); words(K, '14', -2.12, .76, .11, 'trim', 'body', 'carpaint'); words(K, 'TOWN  AIRPORT', -.66, .595, .05, 'trim', 'door_r', 'carpaint')
         for sx in (1, -1): b.box(*sorted((sx * .17, sx * .20)), y - .04, y + .04, zr - .02, zr + .02, 'plastic', '#17181a', 'du')
         rbox(b, -.045, .045, .590, .622, .962, 1.017, .008, 'plastic', '#17181a', along='x'); face(b, [v(a, .589, z) for a, z in ((-.035, .975), (.035, .975), (.035, 1.002), (-.035, 1.002))], -Y, 'lamp', '#c8402a'); label(b, '3.50', v(0, .588, .988), X, Z, .02, '#ffd9b0', 'lamp', gap=0)
     loft(b, [[v(x * f, y + d, z) for x, d in ((-.23, -.055), (.23, -.055), (.23, .055), (-.23, .055))] for z, f in ((zr + .018, 1.), (zr + .10, .97), (zr + .145, .86))], 'lamp', LAMP['roof'], smooth=False)

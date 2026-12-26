@@ -18,8 +18,8 @@ def extra(K, lod):
     for sx in (1, -1): pipe(b, curve([v(sx * .31, 2.42, .31), v(sx * .31, 2.57, .31), v(sx * .31, 2.595, .53), v(sx * .29, 2.57, .77)], 3) if lod == 0 else [v(sx * .31, 2.55, .29), v(sx * .29, 2.57, .77)], .028, n, *bar)
     for z in (.38, .59, .76): rod(b, v(-.31, 2.585, z), v(.31, 2.585, z), .023, n, *bar)
     if lod: return
-    words(K, 'POLICE', .40, .765, .14, 'accent', 'door_f', 'carpaint'); words(K, 'TOWN OF AMHERST', .40, .655, .055, 'accent', 'door_f', 'carpaint'); words(K, 'EMERGENCY 911', -.70, .690, .055, 'accent', 'door_r', 'carpaint'); words(K, '27', -2.12, .76, .13, 'trim', 'body', 'carpaint')
-    p, n_ = S.body.P(S.L, .893)[0], S.body.N(S.L, .893)[0]; label(K.m('trunk', 0), 'POLICE', p + n_ * .007 + v(0, -.002, 0), X, np.cross(n_, X), .06, 'trim', 'carpaint', gap=0)
+    words(K, 'POLICE', .47, .735, .125, 'accent', 'door_f', 'carpaint'); words(K, 'TOWN OF AMHERST', .47, .655, .055, 'accent', 'door_f', 'carpaint'); words(K, 'EMERGENCY 911', -.70, .690, .055, 'accent', 'door_r', 'carpaint'); words(K, '27', -2.12, .76, .13, 'trim', 'body', 'carpaint')
+    p, n_ = S.body.P(S.L - .37, .925)[0], S.body.N(S.L - .37, .925)[0]; label(K.m('trunk', 0), 'POLICE', p + n_ * .007 + v(0, -.002, 0), X, np.cross(n_, X), .06, 'trim', 'carpaint', gap=0)
     # spotlight at the left pillar, aerials
     q = S.cab.P(*S.ab(.66, 1.05)[0])[0] * [-1, 1, 1] + v(-.06, .07, .02); turned(b, q, [(-.06, .02), (-.045, .058), (.0, .066), (.012, .064), (.014, .058)], 16, 'chrome', '#8d9194', axis=Y, inside=(-.02, 0)); turned(b, q, [(.012, .058), (.02, .03), (.022, 0)], 16, 'lamp', LAMP['white'], axis=Y, inside=(-.05, 0)); rod(b, q - Y * .05, q + v(.085, -.11, -.01), .010, 7, 'metal', '#5c6064'); K.lamps.append(dict(kind='spot', point=[round(float(c), 3) for c in q + Y * .02], dir=[0, 1, 0], part='body'))
     for x, y in ((.38, -2.45), (-.34, -2.55)): r = S.deck.P(x, y)[0]; rod(K.m('trunk', 0), r, r + v(0, -.06, .46), .003, 4, 'metal', BLACK); turned(K.m('trunk', 0), r, [(0, .018), (.02, .012), (.03, .004)], 10, 'plastic', BLACK, axis=Z, inside=(0, 0))

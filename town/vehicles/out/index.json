@@ -3,14 +3,14 @@
   "what": "Ambulance: the high-roof van with a stretcher, a bench, cabinets and lights all round. Invented livery; only the town's name is real.",
   "kind": "car",
   "tris": [
-   34652,
-   4646,
-   575
+   41750,
+   4802,
+   597
   ],
   "size": [
-   2.376,
-   5.947,
-   2.672
+   2.422,
+   6.03,
+   2.929
   ]
  },
  "bike_mountain": {
@@ -84,17 +84,17 @@
   ]
  },
  "hatchback": {
-  "what": "Old hatchback: small, boxy, black bumpers, five doors. The car of students.",
+  "what": "Compact hatchback: five doors, short nose, tall roof and a steep tail. The car of students.",
   "kind": "car",
   "tris": [
-   31932,
-   4240,
-   451
+   44558,
+   5873,
+   474
   ],
   "size": [
-   1.817,
-   4.035,
-   1.394
+   2.014,
+   4.204,
+   1.489
   ]
  },
  "motorcycle": {
@@ -112,45 +112,45 @@
   ]
  },
  "muscle": {
-  "what": "Muscle car of the early 1970s: long hood with a scoop, short tail, two doors, four round headlamps, chrome bumpers, stripes. Its shape is our own.",
+  "what": "Muscle car of 1970: a big two-door hardtop with a long scooped hood, short tail, hips over the rear wheels, four round headlamps in a black grille, chrome bumpers and stripes. Its shape is our own.",
   "kind": "car",
   "tris": [
-   33384,
-   4898,
-   587
+   40216,
+   5980,
+   554
   ],
   "size": [
-   1.921,
-   4.977,
-   1.319
+   2.011,
+   4.856,
+   1.297
   ]
  },
  "pickup": {
   "what": "Work pickup: two doors, a bench for three, a long bed with a tailgate. Plain, a little tired, everywhere in the valley.",
   "kind": "car",
   "tris": [
-   30085,
-   3889,
-   454
+   36980,
+   4284,
+   483
   ],
   "size": [
-   2.214,
-   5.684,
-   1.857
+   2.381,
+   5.885,
+   1.926
   ]
  },
  "police": {
-  "what": "Police car: the sedan in dark blue with white doors, light bar, push bar, spotlight and a cage behind the front seats. The livery is invented; only the town's name is real.",
+  "what": "Police car: a full-size sedan in dark blue with white doors, light bar, push bar, spotlight and a cage behind the front seats. The livery is invented; only the town's name is real.",
   "kind": "car",
   "tris": [
-   34916,
-   4677,
-   531
+   44255,
+   5447,
+   545
   ],
   "size": [
-   2.001,
-   4.943,
-   1.544
+   2.149,
+   5.464,
+   1.586
   ]
  },
  "schoolbus": {
@@ -185,7 +185,7 @@
   "what": "Family sedan: four doors and a trunk, the most common car in town.",
   "kind": "car",
   "tris": [
-   44955,
+   44675,
    5774,
    469
   ],
@@ -196,31 +196,31 @@
   ]
  },
  "suv": {
-  "what": "Sport utility: tall five-door with roof rails and grey plastic round the wheels. School runs, ski racks, muddy boots.",
+  "what": "Compact crossover: five doors, a rising belt line, roof rails and black plastic round the wheels. School runs, ski racks, muddy boots.",
   "kind": "car",
   "tris": [
-   34747,
-   4663,
-   463
+   43162,
+   5607,
+   470
   ],
   "size": [
-   2.064,
-   4.696,
-   1.686
+   2.11,
+   4.518,
+   1.658
   ]
  },
  "taxi": {
-  "what": "Taxi: the sedan in yellow with a checker band, a lit sign on the roof and a meter. The company is invented.",
+  "what": "Taxi: a full-size sedan in yellow with a checker band, a lit sign on the roof and a meter. The company is invented.",
   "kind": "car",
   "tris": [
-   34792,
-   4457,
-   487
+   44134,
+   5199,
+   501
   ],
   "size": [
-   2.001,
-   4.846,
-   1.582
+   2.149,
+   5.387,
+   1.624
   ]
  },
  "townbus": {
@@ -241,28 +241,28 @@
   "what": "Delivery van: high roof, sliding doors on both sides, barn doors at the back, racks and parcels inside. Invented courier livery.",
   "kind": "car",
   "tris": [
-   31066,
-   3860,
-   487
+   38960,
+   4268,
+   527
   ],
   "size": [
-   2.376,
-   5.947,
-   2.539
+   2.422,
+   6.03,
+   2.795
   ]
  },
  "wagon": {
-  "what": "Station wagon: long roof, five doors, roof rails, a dog or a kayak in the back. The professors' car.",
+  "what": "Station wagon with all-wheel drive: long roof, five doors, roof rails, dark cladding low down. The professors' car.",
   "kind": "car",
   "tris": [
-   34314,
-   4585,
-   467
+   44556,
+   5823,
+   478
   ],
   "size": [
-   2.003,
-   4.842,
-   1.479
+   2.111,
+   4.792,
+   1.612
   ]
  }
 }
