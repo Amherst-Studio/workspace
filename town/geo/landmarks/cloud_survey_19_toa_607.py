@@ -107,6 +107,25 @@ def siding(mesh, a, b, eave_a, eave_b, ridge, lod, kind, ground):
     face(mesh, a, b, draw)
 
 
+def wing_end(mesh, north, south):
+    # The wing rises above the main roof near the south eave. Follow both
+    # slopes up to the wing ridge, then taper to their intersection.
+    def along(a, b, t):
+        return tuple(x + t * (y - x) for x, y in zip(a, b))
+
+    def gap(p):
+        return roof_height(*p, True) - roof_height(*p)
+
+    start, end = (y + .04 * x for x, y in (north, south))
+    peak = along(north, south, (-6.75 - start) / (end - start))
+    crossing = along(north, peak, -gap(north) / (gap(peak) - gap(north)))
+    lower = (*peak, roof_height(*peak))
+    upper = (*peak, roof_height(*peak, True))
+    mesh.poly([(*crossing, roof_height(*crossing)), lower, upper], "board_batten", RED)
+    mesh.poly([lower, (*south, roof_height(*south)),
+               (*south, roof_height(*south, True)), upper], "board_batten", RED)
+
+
 def build(b, lod, mesh, pieces):
     r = [tuple(p) for p in b["ring"]]
     join = (7.22, -9.37)
@@ -116,6 +135,7 @@ def build(b, lod, mesh, pieces):
         rim = roof(mesh, section, ridge, wing)
         for a, c in zip(rim, rim[1:]+rim[:1]):
             if wing and {a, c} == {join, r[3]}:
+                wing_end(mesh, r[3], join)
                 continue
             if wing:
                 kind, ground = "wing", -.23
