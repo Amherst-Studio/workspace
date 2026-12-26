@@ -26,6 +26,16 @@ You have internet access. Use it before you model, up to about 25 minutes per bu
 - No picture of any side after honest research: say so, model a plain building of its kind and year, and mark it LOOKS UNPROVEN in the report.
 - Run `cloud/neighbours.py` after each building as well.
 
+## 2b. Check the colours by measuring, before you call a building finished
+The first building had brick that was too pink and roofs that were too dark and too blue, and nobody noticed by eye.
+- For each main material (walls, trim, every roof) run `./run.sh py cloud/colours.py photo render white=... brick=... roof=...` from `town/geo`
+  (its first lines explain it). It measures photo and render against a white part, so light and exposure matter less.
+- Correct the colour in your own script until every material says `ok`, then render again and look once more side by side. Never change shared
+  materials, `lib/` or the preview's light for it.
+- Use a second photo when the first has a colour cast, strong shade or burnt-out white, and trust what most photos agree on. Winter and evening
+  pictures mislead. When no fair measurement is possible, say so.
+- Put the result in the research file: material, photo used, lightness, hue, ok or not.
+
 ## 3. Files, only these
 `landmarks/codex_<name>.py`, `out/landmarks/<id>.npz`, `out/research/<id>.md`, and four small renders in `town/review/codex-looks/`.
 The research file has: what it is, source links, a table side / seen in which source / what was seen / invented, how sure you are.
