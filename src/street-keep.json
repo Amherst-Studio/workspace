@@ -1,0 +1,134 @@
+{
+ "note": "Hand-made street corners whose curbs, walks and posts were set against the road as it was: name, x, z, radius in metres. Road lines ease back to the survey over 40 m around them. Streets listed by name do not move at all: their walk panels are laid out from one end.",
+ "places": [
+  [
+   "Village Park walks",
+   -55,
+   -537,
+   60
+  ],
+  [
+   "Eastman corner",
+   -72,
+   -936,
+   90
+  ],
+  [
+   "Strong Street corner",
+   -216,
+   216,
+   90
+  ],
+  [
+   "Chestnut Street school corners",
+   360,
+   792,
+   90
+  ],
+  [
+   "Downtown, Amity and Main",
+   -400,
+   1590,
+   260
+  ],
+  [
+   "North Common",
+   -355,
+   1640,
+   120
+  ],
+  [
+   "Railroad at Pulpit Hill Road",
+   312.1,
+   -3322.4,
+   60
+  ],
+  [
+   "Railroad at State Street",
+   428.6,
+   -3001.3,
+   60
+  ],
+  [
+   "Railroad at Bridge Street",
+   544.5,
+   -2680.9,
+   60
+  ],
+  [
+   "Railroad at Pine Street",
+   590.6,
+   -2554.6,
+   60
+  ],
+  [
+   "Railroad at Strong Street",
+   916.7,
+   248.6,
+   60
+  ],
+  [
+   "Railroad at North Whitney Street",
+   556.3,
+   1420.4,
+   60
+  ],
+  [
+   "Railroad at High Street",
+   437.0,
+   1496.5,
+   60
+  ],
+  [
+   "Railroad at Main Street",
+   347.9,
+   1572.8,
+   60
+  ],
+  [
+   "Railroad at College Street",
+   189.9,
+   1875.6,
+   60
+  ],
+  [
+   "Next court island",
+   177,
+   -436,
+   60
+  ],
+  [
+   "Wildwood School",
+   90,
+   280,
+   150
+  ],
+  [
+   "Middle school",
+   370,
+   660,
+   150
+  ],
+  [
+   "Campus service entrance",
+   -920.9,
+   169.7,
+   60
+  ],
+  [
+   "Campus garage",
+   -1189.5,
+   -108.9,
+   80
+  ],
+  [
+   "Pine Hollow houses",
+   656.7,
+   -2716,
+   170
+  ]
+ ],
+ "streets": [
+  "East Pleasant Street"
+ ]
+}
