@@ -14,7 +14,7 @@ from shapely.ops import split
 import shapely
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from old_campus_common import W, bx, face, lamp, turned, uv, wall
+from old_campus_common import W, bx, face, lamp, offset, turned, uv, wall
 
 IDS = ['toa-16728']
 NAME = 'cloud_survey_13_toa_16728'
@@ -93,14 +93,37 @@ def draw(m, record, lod, pieces):
                     continue
                 z,t=height(plane,*a),height(plane,*b)
                 u,v=height(lower,*a),height(lower,*b)
-                if min(z-u,t-v)<-.035 or max(z-u,t-v)<.035:
+                if max(z-u,t-v)<.008:
                     continue
                 direction=LineString(panel.exterior.coords)
                 if (direction.project(shapely.Point(b))-direction.project(shapely.Point(a)))%direction.length > cut.length+.02:
                     a,b,z,t,u,v=b,a,t,z,v,u
-                m.poly([(*a,min(z,u)),(*b,min(t,v)),(*b,t),(*a,z)],'clapboard',SIDING)
+                k,j=z-u,t-v
+                if k*j<0:
+                    point=k/(k-j)
+                    split_xy=tuple(x+point*(y-x) for x,y in zip(a,b))
+                    if k<0:
+                        a=split_xy
+                        z=u=height(plane,*a)
+                    else:
+                        b=split_xy
+                        t=v=height(plane,*b)
+                flashing=[(*a,min(z,u)),(*b,min(t,v))]
+                if t-v>.001:
+                    flashing.append((*b,t))
+                if z-u>.001:
+                    flashing.append((*a,z))
+                if len(flashing)>2:
+                    m.poly(flashing,'clapboard',SIDING)
+    wall_ring=offset(ring,-.30)
     for i,(a,b) in enumerate(zip(ring,ring[1:]+ring[:1])):
         edge=LineString([a,b]); length=edge.length
+        c,d=wall_ring[i],wall_ring[(i+1)%len(ring)]
+        inner=LineString([c,d])
+        wall_length=inner.length
+        if wall_length<.05:
+            continue
+        scale=wall_length/length
         cuts={0.,length}
         for panel,_ in panels:
             for p,q in ends(edge.intersection(panel.buffer(1e-7))):
@@ -118,10 +141,16 @@ def draw(m, record, lod, pieces):
             _,plane=min(panels,key=lambda pair: pair[0].distance(probe))
             start=edge.interpolate(u).coords[0]
             end=edge.interpolate(v).coords[0]
-            profiles.append((u,v,height(plane,*start),height(plane,*end)))
+            h,k=height(plane,*start),height(plane,*end)
+            v0,v1=inner.interpolate(u*scale).coords[0],inner.interpolate(v*scale).coords[0]
+            fascia=[(*start,h-.13),(*end,k-.13),(*end,k),(*start,h)]
+            m.poly(fascia,'paint',TRIM)
+            m.poly([(*start,h-.13),(*v0,h-.13),(*v1,k-.13),(*end,k-.13)],'wood',TRIM)
+            profiles.append((u*scale,v*scale,h,k))
         if not profiles:
             continue
-        cap_height=min(min(z,t) for _,_,z,t in profiles)-.12
+        length=wall_length
+        cap_height=min(min(z,t) for _,_,z,t in profiles)-.16
         ground=max(GRADE[i],GRADE[(i+1)%len(ring)])
         ops=[]
         if i==8:
@@ -145,13 +174,14 @@ def draw(m, record, lod, pieces):
             wall(f,size,min(GRADE[i],GRADE[(i+1)%len(ring)])-.25,
                  cap_height,SIDING,ops,lod,'clapboard')
             for u,v,z,t in profiles:
-                f.poly([(u,0,cap_height),(v,0,cap_height),(v,0,t-.10),(u,0,z-.10)],'clapboard',SIDING)
-                f.poly([(u,0,z-.10),(v,0,t-.10),(v,0,t),(u,0,z)],'paint',TRIM)
+                f.poly([(u,0,cap_height),(v,0,cap_height),(v,0,t-.13),(u,0,z-.13)],'clapboard',SIDING)
+                f.poly([(u,0,z-.13),(v,0,t-.13),(v,0,t),(u,0,z)],'paint',TRIM)
             if not lod and i==8:
                 x=length*.63
                 bx(f,x-.8,x+.8,.02,.48,ground-.19,ground-.035,'#9a9489','concrete','b')
+                bx(f,x-.71,x+.71,.02,.50,ground+2.19,ground+2.30,TRIM,'wood','b')
                 lamp(f,x+.81,ground+1.89)
-        face(m,a,b,fac)
+        face(m,c,d,fac)
     for j in range(4):
         for k in range(12):
             x=-8.85+k*1.02
