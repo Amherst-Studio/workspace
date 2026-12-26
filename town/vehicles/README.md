@@ -47,7 +47,7 @@ Width includes mirrors or bars. For the ten cars and vans the last column gives 
 `compare.py` sets wheelbase, track and wheel radius of `shape` against the `physics` rows in `specs.json` and prints everything more than 3 cm apart. Nothing is: the ten cars and vans were tuned again to their new bodies, and the fire engine and the buses already fitted. Bicycles, motorcycle, dirt bike and scooter have rows of their own kind (`physics/bikes.py`); `physics/test_shape.py` compares those too.
 
 ## Into the game
-`fleet.py <game folder> [out] [ready/out]` packs the twelve kinds of street car into `Assets/StreamingAssets/Cars18`: `fleet.bytes` (shapes, three levels each, and what the game must know about each car) and `sheet.bytes` (the shared texture). A car that is in `ready/out` is taken from there, else from `out`.
+`fleet.py <game folder> [out] [ready/out]` packs the thirteen kinds of street car (twelve ready-made, and the white sedan, which `white.py` takes from `town/phone/acura` without badges and lettering) into `Assets/StreamingAssets/Cars18`: `fleet.bytes` (shapes, three levels each, and what the game must know about each car) and `sheet.bytes` (the shared texture). A car that is in `ready/out` is taken from there, else from `out`.
 
 ### Ready-made cars
 

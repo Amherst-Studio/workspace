@@ -124,6 +124,12 @@ Numbers in brackets with ~ are my estimates from vehicles of the same class, bec
 | muscle | 80-0 mph, ft | 272 | 267 | yes | 28 |
 | muscle | turning circle, ft | 42.0 | 42.0 | yes | 27 |
 | muscle | skidpad, g | (~0.74) | 0.74 | yes | estimate |
+| sedan3 | 0-60 mph, s | 7.5 | 7.49 | yes | 29 |
+| sedan3 | 0-100 mph, s | (~19.5) | 19.5 | yes | estimate |
+| sedan3 | top speed, mph | (~140) | 140.1 | yes | estimate |
+| sedan3 | 70-0 mph, ft | (~185) | 184 | yes | estimate |
+| sedan3 | turning circle, ft | 36.8 | 36.8 | yes | 30 |
+| sedan3 | skidpad, g | (~0.8) | 0.8 | yes | estimate |
 
 Also tested for each: 40-0 mph in the wet, 30-0 on grass, full steering one way and the other at 30, 50 and 70 mph (no more than two wheels off the ground, straight again within half a second of letting go), a 12 cm kerb at 18 mph, full throttle in a tight bend (slide under 20 degrees, the pickup under 35), a handbrake turn, and standing on a 12 % hill (no creep). All pass. As with today's cars, a vehicle let go while already rolling downhill faster than 0.5 m/s keeps rolling.
 
@@ -198,3 +204,5 @@ No outside code was used. The tyre curve is the published "magic formula" shape 
 26. [Car Life's top speed of 1970, after SlashGear](https://www.slashgear.com/1935736/top-speed-1970-chevrolet-chevelle-ss)
 27. [1970 Chevelle SS 454, auto-data](https://www.auto-data.net/en/chevrolet-chevelle-ii-sport-coupe-facelift-1970-ss-454-7.4-turbo-jet-v8-365hp-57554): weight and turning circle
 28. [FastestLaps on the same car](https://fastestlaps.com/models/chevrolet-chevelle-ss-454-1970) (80 to 0 mph; seen in search results only)
+29. [Autoblog on the 2001 Acura TL](https://www.autoblog.com/es-us/buy/2001-Acura-TL/review/): under 7.5 s
+30. [Honda's specifications of the 2001 3.2 TL](https://hondanews.com/en-US/releases/release-2ea5ea0680040267aa1e6d004c34c89f-2001-acura-3-2-tl-specifications): weight 3,483 lb, 62/38 front to rear, turning circle 36.8 ft

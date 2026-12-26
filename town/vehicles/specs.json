@@ -10768,6 +10768,188 @@
     "development": 6.7,
     "gears": []
    }
+  },
+  "sedan3": {
+   "physics": {
+    "mass": 1659.85,
+    "com": [
+     0,
+     0.53,
+     0.3294
+    ],
+    "inertia": [
+     2693.69,
+     2896.44,
+     590.854
+    ],
+    "damping": 0.0,
+    "spin_damping": 0.2,
+    "drag": 0.458383,
+    "spring": [
+     39815.1,
+     29912.1
+    ],
+    "damper": [
+     4526.26,
+     3071.39
+    ],
+    "rest": [
+     0.9,
+     0.9
+    ],
+    "travel": [
+     0.251979,
+     0.226033
+    ],
+    "strut_height": 0.21,
+    "bar": [
+     6836.27,
+     4299.87
+    ],
+    "wheel_mass": [
+     24,
+     24
+    ],
+    "axle_inertia": [
+     0.900666,
+     0.0
+    ],
+    "drive": [
+     2,
+     0
+    ],
+    "brake_share": [
+     1.25,
+     0.85
+    ],
+    "hand": [
+     0,
+     1750.94
+    ],
+    "steer_axles": [
+     1,
+     0
+    ],
+    "torque": 527.826,
+    "reverse_torque": 237.522,
+    "fade": 1000000.0,
+    "reverse_fade": 8.0,
+    "throttle_rate": 5.4,
+    "brake": 1974.74,
+    "hand_all": 322.078,
+    "hold": 1180.95,
+    "analog_brake": true,
+    "rack": [
+     5.2,
+     2.1,
+     6.55,
+     1.44,
+     3.92
+    ],
+    "steer_gain": 9.0,
+    "steer_soft": 26.3812,
+    "steer_extra": 1.2,
+    "steer_min": 1.4,
+    "steer_max": 34.6996,
+    "counter": 0.6,
+    "catch": 1.3,
+    "spin": 4.5,
+    "grip_x": 0.880151,
+    "grip_y": [
+     1.09397,
+     1.15007
+    ],
+    "load_fall": 0.12,
+    "load_ref": [
+     5047.78,
+     3093.8
+    ],
+    "load_max": 20191.1,
+    "peak_x": 0.11,
+    "peak_y": 0.14,
+    "shape": 1.42,
+    "relax_x": 0.0988167,
+    "relax_y": 0.2156,
+    "rest_damping": 8911.97,
+    "rest_load": 1701.59,
+    "lat_height": 0.03,
+    "traction": [
+     0.14,
+     0.17
+    ],
+    "traction_control": true,
+    "abs": 0.14,
+    "shift_gap": 1.505,
+    "coast": [
+     57.9741,
+     187.879
+    ],
+    "governor": 0,
+    "power": 116893.0,
+    "stability": 0,
+    "sockets": [
+     [
+      0.7775,
+      0.4234,
+      1.3725
+     ],
+     [
+      -0.7775,
+      0.4234,
+      1.3725
+     ],
+     [
+      0.7675,
+      0.4234,
+      -1.3725
+     ],
+     [
+      -0.7675,
+      0.4234,
+      -1.3725
+     ]
+    ],
+    "radius": [
+     0.3234,
+     0.3234
+    ],
+    "idle": 700,
+    "redline": 6600,
+    "cruise_up": 2200,
+    "shift_cut": 0.195,
+    "peak": 1.08,
+    "peak_at": 0.65,
+    "fall": 0.5,
+    "launch": 0.82,
+    "gears": [
+     37,
+     61,
+     92,
+     127,
+     165
+    ],
+    "reverse_top": 9.0
+   },
+   "shape": {
+    "triangles": [
+     43083,
+     5749,
+     690
+    ],
+    "length": 4.89,
+    "width": 1.795,
+    "height": 1.365,
+    "wheelbase": 2.745,
+    "track": 1.545,
+    "wheel_radius": 0.3234,
+    "tyre_width": 0.215,
+    "seats": 5,
+    "seat_height": 0.5,
+    "ground_clearance": 0.1587,
+    "front_axle_y": 1.3725,
+    "rear_axle_y": -1.3725,
+    "source": "town/phone/acura/acura.json, packed by white.py"
+   }
   }
  }
 }

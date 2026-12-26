@@ -8,9 +8,9 @@ Game space: x right, y up, z ahead; the middle of the body's length at z = 0. In
 import sys, os, json, struct
 import numpy as np
 D = os.path.dirname(os.path.abspath(__file__))
-CARS = ['sedan', 'wagon', 'hatchback', 'pickup', 'muscle', 'suv', 'van', 'taxi', 'police', 'sedan2', 'ambulance', 'boxtruck']                                        # the order is the game's body number: Cars18.cs
+CARS = ['sedan', 'wagon', 'hatchback', 'pickup', 'muscle', 'suv', 'van', 'taxi', 'police', 'sedan2', 'ambulance', 'boxtruck', 'sedan3']                                        # the order is the game's body number: Cars18.cs
 CONTRAST = {'muscle', 'van'}                                                                                                     # second colour stands out from the paint; elsewhere it is the paint
-OWN = {'taxi', 'police', 'ambulance'}; COAT = dict(taxi='#d99a00', police='#0e0e10', ambulance='#d3d3d3')                                                                                                         # painted as the model says, not in the town's colours
+OWN = {'taxi', 'police', 'ambulance', 'sedan3'}; COAT = dict(taxi='#d99a00', police='#0e0e10', ambulance='#d3d3d3')                                                                                                         # painted as the model says, not in the town's colours
 PAINTS = ['#ede9de', '#1d3c3d', '#365a80', '#98968f', '#171c22', '#76272a', '#b1b3b2', '#2a3446', '#51565c', '#eee9de', '#773636', '#353c44']
 SURFACE = dict(carpaint=(.42, 1., .87), paint=(0., 1., .55), chrome=(.96, 1., .92), metal=(.72, .95, .68), plastic=(0., .9, .42), rubber=(0., .85, .28), fabric=(0., .8, .14), lamp=(.1, 1., .9), glass=(0., 1., .9))
 DEEP = {'#1c1d1f': (0., .12, .04), '#1f2022': (0., .12, .04)}                                                                     # wheel arches and underside: no sky in there, so nothing to shine with
@@ -29,6 +29,7 @@ def pack(P, N, uv, trim=0):
     V = np.zeros(len(first), dtype=[('p', '<u2', 3), ('n', '<i2', 2), ('t', '<u2', 2)]); V['p'] = q[first]; V['n'] = octa(n[first]); V['t'] = u[first]
     return struct.pack('<iii6f', len(first), len(ids) - trim * 3, trim * 3, *lo, *s) + V.tobytes() + ids.astype('<u2').tobytes(), len(first)
 def load(path):
+    if path.endswith('/sedan3.npz'): import white; return white.car()[:2]                                                            # made from town/phone/acura
     z = np.load(path, allow_pickle=False); m = json.loads(str(z['meta'])); return z, m
 def ready(name, folder):
     """A ready-made car -> its entry for the game and three levels of shell, glass and wheel."""
