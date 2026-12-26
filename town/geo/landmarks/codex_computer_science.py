@@ -10,13 +10,59 @@ import math
 import os
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
-from old_campus_common import Mesh, W, bx, face, flat_roof, lamp, plant, q, turned, uv, wall
+from old_campus_common import Mesh, W, bikes, bx, face, flat_roof, lamp, plant, q, turned, uv, wall
 
 NAME = 'codex_computer_science'
 IDS = ['toa-3556']
 SILVER = '#d3d8df'
-BLUE = '#53839c'
-FRAME = '#98aab5'
+BLUE = '#5094ae'
+FRAME = '#88b3c3'
+
+
+def court_entry(f, x, lod):
+    """Pair of aluminum leaves between fixed lights. Depth measured from panel face."""
+    if lod:
+        return
+    bx(f,x-2.63,x+2.63,0,.76,-.4,.055,'#aaa8a2','concrete')
+    bx(f,x-1.08,x+1.08,-.16,.12,.06,.09,'#8c9495','metal')
+    for a in (-2.53,-1.16,-1.02,-.055,.915,1.10,2.46):
+        bx(f,x+a,x+a+.085,-.15,-.018,.098,2.865,FRAME,'metal_panel')
+    for lo,hi in ((.09,.205),(2.09,2.19),(2.79,2.89)):
+        bx(f,x-2.54,x+2.54,-.16,-.012,lo,hi,FRAME,'metal_panel')
+    for s in (-1,1):
+        c = x+s*.52
+        bx(f,c-.435,c+.435,-.155,-.05,.21,.31,FRAME,'metal_panel')
+        h = x+s*.126
+        for z in (.94,1.29):
+            bx(f,h-.022,h+.022,-.149,.058,z,z+.035,'#919da2','metal')
+        f.tube((h,-.058,.944),(h,-.058,1.32),.021,n=8,slot='metal',color='#dde0df')
+        bx(f,c-.24,c+.24,-.04,.032,2.015,2.11,'#59676c','metal')
+        f.tube((c,-.038,2.07),(c+s*.31,-.079,2.178),.019,n=6,slot='metal',color=FRAME)
+        a = x+s*1.81
+        bx(f,a-.62,a+.62,-.15,-.042,1,1.05,FRAME,'metal_panel')
+        a = x+s*.7
+        bx(f,a-.187,a+.187,0,.111,3.4,3.73,'#827c70','metal')
+        bx(f,a-.126,a+.126,.11,.156,3.47,3.66,'#e5d9bb','lit_glass')
+        bx(f,a-.16,a+.16,.11,.22,3.66,3.7,'#665e55','metal')
+    bx(f,x+1.18,x+1.3,-.135,.018,1.09,1.36,'#303537','metal')
+    q(f,x+1.2,x+1.28,1.29,1.315,.022,'#72ab97','lit_glass')
+
+
+def panel_joints(f,L,ops):
+    for o in ops:
+        if o['z0'] != 1:
+            continue
+        a,b = o['x0'],o['x1']
+        bx(f,a,b,-.16,.058,.928,.99,FRAME,'metal_panel')
+        bx(f,a,b,-.151,-.05,2.27,2.33,FRAME,'metal_panel')
+        for j in range(1,o['bars'][0]+1):
+            x = a+(b-a)*j/(o['bars'][0]+1)
+            bx(f,x-.031,x+.031,-.145,-.04,1.012,2.85,FRAME,'metal_panel')
+    for z in (2.975,4.38):
+        q(f,0,L,z,z+.019,.009,'#78858d','metal_panel')
+    for i in range(1,round(L/1.43)):
+        x = L*i/round(L/1.43)
+        q(f,x,x+.018,2.9,5.03,.015,'#7a858d','metal_panel')
 
 
 def draw(m, b, lod, pieces):
@@ -43,7 +89,11 @@ def draw(m, b, lod, pieces):
 
             if core:
                 x = L/2
-                entry(x, 5.1)
+                ops.append(W(x,5.1,.06,2.89,depth=.17,head=None,sill=False,
+                             bars=(0,0),frame=FRAME,glass='#23323b'))
+                court_entry(f,x,lod)
+                if i == 11 and not lod:
+                    bikes(f,x-7.85,6,1.25,.02)
                 for z in (5.65, 9.85):
                     for a in (0, x+3.15):
                         ribbon(a+.08, a+x-3.23, z, 1.28, 16)
@@ -70,6 +120,8 @@ def draw(m, b, lod, pieces):
                     ribbon(4, L-4, z, 1.5, 22)
             color = BLUE if cap and i != 14 else SILVER
             wall(f, L, -1.2, 5.16, color, [o for o in ops if o['z0'] < 5], lod, 'metal_panel')
+            if not lod:
+                panel_joints(f,L,ops)
             top = Mesh()
             wall(top, L, 5.16, 13.97, color, [o for o in ops if o['z0'] > 5], lod, 'metal_panel')
             if core:
@@ -106,10 +158,10 @@ def draw(m, b, lod, pieces):
                     if -6 < x < 8 and -5 < y < 4 or 11 < x < 22 and -5 < y < 0:
                         continue
                     if not lod:
-                        m.box(x, x+1.92, y, y+1.91, 13.59, 13.76, 'metal_panel', '#45535c', 'd')
+                        m.box(x, x+1.92, y, y+1.91, 13.59, 13.76, 'metal_panel', '#76896e', 'd')
                     else:
                         m.poly([(x,y,13.86), (x+1.92,y,13.86), (x+1.92,y+1.91,13.86),
-                                (x,y+1.91,13.86)], 'metal_panel', '#45535c')
+                                (x,y+1.91,13.86)], 'metal_panel', '#76896e')
     for u in (2, 4.3, 6.6):
         for v in (-1.55, 1.55):
             plant(m, u, v, 13.58, 1.8, 2.3, 1.26, lod)
