@@ -10,13 +10,14 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cloud_survey_08_common import angled, assemble
+from cloud_survey_11_common import dress_house, finish_eaves
 
 NAME = "cloud_survey_11_toa_385"
 IDS = ["toa-385"]
 ANGLE = 41.9
 ROOF = "#687d71"
-WALL = "#b0afa0"
-TRIM = "#d3d0bd"
+WALL = "#e4d1a8"
+TRIM = "#f8edd4"
 
 
 def build(record, lod, mesh, pieces):
@@ -27,8 +28,12 @@ def build(record, lod, mesh, pieces):
         angled(((15.65, 25.45, -10.13, -1.51), [(0.06, 0.5228, 8.4223), (0.06, -0.7081, 1.4921)], "roof_seam", '#6d8178'), ANGLE),
     ]
     openings = {
-        0: ((3.1,1.23,.54,1.10,False),(8.1,1.22,.55,1.10,False),
-            (13.5,.94,.02,2.1,True)),
+        0: ((2.88, 1.03, 0.7, 1.36, False),
+            (5.48, 1.03, 0.7, 1.36, False),
+            (8.34, 1.03, 0.7, 1.36, False),
+            (10.78, 1.03, 0.7, 1.36, False),
+            (15.2, 1.03, 0.7, 1.36, False),
+            (13.32, 1.06, 0.02, 2.1, True)),
         2: ((3.7,1.13,.67,1.12,False),(8.3,1.25,.67,1.10,False),
             (13.4,.94,.02,2.1,True)),
         4: ((3.4,1.17,.65,1.11,False),(6.95,1.20,.65,1.10,False)),
@@ -37,14 +42,29 @@ def build(record, lod, mesh, pieces):
             (13.3,.96,.02,2.1,True)),
         8: ((2.1,1.24,.61,1.1,False),(4.55,1.21,.61,1.1,False)),
         9: ((4.0,.96,.02,2.1,True),(7.0,1.22,.52,1.1,False)),
-        10: ((3.1,1.21,.51,1.1,False),(8.0,.98,.01,2.1,True),
-             (12.35,1.21,.51,1.1,False),(16.1,1.29,.51,1.1,False)),
-        11: ((2.5,1.2,.52,1.10,False),(6.5,1.16,.52,1.10,False),
-             (10.1,1.23,.52,1.10,False)),
+        10: ((2.08, 1.03, 0.7, 1.36, False),
+            (5.29, 1.03, 0.7, 1.36, False),
+            (10.85, 1.03, 0.7, 1.36, False),
+            (14.0, 1.03, 0.7, 1.36, False),
+            (16.78, 1.03, 0.7, 1.36, False),
+            (8.0, 1.06, 0.02, 2.1, True)),
+        11: ((2.15, 1.03, 0.7, 1.36, False),
+            (4.71, 1.03, 0.7, 1.36, False),
+            (7.21, 1.03, 0.7, 1.36, False),
+            (9.71, 1.03, 0.7, 1.36, False),
+            (11.55, 1.03, 0.7, 1.36, False)),
     }
     def facade(index, length):
         return -.75, openings.get(index, ())
     assemble(mesh, record["ring"], lod, roofs, facade, WALL, TRIM)
+    upper = {
+        10: ((5.3, 0.91, 3.12, 1.26), (8.0, 0.89, 3.13, 1.26), (10.85, 0.91, 3.12, 1.26), (14.0, 0.91, 3.12, 1.26)),
+        11: ((5.1, 0.88, 3.06, 1.33), (7.56, 0.88, 3.06, 1.33)),
+        0: ((5.48, 0.9, 3.08, 1.31), (10.78, 0.9, 3.08, 1.31))
+    }
+    dress_house(mesh, record["ring"], roofs, lod, openings, upper, TRIM,
+                (10, 8, 0.02), '#4a695a', hood='porch', footing=-0.75)
+    finish_eaves(mesh, record["ring"], roofs, TRIM)
 
     # Gable cladding above the lower roofs at both service-wing returns.
     from math import cos, radians, sin

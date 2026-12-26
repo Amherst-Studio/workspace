@@ -13,7 +13,7 @@ from old_campus_common import W, bx, face, lamp, turned, wall
 
 NAME = "cloud_survey_11_toa_357"
 IDS = ["toa-357"]
-SIDING, TRIM, ROOF = "#b5b2a6", "#ddd9cd", "#949596"
+SIDING, TRIM, ROOF = "#93a8ac", "#f0e9d7", "#949596"
 
 
 def facade(mesh, a, b, za, zb, lod, openings=(), grade=-0.85):
@@ -31,12 +31,22 @@ def facade(mesh, a, b, za, zb, lod, openings=(), grade=-0.85):
                     bx(f, x0-.14, x1+.14, 0, .35, z-.22, z, "#98988e", "concrete")
                     if x1 + .30 < length:
                         lamp(f, x1+.25, z+2.23)
+                    if x1-x0 < 1.45 and z+2.50 < top:
+                        bx(f,x0-.23,x1+.23,0,.51,z+2.33,z+2.47,TRIM,"wood")
+                        bx(f,x0-.16,x0-.05,0,.22,z+2.09,z+2.37,TRIM,"wood")
+                        bx(f,x1+.05,x1+.16,0,.22,z+2.09,z+2.37,TRIM,"wood")
+                else:
+                    x0,x1,z0,z1 = (opening[k] for k in ("x0","x1","z0","z1"))
+                    bx(f,x0-.09,x0+.03,0,.075,z0,z1+.10,TRIM,"wood")
+                    bx(f,x1-.03,x1+.09,0,.075,z0,z1+.10,TRIM,"wood")
+                    bx(f,x0+.03,x1-.03,0,.078,z1-.025,z1+.10,TRIM,"wood")
+                    bx(f,x0-.12,x1+.12,0,.115,z0-.075,z0+.015,TRIM,"wood")
     face(mesh, a, b, draw)
 
 
 def window(x, width=1.2, bottom=.42):
-    return W(x, width, bottom, bottom+1.1, frame=TRIM, depth=.13,
-             bars=(0, 1), head=None, glass="#515e5d")
+    return W(x, width, bottom, bottom+1.32, frame=TRIM, depth=.13,
+             bars=(0, 1), head=None, sill=False, glass="#4e626b")
 
 
 def door(x, bottom, width=.96):
@@ -60,6 +70,24 @@ def gable(mesh, lod, limits, ridge, eaves, openings, panels=()):
 
     plane(x0, ridge_x, y0, y1, 0, "roof_asphalt", ROOF)
     plane(ridge_x, x1, y0, y1, 0, "roof_asphalt", ROOF)
+    # These long eaves project beyond the split-level walls. The gable ends
+    # and wing joins retain their existing edges.
+    for x,sign,eave in ((x0,-1,left),(x1,1,right)):
+        outside = x+sign*.31
+        roof_edge = eave-(peak-eave)*.31/abs(x-ridge_x)
+        band = [(x,y0,eave),(outside,y0,roof_edge),
+                (outside,y1,roof_edge),(x,y1,eave)]
+        mesh.poly(band[::sign], "roof_asphalt", ROOF)
+        fascia = [(outside,y0,roof_edge-.13),(outside,y1,roof_edge-.13),
+                  (outside,y1,roof_edge),(outside,y0,roof_edge)]
+        mesh.poly(fascia[::sign],"wood",TRIM)
+        mesh.poly([(p[0],p[1],p[2]-.13) for p in band[::-sign]],"wood",TRIM)
+        near = [(x,y0,eave),(x,y0,eave-.13),
+                (outside,y0,roof_edge-.13),(outside,y0,roof_edge)]
+        far = [(x,y1,eave),(outside,y1,roof_edge),
+               (outside,y1,roof_edge-.13),(x,y1,eave-.13)]
+        mesh.poly(near[::sign], "wood", TRIM)
+        mesh.poly(far[::sign], "wood", TRIM)
     for side, a, b, top in (("east", (x1,y0), (x1,y1), right),
                              ("west", (x0,y1), (x0,y0), left)):
         facade(mesh, a, b, top, top, lod, openings.get(side, ()))
@@ -87,7 +115,8 @@ def gable(mesh, lod, limits, ridge, eaves, openings, panels=()):
 
 def draw(mesh, record, lod, pieces):
     gable(mesh, lod, (-1.05,10.82,4.56,12.08), (5.0,4.27), (2.12,2.17),
-          {"north": (door(4.0,-.97,2.65),window(8.7,1.2,-.15)),
+          {"north": (window(1.20,1.02,-.11),door(4.0,-.97,2.65),
+                     window(7.3,1.12,-.12),window(9.43,1.08,-.12)),
            "east": (window(4.1,1.25,.12),),
            "west": (door(4.8,-.65),)})
     gable(mesh, lod, (.31,9.55,-7.49,4.56), (4.90,7.18), (5.24,5.19),
@@ -111,7 +140,8 @@ def draw(mesh, record, lod, pieces):
     facade(mesh,(x0,y0),(.31,y0),west_height(y0),west_height(y0),lod,
            (window(3.3,1.65),window(8.0,1.55),window(12.2,1.25)))
     facade(mesh,(x1,y1),(x0,y1),west_height(y1),west_height(y1),lod,
-           (door(7.8,-.65),window(10.5,1.25),window(14.4,1.65)))
+           (window(1.52,1.12,.47),window(4.07,1.12,.47),door(7.8,-.65),
+            window(10.5,1.18,.47),window(12.34,.95,.47)))
     # The neck continues both planes only as far as the recessed return.
     return_y = 1.96
     for a,b in ((y0,ridge_y),(ridge_y,return_y)):
