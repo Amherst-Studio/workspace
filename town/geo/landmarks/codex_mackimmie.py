@@ -15,7 +15,7 @@ from old_campus_common import face, q, bx, lamp, louvre, plant
 
 NAME = 'codex_mackimmie'
 IDS = ['toa-10470']
-STONE = '#c5c3ba'
+STONE = '#c9c6c0'
 FRAME = '#382f2b'
 GLASS = ('#293239', '#39434a', '#30383e', '#42494b')
 
@@ -62,7 +62,7 @@ def elevation(f, length, top, base, brick, lod, entrance, passage):
     if start:
         bx(f, 0, start, -6.8, 0, base-.22, base, STONE, 'concrete', 'lru')
         bx(f, start, start+.2, -6.8, 0, -1.3, base-.24, STONE, 'concrete', 'rf')
-    q(f, start, length, -1.3, base, 0, '#c7c2ba', 'block')
+    q(f, start, length, -1.3, base, 0, '#cac6bf', 'block')
     for row in range(round((top - base) / 2.92)):
         z = top - 2.92 * (row + 1)
         sill, head = z + .81, z + 2.21
@@ -182,7 +182,7 @@ def build(b, lod, m, pieces):
     for x,y,w,l,h in [(1.32,98.2,8.85,6.18,16.46),(1.3,47.9,8.88,6.1,14.93),
             (-17.8,26.75,8.8,6.05,14.9),(-7.23,-9.85,6.1,9.05,13.87),
             (17.87,-20.42,8.9,6,14.94),(17.88,-82.2,8.9,6.16,16.47)]:
-        g.box(x-w/2,x+w/2,y-l/2,y+l/2,-1.32,h,'concrete','#bbb2aa','d')
+        g.box(x-w/2,x+w/2,y-l/2,y+l/2,-1.32,h,'concrete','#bcb8af','d')
         if not lod:
             g.box(x-w/2-.05,x+w/2+.05,y-l/2-.05,y+l/2+.05,h-.15,h+.03,'metal','#766e61')
             for z in (3.1,6.02,8.94,11.86):
