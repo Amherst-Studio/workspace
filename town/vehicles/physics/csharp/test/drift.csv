@@ -13,8 +13,8 @@ suv,0,0.0072
 suv,1,0.0697
 muscle,0,0.0107
 muscle,1,0.1562
-pickup,0,0.2236
-pickup,1,0.0031
+pickup,0,0.0375
+pickup,1,0.0023
 van,0,0.1001
 van,1,0.0019
 taxi,0,0.0274

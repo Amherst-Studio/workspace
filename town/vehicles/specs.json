@@ -3143,8 +3143,8 @@
      1,
      0
     ],
-    "torque": 2331.72,
-    "reverse_torque": 1049.27,
+    "torque": 1014.43,
+    "reverse_torque": 456.494,
     "fade": 1000000.0,
     "reverse_fade": 8.0,
     "throttle_rate": 5.4,

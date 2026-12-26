@@ -60,8 +60,8 @@ Numbers in brackets with ~ are my estimates from vehicles of the same class, bec
 | suv | 70-0 mph, ft | (~175) | 175 | yes | estimate |
 | suv | turning circle, ft | 37.4 | 37.4 | yes | 7 |
 | suv | skidpad, g | (~0.82) | 0.82 | yes | estimate |
-| pickup | 0-60 mph, s | 5.9 | 6.15 | yes | 8 |
-| pickup | 0-100 mph, s | 14.8 | 14.8 | yes | 8 |
+| pickup | 0-60 mph, s | 5.9 | 6.19 | yes | 8 |
+| pickup | 0-100 mph, s | 14.8 | 14.83 | yes | 8 |
 | pickup | top speed, mph | 103 | 103.1 | yes | 8 |
 | pickup | 70-0 mph, ft | 167 | 167 | yes | 8 |
 | pickup | turning circle, ft | 47.8 | 47.8 | yes | 9 |
