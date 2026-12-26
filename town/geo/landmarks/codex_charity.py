@@ -4,7 +4,8 @@ FOUND  Salvation Army label on the project map. Dark roof with east entrance
 projection and north parking in 2025
 https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer
 INFERRED  Entry on edge 10 facing the walk. Edge 11 addresses the lot.
-MADE UP  All facades, door positions, sign treatment and service fittings.
+FOUND  Loc8NearMe Hadley gallery shows white block, blue sign and red fascia.
+MADE UP  North and west, door positions, sign dimensions and service fittings.
 """
 import math
 import os
@@ -18,8 +19,8 @@ NAME = 'codex_charity'
 IDS = ['ma-112705_900956']
 from letters import sign
 
-BUFF = '#baaa92'
-OXIDE = '#98383b'
+BUFF = '#eeeae0'
+OXIDE = '#d81c23'
 TRIM = '#494a47'
 
 
@@ -33,27 +34,35 @@ def draw(m, b, lod, pieces):
             ops = []
             if i == 10:
                 ops = [W(c, 2.14, .12, 2.22, door=True, leaf=TRIM),
-                       W(c, 2.14, 2.36, 3.24, bars=(1, 0), head=None, sill=False)]
+                       W(c, 2.14, 2.36, 2.7, bars=(1, 0), head=None, sill=False)]
                 for dx in (-2.53, 2.53):
-                    ops.append(W(c+dx, 2.38, .38, 3.24, bars=(1, 1), frame=TRIM, head=None))
-            if i == 11:
-                for k, x in enumerate(bays(length, 9, .6)):
-                    if k < 5:
-                        ops.append(W(x, 4.62, .54, 3.26, bars=(3, 1), frame=TRIM, head=None))
-                    elif k == 7:
-                        ops.append(W(x, 1.9, .12, 2.22, door=True, leaf=TRIM))
+                    ops.append(W(c+dx, 2.38, .77, 2.7, bars=(1, 1), frame=TRIM, head=None))
+            if i == 7:
+                ops = [W(6, 1, .03, 2.4, door=True, leaf=TRIM),
+                       W(length-7.6, 1.1, .05, 2.7, door=True, leaf=TRIM),
+                       W(length-3.64, 6.64, .77, 2.7, bars=(5, 0),
+                         head=None, frame=TRIM)]
             if i == 8:
-                ops = [W(length-3.4-k*4.1, 3.65, .62, 3.28, bars=(2, 1),
-                         frame=TRIM, head=None) for k in range(4)]
-            if i in (4, 7):
+                ops = [W(2.55, 4, .77, 2.7, bars=(3, 0), frame=TRIM, head=None),
+                       W(length-8, 15, .77, 2.7, bars=(12, 0), frame=TRIM, head=None)]
+            if i == 4:
                 ops = [W(4.4, 1.09, .12, 2.22, door=True, leaf=TRIM)]
             wall(f, length, -1.2, 5.53, shade(BUFF, .96+.02*(i%4)), ops, lod, 'block')
-            if i in (7, 11):
-                x = c if i == 7 else 13.8
-                bx(f, x-9.4, x+9.4, 0, .18, 3.64, 5.29, '#d5cbbb', 'paint')
-                sign(f, 'SALVATION ARMY', x, -.2, 3.94, 1.03, color=OXIDE, lod=lod)
+            if i in (7, 8, 10, 11):
+                bx(f, 0, length, 0, .06, 3.27, 5.44, '#f4efe4', 'paint')
+                bx(f, 0, length, 0, .31, 2.73, 3.28, OXIDE, 'metal_panel')
+            if i in (7, 10):
+                x = length*.6 if i == 7 else c+.5
+                scale = .94 if i == 7 else .77
+                label = 'THRIFT STORE' if i == 7 else 'STORE'
+                w = sign(f, label, x, -.08, 4, scale, color='#173576', lod=lod)
+                if i == 7:
+                    sign(f, '& Donation Center', x, -.08, 3.43, .32, color=TRIM, lod=lod)
+                shield = x-w/2-.84
+                f.poly([(shield+dx, -.16, 4.43+z) for dx, z in
+                        [(0, -.73), (.51, -.43), (.6, .53), (0, .42),
+                         (-.6, .53), (-.51, -.43)]], 'paint', OXIDE)
             if i == 10:
-                bx(f, 0, length, 0, 1.38, 3.42, 3.66, OXIDE, 'metal_panel')
                 bx(f, .12, length-.12, 0, 2.3, -.47, .12, '#a29d93', 'concrete')
             if i == 4:
                 bx(f, 9, 13, 0, .15, .1, 3.76, TRIM, 'metal')
@@ -67,14 +76,10 @@ def draw(m, b, lod, pieces):
             if i in (4, 7, 8, 11):
                 downpipe(f, .31, 5.04)
                 for t in bays(length, round(length/7)):
-                    if i in (4, 8) or (i == 7 and t < 6):
-                        lamp(f, t, 3.91 if i in (4, 8) else 3.18)
-            if i == 11:
-                bx(f, 37, 47, 0, 2.1, 2.87, 3.11, TRIM, 'metal_panel')
-                for t in (37.4, 46.6):
-                    bx(f, t-.11, t+.11, 1.59, 1.81, -.42, 2.87, TRIM, 'metal', 'du')
+                    if i == 4:
+                        lamp(f, t, 3.91)
         face(m, a, plan[(i-1) % len(plan)], panel)
-    cornice(m, plan, 5.34, 5.54, .1, TRIM, 'metal')
+    cornice(m, plan, 5.44, 5.54, .1, OXIDE, 'metal')
     # Shallow crossfall to the west, with a second drainage plane on the south.
     from old_campus_common import offset
     inner = offset(plan, -.24)
