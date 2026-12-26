@@ -140,8 +140,9 @@ def house(m, ring, sections, grades, openings, colors, lod):
                     continue
                 xy = [line.interpolate(s).coords[0] for s in (lo, hi)]
                 x, y = xy
-                pts = [(*x, height(other,x)), (*y, height(other,y)),
-                       (*y, height(plane,y)), (*x, height(plane,x))]
+                top_x, top_y = height(plane, x), height(plane, y)
+                pts = [(*x, min(height(other, x), top_x)),
+                       (*y, min(height(other, y), top_y)), (*y, top_y), (*x, top_x)]
                 if dist(pts[0], pts[-1]) < 1e-5:
                     pts.pop()
                 if dist(pts[1], pts[2]) < 1e-5:
