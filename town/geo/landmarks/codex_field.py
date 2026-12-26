@@ -13,8 +13,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from codex_care import street_wall
 from old_campus_common import (W, bays, bx, cornice, downpipe, face, flat_roof,
-                               lamp, louvre, plant, q, shade, turned, uv, wall)
+                               lamp, louvre, plant, q, shade, turned, uv)
 
 NAME = 'codex_field'
 IDS = ['ma-112183_899469']
@@ -48,6 +49,14 @@ def draw(m, b, lod, pieces):
                     bx(f, x-2.28, x+2.28, 0, .13, .06, 3.69, TRIM, 'metal')
                     q(f, x-2.12, x+2.12, .1, 3.55, .15, '#857e72', 'metal_panel')
                     if not lod:
+                        for dx in (-2.19, 2.19):
+                            bx(f, x+dx-.062, x+dx+.062, .13, .247, .03, 3.62, TRIM, 'metal')
+                        bx(f, x-2.12, x+2.12, .15, .22, .015, .113, '#363536', 'metal_panel')
+                        for dx in (-1.5, 1.5):
+                            for end in (-.14, .14):
+                                t = x+dx+end
+                                bx(f, t-.025, t+.025, .15, .24, .53, .57, TRIM, 'metal')
+                            bx(f, x+dx-.16, x+dx+.16, .24, .27, .525, .575, TRIM, 'metal')
                         for j in range(1, 10):
                             q(f, x-2.12, x+2.12, .1+.34*j, .13+.34*j, .17, TRIM, 'metal')
                 elif kind in ('long', 'west') and k % 3 != 1:
@@ -57,7 +66,7 @@ def draw(m, b, lod, pieces):
                     t = length*k/count
                     bx(f, t-.084, t+.084, 0, .14, -.58, 3.91, '#847567', 'metal_panel')
             top = 4.75 if kind != 'return' else 4.06
-            wall(f, length, -1.2, top, shade(WALL, .97 if kind == 'long' else 1), ops, lod,
+            street_wall(f, length, -1.2, top, shade(WALL, .97 if kind == 'long' else 1), ops, lod,
                  'metal_panel')
             if not lod:
                 bx(f, 0, length, 0, .05, 3.76, 3.88, TRIM, 'metal', 'blr')
@@ -65,7 +74,18 @@ def draw(m, b, lod, pieces):
                     downpipe(f, .28, 4.06)
                 for o in ops:
                     if o.get('door'):
-                        lamp(f, (o['x0']+o['x1'])/2, 2.68)
+                        x = (o['x0']+o['x1'])/2
+                        lamp(f, x, 2.68)
+                        bx(f, x-1.12, x+1.12, 0, 1.34, -.32, .12, '#a69f93', 'concrete', 'bd')
+                        f.extrude([(-1.34, .12), (-2.96, -.01), (-2.96, -.24), (-1.34, -.24)],
+                                  x-1.12, x+1.12, 'concrete', '#a69f93')
+                        for dx in (-.62, .62):
+                            bx(f, x+dx-.055, x+dx+.055, 0, .1, .12, 2.37, TRIM, 'metal_panel')
+                        bx(f, x-.74, x+.74, 0, .21, 2.34, 2.41, TRIM, 'metal')
+                        bx(f, x-.74, x+.74, .21, .24, 2.3, 2.41, '#70645a', 'metal_panel')
+                        if kind == 'west':
+                            for dx in (-.91, .91):
+                                bx(f, x+dx-.05, x+dx+.05, 0, .1, .18, .64, TRIM, 'metal_panel')
         face(m, a, b, panel)
 
     side((x0, y2), (x0, y0), 'west')
@@ -95,6 +115,9 @@ def draw(m, b, lod, pieces):
               (-17.6, 3.1, 3.25)], '#c4b694')
     for y in (-13.45, -8, -2.6, 2.75):
         m.box(-17.36, -17.16, y-.1, y+.1, -.41, 3.16, 'metal', TRIM, 'du')
+        if not lod:
+            m.box(-17.46, -17.06, y-.2, y+.2, -.35, .18, 'concrete', '#a79d8f', 'd')
+            m.box(-17.4, -17.12, y-.14, y+.14, .18, .27, 'metal', TRIM, 'd')
     if not lod:
         m.box(-17.39, -17.13, -13.7, 3, 2.9, 3.14, 'metal', TRIM, 'u')
         m.box(xc-.11, xc+.11, y0-.33, y2+.33, 7.73, 7.87, 'metal', TRIM, 'd')
