@@ -21,7 +21,7 @@ Best to worst, in my eyes: diner, barber, Lookout, bookshop, Jones Library, Anto
 
 ## Mended since the first four
 
-A layer of wear in every room, softer coats and armchairs, clocks that each tell their own time, the note at Antonio's, the look-alike pictures in the library, and a library fire with depth (still standing still).
+A layer of wear in every room, softer coats and armchairs, clocks that differ from room to room, the note at Antonio's, the look-alike pictures in the library, and a library fire with depth (still standing still).
 
 ## Faults I can see
 
