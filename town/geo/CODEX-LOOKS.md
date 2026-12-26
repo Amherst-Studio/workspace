@@ -36,8 +36,24 @@ The first building had brick that was too pink and roofs that were too dark and 
   pictures mislead. When no fair measurement is possible, say so.
 - Put the result in the research file: material, photo used, lightness, hue, ok or not.
 
+## 2c. Detail where the player is: the lowest 4 m and the entrances
+The player walks and drives past, so spend the triangles there. Most first models used 4,000 to 12,000 of the 24,000 allowed near triangles.
+- Do this after the colours are right. The limits stay: 24,000 near, 2,500 far. Use what the building needs, not the whole allowance.
+- Real depth: window and door frames, glass set back, sills, lintels, thresholds, door leaves with handles and closers, mullions that divide the
+  glass as in the photos.
+- What belongs to such a building: steps, ramps, railings, canopy posts and their feet, gutters and downspouts, wall lamps, vents, meters,
+  hydrant connections, loading doors with bumpers and guards, bike racks or benches fixed to the wall, plain-letter signs.
+- The main entrance gets the most care: a player standing 3 m away should see a believable place to walk in.
+- Follow the photos first. Where none shows it, invent plausibly for this kind of building, keep it modest and list it as invented. Vary bays that
+  vary in reality; no scattering of the same piece everywhere.
+- Upper walls and roofs stay as they are unless a photo shows something clearly missing.
+- Choose the right material slot for every surface (brick, block, metal_panel, glass, wood ...). Do not write shaders or change shared materials.
+- Look at `close` pictures of the entrance and of one ordinary stretch of wall at eye height, before and after, and add the entrance one to
+  `town/review/codex-looks/<id>-close.jpg`. Run all checks again, `cloud/neighbours.py` too.
+- In the report add near triangles before and after, and what was added.
+
 ## 3. Files, only these
-`landmarks/codex_<name>.py`, `out/landmarks/<id>.npz`, `out/research/<id>.md`, and four small renders in `town/review/codex-looks/`.
+`landmarks/codex_<name>.py`, `out/landmarks/<id>.npz`, `out/research/<id>.md`, and four or five small renders in `town/review/codex-looks/`.
 The research file has: what it is, source links, a table side / seen in which source / what was seen / invented, how sure you are.
 At the end `town/review/codex-looks/REPORT-<batch>.md`: per building sides proven by pictures (0 to 4), match, triangles, what still looks wrong.
 
