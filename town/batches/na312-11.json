@@ -654,5 +654,128 @@
     "scanYear": 2024,
     "match": 0.99,
     "offsetM": -0.03
+  },
+  {
+    "id": "na312-113",
+    "index": 18164,
+    "anchor": [
+      -5729.5,
+      -5835.0
+    ],
+    "status": "modeled",
+    "reason": "Scan confirms MassGIS 110771_910791. Wall details inferred.",
+    "record": {
+      "id": "na312-113",
+      "town": "sunderland",
+      "origin": [
+        -5730.57,
+        -5836.73
+      ],
+      "ring": [
+        [
+          11.392,
+          15.474
+        ],
+        [
+          10.866,
+          13.368
+        ],
+        [
+          9.342,
+          13.748
+        ],
+        [
+          7.701,
+          7.179
+        ],
+        [
+          9.812,
+          6.653
+        ],
+        [
+          9.288,
+          4.556
+        ],
+        [
+          10.284,
+          4.308
+        ],
+        [
+          9.353,
+          0.58
+        ],
+        [
+          -5.465,
+          4.275
+        ],
+        [
+          -7.008,
+          -1.902
+        ],
+        [
+          -18.493,
+          0.962
+        ],
+        [
+          -21.867,
+          -12.544
+        ],
+        [
+          -10.139,
+          -15.468
+        ],
+        [
+          -7.302,
+          -4.108
+        ],
+        [
+          14.631,
+          -9.578
+        ],
+        [
+          17.579,
+          2.226
+        ],
+        [
+          19.124,
+          1.841
+        ],
+        [
+          21.876,
+          12.859
+        ]
+      ],
+      "holes": [],
+      "area": 522.59,
+      "height": 7.45,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 13,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5729.5,
+          -5835.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.95,
+    "offsetM": -0.07
   }
 ]
