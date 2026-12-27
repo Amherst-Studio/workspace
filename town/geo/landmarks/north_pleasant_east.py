@@ -17,6 +17,8 @@ from mesh import Mesh
 from letters import sign, signband, blade
 
 NAME = 'north_pleasant_east'
+# Fabric datum 0.565 m, paved approach 1.216 m at the lip. Keep the sill clear.
+SEAT = {'toa-9591': .68}
 IDS = ['toa-9591', 'toa-9647', 'toa-9659', 'toa-9689']
 
 GLASS, STONE, DARK, METAL, GALV = '#2b3944', '#b9ae9a', '#2a2a2c', '#565b5f', '#8f969a'
@@ -540,12 +542,12 @@ def win(t, a, b, zb, zt, col, lod, frame='#cfc8b8', bars=False):
             box(t, u - .012, u + .012, .09, .115, zb, zt, 'metal', DARK, '')
 
 
-def steps(t, u, drop, L):
+def steps(t, u, drop, L, run=.27):
     """Concrete landing at a back door with a flight down to the ground, along the wall."""
     if drop < .25:
         return
     n = max(1, math.ceil(drop / .19))
-    rise, run = drop / n, .27
+    rise = drop / n
     sgn = 1 if u + .75 + run * n <= L + .2 else -1
     box(t, u - .75, u + .75, 0, 1.0, -drop - .3, 0, 'concrete', '#85827b')
     for i in range(n - 1):
@@ -558,7 +560,7 @@ def steps(t, u, drop, L):
     t.tube((u + sgn * .72, -.925, .97), (e, -.925, -drop + rise + .97), .028, n=5, slot='metal', color=DARK)
 
 
-def rear(m, lod, p0, p1, H, col, door=True, ducted=True, upper=True, drop=0.0):
+def rear(m, lod, p0, p1, H, col, door=True, ducted=True, upper=True, drop=0.0, run=.27):
     """Service elevation laid over the plain wall from p0 to p1."""
     w = Wall(p0, p1)
     t, L = w.t, w.L
@@ -574,7 +576,7 @@ def rear(m, lod, p0, p1, H, col, door=True, ducted=True, upper=True, drop=0.0):
         quad(t, 0, L, -drop - .3, .22, -.012, 'brick', shade(col, .72))    # base course
         if door and L > 2.2:
             service_door(t, L * .28)
-            steps(t, L * .28, drop, L)
+            steps(t, L * .28, drop, L, run)
         if L > 4:
             meters(t, L * .56)
             louvre(t, L * .82, 2.45)
@@ -672,7 +674,7 @@ def antonios(b, lod, m):
                 u = .1 + .41 * i + .205 * (j % 2)
                 box(t, u, u + .009, 0, .005, z + .009, z + .145, 'brick', '#be8764')
     w.done(m)
-    rear(m, lod, P[1], P[2], H, red, ducted=False, upper=False, drop=1.68)
+    rear(m, lod, P[1], P[2], H, red, ducted=False, upper=False, drop=2.14, run=.21)
     # Raised clusters from the scan. Equipment functions are uncertain.
     rtu(m, -2.1, -.28, 4.09, 1.98, 1.62, 1.37, lod)
     rtu(m, 4.68, 1.25, 3.65, .82, .76, 1.26, lod)
