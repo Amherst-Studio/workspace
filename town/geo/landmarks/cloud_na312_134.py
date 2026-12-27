@@ -22,8 +22,8 @@ def lights(xs, z=.87, w=1.22, h=1.16):
     return [(x,z,w,h,'sash') for x in xs]
 
 
-def door(x):
-    return (x,.04,1.03,2.1,'entry')
+def door(x, sill=.04):
+    return (x,sill,1.03,2.1,'entry')
 
 
 def build(b,lod,m,pieces):
@@ -55,12 +55,14 @@ def build(b,lod,m,pieces):
         return lambda x,y: 7.95-.692*abs(y+.06)
 
     openings = {
+        # Inferred thresholds follow the game slope along the service yard.
         0: [door(4.8)]+lights([1.85,7.2])+lights([1.85,4.55,7.2],3.04),
         2: lights([1.27,3,4.73],.66,1.32,1.35),
-        4: [door(2.4)]+lights([5.3,7.8,10.64]),
-        6: [(x,.03,4.25,3.75,'bay') for x in [4.3,10.4,24.8]]+[door(14.3),door(29.7)]+lights([17,20],1.8,1.6,.97),
-        7: [(5,.03,4.8,4.24,'bay')]+lights([5],5.26,1.4,1.04),
-        8: lights([3,8.4,13,18,23,28],2.2,2,.96)+[door(20.45)],
+        4: [door(2.4,.15)]+lights([5.3,7.8,10.64]),
+        6: [(x,z,4.25,3.75,'bay') for x,z in [(4.3,-.42),(10.4,-.61),(24.8,-.95)]]
+           +[door(14.3,-.73),door(29.7,-.96)]+lights([17,20],1.8,1.6,.97),
+        7: [(5,-.77,4.8,4.24,'bay')]+lights([5],5.26,1.4,1.04),
+        8: lights([3,8.4,13,18,23,28],2.2,2,.96)+[door(20.45,-.60)],
         10: lights([3.3,6.1,9.2,12.85,16,20,23.6,26.6])+lights([21,23.6,26.6],3.03),
         11: lights([2.2,5.64])+lights([2.2,5.64],3.41)+lights([3.94],5.38,.82,.99)}
 
@@ -132,7 +134,7 @@ def facade(m, ring, edge, profile, openings, lod, color):
         wall.poly([(x, depth, z) for x,z in points], slot, tint)
 
     # Cut through the siding at each reveal and return the jambs to the glass.
-    skin = Polygon([(0,-1.2),(length,-1.2)] + profile[::-1])
+    skin = Polygon([(0,-1.8),(length,-1.8)] + profile[::-1])
     for x, z, width, height, kind in ([] if lod else openings):
         l, r, h = x-width/2, x+width/2, z+height
         opening = [(l,z),(r,z),(r,h),(l,h)]
@@ -159,7 +161,7 @@ def facade(m, ring, edge, profile, openings, lod, color):
             wall.tube((r-.09,.11,z+.97),(r-.09,-.025,z+.97),.044,slot='metal',color='#947548')
             box(r+.21,r+.38,-.15,0,z+1.68,z+1.96,'lit_glass','#edd6a6')
             box(r+.17,r+.42,-.19,.01,z+1.96,z+2.02,'metal','#393738')
-            box(l-.24,r+.24,-.94,.03,max(-1.18,min(z-.53,-.08)),z-.075,'concrete',SILL)
+            box(l-.24,r+.24,-.94,.03,-1.75,z-.075,'concrete',SILL)
         else:
             for dz in np.arange(.38,height,.4):
                 box(l,r,.085,.112,z+dz,z+dz+.025,'metal',PANEL)
