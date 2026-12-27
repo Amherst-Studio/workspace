@@ -35,9 +35,32 @@ def build(b,lod,m,pieces):
     for x in [-10.25,-7.01]:
         box(x-.06,x+.06,-2.39,-2.25,-.33,2.22)
     box(-10.35,-6.93,-2.38,-2.25,2.13,2.24)
-    # At edge 9 the ground along the garage width changes by 7 cm.
-    w.poly([(-10.24,-2.9,-.165),(-7.02,-2.9,-.12),(-7.02,-2.3,-.12)],'concrete','#84817c')
-    w.poly([(-10.24,-2.9,-.165),(-7.02,-2.3,-.12),(-10.24,-2.3,-.12)],'concrete','#84817c')
+    # Clipped survey and grading surface at edge 9, in pre-yaw metres.
+    ground = [
+        (-7.34387, -2.3172, -.12217), (-7.02, -2.37986, -.11942),
+        (-7.02, -2.3, -.11759), (-7.34054, -2.3, -.12173),
+        (-7.35549, -2.3, -.12205), (-7.43279, -2.3, -.12292),
+        (-7.02, -2.79645, -.1324), (-7.45662, -2.9, -.13701),
+        (-7.02, -2.9, -.13494), (-9.91577, -2.3, -.15503),
+        (-9.51031, -2.9, -.16357), (-10.24, -2.3, -.15606),
+        (-10.24, -2.9, -.16588),
+    ]
+    faces = [[0,1,2,3], [0,3,4], [0,4,5], [0,6,1],
+             [0,7,8,6], [7,0,5,9,10], [10,9,11,12]]
+    paved = [(x,y,z+.009) for x,y,z in ground]
+    boundary = set()
+    for face in faces:
+        for j in range(1,len(face)-1):
+            w.poly([paved[i] for i in (face[0],face[j],face[j+1])],'concrete','#84817c')
+        for a,d in zip(face,face[1:]+face[:1]):
+            if (d,a) in boundary:
+                boundary.remove((d,a))
+            else:
+                boundary.add((a,d))
+    # Continue the perimeter below grade, including the garage jambs.
+    for a,d in sorted(boundary):
+        p,q=paved[a],paved[d]
+        w.poly([(*p[:2],-.36),(*q[:2],-.36),q,p],'concrete','#756f67')
 
     def sash(x,y,z,h,width):
         a=x-width/2
@@ -68,5 +91,7 @@ def build(b,lod,m,pieces):
     for u in (1.26,2.49):
         box(u-.075,u+.075,-5.39,-5.22,-.23,2.49)
     box(1.09,2.67,-5.42,-5.2,2.38,2.55)
-    box(1.12,2.64,-6.55,-5.24,-.37,.027,"#92908b","stone")
+    box(1.12,2.64,-6.55,-5.24,-.37,.006,"#92908b","stone")
+    # The sill bridges the 14 mm from the landing to the door.
+    box(1.33,2.42,-5.37,-5.22,.002,.021,'#78736a','metal')
     m.add(w,yaw=radians(100.95))
