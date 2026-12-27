@@ -120,15 +120,19 @@ def build(b,lod,m,pieces):
         block(2.23,2.37,-8.25,-8.2,2.65,2.91,'lit_glass','#ffeaba')
     # Falling ground near the southwest end. Taper each successive tread.
     def step(x,i):
-        return .82-i*(.165+.0065*(x-3.2))
+        slope=.035 if x<3.2 else .038
+        ground=-.712-slope*(x-3.2)/1.09
+        return .82-i*(.82-ground)/9
     for i in range(1,9):
-        stair=Mesh()
-        stair.box(2.11,4.29,-9.97-i*.32,-9.97-(i-1)*.32,-1.07,0,'concrete','#999186')
-        stair.v=[(x,y,step(x,i) if z==0 else z) for x,y,z in stair.v]
-        shell.add(stair)
+        for left,right,inside in [(2.11,3.2,'r'),(3.2,4.29,'l')]:
+            stair=Mesh()
+            stair.box(left,right,-9.97-i*.32,-9.97-(i-1)*.32,-1.07,0,
+                      'concrete','#999186',skip=inside)
+            stair.v=[(x,y,step(x,i) if z==0 else z) for x,y,z in stair.v]
+            shell.add(stair)
     for x in (2.16,4.24):
         for i in (0,4,8):
             y=-9.89-i*.32
             shell.tube((x,y,step(x,i)-.035),(x,y,step(x,i)+.88),.029,n=6,slot='metal',color='#333535')
-        shell.tube((x,-9.89,1.7),(x,-12.45,step(x,8)+.88),.032,n=6,slot='metal',color='#333535')
+        shell.tube((x,-9.89,step(x,0)+.88),(x,-12.45,step(x,8)+.88),.032,n=6,slot='metal',color='#333535')
     m.add(shell,yaw=-2.543069525)
