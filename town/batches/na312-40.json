@@ -99,5 +99,90 @@
     "scanYear": 2024,
     "match": 0.98,
     "offsetM": 0.01
+  },
+  {
+    "id": "na312-300",
+    "index": 15085,
+    "anchor": [
+      -9846.1,
+      -5630.9
+    ],
+    "record": {
+      "id": "na312-300",
+      "town": "whately",
+      "origin": [
+        -9847.164,
+        -5630.057
+      ],
+      "ring": [
+        [
+          -3.597,
+          -3.845
+        ],
+        [
+          2.867,
+          -3.166
+        ],
+        [
+          2.742,
+          -1.972
+        ],
+        [
+          4.333,
+          -1.805
+        ],
+        [
+          3.837,
+          2.919
+        ],
+        [
+          2.245,
+          2.752
+        ],
+        [
+          2.13,
+          3.846
+        ],
+        [
+          -4.334,
+          3.166
+        ]
+      ],
+      "holes": [],
+      "area": 53.43,
+      "height": 4.83,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 7,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9846.1,
+          -5630.9
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "The small gable north of the hall has its own chimney and narrow east return. The scan continues down the east slope beyond the two short setbacks. Ridge about 4.9 m.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://commons.wikimedia.org/wiki/File:Whately_Town_Hall.JPG",
+      "https://commons.wikimedia.org/wiki/File:Whately,_Massachusetts_121408_459.jpg"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.04
   }
 ]
