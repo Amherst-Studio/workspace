@@ -5,8 +5,8 @@ from numpy import interp
 
 NAME = 'stadium_orange'
 IDS = ['ma-114534_902839']
-WALL = '#878fa2'
-CAP = '#9f948d'
+WALL = '#cfcecd'
+CAP = '#988579'
 ORANGE = '#e96a13'
 ZINC = '#e6e3dc'
 
@@ -45,7 +45,10 @@ def build(b, lod, m, pieces):
             bays = [(1.52+1.52*(j+.5),1.13,ORANGE) for j in range(12)]
             bays += [(19.76+3.05*(j+.5),2.62,ORANGE) for j in range(15)]
         elif i == 2:
-            bays = [(1.04+3.05*(j+.5),2.65,'#9c4536') for j in range(21)]
+            # Field view up the east drive. Two singles interrupt the wide bays.
+            bays = [(1.84,2.58,ORANGE),(4.88,2.58,ORANGE),
+                    (7.16,1.09,ORANGE),(8.68,1.09,ORANGE)]
+            bays += [(10.98+j*3.04,2.61,ORANGE) for j in range(18)]
         elif i == 3:
             bays = [(3.82,1.16,ORANGE),(5.48,1.16,ORANGE)]
         else:
@@ -70,7 +73,7 @@ def build(b, lod, m, pieces):
                 f.box(left,right,-.034,.1,2.407,2.47,'metal','#655b52',skip='lrb')
                 for j in range(1,29):
                     h = sill+(2.41-sill)*j/29
-                    sheet(left+.028,right-.028,h,h+.009,'#963711' if i!=2 else '#692e24',.079)
+                    sheet(left+.028,right-.028,h,h+.009,'#963711',.079)
                 f.box(right-.18,right+.025,-.044,.084,sill+.91,sill+.99,'metal','#d5d1c6')
                 f.box(right-.11,right-.06,-.065,-.04,sill+.84,sill+.96,'metal','#69665f')
                 sheet(right-.045,right+.056,2.5,2.56,'#eee9df',-.012)
@@ -82,6 +85,10 @@ def build(b, lod, m, pieces):
                 f.box(x,x+.026,-.022,.005,2.47,eave-.11,'metal_panel','#a39888',skip='bdu')
             for x in [.05,length-.05]:
                 f.box(x-.05,x+.05,-.035,.03,-.23,eave-.11,'metal',CAP,skip='lru')
+        if i==2 and not lod:
+            f.box(.1,length-.1,-.097,-.024,2.79,2.831,'metal','#709884')
+            for x in (15.62,33.86,52.1):
+                f.box(x-.05,x+.05,-.144,-.02,-.22,eave,'metal','#834d43')
         if i==0:
             f.tube((.08,-.15,-.29),(.08,-.15,2.04),.064,n=8,color='#d74020')
         m.add(f,(*a,0),atan2(c[1]-a[1],c[0]-a[0]))

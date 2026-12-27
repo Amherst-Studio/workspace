@@ -5,11 +5,12 @@ from mesh import Mesh
 
 NAME = 'stadium_narrow'
 IDS = ['ma-114551_902844']
-SKIN = '#888c9a'
-EDGE = '#908f94'
+SKIN = '#cac4bd'
+EDGE = '#ad9f92'
 SHEET = '#e1e2df'
 BLUE = '#00bbd2'
-FIRE = '#e96a13'
+SLATE = '#2e91b2'
+AQUA = '#71d1d9'
 
 
 def build(b,lod,m,pieces):
@@ -30,20 +31,15 @@ def build(b,lod,m,pieces):
     m.poly([ne,nw,n],'metal_panel',SKIN)
     m.tube((-2.03,-25.91,3.23),(2.04,25.96,3.24),.045,n=8,slot='metal',color=SHEET)
 
-    # The south approach shows paired small units interrupting the broad east doors.
-    orange = [2.61,1.06,1.06,2.61,2.61,2.61,1.06,1.06,2.61,2.61,
-              2.61,2.61,2.61,2.61,2.61,2.61,2.61,2.61,2.61]
-    east = []
-    station = .30
-    for width in orange:
-        step = 1.52 if width<2 else 3.04
-        east.append((station+step/2,width))
-        station += step
+    # Field-facing gable, four singles between orange posts. East is inferred.
+    south = [(.94,1.24),(2.55,1.24),(4.16,1.24),(5.77,1.24)]
+    east = [(1.84+3.04*j,2.61) for j in range(17)]
     west = [(2.95+1.52*j,1.13) for j in range(18)]
-    west += [(31.05+3.04*j,2.57) for j in range(7)]
+    west += [(31.05+3.04*j,2.57) for j in range(6)]
+    west += [(48.72,1.12),(50.24,1.12)]
     for i, bays, grade, eave in [
         (0,west,[-8,-5,-2,1,2,3,3,2,0,-2,-3,-4,-5,-8,-11],3.12),
-        (1,[],[-11,-12,-17],3.07),
+        (1,south,[-11,-12,-17],3.07),
         (2,east,[-17,-10,-6,-2,-1,0,2,4,5,5,5,5,4,1,-3],3.07),
         (3,[(2.60,1.10),(4.14,1.10)],[-3,1,-8],3.07)]:
         a,c = r[i],r[(i+1)%4]
@@ -62,7 +58,12 @@ def build(b,lod,m,pieces):
             h = .056+interp(x*(len(grade)-1)/L,range(len(grade)),grade)/100
             pier(last,left)
             last = right
-            panel(left,right,h,2.43,.08,FIRE if i==2 else BLUE)
+            paint = BLUE
+            if i==1:
+                paint = AQUA if 2<x<5 else SLATE
+            if i==0 and x==48.72:
+                paint = '#9d4250'
+            panel(left,right,h,2.43,.08,paint)
             f.box(left,right,-.068,.1,-.225,h,'concrete','#c1bcb3',skip='lrbd')
             for t in (left,right):
                 f.box(t-.033,t+.033,-.016,.091,h,2.43,'metal','#59595a',skip='bdu')
@@ -70,7 +71,7 @@ def build(b,lod,m,pieces):
             if not lod:
                 for j in range(1,34):
                     z = h+(2.38-h)*j/34
-                    panel(left+.033,right-.033,z,z+.01,.075,'#96380e' if i==2 else '#104862')
+                    panel(left+.033,right-.033,z,z+.01,.075,'#104862')
                 f.box(right-.20,right+.01,-.032,.081,h+.91,h+1,'metal','#ded9ce')
                 f.box(right-.115,right-.065,-.069,-.025,h+.85,h+.95,'metal','#686666')
                 panel(right-.06,right+.064,2.48,2.546,-.009,'#faf4e3')
@@ -78,7 +79,16 @@ def build(b,lod,m,pieces):
         if not lod:
             for j in range(1,int(L/.31)):
                 x = j*.31
-                f.box(x,x+.026,-.021,.003,2.43 if any(abs(x-t)<w/2+.07 for t,w in bays) else -.21,eave-.125,'metal_panel','#737d87',skip='bdu')
+                f.box(x,x+.026,-.021,.003,2.43 if any(abs(x-t)<w/2+.07 for t,w in bays) else -.21,eave-.125,'metal_panel','#aa9f91',skip='bdu')
+        if i==1:
+            for u,lean in [(.04,-.11),(L-.04,0)]:
+                f.tube((u,-.17,-.26),(u+lean,-.17,1.78),.067,n=10,color='#e84d26')
+                if not lod:
+                    for z in (1.46,1.68):
+                        t = u+lean*(z+.26)/2.04
+                        f.tube((t,-.17,z),(t,-.17,z+.04),.075,n=10,color='#f1b746',caps=False)
+            if not lod:
+                f.box(L/2-.43,L/2+.43,-.127,-.065,3.03,3.20,'metal','#e1dcd5')
         if i==0:
             f.tube((.1,-.14,-.26),(.1,-.14,1.92),.065,n=9,color='#e04d21')
         m.add(f,(*a,0),atan2(c[1]-a[1],c[0]-a[0]))

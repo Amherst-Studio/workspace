@@ -1,4 +1,4 @@
-"""Stadium fourth range. Four south doors between safety posts."""
+"""Stadium fourth range. Two south doors between safety posts."""
 from math import atan2, dist
 from numpy import interp
 from mesh import Mesh
@@ -9,8 +9,8 @@ POOL = '#008ab2'
 LAGOON = '#298695'
 DEEP = '#246790'
 RED = '#9d2c4d'
-PANEL = '#878c95'
-FASCIA = '#908f94'
+PANEL = '#d1cbc6'
+FASCIA = '#b2a797'
 TIN = '#e1e2df'
 
 
@@ -34,11 +34,12 @@ def build(b,lod,m,pieces):
 
     # Oblique west view reads five singles followed by double-width blue and red.
     west = [(1.04+j*1.52,1.12,POOL) for j in range(5)]
-    for j,tint in enumerate([POOL,RED,POOL,POOL,DEEP,DEEP,RED,RED,RED,RED,RED]):
+    for j,tint in enumerate([POOL,RED,POOL,POOL,DEEP,DEEP,RED,RED]):
         west.append((9.38+j*3.04,2.64,tint))
-    south = [(1.89,1.60,'#4e849b'),(3.88,1.62,'#55a7ac'),(5.91,1.63,LAGOON),(7.93,1.60,'#4e849b')]
-    east = [(1.52,1.54,LAGOON),(3.5,1.54,LAGOON),(5.48,1.54,LAGOON)]
-    east.extend((8.18+3.04*j,2.57,LAGOON) for j in range(11))
+    west.extend((33.0+j*1.52,1.12,LAGOON) for j in range(6))
+    south = [(3.38,2.65,'#0087ce'),(6.42,2.65,'#0087ce')]
+    east = [(1.17+j*1.52,1.12,LAGOON) for j in range(4)]
+    east.extend((8.0+3.04*j,2.57,LAGOON) for j in range(11))
     for side,bays,grade,z in [
         (0,west,[-3,0,1,2,2,1,0,0,-1,-3,-6,-9],3.08),
         (1,south,[-9,-10,-13,-14],3.04),
@@ -77,10 +78,15 @@ def build(b,lod,m,pieces):
             for j in range(1,int(L/.305)):
                 x = j*.305
                 bottom = 2.46 if any(abs(x-pos)<w/2+.07 for pos,w,_ in bays) else -.19
-                f.box(x,x+.026,-.024,.005,bottom,z-.116,'metal_panel','#747881',skip='bud')
+                f.box(x,x+.026,-.024,.005,bottom,z-.116,'metal_panel','#b1a696',skip='bud')
             for x in [.055,L-.055]:
                 f.box(x-.05,x+.05,-.05,.002,-.23,z-.12,'metal','#776c62',skip='lrb')
+        if side==2 and not lod:
+            f.box(0,L,-.11,.013,z-.09,z+.015,'metal','#764949',skip='b')
+            f.box(.08,.19,-.14,-.025,-.22,z,'metal','#784e47')
         if side==1:
+            if not lod:
+                f.box(L/2-.46,L/2+.46,-.127,-.067,3.02,3.18,'metal','#ece6dc')
             for t in [.09,L-.09]:
                 f.tube((t,-.14,-.26),(t,-.14,1.91),.074,n=10,color='#e84d26')
                 if not lod:
