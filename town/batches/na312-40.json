@@ -614,5 +614,230 @@
     "scanYear": 2024,
     "match": 0.99,
     "offsetM": 0.01
+  },
+  {
+    "id": "na312-307",
+    "index": 15160,
+    "anchor": [
+      -10079.1,
+      -6086.3
+    ],
+    "record": {
+      "id": "na312-307",
+      "town": "whately",
+      "origin": [
+        -10078.907,
+        -6085.351
+      ],
+      "ring": [
+        [
+          4.197,
+          13.821
+        ],
+        [
+          4.47,
+          11.135
+        ],
+        [
+          -16.77,
+          8.977
+        ],
+        [
+          -15.386,
+          -4.653
+        ],
+        [
+          3.567,
+          -2.728
+        ],
+        [
+          4.633,
+          -13.224
+        ],
+        [
+          5.031,
+          -13.183
+        ],
+        [
+          5.319,
+          -16.019
+        ],
+        [
+          16.76,
+          -14.857
+        ],
+        [
+          16.472,
+          -12.021
+        ],
+        [
+          16.77,
+          -11.991
+        ],
+        [
+          15.704,
+          -1.495
+        ],
+        [
+          15.903,
+          -1.475
+        ],
+        [
+          14.519,
+          12.155
+        ],
+        [
+          14.255,
+          12.129
+        ],
+        [
+          14.383,
+          12.266
+        ],
+        [
+          14.558,
+          12.511
+        ],
+        [
+          14.699,
+          12.777
+        ],
+        [
+          14.804,
+          13.059
+        ],
+        [
+          14.871,
+          13.352
+        ],
+        [
+          14.9,
+          13.651
+        ],
+        [
+          14.889,
+          13.952
+        ],
+        [
+          14.839,
+          14.249
+        ],
+        [
+          14.751,
+          14.536
+        ],
+        [
+          14.626,
+          14.81
+        ],
+        [
+          14.466,
+          15.065
+        ],
+        [
+          14.275,
+          15.297
+        ],
+        [
+          14.054,
+          15.502
+        ],
+        [
+          13.809,
+          15.676
+        ],
+        [
+          13.544,
+          15.817
+        ],
+        [
+          13.262,
+          15.922
+        ],
+        [
+          12.968,
+          15.99
+        ],
+        [
+          12.669,
+          16.018
+        ],
+        [
+          12.368,
+          16.008
+        ],
+        [
+          12.072,
+          15.958
+        ],
+        [
+          11.784,
+          15.87
+        ],
+        [
+          11.51,
+          15.745
+        ],
+        [
+          11.255,
+          15.585
+        ],
+        [
+          11.023,
+          15.393
+        ],
+        [
+          10.818,
+          15.173
+        ],
+        [
+          10.644,
+          14.928
+        ],
+        [
+          10.503,
+          14.662
+        ],
+        [
+          10.425,
+          14.453
+        ]
+      ],
+      "holes": [],
+      "area": 624.66,
+      "height": 10.02,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": "Quonquont Farm Event Barn",
+      "kind": "large",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -10079.1,
+          -6086.3
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "Quonquont Farm's single tile silo and intersecting roofs identify this barn south of the double-silo range. The 8.4 m long gable meets a steeper broken pitch at the elbow. The silo reaches about 12 m.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN693701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://quonquont.com/wp-content/uploads/SIlo-repair@QQ-event-barn.5-8-23-copy.jpeg",
+      "https://quonquont.com/wp-content/uploads/Event-barn-entrance-construction@QQ.4-14-23.jpg"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.08
   }
 ]
