@@ -264,5 +264,89 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": 0.07
+  },
+  {
+    "id": "na312-030",
+    "index": 17261,
+    "anchor": [
+      -2999.5,
+      -5740.3
+    ],
+    "status": "modeled",
+    "reason": "Bank-side farm building with a pale return wing and a lower roof over the east apron. Check ground seating on the steep west side.",
+    "record": {
+      "id": "na312-030",
+      "town": "sunderland",
+      "origin": [
+        -2996.0126,
+        -5740.0132
+      ],
+      "ring": [
+        [
+          -6.6737,
+          16.3508
+        ],
+        [
+          -11.29,
+          13.1589
+        ],
+        [
+          -1.0231,
+          -1.6648
+        ],
+        [
+          -7.8981,
+          -6.4186
+        ],
+        [
+          -1.019,
+          -16.3508
+        ],
+        [
+          11.29,
+          -7.8396
+        ],
+        [
+          4.5534,
+          1.8868
+        ],
+        [
+          3.7358,
+          1.3215
+        ]
+      ],
+      "holes": [],
+      "area": 281.8,
+      "height": 6.56,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 5,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -2999.5,
+          -5740.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.03
   }
 ]
