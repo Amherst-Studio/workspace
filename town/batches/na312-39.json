@@ -1,0 +1,492 @@
+[
+  {
+    "id": "na312-284",
+    "index": 26187,
+    "anchor": [
+      -7946.5,
+      -8132.0
+    ],
+    "status": "review",
+    "reason": "Whately industrial yard. Wayback December 2024 edition and MassGIS 2025 show parallel horizontal tanks with piping. Curved 4.26 m crown above 57.58 m ground, no MassGIS structure at the anchor. Likely equipment, retain original pending identity review.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-285",
+    "index": 14801,
+    "anchor": [
+      -8337.2,
+      -7681.9
+    ],
+    "status": "modeled",
+    "reason": "108191_912670. Roadside barn. Silver gable at 8.69 m with approximately 0.69 rise per metre.",
+    "record": {
+      "id": "na312-285",
+      "origin": [
+        -8338.271,
+        -7681.269
+      ],
+      "town": "whately",
+      "ring": [
+        [
+          -18.9,
+          2.25
+        ],
+        [
+          -17.6,
+          -7.25
+        ],
+        [
+          18.9,
+          -2.25
+        ],
+        [
+          17.6,
+          7.25
+        ]
+      ],
+      "holes": [],
+      "area": 353.25,
+      "height": 8.69,
+      "kind": "large",
+      "front": 3,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8337.2,
+          -7681.9
+        ]
+      ],
+      "protected": false
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694702.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=3386220&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.1
+  },
+  {
+    "id": "na312-309",
+    "index": 15165,
+    "anchor": [
+      -10092.8,
+      -6196.1
+    ],
+    "status": "modeled",
+    "reason": "106418_911207. Orchard solar shed. Shallow gable near 4.68 m with a dark panel field on the south pitch. Panel count inferred.",
+    "record": {
+      "id": "na312-309",
+      "origin": [
+        -10092.584,
+        -6195.331
+      ],
+      "town": "whately",
+      "ring": [
+        [
+          -17.45,
+          1.9
+        ],
+        [
+          -16.15,
+          -6.9
+        ],
+        [
+          17.45,
+          -1.9
+        ],
+        [
+          16.15,
+          6.9
+        ]
+      ],
+      "holes": [],
+      "area": 302.18,
+      "height": 4.66,
+      "kind": "large",
+      "front": 1,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -10092.8,
+          -6196.1
+        ]
+      ],
+      "protected": false
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN693701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=4778403&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright",
+      "https://quonquont.com/wp-content/uploads/Drone-view-apple-orchard-bloom2@QQ-5-8-23.web1_.jpg"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.04
+  },
+  {
+    "id": "na312-287",
+    "index": 14792,
+    "anchor": [
+      -8248.5,
+      -7808.8
+    ],
+    "status": "modeled",
+    "reason": "108282_912795. Long field barn. Crest near 8.28 m at the ends with a roughly 0.44 m dip in the central span.",
+    "record": {
+      "id": "na312-287",
+      "origin": [
+        -8249.642,
+        -7808.268
+      ],
+      "town": "whately",
+      "ring": [
+        [
+          -28.35,
+          1.75
+        ],
+        [
+          -27.25,
+          -8.25
+        ],
+        [
+          28.35,
+          -1.75
+        ],
+        [
+          27.15,
+          8.25
+        ]
+      ],
+      "holes": [],
+      "area": 562.97,
+      "height": 8.28,
+      "kind": "large",
+      "front": 1,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8248.5,
+          -7808.8
+        ]
+      ],
+      "protected": false
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=2709891&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.14
+  },
+  {
+    "id": "na312-311",
+    "index": 15171,
+    "anchor": [
+      -10125.2,
+      -6178.3
+    ],
+    "status": "modeled",
+    "reason": "106386_911191. Orchard farmstand. Five vent clusters reach 7.32 m over a 6.37 m gable. The lower south roof is an open canopy.",
+    "record": {
+      "id": "na312-311",
+      "origin": [
+        -10125.242,
+        -6178.454
+      ],
+      "town": "whately",
+      "ring": [
+        [
+          -3.45,
+          -7.8
+        ],
+        [
+          8.15,
+          -5.8
+        ],
+        [
+          7.65,
+          -2.6
+        ],
+        [
+          16.05,
+          -1.2
+        ],
+        [
+          14.45,
+          7.8
+        ],
+        [
+          -16.05,
+          2.6
+        ],
+        [
+          -14.55,
+          -6.3
+        ],
+        [
+          -4.05,
+          -4.5
+        ]
+      ],
+      "holes": [],
+      "area": 319.79,
+      "height": 6.26,
+      "kind": "large",
+      "front": 0,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -10125.2,
+          -6178.3
+        ]
+      ],
+      "protected": false
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN693701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=2898875&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright",
+      "https://quonquont.com/details/fruits-farm-store/",
+      "https://quonquont.com/wp-content/uploads/Farmstand-flowers@QQ.sq_-scaled-666x666.jpg"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.1
+  },
+  {
+    "id": "na312-312",
+    "index": 15177,
+    "anchor": [
+      -10143.1,
+      -6357.4
+    ],
+    "status": "modeled",
+    "reason": "106369_911371. Two-height gambrel barn. South gambrel rises to 8.69 m with knees about 2.7 m off axis. North roof falls from 6.23 m across the eastern extension.",
+    "record": {
+      "id": "na312-312",
+      "origin": [
+        -10144.568,
+        -6357.242
+      ],
+      "town": "whately",
+      "ring": [
+        [
+          -8.15,
+          15.35
+        ],
+        [
+          -4.05,
+          -17.15
+        ],
+        [
+          5.65,
+          -15.95
+        ],
+        [
+          3.15,
+          3.35
+        ],
+        [
+          8.15,
+          4.05
+        ],
+        [
+          6.45,
+          17.15
+        ]
+      ],
+      "holes": [],
+      "area": 385.24,
+      "height": 8.69,
+      "kind": "large",
+      "front": 2,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -10143.1,
+          -6357.4
+        ]
+      ],
+      "protected": false
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN693701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=4222179&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.07
+  },
+  {
+    "id": "na312-310",
+    "index": 15153,
+    "anchor": [
+      -10048.7,
+      -6347.0
+    ],
+    "status": "modeled",
+    "reason": "106455_911350. Roadside farmhouse and attached wings. High north block with 10.57 m crest, lower front gable, east-west link and asymmetric western roof. Tree canopy masks parts of the west and northeast margins.",
+    "record": {
+      "id": "na312-310",
+      "origin": [
+        -10049.498,
+        -6346.603
+      ],
+      "town": "whately",
+      "ring": [
+        [
+          1.25,
+          -4.0
+        ],
+        [
+          10.75,
+          -2.8
+        ],
+        [
+          10.05,
+          3.6
+        ],
+        [
+          17.65,
+          4.5
+        ],
+        [
+          16.05,
+          17.5
+        ],
+        [
+          3.35,
+          15.9
+        ],
+        [
+          4.85,
+          3.5
+        ],
+        [
+          -17.65,
+          0.8
+        ],
+        [
+          -15.35,
+          -17.5
+        ],
+        [
+          -3.45,
+          -16.1
+        ],
+        [
+          -5.05,
+          -2.7
+        ],
+        [
+          1.05,
+          -1.9
+        ]
+      ],
+      "holes": [],
+      "area": 484.02,
+      "height": 10.57,
+      "kind": "house",
+      "front": 3,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -10048.7,
+          -6347.0
+        ]
+      ],
+      "protected": false
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN693701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=3385920&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.16
+  }
+]
