@@ -447,6 +447,91 @@
     "offsetM": -0.05
   },
   {
+    "id": "na312-110",
+    "index": 17486,
+    "anchor": [
+      -4028.5,
+      -7138.3
+    ],
+    "status": "modeled",
+    "reason": "Cliffside, northwest return. Three ridges 8.92 / 9.42 / 8.92 m. The central section extends toward the southwest parking strip. Mid grey roof at the woodland edge. Gallery evidence applies to the complex only. Parking facade borrows red brick, white sash pairs and blue entrances. Rear windows and both brick gables with vents are inferred. Bay spacing, lights, drainage, thresholds and door counts invented. No individual elevation verified. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-110",
+      "town": "sunderland",
+      "origin": [
+        -4027.55,
+        -7139.15
+      ],
+      "ring": [
+        [
+          12.85,
+          -23.55
+        ],
+        [
+          21.75,
+          -15.65
+        ],
+        [
+          -12.95,
+          23.55
+        ],
+        [
+          -21.75,
+          15.75
+        ],
+        [
+          -13.15,
+          5.95
+        ],
+        [
+          -14.95,
+          4.35
+        ],
+        [
+          2.45,
+          -15.45
+        ],
+        [
+          4.25,
+          -13.85
+        ]
+      ],
+      "holes": [],
+      "area": 684.14,
+      "height": 9.3,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4028.5,
+          -7138.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://cliffsideapts.com/gallery/",
+      "https://livingatlas.arcgis.com/wayback/#active=16453"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.06
+  },
+  {
     "id": "na312-120",
     "index": 17621,
     "anchor": [
