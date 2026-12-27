@@ -66,5 +66,73 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.0
+  },
+  {
+    "id": "na312-264",
+    "index": 14642,
+    "anchor": [
+      -7598.7,
+      -8060.9
+    ],
+    "status": "modeled",
+    "reason": "Dark uninterrupted ridge, 0.634 pitch, clear south apron. The scan puts the west end about 2.4 m farther west along the axis than the historical outline. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-264",
+      "town": "whately",
+      "origin": [
+        -7601.14,
+        -8060.54
+      ],
+      "ring": [
+        [
+          -28.9,
+          -8.58
+        ],
+        [
+          30.09,
+          -1.81
+        ],
+        [
+          28.9,
+          8.58
+        ],
+        [
+          -30.09,
+          1.81
+        ]
+      ],
+      "holes": [],
+      "area": 621.0,
+      "height": 8.8,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7598.7,
+          -8060.9
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27108934_913039%27&f=geojson",
+      "https://www.openstreetmap.org/way/214086396",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.07
   }
 ]
