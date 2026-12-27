@@ -21,7 +21,7 @@ def build(b, lod, m, pieces):
     q = Mesh()
     box = q.box
     # The fascia is deeper on the shop side. The north pitch ends lower.
-    box(-12.07,12.07,-5.535,5.535,-.36,.16,'concrete','#88857d')
+    box(-12.07,12.07,-5.535,5.535,-.68,.16,'concrete','#88857d')
     box(-12.07,12.07,-5.535,5.535,.16,3.04,'clapboard',WALL,skip='d')
     q.extrude([(-5.535,3.035),(5.535,3.035),(-.44,6.37),(-5.535,3.38)],-12.06,12.06,'clapboard',WALL)
     profile = [(-6.12,3.29),(-.44,6.46),(5.59,3.13)]
@@ -81,27 +81,28 @@ def build(b, lod, m, pieces):
                 front(x-.016,x+.016,low,2.92,5.66,TRIM)
     for j,x in enumerate(bays):
         r=.123 if j in (5,6,8,11) else .047
-        front(x-r,x+r,.16,2.96,5.737,TRIM)
+        front(x-r,x+r,-.17 if j in (5,6) else .16,2.96,5.737,TRIM)
     front(bays[0]-.1,bays[-1]+.1,2.92,3.02,5.75,TRIM)
-    front(cx-.94,cx+.94,2.39,2.91,5.57,GLASS,'glass')
-    front(cx-.93,cx+.93,2.34,2.46,5.715,TRIM)
+    front(cx-.94,cx+.94,2.02,2.91,5.57,GLASS,'glass')
+    front(cx-.93,cx+.93,1.94,2.06,5.715,TRIM)
     for s in [-1,1]:
         x=cx+s*.45
-        front(x-.444,x+.444,.2,2.325,5.589,GLASS,'glass')
+        front(x-.444,x+.444,-.148,1.932,5.589,GLASS,'glass')
         for u in [x-.412,x+.412]:
-            front(u-.032,u+.032,.19,2.34,5.695,TRIM,'metal')
-        for z,t in [(.19,.31),(1.16,1.24),(2.28,2.332)]:
+            front(u-.032,u+.032,-.161,1.94,5.695,TRIM,'metal')
+        for z,t in [(-.161,-.025),(.81,.89),(1.86,1.935)]:
             front(x-.38,x+.38,z,t,5.692,TRIM,'metal')
         if not lod:
-            front(x-.32,x+.32,1.26,1.31,5.746,METAL,'metal')
-            front(x-.21,x+.21,2.18,2.26,5.658,EDGE,'metal')
+            front(x-.32,x+.32,.91,.96,5.746,METAL,'metal')
+            front(x-.21,x+.21,1.77,1.85,5.658,EDGE,'metal')
             u=x-s*.31
-            for z in (1.01,1.38):
+            for z in (.66,1.03):
                 q.tube((u,-5.58,z),(u,-5.81,z),.023,n=8,slot='metal',color=METAL)
-            q.tube((u,-5.81,.99),(u,-5.81,1.4),.023,n=8,slot='metal',color=METAL)
-    box(cx-1.04,cx+1.04,-5.91,-5.54,.13,.189,'metal',METAL)
+            q.tube((u,-5.81,.64),(u,-5.81,1.05),.023,n=8,slot='metal',color=METAL)
+    # Surveyed game grades at the outer corners are -.213 and -.203.
+    box(cx-1.04,cx+1.04,-5.71,-5.54,-.45,-.161,'metal',METAL)
     # A low apron at the doors leaves the striped access aisle clear.
-    q.extrude([(-6.24,.055),(-5.57,.055),(-5.57,.179),(-6.24,.14)],cx-1.18,cx+1.18,'concrete','#adaaa2')
+    q.extrude([(-6.24,-.48),(-5.53,-.48),(-5.53,-.158),(-6.24,-.209)],cx-1.18,cx+1.18,'concrete','#adaaa2')
     for x in (-11.97,11.97):
         box(x-.09,x+.09,-5.615,5.61,.165,3.01,'wood',TRIM)
     for x,y,r,t in [(-8.46,2.56,.22,.78),(-.36,1.52,.072,.43),(4.77,1.47,.085,.46),(10.2,.91,.082,.49),(10.1,3.76,.064,.43)]:

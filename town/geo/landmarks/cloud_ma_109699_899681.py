@@ -31,7 +31,7 @@ def build(b, lod, m, pieces):
             else:
                 w.box(l,r,f,b,z,t,slot,color,skip=skip+('b' if f < 0 else 'ldru'))
         slot, body = ('brick', BRICK) if brick else ('clapboard', WHITE)
-        box(0, length, 0, .21, -.48, .14, 'concrete', BASE)
+        box(0, length, 0, .21, -.72, .14, 'concrete', BASE)
         box(0, length, 0, .21, .14, height, slot, body, skip='d')
         box(0, length, -.065, 0, height-.18, height+.01, 'paint', TRIM)
         if not lod:
@@ -70,16 +70,25 @@ def build(b, lod, m, pieces):
         for x in upper:
             sash(x, 3.69, 5.23, .45, True)
         for x, service in doors:
-            z = .13 if service else (.48 if i == 7 else .22)
+            # Game grade sampled 0.72 m out on each survey edge, in both LODs.
+            grade = {(5,2.15):-.334, (5,10.32):-.244, (7,7.6):.081,
+                     (9,4.97):-.253, (9,14.36):-.297, (10,13.16):-.270,
+                     (11,8):-.086, (15,2.5):-.235, (1,12):-.310}[i,x]
+            if service:
+                z = grade+.048
+                w.extrude([(-.72,grade-.28),(0,grade-.28),(0,z),(-.72,grade)],
+                          x-.74,x+.74,'concrete',BASE)
+            else:
+                z = grade+.30
+                w.box(x-.72,x+.72,-.405,0,grade-.25,z,'concrete',BASE)
+                w.box(x-.81,x+.81,-.72,-.401,grade-.21,grade+.15,'brick',BRICK)
             box(x-.57, x+.57, -.06, 0, z, z+2.12, 'metal' if service else 'wood', '#777c77' if service else WHITE)
             for u in (x-.57, x+.57):
                 box(u-.06, u+.06, -.21, .01, z, z+2.18, 'paint', TRIM)
             box(x-.65, x+.65, -.22, 0, z+2.09, z+2.2, 'paint', TRIM)
-            box(x-.72, x+.72, -.41, 0, -.12, z, 'concrete', BASE)
             if lod:
                 continue
             if not service:
-                box(x-.81, x+.81, -.72, -.4, -.12, z/2, 'brick', BRICK)
                 box(x-.29, x+.29, -.078, -.055, z+.97, z+1.91, 'glass', GLASS)
                 for j in range(4):
                     u = x-.29+j*.58/3
@@ -92,8 +101,6 @@ def build(b, lod, m, pieces):
             box(x+.26, x+.44, -.174, -.12, z+.98, z+1.02, 'metal', '#a98e5e')
             box(x+.67, x+.80, -.19, 0, 1.94, 2.25, 'metal', SASH)
             box(x+.68, x+.79, -.205, -.18, 2, 2.2, 'lit_glass', '#eadfbe')
-        if i == 7:
-            box(0, length, -.34, 0, -.1, .41, 'brick', '#854b3c')
         if i == 5:
             w.extrude([(-.87,2.66), (0,2.97), (0,3.07), (-.87,2.77)], .1, 7.5, 'roof_seam', GREEN)
             box(.1, 7.5, -.89, -.8, 2.57, 2.69, 'paint', TRIM)
@@ -122,7 +129,7 @@ def build(b, lod, m, pieces):
     elevation(0,2.77,[])
     elevation(1,3.7,[1.9,4,6.1,8.2,10.3],doors=[(12,True)])
     elevation(2,3.7,[2.1,4.35,6.6])
-    elevation(3,5.89,[1.47,5.28],[1.47,3.38,5.28],[(3.37,True)])
+    elevation(3,5.89,[1.47,5.28],[1.47,3.38,5.28])
     elevation(4,5.89,[3.8,8.3,12.5],[3.8,8.3,12.5])
 
     # Roof profiles in the common survey frame, including the near-flat tails.
