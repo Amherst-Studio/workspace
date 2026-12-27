@@ -58,20 +58,33 @@ def build(b, lod, m, pieces):
     for x in (-4.7,-1.4,3.8,8):
         sash(x,5.35,2,1.47,1.04,1)
     # Single overhead leaf and a ruled apron stitched to edge 2, B profile.
-    trim(-9.97,-7.07,-5.42,-5.35,-.09,2.32)
+    trim(-9.97,-7.07,-5.42,-5.35,-.022,2.32)
     for x in (-9.98,-7.06):
         trim(x-.065,x+.065,-5.49,-5.36,-.15,2.42)
     trim(-10.05,-6.98,-5.51,-5.36,2.32,2.43)
     if not lod:
         for i in range(1,5):
-            z=-.09+.48*i
+            z=-.02+.46*i
             box(-9.96,-7.08,-5.432,-5.42,z,z+.018,'metal','#a4a4a0')
-    for a,c in zip([(-10,-.12),(-8.52,-.106)],[(-8.52,-.106),(-7.04,-.084)]):
-        x,z=a
-        X,Z=c
-        pts=[(x,-6.857,z),(X,-6.857,Z),(X,-5.357,-.08),(x,-5.357,-.08)]
+    # The earlier southwest view shows a narrow white-cased garage sash.
+    box(-10.91,-10.87,-2.23,-1.47,1.12,2.25,'glass',glass)
+    for y in (-2.26,-1.44):
+        trim(-10.99,-10.86,y-.04,y+.04,1.08,2.3)
+    for z in (1.04,1.65,2.26):
+        trim(-11.01,-10.859,-2.32,-1.38,z,z+.055)
+
+    # Linear threshold clears the high side by 16 mm. Join to measured
+    # grade across the drive with a skirt underneath each exposed edge.
+    toe = [(-10,-.101),(-8.52,-.118),(-7.04,-.092)]
+    for (x,z),(X,Z) in zip(toe,toe[1:]):
+        pts=[(x,-6.857,z),(X,-6.857,Z),(X,-5.357,-.022),(x,-5.357,-.022)]
         for k in (1,2):
             house.poly([pts[0],pts[k],pts[k+1]],'concrete','#96948d')
+        for k in (0,1,3):
+            if (k==1 and X!=-7.04) or (k==3 and x!=-10):
+                continue
+            a,c = pts[k],pts[(k+1)%4]
+            house.poly([(*a[:2],-.25),(*c[:2],-.25),c,a],'concrete','#908e89')
     # White entry, rectangular lite and latch.
     trim(1.87,2.91,-4.754,front,.46,2.65)
     for x in (1.86,2.92):
@@ -93,8 +106,8 @@ def build(b, lod, m, pieces):
         trim(x-.09,x+.09,-6.24,-6.06,1.42,1.47)
     for z in (.51,1.32):
         trim(-5.52,1.47,-6.2,-6.1,z,z+.07)
-        trim(3.03,3.13,-6.16,-4.71,z,z+.07)
-        trim(-5.53,-5.43,-6.16,-4.71,z,z+.07)
+        trim(3.03,3.13,-6.16,-4.706,z,z+.07)
+        trim(-5.53,-5.43,-6.16,-4.706,z,z+.07)
     if not lod:
         for i in range(46):
             x=-5.4+i*.15
