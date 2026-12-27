@@ -107,9 +107,9 @@ def build(b, lod, m, pieces):
     # Existing walk falls through the hedge. Five rises to the sill.
     for k in range(5):
         start=len(house.v)
-        box(-1.57-.01*k,.45+.01*k,-7.31-.29*k,-6.16 if not k else -7.31-.29*(k-1),-1.36-.02*k,-.015-.16*k,'#837b71','stone')
+        box(-1.57-.01*k,.45+.01*k,-7.31-.29*k,-6.16 if not k else -7.31-.29*(k-1),-1.36-.02*k,-.015-.15475*k,'#837b71','stone')
         for j in range(start,len(house.v)):
             a,d,h=house.v[j]
             if h > -1:
-                house.v[j]=(a,d,h + .012*k*(a+.56))
+                house.v[j]=(a,d,h + .004*k*(a+.56))
     m.add(house,yaw=radians(-77.45))
