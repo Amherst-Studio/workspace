@@ -1,7 +1,8 @@
 """Run from town/geo with ./run.sh py engine/test_canopy_paving.py
 
 Optional --ground PATH and --groundedge PATH read original GWK1 pages and
-exercise the repair on copies. --rebuilt-ground PATH and --rebuilt-groundedge
+exercise the repair on copies. Applying it after edge smoothing is diagnostic
+only. --rebuilt-ground PATH and --rebuilt-groundedge
 PATH check already baked surfaces without applying a repair. No assets written.
 """
 import argparse
@@ -9,6 +10,7 @@ import gzip
 import json
 from pathlib import Path
 import struct
+from unittest import TestCase
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -78,22 +80,75 @@ def probe(page, points):
             + nodes[j+1, i] * np.minimum(v, 1-u) + nodes[j+1, i+1] * np.maximum(0, u+v-1))
 
 
-def check_surface(page, anchor, frame):
+def check_surface(page, anchor, frame, *, prior_raw=None, rebuilt_edge=False, diagnostic=False, report=True):
     path = np.linspace(START, END, 481)
-    under = (np.abs(((path - anchor) @ frame)[:, 1] - 11.75) <= 2)
-    margins = []
+    under = np.abs(((path - anchor) @ frame)[:, 1] - 11.75) <= 2
+    margins, gaps = [], []
     for shift in (-.75, 0, .75):
         sample = probe(page, path + shift * frame[0])
-        assert (sample[:, 3] >= 0).all(), 'lost survey authority'
-        assert (sample[:, :3].max(axis=1) > 0).all(), f'open approach at offset {shift}'
-        assert (sample[under, 0] > 0).all() and (sample[under, 0] >= sample[under, 1]).all()
+        gaps.append(int((sample[:, :3].max(axis=1) <= 0).sum()))
         margins.append(round(float(sample[under, 0].min()), 2))
-    walk = probe(page, anchor + np.linspace([32.6, 6], [32.6, 18], 481) @ frame)
-    assert (walk[:, 1] > 0).all() and (walk[:, 1] > walk[:, 0]).all(), 'broken walk'
+        if not diagnostic:
+            assert (sample[:, 3] >= 0).all(), 'lost survey authority'
+            assert gaps[-1] == 0, f'open approach at offset {shift}'
+            assert (sample[under, 0] > 0).all() and (sample[under, 0] >= sample[under, 1]).all()
+
+    wall = np.linspace([32.6, 6], [32.6, 18], 481)
+    covered = (wall[:, 1] >= 9.75) & (wall[:, 1] <= 13.75)
+    points = anchor + wall @ frame
+    walk = probe(page, points)
+    concrete = (walk[:, 1] > 0) & (walk[:, 1] > walk[:, 0])
+    open_walk = walk[:, :2].max(axis=1) <= 0
     grid = np.mgrid[32.25:35.61:.05, 9.75:13.76:.05].reshape(2, -1).T
     surface = probe(page, anchor + grid @ frame)
-    assert (surface[:, :2].max(axis=1) > 0).all(), 'open seam under cover'
-    print('Lane margins above asphalt threshold', margins, 'walk and covered grid clear')
+    open_grid = (surface[:, :2].max(axis=1) <= 0).sum()
+    if report:
+        print('Lane gaps', gaps, 'asphalt margins', margins, 'walk gaps', open_walk.sum(),
+              'covered walk non-concrete', (~concrete[covered]).sum(), 'open grid', open_grid, '/', len(grid))
+        if diagnostic:
+            print('Diagnostic only. Use --rebuilt-groundedge to check actual smoothing.')
+    if diagnostic:
+        return
+
+    assert concrete[covered].all(), 'covered walk must be concrete'
+    if rebuilt_edge:
+        assert not open_walk.any(), 'open approach on rebuilt edge'
+    elif prior_raw is not None:
+        # The original asphalt-to-concrete transition can include a thin raw seam.
+        was_paved = probe(prior_raw, points)[:, :2].max(axis=1) > 0
+        assert not (open_walk & was_paved & ~covered).any(), 'new raw walk gap'
+    assert open_grid == 0, 'open seam under cover'
+
+
+def check_frontage(baked, anchor, frame):
+    """Accept asphalt on the approach, reject gaps and asphalt under the walk cover."""
+    j, i = np.indices(baked.shape[:2])
+    u, v = np.moveaxis((ORIGIN + (np.stack((i, j), axis=-1) - .5) * ground.STEP - anchor) @ frame, -1, 0)
+    strip = (u > 31.6) & (u < 33.5)
+    frontage = baked.copy()
+    frontage[strip & (v > 5) & (v < 8.8), :3] = [200, 140, 0]
+    # Positive distance for both materials at the joint keeps the transition paved.
+    asphalt, concrete = probe(frontage, anchor + np.array([[32.6, 7]]) @ frame)[0, :2]
+    assert asphalt > max(0, concrete)
+    check_surface(frontage, anchor, frame, rebuilt_edge=True, report=False)
+    broken = frontage.copy()
+    broken[strip & (u < 33.0) & (abs(v - 7.5) < .65), :3] = 0
+    check_surface(broken, anchor, frame, prior_raw=broken, report=False)
+    case = TestCase()
+    with case.assertRaisesRegex(AssertionError, 'new raw walk gap'):
+        check_surface(broken, anchor, frame, prior_raw=frontage, report=False)
+    with case.assertRaisesRegex(AssertionError, 'open approach on rebuilt edge'):
+        check_surface(broken, anchor, frame, rebuilt_edge=True, report=False)
+    wrong = frontage.copy()
+    wrong[strip & (abs(v - 12) < .65), :3] = [200, 80, 0]
+    with case.assertRaisesRegex(AssertionError, 'covered walk must be concrete'):
+        check_surface(wrong, anchor, frame, rebuilt_edge=True, report=False)
+    seam = frontage.copy()
+    seam[(u < 32.23) & (abs(v - 11) < .7), :3] = 0
+    check_surface(seam, anchor, frame, diagnostic=True, report=False)
+    for edge in (False, True):
+        with case.assertRaisesRegex(AssertionError, 'open seam under cover'):
+            check_surface(seam, anchor, frame, rebuilt_edge=edge, report=False)
 
 
 def main():
@@ -117,17 +172,22 @@ def main():
             original = ground.page(KEY, geo)
         baked = ground.page(KEY, geo)
     assert (probe(original, np.linspace(START, END, 481))[:, :3].max(axis=1) <= 0).any()
+    check_frontage(baked, anchor, frame)
+    print('Asphalt frontage and negative regression cases passed')
     for name, path in [('survey', None), *vars(args).items()]:
         if name != 'survey' and path is None:
             continue
         print(name)
         old = read_cell(path) if path else original
         if name.startswith('rebuilt'):
-            check_surface(old, anchor, frame)
             baseline = getattr(args, name.removeprefix('rebuilt_'))
-            if not baseline:
+            new, old = old, read_cell(baseline) if baseline else None
+            edge = name == 'rebuilt_groundedge'
+            check_surface(new, anchor, frame, prior_raw=None if edge else old, rebuilt_edge=edge)
+            if old is None:
+                if not edge:
+                    print('Supply --ground to compare raw approach gaps.')
                 continue
-            new, old = old, read_cell(baseline)
             assert np.array_equal(old[..., 3], new[..., 3]), 'authority changed'
             if name == 'rebuilt_groundedge':
                 # Edge smoothing may also change distances in neighbouring samples.
@@ -152,7 +212,7 @@ def main():
         ground.triangle_cover(again, KEY, roads)
         assert np.array_equal(again, new)
         print(int(changed.sum()), 'changed samples')
-        check_surface(new, anchor, frame)
+        check_surface(new, anchor, frame, prior_raw=old, diagnostic=name == 'groundedge')
 
     # Deliberately place protected samples inside the gap.
     for channel in range(4):
