@@ -507,5 +507,126 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.07
+  },
+  {
+    "id": "na312-212",
+    "index": 14475,
+    "anchor": [
+      -6839.9,
+      -7456.3
+    ],
+    "record": {
+      "id": "na312-212",
+      "town": "whately",
+      "origin": [
+        -6842.177,
+        -7455.662
+      ],
+      "ring": [
+        [
+          -7.05,
+          -18.05
+        ],
+        [
+          3.55,
+          -19.05
+        ],
+        [
+          7.05,
+          18.05
+        ],
+        [
+          -3.45,
+          19.05
+        ]
+      ],
+      "holes": [],
+      "area": 394.96,
+      "height": 8.25,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6839.9,
+          -7456.3
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "MassGIS 109684_912425. Bright north–south gable between a treeline and open crops. The ridge moves west relative to the older mapping. Short building across the gap to the south is separate.",
+    "roof": {
+      "ground": 43.58,
+      "kind": "gable",
+      "axis": [
+        0.108021,
+        0.994149
+      ],
+      "eave": 4.832,
+      "ridge": 8.263,
+      "pitch": 32.93,
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.108021,
+            0.994149
+          ],
+          "eave": 4.832,
+          "ridge": 8.263,
+          "pitch": 32.93,
+          "ring": [
+            [
+              -7.05,
+              -18.05
+            ],
+            [
+              3.55,
+              -19.05
+            ],
+            [
+              7.05,
+              18.05
+            ],
+            [
+              -3.45,
+              19.05
+            ]
+          ],
+          "area": 394.96,
+          "err": 0.025,
+          "points": 4805
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 4805,
+      "median_error": 0.025,
+      "confidence": 0.998,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=3510068&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.arcgis.com/home/item.html?id=929ed51e5c11448c8ff82ef637bf42d6",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.08
   }
 ]
