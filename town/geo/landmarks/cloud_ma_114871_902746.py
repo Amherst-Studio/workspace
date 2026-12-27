@@ -86,12 +86,34 @@ def facade(m, a, b, lights, lod, height=3.88):
     m.add(f,at=(*a,0),yaw=atan2(b[1]-a[1],b[0]-a[0]))
 
 
-def entry(m,lod):
+def approach(m, inner, outer, sill, bottom, grades, colour):
+    """Join a level inner edge to measured crossfall with upward triangles."""
+    def face(*points):
+        m.poly(points, 'concrete', colour)
+
+    if outer < inner:
+        grades = grades[::-1]
+    for (x,z),(u,h) in zip(grades,grades[1:]):
+        a,b = (x,inner,sill),(u,inner,sill)
+        c,d = (u,outer,h),(x,outer,z)
+        face(a,b,c)
+        face(a,c,d)
+        face(d,c,(u,outer,bottom),(x,outer,bottom))
+    x,z = grades[0]
+    u,h = grades[-1]
+    face((x,inner,sill),(x,outer,z),(x,outer,bottom),(x,inner,bottom))
+    face((u,outer,h),(u,inner,sill),(u,inner,bottom),(u,outer,bottom))
+    face((x,inner,bottom),(x,outer,bottom),(u,outer,bottom),(u,inner,bottom))
+    # The landing or wall closes the inner edge.
+
+
+def entry(m,lod,ring):
     # The photo shows daylight through the east side of the porch and
     # a shallow segmental arch across the narrow masonry portal.
-    facade(m,(4.66,5.86),(-.02,6.03),[(2.34,2.02,.045,3.51,2)],lod)
+    facade(m,ring[1],ring[4],[(2.34,2.02,.045,3.51,2)],lod)
     m.box(-.005,4.66,5.8,8.16,-.17,.034,'concrete','#afa99f')
-    m.box(.92,3.73,8.15,8.68,-.12,.018,'concrete','#aaa59c')
+    approach(m,8.16,8.68,.034,-.12,
+             [(.92,.005),(1.58,.013),(2.32,.020),(3.01,.025),(3.73,.032)],'#aaa59c')
     for a,b in ((.87,1.39),(3.25,3.77)):
         m.box(a,b,7.55,8.15,1.16,4.31,'block',FIELD)
         m.box(a-.012,b+.012,7.54,8.16,-.19,.96,'block',BASE)
@@ -121,9 +143,11 @@ def build(b,lod,m,pieces):
     }
     for i in (0,4,5,6,7,8,9,10,11):
         facade(f,ring[i],ring[(i+1)%12],lights.get(i,[]),lod)
-    entry(f,lod)
+    entry(f,lod,ring)
     # South walk falls away toward the west.
-    f.box(-3.59,-1.28,-8.84,-8.27,-.32,-.103,'concrete','#ada99f')
+    f.box(-3.59,-1.28,-8.35,-8.27,-.32,-.09,'concrete','#ada99f')
+    approach(f,-8.35,-8.84,-.09,-.32,
+             [(-3.59,-.133),(-3,-.122),(-2.45,-.113),(-1.9,-.104),(-1.28,-.093)],'#ada99f')
     hip(f,-9.22,9.58,-5.55,6.28,3.99,(-3.84,.47,6.62),(4.16,.47,6.62),lod)
     hip(f,-6.02,1.07,-8.91,-1.65,3.96,(-2.55,-5.62,5.64),(-2.55,-2.3,5.64),lod)
     hip(f,-.15,4.82,3.35,8.94,4.52,(2.28,6.85,5.44),(2.28,3.74,5.44),lod)
