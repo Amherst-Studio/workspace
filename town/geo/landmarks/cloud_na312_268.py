@@ -33,11 +33,12 @@ def build(b, lod, m, pieces):
         part.box(x-.18, x+.18, y-.12, y-.05, sill+.73, sill+.77, 'metal', '#373933')
         part.box(left, right, y-.35, y-.01, sill-.15, sill+.015, 'concrete', '#908e80')
 
-    for x in (-15.6, -10.2, -4.8, .6, 6, 11.4):
-        shutter(x, -3.26, 4.18, 3.04, .06)
-    part.box(15.22, 16.22, -3.33, -3.25, .04, 2.14, 'wood', '#485850')
+    # Sills follow the surveyed game apron along the building.
+    for x, sill in [(-15.6, -0.14), (-10.2, -0.22), (-4.8, -0.25), (0.6, -0.28), (6, -0.31), (11.4, -0.28)]:
+        shutter(x, -3.26, 4.18, 3.04, sill)
+    part.box(15.22, 16.22, -3.33, -3.25, -.22, 1.88, 'wood', '#485850')
     if not lod:
-        part.box(16, 16.15, -3.43, -3.32, .99, 1.04, 'metal', trim)
+        part.box(16, 16.15, -3.43, -3.32, .73, .78, 'metal', trim)
         for x in (-18.82, 18.82):
             for y in (-3.19, 3.19):
                 part.box(x-.06, x+.06, y-.09, y+.09, -.42, 3.6, 'wood', trim)
@@ -48,5 +49,5 @@ def build(b, lod, m, pieces):
             part.box(x-.46, x+.46, 3.34, 3.36, 2.43, 2.92, 'glass', '#435057')
         part.box(-19, 19, 3.59, 3.77, 3.32, 3.46, 'metal', trim)
         for x in (-18.48, 18.48):
-            part.tube((x, 3.65, 3.4), (x, 3.38, -.12), .06, color=trim)
+            part.tube((x, 3.65, 3.4), (x, 3.38, -.72), .06, color=trim)
     m.add(part, yaw=.1143)

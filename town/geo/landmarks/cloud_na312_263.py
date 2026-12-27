@@ -33,8 +33,9 @@ def build(b, lod, m, pieces):
         part.box(x-.18, x+.18, y-.12, y-.05, sill+.73, sill+.77, 'metal', '#373933')
         part.box(left, right, y-.35, y-.01, sill-.15, sill+.015, 'concrete', '#908e80')
 
-    for x in (-13.8, -10.75, -7.7, -4.65, -1.6, 1.45, 4.5, 7.55, 10.6, 13.65):
-        shutter(x, -3.18, 2.48, 2.19, .13-.012*x)
+    # Sills follow the surveyed game apron along the building.
+    for x, sill in [(-13.8, -0.07), (-10.75, -0.15), (-7.7, -0.22), (-4.65, -0.29), (-1.6, -0.35), (1.45, -0.39), (4.5, -0.42), (7.55, -0.45), (10.6, -0.46), (13.65, -0.48)]:
+        shutter(x, -3.18, 2.48, 2.19, sill)
     if not lod:
         part.box(-15.75, 15.75, 3.37, 3.54, 1.64, 1.76, 'metal', trim)
         for x in (-15.45, .35, 15.45):

@@ -19,13 +19,15 @@ def build(b, lod, m, pieces):
                   (0, 8.70), (-5.6, 5.03)], -22.57, 22.57, 'roof_seam', '#c4c2b8')
     for side in (-1, 1):
         x = side*22.375
+        # Follow the apron at each set of barn doors.
+        sill = -.17 if side > 0 else .09
         for y in (-2.65, 0, 2.65):
-            part.box(x-.07, x+.07, y-1.23, y+1.23, .03, 4.6, 'board_batten', '#594a3e')
+            part.box(x-.07, x+.07, y-1.23, y+1.23, sill, 4.6, 'board_batten', '#594a3e')
             if lod:
                 continue
             for j in (y-1.21, y+1.21):
-                part.box(x-.12, x+.12, j-.055, j+.055, .04, 4.58, 'wood', '#98836c')
-            for z in (.16, 2.32, 4.41):
+                part.box(x-.12, x+.12, j-.055, j+.055, sill+.01, 4.58, 'wood', '#98836c')
+            for z in (sill+.13, 2.32, 4.41):
                 part.box(x-.1, x+.1, y-1.15, y+1.15, z, z+.12, 'wood', '#887059')
             part.box(x-.15, x+.15, y+.88, y+.93, .99, 1.36, 'metal', '#312f2d')
         if lod:

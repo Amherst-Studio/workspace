@@ -52,7 +52,7 @@ def build(b, lod, m, pieces):
                 frame.box(-w-.08, w+.08, -.2, 0, -.1, -.045, 'paint', trim)
         part.add(frame, (x, y, z), yaw=yaw)
 
-    light(-15.95, -16.33, .28, 2.05, 2.1, entry=True)
+    light(-15.95, -16.33, .10, 2.05, 2.1, entry=True)
     light(-15.95, -16.33, 3.83, 2.25, 1.54)
     for x in (-25.9, -23.5, -21.1, -11, -8.55, -6.1, -1.6, .85, 3.3, 8.7, 11.15):
         light(x, -16.1, 1.04, 1.46, 1.68)
