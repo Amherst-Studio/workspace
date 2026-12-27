@@ -15,7 +15,7 @@ def build(b, lod, m, pieces):
     trim = '#f4f3ef'
     cement = '#aba8a0'
 
-    def pitch(start, end, profile, cross=False):
+    def pitch(start, end, profile, cross=False, inset=(.28,.28)):
         # Profile in section, including the rake boards under the shingles.
         part = Mesh()
         inner = [(y, z-.15) for y, z in profile]
@@ -25,7 +25,8 @@ def build(b, lod, m, pieces):
             part.extrude([(a,h+.036), (d,k+.036), (d,k), (a,h)],
                          start-.025, end+.025, 'roof_asphalt', roof)
         if len(profile) == 3:
-            part.extrude(inner, start+.28, end-.28, 'clapboard', siding)
+            # The two north gables abut under their rakes.
+            part.extrude(inner, start+inset[0], end-inset[1], 'clapboard', siding)
         house.add(part, yaw=pi/2 if cross else 0)
 
     def body(l, r, f, back, h):
@@ -68,21 +69,35 @@ def build(b, lod, m, pieces):
     siding = '#66828d'
     roof = '#bbaea2'
     body(-11.8,.4,-5.30,2.96,3.33)
-    body(-.35,7.94,-8.65,7.85,3.38)
-    body(1.61,7.92,7.85,9.78,3.34)
+    body(-.35,7.94,-8.65,7.85,3.17)
+    body(1.61,7.92,7.85,9.78,3.14)
     body(-3.50,-.35,2.96,7.81,3.37)
     pitch(-12.06,3.45,[(-6.18,3.26),(-1.73,6.85),(3.21,3.19)])
-    pitch(-9.35,6.87,[(-8.03,3.16),(-3.75,7.45),(.51,3.19)],True)
-    pitch(6.74,10.05,[(-7.93,3.18),(-4.75,6.62),(-1.51,3.23)],True)
+    pitch(-9.35,6.87,[(-8.03,3.16),(-3.75,7.45),(.51,3.19)],True,(.28,0))
+    pitch(6.74,10.05,[(-7.93,3.18),(-4.75,6.62),(-1.51,3.23)],True,(0,.28))
     pitch(2.4,7.98,[(-1.7,5.18),(3.65,3.37)],True)
     pitch(-.46,8.03,[(-11.56,3.46),(-9.03,4.36)])
 
-    cheek = Mesh()
-    cheek.extrude([(.31,3.26),(.31,4.43),(3.5,3.30)],2.96,7.81,'clapboard',siding)
-    house.add(cheek,yaw=pi/2)
-    # Close the upper reveal over the veranda and line the rakes.
-    box(0.22,7.27,-9.08,-8.61,3.18,3.78,'clapboard',siding)
-    box(-.34,7.91,-11.22,-8.62,3.145,3.265,'wood',trim)
+    # Solid rear return. The shed rises above the smaller gable at its
+    # high edge. Carry the cheek down into the wall head across the step.
+    rear = Mesh()
+    def underside(u):
+        return 5.18 - (u+1.70)*1.81/5.35 - .15
+
+    rear.extrude([(-1.70,3.10),(-1.70,underside(-1.70)),
+                  (3.48,underside(3.48)),(3.48,3.11)],
+                 2.83,7.80,'clapboard',siding)
+    house.add(rear,yaw=pi/2)
+    # The veranda roof bears on the front beam and terminates at the
+    # tall gable face. Close both tapered sides down to the soffit.
+    def soffit_top(y):
+        return 3.46 + (y+11.56)*.90/2.53 - .15
+
+    house.extrude([(-11.28,3.24),(-11.28,soffit_top(-11.28)),
+                   (-9.03,soffit_top(-9.03)),(-9.03,3.24)],
+                  -.34,7.91,'paint',trim)
+    box(-.34,7.91,-11.22,-8.62,3.145,3.24,'wood',trim)
+    box(-.31,7.88,-9.02,-8.60,3.12,3.215,'clapboard',siding)
     # Garage door with four groups of eight top lights.
     box(-10.94,-5.75,-5.36,-5.27,.0,2.44,'metal_panel',trim)
     for x in (-10.98,-5.71):
@@ -105,7 +120,7 @@ def build(b, lod, m, pieces):
     light(7.94,-3.05,1.54,n=2,angle=pi/2)
     light(7.94,3.9,.78,angle=pi/2)
     light(4.65,9.78,1.65,n=2,angle=pi)
-    light(-1.34,7.86,1.4,n=2,angle=pi)
+    light(-1.34,7.81,1.4,n=2,angle=pi)
     light(-6.7,2.96,.9,angle=pi)
     light(-11.8,.3,.78,angle=-pi/2)
 
@@ -117,7 +132,7 @@ def build(b, lod, m, pieces):
         if not lod:
             for z in (.19,3.07):
                 box(x-.132,x+.132,-11.29,-11.03,z,z+.18,'paint',trim)
-    box(-.39,7.96,-11.31,-11.01,3.05,3.38,'wood',trim)
+    box(-.39,7.96,-11.31,-11.01,3.05,3.465,'wood',trim)
     for z in (.31,1.04):
         box(-.25,7.78,-11.21,-11.11,z,z+.077,'paint',trim)
     for j in range(1,57 if not lod else 18):
@@ -146,8 +161,11 @@ def build(b, lod, m, pieces):
         for x in (1.27,2.9):
             box(x-.06,x+.06,-8.87,-8.64,1.85,2.13,'metal','#404143')
             box(x-.05,x+.05,-8.89,-8.86,1.89,2.07,'glass','#eed7ae')
-    # Slope across the drive-side garden, with the toe on the edge 2 profile.
+    # Crossfall at the last two surveyed stations. The final strip
+    # runs to the drive edge, sharing its inner vertices with the walk.
     ramp = Mesh()
-    approach(8.78,10.1,-.38,4.06,[.15]*3,[-.168,-.184,-.184],ramp)
+    mid = [-.170,-.197,-.237]
+    approach(8.78,10.1,-.38,4.06,[.15]*3,mid,ramp)
+    approach(8.78,10.1,-4.44,1.26,mid,[-.174,-.204,-.251],ramp)
     house.add(ramp,yaw=-pi/2)
     m.add(house,yaw=.219)
