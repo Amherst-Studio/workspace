@@ -1,5 +1,6 @@
 """Measure generated map footprints against the committed R13L traffic paths."""
 import argparse
+import csv
 from collections import Counter, defaultdict
 from functools import cache
 import json
@@ -10,6 +11,7 @@ import zlib
 
 import numpy as np
 import shapely as shp
+from shapely.affinity import translate
 
 ROOT = Path(__file__).resolve().parents[2]
 HALF = 1.85 / 2
@@ -87,7 +89,13 @@ def polygon(points):
     return shp.Polygon(np.reshape(points, (-1, 2))).buffer(0)
 
 
-def inventory(layers):
+def crossing(layers, axes, name, line, half):
+    layers['crossing'].append((name, line.buffer(half)))
+    if axes is not None:
+        axes[name] = line, half
+
+
+def inventory(layers, axes=None):
     for site, data in districts():
         for i, row in enumerate(data['placements']):
             model = data['models'][row[0]]
@@ -102,7 +110,7 @@ def inventory(layers):
         for i, path in enumerate(data.get('paths', [])):
             if path['c'] == 'crossing':
                 line = shp.LineString(np.reshape(path['p'], (-1, 2)))
-                layers['crossing'].append((f'{site}/path{i}', line.buffer(path['w']/2)))
+                crossing(layers, axes, f'{site}/path{i}', line, path['w']/2)
         for i, points in enumerate(data['mouths']):
             layers['entrance'].append((f'{site}/mouth{i}', polygon(points)))
         for i, flat in enumerate(data['flats']):
@@ -114,7 +122,7 @@ def inventory(layers):
                 layers['drive'].append((f'{site}/walk{i}', polygon(walk['p'])))
 
 
-def access(layers):
+def access(layers, axes=None):
     for i, (kind, _, rings) in enumerate(read('src/aprons.json')):
         if kind in ('drive', 'gravel', 'island'):
             key = 'island' if kind == 'island' else 'entrance'
@@ -126,7 +134,7 @@ def access(layers):
             if graph['kinds'][kind] == 'cross':
                 nodes = graph['nodes']
                 path = shp.LineString([nodes[a], *np.reshape(mid, (-1, 2)), nodes[b]])
-                layers['crossing'].append((f'{site}/link{i}', path.buffer(half)))
+                crossing(layers, axes, f'{site}/link{i}', path, half)
 
 
 def ribbons(points, widths):
@@ -239,15 +247,86 @@ def contacts(features, shapes):
     return best
 
 
+def free_space(area, obstacles, radius):
+    """Locations of a disc centre after subtracting all overlapping solids."""
+    ids = obstacles.query(area, predicate='intersects')
+    return area.difference(shp.union_all(obstacles.geometries[ids])).buffer(-radius)
+
+
+def passage(area, obstacles, line, half, radius):
+    """One connected component must reach into both crossing end caps."""
+    ends = [shp.Point(line.coords[i]) for i in (0, -1)]
+    return any(all(part.distance(end) <= half-radius+1e-6 for end in ends)
+               for part in shp.get_parts(free_space(area, obstacles, radius)))
+
+
+def decisions():
+    path = ROOT / 'town/review/road-clearance/review.tsv'
+    result = {}
+    with path.open(encoding='utf-8', newline='') as stream:
+        for entry in csv.DictReader(stream, delimiter='\t'):
+            name = entry['object']
+            changed = position(entry, 'before') != position(entry, 'after')
+            if (name in result or not entry['reason'].strip()
+                    or entry['decision'] != ('move' if changed else 'stay')):
+                raise ValueError(f'invalid decision for {name}')
+            result[name] = entry
+    return result
+
+
+def position(entry, stage):
+    return [float(entry[stage + '_' + axis]) for axis in 'xy']
+
+
+def original(obj, review):
+    site, key, row, solid, context = obj
+    entry = review.get(site + '/' + key)
+    if not entry or entry['decision'] == 'stay':
+        return obj
+    if row[1:3] != position(entry, 'after'):
+        raise ValueError(f'unexpected current position for {site}/{key}')
+    x, y = position(entry, 'before')
+    return (site, key, [row[0], x, y, *row[3:]],
+            translate(solid, x-row[1], y-row[2]), context)
+
+
+def verify(entry, row, j, gap, tags, stage):
+    name = entry['object']
+    if (entry['model'] != row[0] or position(entry, stage) != row[1:3]
+            or round(gap, 4) != float(entry[stage + '_gap'])):
+        raise ValueError(f'changed placement or clearance for {name}')
+    layer = entry['layer']
+    if stage == 'after' and entry['decision'] == 'move':
+        if gap <= 0 or tags.keys() & {'entrance', 'crossing', 'survey', 'state', 'crossing-node'}:
+            raise ValueError(f'unresolved move for {name}')
+    elif layer in ('track', 'support'):
+        if str(j) != entry['feature'] or tags.keys() & {'entrance', 'crossing'}:
+            raise ValueError(f'changed track or access for {name}')
+        if entry['decision'] == 'stay' and tags.keys() & {'survey', 'state'}:
+            raise ValueError(f'new pavement conflict for {name}')
+    elif layer in ('entrance', 'crossing'):
+        if layer not in tags or tags[layer][0] != entry['feature']:
+            raise ValueError(f'changed access contact for {name}')
+    else:
+        raise ValueError(f'unknown review layer for {name}')
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--all', action='store_true', help='include pavement and access contacts')
+    parser.add_argument('--verify', action='store_true', help='require the reviewed placements and gaps')
+    parser.add_argument('--before', action='store_true', help='replay the reviewed original coordinates')
     args = parser.parse_args(argv)
+    review = decisions() if args.verify or args.before else {}
+    stage = 'before' if args.before else 'after'
+    checked = Counter()
     graph = list(tracks((ROOT / 'town/people/out/roads.bin').read_bytes()))
     index = shp.STRtree([t[3] for t in graph])
     print('tracks by kind', dict(sorted(Counter(t[0] for t in graph).items())))
     layers = defaultdict(list)
     objects = list(inventory(layers))
+    if args.before:
+        objects = [original(obj, review) for obj in objects]
     access(layers)
     ways, centers, profiles, elevated = roads(layers)
     shapes = np.array([obj[3] for obj in objects])
@@ -281,9 +360,17 @@ def main(argv=None):
         if gap < 0:
             counts['connector' if kind else 'lane'] += 1
         show_bar = site == 'malls' and row[0] == 'clear_bar'
+        name = site + '/' + key
+        entry = review.get(name)
+        focus = gap < 0 or show_bar or bool(tags.keys() & {'entrance', 'crossing', 'crossing-node'})
+        if entry:
+            verify(entry, row, j, gap, tags, stage)
+            checked[entry['decision']] += 1
+        elif args.verify and focus:
+            raise ValueError(f'unreviewed contact for {name}')
         if gap >= 0 and not tags:
             counts['outside'] += 1
-            if not show_bar:
+            if not show_bar and not entry:
                 continue
         point = shp.Point(shp.shortest_line(solid, line).coords[-1])
         road = centers.nearest(point)
@@ -298,11 +385,24 @@ def main(argv=None):
         if gap >= 0 and not show_bar and not args.all:
             continue
         details = ' '.join(f'{k}={ref}/{area:.5f}' for k, (ref, area, _) in tags.items())
+        if entry:
+            details += f" {entry['decision']}={entry['reason']}"
+        elif not focus:
+            if label == 'level-review':
+                details += ' stay=Grade or height offset uncertain and no track or access conflict.'
+            elif 'island' in tags:
+                details += ' stay=Island contact clear of tracks and access corridors.'
+            else:
+                details += ' stay=Paving contact alone without a track or access conflict.'
         print(site, key, *row[:3], context, label, f'track={j} kind={kind} refs={a},{b}',
               f'gap={gap:+.4f} nearest-way={way} road-index={road} offset={offset:+.3f}',
               pavement(profiles.get(road), solid, point), terrain(site, solid, point, offset), details)
     if len(seen) != len(objects):
         raise ValueError('unmeasured footprint')
+    if sum(checked.values()) != len(review):
+        raise ValueError('missing reviewed placement')
+    if review:
+        print(stage, 'reviewed', sum(checked.values()), 'move', checked['move'], 'stay', checked['stay'])
     print('contact classes', dict(classes), 'access', dict(access_counts))
     for site, counts in totals.items():
         print(site, dict(counts))
