@@ -208,9 +208,95 @@
       -282.2,
       -6668.7
     ],
-    "status": "review",
-    "reason": "Pending mesh checks",
-    "record": null,
+    "status": "modeled",
+    "reason": "Wooded hillside dwelling. LOOKS UNPROVEN. Check grade at downhill doors.",
+    "record": {
+      "id": "na312-058",
+      "town": "leverett",
+      "origin": [
+        -282.34,
+        -6670.08
+      ],
+      "ring": [
+        [
+          -2.28,
+          11.39
+        ],
+        [
+          -6.35,
+          7.53
+        ],
+        [
+          -3.37,
+          4.4
+        ],
+        [
+          -12.91,
+          -4.67
+        ],
+        [
+          -7.43,
+          -10.43
+        ],
+        [
+          -3.82,
+          -7.01
+        ],
+        [
+          -1.85,
+          -9.08
+        ],
+        [
+          0.44,
+          -6.91
+        ],
+        [
+          4.7,
+          -11.39
+        ],
+        [
+          12.92,
+          -3.58
+        ],
+        [
+          9.03,
+          0.5
+        ],
+        [
+          10.76,
+          2.15
+        ],
+        [
+          3.98,
+          9.27
+        ],
+        [
+          1.75,
+          7.15
+        ]
+      ],
+      "holes": [],
+      "area": 313.05,
+      "height": 8.59,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -282.2,
+          -6668.7
+        ]
+      ],
+      "protected": null
+    },
     "roof": null,
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27116225_911557%27&f=json",
@@ -219,8 +305,8 @@
       "https://livingatlas.arcgis.com/wayback/?active=16453"
     ],
     "scanYear": 2024,
-    "match": null,
-    "offsetM": null
+    "match": 0.91,
+    "offsetM": -0.09
   },
   {
     "id": "na312-062",
