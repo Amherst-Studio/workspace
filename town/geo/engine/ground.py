@@ -1016,6 +1016,31 @@ def kerb_weight(key):
     w = np.clip((KERB_ZONE + 2 - d) / 2.0, 0, 1)
     return w.astype(np.float32) if w.any() else None
 
+def triangle_cover(out, key, road, walks=None):
+    """Join the surveyed walk and drive under the projecting roof of toa-10185."""
+    if key != (-2, 6):
+        return
+    # Survey edge 3, in east/south metres. u runs along the frontage, v into the lot.
+    ox, oy = key[0] * CELL - STEP / 2, key[1] * CELL - STEP / 2
+    east = ox + np.arange(N) * STEP + 308.09
+    south = oy + np.arange(N)[:, None] * STEP - 969.32
+    u = .72511907 * east + .68862350 * south
+    v = .68862350 * east - .72511907 * south
+    # Both survey polygons stop at the roof. Keep the raised divider beyond u=35.91.
+    mask = ((u >= 31.80) & (u <= 35.91) & (v >= 9.74) & (v <= 13.76) &
+            (out[..., 3] == 255) & (out[..., :3].max(axis=2) < 128))
+    mask &= sdf(rings_of(road), ox, oy) < -.5
+    if walks is not None:
+        mask &= walks[..., 0] <= 200  # authored kerbs
+    # Extend the distance fields half a metre past the cuts, but write only the gap.
+    # Overlap by 16 cm each side of u=33.42 so interpolation leaves no grass seam.
+    along = np.minimum(v[mask] - 9.24, 14.26 - v[mask])
+    for channel, left, right in ((0, 33.26, 35.91), (1, 31.80, 33.58)):
+        distance = np.minimum(along, np.minimum(u[mask] - left, right - u[mask]))
+        values = np.rint(128 + 60 * distance).clip(0, 255)
+        out[..., channel][mask] = np.maximum(out[..., channel][mask], values)
+
+
 def page(key, geo=None):
     geo = geo or geometry(key)
     i, j = key
@@ -1068,6 +1093,7 @@ def page(key, geo=None):
     for c, v in enumerate((asphalt, concrete, gravel)):
         out[..., c] = np.clip(np.rint(128 + 60 * v), 0, 255)
     out[..., 3] = np.rint(255 * a)
+    triangle_cover(out, key, geo['road'], old)
     return out
 
 def load():

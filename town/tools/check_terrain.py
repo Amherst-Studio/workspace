@@ -71,13 +71,46 @@ def lattice(root):
     return base, delta
 
 
+def bridges(root, base, delta):
+    # Overpasses replaces selected grades after rural.json loads, including
+    # some vertices outside the bridge footprint. Model those fixed anchors
+    # first and require every rural edit to be disjoint. As in WorldData.Survey,
+    # interpolate raw 5 cm units, then subtract the game's 95 m local datum.
+    rows = json.loads((root/'overpasses.bin').read_text())['vertices']
+    key,mm = np.reshape(rows,(-1,2)).T
+    x,y = key%11000-144,key//11000-268
+    keep = (x>=0)&(x<=COLS)&(y>=0)&(y<=ROWS)
+    x,y = x[keep],y[keep]
+    survey = np.rint(base[y,x]*80)*np.float32(.0125)-95
+    fixed = np.rint(mm[keep].astype(np.float32)-survey*1000)
+    if not np.all((fixed>=-32768)&(fixed<=32767)):
+        raise ValueError("Bridge grade outside the game range")
+    delta[y,x] = fixed
+    return y,x
+
+
 def steps(h):
-    # Both outside borders included. Every other edge belongs to one cell.
-    dx = np.abs(np.diff(h, axis=1))
-    dy = np.abs(np.diff(h, axis=0))
-    dx[-2] = np.maximum(dx[-2], dx[-1])
-    dy[:, -2] = np.maximum(dy[:, -2], dy[:, -1])
-    return np.maximum(dx[:-1], dy[:, :-1])
+    # Cardinal edges only. Include both outside borders.
+    result = np.empty((h.shape[0]-1,h.shape[1]-1),dtype=h.dtype)
+    for start in range(0,len(result),240):
+        row = result[start:start+240]
+        block = h[start:start+len(row)+1]
+        dx = np.abs(np.diff(block[:-1],axis=1))
+        dy = np.abs(np.diff(block,axis=0))
+        np.maximum(dx,dy[:,:-1],out=row)
+        row[:,-1] = np.maximum(row[:,-1],dy[:,-1])
+    result[-1] = np.maximum(result[-1],abs(np.diff(h[-1])))
+    return result
+
+
+def diagonal_max(h):
+    # Report the NE-SW triangle edges separately, in metres over 3√2 m.
+    values = []
+    for start in range(0,ROWS,48):
+        block = h[start:start+49]
+        rises = abs(block[1:,:-1]-block[:-1,1:])
+        values.append(rises.reshape(48,NX,48).max(axis=(0,2)))
+    return np.array(values)
 
 
 def tile_max(a):
@@ -98,11 +131,16 @@ def main():
             p.error('--download-dem requires --dem FILE.npy')
         np.save(args.dem, massgis(args.download_dem))
     base, grade = lattice(args.root)
+    anchors = bridges(args.root,base,grade)
     before = base + grade.astype(np.float32)*.001
-    after = before.copy()
     data = json.loads((args.rural or args.root/'rural.json').read_text())
+    fixed = set(zip(*anchors))
     for x,y,mm in data['adjustments']:
-        after[(y-NORTH)//3, (x-WEST)//3] += mm*.001
+        if ((y-NORTH)//3,(x-WEST)//3) in fixed:
+            continue
+        grade[(y-NORTH)//3, (x-WEST)//3] += mm
+    # The player adds integer millimetres before converting to metres.
+    after = base + grade.astype(np.float32)*.001
     old, new = steps(before), steps(after)
     print('3m cells with >=2m rise, before and after:', (old>=2).sum(), (new>=2).sum())
     print('New >=2m cells:', ((old<2)&(new>=2)).sum())
@@ -118,8 +156,18 @@ def main():
         fields.append(np.median(diff.reshape(NY,24,NX,24),axis=(1,3)))
         header += ',median_abs_survey_minus_dem_m'
         print('MassGIS absolute difference median, p95:',np.percentile(diff,[50,95]))
+    # Flag steep transitions on low relief separately from natural hills.
+    # The base may be gentle but a bridge or embankment can be intentional.
+    fields.extend([diagonal_max(before),diagonal_max(after)])
+    header += ',max_diagonal_before_m,max_diagonal_after_m'
+    gentle = steps(base)<.9
+    for label,rises in [('before',old),('after',new)]:
+        count = (gentle & (rises>=2)).reshape(NY,48,NX,48).sum(axis=(1,3))
+        fields.append(count)
+        header += ',gentle_ground_2m_'+label
+        print('Gentle-ground cells with >=2m rise',label,int(count.sum()))
     np.savetxt(args.csv,np.column_stack([a.ravel() for a in fields]),delimiter=',',
-               header=header,comments='',fmt=['%d','%d']+['%.4f']*(len(fields)-2))
+               header=header,comments='',fmt=['%d','%d']+['%.4f']*(len(fields)-4)+['%d','%d'])
 
 
 if __name__ == '__main__':

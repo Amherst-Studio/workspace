@@ -1,0 +1,226 @@
+object	pr421	model	before_x	before_y	after_x	after_y	layer	feature	before_gap	after_gap	decision	reason
+malls/p2020	p2020	bollard_pipe	-3129.378	3599.128	-3132.098	3596.408	track	11358	-0.4957	+2.2842	move	Set post beside fixture or on service lane margin to clear the sedan sweep.
+malls/p3762	p3762	clear_bar	-2717.877	3481.435	-2717.877	3481.435	support	11724	+0.7130	+0.7130	stay	Offset support clears the sedan sweep.
+malls/p3776	p3776	bollard_pipe	-2873.684	3446.948	-2870.43	3446.883	track	11343	-0.8196	+2.4139	move	Set post beside fixture or on service lane margin to clear the sedan sweep.
+malls/p3778	p3778	bollard_pipe	-2860.157	3471.574	-2865.677	3476.044	track	11343	-0.7480	+2.4343	move	Set post beside fixture or on service lane margin to clear the sedan sweep.
+malls/p3779	p3779	bollard_pipe	-2862.719	3467.875	-2868.239	3472.345	track	11343	-0.7009	+2.3629	move	Set post beside fixture or on service lane margin to clear the sedan sweep.
+malls/p3780	p3780	bollard_pipe	-2865.281	3464.175	-2870.801	3468.645	track	11343	-0.6532	+2.2908	move	Set post beside fixture or on service lane margin to clear the sedan sweep.
+malls/p3782	p3782	bollard_pipe	-2851.528	3442.67	-2855.375	3446.729	track	44627	-0.7416	+4.1034	move	Set post beside fixture or on service lane margin to clear the sedan sweep.
+malls/p3819	p3819	bollard_pipe	-3438.167	3821.025	-3436.237	3821.882	track	15978	-0.3813	+1.7189	move	Set post beside fixture or on service lane margin to clear the sedan sweep.
+malls/p3824	p3824	bollard_pipe	-3418.239	3814.829	-3421.155	3817.262	track	15978	-0.6353	+1.9494	move	Set post beside fixture or on service lane margin to clear the sedan sweep.
+malls/t793	t793	elm_1	-3011.48	4162.84	-3011.48	4162.84	entrance	streets/-4_4/flat83	+4.6971	+4.6971	stay	Short apron edge in adjacent district export. No sedan track conflict or proven closure.
+downtown/p141	p141	game/meter	-413.379	1433.077	-413.379	1433.077	crossing	downtown/link1779	+3.8821	+3.8821	stay	At least 2.0 m connected through corridor around solids.
+downtown/p196	p196	young_tree	-147.358	1568.703	-147.358	1568.703	crossing	downtown/link904	+3.0074	+3.0074	stay	At least 1.6 m connected through corridor around solids.
+downtown/p202	p202	young_tree	-146.319	1523.909	-146.319	1523.909	crossing	downtown/link916	+2.5354	+2.5354	stay	At least 2.0 m connected through corridor around solids.
+downtown/p206	p206	young_tree	-159.645	1568.437	-159.645	1568.437	crossing	downtown/link911	+3.7012	+3.7012	stay	At least 2.0 m connected through corridor around solids.
+downtown/p240	p240	game/planter	-303.368	1460.244	-303.368	1460.244	crossing	downtown/link1124	+1.5275	+1.5275	stay	At least 1.4 m connected through corridor around solids.
+downtown/p250	p250	young_tree	-278.57	1574.521	-278.57	1574.521	crossing	downtown/link1105	+2.7494	+2.7494	stay	At least 2.0 m connected through corridor around solids.
+downtown/p273	p273	young_tree	-312.673	1459.379	-312.673	1459.379	crossing	downtown/link1124	+1.9440	+1.9440	stay	At least 1.4 m connected through corridor around solids.
+downtown/p297	p297	young_tree	-406.932	1773.491	-406.932	1773.491	crossing	downtown/link1217	+1.3410	+1.3410	stay	At least 2.0 m connected through corridor around solids.
+downtown/p350	p350	pole_plain	-202.84	1372.615	-202.84	1372.615	crossing	downtown/link1394	+2.3215	+2.3215	stay	At least 2.0 m connected through corridor around solids.
+downtown/p353	p353	pole_plain	-154.601	1327.555	-154.601	1327.555	crossing	downtown/link1406	+2.2546	+2.2546	stay	At least 2.0 m connected through corridor around solids.
+downtown/p359	p359	young_tree	-308.03	1384.632	-308.03	1384.632	crossing	downtown/link1135	+1.7572	+1.7572	stay	At least 1.8 m connected through corridor around solids.
+downtown/p361	p361	young_tree	-293.014	1384.566	-293.014	1384.566	crossing	downtown/link1140	+2.0253	+2.0253	stay	At least 2.0 m connected through corridor around solids.
+downtown/p367	p367	pole_plain	-612.92	1828.442	-612.92	1828.442	crossing	downtown/link1450	+2.8015	+2.8015	stay	At least 2.0 m connected through corridor around solids.
+downtown/p374	p374	young_tree	-235.432	1543.414	-235.432	1543.414	crossing	downtown/link1643	+0.6066	+0.6066	stay	At least 2.0 m connected through corridor around solids.
+downtown/p412	p412	game/hydrant	-320.175	1697.281	-320.175	1697.281	crossing	downtown/link1662	+2.3198	+2.3198	stay	At least 2.0 m connected through corridor around solids.
+downtown/p428	p428	pole_utility	-129.539	1468.915	-129.539	1468.915	crossing	downtown/link791	+2.2543	+2.2543	stay	At least 2.0 m connected through corridor around solids.
+downtown/p455	p455	young_tree	-524.908	1565.958	-524.908	1565.958	crossing	downtown/link1760	+3.4729	+3.4729	stay	At least 2.0 m connected through corridor around solids.
+downtown/p511	p511	young_tree	-324.331	1597.093	-324.331	1597.093	crossing	downtown/link1337	+3.0827	+3.0827	stay	At least 2.0 m connected through corridor around solids.
+downtown/p516	p516	game/planter	-301.505	1591.723	-301.505	1591.723	crossing	downtown/link1819	+4.6097	+4.6097	stay	At least 2.0 m connected through corridor around solids.
+downtown/p517	p517	game/litter_bin	-292.676	1591.141	-292.676	1591.141	crossing	downtown/link1814	+1.6437	+1.6437	stay	At least 1.3 m connected through corridor around solids.
+downtown/p551	p551	pole_utility	-583.767	1569.533	-583.767	1569.533	crossing	downtown/link1866	+3.8534	+3.8534	stay	At least 2.0 m connected through corridor around solids.
+downtown/p552	p552	pole_utility	-535.138	1569.385	-535.138	1569.385	crossing	downtown/link1029	+4.4082	+4.4082	stay	At least 2.0 m connected through corridor around solids.
+downtown/p565	p565	young_tree	-521.985	1569.809	-521.985	1569.809	crossing	downtown/link1767	+3.6895	+3.6895	stay	At least 2.0 m connected through corridor around solids.
+downtown/p770	p770	rail_timber	-314.0	1474.619	-314.0	1474.619	crossing	downtown/link1118	+3.5558	+3.5558	stay	At least 2.0 m connected through corridor around solids.
+downtown/p889	-	wheel_stop	-295.468	1519.0	-295.468	1519.0	entrance	downtown/flat559	+5.7816	+5.7816	stay	Stops bound parking bays. Main apron remains connected.
+downtown/p890	p891	wheel_stop	-295.43	1516.418	-295.43	1516.418	entrance	downtown/flat559	+8.3604	+8.3604	stay	Stops bound parking bays. Main apron remains connected.
+downtown/p891	p892	wheel_stop	-295.466	1513.817	-295.466	1513.817	entrance	downtown/flat559	+10.9608	+10.9608	stay	Stops bound parking bays. Main apron remains connected.
+downtown/p907	p908	wheel_stop	-278.264	1521.876	-278.264	1521.876	entrance	downtown/flat559	+9.7923	+9.7923	stay	Stops bound parking bays. Main apron remains connected.
+downtown/p1337	p1338	sign_tow	-295.2	1374.798	-295.2	1374.798	crossing	downtown/link1140	+2.3929	+2.3929	stay	At least 2.0 m connected through corridor around solids.
+downtown/p1342	p1343	lamp_lot	-204.041	1372.897	-204.041	1372.897	crossing	downtown/link1394	+1.9390	+1.9390	stay	At least 2.0 m connected through corridor around solids.
+downtown/p1779	p1780	pedestal	-507.969	1612.727	-507.969	1612.727	crossing	downtown/link1843	+2.1490	+2.1490	stay	At least 2.0 m connected through corridor around solids.
+downtown/p2215	p2216	bollard_pipe	-577.678	1371.724	-577.678	1371.724	crossing	downtown/link819	+4.1327	+4.1327	stay	At least 2.0 m connected through corridor around solids.
+downtown/p2308	p2309	meter_rack	-602.362	1372.611	-602.362	1372.611	entrance	apron2396.0	+27.6406	+27.6406	stay	Two sedan-width regions already separate without the racks.
+downtown/p2309	p2310	gas_rack	-600.851	1371.712	-600.851	1371.712	entrance	apron2396.0	+26.2334	+26.2334	stay	Two sedan-width regions already separate without the racks.
+downtown/p2548	p2549	pallets_lean	-615.527	1420.707	-615.527	1420.707	entrance	apron2362.0	+48.6176	+48.6176	stay	Drive remains connected at sedan width after the bin setback.
+downtown/p2572	p2573	oddments	-560.783	1516.682	-561.013	1516.072	entrance	apron2264.0	+18.2701	+18.3662	move	Restore connected sedan-width space on the drive.
+downtown/p2622	p2623	kit/woodpile	-591.405	1519.023	-591.405	1519.023	entrance	apron2241.0	+6.0624	+6.0624	stay	Source ring here has no corresponding exported drive paving. Keep yard layout.
+downtown/p2623	p2624	young_tree	-593.296	1519.701	-593.296	1519.701	entrance	apron2241.0	+5.3346	+5.3346	stay	Source ring here has no corresponding exported drive paving. Keep yard layout.
+downtown/p2624	p2625	young_tree	-594.798	1520.019	-594.798	1520.019	entrance	apron2241.0	+3.8185	+3.8185	stay	Source ring here has no corresponding exported drive paving. Keep yard layout.
+downtown/p2625	p2626	fence_board	-596.63	1518.233	-596.63	1518.233	entrance	apron2241.0	+0.8847	+0.8847	stay	Source ring here has no corresponding exported drive paving. Keep yard layout.
+downtown/p2626	p2627	fence_board	-594.173	1518.123	-594.173	1518.123	entrance	apron2241.0	+3.2683	+3.2683	stay	Source ring here has no corresponding exported drive paving. Keep yard layout.
+downtown/p2627	p2628	fence_board	-591.717	1518.013	-591.717	1518.013	entrance	apron2241.0	+5.6518	+5.6518	stay	Source ring here has no corresponding exported drive paving. Keep yard layout.
+downtown/p2628	p2629	fence_board	-589.26	1517.904	-589.26	1517.904	entrance	apron2241.0	+8.0631	+8.0631	stay	Source ring here has no corresponding exported drive paving. Keep yard layout.
+downtown/p2629	p2630	salt_bin	-559.431	1554.629	-559.431	1554.629	entrance	apron2220.0	+18.5592	+18.5592	stay	Sedan-width space remains connected around the contact.
+downtown/p2718	p2719	bike_wreck	-601.19	1406.392	-601.19	1406.392	entrance	apron2362.0	+34.2405	+34.2405	stay	Drive remains connected at sedan width after the bin setback.
+downtown/p2719	p2720	game/wheeled_bin	-592.642	1400.96	-593.332	1399.41	entrance	apron2362.0	+24.6858	+25.0224	move	Restore connected sedan-width space on the drive.
+downtown/p2720	p2721	game/wheeled_bin	-591.847	1400.783	-592.537	1399.233	entrance	apron2362.0	+23.8777	+24.2144	move	Restore connected sedan-width space on the drive.
+downtown/p2721	p2722	game/wheeled_bin	-590.937	1400.581	-591.627	1399.031	entrance	apron2362.0	+22.9769	+23.3136	move	Restore connected sedan-width space on the drive.
+downtown/p2722	p2723	game/wheeled_bin	-590.149	1400.405	-590.839	1398.855	entrance	apron2362.0	+22.1286	+22.4652	move	Restore connected sedan-width space on the drive.
+downtown/p2753	p2754	kit/gas_meter	-618.531	1409.397	-618.531	1409.397	entrance	apron2362.0	+52.1305	+52.1305	stay	Drive remains connected at sedan width after the bin setback.
+downtown/p2928	p2929	oddments	-594.196	1585.737	-594.196	1585.737	crossing	downtown/link1857	+1.6761	+1.6761	stay	At least 2.0 m connected through corridor around solids.
+downtown/p2968	p2969	young_tree	-582.475	1582.763	-582.475	1582.763	entrance	apron2194.0	+3.8388	+3.8388	stay	Sedan-width space remains connected around the contact.
+downtown/p2977	p2978	game/wheeled_bin	-618.295	1715.328	-618.295	1715.328	entrance	apron2077.0	+10.1745	+10.1745	stay	Sedan-width space remains connected around the contact.
+downtown/p2978	p2979	game/wheeled_bin	-619.591	1709.9	-619.591	1709.9	entrance	apron2077.0	+15.7487	+15.7487	stay	Sedan-width space remains connected around the contact.
+downtown/p3050	p3051	kit/gas_meter	-595.147	1764.648	-595.147	1764.648	entrance	apron2045.0	+28.2191	+28.2191	stay	Sedan-width space remains connected around the contact.
+downtown/p3068	p3069	kit/woodpile	-556.42	1753.309	-556.42	1753.309	entrance	apron2034.0	+29.1608	+29.1608	stay	Source ring here has no corresponding exported drive paving. Keep yard layout.
+downtown/p3073	p3074	fence_picket	-558.465	1753.318	-558.465	1753.318	entrance	apron2034.0	+30.1817	+30.1817	stay	Source ring here has no corresponding exported drive paving. Keep yard layout.
+downtown/p3074	p3075	fence_picket	-558.685	1750.959	-558.685	1750.959	entrance	apron2034.0	+29.2306	+29.2306	stay	Source ring here has no corresponding exported drive paving. Keep yard layout.
+downtown/p3167	p3168	kit/woodpile	-613.398	1712.168	-613.398	1712.168	entrance	apron2077.0	+11.4663	+11.4663	stay	Sedan-width space remains connected around the contact.
+downtown/p3242	p3243	game/bench	-563.765	1610.623	-566.065	1610.743	entrance	apron2193.0	+23.1648	+21.7113	move	Restore connected sedan-width space on the drive.
+downtown/p3243	p3244	game/planter	-563.919	1609.244	-566.219	1609.364	entrance	apron2193.0	+23.0869	+21.3616	move	Restore connected sedan-width space on the drive.
+downtown/p3244	p3245	transformer_pad	-564.352	1599.309	-566.102	1599.399	entrance	apron2193.0	+19.2572	+19.3724	move	Restore connected sedan-width space on the drive.
+downtown/p3267	p3268	ladder_flat	-582.633	1604.649	-582.633	1604.649	entrance	apron2194.0	+4.9155	+4.9155	stay	Sedan-width space remains connected around the contact.
+downtown/p3268	p3269	game/bike_rack	-581.252	1598.568	-581.252	1598.568	entrance	apron2194.0	+6.2187	+6.2187	stay	Sedan-width space remains connected around the contact.
+downtown/p3269	p3270	bike_wreck	-581.279	1597.157	-581.279	1597.157	entrance	apron2194.0	+6.0194	+6.0194	stay	Sedan-width space remains connected around the contact.
+downtown/p3284	p3285	game/wheeled_bin	-601.936	1598.021	-601.936	1598.021	entrance	apron2192.0	+9.5895	+9.5895	stay	Sedan-width space remains connected around the contact.
+downtown/p3285	p3286	game/wheeled_bin	-601.939	1597.286	-601.939	1597.286	entrance	apron2192.0	+9.6199	+9.6199	stay	Sedan-width space remains connected around the contact.
+downtown/p3307	p3308	sign_lot	-510.964	1838.507	-510.964	1838.507	crossing	downtown/link1980	+2.5220	+2.5220	stay	At least 2.0 m connected through corridor around solids.
+downtown/p4148	p4149	game/litter_bin	-148.698	1584.693	-148.698	1584.693	crossing	downtown/link901	+2.9786	+2.9786	stay	At least 2.0 m connected through corridor around solids.
+downtown/p4175	p4176	game/wheeled_bin	-601.364	1729.405	-601.364	1729.405	entrance	apron2045.0	+0.9220	+0.9220	stay	Sedan-width space remains connected around the contact.
+downtown/p4187	p4188	game/litter_bin	-570.88	1826.118	-570.88	1826.118	entrance	apron1970.0	+17.8995	+17.8995	stay	Sedan-width space remains connected around the contact.
+campus/p1531	p1531	bollard_pipe	-1250.54	16.23	-1250.54	16.23	crossing	campus/path2011	+1.4786	+1.4786	stay	At least 1.4 m connected through corridor around solids.
+campus/p1578	p1578	bollard_pipe	-753.27	8.74	-753.27	8.74	crossing	campus/path1958	+1.6449	+1.6449	stay	At least 2.0 m connected through corridor around solids.
+campus/p1610	p1610	bin_twin	-1193.63	-76.62	-1193.63	-76.62	crossing	campus/path2024	+2.6805	+2.6805	stay	At least 1.3 m connected through corridor around solids.
+campus/p1614	p1614	bollard_pipe	-1193.05	-77.3	-1193.05	-77.3	crossing	campus/path2024	+2.6607	+2.6607	stay	At least 1.3 m connected through corridor around solids.
+campus/p1654	p1654	bin_twin	-1204.28	-160.28	-1204.28	-160.28	crossing	umass-core/link1975	+1.8360	+1.8360	stay	At least 1.6 m connected through corridor around solids.
+campus/p1655	p1655	bollard_pipe	-1204.89	-157.98	-1204.89	-157.98	crossing	campus/path2007	+4.2697	+4.2697	stay	At least 2.0 m connected through corridor around solids.
+campus/p1656	p1656	bollard_pipe	-1203.86	-159.64	-1203.86	-159.64	crossing	umass-core/link1975	+2.8468	+2.8468	stay	At least 1.6 m connected through corridor around solids.
+campus/p1666	p1666	bollard_pipe	-1204.34	-170.89	-1204.34	-170.89	crossing	umass-core/link1975	+2.6058	+2.6058	stay	At least 1.6 m connected through corridor around solids.
+campus/p1765	p1765	rack_hoops	-1249.38	-276.66	-1249.38	-276.66	crossing	umass-core/link1526	+2.4826	+2.4826	stay	At least 1.6 m connected through corridor around solids.
+campus/p2601	p2601	game/hydrant	-933.85	-436.71	-933.85	-436.71	entrance	apron1230.0	+3.8477	+3.8477	stay	Sedan-width space remains connected around the contact.
+campus/p2607	p2607	game/hydrant	-939.77	-261.47	-939.77	-261.47	crossing	umass-core/link2277	+1.2983	+1.2983	stay	At least 1.7 m connected through corridor around solids.
+campus/p2635	p2635	game/hydrant	-628.1	356.31	-628.1	356.31	crossing	umass-core/link1576	+3.8453	+3.8453	stay	At least 2.0 m connected through corridor around solids.
+campus/p2649	p2649	game/hydrant	-867.39	362.21	-867.39	362.21	crossing	umass-core/link1555	+2.2922	+2.2922	stay	At least 1.9 m connected through corridor around solids.
+campus/p2705	p2705	game/hydrant	-808.32	-404.9	-808.32	-404.9	crossing	umass-core/link2298	+1.2879	+1.2879	stay	At least 1.4 m connected through corridor around solids.
+campus/p2779	p2779	game/hydrant	-1182.3	220.85	-1182.3	220.85	crossing	umass-core/link2292	+1.5335	+1.5335	stay	At least 1.8 m connected through corridor around solids.
+campus/p2810	p2810	game/hydrant	-1211.12	-147.97	-1211.12	-147.97	crossing	umass-core/link2117	+2.5279	+2.5279	stay	At least 1.7 m connected through corridor around solids.
+campus/p2829	p2829	game/hydrant	-1381.52	-531.49	-1381.52	-531.49	crossing	umass-core/link2213	+2.2397	+2.2397	stay	At least 2.0 m connected through corridor around solids.
+campus/p3357	p3357	fence_slat	-1311.67	-120.96	-1311.67	-120.96	crossing	umass-core/link1533	+3.9327	+3.9327	stay	At least 2.0 m connected through corridor around solids.
+campus/p3361	p3361	hvac_pad	-1317.56	-115.14	-1317.56	-115.14	crossing	umass-core/link1538	+3.9912	+3.9912	stay	Equipment on raised island. Keep refuge and review path around it.
+campus/p3404	p3404	hvac_pad	-1181.65	-529.35	-1181.65	-529.35	crossing	umass-core/link2172	+0.8034	+0.8034	stay	Equipment on raised island. Keep refuge and review path around it.
+campus/p3505	p3505	wall_low	-692.83	-472.09	-692.83	-472.09	crossing	campus/path2031	+5.5745	+5.5745	stay	At least 2.0 m connected through corridor around solids.
+campus/p3577	p3577	lamp_path	-945.45	-425.57	-945.45	-425.57	entrance	apron1230.0	+19.0030	+19.0030	stay	Sedan-width space remains connected around the contact.
+campus/p3578	p3578	lamp_path	-966.43	-416.59	-966.43	-416.59	entrance	apron1230.0	+41.8201	+41.8201	stay	Sedan-width space remains connected around the contact.
+campus/p4095	p4095	lamp_path	-652.48	112.48	-652.48	112.48	entrance	apron2704.0	+27.3893	+27.3893	stay	Sedan-width space remains connected around the contact.
+campus/p4385	p4385	lamp_path	-812.68	89.09	-812.68	89.09	crossing	umass-core/link1781	+1.7223	+1.7223	stay	At least 2.0 m connected through corridor around solids.
+campus/p5393	p5393	bench_walk	-659.54	110.41	-659.54	110.41	entrance	apron2704.0	+20.5338	+20.5338	stay	Sedan-width space remains connected around the contact.
+campus/p5394	p5394	game/litter_bin	-661.2	110.99	-661.2	110.99	entrance	apron2704.0	+19.4223	+19.4223	stay	Sedan-width space remains connected around the contact.
+campus/p5676	p5676	bench_walk	-1491.79	-64.97	-1491.79	-64.97	crossing	umass-core/link2108	+4.9713	+4.9713	stay	At least 2.0 m connected through corridor around solids.
+campus/p5833	p5833	blue_phone	-1387.75	205.39	-1387.75	205.39	crossing	umass-core/link2056	+1.6988	+1.6988	stay	At least 2.0 m connected through corridor around solids.
+campus/t50	t50	sugar_maple_2	-937.03	-427.33	-937.03	-427.33	entrance	apron1230.0	+10.3100	+10.3100	stay	Sedan-width space remains connected around the contact.
+campus/t105	t105	elm_1	-1449.88	59.17	-1449.88	59.17	crossing	umass-core/link1814	+1.1398	+1.1398	stay	At least 2.0 m connected through corridor around solids.
+campus/t503	t503	paper_birch_1	-1364.57	283.98	-1364.57	283.98	crossing	umass-core/link2421	+1.4577	+1.4577	stay	At least 2.0 m connected through corridor around solids.
+campus/t972	t972	sugar_maple_1	-649.23	105.51	-649.23	105.51	entrance	apron2704.0	+32.3220	+32.3220	stay	Edge clip below 0.01 m² without track overlap.
+campus/t1448	t1448	hemlock_1	-1211.85	-149.03	-1211.85	-149.03	crossing	umass-core/link2117	+3.3685	+3.3685	stay	At least 1.7 m connected through corridor around solids.
+campus/t1733	t1733	red_maple_1	-1441.42	-25.86	-1441.42	-25.86	crossing	umass-core/link2018	+4.8279	+4.8279	stay	At least 2.0 m connected through corridor around solids.
+campus/t1940	t1940	paper_birch_1	-737.05	402.74	-737.05	402.74	crossing	umass-core/link2405	+2.1533	+2.1533	stay	At least 2.0 m connected through corridor around solids.
+campus/t2872	t2872	elm_1	-877.77	366.0	-877.77	366.0	crossing	umass-core/link1555	+2.1299	+2.1299	stay	At least 1.9 m connected through corridor around solids.
+campus/t2962	t2962	hemlock_1	-1235.19	-147.47	-1235.19	-147.47	crossing	umass-core/link2000	+3.0747	+3.0747	stay	At least 2.0 m connected through corridor around solids.
+campus/t3047	t3047	hemlock_1	-868.81	-302.55	-868.81	-302.55	crossing	umass-core/link1924	+3.0632	+3.0632	stay	At least 2.0 m connected through corridor around solids.
+campus/t3079	t3079	white_pine_1	-1293.28	-401.43	-1293.28	-401.43	crossing	umass-core/link1510	+3.4861	+3.4861	stay	At least 2.0 m connected through corridor around solids.
+campus/t3198	t3198	red_oak_1	-1300.47	-389.93	-1300.47	-389.93	crossing	umass-core/link1510	+2.4643	+2.4643	stay	At least 2.0 m connected through corridor around solids.
+campus/t3458	t3458	hemlock_1	-1218.87	-150.57	-1218.87	-150.57	crossing	umass-core/link2112	+4.2109	+4.2109	stay	At least 2.0 m connected through corridor around solids.
+campus/t3646	t3646	paper_birch_1	-1266.92	337.93	-1266.92	337.93	crossing	umass-core/link1615	+2.3428	+2.3428	stay	At least 2.0 m connected through corridor around solids.
+streets/-6_4/p171	p171	mailbox_post	-5320.92	4847.96	-5320.92	4847.96	entrance	streets/-6_4/flat224	+2.2812	+2.2812	stay	Edge clip below 0.01 m² without track overlap.
+streets/-4_-1/p428	p428	mailbox_post	-3290.88	-182.28	-3290.88	-182.28	entrance	streets/-4_-1/flat179	+2.3106	+2.3106	stay	Edge clip below 0.01 m² without track overlap.
+streets/-2_-4/p297	p297	fence_rail	-1042.64	-3611.14	-1042.64	-3611.14	entrance	apron1721.0	+41.1643	+41.1643	stay	Edge clip below 0.01 m² without track overlap.
+streets/-2_-2/p1493	p1493	wall_low	-1085.29	-1160.42	-1085.29	-1160.42	entrance	apron1261.0	+20.0792	+20.0792	stay	Edge clip below 0.01 m² without track overlap.
+streets/-2_1/p453	p453	wall_low	-1066.0	1766.9	-1066.0	1766.9	entrance	apron2068.0	+45.2819	+45.2819	stay	Edge clip below 0.01 m² without track overlap.
+streets/-2_1/p850	p850	wall_low	-1073.44	1997.35	-1073.44	1997.35	entrance	apron1873.0	+2.4396	+2.4396	stay	Edge clip below 0.01 m² without track overlap.
+streets/-2_4/p261	p261	wall_low	-1392.19	4045.92	-1392.19	4045.92	entrance	apron3621.0	+17.5834	+17.5834	stay	Edge clip below 0.01 m² without track overlap.
+streets/-2_4/p643	p643	wall_low	-1373.4	4131.02	-1373.4	4131.02	entrance	apron3551.0	+19.5223	+19.5223	stay	Edge clip below 0.01 m² without track overlap.
+streets/-2_4/p653	p653	wall_low	-1134.27	4003.17	-1134.27	4003.17	entrance	apron3628.0	+4.6596	+4.6596	stay	Edge clip below 0.01 m² without track overlap.
+streets/-2_4/p1137	p1137	wall_low	-1423.33	4243.78	-1423.33	4243.78	entrance	apron3486.0	+24.6797	+24.6797	stay	Sedan-width space remains connected around the contact.
+streets/-2_4/p1138	p1138	wall_low	-1421.96	4244.95	-1421.96	4244.95	entrance	apron3486.0	+23.4310	+23.4310	stay	Edge clip below 0.01 m² without track overlap.
+streets/-2_8/p117	p117	leaf_bags	-1628.61	8005.44	-1628.61	8005.44	entrance	apron654.0	+2.6454	+2.6454	stay	Sedan-width space remains connected around the contact.
+streets/-2_8/p577	p577	wall_low	-1673.76	8381.33	-1673.76	8381.33	entrance	apron509.0	+2.0096	+2.0096	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_-3/p205	p205	guardrail	-464.36	-2405.0	-464.94	-2405.5	track	11285	-0.0178	+0.7252	move	Clear both surveyed pavement and the sedan sweep.
+streets/-1_-3/p538	p538	fence_rail	-871.78	-2674.06	-871.78	-2674.06	entrance	apron1535.0	+28.2589	+28.2589	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_0/p537	p537	fence_link_low	-773.78	899.67	-773.78	899.67	entrance	apron2642.0	+39.6156	+39.6156	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_0/t133	t133	paper_birch_1	-417.06	386.72	-417.06	386.72	entrance	apron2683.0	+44.2268	+44.2268	stay	Sedan-width space remains connected around the contact.
+streets/-1_1/p196	p196	wall_low	-954.84	1446.46	-954.84	1446.46	entrance	apron2352.0	+1.4335	+1.4335	stay	Sedan-width space remains connected around the contact.
+streets/-1_1/p197	p197	wall_low	-954.77	1444.71	-954.77	1444.71	entrance	apron2352.0	+1.8711	+1.8711	stay	Sedan-width space remains connected around the contact.
+streets/-1_1/p1030	p1030	wall_low	-781.19	1042.95	-781.19	1042.95	entrance	apron2604.0	+14.5696	+14.5696	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_1/p1424	p1424	fence_board	-980.14	1384.09	-980.14	1384.09	entrance	apron2382.0	+20.7569	+20.7569	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_1/p1657	p1657	wall_low	-976.87	1650.9	-976.87	1650.9	entrance	apron2167.0	+31.0304	+31.0304	stay	Sedan-width space remains connected around the contact.
+streets/-1_1/p1658	p1658	wall_low	-977.16	1648.91	-977.16	1648.91	entrance	apron2167.0	+33.0014	+33.0014	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_1/p1825	p1825	game/wheeled_bin	-689.51	1656.5	-689.51	1656.5	entrance	apron2143.0	+40.2920	+40.2920	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_1/t112	t112	sugar_maple_2	-615.21	1876.57	-615.21	1876.57	crossing	downtown/link2015	+3.0052	+3.0052	stay	At least 2.0 m connected through corridor around solids.
+streets/-1_2/p235	p235	mailbox_post	-521.24	2073.54	-521.24	2073.54	entrance	streets/-1_2/flat523	+2.7026	+2.7026	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_2/t49	t49	white_pine_1	-526.18	2042.57	-526.18	2042.57	crossing	downtown/link2068	+3.5454	+3.5454	stay	At least 2.0 m connected through corridor around solids.
+streets/-1_3/p906	p906	wall_low	-475.52	3705.49	-475.52	3705.49	entrance	apron3747.0	+11.9115	+11.9115	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_4/p769	p769	wall_low	-405.7	4953.94	-405.7	4953.94	entrance	apron3110.0	+18.6804	+18.6804	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_4/p1124	p1124	wall_low	-970.59	4119.16	-970.59	4119.16	entrance	apron3555.0	+10.4326	+10.4326	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_4/p1125	p1125	wall_low	-970.56	4117.01	-970.56	4117.01	entrance	apron3555.0	+12.5815	+12.5815	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_4/p1423	p1423	wall_low	-530.34	4210.93	-530.34	4210.93	entrance	apron3492.0	+15.4384	+15.4384	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_5/p98	p98	mailbox_post	-157.45	5464.67	-157.45	5464.67	entrance	apron2918.0	+2.1453	+2.1453	stay	Sedan-width space remains connected around the contact.
+streets/-1_5/p147	p147	mailbox_post	-616.62	5154.22	-616.62	5154.22	entrance	apron3033.0	+1.4746	+1.4746	stay	Sedan-width space remains connected around the contact.
+streets/-1_5/p1058	p1058	wall_low	-702.52	5841.61	-702.52	5841.61	entrance	apron1157.0	+0.3389	+0.3389	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_5/p1639	p1639	wall_low	-286.81	5024.61	-286.81	5024.61	entrance	apron3079.0	+12.0415	+12.0415	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_6/p458	p458	wall_low	-584.05	6347.4	-584.05	6347.4	entrance	apron944.0	+14.3781	+14.3781	stay	Edge clip below 0.01 m² without track overlap.
+streets/-1_6/p702	p702	wall_low	-707.22	6159.76	-707.22	6159.76	entrance	apron996.0	+16.2800	+16.2800	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_-5/p123	p123	mailbox_post	82.97	-4447.93	82.97	-4447.93	entrance	apron1805.0	+1.3699	+1.3699	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_-2/p130	p130	mailbox_post	979.9	-1733.38	979.9	-1733.38	entrance	apron1363.0	+1.7534	+1.7534	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_1/p66	p66	game/wheeled_bin	936.95	1493.06	936.95	1493.06	entrance	apron2274.0	+0.3294	+0.3294	stay	Sedan-width space remains connected around the contact.
+streets/0_1/p172	p172	mailbox_post	981.82	1437.44	981.82	1437.44	entrance	apron2319.0	+1.4703	+1.4703	stay	Sedan-width space remains connected around the contact.
+streets/0_1/p484	p484	fence_picket	20.11	1385.2	20.11	1385.2	entrance	apron2365.0	+18.3340	+18.3340	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_1/p1667	p1667	game/wheeled_bin	380.29	1925.91	380.29	1925.91	entrance	apron1918.0	+40.6193	+40.6193	stay	Sedan-width space remains connected around the contact.
+streets/0_1/p2207	p2207	wall_low	121.51	1506.36	121.51	1506.36	entrance	apron2282.0	+26.9388	+26.9388	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_1/p2208	p2208	wall_low	121.64	1504.49	121.64	1504.49	entrance	apron2282.0	+26.1809	+26.1809	stay	Sedan-width space remains connected around the contact.
+streets/0_1/p2209	p2209	wall_low	124.54	1503.57	124.54	1503.57	entrance	apron2282.0	+22.7330	+22.7330	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_1/p2463	p2463	wall_low	729.22	1922.78	729.22	1922.78	entrance	apron1906.0	+29.6736	+29.6736	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_1/p2563	p2563	game/wheeled_bin	329.08	1778.38	329.08	1778.38	entrance	apron1997.0	+22.6471	+22.6471	stay	Sedan-width space remains connected around the contact.
+streets/0_1/p2564	p2564	game/wheeled_bin	329.86	1778.31	329.86	1778.31	entrance	apron1997.0	+22.9150	+22.9150	stay	Sedan-width space remains connected around the contact.
+streets/0_1/t522	t522	white_pine_1	4.38	1430.52	4.38	1430.52	crossing	downtown/link1692	+2.5807	+2.5807	stay	At least 2.0 m connected through corridor around solids.
+streets/0_4/p371	p371	leaf_bags	794.75	4413.67	794.75	4413.67	entrance	streets/0_4/flat323	+2.0311	+2.0311	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_4/p393	p393	game/wheeled_bin	737.21	4437.52	737.21	4437.52	entrance	apron3352.0	+17.1289	+17.1289	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_6/p84	p84	wall_low	966.18	6556.71	966.18	6556.71	entrance	apron893.0	+11.3240	+11.3240	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_6/p150	p150	fence_rail	780.8	6772.8	780.8	6772.8	entrance	apron865.0	+33.0864	+33.0864	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_6/p632	p632	wall_low	595.88	6383.36	595.88	6383.36	entrance	apron923.0	+13.4067	+13.4067	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_6/p677	p677	wall_low	860.0	6395.55	860.0	6395.55	entrance	apron914.0	+9.5949	+9.5949	stay	Sedan-width space remains connected around the contact.
+streets/0_6/p890	p890	wall_low	881.94	6596.6	881.94	6596.6	entrance	apron888.0	+51.0128	+51.0128	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_6/p990	p990	wall_low	902.34	6783.93	902.34	6783.93	entrance	apron866.0	+81.7748	+81.7748	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_7/p368	p368	wall_low	988.52	7345.98	988.52	7345.98	entrance	apron786.0	+18.9167	+18.9167	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_7/p369	p369	wall_low	988.66	7344.07	988.66	7344.07	entrance	apron786.0	+17.0055	+17.0055	stay	Sedan-width space remains connected around the contact.
+streets/0_7/p370	p370	wall_low	988.8	7342.15	988.8	7342.15	entrance	apron786.0	+15.0844	+15.0844	stay	Edge clip below 0.01 m² without track overlap.
+streets/0_8/p124	p124	wall_low	793.65	8217.33	793.65	8217.33	entrance	apron670.0	+103.3048	+103.3048	stay	Sedan-width space remains connected around the contact.
+streets/1_-3/p488	p488	chair_adirondack	1357.4	-2636.08	1357.4	-2636.08	entrance	apron1522.0	+222.1823	+222.1823	stay	Edge clip below 0.01 m² without track overlap.
+streets/1_-2/p4	p4	mailbox_post	1465.59	-1494.79	1465.59	-1494.79	entrance	apron1314.0	+1.4859	+1.4859	stay	Sedan-width space remains connected around the contact.
+streets/1_-2/p5	p5	game/wheeled_bin	1464.0	-1494.63	1464.0	-1494.63	entrance	apron1314.0	+1.4394	+1.4394	stay	Sedan-width space remains connected around the contact.
+streets/1_-2/p6	p6	game/wheeled_bin	1464.85	-1494.71	1464.85	-1494.71	entrance	apron1314.0	+1.3229	+1.3229	stay	Sedan-width space remains connected around the contact.
+streets/1_-2/p8	p8	bird_feeder	1462.42	-1495.44	1462.42	-1495.44	entrance	apron1314.0	+0.9390	+0.9390	stay	Sedan-width space remains connected around the contact.
+streets/1_-2/p111	p111	wall_low	1789.04	-1694.46	1789.04	-1694.46	entrance	apron1350.0	+167.9456	+167.9456	stay	Edge clip below 0.01 m² without track overlap.
+streets/1_-2/p231	p231	wall_low	1622.19	-1505.45	1622.19	-1505.45	entrance	apron1309.0	+9.3603	+9.3603	stay	Edge clip below 0.01 m² without track overlap.
+streets/1_-2/p323	p323	wall_low	1627.67	-1188.05	1627.67	-1188.05	entrance	apron1293.0	+21.2064	+21.2064	stay	Edge clip below 0.01 m² without track overlap.
+streets/1_0/p255	p255	mailbox_post	1139.45	700.73	1139.45	700.73	entrance	apron2658.0	+3.0819	+3.0819	stay	Sedan-width space remains connected around the contact.
+streets/1_3/p105	p105	fence_board	1295.91	3004.74	1295.91	3004.74	entrance	apron3965.0	+4.6406	+4.6406	stay	Edge clip below 0.01 m² without track overlap.
+streets/1_5/p288	p288	wall_low	1074.38	5354.24	1074.38	5354.24	entrance	apron2962.0	+37.6790	+37.6790	stay	Edge clip below 0.01 m² without track overlap.
+streets/1_5/p411	p411	fence_board	1090.0	5652.63	1090.0	5652.63	entrance	apron2791.0	+94.0363	+94.0363	stay	Edge clip below 0.01 m² without track overlap.
+streets/1_6/p610	p610	wall_low	1140.79	6652.49	1140.79	6652.49	entrance	apron884.0	+27.7274	+27.7274	stay	Edge clip below 0.01 m² without track overlap.
+streets/1_8/p14	p14	mailbox_post	1127.14	8590.48	1127.14	8590.48	entrance	apron426.0	+3.0008	+3.0008	stay	Sedan-width space remains connected around the contact.
+streets/1_8/p472	p472	wall_low	1373.31	8032.68	1373.31	8032.68	entrance	streets/1_8/flat37	+3.4260	+3.4260	stay	Edge clip below 0.01 m² without track overlap.
+streets/1_8/p473	p473	wall_low	1380.51	8035.45	1380.51	8035.45	entrance	apron638.0	+2.7188	+2.7188	stay	Sedan-width space remains connected around the contact.
+streets/2_-3/p16	p16	mailbox_post	2274.07	-2602.68	2274.07	-2602.68	entrance	apron1526.0	+3.2422	+3.2422	stay	Sedan-width space remains connected around the contact.
+streets/2_-2/p205	p205	wall_low	2061.55	-1513.44	2061.55	-1513.44	entrance	apron1319.0	+84.1969	+84.1969	stay	Sedan-width space remains connected around the contact.
+streets/2_-2/p206	p206	wall_low	2063.05	-1513.59	2063.05	-1513.59	entrance	apron1319.0	+85.2170	+85.2170	stay	Sedan-width space remains connected around the contact.
+streets/2_-2/t2	t2	white_pine_1	2059.93	-1688.9	2059.93	-1688.9	entrance	apron1345.1	+50.5527	+50.5527	stay	Sedan-width space remains connected around the contact.
+streets/2_1/p195	p195	wall_low	2293.95	1540.32	2293.95	1540.32	track	2540	-0.0806	-0.0806	stay	Wall is +1.158 m beyond corrected survey edge. Review track alignment.
+streets/2_1/p201	p201	wall_low	2293.81	1543.89	2293.81	1543.89	track	2540	-0.1588	-0.1588	stay	Wall is +1.073 m beyond corrected survey edge. Review track alignment.
+streets/2_1/p479	p479	stone_wall	2903.44	1963.14	2903.44	1963.14	entrance	apron2722.0	+7.2005	+7.2005	stay	Edge clip below 0.01 m² without track overlap.
+streets/2_1/p1090	p1090	fence_board	2011.71	1483.11	2011.71	1483.11	entrance	apron2283.0	+5.6185	+5.6185	stay	Edge clip below 0.01 m² without track overlap.
+streets/2_2/p830	p830	wall_low	2913.56	2081.72	2913.56	2081.72	track	3384	-0.1079	-0.1079	stay	Wall is +0.448 m beyond corrected survey edge. Review track alignment.
+streets/2_3/p101	p101	mailbox_post	2066.18	3753.26	2069.33	3753.38	track	4313	-0.3054	+2.8203	move	Set box back from the bend and driveway sight lines.
+streets/2_3/p590	p590	game/wheeled_bin	2460.48	3375.1	2460.48	3375.1	entrance	apron3833.0	+17.1686	+17.1686	stay	Edge clip below 0.01 m² without track overlap.
+streets/2_3/p937	p937	wall_low	2791.83	3541.2	2791.83	3541.2	entrance	apron3784.0	+19.2804	+19.2804	stay	Edge clip below 0.01 m² without track overlap.
+streets/2_3/p1238	p1238	fence_rail	2676.32	3390.77	2676.32	3390.77	entrance	apron3840.0	+38.5326	+38.5326	stay	Edge clip below 0.01 m² without track overlap.
+streets/2_4/p21	p21	wall_low	2329.08	4775.78	2329.08	4775.78	entrance	apron3177.0	+4.8353	+4.8353	stay	Edge clip below 0.01 m² without track overlap.
+streets/2_4/p1134	p1134	wall_low	2696.95	4597.32	2696.95	4597.32	entrance	apron3275.0	+15.9393	+15.9393	stay	Sedan-width space remains connected around the contact.
+streets/2_4/p1135	p1135	wall_low	2695.31	4598.66	2695.31	4598.66	entrance	apron3275.0	+13.7832	+13.7832	stay	Sedan-width space remains connected around the contact.
+streets/2_8/p106	p106	wall_low	2238.3	8302.51	2238.3	8302.51	entrance	apron550.0	+6.4600	+6.4600	stay	Edge clip below 0.01 m² without track overlap.
+streets/2_8/t99	t99	hemlock_1	2724.38	8098.93	2724.38	8098.93	entrance	apron615.0	+39.1477	+39.1477	stay	Sedan-width space remains connected around the contact.
+streets/3_1/p240	p240	wall_low	3116.22	1686.01	3116.22	1686.01	entrance	apron2062.0	+36.5067	+36.5067	stay	Edge clip below 0.01 m² without track overlap.
+streets/3_2/p500	p500	wall_low	3251.65	2524.58	3251.65	2524.58	entrance	apron4180.0	+56.6215	+56.6215	stay	Sedan-width space remains connected around the contact.
+streets/3_5/p168	p168	wall_low	3413.68	5635.73	3413.68	5635.73	entrance	apron2798.0	+20.7107	+20.7107	stay	Edge clip below 0.01 m² without track overlap.
+streets/3_5/p944	p944	wall_low	3603.92	5611.38	3603.92	5611.38	entrance	apron2805.0	+121.8284	+121.8284	stay	Edge clip below 0.01 m² without track overlap.
