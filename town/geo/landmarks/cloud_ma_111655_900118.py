@@ -124,33 +124,47 @@ def build(b, lod, m, pieces):
         for x in (4.23,5.64):
             for y,z in ((y0+.13,z0),(y1-.13,z1)):
                 h.box(x-.056,x+.056,y-.056,y+.056,-.9,z-.095,'wood',POST)
-    walk(-6.99,-4.15,.55,.55)
-    walk(-4.15,3.96,.55,-.04)
-    walk(3.96,7.1,.55,.55)
-    def rail(a,b,start,end,count):
+    # Inferred run between the two photographed decks. The lower landing
+    # turns west into the lot, with a shallow apron meeting the falling grade.
+    high, low, rear = -4.86, 2.22, 4.34
+    foot = -.025
+    walk(-6.99,high,.55,.55)
+    walk(high,low,.55,foot)
+    h.box(4.09,5.78,low,rear,-.38,foot,'concrete','#a19e94')
+    apron = Mesh()
+    apron.extrude([(-6.5,-.38),(-5.78,-.38),(-5.78,foot),(-6.5,-.084)],
+                  low,rear,'concrete','#a19e94')
+    h.add(apron,yaw=pi/2)
+    walk(rear,7.1,.55,.55)
+
+    def rail(a,b,start,end,count,embed=.025):
         for i in range(count+1):
             t=i/count
             x,y=[v+(w-v)*t for v,w in zip(a,b)]
             z=start+(end-start)*t
             if i%5==0 or not lod:
                 d=.047 if i%5==0 else .021
-                h.box(x-d,x+d,y-d,y+d,z-.025,z+.94,'paint',WHITE)
+                h.box(x-d,x+d,y-d,y+d,z-embed,z+.94,'paint',WHITE)
         for v in (.12,.94):
             h.tube((*a,start+v),(*b,end+v),.046,n=6,slot='paint',color=TRIM)
     rail((4.16,-6.9),(5.68,-6.9),.55,.55,10)
-    rail((5.68,-6.73),(5.68,-4.2),.55,.55,15)
+    rail((5.68,-6.73),(5.68,high-.11),.55,.55,10)
     for x in (4.28,5.68):
-        rail((x,-4.05),(x,3.85),.55,-.04,40)
-    rail((5.68,4.1),(5.68,6.95),.55,.55,15)
-    # Rear exit descends south from the landing. Separate service stair.
+        rail((x,high),(x,low),.55,foot,40)
+        # Short level return into a terminal post, outside the turning space.
+        h.tube((x,low,foot+.94),(x,low+.30,foot+.94),.046,n=6,slot='paint',color=TRIM)
+        h.box(x-.047,x+.047,low+.253,low+.347,foot,foot+.99,'paint',WHITE)
+    rail((4.16,rear+.06),(5.68,rear+.06),.55,.55,10)
+    rail((5.68,rear+.18),(5.68,6.95),.55,.55,15)
+    # Four treads and a fifth rise to the sampled parking grade at y=8.30.
+    rise = (.55 + .237) / 5
     for j in range(4):
         y=7.1+j*.305
-        h.box(4.13,5.72,y,y+.305,-.68,.41-j*.14,'wood',POST,skip='fb' if j<3 else 'f')
+        h.box(4.13,5.72,y,y+.305,-.68,.55-(j+1)*rise,'wood',POST,skip='f')
         h.box(-2.2,-1,12.32+j*.29,12.61+j*.29,-.68,.43-j*.13,'concrete','#918d82',skip='fb' if j<3 else 'f')
+    rail((5.68,7.13),(5.68,8.3),.55-rise,.55-4*rise,10,embed=rise)
     if not lod:
-        rail((5.68,7.13),(5.68,8.3),.48,-.06,10)
-        for x in (4.28,5.68):
-            h.tube((x,-4.2,1.49),(x,-4.05,1.49),.045,slot='paint',color=TRIM)
+        h.tube((5.68,high-.11,1.49),(5.68,high,1.49),.045,slot='paint',color=TRIM)
         for j in range(10):
             y=-4.53+j*.495
             h.box(4.075,4.92,y,y+.068,3.26,3.37,'wood','#5e493c')
@@ -174,8 +188,9 @@ def build(b, lod, m, pieces):
         # Deck edges and visible tread noses.
         for j in range(4):
             y=7.1+(j+1)*.305
-            h.box(4.13,5.72,y,y+.026,.353-j*.14,.41-j*.14,'wood','#947656')
-        for y in (-6.9,-4.2,4.1,6.95):
+            tread = .55-(j+1)*rise
+            h.box(4.13,5.72,y,y+.026,tread-.057,tread,'wood','#947656',skip='f')
+        for y in (-6.9,high-.11,rear+.06,6.95):
             h.box(5.61,5.75,y-.07,y+.07,1.49,1.54,'paint',TRIM)
         for j in range(14):
             h.box(-2.07,-.08,8.93,8.99,4.21+j*.075,4.248+j*.075,'metal',DARK)
