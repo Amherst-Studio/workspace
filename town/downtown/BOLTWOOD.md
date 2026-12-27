@@ -63,15 +63,18 @@ to a metre or two. Treat the roof as approximate evidence only.
 
 The 58.6 m² ring in town/geo/records/buildings.json spans 9.05 × 6.85 m
 axis-aligned. Its origin is (−311.93,1510.60). The game point (−313.1,1510.5)
-is 1.17 m west and 0.10 m north. Translating the same ring to the game point
+is 1.17 m west and 0.10 m north. The checker converts local north to map south by negating the second
+ring coordinate before translation. It checks the survey polygon against
+`dt.BUILD` and both west bollard gaps to the nearest centimetre.
+Translating the same ring to the game point
 is a sensitivity test. A registry anchor need not be the mesh centroid.
 The passage axis estimated 1.8 m west of centre gives these clear 1.5 × 3 m
 approach strips against downtown solid outlines.
 
 | Assumption | North landing | South landing | West bollard gap |
 |---|---|---|---|
-| Survey | −313.73,1507.10 | −313.73,1514.10 | 1.55 m |
-| Game | −314.90,1507.00 | −314.90,1514.00 | 0.38 m |
+| Survey | −313.73,1507.10 | −313.73,1514.10 | 1.47 m |
+| Game | −314.90,1507.00 | −314.90,1514.00 | 0.30 m |
 
 Keep north and south access. The west side cannot be relied upon. Neither
 test requires moving the shell. They cannot establish that the doors open

@@ -133,11 +133,15 @@ head = plan['headhouse']
 assert head['survey'] == mapped and head['game'] == anchor
 assert abs(dt.ground(*a[:2])-a[2]) < .01
 assert abs(dt.ground(*b[:2])+2.51) < .01
-for origin in (mapped, anchor):
-    footprint = translate(Polygon(record['ring']), *origin)
+# Building records use local north. Downtown map coordinates increase south.
+local = Polygon([(u, -v) for u, v in record['ring']])
+assert translate(local, *mapped).equals(dt.BUILD['toa-12283'].poly)
+for origin, expected_gap in ((mapped, 1.47), (anchor, .30)):
+    footprint = translate(local, *origin)
     assert abs(footprint.area-record['area']) < .2
-    print('Anchor', origin, 'west bollard gap',
-          round(min(footprint.distance(s) for m, s in nearby if m == 'bollard_pipe'), 2))
+    gap = min(footprint.distance(s) for m, s in nearby if m == 'bollard_pipe')
+    assert gap > 0 and round(gap, 2) == expected_gap, (origin, gap)
+    print('Anchor', origin, 'west bollard gap', round(gap, 2))
     for side, sign in [('north', -1), ('south', 1)]:
         x = origin[0]+head['passage_offset']
         y = origin[1]+sign*3.5
