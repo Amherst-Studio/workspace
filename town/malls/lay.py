@@ -56,16 +56,19 @@ def guard_drive_throughs(rows):
 
 
 guard_drive_throughs(J['placements'])
-# These decorative posts stand wholly on the service lanes. Filter only
-# after seeded placement, preserving subsequent choices and the other guards.
-in_lane = {
-    ('back 901330', -3129.378, 3599.128),
-    ('drive-through 901460', -2860.157, 3471.574),
-    ('drive-through 901460', -2862.719, 3467.875),
-    ('drive-through 901460', -2865.281, 3464.175),
+# Keep the rear post at the edge of the service paving and the row of
+# three together on the opposite verge. The near verge meets the building.
+verge = {
+    ('bollard_pipe', -3129.378, 3599.128, 355313): (-3132.098, 3596.408),
+    ('bollard_pipe', -2860.157, 3471.574, 861236): (-2865.677, 3476.044),
+    ('bollard_pipe', -2862.719, 3467.875, 349308): (-2868.239, 3472.345),
+    ('bollard_pipe', -2865.281, 3464.175, 965926): (-2870.801, 3468.645),
 }
-J['placements'] = [p for p in J['placements'] if p[0] != 'bollard_pipe'
-                   or (p[7].get('block'), p[1], p[2]) not in in_lane]
+for post in J['placements']:
+    xy = verge.get((*post[:3], post[6]))
+    if xy:
+        post[1:3] = xy
+
 import ramps; ramps.write(ramps.apply(J), OUT)
 print({k: len(v) for k, v in J.items()}, round(os.path.getsize(OUT) / 1e6, 2), 'MB')
 from collections import Counter; print(Counter((l[0].split(' ')[0], l[1], l[4].split(' ', 1)[-1] if l[4][0].isdigit() else l[4]) for l in P.lost).most_common(25))
