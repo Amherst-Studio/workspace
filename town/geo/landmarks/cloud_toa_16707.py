@@ -68,33 +68,74 @@ def wall(m, x, y, yaw, length, bays, doors, height, rear=False):
     m.add(w,(x,y,0),yaw)
 
 
-def landing(m, x, y, depth, rear=False):
+def deck_screen(p, half, depth):
+    # Recess the dark backing behind the white apron and open lattice (photo 017).
+    p.box(-half+.14, half-.14, -depth+.14, -.01, -.48, .55,
+          'wood', '#706961' if FAR else '#403b39')
+    p.box(-half, half, -depth, -.005, .55, .72, 'paint', WHITE)
+    if FAR:
+        return
+
+    def screen(x, y, length, angle):
+        panel = Mesh()
+        def strip(l, r, z, t, inset):
+            panel.poly([(l,inset,z),(r,inset,z),(r,inset,t),(l,inset,t)], 'paint', WHITE)
+        count = round(length/.105)
+        for j in range(count):
+            u = length*(j+.5)/count
+            strip(u-.019, u+.019, -.22, .55, 0)
+        for j in range(8):
+            z = .51-.1*j
+            strip(0, length, z-.018, z+.018, .012)
+        p.add(panel, (x,y,0), angle)
+
+    edge = half-.07
+    screen(-edge, -depth+.07, 2*edge, 0)
+    for side in [-1,1]:
+        screen(side*edge, -depth+.07 if side>0 else -.01, depth-.08, side*math.pi/2)
+        a = side*edge
+        p.box(a-.043,a+.043,-depth+.027,-depth+.113,-.38,.55,'paint',WHITE)
+
+
+def landing(m, x, y, depth, grade, rear=False):
+    """Four treads and a fifth equal rise to the retained landing."""
     p = Mesh()
     half = 1.74 if rear else 1.85
-    p.box(-half,half,-depth,-.005,-.48,.72,'wood' if rear else 'concrete','#b5aaa0')
+    if rear:
+        deck_screen(p, half, depth)
+    else:
+        p.box(-half,half,-depth,-.005,-.48,.72,'concrete','#b5aaa0')
     width = .61 if rear else 1.48
+    rise = (.72-grade)/5
     for j in range(4):
-        p.box(-width,width,-depth-1.12+.28*j,-depth-.84+.28*j,-.42,.03+.1725*j,'concrete','#b9b3aa')
-    if not FAR:
-        for side in [-1,1]:
-            a=side*(half-.055)
-            for j in range(13):
-                v=-depth+j*depth/12
-                p.box(a-.025,a+.025,v-.024,v+.024,.72,1.59,'paint',WHITE)
-            p.box(a-.055,a+.055,-depth,-.018,1.57,1.65,'paint',WHITE)
-            b=side*(width-.055)
-            p.box(min(a,b)-.04,max(a,b)+.04,-depth-.05,-depth+.05,1.56,1.67,'paint',WHITE)
-            for j in range(9):
-                v=-depth-j*.14
-                p.box(b-.024,b+.024,v-.022,v+.022,.54-.09*j,1.61-.09*j,'paint',WHITE)
-            p.tube((b,-depth,1.61),(b,-depth-1.12,.89),.047,n=6,color=WHITE)
+        p.box(-width,width,-depth-1.12+.28*j,-depth-.84+.28*j,
+              -.42,grade+(j+1)*rise,'concrete','#b9b3aa',skip='bd')
+    for side in [-1,1]:
+        a = side*(half-.055)
+        b = side*(width-.055)
+        toe_rail = 1.61-4*rise
+        p.box(a-.055,a+.055,-depth,-.018,1.57,1.65,'paint',WHITE)
+        p.box(min(a,b)-.04,max(a,b)+.04,-depth-.05,-depth+.05,1.56,1.67,'paint',WHITE)
+        p.tube((b,-depth,1.61),(b,-depth-1.12,toe_rail),.047,
+               n=4 if FAR else 6,color=WHITE,caps=False)
+        p.box(b-.056,b+.056,-depth-1.17,-depth-1.07,grade-.15,toe_rail+.05,'paint',WHITE,skip='d')
+        p.box(b-.061,b+.061,-depth-.06,-depth+.06,.48,1.72,'paint',WHITE,skip='d')
+        p.box(a-.045,a+.045,-.12,-.03,.72,1.57,'paint',WHITE,skip='du')
+        if FAR:
+            continue
+        p.box(b-.074,b+.074,-depth-.074,-depth+.074,1.72,1.78,'paint',WHITE)
+        for j in range(13):
+            v = -depth+j*(depth-.16)/12
+            p.box(a-.025,a+.025,v-.024,v+.024,.72,1.59,'paint',WHITE)
+        for j in range(1,8):
+            v = -depth-j*.14
+            p.box(b-.024,b+.024,v-.022,v+.022,.72-(1+j//2)*rise,1.61-.5*j*rise,'paint',WHITE)
+        if rear:
+            # Close the wide return on each side of the narrow service stair.
+            for j in range(1,9):
+                u = b+(a-b)*j/9
+                p.box(u-.025,u+.025,-depth-.024,-depth+.024,.72,1.56,'paint',WHITE)
     p.box(-.63,.63,-.038,.17,.715,.754,'concrete','#b1a498')
-    if not FAR:
-        for side in [-1,1]:
-            b=side*(width-.055)
-            p.box(b-.056,b+.056,-depth-1.17,-depth-1.07,-.27,.94,'paint',WHITE)
-            p.box(b-.061,b+.061,-depth-.06,-depth+.06,.48,1.72,'paint',WHITE)
-            p.box(b-.074,b+.074,-depth-.074,-depth+.074,1.72,1.78,'paint',WHITE)
     m.add(p,(x,y,0),math.pi if rear else 0)
 
 
@@ -113,6 +154,11 @@ def pediment(m,x,y,d,e,r,half):
 
 
 def hips(m,left,right,front,back,peak,ends):
+    # Lap the central roof 30 mm over each wing. This separates the opposed
+    # gable returns and their fascia while keeping the roof closed.
+    if ends == (0,0):
+        left -= .03
+        right += .03
     mid=(front+back)/2
     e=peak-(back-front)*.202
     a,b=left+(back-front)/2*ends[0],right-(back-front)/2*ends[1]
@@ -141,10 +187,10 @@ def build(b,lod,m,pieces):
     wall(a,-14.3,-6.14,math.pi/2,1.58,[],[],6.06)
     wall(a,14.25,-4.56,-math.pi/2,1.68,[],[],6.06)
     for x,y in [(-23.53,-6.14),(23.65,-6.24)]:
-        landing(a,x,y,1.81)
+        landing(a,x,y,1.81,-.163 if x<0 else -.165)
         pediment(a,x,y,2.03,4.02,4.81,2.09)
     for x in [-7.21,7.14]:
-        landing(a,x,-4.56,1.71)
+        landing(a,x,-4.56,1.71,-.154 if x<0 else -.145)
     a.box(-9.24,9.16,-6.65,-4.57,5.91,6.04,'paint',WHITE)
     for x in [-9.04,-5.36,-1.81,1.74,5.29,8.98]:
         a.box(x-.103,x+.103,-6.36,-6.15,-.26,5.93,'paint',WHITE)
@@ -161,8 +207,9 @@ def build(b,lod,m,pieces):
          (16.84,1.85),(20.36,-.84),(23.5,-.84),(27.52,1.84)],[7.44,21.94],6.08,True)
     wall(a,-14.73,7.10,-math.pi/2,1.6,[],[],6.04)
     wall(a,14.76,5.52,math.pi/2,1.58,[],[],6.04)
-    for x,y,d in [(-23.67,5.5,2.85),(-7.18,7.1,2.87),(7.32,7.1,2.85),(23.95,5.52,2.91)]:
-        landing(a,x,y,d,True)
+    for x,y,d,grade in [(-23.67,5.5,2.85,-.049),(-7.18,7.1,2.87,-.050),
+                        (7.32,7.1,2.85,-.105),(23.95,5.52,2.91,-.200)]:
+        landing(a,x,y,d,grade,True)
     hips(a,-33.97,-14.55,-6.54,5.91,8.48,(1,0))
     hips(a,-14.55,14.49,-4.96,7.48,8.53,(0,0))
     hips(a,14.49,33.88,-6.61,5.9,8.48,(0,1))
