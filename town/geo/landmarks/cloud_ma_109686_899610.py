@@ -31,11 +31,30 @@ def build(b,lod,m,pieces):
             B(x*5.58,x*6.13,y*6.23,y*6.79,.31,6.42,'paint',ivory)
             B(x*5.5,x*6.18,y*6.16,y*6.84,6.17,6.38,'paint',milk)
             B(x*5.51,x*6.17,y*6.17,y*6.82,.25,.55,'paint',milk)
-    for y in [-3.93,3.74]:
-        B(-3.78,-2.97,y-.43,y+.43,8.04,10.26,'brick','#734032')
-        B(-3.86,-2.89,y-.51,y+.51,10.18,10.38,'brick','#794b3d')
-        B(-3.7,-3.03,y-.35,y+.35,10.37,10.42,'metal','#443b34')
+    # Stacks break through near the west eave. Only the north cap
+    # has a distinct scan cluster. South height follows the corner photo.
+    for y,cap in [(-3.8,10.65),(3.42,10.4)]:
+        B(-5.65,-4.97,y-.46,y+.46,7.03,cap-.1,'brick','#794535')
+        B(-5.71,-4.91,y-.52,y+.52,cap-.14,cap,'brick','#87503e')
+        B(-5.55,-5.07,y-.36,y+.36,cap-.01,cap+.02,'metal','#443b34')
 
+    def steps(o, left, right, grades, noses, wall, sill):
+        # Across each station the actual approach-to-sill rise is divided
+        # equally. The transverse fall diminishes to zero at the landing.
+        def face(*p):
+            o.poly(p,'stone','#90877b')
+        n=len(noses)
+        def level(i,j):
+            return sill-(sill-grades[i]*.001)*(n-j)/n if j else -.71
+        for j,(y,Y) in enumerate(zip(noses,noses[1:]+[wall])):
+            for i in range(len(grades)-1):
+                x=left+(right-left)*i/(len(grades)-1)
+                X=left+(right-left)*(i+1)/(len(grades)-1)
+                z,Z=level(i,j+1),level(i+1,j+1)
+                face((x,y,z),(X,y,Z),(X,Y,Z),(x,Y,z))
+                face((x,y,level(i,j)),(X,y,level(i+1,j)),(X,y,Z),(x,y,z))
+                if i==0:face((x,Y,-.71),(x,y,-.71),(x,y,z),(x,Y,z))
+                if i==len(grades)-2:face((X,y,-.71),(X,Y,-.71),(X,Y,Z),(X,y,Z))
     def elevation(x,y,angle,bays,entry=False,attic=False):
         f=Mesh()
         F=f.box
@@ -85,11 +104,15 @@ def build(b,lod,m,pieces):
                     for j in range(3):
                         F(s*(.13+j*.32),s*(.17+j*.32),-.19,-.14,2.61,2.95,'paint',ivory)
             if not lod:F(.44,.52,-.28,-.17,1.29,1.48,'metal','#bd9954')
-            for j in range(0 if attic else 2,4):
-                F(-1.31,1.31,-1.56+.32*j,.015,-.7 if j==(0 if attic else 2) else -.23+.17*(j-1),-.23+.17*j,'stone','#948e84')
-            F(-1.29,1.29,-.38,.014,.28,.47,'stone','#aaa29a')
+            # Both rotations reverse the supplied station order.
+            if attic:
+                steps(f,-1.31,1.31,[-512,-533,-540,-542,-545],
+                      [-1.88,-1.56,-1.24,-.92,-.60,-.28],.02,.47)
+            else:
+                steps(f,-1.31,1.31,[-153,-137,-144,-150,-157],
+                      [-1.24,-.92,-.60,-.28],.02,.47)
         h.add(f,(x,y,0),angle)
-    elevation(-6.02,0,-pi/2,[-4.75,-2.5,0,2.5,4.75],True)
+    elevation(-6.02,0,-pi/2,[-4.86,-2.64,0,2.64,4.86],True)
     elevation(0,-6.68,0,[-4.37,-2.19,0,2.19,4.37],False,True)
     elevation(0,6.68,pi,[-4.37,-2.19,0,2.19,4.37],True,True)
     elevation(6.02,0,pi/2,[-4.6,-2.32,0,2.32,4.6])
