@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import shapely as sh
 
+from terrain_review import candidates, sites
 from check_terrain import WEST, NORTH, COLS, ROWS, lattice, bridges, steps, diagonal_max
 from rural import ROOT, ROWS_CIR, dirt_ids, project, protected, pavement, tracks
 
@@ -21,6 +22,21 @@ def check_pavement():
     # Default 2.85 m half-width, including the extra 10 cm at a tile edge.
     points = sh.points([[144,0],[144,1]])
     assert pavement(points,[('',0,[140,-5.9,148,-5.9])],[[]]).tolist()==[True,False]
+
+
+def check_review(base,prior,new):
+    # The reviewed set must match the entire prior gentle-ground outlier list.
+    rows,j,i = sites()
+    z,x = j[:,0],i[:,0]
+    rises = steps(prior)
+    flagged = (rises>=2)&(steps(base)<.9)
+    assert flagged.sum()==len(rows) and flagged[z,x].all()
+    selected = abs(prior[z,x]-prior[j[:,1],i[:,1]])
+    assert np.all(selected==rises[z,x])
+    assert np.all(abs(selected*1000-[int(r['prior_rise_mm']) for r in rows])<.55)
+    after = steps(new)
+    assert not np.any((rises<2)&(after>=2))
+    assert np.count_nonzero(after[z,x]>=2)<=1080
 
 
 def check(root, dem, rural=None, previous=None):
@@ -68,7 +84,9 @@ def check(root, dem, rural=None, previous=None):
     fixed = set(zip(*anchors))
     assert fixed.isdisjoint(zip(j,i))
     assert dem.shape==(ROWS//2,COLS//2) and np.isfinite(dem).all()
-    assert np.all(abs(base[j//2*2,i//2*2]-dem[j//2,i//2])<.8)
+    coarse = abs(base[j//2*2,i//2*2]-dem[j//2,i//2])<.8
+    fine = set(zip(*candidates(base)))
+    assert all(pt in fine for pt in zip(j[~coarse],i[~coarse]))
     adjusted = grade[j,i]+mm
     assert np.all((adjusted>=-32768)&(adjusted<=32767))
     old = base + grade.astype(np.float32)*.001
@@ -82,6 +100,8 @@ def check(root, dem, rural=None, previous=None):
         prior[v,u] = base[v,u]+(grade[v,u]+d).astype(np.float32)*.001
     grade[j,i] = adjusted
     new = base + grade.astype(np.float32)*.001
+    if previous:
+        check_review(base,prior,new)
     # Check that the first tile includes its last diagonal.
     first = abs(new[1:49,:48]-new[:48,1:49])
     assert diagonal_max(new)[0,0]==first.max()
@@ -104,6 +124,6 @@ if __name__ == '__main__':
     parser.add_argument('root',type=Path)
     parser.add_argument('dem',type=Path)
     parser.add_argument('--rural',type=Path)
-    parser.add_argument('--previous',type=Path,help='also check against a previous bake of the same base')
+    parser.add_argument('--previous',type=Path,help='compare with the 7988-edit bake surveyed in terrain_review.csv')
     opts = parser.parse_args()
     check(opts.root, np.load(opts.dem), opts.rural, opts.previous)
