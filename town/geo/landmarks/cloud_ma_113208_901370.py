@@ -3,6 +3,7 @@ Surveyed roof, brochure entrance and south-east wall. Unseen service details inf
 """
 import math
 from mesh import Mesh
+from letters import sign
 
 NAME = 'cloud_ma_113208_901370'
 IDS = ['ma-113208_901370']
@@ -10,11 +11,13 @@ BRICK = '#d89f47'
 IVORY = '#efe5cf'
 IRON = '#464744'
 GLASS = '#394d54'
-ROOF = '#bd7c35'
+ROOF = '#ad8865'
 
 
 def frontage(m, lod):
     box = m.box
+    sign(m, 'FIRESTONE', 4.62, 0, 5.56, .68, depth=.09, color=IVORY, lod=lod)
+    sign(m, 'COMPLETE AUTO CARE', 4.62, 0, 5.19, .26, depth=.055, color=IVORY, lod=lod)
     # The showroom glazing sits behind the brick opening and a projecting steel brow.
     box(1.61, 7.55, .14, .22, -.28, 3.39, 'glass', '#34535a')
     for x in (1.62, 2.94, 4.15, 5.28, 6.41, 7.54):
@@ -40,10 +43,14 @@ def frontage(m, lod):
         for j in range(6):
             box(10.67,11.49,1.18,1.29,3.31+j*.13,3.38+j*.13,'metal','#725044')
         for x in (2.76,5.8):
-            m.tube((x,0,4.7),(x,-.68,5.12),.036,n=6,color=IRON)
-            box(x-.17,x+.17,-.77,-.53,5.09,5.2,'metal',IRON)
-    for x in (14.8,18.55,22.3,26.05,29.8):
-        box(x,x+3.14,1.42,1.53,-.19,3.35,'metal_panel',IVORY)
+            m.tube((x,0,4.55),(x,-.68,4.82),.036,n=6,color=IRON)
+            box(x-.17,x+.17,-.77,-.53,4.79,4.9,'metal',IRON)
+    # Edge 2 centre grades in metres. A shallow lip falls to the apron.
+    for x, grade in zip((14.8,18.55,22.3,26.05,29.8), (-.141,-.140,-.150,-.150,-.161)):
+        sill = grade + .012
+        m.extrude([(.99,-.31),(1.56,-.31),(1.56,sill),(1.39,sill),(.99,grade-.005)],
+                  x,x+3.14,'concrete','#aaa299')
+        box(x,x+3.14,1.42,1.53,sill,3.35,'metal_panel',IVORY)
         box(x+.08,x+3.06,1.39,1.415,1.22,3.17,'glass',GLASS)
         if lod:
             continue
