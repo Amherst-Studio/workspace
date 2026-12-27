@@ -1,0 +1,24 @@
+[
+  {
+    "id": "na312-014",
+    "index": 13993,
+    "anchor": [
+      -637.0,
+      -4903.5
+    ],
+    "status": "review",
+    "reason": "Roof coverage 64%. West cross-gable continues at least 7 m past the mapped return, while the east elbow lacks continuous roof returns. Solar rows visible on the west extension. The surveyed and mapped wings cannot be reconciled safely.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM703699.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  }
+]
