@@ -141,7 +141,7 @@ def build(b, lod, m, pieces):
     side(0, 3.44, [(1.02, 2.8, [(q, 0.78) for q in (0.83, 2.01, 3.19, 4.37, 5.55)])])
     side(1, 3.51, [])
     side(2, 3.68, [(0.94, 2.58, [(1.44, 1.63)])])
-    side(3, 3.59, [(0.95, 2.58, [(1.3, 1.63), (4.23, 1.63)])])
+    side(3, 3.10, [(0.95, 2.58, [(1.3, 1.63), (4.23, 1.63)])])
     side(
         4,
         3.13,
@@ -161,7 +161,8 @@ def build(b, lod, m, pieces):
         ],
     )
     # Front gable and two smaller perpendicular roof sections.
-    for x, z, X, Z in [(-15.67, 6.26, -9.61, 9.69), (-9.61, 9.69, -4.31, 6.31)]:
+    section = [(-15.67, 6.26), (-9.61, 9.69), (-4.31, 6.31)]
+    for (x, z), (X, Z) in zip(section, section[1:]):
         g.poly(
             [(x, -6.03, z), (X, -6.03, Z), (X, 5.11, Z), (x, 5.11, z)],
             "roof_asphalt",
@@ -169,13 +170,26 @@ def build(b, lod, m, pieces):
         )
         g.tube((x, -6.03, z), (X, -6.03, Z), 0.115, n=6, slot="wood", color=CREAM)
     for y, k in [(-5.73, 1), (4.87, -1)]:
+        outline = [(-15.67, 6.24), (-4.31, 6.24), *reversed(section)]
         g.poly(
-            [(-15.44, y, 6.23), (-4.36, y, 6.23), (-9.61, y, 9.67)][::k],
+            [(x, y, z) for x, z in outline][::k],
             "wall_shingle",
             "#d5d3c8",
         )
     box(-15.45, -4.43, 4.67, 4.86, 3.11, 6.28, "clapboard", SAGE, "ud")
     box(-5.75, -4.44, -4.78, 4.67, 3.1, 6.3, "clapboard", SAGE, "ud")
+    # Close the eave slots above the long walls and the short front return.
+    for x, bottom, top, sign in [
+        (-15.43, 6.24, 6.26 + 0.24 * 3.43 / 6.06, -1),
+        (-4.44, 6.30, 6.31 + 0.13 * 3.38 / 5.30, 1),
+    ]:
+        g.poly(
+            [(x, -5.73, bottom), (x, 4.87, bottom),
+             (x, 4.87, top), (x, -5.73, top)][::sign],
+            "wood", CREAM,
+        )
+    # Soffit above the setback, with the wall kept behind the front corner.
+    box(-5.72, -4.44, -5.718, -4.78, 6.18, 6.30, "wood", CREAM, "ul")
     box(-10.58, -9.49, -5.84, -5.7, 6.87, 8.77, "wood", CREAM)
     box(-10.46, -9.61, -5.87, -5.81, 6.98, 8.66, "glass", WINDOW)
     box(-10.49, -9.58, -5.9, -5.85, 7.77, 7.84, "wood", CREAM)
@@ -227,10 +241,23 @@ def build(b, lod, m, pieces):
         "roof_asphalt",
         "#a7a08e",
     )
+    # Stop at the underside of the pitched roof, including its lower rear eave.
+    east = [
+        (-1.52, 3.10),
+        (4.865, 3.10),
+        (4.865, 3.05 + 0.135 * 1.89 / 4.57),
+        (0.43, 4.94),
+        (-1.52, 3.64 + 0.24 * 1.30 / 2.19),
+    ]
     g.poly(
-        [(17.03, -1.52, 3.55), (17.03, 4.86, 3.55), (17.03, 0.43, 5.05)],
+        [(17.03, y, z) for y, z in east],
         "clapboard",
         SAGE,
+    )
+    g.poly(
+        [(14.02, -1.52, 3.68), (17.03, -1.52, 3.68),
+         (17.03, -1.52, east[-1][1]), (14.02, -1.52, east[-1][1])],
+        "clapboard", SAGE,
     )
     box(-5.81, 4.77, 3.53, 4.97, 3.07, 3.27, "roof_membrane", "#817c70")
     # Five divided lights over a panelled skirt. Adjacent recessed door.
@@ -275,8 +302,8 @@ def build(b, lod, m, pieces):
     g.poly(
         [
             (3.65, -6.01, -0.061),
-            (8.02, -6.01, -0.211),
-            (8.02, -4.69, -0.211),
+            (8.02, -6.01, -0.247),
+            (8.02, -4.69, -0.247),
             (3.65, -4.69, -0.061),
         ],
         "concrete",
@@ -286,11 +313,17 @@ def build(b, lod, m, pieces):
         [
             (3.65, -6.01, -0.53),
             (8.02, -6.01, -0.53),
-            (8.02, -6.01, -0.211),
+            (8.02, -6.01, -0.247),
             (3.65, -6.01, -0.061),
         ],
         "brick",
         PLINTH,
+    )
+    # Cap below grade. The toe clears the high sample by 2 mm.
+    g.poly(
+        [(8.02, -6.01, -0.53), (8.02, -4.69, -0.53),
+         (8.02, -4.69, -0.247), (8.02, -6.01, -0.247)],
+        "concrete", "#9c9287",
     )
     for x in (3.56, 5.75, 7.94):
         box(
@@ -299,14 +332,14 @@ def build(b, lod, m, pieces):
             -6.005,
             -5.94,
             -0.54,
-            0.94 - (x - 3.65) * 0.034,
+            0.94 - (x - 3.65) * 0.043,
             "metal",
             "#393833",
         )
     for z in (0.48, 0.95):
         g.tube(
             (3.51, -5.976, z),
-            (8, -5.976, z - 0.154),
+            (8, -5.976, z - 0.191),
             0.034,
             slot="metal",
             color="#373433",
@@ -331,8 +364,8 @@ def build(b, lod, m, pieces):
         for j in range(10):
             q = 3.7 + j * 0.43
             g.tube(
-                (q, -5.977, 0.46 - j * 0.015),
-                (q, -5.977, 0.94 - j * 0.015),
+                (q, -5.977, 0.46 - j * 0.0183),
+                (q, -5.977, 0.94 - j * 0.0183),
                 0.013,
                 slot="metal",
                 color=FRAME,
