@@ -20,5 +20,73 @@
     "scanYear": 2024,
     "match": null,
     "offsetM": null
+  },
+  {
+    "id": "na312-285",
+    "index": 14801,
+    "anchor": [
+      -8337.2,
+      -7681.9
+    ],
+    "status": "modeled",
+    "reason": "108191_912670. Roadside barn. Silver gable at 8.69 m with approximately 0.69 rise per metre.",
+    "record": {
+      "id": "na312-285",
+      "origin": [
+        -8338.271,
+        -7681.269
+      ],
+      "town": "whately",
+      "ring": [
+        [
+          -18.9,
+          2.25
+        ],
+        [
+          -17.6,
+          -7.25
+        ],
+        [
+          18.9,
+          -2.25
+        ],
+        [
+          17.6,
+          7.25
+        ]
+      ],
+      "holes": [],
+      "area": 353.25,
+      "height": 8.69,
+      "kind": "large",
+      "front": 3,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8337.2,
+          -7681.9
+        ]
+      ]
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694702.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=3386220&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.1
   }
 ]
