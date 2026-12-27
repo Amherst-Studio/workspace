@@ -1,5 +1,96 @@
 [
   {
+    "id": "na312-203",
+    "index": 18063,
+    "anchor": [
+      -5415.6,
+      -8318.5
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Sunderland, long connected footprint west of the road. Aerials show a bright west roof and darker linked east sections. Lidar resolves the west gable, lower central roof with shed extension, steep east gable and small north cross gable. South entries and hood, north sash spacing and dormer trim, east attic window and west openings inferred. Canopy at both ends, especially southeast, limits the match. The east edge and low west return need visual confirmation.",
+    "record": {
+      "id": "na312-203",
+      "town": "sunderland",
+      "origin": [
+        -5415.912,
+        -8318.071
+      ],
+      "ring": [
+        [
+          16.452,
+          -3.54
+        ],
+        [
+          14.332,
+          -2.96
+        ],
+        [
+          14.998,
+          -0.529
+        ],
+        [
+          6.264,
+          1.859
+        ],
+        [
+          6.582,
+          3.021
+        ],
+        [
+          -14.503,
+          8.785
+        ],
+        [
+          -16.451,
+          1.677
+        ],
+        [
+          -5.797,
+          -1.235
+        ],
+        [
+          -6.272,
+          -2.966
+        ],
+        [
+          15.014,
+          -8.785
+        ]
+      ],
+      "holes": [],
+      "area": 264.5,
+      "height": 8.41,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5415.6,
+          -8318.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/4735969",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.82,
+    "offsetM": -0.09
+  },
+  {
     "id": "na312-216",
     "index": 14369,
     "anchor": [
