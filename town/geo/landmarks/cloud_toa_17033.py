@@ -56,8 +56,19 @@ def wall(w, length, edge, lod):
             a,b=centre-width/2,centre+width/2
             z=4.54 if upper else .87
             h=6.47 if upper else 3.05
+            # In the northeast aerial both central lights extend through
+            # the two courses. Their pale surrounds return at head and sill.
+            if upper and edge in (5,6) and abs(centre-length/2)<.01:
+                z,h=3.96,7.06
+                interrupted=(a-.19,b+.19)
+                for x0,x1 in ((a-.19,a-.04),(b+.04,b+.19)):
+                    w.box(x0,x1,-.091,.01,z-.15,h+.15,'stone',BAND,'b')
+                for y0,y1 in ((z-.15,z-.04),(h+.04,h+.15)):
+                    w.box(a-.04,b+.04,-.095,.008,y0,y1,'stone',BAND,'blr')
+                if lod:
+                    w.box(centre-.045,centre+.045,-.05,.01,z,h,'metal',SASH,'b')
             if door:
-                z=.113 if entry else -.058
+                z=.040 if entry else -.058
                 interrupted=(a-.047,b+.047)
                 if service:
                     w.extrude([(-1.15,-1.18),(.2,-1.18),(.2,-.061),(-1.15,-.08)],
@@ -94,7 +105,7 @@ def wall(w, length, edge, lod):
         x0=2.68 if not upper and edge==5 else 0
         for z in ((4.38,6.47) if upper else (.71,3.05)):
             spans=((x0,length),)
-            if interrupted and z<1:
+            if interrupted and (upper or z<1):
                 spans=((x0,interrupted[0]),(interrupted[1],length))
             for a,b in spans:
                 w.box(a,b,inset-.047,inset+.013,z,z+.16,'stone',BAND,'blr')
@@ -103,7 +114,7 @@ def wall(w, length, edge, lod):
     w.box(0,length,-.06,.18,8.12,8.25,'metal',CAP,'lr')
     if arcade:
         w.box(0,length,-.018,2.69,3.46,3.74,'concrete',BAND,'lr')
-        for x in (4.35,9.26,length-.27):
+        for x in (4.35,9.26,length-.31):
             w.box(x-.26,x+.26,-.03,.49,-1.15,3.46,'brick',BRICK,'du')
             for z in (.71,2.64):
                 w.box(x-.275,x+.275,-.045,.505,z,z+.16,'stone',BAND,'du')
@@ -145,6 +156,27 @@ def wall(w, length, edge, lod):
             w.box(x-.09,x+.09,-.19,.02,z,z+.05,'metal',SASH)
 
 
+def arcade_walk(m):
+    # Finished levels in mm, south to north in the rotated office frame.
+    # Both exposed edges clear the supplied terrain by 8 mm. The first
+    # 20 cm at the door are level, then blend into the longitudinal fall.
+    xs=(4.1,4.3,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19.3)
+    sections=(
+        (-18.35,(40,40,41,43,44,46,47,55,69,78,90,102,111,110,95,79,61)),
+        (-17.00,(40,40,30,23,22,24,25,34,48,62,74,88,100,97,85,71,54)),
+        (-15.65,(40,40,30,18,10, 5, 5,17,32,45,62,76,89,87,75,63,48)),
+    )
+    rows=[[(x,y,z/1000) for x,z in zip(xs,levels)] for y,levels in sections]
+    for south,north in zip(rows,rows[1:]):
+        for a,b,c,d in zip(south,south[1:],north[1:],north):
+            for triangle in ((a,b,c),(a,c,d)):
+                m.poly(triangle,'concrete','#aba093')
+    # Close the apron below grade along the open south and east edges.
+    for edge in (rows[0],[row[-1] for row in rows]):
+        for a,b in zip(edge,edge[1:]):
+            m.poly([(*a[:2],-1.16),(*b[:2],-1.16),b,a],'concrete','#948b81')
+
+
 def build(b,lod,m,pieces):
     ring=b['ring']
     for e,(a,c) in enumerate(zip(ring,ring[1:]+ring[:1])):
@@ -160,10 +192,7 @@ def build(b,lod,m,pieces):
     entry=Mesh()
     wall(entry,2.68,'return',lod)
     roof.add(entry,(4.10,-18.34,0),math.pi/2)
-    roof.extrude([(-18.35,-1.16),(-15.5,-1.16),(-15.5,.113),(-18.35,.070)],
-                 4.08,19.3,'concrete','#aba093')
-    if not lod:
-        roof.box(4.09,4.27,-17.97,-16.03,.09,.116,'metal','#989380','d')
+    arcade_walk(roof)
     # Rows stop around the central service court and at the skylight.
     for j in range(14):
         y=-14.45+j*2.27
