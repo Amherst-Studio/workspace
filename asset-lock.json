@@ -201,16 +201,22 @@
       "Unity/Assets/Resources/Afterhours/Cars/Coupe.bytes": "e24ca11e1fe114b50c0cf96087db28539a80d934c61389447f9ccc82b0f2d018",
       "Unity/Assets/Resources/Afterhours/Cars/Parked.bytes": "48552f56dc9d8bf57480093bc739855e4d149b922e9212b7bbb8f3fc272423e7",
       "Unity/Assets/Resources/Shoulders.bytes": "8cf5b46cfe3a94d454f99e760e26988dbb6debb283b49e5e5140de941602a462",
-      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": "4dc4aa4ed239be50b4f5e7bca2c957738a8e7601b3555714c2099c650980cc32",
       "Unity/Assets/StreamingAssets/Amherst/grading.bin": "40cb2d864aa810c5dc2274647333805190c72979d5feb79357605e2e6240f88c",
       "Unity/Assets/StreamingAssets/Amherst/ground.bin": "f122b4b76ba315055eed7bc414b22fc6f1f7288870f05e648fad1146e6dbb01a",
-      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": "a9bbdae1f237fe0f6332c36d55deee290c564c15266f3b8e3bacbe1557b1b9f5",
       "Unity/Assets/StreamingAssets/Amherst/index.bin": "2f3d0cdb471c404abf28cda30b71e79f881f406c1cbe5f9c6e58a0f834763530",
       "Unity/Assets/StreamingAssets/Amherst/paint.bin": "7eaa8e8771c0d879f257c7cfc641bdc9d980271f00567e26697bf8ebcf47dfbe",
       "Unity/Assets/StreamingAssets/Amherst/routes.bin": "7a112801774e36c102310b0963e37bbae7832ebe46d85ebad388b2f6472133d0",
       "Unity/Assets/StreamingAssets/Amherst/surface.bin": "81cd9e4586463fa81be5988c86d0857358b25ec48ac4a0fff313c1c49320a516",
       "Unity/Assets/StreamingAssets/Amherst/walks.bin": "46071b3a095fa92e80955796adf69b3ed6d272c1fb5de433a9635e6d66e214f0",
       "Unity/Assets/StreamingAssets/Amherst/world.bin": "b23e586da0f33c21eb32a464b08b29bbb64d518a41f7ee481f89a9c8832af28e"
+    }
+  },
+  "unity-new-buildings.zip": {
+    "tag": "assets-sprint-29",
+    "sha256": "90be9723981e78d0dd917a4c37c7749e027f649db4470d2a6407f08303fd0670",
+    "files": {
+      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": "d835b40cd51dc2f90881c610499e4e148cfd5ba9fe5f4829df256a740d0dd6f9",
+      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": "49ec1f2276d320b3d18ac5218dc197b155245c6baf2fbb3c273d6d326f53cee1"
     }
   }
 }
