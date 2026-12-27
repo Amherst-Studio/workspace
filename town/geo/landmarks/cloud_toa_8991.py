@@ -27,8 +27,14 @@ def build(b,lod,m,pieces):
     hip(-7.54,7.27,-13.44,-1.09,7.71,-1.25,1.12,-7.83,-7.43,9.32)
     mass(-3.72,2.51,-1.59,3.04,6.35)
     hip(-4.13,2.92,-2.01,3.46,6.35,-.38,.22,-1.48,-1.14,7.36)
-    mass(-3.71,2.5,3.04,8.22,3.34)
-    home.poly([(-4.04,2.72,3.81),(2.82,2.72,3.81),(2.82,8.48,3.34),(-4.04,8.48,3.34)],'roof_seam',grey)
+    # Continuous roof skin, fascia and cheeks follow the same section.
+    def deck(y):
+        return 3.81-.47*(y-2.72)/5.76
+    home.box(-3.71,2.5,3.04,8.22,-1.25,.94,'stone','#756d62')
+    home.extrude([(3.04,.94),(8.22,.94),(8.22,deck(8.22)-.12),
+                  (3.04,deck(3.04)-.12)],-3.71,2.5,'clapboard',chalk)
+    home.extrude([(2.72,3.69),(8.48,3.22),(8.48,3.34),(2.72,3.81)],
+                 -4.04,2.82,'roof_seam',grey)
     mass(-3.72,4.15,8.22,18.02,4.25)
     hip(-4.06,4.49,7.86,18.36,4.25,-.21,.4,11.33,14.94,5.14)
     for x,X,y,Y,h in [(-7.91,-7.04,-6.27,-2.49,4.39),(2.52,5.25,-1.82,2.61,4.12),(2.51,3.72,5.25,8.21,3.78)]:
@@ -107,7 +113,9 @@ def build(b,lod,m,pieces):
         for i in range(25):
             x=-1.72+i*.14
             home.box(x-.03,x+.03,-15.34,-15.28,4.64,5.25,'paint',white)
-    for x in (-.68,.68):
+    for side in (-.94,.94):
+        window(side,-13.51,1.42,w=.41,h=1.88)
+    for x in (0,):
         home.box(x-.59,x+.59,-13.61,-13.48,1.075,3.72,'paint',white)
         home.box(x-.49,x+.49,-13.63,-13.6,1.08,3.34,'wood','#55473a')
         home.box(x-.41,x+.41,-13.65,-13.62,2.13,3.23,'glass','#37444a')
@@ -124,11 +132,11 @@ def build(b,lod,m,pieces):
         for j in (0,3,6):
             y=-15.54-.31*j
             h=.89-.18*j
-            home.tube((x,y,h),(x,y,h+.91),.031,n=6,slot='metal',color='#333432')
+            home.tube((x,y,h-.056),(x,y,h+.91),.031,n=6,slot='metal',color='#333432')
         home.tube((x,-15.54,1.8),(x,-17.4,.72),.035,n=6,slot='metal',color='#333432')
     home.box(-1.46,1.46,-13.77,-13.56,1.056,1.11,"stone","#998f84")
     home.box(-2.19,2.14,-13.92,-13.47,7.53,7.71,"paint",white)
-    home.box(-3.86,2.68,3.01,8.26,3.28,3.49,"paint",white)
+
     for x,y,h in [(-3.98,-7.09,10.34),(3.55,-7.23,10.68)]:
         home.box(x-.36,x+.36,y-.32,y+.32,8.03,h-.18,'brick','#827067')
         home.box(x-.42,x+.42,y-.37,y+.37,h-.18,h,'stone','#b1aba0')
@@ -138,4 +146,8 @@ def build(b,lod,m,pieces):
             home.box(x-.14,x+.14,-13.71,-13.46,z,z+.09,'paint',white)
     for j in range(7):
         home.box(-1.03+.29*j,-.97+.29*j,-13.59,-13.5,7.08,7.14,'paint',white)
+        # porch rail returns are anchored in the landing
+    for x in (-1.35,1.35):
+        home.tube((x,-15.54,1.8),(x,-15.16,1.98),.035,n=6,slot='metal',color='#333432')
+        home.tube((x,-15.16,1.03),(x,-15.16,1.98),.031,n=6,slot='metal',color='#333432')
     m.add(home,yaw=.60454808)
