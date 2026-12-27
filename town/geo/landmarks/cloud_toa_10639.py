@@ -102,16 +102,41 @@ def build(b, lod, m, pieces):
     box(-3.33,3.27,5.16,6.86,-.4,.64,'stone','#928579')
     for x in (-3.06,-1.94,1.88,3):
         box(x-.11,x+.11,6.49,6.71,.64,3.68,'wood',TRIM)
-    for j in range(2):
-        box(-1.57,1.51,6.86+j*.33,7.19+j*.33,-.2,.49-.15*j,'stone','#aea698')
+    # Three treads between the 0.64 m porch and the sloping walk. Keep the
+    # landing level and distribute the crossfall over the lower steps.
+    for j in range(1, 4):
+        y = 6.86 + (j-1)*.33
+        left, right = .64-j*.177, .64-j*.167
+        step = Mesh()
+        step.extrude([(-1.57,-.23),(1.51,-.23),(1.51,right),(-1.57,left)],
+                     -y-.33,-y,'stone','#aea698')
+        house.add(step,yaw=-pi/2)
     box(-5.26,-4.23,-2.38,-1.19,7,11.18,'brick','#915c48')
     box(-5.35,-4.14,-2.47,-1.1,11.18,11.31,'stone','#b4aba1')
-    # Low splayed approaches meet different grades along the drive.
-    for x,grade in ((6.06,.14),(-6.14,.23)):
-        house.extrude([(5.14,-.3),(7.28,-.3),(7.28,grade),(5.14,.33)],
-                      x-1.88,x+1.88,'concrete','#99958b')
-    for j in range(4):
-        box(-2.29,1.25,-6.49-j*.31,-5.09 if j==0 else -6.18-j*.31,-.24,.59-.15*j,'wood','#947660')
+    # Toe heights from the game survey and grading, left to right in
+    # house coordinates at y=8.86. Extend the slab below the yard.
+    for x, heights in ((6.06, (.006,.021,.013,-.010,-.042)),
+                       (-6.14, (-.042,-.044,-.055,-.063,-.070))):
+        def slab(*points):
+            house.poly(list(points),'concrete','#99958b')
+        for j in range(4):
+            l = x-1.88+j*.94
+            r = l+.94
+            a,b = (l,5.14,.321),(r,5.14,.321)
+            c,d = (r,8.86,heights[j+1]),(l,8.86,heights[j])
+            slab(a,b,c)
+            slab(a,c,d)
+            sides = [(c,d)]
+            if j == 0:
+                sides.append((d,a))
+            if j == 3:
+                sides.append((b,c))
+            for u,v in sides:
+                slab((*u[:2],-.30),(*v[:2],-.30),v,u)
+    # Back landing and four treads down to the lower yard.
+    for j in range(5):
+        box(-2.29,1.25,-6.49-j*.31,-5.09 if j==0 else -6.18-j*.31,
+            -.25,.59-.142*j,'wood','#947660')
     box(-3.26,3.2,6.43,6.78,3.31,3.64,'wood',TRIM)
     for y,d in ((5.16,1),(-5.13,-1)):
         box(-.61,.61,y,y+d*.08,7.21,8.55,'wood',TRIM)
