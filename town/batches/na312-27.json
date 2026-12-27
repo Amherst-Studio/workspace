@@ -300,5 +300,96 @@
     "scanYear": 2024,
     "match": null,
     "offsetM": null
+  },
+  {
+    "id": "na312-196",
+    "index": 18022,
+    "anchor": [
+      -5355.2,
+      -8254.2
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 111168_913205 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details.",
+    "record": {
+      "id": "na312-196",
+      "town": "sunderland",
+      "origin": [
+        -5355.19,
+        -8255.88
+      ],
+      "ring": [
+        [
+          -13.83,
+          6.53
+        ],
+        [
+          -16.64,
+          -2.58
+        ],
+        [
+          -5.1,
+          -6.12
+        ],
+        [
+          -4.24,
+          -3.32
+        ],
+        [
+          4.58,
+          -6.03
+        ],
+        [
+          5.32,
+          -3.61
+        ],
+        [
+          14.82,
+          -6.53
+        ],
+        [
+          16.63,
+          -0.64
+        ],
+        [
+          7.61,
+          2.13
+        ],
+        [
+          6.99,
+          0.14
+        ]
+      ],
+      "holes": [],
+      "area": 236.1,
+      "height": 9.21,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5355.2,
+          -8254.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.91,
+    "offsetM": -0.1
   }
 ]
