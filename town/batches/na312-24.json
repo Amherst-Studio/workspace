@@ -136,6 +136,106 @@
     "offsetM": -0.07
   },
   {
+    "id": "na312-173",
+    "index": 14561,
+    "anchor": [
+      -7145.7,
+      -5839.9
+    ],
+    "status": "modeled",
+    "reason": "109358_910815 · Road bend complex. The east rust-coloured gable reaches 8.98 m, with a lower north pitch. The west and south white sheds slope in opposite directions. The state outline includes two shallow steps at the north edge and was shifted 2.14 m west and 0.65 m south. The apron runs between the east end and the road. No business identity assumed.\n\nAgricultural use inferred. Invented east gable vents and slider, south high louvres and loading doors, west end sliding door, north exhaust grilles and rain goods. The north junction behind the ridge is less certain than the open yard side.",
+    "record": {
+      "id": "na312-173",
+      "town": "whately",
+      "origin": [
+        -7146.932,
+        -5840.359
+      ],
+      "ring": [
+        [
+          -28.093,
+          17.149
+        ],
+        [
+          -30.746,
+          2.282
+        ],
+        [
+          -18.511,
+          0.103
+        ],
+        [
+          -20.643,
+          -11.849
+        ],
+        [
+          9.113,
+          -17.149
+        ],
+        [
+          11.216,
+          -5.362
+        ],
+        [
+          27.715,
+          -8.301
+        ],
+        [
+          30.745,
+          8.676
+        ],
+        [
+          5.183,
+          13.23
+        ],
+        [
+          5.003,
+          12.221
+        ],
+        [
+          -5.237,
+          14.046
+        ],
+        [
+          -5.404,
+          13.107
+        ]
+      ],
+      "holes": [],
+      "area": 1328.18,
+      "height": 8.74,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7145.7,
+          -5839.9
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696701.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.03
+  },
+  {
     "id": "na312-174",
     "index": 14531,
     "anchor": [
