@@ -154,5 +154,105 @@
     "scanYear": 2024,
     "match": null,
     "offsetM": null
+  },
+  {
+    "id": "na312-137",
+    "index": 14496,
+    "anchor": [
+      -6898.7,
+      -5102.8
+    ],
+    "status": "modeled",
+    "reason": "Connected stepped roof group on sloping grade. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-137",
+      "town": "whately",
+      "origin": [
+        -6899.519,
+        -5102.399
+      ],
+      "ring": [
+        [
+          -6.38,
+          5.269
+        ],
+        [
+          -6.476,
+          3.859
+        ],
+        [
+          -16.704,
+          4.552
+        ],
+        [
+          -17.342,
+          -4.856
+        ],
+        [
+          -7.294,
+          -5.537
+        ],
+        [
+          -7.178,
+          -3.828
+        ],
+        [
+          -2.293,
+          -4.159
+        ],
+        [
+          -2.104,
+          -1.373
+        ],
+        [
+          16.844,
+          -2.656
+        ],
+        [
+          17.346,
+          4.745
+        ],
+        [
+          5.663,
+          5.537
+        ],
+        [
+          5.59,
+          4.459
+        ]
+      ],
+      "holes": [],
+      "area": 272.44,
+      "height": 7.3,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6898.7,
+          -5102.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/4001818",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM696699.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM697699.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.95,
+    "offsetM": 0.0
   }
 ]
