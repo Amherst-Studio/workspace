@@ -10,6 +10,7 @@ tex/scale.json and tex/<slot>_detail.png.  Writes, under the Unity Assets folder
 --sample: pack only the ids listed in the file (one per line).
 A building whose outer ring comes onto a mapped road (StreamingAssets/Amherst/routes.bin: within 1.5 m of any
 centreline, or 0.8 of the half width of a public street) is left out, so the old world stays there.
+The former footprint on the western South Amherst roundabout also stays out of the generated shells.
 
 Axes.  geo (x east, y north, z up) -> Unity (x, z, y); game map is (x east, south) with south = -Unity z.
 Triangle winding is reversed (a,b,c -> a,c,b).  All numbers little endian.  "raw deflate" = zlib wbits -15.
@@ -341,13 +342,22 @@ def blob(buildings, pieces, step):
 
 
 def on_road(recs, routes):
-    """Ids of records whose ring comes onto the drivable part of a mapped road."""
+    """Generated buildings on mapped roads, including surveyed traffic islands."""
     from shapely.geometry import Polygon, LineString
     from shapely.strtree import STRtree
     half = [2.85, 4.3, 5, 5.9, 7]
     tree = STRtree([Polygon([(r['origin'][0] + x, r['origin'][1] - y) for x, y in r['ring']]) for r in recs])
-    out = set()
-    for road in json.load(open(routes))['roads']:
+    # #415. The western roundabout replaced this survey footprint. The
+    # circulating lanes curve around it, 5.56 m from the nearest edge.
+    # Spring 2025 MassGIS imagery, tile 19/193998/156518, pixel (17, 35).
+    # Restrict the exception to the old unanchored ring. Keep the survey.
+    out = {r['id'] for r in recs if r['id'] == 'toa-309'
+           and not r.get('game') and not r.get('protected')
+           and r['origin'] == [-1035.33, 7900.19]
+           and r['ring'] == [[-1.49, 11.92], [-8.09, -8.89], [1.49, -11.93], [8.09, 8.88]]}
+    with open(routes) as source:
+        streets = json.load(source)['roads']
+    for road in streets:
         kind, a = road[1], road[2]
         if len(a) >= 4:
             line = LineString(list(zip(a[::2], a[1::2])))
