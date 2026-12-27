@@ -1,74 +1,93 @@
-# Road clearance · #415
+# Road clearance · #455 and #415
 
-Baseline and result are identical at base `660be3fa`. No scene edits. The eight mall
-bollards intersect generated sedan paths. The clearance bar support clears by 0.713 m.
-These are plan measurements, with no confirmation of runtime hazards.
+18 placements moved, none removed. [Individual decisions](review.tsv) cover
+the 13 track hits, 142 entrance contacts, 69 crossing contacts and one
+clearance-bar control on main at `b11a927a`. Of those 225, 207 stay.
+The full baseline has 3,586 distinct results including the bar. The other
+3,361 are context only. The full check prints a reason for every stay,
+including those paving, island and grade results.
 
-From the repository root, use Python 3.11+, NumPy and Shapely 2. Run without
-`--all` for track overlaps and mall bars only.
+PR #421 used an earlier parking layout with 141 entrance contacts. The
+downtown parking update on main changed the wheel stops touching flat559
+from three to four. The ledger pairs the two shifted stops by bay position,
+retains p908 as p907 and marks the additional p889 with a dash. Its pr421
+column gives the old index within the same export, including objects
+renumbered downstream. Positions are east and south in metres on main
+and in this change. Gaps are signed metres to the nearest sedan sweep.
+
+## Reproduce
+
+From the repository root with Python 3.11+, NumPy and Shapely 2, run
 
 ```sh
-uv run --no-project --with numpy --with shapely python -B town/tools/check_road_clearance.py --all
+uv run --no-project --with numpy --with shapely python -B town/tools/check_road_clearance.py --all --verify --before
+uv run --no-project --with numpy --with shapely python -B town/tools/check_road_clearance.py --all --verify
 uv run --no-project --with numpy --with shapely python -B town/tools/test_road_clearance.py
 ```
 
-## Coverage
+The first command translates the 18 changed footprints back in memory.
+Its 3,586 measurement lines match the independent run on main with #421
+at `9e2f7ccd` before integrating the two draft branches. The second uses
+the checked-in exports, including moved objects now outside all layers.
+Omit both review flags for an exploratory scan of a new layout.
 
-| Export | Solid placements | Trees | Lane | Connector | Entrance | Crossing |
+## Before and after
+
+| Export | Solids | Trees | Lane | Connector | Entrance | Crossing |
 |---|---:|---:|---:|---:|---:|---:|
-| Malls | 2,983 | 2,768 | 7 | 1 | 1 | 0 |
-| Downtown | 3,226 | 0 | 0 | 0 | 39 | 31 |
-| Campus | 4,767 | 3,664 | 0 | 0 | 8 | 35 |
-| Streets, 206 squares | 42,291 | 15,846 | 5 | 0 | 93 | 3 |
+| Malls | 2,983 | 2,768 | 7 → 0 | 1 → 0 | 1 → 1 | 0 → 0 |
+| Downtown | 3,225 | 0 | 0 → 0 | 0 → 0 | 40 → 32 | 31 → 31 |
+| Campus | 4,767 | 3,664 | 0 → 0 | 0 → 0 | 8 → 8 | 35 → 35 |
+| Streets, 206 squares | 42,291 | 15,846 | 5 → 3 | 0 → 0 | 93 → 93 | 3 → 3 |
+| Total | 53,266 | 22,278 | 12 → 3 | 1 → 0 | 142 → 134 | 69 → 69 |
 
-Counts are unique footprints per layer. Layers can overlap. Use zero-based
-`p` placement or `t` tree indices within each JSON export. Coordinates are placement
-origins in metres east and south. Downtown's young tree prefabs count as props.
-The scan uses every declared solid, including movable-looking props that may be
-omitted or replaced at runtime. Empty solids, shrubs and runtime scattering are outside scope.
+Contacts count once per footprint per layer. Survey contacts fell from
+94 to 93. State strips stayed at six, grade at one, islands at 955 and
+crossing nodes at zero. Drive paving went from 2,982 to 2,977, including
+three posts now on generated paving outside street polygons. Paving
+includes lots and service areas. It does not establish a traffic route.
 
-## Mall review
+## Placement decisions
 
-| Placement | x | y | Nearest track | Gap (m) |
-|---|---:|---:|---:|---:|
-| 3776 | -2873.684 | 3446.948 | 11343 | -0.8196 |
-| 3778 | -2860.157 | 3471.574 | 11343 | -0.7480 |
-| 3782 | -2851.528 | 3442.670 | 44627 | -0.7416 |
-| 3779 | -2862.719 | 3467.875 | 11343 | -0.7009 |
-| 3780 | -2865.281 | 3464.175 | 11343 | -0.6532 |
-| 3824 | -3418.239 | 3814.829 | 15978 | -0.6353 |
-| 2020 | -3129.378 | 3599.128 | 11358 | -0.4957 |
-| 3819 | -3438.167 | 3821.025 | 15978 | -0.3813 |
-| 3762 | -2717.877 | 3481.435 | 11724 | +0.7130 |
-
-Track 44627 turns left from 11341 to 11342. Seven bollards and the bar carry
-drive-through flags from `town/malls/small.py`. Placement 2020 is a rear placement.
-All eight bollards sample street cells in `town/map/malls.npz`. The bar's local
-solid spans −1.45 to −1.15 m on X. Its support samples open ground and touches
-0.087 m² of generated drive paving. All nine sample terrain differences within
-0.007 m of their closest track point. None has a matched width on the nearest
-service way or a mapped grade flag. Verify actual drive-through routing, front
-prop substitution, collider alignment and overhead clearance in the game.
-
-## Other leads and interpretation
-
-* Streets guardrail `-1_-3/p205` overlaps by 0.0178 m and intersects survey
-  pavement. Walls `2_1/p195`, `2_1/p201`, `2_2/p830` and mailbox `2_3/p101`
-  overlap by 0.0806, 0.1588, 0.1079 and 0.3054 m, yet fall outside the corrected
-  pavement strips. Check track alignment before moving roadside objects.
-* The 12,206 entrance polygons from mouths, aprons and drive/gravel rings
-  touch 135 props and six trees. The 578 crossing corridors from campus paths
-  and generated pedestrian links touch 54 props and 15 trees. Check remaining
-  usable width on site. No footprint touches the separate 1 m vicinity of
-  1,367 survey crossing nodes. Nodes alone cannot describe a crossing.
-* The checker reports the largest positive intersection per layer as feature
-  ID and m². Of 955 island contacts, 670 are contained without a higher-priority
-  flag, 283 straddle edges and two have other flags. Paving alone cannot prove
-  obstruction. The 2,375 pavement-only results include parking and drive surfaces.
-  Grade or placement offsets put 36 contacts in level review, including downtown
-  transformer `p3662` near tunnel way 354595962.
+* Keep all eight mall posts in their original order. Four guard the fixtures
+  from #428. Rear post p2020 moves 3.85 m to the service margin. The three
+  parallel posts p3778–3780 move together 7.10 m to the opposite verge,
+  the shortest passing group offset sampled on a 5 cm radial grid at 3°
+  intervals with a 0.35 m street margin. The near side meets the building.
+  All eight clear the street polygon by at least 0.35 m and the nominal
+  sweep by at least 1.71 m. The offset bar support p3762 stays at +0.713 m.
+* Keep the #435 mailbox setback. Move the isolated guardrail 0.77 m away
+  from way 675261236. It overlapped 0.625 m² of survey pavement and now
+  clears the sweep by 0.725 m. Walls 2_1/p195 and p201 beside way 9057451
+  and 2_2/p830 beside way 9057790 do not touch survey strips. Their track
+  overlaps of 0.081–0.159 m remain unresolved. Review tracks 2540 and
+  3384 against the corrected pavement before changing walls or paths.
+* Subtract all intersecting solids together and erode the remaining drive
+  polygon by 0.925 m. Each of aprons 2193, 2264 and 2362 previously split
+  into two sedan-centre regions. Each now has one. The bench and planter
+  moved together, as did the four bins. The transformer and loose items
+  moved individually. Retain parking stops, edge clips and yard objects
+  where the source ring lacks corresponding exported drive paving.
+* For every touched crossing path and link, subtract all solids and erode
+  by half the tested width. Require one component reaching both end caps
+  within the remaining radius. All pass at 1.3 m. Ledger widths use the
+  minimum across touched links, tested in 0.1 m steps up to 2 m. These
+  model solid footprints only. Including raised islands as impermeable
+  also flags umass-core/link2172 at 1.2 m. Leave the island equipment
+  in place and verify the intended pedestrian route there.
+* Placement replay against main changed coordinates only. Moved solids
+  clear mapped building footprints by at least 2.19 m and protected ones
+  by at least 2.70 m. No moved downtown or mall footprint intersects a
+  protected front zone from dt.py. No roads, curbs or buildings changed.
 
 ## Measurement limits
+
+The disc tests screen local width and connectivity. They cannot establish
+turning space, actual pedestrian destinations or ADA compliance. No packed
+map rebuild, game run, rendered alignment, collider comparison, overhead
+clearance, sight-line replay or full vehicle corner sweep was performed.
+Runtime substitutions, scattering, shrubs and models without solids are
+outside the audit. The tree and terrain approximations below still apply.
 
 * Follow `town/downtown/dt.py` and `town/streets/check.py` for scaled, rotated
   local solid rectangles. Tree discs approximate the basal radius from buried
@@ -82,11 +101,9 @@ prop substitution, collider alignment and overhead clearance in the game.
 * Pair `src/map.json` and `road-survey.json` by index (OpenStreetMap contributors,
   ODbL). Nearest way is spatial context. Apply `street-lines.json` corrections
   only to pavement. Taper `street-widths.json` across straight segments without
-  end caps. Skip nine mismatched sample counts out of 2,634 rows. Town survey
-  strips touch 94 footprints, MassDOT strips six, class and same-street estimates
-  zero. Edge estimates use local interpolated width. Width gaps remain unknown.
-* Screen bridge and tunnel ways via `bridges.json`, `road-bridges.json` and
-  `road-layers.json` with class half-widths. Terrain differences use the 4 m grids
-  in `town/map` at a representative solid point plus placement offset versus the
-  nearest track point. Street squares lack these grids. Terrain cannot establish
-  deck heights. No geometry, images, runtime checks or acceptance claims accompany this audit.
+  end caps. Skip nine mismatched sample counts out of 2,634 rows.
+  Widths on the affected mall service ways are unknown.
+* Grade flags use bridges.json, road-bridges.json and road-layers.json
+  with class half-widths. Terrain differences use a representative solid
+  point plus offset and the closest track point on 4 m grids. Street
+  squares lack these grids and terrain cannot establish deck heights.
