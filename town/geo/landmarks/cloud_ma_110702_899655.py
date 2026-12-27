@@ -142,4 +142,3 @@ def build(b,lod,m,pieces):
     shop.box(2.78,3.36,-5.43,-4.94,6.59,7.84,'metal','#807872')
     shop.box(2.7,3.44,-5.5,-4.85,7.84,7.97,'metal',FRAME)
     m.add(shop,yaw=atan2(ay-by,ax-bx))
-

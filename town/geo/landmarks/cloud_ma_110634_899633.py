@@ -198,4 +198,3 @@ def roof(hall, plan, lod):
             for z in np.arange(13.55,14.85,.13):
                 louvre.box(-.56,.56,-1.92,-1.86,z,z+.065,'metal',WHITE)
             hall.add(louvre,(-.66,apex,0),angle)
-
