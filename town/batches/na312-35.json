@@ -1,5 +1,97 @@
 [
   {
+    "id": "na312-244",
+    "index": 14908,
+    "anchor": [
+      -8925.5,
+      -5548.0
+    ],
+    "status": "modeled",
+    "reason": "Two dark high gables (9.12 and 9.10 m), lower link, north cross wing and low east end. The MassGIS outline shifts the map footprint about 4.9 m southeast to align with both aerials and the scan. East canopy limits the score.",
+    "record": {
+      "id": "na312-244",
+      "town": "whately",
+      "origin": [
+        -8921.2785,
+        -5545.521
+      ],
+      "ring": [
+        [
+          -4.5106,
+          2.7571
+        ],
+        [
+          -4.6525,
+          8.1386
+        ],
+        [
+          -9.5555,
+          8.0097
+        ],
+        [
+          -9.4057,
+          2.323
+        ],
+        [
+          -16.1449,
+          2.1458
+        ],
+        [
+          -15.874,
+          -8.1386
+        ],
+        [
+          -4.0818,
+          -7.8284
+        ],
+        [
+          -4.1257,
+          -6.1637
+        ],
+        [
+          16.1449,
+          -5.6306
+        ],
+        [
+          15.9098,
+          3.2941
+        ]
+      ],
+      "holes": [],
+      "area": 330.34,
+      "height": 9.12,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 5,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8925.5,
+          -5548.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=4140438&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.88,
+    "offsetM": -0.09
+  },
+  {
     "id": "na312-247",
     "index": 14904,
     "anchor": [
