@@ -218,5 +218,155 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.06
+  },
+  {
+    "id": "na312-094",
+    "index": 17521,
+    "anchor": [
+      -4108.5,
+      -6786.1
+    ],
+    "record": {
+      "id": "na312-094",
+      "town": "sunderland",
+      "origin": [
+        -4106.95536,
+        -6786.7547
+      ],
+      "ring": [
+        [
+          -4.44627,
+          20.75391
+        ],
+        [
+          -2.92473,
+          21.30968
+        ],
+        [
+          -7.81978,
+          34.68298
+        ],
+        [
+          -15.81034,
+          31.764
+        ],
+        [
+          -14.84872,
+          29.13674
+        ],
+        [
+          -16.93055,
+          28.37614
+        ],
+        [
+          -13.13642,
+          18.01034
+        ],
+        [
+          -15.14339,
+          17.27708
+        ],
+        [
+          -11.34658,
+          6.90402
+        ],
+        [
+          -9.52726,
+          7.56863
+        ],
+        [
+          -2.50782,
+          -11.6092
+        ],
+        [
+          -4.26547,
+          -12.28824
+        ],
+        [
+          -0.37314,
+          -22.34416
+        ],
+        [
+          1.35383,
+          -21.67701
+        ],
+        [
+          5.38416,
+          -32.08927
+        ],
+        [
+          7.08173,
+          -31.43349
+        ],
+        [
+          8.33955,
+          -34.68298
+        ],
+        [
+          16.93055,
+          -31.36417
+        ],
+        [
+          11.50545,
+          -17.34856
+        ],
+        [
+          9.88748,
+          -17.97364
+        ],
+        [
+          6.20704,
+          -8.46537
+        ],
+        [
+          8.14205,
+          -7.71771
+        ],
+        [
+          0.38262,
+          12.32845
+        ],
+        [
+          -1.13512,
+          11.74212
+        ]
+      ],
+      "holes": [],
+      "area": 771.83,
+      "height": 7.38,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 21,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4108.5,
+          -6786.1
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "A silver roof faces the parking court. Low end sections reach 4.56 and 4.60 m beside the five taller runs. The transition at the north end is approximate within the mapped setback.",
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.thesocialamherst.com/gallery/"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.07
   }
 ]
