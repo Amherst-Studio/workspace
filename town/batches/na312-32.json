@@ -175,5 +175,73 @@
     "scanYear": 2024,
     "match": 0.98,
     "offsetM": -0.01
+  },
+  {
+    "id": "na312-243",
+    "index": 7052,
+    "anchor": [
+      -6879.3,
+      -8416.4
+    ],
+    "status": "modeled",
+    "reason": "White industrial hall. MassGIS 109657_913385. The white roof is one plane rising east about 2.1 cm per metre. Both long edges place it 3.95 m west and 0.64 m south of the state ring. Two measured plant clusters flank the midpoint. A narrow object extending from the southeast appears to be a trailer in the lowered lane. It is excluded from the building. Confirm the dock interpretation and the west grade before integration.",
+    "record": {
+      "id": "na312-243",
+      "town": "deerfield",
+      "origin": [
+        -6883.268,
+        -8415.815
+      ],
+      "ring": [
+        [
+          16.191,
+          -20.611
+        ],
+        [
+          8.745,
+          24.698
+        ],
+        [
+          -16.191,
+          20.61
+        ],
+        [
+          -8.745,
+          -24.699
+        ]
+      ],
+      "holes": [],
+      "area": 1160.3,
+      "height": 9.49,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6879.3,
+          -8416.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.01
   }
 ]
