@@ -142,7 +142,7 @@ def bays(L, n, w, margin=.35):
 def _shop(t, u0, u1, ztop, door_at, frame, lod, door_w=1.05, pane=1.25, bulk=None, door_col=None, kind='goods'):
     """Glazed front in the hole u0..u1, 0..ztop. door_at = left edge of the door (in wall units)."""
     bulk = bulk or shade(frame, 1.15)
-    if lod:
+    if lod and kind != 'pizza':
         quad(t, u0, u1, .6, ztop, -.03, 'glass', GLASS)
         quad(t, u0, u1, Z0, .6, -.02, 'paint', frame)
         return
@@ -156,7 +156,7 @@ def _shop(t, u0, u1, ztop, door_at, frame, lod, door_w=1.05, pane=1.25, bulk=Non
             quad(t, a, b, 0, head, d, 'wood', frame)
             continue
         if kind == 'pizza':
-            slice_window(t, a, b, d, head, frame)
+            slice_window(t, a, b, d, head, frame, lod)
             continue
         # stall riser with raised panels
         quad(t, a, b, 0, .55, d, 'wood', bulk)
@@ -596,24 +596,29 @@ def dumpster(m, x, y, lod):
 
 
 # ------------------------------------------------------------------ toa-9591 Antonio's
-def slice_window(t, a, b, d, head, frame):
+def slice_window(t, a, b, d, head, frame, lod):
     """Low masonry sill and an open display recess with a glazed backdrop."""
     box(t, a, b, -.22, .01, 0, .31, 'brick', '#99472f')
-    box(t, a, b, -.72, .045, .31, .36, 'stone', '#ada390', '')
+    back = 1.18
+    box(t, a, b, -back, .045, .31, .36, 'stone', '#ada390', '')
     lining = Mesh()
-    reveal(lining, a, b, .36, head, .72 - d, 'brick', '#82412e', floor=False)
+    reveal(lining, a, b, .36, head, back - d, 'brick', '#82412e', floor=False)
     t.add(lining, (0, d, 0))
     for x in (a, b - .055):
         box(t, x, x + .055, -d, .015, .36, head, 'metal', frame)
-    quad(t, a, b, .36, head, .72, 'glass', '#46505a')
-    box(t, a + .06, b - .06, -.71, -.37, .36, .97, 'wood', '#a97346')
-    box(t, a + .04, b - .04, -.71, -.31, .97, 1.035, 'metal', '#cec8b8', '')
+    quad(t, a, b, .36, head, back, 'glass', '#60534a')
+    # Keep the counter behind the window lettering and clear of the door return.
+    box(t, a + .06, b - .06, -1.14, -.73, .36, .97, 'wood', '#b47d4e')
+    box(t, a + .04, b - .04, -1.15, -.67, .97, 1.035, 'metal', '#dad2bf', '')
+    box(t, a + .07, b - .07, -.75, -.71, .88, .96, 'lit_glass', '#ffe1a1')
     for x in (a + .1, b - .13):
-        box(t, x, x + .03, -.43, -.4, 1.035, 1.32, 'metal', GALV)
-    box(t, a + .08, b - .08, -.62, -.38, 1.32, 1.35, 'metal', GALV, '')
+        box(t, x, x + .03, -.78, -.75, 1.035, 1.32, 'metal', GALV)
+    box(t, a + .08, b - .08, -1.05, -.73, 1.32, 1.35, 'metal', GALV, '')
     for j in range(3):
         x = a + .32 + j * .71
-        box(t, x, x + .45, -.7, -.64, 2.24, 2.3, 'lit_glass', '#fff2c9', '')
+        box(t, x, x + .45, -1.16, -.58, 2.24, 2.3, 'lit_glass', '#fff2c9', '')
+    if lod:
+        return
     sign(t, "ANTONIO'S", (a + b) / 2, -d, 1.76, .15, depth=.008, color='#efe9d8')
     sign(t, 'PIZZA', (a + b) / 2, -d, 1.59, .12, depth=.008, color='#efe9d8')
 
@@ -639,28 +644,26 @@ def antonios(b, lod, m):
     t, L = w.t, w.L
     a, c = .3, L - .3
     pierced(t, 0, L, Z0, H, [(a, c, Z0, 2.92)], 'brick', red)
-    # Preserve the interior fade anchor at station .905 pending coordinated review.
-    if lod:
-        quad(t, a, c, Z0, .36, 0, 'brick', red)
-        quad(t, a, c, .36, 2.92, 0, 'glass', GLASS)
-        quad(t, a + .08, a + 1.13, .02, 2.45, -.025, 'metal', frame)
-        quad(t, a + .25, a + .96, .95, 2.08, -.04, 'glass', GLASS)
-        quad(t, a + 1.16, c, .36, 1.02, -.025, 'wood', '#a97346')
-    else:
-        shopfront(t, a, c, 2.92, a + .08, frame, lod, door_col=frame, pane=3, kind='pizza')
+    # Looking east, wall station increases to the right (south).
+    jamb = c - .08 - 1.05
+    shopfront(t, a, c, 2.92, jamb, frame, lod, door_col=frame, kind='pizza')
     box(t, 0, L, 0, .05, H - .09, H, 'stone', STONE)
     signband(t, 'PIZZA BY THE SLICE', .46, L - .46, 0, 3.24, 3.61,
              color='#fff6d9', band='#154733', lod=0, proud=.1, margin=.11)
     sign(t, "ANTONIO'S", L / 2, -.035, 3.69, .43, color='#ed332e')
-    awning(t, a, c, 3.18, .85, .42, frame, lod)
+    fabric = '#1d211f'
+    awning(t, a, c, 3.18, .85, .42, fabric, lod)
+    # Both levels keep the scalloped hem and the full-width dark canopy.
+    pitch = (c - a) / 11
+    segments = 4 if lod else 8
+    for i in range(11):
+        x = a + pitch * i
+        pts = [(x + pitch * j / segments, 2.54 - .09 * math.sin(math.pi * j / segments))
+               for j in range(segments + 1)]
+        prism(t, pts, .845, .857, 'paint', fabric)
     if not lod:
         for z in (3.23, 3.61):
             box(t, .4, L - .4, .07, .13, z, z + .035, 'metal', '#e8dfa6')
-        pitch = (c - a) / 11
-        for i in range(11):
-            x = a + pitch * i
-            pts = [(x + pitch * j / 8, 2.54 - .09 * math.sin(math.pi * j / 8)) for j in range(9)]
-            prism(t, pts, .845, .857, 'paint', frame)
         # Shallow contrasting brick courses above the canopy.
         for j in range(9):
             z = 3.2 + j * .145
