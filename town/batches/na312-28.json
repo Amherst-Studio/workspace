@@ -1,0 +1,23 @@
+[
+  {
+    "id": "na312-222",
+    "index": 14722,
+    "anchor": [
+      -7868.7,
+      -6678.3
+    ],
+    "status": "review",
+    "reason": "No MassGIS structure or class 6 returns. Two rows of trees at parking edge in both state aerials. Keep for map review.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  }
+]
