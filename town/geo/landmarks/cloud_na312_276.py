@@ -23,6 +23,13 @@ OPENINGS = {0: [(4, 'bay'), (10, 'bay'), (15, 'entry'), (20, 'light')],
  1: [(8, 'roll'), (14, 'entry')],
  2: [(8, 'light'), (12, 'light')],
  3: [(5, 'entry'), (12, 'bay'), (20, 'light')]}
+# Sill elevations in the survey frame by wall and station. Keep each dock bank level.
+SEAT = {"na312-276": -0.45}
+SILLS = {
+    0: {4: 0.36, 10: 0.63, 15: 0.79},
+    1: {8: 0.2, 14: 0.27},
+    3: {5: 0.14, 12: 0.05},
+}
 PIPES = {0: [1, 24], 2: [1, 24]}
 VENTS = {1: [3, 20], 3: [18]}
 
@@ -96,7 +103,7 @@ def facade(w, edge, length, top, far):
     for center, kind in sorted(OPENINGS.get(edge, [])):
         width, sill, height = SIZES[kind]
         x, y = center - width/2, center + width/2
-        z = sill + GRADE.get(edge, 0)
+        z = SILLS.get(edge, {}).get(center, sill + GRADE.get(edge, 0))
         h = z + height
         assert last <= x < y <= length and h < top, (edge,center,h,top,length)
         panel(last,x,-1.35,top)
@@ -114,7 +121,8 @@ def facade(w, edge, length, top, far):
         for j in (x,y):
             w.box(j-.055,j+.055,-.06,.17,z+.045,h-.055,'metal',TRIM,skip='ud')
         w.box(x-.06,y+.06,-.095,.19,h-.055,h+.065,'metal',TRIM)
-        w.box(x-.06,y+.06,-.14,.185,z-.06,z+.045,'concrete','#bcb6a8')
+        foot = z - (.39 if door else .48 if kind in ('roll', 'bay') else .06)
+        w.box(x-.06,y+.06,-.14,.185,foot,z+.045,'concrete','#bcb6a8')
         if window:
             w.box(center-.035,center+.035,.09,.15,z+.05,h-.06,'metal',TRIM)
             w.box(x+.06,y-.06,.08,.14,h-.39,h-.34,'metal',TRIM)
@@ -135,7 +143,7 @@ def facade(w, edge, length, top, far):
                     w.box(j-.095,j+.095,-.2,-.07,z+.06,h-.07,'paint','#474440')
             elif kind == 'bay':
                 for j in (x-.25,y+.25):
-                    w.tube((j,-.42,z-.24),(j,-.42,z+.93),.078,n=8,slot='metal',color='#c99438')
+                    w.tube((j,-.42,z-.65),(j,-.42,z+.93),.078,n=8,slot='metal',color='#c99438')
     panel(last,length,-1.35,top)
     if far:
         return

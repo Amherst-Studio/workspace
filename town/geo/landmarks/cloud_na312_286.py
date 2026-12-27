@@ -23,6 +23,14 @@ OPENINGS = {0: [(7, 'roll'), (16, 'entry'), (31, 'roll')],
  1: [(5.35, 'bay')],
  2: [(9, 'entry'), (28, 'roll')],
  3: [(1.55, 'entry'), (5.5, 'bay')]}
+# Sill elevations in the survey frame by wall and station. Keep each dock bank level.
+SEAT = {"na312-286": -0.15}
+SILLS = {
+    0: {7: 0.19, 16: 0.29, 31: 0.16},
+    1: {5.35: 0.25},
+    2: {9: 0.31, 28: 0.16},
+    3: {1.55: 0.1, 5.5: 0.05},
+}
 PIPES = {0: [0.65, 41.8], 2: [0.65, 41.8]}
 VENTS = {1: [1.3, 9.4], 3: [9]}
 
@@ -88,7 +96,7 @@ def build(b, lod, m, pieces):
         for x in (-5.41,5.41):
             for k in range(10):
                 y = -18.8+4.18*k
-                barn.box(x-.06,x+.06,y-.07,y+.07,.18,5.33,'wood','#635142')
+                barn.box(x-.06,x+.06,y-.07,y+.07,-.42,5.33,'wood','#635142')
     m.add(barn,yaw=math.radians(10.7))
 
 
@@ -106,7 +114,7 @@ def facade(w, edge, length, top, far):
     for center, kind in sorted(OPENINGS.get(edge, [])):
         width, sill, height = SIZES[kind]
         x, y = center - width/2, center + width/2
-        z = sill + GRADE.get(edge, 0)
+        z = SILLS.get(edge, {}).get(center, sill + GRADE.get(edge, 0))
         h = z + height
         assert last <= x < y <= length and h < top, (edge,center,h,top,length)
         panel(last,x,-1.35,top)
@@ -124,7 +132,8 @@ def facade(w, edge, length, top, far):
         for j in (x,y):
             w.box(j-.055,j+.055,-.06,.17,z+.045,h-.055,'metal',TRIM,skip='ud')
         w.box(x-.06,y+.06,-.095,.19,h-.055,h+.065,'metal',TRIM)
-        w.box(x-.06,y+.06,-.14,.185,z-.06,z+.045,'concrete','#bcb6a8')
+        foot = z - (.39 if door else .48 if kind in ('roll', 'bay') else .06)
+        w.box(x-.06,y+.06,-.14,.185,foot,z+.045,'concrete','#bcb6a8')
         if window:
             w.box(center-.035,center+.035,.09,.15,z+.05,h-.06,'metal',TRIM)
             w.box(x+.06,y-.06,.08,.14,h-.39,h-.34,'metal',TRIM)
@@ -145,7 +154,7 @@ def facade(w, edge, length, top, far):
                     w.box(j-.095,j+.095,-.2,-.07,z+.06,h-.07,'paint','#474440')
             elif kind == 'bay':
                 for j in (x-.25,y+.25):
-                    w.tube((j,-.42,z-.24),(j,-.42,z+.93),.078,n=8,slot='metal',color='#c99438')
+                    w.tube((j,-.42,z-.65),(j,-.42,z+.93),.078,n=8,slot='metal',color='#c99438')
     panel(last,length,-1.35,top)
     if far:
         return

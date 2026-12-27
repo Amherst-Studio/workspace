@@ -320,95 +320,9 @@
       -7690.7,
       -8316.4
     ],
-    "status": "modeled",
-    "reason": "Solar industrial hall, MassGIS 108865_913287 registered to USGS. LOOKS UNPROVEN.",
-    "record": {
-      "id": "na312-280",
-      "town": "whately",
-      "origin": [
-        -7692.21,
-        -8313.28
-      ],
-      "ring": [
-        [
-          -23.09,
-          38.63
-        ],
-        [
-          -40.14,
-          33.34
-        ],
-        [
-          -24.01,
-          -24.34
-        ],
-        [
-          -20.27,
-          -23.19
-        ],
-        [
-          -22.09,
-          -17.27
-        ],
-        [
-          -8.04,
-          -12.95
-        ],
-        [
-          -13.72,
-          7.17
-        ],
-        [
-          -9.09,
-          8.47
-        ],
-        [
-          4.2,
-          -38.63
-        ],
-        [
-          40.14,
-          -28.12
-        ],
-        [
-          24.8,
-          24.2
-        ],
-        [
-          -10.5,
-          13.88
-        ],
-        [
-          -9.87,
-          11.67
-        ],
-        [
-          -14.28,
-          10.3
-        ]
-      ],
-      "holes": [],
-      "area": 3050.6,
-      "height": 7.47,
-      "stories": null,
-      "style": null,
-      "year": null,
-      "use": null,
-      "name": null,
-      "kind": "large",
-      "front": 8,
-      "street": null,
-      "decks": [],
-      "porches": [],
-      "stairs": [],
-      "game": [
-        [
-          -7690.7,
-          -8316.4
-        ]
-      ],
-      "protected": null
-    },
+    "status": "review",
+    "reason": "Route 1533 terminates 1.42 m from the measured west wall of the solar hall, inside the 1.50 m service road clearance check. The stock outline leaves 3.28 m. Wall returns support the fitted edge, so keep the original until the driveway end can be reconciled. Candidate geometry remains at 8d38e407.",
+    "record": null,
     "roof": null,
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
@@ -417,8 +331,8 @@
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz"
     ],
     "scanYear": 2024,
-    "match": 0.99,
-    "offsetM": 0.01
+    "match": null,
+    "offsetM": null
   },
   {
     "id": "na312-283",
