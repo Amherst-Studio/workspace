@@ -57,8 +57,8 @@ def build(b,lod,m,pieces):
                 f.box(-k,k,-.14,-.065,h*.49,h*.49+.039,'wood',TRIM)
         a.add(f,(x,y,z),yaw)
 
-    bays = [(-11.38,4.69,6.29,-.48),(-6.2,4.70,6.31,-.40),
-            (-1.05,5.30,6.87,-.22),(4.22,5.31,6.91,-.05),(11.25,10.2,7.04,.02)]
+    bays = [(-11.38,4.738,6.29,-.48),(-6.2,4.734,6.31,-.40),
+            (-1.05,5.353,6.87,-.22),(4.22,5.351,6.91,-.05),(11.25,10.25,7.04,.02)]
     for j,(x,y,h,floor) in enumerate(bays):
         ridge(y-2.86,y,-x,1.87,h,.62,True,4.05-.02*j)
         for u in (-1.12,0,1.12):
@@ -73,13 +73,17 @@ def build(b,lod,m,pieces):
             for n in range(5):
                 a.box(x-.19,x+.19,y+.002,y+.072,h-.64+n*.075,h-.59+n*.075,'metal','#93979a')
         dx=x+(2.58 if j<4 else -2.68)
-        dy=y-(.91 if j<4 else 1)
+        dy=(3.855,3.85,4.412,4.463,9.254)[j]
         window(dx,dy,floor,1,2.13,door=True,shade=TRIM if j==4 else '#453d3c')
         a.box(dx-.65,dx+.65,dy-.04,dy+1.09,-.96,floor-.018,'concrete','#948d82')
 
     # The two short ends have projecting one-storey gabled rooms.
-    for x,X,y,rot in [(-14.2,-12.83,-1.15,-pi/2),(12.78,14.2,4.55,pi/2)]:
-        ridge(x,X,y,1.83,4.51,.73,base=2.76)
+    # Behind the low roofs the original end walls continue up to the attic.
+    # Overlap the adjoining returns on each side of the break in the ring.
+    a.box(-13.226,-13.06,-3.12,.86,2.69,4.32,'clapboard',SLATE)
+    a.box(12.91,13.078,2.24,6.84,2.68,4.33,'clapboard',SLATE)
+    for x,X,y,rot in [(-14.22,-12.83,-1.11,-pi/2),(12.78,14.19,4.54,pi/2)]:
+        ridge(x,X,y,1.78 if x<0 else 2.14,4.51,.73,base=2.74)
         face=x if x<0 else X
         for u in (-.57,.57):
             window(face,y+u,.45,.89,1.5,rot)
