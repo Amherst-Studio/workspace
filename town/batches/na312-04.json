@@ -42,5 +42,73 @@
     "scanYear": 2024,
     "match": null,
     "offsetM": null
+  },
+  {
+    "id": "na312-021",
+    "index": 26558,
+    "anchor": [
+      174.6,
+      -4973.4
+    ],
+    "status": "modeled",
+    "reason": "Single roof over the mapped rectangle. State polygon undershoots the surveyed span. Wall details inferred.",
+    "record": {
+      "id": "na312-021",
+      "town": "leverett",
+      "origin": [
+        174.55,
+        -4973.45
+      ],
+      "ring": [
+        [
+          -14.65,
+          -10.15
+        ],
+        [
+          1.75,
+          -17.65
+        ],
+        [
+          14.65,
+          10.15
+        ],
+        [
+          -1.65,
+          17.65
+        ]
+      ],
+      "holes": [],
+      "area": 551.7,
+      "height": 9.41,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          174.6,
+          -4973.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.08
   }
 ]
