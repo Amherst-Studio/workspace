@@ -95,26 +95,28 @@ def build(b, lod, m, pieces):
         for y in [-5.12,5.12]:
             trim(x-.075,x+.075,y-.045,y+.045,.43,2.94)
     # Four rises with a landing. Foot extends below the low side of grade.
+    grade, landing = -.039, .54
+    rise = (landing - grade) / 4
+    first = grade + rise
     for j in range(4):
         y = -6.76+j*.29
-        box(-1.43,.57,y,y+.29 if j<3 else -5.12,-.18,.135*(j+1),'concrete',STONE)
+        h = grade + (j+1)*rise
+        box(-1.43,.57,y,y+.29 if j<3 else -5.12,-.18,h,'concrete',STONE)
+        if not lod:
+            # Flush nosing ends at the riser.
+            box(-1.43,.57,y-.026,y,h-.039,h,"concrete","#ccc4b4")
     for x in [-1.37,.51]:
-        for y,z in [(-6.69,.135),(-5.82,.54),(-5.19,.54)]:
+        for y,z in [(-6.69,first),(-5.82,landing),(-5.19,landing)]:
             rod((x,y,z),(x,y,z+.9),.027)
         for h in [.14,.89]:
-            rod((x,-6.69,.135+h),(x,-5.82,.54+h),.023)
-            rod((x,-5.82,.54+h),(x,-5.19,.54+h),.023)
+            rod((x,-6.69,first+h),(x,-5.82,landing+h),.023)
+            rod((x,-5.82,landing+h),(x,-5.19,landing+h),.023)
         if not lod:
             for j in range(1,10):
                 y = -6.69+.15*j
-                z = min(.54,.135+.15*j*.405/.87)
+                z = min(landing, first + (y+6.69)*rise/.29)
                 rod((x,y,z+.14),(x,y,z+.89),.011)
     if not lod:
-        # Thin projecting nosings and the weather strip across the sill.
-        for j in range(4):
-            y = -6.76+.29*j
-            h = .135*(j+1)
-            box(-1.445,.585,y-.026,y+.04,h-.039,h+.004,'concrete','#ccc4b4')
         box(-.88,.02,-5.22,-5.08,.54,.565,'metal','#aaa99f')
         # Small dark fitting high on the photographed south gable.
         rod((8.01,-2.2,3.54),(8.16,-2.2,3.54),.075)
