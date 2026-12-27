@@ -67,6 +67,73 @@
     "offsetM": 0.08
   },
   {
+    "id": "na312-225",
+    "index": 14456,
+    "anchor": [
+      -6637.9,
+      -8176.0
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. The narrow middle hoop house is distinct from the larger tunnels north and south in both photos. No class 6 returns. The repeated upper band of unclassified returns rises from the skirts through 2.33 m at 1.48 m south to 2.74 m at the crown. Height here is p98 of all interior returns. North and south roll rails, east and west glazed end doors, vents and rib spacing are inferred. The opaque finish represents pale film.",
+    "record": {
+      "id": "na312-225",
+      "town": "whately",
+      "origin": [
+        -6638.714,
+        -8175.048
+      ],
+      "ring": [
+        [
+          15.366,
+          -1.66
+        ],
+        [
+          15.113,
+          3.231
+        ],
+        [
+          -15.365,
+          1.66
+        ],
+        [
+          -15.113,
+          -3.23
+        ]
+      ],
+      "holes": [],
+      "area": 149.5,
+      "height": 2.74,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6637.9,
+          -8176.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/3574190",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": 0.01
+  },
+  {
     "id": "na312-238",
     "index": 14516,
     "anchor": [
