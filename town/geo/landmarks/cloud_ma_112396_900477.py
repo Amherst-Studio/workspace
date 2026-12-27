@@ -13,13 +13,13 @@ DOOR = '#003932'
 
 def aisle(lod, east):
     wall = Mesh()
-    pitch = 90.65/30
+    pitch = 90.65/29
     wall.box(0,90.65,0,.19,2.65,3.19,'metal_panel',PANEL,'ublr')
     wall.box(0,90.65,-.105,.04,3.06,3.21,'metal',POST,'b')
     wall.box(0,90.65,-.035,.24,-.27,.12,'concrete','#a49b89','bdlr')
-    for j in range(30):
+    for j in range(29):
         c=(j+.5)*pitch
-        a,d=c-1.26,c+1.26
+        a,d=c-1.31,c+1.31
         wall.box(c-pitch/2,a,0,.18,.12,2.65,'metal_panel',POST,'budl')
         wall.box(d,c+pitch/2,0,.18,.12,2.65,'metal_panel',POST,'budr')
         wall.poly([(a,.14,.12),(d,.14,.12),(d,.14,2.65),(a,.14,2.65)],
@@ -59,6 +59,11 @@ def build(b,lod,m,pieces):
                 x=j*.305
                 end.box(x-.018,x+.018,-.035,0,.06,3.17,'metal',POST,'b')
             end.box(-4.79,4.79,-.056,0,.03,.13,'metal','#939490','b')
+        if s>0:
+            for x in (-4.94,4.94):
+                end.tube((x,-.1,-.18),(x,-.1,1.12),.09,n=10,slot="metal",color="#ffbe00")
+            end.box(-.13,.13,-.18,-.05,2.78,2.97,"metal","#464744","b")
+            end.box(-.11,.11,-.17,-.055,2.74,2.78,"lit_glass","#efead1","u")
         g.add(end,(0,-s*45.325,0),0 if s==1 else pi)
     for a,d,z,t in [(-4.795,0,3.19,3.31),(0,4.795,3.31,3.19)]:
         g.poly([(a,-45.325,z),(d,-45.325,t),(d,45.325,t),(a,45.325,z)],
