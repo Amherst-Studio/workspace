@@ -1,5 +1,26 @@
 [
   {
+    "id": "na312-262",
+    "index": 14916,
+    "anchor": [
+      -8941.8,
+      -6060.9
+    ],
+    "record": null,
+    "status": "review",
+    "reason": "Do not retire this box. MassGIS object 5231291 covers only the southwest portion (0.24 IoU). Both the 2023 and 2025 aerials show one detached small roof and open ground where the large connected footprint extends north and east. Spring 2024 lidar on the old footprint has only 1,116 interior class 6 returns above 1.5 m after a 0.6 m inset and 1,012 high vegetation returns. Ground 54.50 m NAVD88. The cut is centred on the original outline bounds at [-8942.15,-6061.0]. Resolve the surviving structure separately before changing the map.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
     "id": "na312-265",
     "index": 14922,
     "anchor": [
