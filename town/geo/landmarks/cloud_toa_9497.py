@@ -30,18 +30,33 @@ def frontage(lod):
             box(a-.04,b+.04,y-.12,y+.05,h-.06,h+.06,'paint',paint)
         if not lod:
             box(a-.07,b+.07,y-.155,y+.08,z-.15,z-.07,'stone','#867764')
-            if 1.8<b-a<5:
+            if 1.8<b-a<5 and paint==WHITE:
+                box(a+.05,b-.05,y-.071,y+.01,t-.55,t-.04,'paint',WHITE)
+            elif 1.8<b-a<5:
                 box(a,b,y-.084,y,t-.67,t-.58,'metal',paint)
                 for i in range(1,10):
                     x = a+i*(b-a)/10
                     box(x-.017,x+.017,y-.061,y+.02,t-.58,t-.02,'metal',paint)
 
-    def entry(a,b,z,paint):
+    def entry(a,b,grades,paint):
         x = (a+b)/2
-        box(a,b,-.12,1.13,z-.28,z,'concrete','#847c71')
+        # The walk falls across the opening as well as toward the street.
+        # Triangulate both slopes and carry the crossfall into the door sill.
+        rows = [[(u,y,h+.008) for u,h in zip((a,x,b),samples)]
+                for y,samples in zip((-.12,.55,1.),grades)]
+        for front,back in zip(rows,rows[1:]):
+            for j in range(2):
+                f.poly([front[j],front[j+1],back[j+1]],'concrete','#91887b')
+                f.poly([front[j],back[j+1],back[j]],'concrete','#91887b')
+        perimeter = rows[0]+[rows[1][-1]]+rows[2][::-1]+[rows[1][0]]
+        for p,q in zip(perimeter,perimeter[1:]+perimeter[:1]):
+            f.poly([(*p[:2],p[2]-.19),(*q[:2],q[2]-.19),q,p],'concrete','#796f64')
+        z = rows[-1][-1][2]+.006
+        for p,q in zip(rows[-1],rows[-1][1:]):
+            f.poly([p,q,(*q[:2],z+.045),(*p[:2],z+.045)],'metal',DARK)
         for k in (a,b):
             box(k-.09,k+.09,0,1.16,z-.25,z+2.9,'brick',RED)
-        box(a,b,1,1.2,z,z+2.88,'wood',paint)
+        box(a,b,1,1.2,z+.045,z+2.88,'wood',paint)
         display(x-.46,x+.46,.96,z+.43,z+1.97,paint)
         if not lod:
             for k in (x-.56,x+.56):
@@ -57,48 +72,63 @@ def frontage(lod):
     # The eastern bay projects under the striped awning. Its entry returns
     # behind the westernmost white post.
     box(-.69,6.8,0,.35,-1.67,4.43,'brick',RED)
-    box(6.79,8.33,.04,.38,1.68,4.44,'brick',RED)
-    box(-.68,-.01,-.28,.03,-1.64,4.43,'brick',RED)
-    box(.03,6.74,-1.12,.01,-1.65,-.56,'brick',RED)
-    box(.02,.22,-1.13,.02,-1.52,2.10,'brick',RED)
+    box(6.79,8.33,-.005,.38,1.68,4.44,'brick',RED)
+    box(-.68,.05,-.28,.03,-1.64,4.41,'brick',RED)
+    box(.03,6.8,-1.12,.02,-1.65,-.56,'brick',RED)
+    box(.02,.28,-1.13,.04,-1.55,2.10,'brick',RED)
     box(.14,6.74,-1.05,-.01,1.74,2.09,'metal',WHITE)
     display(.31,6.68,-1.11,-.51,1.73,WHITE)
     for i in range(1,5):
         a = .31+i*1.28
         box(a-.074,a+.074,-1.235,-1.07,-.52,1.74,'paint',WHITE)
     box(6.65,6.74,-1.09,.01,-.58,1.76,'glass',PANE)
-    entry(6.87,8.26,-.84,DARK)
+    box(6.68,6.79,-1.16,-1.06,-.55,1.77,'paint',WHITE)
+    box(6.70,6.79,-1.08,.02,-.57,-.48,'paint',WHITE)
+    box(6.71,6.80,-1.08,.02,1.67,1.75,'paint',WHITE)
+    entry(6.87,8.26,[(-.962,-.930,-.897),(-.919,-.889,-.857),
+                     (-.884,-.862,-.829)],DARK)
     box(8.31,11.71,0,.29,-1.18,4.46,'brick',RED)
     box(11.71,15.7,0,.29,-.93,4.46,'brick',RED)
-    box(15.67,17.89,.02,.31,2.2,4.45,'brick',RED)
+    box(15.67,17.89,-.005,.31,2.2,4.45,'brick',RED)
     box(17.86,22.03,0,.32,-.75,4.46,'brick',RED)
-    entry(15.76,17.8,-.32,'#684130')
+    entry(15.76,17.8,[(-.455,-.408,-.365),(-.397,-.355,-.312),
+                      (-.358,-.319,-.276)],'#684130')
     display(8.65,11.32,-.08,.02,2.91,WHITE)
     display(11.68,15.51,-.09,.16,3.02,DARK)
     display(18.03,21.61,-.09,.32,3.12,DARK)
 
     # The parapet breaks coincide with the LiDAR highs along the street.
-    for a,b,l,h in [(-.69,1.6,4.68,4.68),(1.6,3.25,4.49,4.49),
+    spans = [(-.69,1.6,4.68,4.68),(1.6,3.25,4.49,4.49),
                     (3.25,10.92,4.85,5.94),(10.92,17.91,5.94,5.02),
-                    (17.91,20.55,4.72,4.72),(20.55,22.03,4.87,4.87)]:
+                    (17.91,20.55,4.72,4.72),(20.55,22.03,4.87,4.87)]
+    for i,(a,b,l,h) in enumerate(spans):
         for y,rev in ((-.015,False),(.22,True)):
             p = [(a,y,4.42),(b,y,4.42),(b,y,h),(a,y,l)]
             f.poly(p[::-1] if rev else p,'brick',RED)
         f.poly([(a,-.04,l),(b,-.04,h),(b,.26,h),(a,.26,l)],'metal',DARK)
         f.poly([(a,-.04,l-.07),(b,-.04,h-.07),(b,-.04,h),(a,-.04,l)],'metal',DARK)
-        for x,z in ((a,l),(b,h)):
-            p = [(x,-.015,4.46),(x,.22,4.46),(x,.22,z),(x,-.015,z)]
-            f.poly(p if x==b else p[::-1],'brick',RED)
+        # Expose only the actual step between successive coping runs.
+        left = spans[i-1][3] if i else 4.42
+        if left != l:
+            lo,hi = sorted((left,l))
+            p = [(a,-.015,lo),(a,.22,lo),(a,.22,hi),(a,-.015,hi)]
+            f.poly(p if left>l else p[::-1],'brick',RED)
+        if i==len(spans)-1:
+            f.poly([(b,-.015,4.42),(b,.22,4.42),(b,.22,h),(b,-.015,h)],'brick',RED)
     box(4.19,7.57,-.095,-.01,3.39,4.07,'wood','#963f30')
-    sign(f,'Paradise of India',5.88,-.096,3.69,.227,depth=.018,color=GOLD,style='serif',lod=lod)
-    sign(f,'RESTAURANT',5.88,-.096,3.46,.133,depth=.017,color=GOLD,lod=lod)
+    sign(f,'Paradise of India',5.88,-.096,3.69,.257,depth=.018,color=GOLD,style='serif',lod=lod)
+    sign(f,'RESTAURANT',5.88,-.096,3.46,.154,depth=.017,color=GOLD,lod=lod)
 
     def canopy(a,b,d,z,t,col,word):
         f.extrude([(-d,z),(-d,z+.24),(-.1,t),(-.1,t-.12),(-d+.07,z+.14),(-d+.07,z)],a,b,'paint',col)
         if word:
-            sign(f,word,(a+b)/2,-d,z+.043,.164,depth=.011,color=GOLD,style='serif',lod=lod)
+            sign(f,word,(a+b)/2,-d,z+.038,.172,depth=.011,color=GOLD,style='serif',lod=lod)
     canopy(.04,8.27,1.54,1.64,2.91,GREEN,'')
-    if not lod:
+    if lod:
+        for i in range(32):
+            u = .05+i*.255
+            f.poly([(u,-1.55,1.89),(u+.11,-1.55,1.89),(u+.11,-.11,2.92),(u,-.11,2.92)],'paint','#d9c492')
+    else:
         for i in range(32):
             a = .05+i*.255
             for x,w,c in ((a,.08,'#d9c492'),(a+.08,.04,WHITE),(a+.15,.021,'#9a925f')):
