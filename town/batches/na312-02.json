@@ -271,5 +271,108 @@
     "scanYear": 2024,
     "match": 0.84,
     "offsetM": -0.08
+  },
+  {
+    "id": "na312-010",
+    "index": 16721,
+    "anchor": [
+      2652.8,
+      -4536.2
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 119132_909389 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details.",
+    "record": {
+      "id": "na312-010",
+      "town": "shutesbury",
+      "origin": [
+        2655.787,
+        -4535.346
+      ],
+      "ring": [
+        [
+          11.417,
+          7.757
+        ],
+        [
+          3.996,
+          16.72
+        ],
+        [
+          0.272,
+          13.64
+        ],
+        [
+          1.573,
+          12.068
+        ],
+        [
+          -1.306,
+          9.687
+        ],
+        [
+          -0.634,
+          8.875
+        ],
+        [
+          -3.189,
+          6.762
+        ],
+        [
+          -6.397,
+          10.637
+        ],
+        [
+          -10.354,
+          6.637
+        ],
+        [
+          -6.494,
+          2.0
+        ],
+        [
+          -11.417,
+          -14.227
+        ],
+        [
+          -2.055,
+          -16.72
+        ],
+        [
+          2.413,
+          0.31
+        ]
+      ],
+      "holes": [],
+      "area": 336.2,
+      "height": 5.29,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 11,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          2652.8,
+          -4536.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM706699.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.04
   }
 ]
