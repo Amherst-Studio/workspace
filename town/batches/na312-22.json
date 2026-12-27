@@ -386,5 +386,97 @@
     "scanYear": 2024,
     "match": 0.98,
     "offsetM": -0.05
+  },
+  {
+    "id": "na312-167",
+    "index": 18124,
+    "anchor": [
+      -5535.6,
+      -7451.5
+    ],
+    "status": "modeled",
+    "reason": "Poolside west apartment block. The center crest reaches 9.44 m. The low east addition has its own hipped roof below the 9.11 m brick wing.",
+    "record": {
+      "id": "na312-167",
+      "town": "sunderland",
+      "origin": [
+        -5534.11,
+        -7451.31
+      ],
+      "ring": [
+        [
+          -44.0702,
+          3.6629
+        ],
+        [
+          -28.2488,
+          0.1815
+        ],
+        [
+          -28.6141,
+          -1.4788
+        ],
+        [
+          18.9481,
+          -11.9446
+        ],
+        [
+          19.3134,
+          -10.2843
+        ],
+        [
+          35.0372,
+          -13.7443
+        ],
+        [
+          35.2844,
+          -12.6211
+        ],
+        [
+          42.0231,
+          -14.104
+        ],
+        [
+          44.0755,
+          -4.7771
+        ],
+        [
+          -41.7708,
+          14.1129
+        ]
+      ],
+      "holes": [],
+      "area": 1015.38,
+      "height": 9.44,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5535.6,
+          -7451.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.apartments.com/sugarloaf-estates-sunderland-ma/phep4qv/"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.05
   }
 ]
