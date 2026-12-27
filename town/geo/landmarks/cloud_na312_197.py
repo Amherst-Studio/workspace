@@ -12,7 +12,7 @@ from shapely.geometry import Polygon, box
 from shapely.geometry.polygon import orient
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from old_campus_common import (W, bx, face, lamp, louvre, q, shade, turned, uv, wall, downpipe, plant, steps)
+from old_campus_common import W, bx, face, lamp, louvre, turned, uv, wall, downpipe
 
 NAME = 'cloud_na312_197'
 IDS = ['na312-197']

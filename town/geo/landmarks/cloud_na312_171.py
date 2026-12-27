@@ -12,12 +12,11 @@ from shapely.geometry import Polygon, box
 from shapely.geometry.polygon import orient
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from old_campus_common import (W, bx, face, lamp, louvre, q, shade, turned, uv, wall, downpipe, plant, steps)
+from old_campus_common import W, bx, face, lamp, louvre, turned, uv, wall, downpipe
 
 NAME = 'cloud_na312_171'
 IDS = ['na312-171']
 ANGLE = 13
-TRIM = '#d6d2bf'
 BASE = 3.1
 SIDING, WALL = 'clapboard', '#fcf7ee'
 COVER, ROOF = 'roof_asphalt', '#dedbd8'
@@ -95,7 +94,7 @@ def draw(m, b, lod, pieces):
     pitch(rear,lambda x,y:11.41+.006*x-.309*y)
     ridge(hall.difference(box(20,13,60,40)),(-.008,.337,9.91),(.004,-.312,12.26))
 
-    # Four sloping faces of the oblique north reading room and its glazed monitor.
+    # Sloping faces of the oblique north reading room and its glazed monitor.
     for a,c in zip(list(library.exterior.coords),list(library.exterior.coords)[1:]):
         if math.dist(a,c)<.01:
             continue
