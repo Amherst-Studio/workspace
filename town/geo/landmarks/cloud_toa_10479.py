@@ -1,11 +1,11 @@
-"""Thoreau House. Measured deck and stair heads, UMass photo of north
-undercroft. Inferred bay counts, thresholds and plant per research note."""
+"""Thoreau House. Measured deck and stair heads, UMass photo of shaded
+undercroft. Upper spacing per UMass 1463 and 2165. Thresholds and plant inferred."""
 import math
 from mesh import Mesh
 
 NAME = 'cloud_toa_10479'
 IDS = ['toa-10479']
-BRICK, CAST, FRAME = '#b66e46', '#f2dca3', '#3d322c'
+BRICK, CAST, FRAME = '#b66e46', '#d4d0c9', '#3d322c'
 GRADE = [1.38,1.25,1.14,1.40,1.39,1.11,1.15,.99,.82,.50,-.10,-.79,-.69,
          -.99,-1.11,-.90,-.99,-1.15,-1.30,-1.28,-1.35,-1.19,-1.19,.02,-.01,.20,.15,1.38]
 
@@ -23,6 +23,15 @@ def build(b, lod, m, pieces):
         g,h = GRADE[i], GRADE[(i+1)%28]
         base = min(g,h)-.29
         if i==26: base = -.13
+        def canopy(depth, bottom, top):
+            box(0,L,-depth,.02,bottom,top,'concrete',CAST,skip='df')
+            # The slim weathered fascia is warmer than the soffit.
+            f.poly([(0,-depth,bottom),(L,-depth,bottom),(L,-depth,top),
+                    (0,-depth,top)], 'concrete', '#e3cf9b')
+            # Pale soffit beneath the exposed edge.
+            f.poly([(0,-depth,bottom),(0,.02,bottom),(L,.02,bottom),
+                    (L,-depth,bottom)], 'concrete', '#e1ddca')
+
         def face(a,b,z,t,depth,slot,color):
             f.poly([(a,depth,z),(b,depth,z),(b,depth,t),(a,depth,t)],slot,color)
         face(0,L,base,H,0,'concrete' if head else 'brick',CAST if head else BRICK)
@@ -50,21 +59,37 @@ def build(b, lod, m, pieces):
                     box(j-.018,j+.018,-.19,-.078,z+.86,z+1.23,'metal','#ddd8cd')
                 box(a,b,-.09,-.04,z+.012,z+.20,'metal',FRAME)
                 box(b+.2,b+.41,-.22,0,t-.2,t+.12,'paint','#eceadf')
-        bays = {4:10,7:6,13:7,17:2,22:2,26:10}
+        # Exterior modules on 1463 and 2165. Court ends have a
+        # longer bay at the inside corner. Preserve the record jambs.
+        if i in (4,7,13,26):
+            pitch = 3.7084
+            count = {4:8,7:5,13:6,26:9}[i]
+            court = i in (4,7)
+            margin = (L-(count+.5*court)*pitch)/2
+            for j in range(count):
+                u = margin+(j+.5)*pitch
+                if court and j==count-1: u += .25*pitch
+                if i==7: u=L-u
+                for row,z in enumerate((3.67,6.60,9.53)):
+                    flip = 1 if (j+row)%2 else -1
+                    if i==7: flip = -flip
+                    light(u-.28*flip,1.55,z,z+1.53)
+                    light(u+1.29*flip,.46,z,z+1.53)
+        if i in (17,22):
+            for z in (3.67,6.60,9.53):
+                for u in (.26*L,.74*L): light(u,1.55,z,z+1.53)
+        bays = {4:10,7:6,13:6,17:2,26:10}
         if i in bays:
             n = bays[i]
             for k in range(n):
                 cx = (k+.5)*L/n
-                for z in (3.67,6.60,9.53):
-                    light(cx,1.76 if k%3!=1 else 1.26,z,z+1.53)
-                    if k%3==1 and k<n-1: light(cx+1.47,.41,z,z+1.53)
                 if i in (13,17): light(cx,1.64,.27,1.85)
                 if i in (4,7,26):
                     floor = 1.62 if i==4 else 1.28 if i==7 else [.48,.55,.6,.65,.62,.83,1.6,1.6,1.6,1.6][k]
                     light(cx,2.38,floor+.26,2.85)
                     box(k*L/n,k*L/n+.24,-.68,.01,base,3.06,'concrete',CAST)
             if i in (4,7,26):
-                box(0,L,-.78,.01,2.99,3.22,'concrete',CAST)
+                canopy(.78,2.99,3.22)
         if i in (8,12,21,24,27,3):
             for z in (3.72,6.65,9.58): light(L*.5,.56,z,z+1.45)
         if i in (1,10,22):
@@ -73,7 +98,7 @@ def build(b, lod, m, pieces):
             light(center,2.04,sill,sill+2.14,True)
             depth = .94 if i==10 else 1.34
             box(center-1.38,center+1.38,-depth,.02,base,sill,'concrete',CAST)
-            box(0,L,-1.51,.02,sill+2.42,sill+2.65,'concrete',CAST)
+            canopy(1.51,sill+2.42,sill+2.65)
             if i!=1:
                 for j in ((1.22,) if i==22 else (-1.22,1.22)):
                     box(center+j-.08,center+j+.08,-.85,-.69,base+.02,sill+2.43,'concrete',CAST)
