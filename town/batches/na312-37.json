@@ -486,5 +486,96 @@
     "scanYear": 2024,
     "match": 0.82,
     "offsetM": -0.1
+  },
+  {
+    "id": "na312-297",
+    "index": 15096,
+    "anchor": [
+      -9877.8,
+      -5304.7
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. No verified local 2024 ortho. MassGIS 106630_910317 and 2024 lidar agree.",
+    "record": {
+      "id": "na312-297",
+      "town": "whately",
+      "origin": [
+        -9877.501,
+        -5305.805
+      ],
+      "ring": [
+        [
+          16.59,
+          9.05
+        ],
+        [
+          -8.59,
+          5.13
+        ],
+        [
+          -7.84,
+          0.37
+        ],
+        [
+          -18.66,
+          -1.31
+        ],
+        [
+          -17.1,
+          -11.3
+        ],
+        [
+          -6.21,
+          -9.61
+        ],
+        [
+          -7.57,
+          -0.89
+        ],
+        [
+          1.66,
+          0.55
+        ],
+        [
+          2.32,
+          -3.73
+        ],
+        [
+          18.19,
+          -1.26
+        ]
+      ],
+      "holes": [],
+      "area": 336.38,
+      "height": 8.61,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 9,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9877.8,
+          -5304.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN693701.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.95,
+    "offsetM": -0.04
   }
 ]
