@@ -142,5 +142,71 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": 0.09
+  },
+  {
+    "id": "na312-245",
+    "index": 14957,
+    "anchor": [
+      -9049.1,
+      -5243.6
+    ],
+    "status": "modeled",
+    "reason": "Short dark field barn beside the curved track. Laser sections show a steep continuous ridge 0.86 m south of centre.",
+    "record": {
+      "id": "na312-245",
+      "town": "whately",
+      "origin": [
+        -9049.1,
+        -5243.65
+      ],
+      "ring": [
+        [
+          -18.1,
+          -5.45
+        ],
+        [
+          18.4,
+          -3.95
+        ],
+        [
+          18.1,
+          5.45
+        ],
+        [
+          -18.4,
+          4.05
+        ]
+      ],
+      "holes": [],
+      "area": 345.36,
+      "height": 8.27,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9049.1,
+          -5243.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.04
   }
 ]
