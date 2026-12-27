@@ -92,10 +92,25 @@ def build(b, lod, m, pieces):
             else:
                 box(left,right,.135,.17,sill,head,'metal',WHITE)
                 box(left,right,-.18,.18,-.58,sill,'concrete','#ada99e')
-                # Shallow aprons end at the surveyed drive grade.
-                outer = sill - (.045 if kind == 'entry' else .08)
-                w.extrude([(-.18,sill),(-.92,outer),(-.92,-.54),(-.18,-.54)],
-                          left+.01,right-.01,'concrete','#a49f94')
+                # Outer samples in mm, left to right as seen from outside.
+                # The north wall runs west, opposite increasing ridge x.
+                grades = {
+                    6.61: (-200, -220, -240, -254, -262),
+                    10.51: (-269, -278, -280, -288, -301),
+                    14.41: (-313, -312, -310, -313, -316),
+                    5.65: (-43, -47, -52, -57, -61),
+                }[x]
+                inner = [(left+span*j/4, -.18, sill) for j in range(5)]
+                lip = [(p[0], -.92, (z+6)/1000) for p,z in zip(inner,grades)]
+                def skirt(p):
+                    return (p[0],p[1],-.54)
+                for j in range(4):
+                    a0,a1 = inner[j:j+2]
+                    b0,b1 = lip[j:j+2]
+                    for face in [(b0,b1,a1),(a1,a0,b0),(skirt(b0),skirt(b1),b1,b0)]:
+                        w.poly(face,'concrete','#a49f94')
+                for p,q in [(inner[0],lip[0]),(lip[-1],inner[-1])]:
+                    w.poly([skirt(p),skirt(q),q,p],'concrete','#a49f94')
                 if kind == 'bay' and not lod:
                     for k in range(1,8):
                         z = sill + k*(head-sill)/8
@@ -141,9 +156,10 @@ def build(b, lod, m, pieces):
         if angle == pi:
             box(6.03,11.57,-.135,0,3.48,4.54,'metal',IRON)
             box(6.1,11.5,-.16,-.13,3.55,4.47,'paint',WHITE)
-            sign(w,'EUROPEAN AUTO',8.8,-.16,3.91,.41,0,.018,'paint',GREEN,lod=lod)
+            sign(w,'MOTOR WORKS',8.8,-.16,3.93,.41,0,.018,'paint',GREEN,lod=lod)
             if not lod:
-                sign(w,'SERVICE',8.8,-.16,3.63,.185,0,.012,'paint',IRON,lod=lod)
+                sign(w,'EUROPEAN AUTO CENTER',8.8,-.16,3.62,.207,0,.012,'paint',IRON,lod=lod)
+                signband(w,'ENGINE DIAGNOSIS',5.04,8.18,-.025,3.315,3.47,0,color=GREEN,band=WHITE,lod=lod)
                 signband(w,'SERVICE A & B',1.05,3.86,-.025,2.88,3.19,0,color=GREEN,band=WHITE,lod=lod)
             for x in (2.15,14.92):
                 lamp(x,4.12)
@@ -167,7 +183,7 @@ def build(b, lod, m, pieces):
     elevation((8.38,5.49,0),pi,16.76,[
         (1.36,1.38,1.16,2.22,'window'),(3.56,1.38,1.16,2.22,'window'),
         (6.61,3.2,-.13,3.22,'bay'),(10.51,3.2,-.2,3.22,'bay'),
-        (14.41,3.2,-.25,3.22,'bay')])
+        (14.41,3.2,-.207,3.22,'bay')])
     elevation((8.38,-5.49,0),pi/2,10.98,[
         (2.45,1.33,1.21,2.24,'window'),(5.65,1.54,-.02,2.08,'entry'),
         (9.19,1.43,1.19,2.25,'window')],True)
