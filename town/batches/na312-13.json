@@ -1,0 +1,870 @@
+[
+  {
+    "id": "na312-076",
+    "index": 17398,
+    "anchor": [
+      -3727.0,
+      -6752.3
+    ],
+    "record": {
+      "id": "na312-076",
+      "town": "sunderland",
+      "origin": [
+        -3726.9669,
+        -6751.4912
+      ],
+      "ring": [
+        [
+          -12.434,
+          18.356
+        ],
+        [
+          -19.033,
+          11.39
+        ],
+        [
+          12.434,
+          -18.356
+        ],
+        [
+          19.033,
+          -11.39
+        ]
+      ],
+      "holes": [],
+      "area": 415.5,
+      "height": 5.41,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3727.0,
+          -6752.3
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": null,
+    "roof": {
+      "kind": "gable",
+      "axis": [
+        0.73747,
+        -0.67538
+      ],
+      "ridge": 5.46,
+      "eave": 3.49,
+      "pitch": 22.29,
+      "ground": 53.56,
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.73747,
+            -0.67538
+          ],
+          "ridge": 5.46,
+          "eave": 3.49,
+          "pitch": 22.29,
+          "ring": [
+            [
+              -12.434,
+              18.356
+            ],
+            [
+              -19.033,
+              11.39
+            ],
+            [
+              12.434,
+              -18.356
+            ],
+            [
+              19.033,
+              -11.39
+            ]
+          ],
+          "area": 415.5,
+          "err": 0.02,
+          "points": 4984
+        }
+      ],
+      "points": 4984,
+      "median_error": 0.02,
+      "dormers": [],
+      "chimney": null,
+      "shift": [
+        0,
+        0
+      ],
+      "confidence": null
+    },
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.04
+  },
+  {
+    "id": "na312-077",
+    "index": 17391,
+    "anchor": [
+      -3713.5,
+      -6762.5
+    ],
+    "record": {
+      "id": "na312-077",
+      "town": "sunderland",
+      "origin": [
+        -3713.3334,
+        -6761.4791
+      ],
+      "ring": [
+        [
+          -10.518,
+          16.138
+        ],
+        [
+          -16.891,
+          9.28
+        ],
+        [
+          10.518,
+          -16.138
+        ],
+        [
+          16.891,
+          -9.28
+        ]
+      ],
+      "holes": [],
+      "area": 350.0,
+      "height": 5.37,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3713.5,
+          -6762.5
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": null,
+    "roof": {
+      "kind": "gable",
+      "axis": [
+        0.73746,
+        -0.67539
+      ],
+      "ridge": 5.43,
+      "eave": 3.53,
+      "pitch": 22.29,
+      "ground": 53.7,
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.73746,
+            -0.67539
+          ],
+          "ridge": 5.43,
+          "eave": 3.53,
+          "pitch": 22.29,
+          "ring": [
+            [
+              -10.518,
+              16.138
+            ],
+            [
+              -16.891,
+              9.28
+            ],
+            [
+              10.518,
+              -16.138
+            ],
+            [
+              16.891,
+              -9.28
+            ]
+          ],
+          "area": 350.0,
+          "err": 0.018,
+          "points": 4490
+        }
+      ],
+      "points": 4490,
+      "median_error": 0.018,
+      "dormers": [],
+      "chimney": null,
+      "shift": [
+        0,
+        0
+      ],
+      "confidence": null
+    },
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.05
+  },
+  {
+    "id": "na312-083",
+    "index": 17380,
+    "anchor": [
+      -3683.2,
+      -6874.8
+    ],
+    "record": {
+      "id": "na312-083",
+      "town": "sunderland",
+      "origin": [
+        -3685.1095,
+        -6873.3144
+      ],
+      "ring": [
+        [
+          -13.536,
+          8.435
+        ],
+        [
+          0.326,
+          -9.795
+        ],
+        [
+          1.891,
+          -8.607
+        ],
+        [
+          6.593,
+          -14.791
+        ],
+        [
+          13.536,
+          -9.522
+        ],
+        [
+          5.256,
+          1.368
+        ],
+        [
+          8.283,
+          3.665
+        ],
+        [
+          4.825,
+          8.213
+        ],
+        [
+          1.664,
+          5.815
+        ],
+        [
+          -5.161,
+          14.791
+        ]
+      ],
+      "holes": [],
+      "area": 332.1,
+      "height": 5.36,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3683.2,
+          -6874.8
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": null,
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.9,
+    "offsetM": -0.1
+  },
+  {
+    "id": "na312-087",
+    "index": 17415,
+    "anchor": [
+      -3789.3,
+      -6875.9
+    ],
+    "record": {
+      "id": "na312-087",
+      "town": "sunderland",
+      "origin": [
+        -3786.4279,
+        -6875.6626
+      ],
+      "ring": [
+        [
+          0.904,
+          -1.612
+        ],
+        [
+          0.728,
+          -1.434
+        ],
+        [
+          0.354,
+          -1.015
+        ],
+        [
+          0.012,
+          -0.57
+        ],
+        [
+          -0.298,
+          -0.102
+        ],
+        [
+          -0.574,
+          0.387
+        ],
+        [
+          -0.815,
+          0.895
+        ],
+        [
+          -1.019,
+          1.418
+        ],
+        [
+          -1.184,
+          1.954
+        ],
+        [
+          -1.312,
+          2.501
+        ],
+        [
+          -1.4,
+          3.055
+        ],
+        [
+          -1.448,
+          3.614
+        ],
+        [
+          -7.612,
+          31.183
+        ],
+        [
+          -18.692,
+          28.711
+        ],
+        [
+          -12.404,
+          -0.302
+        ],
+        [
+          -12.105,
+          -1.31
+        ],
+        [
+          -11.769,
+          -2.305
+        ],
+        [
+          -11.394,
+          -3.287
+        ],
+        [
+          -10.983,
+          -4.254
+        ],
+        [
+          -10.535,
+          -5.205
+        ],
+        [
+          9.125,
+          -31.183
+        ],
+        [
+          18.692,
+          -23.617
+        ]
+      ],
+      "holes": [],
+      "area": 751.0,
+      "height": 7.91,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 13,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3789.3,
+          -6875.9
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": null,
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright",
+      "https://cliffsideapts.com/gallery/"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.04
+  },
+  {
+    "id": "na312-093",
+    "index": 17423,
+    "anchor": [
+      -3871.4,
+      -6911.5
+    ],
+    "record": {
+      "id": "na312-093",
+      "town": "sunderland",
+      "origin": [
+        -3870.9959,
+        -6910.314
+      ],
+      "ring": [
+        [
+          -23.253,
+          5.717
+        ],
+        [
+          -8.618,
+          -13.556
+        ],
+        [
+          3.209,
+          -4.593
+        ],
+        [
+          11.096,
+          -14.978
+        ],
+        [
+          23.253,
+          -5.765
+        ],
+        [
+          9.032,
+          12.963
+        ],
+        [
+          -2.732,
+          4.048
+        ],
+        [
+          -11.032,
+          14.978
+        ]
+      ],
+      "holes": [],
+      "area": 724.6,
+      "height": 7.72,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3871.4,
+          -6911.5
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": null,
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright",
+      "https://cliffsideapts.com/gallery/"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.05
+  },
+  {
+    "id": "na312-096",
+    "index": 17437,
+    "anchor": [
+      -3879.6,
+      -6979.7
+    ],
+    "record": {
+      "id": "na312-096",
+      "town": "sunderland",
+      "origin": [
+        -3879.6871,
+        -6983.7049
+      ],
+      "ring": [
+        [
+          6.744,
+          11.539
+        ],
+        [
+          -2.597,
+          22.227
+        ],
+        [
+          -26.077,
+          1.749
+        ],
+        [
+          -17.067,
+          -8.561
+        ],
+        [
+          -5.038,
+          1.93
+        ],
+        [
+          16.074,
+          -22.227
+        ],
+        [
+          26.077,
+          -13.503
+        ],
+        [
+          5.296,
+          10.276
+        ]
+      ],
+      "holes": [],
+      "area": 853.4,
+      "height": 8.21,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 6,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3879.6,
+          -6979.7
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": null,
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright",
+      "https://cliffsideapts.com/gallery/"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.06
+  },
+  {
+    "id": "na312-098",
+    "index": 17457,
+    "anchor": [
+      -3993.2,
+      -6954.8
+    ],
+    "record": {
+      "id": "na312-098",
+      "town": "sunderland",
+      "origin": [
+        -3994.3413,
+        -6954.7715
+      ],
+      "ring": [
+        [
+          13.39,
+          3.95
+        ],
+        [
+          15.048,
+          5.416
+        ],
+        [
+          12.202,
+          8.63
+        ],
+        [
+          13.573,
+          9.842
+        ],
+        [
+          9.191,
+          14.789
+        ],
+        [
+          -15.048,
+          -6.635
+        ],
+        [
+          -7.826,
+          -14.789
+        ],
+        [
+          -5.568,
+          -12.793
+        ],
+        [
+          -4.524,
+          -13.971
+        ],
+        [
+          -2.482,
+          -12.167
+        ],
+        [
+          -3.352,
+          -11.185
+        ],
+        [
+          0.232,
+          -8.017
+        ],
+        [
+          1.12,
+          -9.02
+        ],
+        [
+          3.066,
+          -7.299
+        ],
+        [
+          2.085,
+          -6.192
+        ],
+        [
+          5.874,
+          -2.843
+        ],
+        [
+          6.76,
+          -3.843
+        ],
+        [
+          8.944,
+          -1.913
+        ],
+        [
+          7.874,
+          -0.706
+        ],
+        [
+          10.981,
+          2.041
+        ],
+        [
+          12.061,
+          0.821
+        ],
+        [
+          14.361,
+          2.854
+        ]
+      ],
+      "holes": [],
+      "area": 363.0,
+      "height": 7.72,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 8,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3993.2,
+          -6954.8
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": null,
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright",
+      "https://cliffsideapts.com/gallery/"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.06
+  },
+  {
+    "id": "na312-100",
+    "index": 17492,
+    "anchor": [
+      -4070.0,
+      -6919.6
+    ],
+    "record": {
+      "id": "na312-100",
+      "town": "sunderland",
+      "origin": [
+        -4069.707,
+        -6917.9811
+      ],
+      "ring": [
+        [
+          -7.664,
+          16.39
+        ],
+        [
+          -8.827,
+          17.477
+        ],
+        [
+          -18.414,
+          7.245
+        ],
+        [
+          8.575,
+          -17.989
+        ],
+        [
+          18.414,
+          -7.488
+        ],
+        [
+          16.866,
+          -6.041
+        ],
+        [
+          18.113,
+          -4.71
+        ],
+        [
+          -6.165,
+          17.989
+        ]
+      ],
+      "holes": [],
+      "area": 591.7,
+      "height": 7.52,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 6,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4070.0,
+          -6919.6
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": null,
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.06
+  }
+]
