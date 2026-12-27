@@ -44,6 +44,147 @@
     "offsetM": null
   },
   {
+    "id": "na312-019",
+    "index": 13918,
+    "anchor": [
+      92.0,
+      -4868.2
+    ],
+    "status": "modeled",
+    "reason": "Two-tile survey of the green solar hall. Eaves clipped to the mapped perimeter. Facades inferred.",
+    "record": {
+      "id": "na312-019",
+      "town": "leverett",
+      "origin": [
+        91.95,
+        -4867.2
+      ],
+      "ring": [
+        [
+          0.15,
+          -46.6
+        ],
+        [
+          15.25,
+          3.8
+        ],
+        [
+          23.35,
+          1.4
+        ],
+        [
+          27.85,
+          16.5
+        ],
+        [
+          20.95,
+          18.6
+        ],
+        [
+          32.75,
+          54.5
+        ],
+        [
+          30.55,
+          55.2
+        ],
+        [
+          32.05,
+          60.1
+        ],
+        [
+          8.85,
+          67.5
+        ],
+        [
+          -2.05,
+          34.6
+        ],
+        [
+          -7.95,
+          36.6
+        ],
+        [
+          -20.35,
+          -0.1
+        ],
+        [
+          -23.15,
+          0.9
+        ],
+        [
+          -25.75,
+          -6.9
+        ],
+        [
+          -22.95,
+          -7.8
+        ],
+        [
+          -32.75,
+          -36.6
+        ],
+        [
+          -17.65,
+          -41.1
+        ],
+        [
+          -21.85,
+          -55.1
+        ],
+        [
+          -18.75,
+          -56.0
+        ],
+        [
+          -20.65,
+          -62.6
+        ],
+        [
+          -4.45,
+          -67.5
+        ],
+        [
+          1.65,
+          -47.1
+        ]
+      ],
+      "holes": [],
+      "area": 4032.3,
+      "height": 10.82,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 12,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          92.0,
+          -4868.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM703699.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": 0.02
+  },
+  {
     "id": "na312-021",
     "index": 26558,
     "anchor": [
