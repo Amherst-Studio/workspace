@@ -9,7 +9,7 @@ from mesh import Mesh
 
 NAME = 'cloud_ma_109857_899614'
 IDS = ['ma-109857_899614']
-SIDING = '#beb79e'
+SIDING = '#e6e3da'
 SASH = '#574438'
 NAVY = '#24354a'
 CAP = '#edeadf'
@@ -33,13 +33,13 @@ def build(b, lod, m, pieces):
     box(5.53,5.93,-3.9,-3.49,4.52,5.68,'brick','#875f49')
     box(5.48,5.98,-3.95,-3.44,5.68,5.82,'concrete','#aca393')
     a.extrude([(4.14,3.20),(6.21,3.20),(5.54,4.22),(4.14,4.41)],
-              -8.61,8.61,'roof_asphalt','#031040')
-    box(-8.63,8.63,4.46,6.22,3.13,3.20,'wood','#50453a')
+              -8.61,8.61,'roof_asphalt','#55534f')
+    box(-8.63,8.63,4.46,6.22,3.13,3.20,'wood','#804639')
     box(-8.66,8.66,6.205,6.3,3.11,3.235,'metal',CAP)
     for x in (-4.23,4.28):
-        a.extrude([(6.01,3.45),(6.17,3.45),(5.77,4.05),(5.59,4.05)],x-1.36,x+1.36,'paint',CAP if x<0 else '#485e74')
+        a.extrude([(6.01,3.45),(6.17,3.45),(5.77,4.05),(5.59,4.05)],x-1.36,x+1.36,'paint','#c6c6be' if x<0 else '#626d7a')
     # West restaurant and adjoining office have different sill and head lines.
-    bays = [(-8.21,-5.03,.76,2.69),(-4.8,-3.62,.32,2.69),(-3.4,-.4,.76,2.69),
+    bays = [(-7.68,-5.03,.76,2.69),(-4.8,-3.62,.32,2.69),(-3.4,-.98,.76,2.69),
             (.4,3.28,1,2.49),(3.46,4.62,.36,2.49),(4.83,8.15,1,2.49)]
     last=-8.56
     for i,(l,r,s,h) in enumerate(bays):
@@ -56,7 +56,7 @@ def build(b, lod, m, pieces):
             box(l+.08,r-.08,4.3,4.52,z,z+.08,'wood',SASH)
         mid=(l+r)/2
         if door:
-            col=NAVY if i==1 else '#667477'
+            col='#676765' if i==1 else NAVY
             box(l+.09,r-.09,4.32,4.38,s+.02,s+.55,'paint',col)
             for x in (l+.15,r-.15):
                 box(x-.08,x+.08,4.32,4.38,s+.55,s+1.85,'paint',col)
@@ -70,26 +70,45 @@ def build(b, lod, m, pieces):
                 a.tube((x,4.64,s+.91),(x,5.69,s+.91),.029,n=6,slot='metal',color=IRON)
                 a.tube((x,5.69,s+.91),(x,6.18,s+.68),.029,n=6,slot='metal',color=IRON)
             if not lod:
-                for x in (mid-.12,mid+.12):
+                for x in (mid-.126,mid+.126):
                     box(x-.012,x+.012,4.31,4.34,s+.55,s+1.85,'wood',col)
-                for j in range(1,4):
-                    z=s+.55+j*.325
+                for j in range(1,3):
+                    z=s+.55+j*1.3/3
                     box(l+.23,r-.23,4.317,4.355,z,z+.023,'wood',col)
                 for side in (-1,1):
                     for j in range(1,8):
                         x=mid+side*.79
                         y=4.67+j*.1275
                         box(x-.011,x+.011,y-.012,y+.012,s,s+.9,'metal',IRON)
-                box(mid-.11,mid+.11,4.47,4.68,h+.06,h+.33,'metal',IRON)
-                box(mid-.075,mid+.075,4.68,4.71,h+.09,h+.3,'lit_glass','#dbcfa2')
-                box(l+.11,l+.15,4.38,4.45,s+.92,s+1.13,'metal','#b29a66')
-                box(mid-.15,mid+.15,5,5.3,3.06,3.13,'metal',IRON)
-                box(mid-.11,mid+.11,5.04,5.26,3.04,3.06,'lit_glass','#faf0cc')
+                # Projecting lever below the deadbolt on the right stile.
+                for z in (s+.92,s+1.11):
+                    a.tube((l+.17,4.373,z),(l+.17,4.458,z),.042,n=10,
+                           slot='metal',color='#bd9e62')
+                a.tube((l+.17,4.45,s+.92),(l+.34,4.49,s+.9),.021,n=8,
+                       slot='metal',color='#e2cd93')
+                box(mid-.15,mid+.15,5.05,5.37,3.073,3.13,'metal',IRON)
+                box(mid-.117,mid+.117,5.076,5.344,3.05,3.073,'lit_glass','#e4dcc9')
+                if i==4:
+                    box(l+.09,l+.245,4.473,4.59,h+.05,h+.237,'metal','#9d251c')
+                    box(l+.11,l+.223,4.59,4.62,h+.116,h+.184,'paint','#e64733')
+                    # Sconce mounted on the transom with a flared cap and finial.
+                    box(mid-.055,mid+.055,4.31,4.61,h-.21,h-.14,'metal',IRON)
+                    for z,r0,r1,d,slot,c in [
+                            (h-.37,.026,.095,.096,'metal',IRON),
+                            (h-.274,.095,.128,.181,'lit_glass','#ccbd9e'),
+                            (h-.093,.156,.031,.088,'metal',IRON)]:
+                        a.tube((mid,4.68,z),(mid,4.68,z+d),r0,r1,n=6,slot=slot,color=c)
+                    for j in range(6):
+                        t=j*math.pi/3
+                        def pole(r,z):
+                            return (mid+r*math.cos(t),4.68+r*math.sin(t),z)
+                        a.tube(pole(.094,h-.28),pole(.128,h-.083),.011,n=5,slot='metal',color=IRON)
+                for j in (-1,1):
+                    x=mid+j*.22
+                    box(x-.17,x+.17,4.38,4.398,s+.13,s+.44,'wood',col)
         elif not lod:
             box(l-.03,r+.03,4.45,4.61,s-.06,s,'metal',CAP)
             if i>2:
-                box(l+.09,r-.09,4.314,4.32,s+.09,s+.68,'paint','#c5c6bc')
-            else:
                 for j in range(10):
                     z=h-.12-j*.044
                     box(l+.09,r-.09,4.312,4.326,z,z+.028,'wood','#946f49')
@@ -107,8 +126,11 @@ def build(b, lod, m, pieces):
             box(x-.64,x+.64,-6.72,-6.2,2.32,2.43,'metal',SASH)
             box(x+.3,x+.45,-6.36,-6.29,1,1.05,'metal',IRON)
     if not lod:
+        for j in range(12):
+            x=-8.2+j*1.48
+            box(x-.021,x+.021,6.18,6.32,3.10,3.25,'metal','#d1ccc1')
         for x in (-8.44,.02,8.46):
-            box(x-.06,x+.06,4.48,4.54,.27,3.14,'paint',CAP)
+            box(x-.085,x+.085,4.48,4.57,.27,3.14,'paint',CAP)
         for x in (-8.56,8.56):
             side=1 if x>0 else -1
             for y in (-4.87,-3.51):
