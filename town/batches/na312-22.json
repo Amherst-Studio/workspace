@@ -218,5 +218,89 @@
     "scanYear": 2024,
     "match": 0.97,
     "offsetM": -0.06
+  },
+  {
+    "id": "na312-163",
+    "index": 18055,
+    "anchor": [
+      -5415.7,
+      -7468.5
+    ],
+    "status": "modeled",
+    "reason": "East lawn apartment block. The central ridge reaches 9.40 m while the two hipped ends reach 9.05 and 9.03 m.",
+    "record": {
+      "id": "na312-163",
+      "town": "sunderland",
+      "origin": [
+        -5415.95,
+        -7466.78
+      ],
+      "ring": [
+        [
+          -40.964,
+          3.6591
+        ],
+        [
+          38.5894,
+          -14.0471
+        ],
+        [
+          40.9683,
+          -3.3586
+        ],
+        [
+          24.8136,
+          0.237
+        ],
+        [
+          25.1178,
+          1.6035
+        ],
+        [
+          -22.3702,
+          12.1729
+        ],
+        [
+          -22.7396,
+          10.5135
+        ],
+        [
+          -38.6502,
+          14.0547
+        ]
+      ],
+      "holes": [],
+      "area": 955.65,
+      "height": 9.4,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5415.7,
+          -7468.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.apartments.com/sugarloaf-estates-sunderland-ma/phep4qv/"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.06
   }
 ]
