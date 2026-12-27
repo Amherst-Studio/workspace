@@ -1,6 +1,6 @@
 """Northampton red gable. Measured successive ridges and porch.
 Found north and west elevations on https://gis.amherstma.gov/images/cards/1158.pdf
-Inferred low garage from sketch. Invented east recess and south door treatment.
+Rear shed follows the scan. East openings inferred. No confirmed garage access.
 """
 NAME = "northampton_vermilion"
 IDS = ["toa-9023"]
@@ -103,7 +103,7 @@ def build(b, lod, m, pieces):
     h.poly([(-3.87,-12.37,2.88),(-1.07,-12.37,2.88),(-2.47,-12.37,4.34)],"wood",TRIM)
     box(-3.86,-1.09,-12.4,-10.36,.01,.3,"concrete","#968f84")
     for x in (-3.74,-1.2):
-        box(x-.074,x+.074,-12.36,-12.2,.26,3.05,"wood",TRIM)
+        box(x-.074,x+.074,-12.36,-12.2,.26,2.92,"wood",TRIM)
         box(x-.055,x+.055,-12.22,-10.36,1,1.08,"wood",TRIM)
         if not lod:
             for j in range(13):
@@ -121,39 +121,31 @@ def build(b, lod, m, pieces):
     box(-.44,.28,-6.42,-5.73,7.65,9.08,"brick","#814b3f")
     gable(-2.36,3.31,.45,-.91,9.25,3.42,6.17)
     wall((3.07,-.89),(3.07,9.05),3.56,[(u,.81,.79,1.44) for u in (1.38,3.84,6.91)],-.04)
-    wall((-2.11,9.05),(-2.11,-.89),3.56,[(2.43,.89,.87,1.41),(7.44,.27,.93,2.1,"door")],.12)
+    wall((-2.11,9.05),(-2.11,-.89),3.56,[(2.43,.89,.87,1.41),(7.44,.17,.93,2.1,"door")],.12)
     h.poly([(3.07,9.05,3.45),(-2.11,9.05,3.45),(.45,9.05,6.04)],"clapboard",WALL)
     wall((3.07,9.05),(-2.11,9.05),3.51,[],.11)
     plane([(-4.15,-.91,3.27),(-1.98,-.91,3.92),(-1.98,3.19,3.92),(-4.15,3.19,3.27)])
-    box(-3.98,-2.12,-.88,3.06,-.36,.23,"wood",STONE)
+    box(-3.98,-2.12,-.88,3.06,-.52,.155,"wood",STONE)
     for y in (-.72,2.91):
         box(-3.97,-3.81,y-.08,y+.08,.23,3.24,"wood",TRIM)
     plane([(-2.31,8.76,3),(3.9,8.76,3),(3.9,12.56,2.19),(-2.31,12.56,2.19)])
     for x,s in ((-2.11,-1),(3.71,1)):
         h.poly([(x,9.05,FOOT),(x,12.34,FOOT),(x,12.34,2.15),(x,9.05,2.84)][::s],"clapboard",WALL)
     wall((3.71,12.34),(-2.11,12.34),2.13,[], -.51)
-    for x in (-.53,2.13):
-        box(x-1.22,x+1.22,12.34,12.41,-.74,1.61,"wood","#8c392e")
-        for j in range(4):
-            box(x-1.18,x+1.18,12.41,12.47,-.7+j*.56,-.18+j*.56,"wood",WALL)
     wall((3.08,9.05),(3.71,9.05),2.82,[],.02)
     # The small eastern projection and the covered side approach
     for p,q in [((-4.04,-2.69),(-4.9,-2.69)),((-4.9,-2.69),(-4.9,-4.69)),((-4.9,-4.69),(-4.04,-4.69))]:
         wall(p,q,3.57,[(1,1.05,.79,1.43)] if p[0]==q[0] else [],.19)
     plane([(-5,-4.8,3.62),(-4,-4.8,3.99),(-4,-2.59,3.99),(-5,-2.59,3.62)])
-    box(-3.64,-2.39,3.06,3.4,-.54,.035,"wood",STONE)
-    box(-3.64,-2.39,3.4,3.72,-.55,-.16,"wood",STONE)
-    # Shallow garage thresholds taper to the crossfall along edge 3
-    for x,levels in ((-.53,(-.80,-.78,-.76)),(2.13,(-.76,-.76,-.78))):
-        for j in (0,1):
-            l=x+(j-1)*1.22
-            r=l+1.22
-            a=(l,12.4,-.72)
-            c=(r,13.31,levels[j+1])
-            h.poly([a,(r,12.4,-.72),c],"concrete",STONE)
-            h.poly([a,c,(l,13.31,levels[j])],"concrete",STONE)
-        for u in (x-1.22,x+1.22):
-            box(u-.04,u+.04,12.36,12.5,-.73,1.69,"wood","#803834")
+    box(-3.64,-2.39,3.06,3.4,-.54,-.024,"wood",STONE)
+    # Carry the first tread across the slight fall in the walk.
+    tread=[(-3.55,3.4,-.206),(-2.47,3.4,-.162),(-2.47,3.72,-.162),(-3.55,3.72,-.206)]
+    h.poly(tread,"wood",STONE)
+    for a,b in zip(tread,tread[1:]+tread[:1]):
+        h.poly([(*a[:2],-.55),(*b[:2],-.55),b,a],"wood",STONE)
+    box(-3.82,-1.12,-12.365,-12.19,2.84,3.07,"wood",TRIM)
+    for x in (-3.74,-1.2):
+        box(x-.087,x+.087,-12.35,-10.355,3.035,3.19,"wood",TRIM)
     for x,y in ((-3.74,-12.31),(-1.2,-12.31)):
         h.tube((x,y,2.45),(x+(.41 if x<-2 else -.41),y,2.89),.051,n=7,slot="wood",color=TRIM)
     if not lod:

@@ -105,16 +105,21 @@ def build(b, lod, m, pieces):
          [(x,z+.63,.91,1.49) for z in (.27,3.38,6.41) for x in (3.6,5.42,7.72)]+
          [(1.19,z,.97,2.1,"door") for z in (.27,3.38,6.41)],.24)
     # Two-storey angled bay along the south return
-    for start,end in [((4.5,-8.1),(5.83,-6.72)),((5.83,-6.72),(5.83,-4.17)),((5.83,-4.17),(4.49,-3.2))]:
-        wall(start,end,6.23,[(.88,z,.71,1.48) for z in (1.03,4.06)],.27)
+    for start,end in [((4.49,-8.1),(5.83,-6.72)),((5.83,-6.72),(5.83,-4.17)),((5.83,-4.17),(4.49,-3.2))]:
+        # Follow the underside of the shed, including the two slant returns.
+        def soffit(p):
+            return (*p,6.83-(p[0]-4.48)*.58/1.52-.14)
+        h.poly([(*start,6.12),(*end,6.12),soffit(end),soffit(start)],"clapboard",WALL)
+        wall(start,end,6.12,[(.88,z,.71,1.48) for z in (1.03,4.06)],.27)
+    wall((4.49,-7.62),(4.49,-8.1),6.69,[],.27)
     plane([(4.48,-8.12,6.83),(6,-6.76,6.25),(6,-4.08,6.25),(4.48,-3.05,6.83)])
     for y in (-10.56,10.63):
         rear=y>0
         right=4.16 if rear else 4.45
         for x in (-4.62,.36,right-.14):
-            box(x-.104,x+.104,y-.104,y+.104,FOOT,8.84 if rear else 6.18,"wood",TRIM)
+            box(x-.104,x+.104,y-.104,y+.104,FOOT,8.85 if rear else 6.22,"wood",TRIM)
         for z in ((.26,3.36,6.39) if rear else (.36,3.36)):
-            box(-4.8,right,8.39 if rear else -10.73,10.83 if rear else -7.63,z-.25,z,"wood",TRIM)
+            box(-4.8,right,8.36 if rear else -10.73,10.83 if rear else -7.60,z-.25,z,"wood",TRIM)
             spans=[(-4.61,.34),(.38,right-.16)]
             if z<1:
                 spans=[(-4.61,2.56)] if rear else [(.38,right-.16)]
