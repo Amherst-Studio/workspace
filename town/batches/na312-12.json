@@ -1195,5 +1195,269 @@
       "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
       "https://www.thesocialamherst.com/gallery/"
     ]
+  },
+  {
+    "id": "na312-084",
+    "index": 17488,
+    "anchor": [
+      -4034.5,
+      -6705.1
+    ],
+    "record": {
+      "id": "na312-084",
+      "town": "sunderland",
+      "origin": [
+        -4033.27,
+        -6703.95
+      ],
+      "ring": [
+        [
+          13.87,
+          33.73
+        ],
+        [
+          12.39,
+          30.84
+        ],
+        [
+          10.4,
+          31.86
+        ],
+        [
+          5.48,
+          22.3
+        ],
+        [
+          3.89,
+          23.11
+        ],
+        [
+          -1.26,
+          13.09
+        ],
+        [
+          0.2,
+          12.34
+        ],
+        [
+          -9.38,
+          -6.28
+        ],
+        [
+          -11.18,
+          -5.36
+        ],
+        [
+          -16.28,
+          -15.27
+        ],
+        [
+          -15.11,
+          -15.87
+        ],
+        [
+          -21.63,
+          -28.54
+        ],
+        [
+          -11.55,
+          -33.72
+        ],
+        [
+          -4.99,
+          -20.97
+        ],
+        [
+          -6.64,
+          -20.13
+        ],
+        [
+          -1.93,
+          -10.99
+        ],
+        [
+          0.04,
+          -12.01
+        ],
+        [
+          10.01,
+          7.35
+        ],
+        [
+          8.23,
+          8.27
+        ],
+        [
+          13.01,
+          17.57
+        ],
+        [
+          14.87,
+          16.61
+        ],
+        [
+          21.63,
+          29.75
+        ]
+      ],
+      "holes": [],
+      "area": 781.9,
+      "height": 7.29,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 16,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4034.5,
+          -6705.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 49.51,
+      "eave": 4.4,
+      "ridge": 7.34,
+      "pitch": 21.8,
+      "axis": [
+        0.4575,
+        0.8892
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.4575,
+            0.8892
+          ],
+          "eave": 4.4,
+          "ridge": 7.34,
+          "pitch": 21.8,
+          "ring": [
+            [
+              21.63,
+              29.75
+            ],
+            [
+              14.87,
+              16.61
+            ],
+            [
+              13.01,
+              17.57
+            ],
+            [
+              8.23,
+              8.27
+            ],
+            [
+              10.01,
+              7.35
+            ],
+            [
+              0.04,
+              -12.01
+            ],
+            [
+              -1.93,
+              -10.99
+            ],
+            [
+              -6.64,
+              -20.13
+            ],
+            [
+              -4.99,
+              -20.97
+            ],
+            [
+              -11.55,
+              -33.72
+            ],
+            [
+              -21.63,
+              -28.54
+            ],
+            [
+              -15.11,
+              -15.87
+            ],
+            [
+              -16.28,
+              -15.27
+            ],
+            [
+              -11.18,
+              -5.36
+            ],
+            [
+              -9.38,
+              -6.28
+            ],
+            [
+              0.2,
+              12.34
+            ],
+            [
+              -1.26,
+              13.09
+            ],
+            [
+              3.89,
+              23.11
+            ],
+            [
+              5.48,
+              22.3
+            ],
+            [
+              10.4,
+              31.86
+            ],
+            [
+              12.39,
+              30.84
+            ],
+            [
+              13.87,
+              33.73
+            ]
+          ],
+          "area": 781.9,
+          "err": 0.119,
+          "points": 8424
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 10520,
+      "median_error": 0.119,
+      "confidence": 0.79,
+      "shift": [
+        -0.4,
+        -0.8
+      ]
+    },
+    "status": "modeled",
+    "reason": "MassGIS outline registered to lidar. Gallery establishes complex materials only.",
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.06,
+    "sources": [
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "18TXN699702",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/3982368",
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "https://www.thesocialamherst.com/gallery/"
+    ]
   }
 ]
