@@ -91,7 +91,13 @@ def draw(m, b, lod, pieces):
     def stoop(f):
         # Threshold at x=-1.80. Wide landing and one intermediate tread.
         f.box(3.30,4.88,-1.48,.15,-.1,.631,'concrete','#b2aa9f')
-        f.box(3.48,4.70,-1.78,-1.48,-.09,.47,'concrete','#a69d91')
+        # Slight crossfall on the toe follows the grade beneath each end.
+        first=len(f.v)
+        f.extrude([(-1.78,-.09),(-1.48,-.09),(-1.48,.47),(-1.78,.47)],
+                  3.48,4.70,'concrete','#a69d91')
+        for i,(x,y,z) in enumerate(f.v[first:],first):
+            if z==.47 and -1.78<=y<=-1.48:
+                f.v[i]=(x,y,z+.045*(x-4.09))
         if lod:return
         bx(f,3.55,4.63,-.165,.07,.635,.68,WHITE,'metal')
         bx(f,3.69,4.49,-.12,-.09,.74,1.61,'#b2ab99','wood')
@@ -112,7 +118,7 @@ def draw(m, b, lod, pieces):
     def garage(f):
         # West-facing lower bay. The apron falls north as well as outward.
         bx(f,1.46,4.54,-.16,.012,-1.14,1.04,'#ada99d','metal_panel')
-        for a,b,h,k in [(1.39,3,-1.39,-1.37),(3,4.61,-1.37,-1.33)]:
+        for a,b,h,k in [(1.39,3,-1.384,-1.357),(3,4.61,-1.357,-1.325)]:
             f.poly([(a,0,-1.14),(a,-1.8,h),(b,-1.8,k)],'concrete',BASE)
             f.poly([(a,0,-1.14),(b,-1.8,k),(b,0,-1.14)],'concrete',BASE)
         if not lod:
