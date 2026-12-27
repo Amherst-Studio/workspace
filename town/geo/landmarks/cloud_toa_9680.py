@@ -56,6 +56,16 @@ def build(b,lod,m,pieces):
             roof(*(p if side*(end-y)<0 else p[::-1]))
             t.tube((l,y,base),(x,y,peak),.118,n=6,color=W)
         B(x-half,x+half,y-.035,y+.035,base-.2,base,'paint',W)
+    # Box in the kitchen overhang under both rakes, including the rear corners.
+    for x in (-2.13,5.03):
+        B(x-.047,x+.047,4.62,9.64,3.53,3.71,'paint',W)
+        inside = -1.68 if x<0 else 4.7
+        B(x,inside,4.64,9.6,3.54,3.61,'paint',W)
+        # Close the short vertical return from the soffit to the sloped deck.
+        edge = -1.76 if x<0 else 4.77
+        top = 3.69 + (3.58-abs(edge-1.45))*3.26/3.58
+        B(edge-.012,edge+.012,4.65,9.345,3.59,top,"paint",W)
+    B(-2.1,5.0,9.31,9.62,3.535,3.65,"paint",W)
     roof((-3.35,4.42,4.12),(-1.42,4.42,4.62),(-1.42,6.52,4.62),(-3.35,6.52,4.12))
     roof((-6.42,-7.91,3.6),(1.35,-7.91,3.6),(1.35,-5.58,4.67),(-6.42,-5.58,4.67))
     B(-6.44,1.36,-7.94,-7.85,3.45,3.63,'paint',W)
@@ -117,6 +127,7 @@ def build(b,lod,m,pieces):
             for z in (1.46,4.75):
                 sash(o,x*side,.94 if side<0 and x<0 else 0,z,1,1.69)
         t.add(o,(-7.79 if side<0 else 6.52,0,0),side*pi/2)
+    # North cheek at 6.53, glass at 6.56, muntins extend to 6.64.
     t.poly([(6.56,.85,7.52),(6.56,3.06,7.52),(6.56,1.96,8.69)],"glass",G)
     if not lod:
         for j in range(-4,5):
@@ -129,7 +140,7 @@ def build(b,lod,m,pieces):
     for x in (-3.21,.5):
         sash(back,x,0,1.14,.94,1.66)
     sash(back,-1.45,0,4.24,.9,1.26)
-    for x in (-4.91,-1.6,2.87,5.3):
+    for x in (-4.91,2.87,5.3):
         sash(back,x,4.65,4.89,.92,1.61)
     sash(back,4.83,4.65,1.54,1.03,1.65)
     B(-3.12,-1.72,4.64,6.34,4.11,4.25,"wood",W)

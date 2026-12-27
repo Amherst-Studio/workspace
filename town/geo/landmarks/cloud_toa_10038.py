@@ -71,9 +71,9 @@ def build(b, lod, m, pieces):
         elif not lod:
             strip(a,c,z+.092,z+.12,.113,DARK)
             strip(a,c,top-.14,top-.1,.109,DARK)
-    for x,width in [(-15.1,2.2),(-9.35,2.23),(-6.51,2.1),(-1.8,2.05),(1.03,1.94),(5.83,1.84),(8.83,2.28),(15.52,1.84)]:
+    for x,width in [(-15.7,1.94),(-9.76,2.23),(-6.51,2.1),(-1.8,2.05),(1.03,1.94),(5.83,1.84),(8.83,2.28),(15.52,1.84)]:
         opening(q,x,-d,width,.42)
-    for x,z,grades in [(3.4,-.122,(-.234,-.241,-.246)),(12.14,-.19,(-.271,-.282,-.293))]:
+    for x,z,grades in [(-13.2,.051,(-.036,-.051,-.069)),(3.4,-.122,(-.234,-.241,-.246)),(12.14,-.19,(-.271,-.282,-.293))]:
         opening(q,x,-d,1.86,z,True)
         # Tapered thresholds. Edge zero falls towards the west.
         a,c=x-1.13,x+1.13
@@ -82,9 +82,9 @@ def build(b, lod, m, pieces):
         for j in (0,1):
             q.poly([toe[j],toe[j+1],sill[j+1]],'concrete','#b6afa3')
             q.poly([toe[j],sill[j+1],sill[j]],'concrete','#b6afa3')
-        for l,r in [(sill[0],toe[0]),(toe[0],toe[2]),(toe[2],sill[2])]:
+        for l,r in [(sill[0],toe[0]),(toe[0],toe[1]),(toe[1],toe[2]),(toe[2],sill[2])]:
             q.poly([(*l[:2],-.52),(*r[:2],-.52),r,l],'concrete','#918879')
-    for x in (-13.1,-7.95,-3.24,2.32,7.4,10.83,13.55):
+    for x in (-14.43,-7.95,-3.24,2.32,7.4,10.83,13.55):
         box(x-.124,x+.124,-8.51,-8.24,1.98,2.29,'metal','#b4b0a4')
         if not lod:
             box(x-.09,x+.09,-8.53,-8.5,2.01,2.21,'lit_glass','#e6dfc6')
