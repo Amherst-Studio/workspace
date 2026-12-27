@@ -144,9 +144,9 @@ def build(b, lod, m, pieces):
     sash(5.93, -2.32, 0, 1.28, 1.25, 2.51)
     sash(-1.92, -6.05, 0, 1.47, 0.85, 2.14, False, 2)
     sash(1.55, -6.05, 0, 2.08, 0.24, 2.28, False, 2)
-    box(0.37, 2.73, -6.49, -6.05, -0.44, 0.24, "concrete", base)
-    box(0.37, 2.73, -6.86, -6.49, -0.44, 0.055, "concrete", base)
-    box(0.37, 2.73, -7.20, -6.86, -0.44, -0.12, "concrete", base)
+    # Rear grade is about -0.078 m across the slider approach.
+    box(0.37, 2.73, -6.85, -6.05, -0.44, 0.24, "concrete", base)
+    box(0.37, 2.73, -7.20, -6.85, -0.44, 0.08, "concrete", base)
 
     # Recessed storm leaf, dark screen and three courses of front steps.
     box(-0.71, 0.29, 6.03, 6.08, 0.53, 2.65, "wood", white)
@@ -154,17 +154,14 @@ def build(b, lod, m, pieces):
     for x in (-0.73, 0.31):
         box(x - 0.05, x + 0.05, 6.03, 6.17, 0.53, 2.73, "paint", "#c5c3b9")
     box(-0.81, 0.39, 6.03, 6.19, 2.65, 2.74, "paint", "#c5c3b9")
-    for j in range(3):
-        box(
-            -1.04,
-            0.62,
-            6.03 if j == 2 else 7.23 - j * 0.32,
-            7.55 - j * 0.32,
-            -0.14,
-            0.18 * (j + 1),
-            "concrete",
-            "#96918a",
-        )
+    # Four rises from the walk at -0.119 m to the landing at +0.54 m.
+    for start, end, level in (
+        (6.03, 6.65, 0.540),
+        (6.65, 6.95, 0.375),
+        (6.95, 7.25, 0.210),
+        (7.25, 7.55, 0.045),
+    ):
+        box(-1.04, 0.62, start, end, -0.32, level, "concrete", "#96918a")
     # Open west cover. The driveway continues outside the post line.
     porch = Mesh()
     porch.extrude(
@@ -192,6 +189,16 @@ def build(b, lod, m, pieces):
         "concrete",
         base,
     )
+    # Blend the level ramp end into the crossfall without widening into the drive.
+    # Use two planar triangles for the change in crossfall.
+    a, b = (-5.17, 2.80, -0.045), (-3.95, 2.80, -0.045)
+    c, d = (-3.95, 3.35, -0.062), (-5.17, 3.35, -0.088)
+    house.poly([a, b, c], "concrete", base)
+    house.poly([a, c, d], "concrete", base)
+    foot = [(x, y, -0.26) for x, y, _ in (a, b, c, d)]
+    for i, (left, right) in enumerate(((a, b), (b, c), (c, d), (d, a))):
+        house.poly([foot[i], foot[(i + 1) % 4], right, left], "concrete", base)
+    house.poly(foot[::-1], "concrete", base)
     for x in (-5.13, -4.00):
         house.tube(
             (x, -0.91, 1.145), (x, 2.80, 0.835), 0.038, n=6, slot="metal", color=white
@@ -232,7 +239,7 @@ def build(b, lod, m, pieces):
     box(-0.77, 0.35, 6.06, 6.27, 0.54, 0.565, "metal", "#b4ada3")
     # Wrought rails fastened through the landing.
     for x in (-0.97, 0.55):
-        for y in (6.13, 6.84):
+        for y in (6.13, 6.58):
             box(
                 x - 0.024,
                 x + 0.024,
@@ -243,10 +250,10 @@ def build(b, lod, m, pieces):
                 "metal",
                 "#373639",
             )
-        box(x - 0.026, x + 0.026, 6.09, 6.88, 1.39, 1.43, "metal", "#373639")
+        box(x - 0.026, x + 0.026, 6.09, 6.62, 1.39, 1.43, "metal", "#373639")
         if not lod:
             for j in range(1, 6):
-                y = 6.13 + 0.118 * j
+                y = 6.13 + 0.075 * j
                 box(
                     x - 0.011,
                     x + 0.011,
