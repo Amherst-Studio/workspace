@@ -366,5 +366,95 @@
     "scanYear": 2024,
     "match": 0.96,
     "offsetM": 0.01
+  },
+  {
+    "id": "na312-092",
+    "index": 17926,
+    "anchor": [
+      -5148.7,
+      -5902.3
+    ],
+    "status": "modeled",
+    "reason": "Fit to low long ridge, transverse west end and rear garden gable. Driveway suggests north garage access.",
+    "record": {
+      "id": "na312-092",
+      "town": "sunderland",
+      "origin": [
+        -5147.01,
+        -5902.138
+      ],
+      "ring": [
+        [
+          -14.086,
+          7.9
+        ],
+        [
+          -16.165,
+          0.484
+        ],
+        [
+          -4.605,
+          -2.751
+        ],
+        [
+          -5.607,
+          -6.326
+        ],
+        [
+          0.018,
+          -7.9
+        ],
+        [
+          1.163,
+          -3.817
+        ],
+        [
+          13.577,
+          -7.291
+        ],
+        [
+          16.165,
+          0.609
+        ],
+        [
+          -4.959,
+          7.517
+        ],
+        [
+          -5.605,
+          5.545
+        ]
+      ],
+      "holes": [],
+      "area": 288.64,
+      "game": [
+        [
+          -5148.7,
+          -5902.3
+        ]
+      ],
+      "height": 5.13,
+      "kind": "house",
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "USGS 3DEP MA_Western_1_B24 18TXN699701",
+      "MassGIS Building Structures 2907478",
+      "MassGIS orthos2023 and Massachusetts_Aerial_Imagery_2025"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.02
   }
 ]
