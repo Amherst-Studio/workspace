@@ -28,7 +28,7 @@ def build(b, lod, m, pieces):
         finish='#ebe7d9' if y==-3.15 and angle==0 else siding
         def part(a,c,z,h,d=0,e=.18,slot='clapboard',colour=finish):
             if c>a and h>z:
-                w.box(a,c,d,e,z,h,slot,colour,skip=('u' if slot=='concrete' else '')+('l' if a==0 else '')+('r' if c==length else ''))
+                w.box(a,c,d,e,z,h,slot,colour,skip=('ud' if slot=='concrete' else '')+('l' if a==0 else '')+('r' if c==length else ''))
         # Leave the drive clear between jambs, including in the far mesh.
         cursor=0
         for u,width,sill,head,kind in openings:
