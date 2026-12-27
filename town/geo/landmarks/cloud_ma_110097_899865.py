@@ -21,7 +21,7 @@ def elevation(m, lod, at, yaw, length, top, bays, color=RED, plinth=.55):
     def skin(a,b,z,h):
         if b>a and h>z:
             f.box(a,b,0,.18,z,h,'clapboard',color,skip='lrudb')
-    f.box(0,length,.01,.21,-1.14,plinth,'block',BASE)
+    f.box(0,length,0,.21,-1.14,plinth,'block',BASE,skip='lr')
     cursor = 0
     for c,w,z,h,kind in bays:
         a,b = c-w/2,c+w/2
@@ -29,7 +29,7 @@ def elevation(m, lod, at, yaw, length, top, bays, color=RED, plinth=.55):
         skin(a,b,plinth,z)
         skin(a,b,h,top)
         cursor=b
-        door=kind!='sash'
+        door=kind in ('entry','roll')
         f.box(a,b,.115,.16,z,h,'metal' if door else 'glass',IRON if door else GLASS,skip='lrudb')
         for l,r in [(a-.085,a+.045),(b-.045,b+.085)]:
             f.box(l,r,-.04,.12,z,h,'paint',GREEN,skip='bud')
@@ -41,9 +41,12 @@ def elevation(m, lod, at, yaw, length, top, bays, color=RED, plinth=.55):
                 f.box(x-.023,x+.023,.042,.117,z,h,'paint',WHITE)
             for t in [z+.027,z+.47*(h-z),h-.027]:
                 f.box(a+.085,b-.085,.034,.11,t-.027,t+.027,'paint',WHITE)
+        elif kind=='west':
+            # The planting hides the lower portion. Only the divided frame is visible.
+            for x in (a+.08,c,b-.08):
+                f.box(x-.039,x+.039,.02,.115,z,h-.095,'paint',WHITE)
+            f.box(a+.04,b-.04,.02,.115,h-.095,h,'paint',WHITE)
         elif kind=='entry':
-            if w>1.6:
-                f.box(c-.04,c+.04,-.026,.10,z,h,'paint',WHITE)
             f.box(a+.12,b-.12,.085,.12,z+.53,h-.14,'glass','#43565c',skip='b')
             f.box(a+.08,b-.08,.065,.12,z+.03,z+.23,'metal','#87918d')
             f.box(a+.045,b-.045,.01,.08,h-.095,h-.02,'metal','#7d8282')
@@ -67,10 +70,15 @@ def porch(m,lod):
                   (-13.77,.61),(-16.65,.61)],5.09,6.88,'wood','#827364')
     m.add(deck,yaw=-math.pi/2)
     def rise(x): return min(.835,-.155+(x+28.65)*.0825)
-    # Fan the pavement out below the foot, accounting for the crossfall.
-    apron=Mesh()
-    apron.extrude([(-30.48,-.56),(-30.48,-.278),(-28.65,-.155),(-28.65,-.56)],5.09,6.88,'concrete',BASE)
-    m.add(apron,yaw=-math.pi/2)
+    # The outside of the path is lower. Turn the toe along the measured contour
+    # so that the fan meets the full-width deck with no transverse step.
+    toe = [(-33,-6.88),(-32.5,-6.43),(-31.5,-5.98),(-30.48,-5.53),(-29.57,-5.09)]
+    rim = [(-28.65,-6.88),(-28.65,-5.09),*reversed(toe)]
+    edge = [(x,y,-.155+.081*(x+28.65)) for x,y in rim]
+    for a,b in zip(edge[1:],edge[2:]):
+        m.poly([edge[0],a,b],'concrete',BASE)
+    for a,b in zip(edge[1:],edge[2:]+edge[:1]):
+        m.poly([(*a[:2],-.60),(*b[:2],-.60),b,a],'concrete',BASE)
     for j in range(10):
         x=-28.65+j*1.2
         m.box(x-.055,x+.055,-6.89,-6.76,-.59,rise(x)+.96,'wood',GREEN)
@@ -78,12 +86,23 @@ def porch(m,lod):
             for k in range(1,8):
                 u=x+.15*k
                 m.box(u-.022,u+.022,-6.85,-6.8,rise(u)+.05,rise(u)+.94,'wood',GREEN)
-    for y in [-6.82,-5.19]:
-        m.tube((-28.65,y,.81),(-16.65,y,1.80),.045,n=8,slot='wood',color='#a57d64' if y<-6 else IRON)
-    if not lod:
-        for x in (-28.62,-25.65,-22.65,-19.65,-16.7):
-            z=rise(x)+.965
-            m.tube((x,-5.19,z),(x,-5.06,z-.09),.026,slot='metal',color=IRON)
+    m.tube((-28.65,-6.82,.81),(-16.65,-6.82,1.80),.045,n=8,slot='wood',color='#a57d64')
+    # Two parallel runs with closed returns, supported off the wall clear of the path.
+    def rail(a,b):
+        m.tube(a,b,.024,n=8,slot='metal',color=IRON)
+    for dz in (.43,.965):
+        rail((-28.58,-5.21,rise(-28.58)+dz),(-16.54,-5.21,.835+dz))
+    for x in (-28.58,-16.54):
+        rail((x,-5.21,rise(x)+.43),(x,-5.21,rise(x)+.965))
+    if lod:
+        for x in (-28.58,-22.55,-16.54):
+            m.box(x-.03,x+.03,-5.22,-5.06,rise(x)+.41,rise(x)+.97,'metal',IRON)
+    else:
+        for x in (-28.34,-26.55,-24.55,-22.55,-20.55,-18.55,-16.82):
+            for dz in (.43,.965):
+                z=rise(x)+dz
+                rail((x,-5.21,z),(x,-5.21,z-.08))
+                rail((x,-5.21,z-.08),(x,-5.055,z-.08))
     m.box(-13.99,-13.88,-6.83,-5.07,1.69,1.79,'wood',GREEN)
     m.box(-14.02,-13.9,-5.22,-5.09,.79,1.8,'wood',GREEN)
     for x in [-16.83,-14.04]:
@@ -116,9 +135,19 @@ def build(b,lod,m,pieces):
     elevation(s,lod,(14.26,5.4,0),math.pi,44.78,3.76,
               [(x,.87,1.5,3.04,'sash') for x in (4,11,18,20,30,36,41)])
     elevation(s,lod,(-30.52,5.4,0),-math.pi/2,10.48,3.76,
-              [(3.1,.89,1.66,3.37,'sash'),(6.8,1.75,.57,2.75,'entry'),(9.22,.92,1.66,3.37,'sash')])
-    s.extrude([(-5.08,3.76),(-5.08,4.49),(5.4,3.76)],-30.52,14.26,'clapboard',RED)
+              [(3.1,.89,1.66,3.37,'sash'),(6.8,1.75,.57,2.75,'west'),(9.22,.92,1.66,3.37,'sash')])
     def roof(y): return 4.275-.07034*y
+    # Continue the east end behind both annex pitches and across the trail-side
+    # recess. Stop just inside the roof sandwich, including at the low eave.
+    high,low = roof(-5.08)-.13,roof(5.4)-.13
+    s.poly([(14.26,-5.08,-1.14),(14.26,5.4,-1.14),(14.26,5.4,.55),
+            (14.26,-5.08,.55)],'block',BASE)
+    s.poly([(14.26,-5.08,.55),(14.26,5.4,.55),(14.26,5.4,low),
+            (14.26,-5.08,high)],'clapboard',RED)
+    s.poly([(-30.52,5.4,3.76),(-30.52,-5.08,3.76),(-30.52,-5.08,high),
+            (-30.52,5.4,low)],'clapboard',RED)
+    s.poly([(-30.52,-5.08,3.76),(14.26,-5.08,3.76),(14.26,-5.08,high),
+            (-30.52,-5.08,high)],'clapboard',RED)
     for y0,y1,drop,slot,col in [(-5.29,5.55,.155,'wood',GREEN),(-5.31,5.57,.063,'roof_membrane','#dedbd3')]:
         dz=.063 if slot=='wood' else 0
         s.extrude([(y0,roof(y0)-drop),(y1,roof(y1)-drop),(y1,roof(y1)-dz),(y0,roof(y0)-dz)],-30.7,14.35,slot,col)
@@ -130,17 +159,28 @@ def build(b,lod,m,pieces):
         ((32.1,-5.08,0),math.pi/2,9.23,2.71,[(2.5,1.12,.35,1.65,'sash'),(6,1.12,.35,1.65,'sash')]),
         ((32.1,4.15,0),math.pi,17.84,2.71,[(x,.85,1,2.23,'sash') for x in (4,9.5,14)])]:
         elevation(s,lod,at,yaw,L,H,bays,'#85504a',-1.0)
-    s.extrude([(-5.08,2.71),(-.95,4.1),(4.15,2.71)],14.26,32.1,'clapboard','#85504a')
+    s.extrude([(-5.08,2.71),(-.95,4.1),(4.15,2.71)],14.28,32.1,'clapboard','#85504a')
     s.extrude([(-5.27,2.63),(-.95,4.09),(4.32,2.6),(4.32,2.71),(-.95,4.2),(-5.27,2.78)],14.22,32.27,'roof_asphalt','#acaaa0')
     # Two distinct high return clusters on the white deck.
     for x,y,h in [(-12.2,3.68,5.22),(-10.73,.22,5.1)]:
         s.box(x-.41,x+.41,y-.5,y+.5,roof(y)-.06,h-.19,'metal_panel','#86837d')
         s.box(x-.46,x+.46,y-.55,y+.55,h-.19,h,'metal','#575c59')
     porch(s,lod)
+    # Split each surveyed rise into quarters. Fade the slight crossfall to
+    # zero at the level top tread, 10 mm below the west sill.
+    grade=[(-2.58,-.137),(-2,-.127),(-1.4,-.117),(-.8,-.104),(-.21,-.106)]
     for j in range(4):
-        s.box(-31.69+j*.315,-31.38+j*.315,-2.58,-.21,-.36,.14*(j+1),'concrete',BASE)
-    # Green skirt and the little caged lamp on the west return.
-    s.box(-30.55,-30.5,-5.06,5.38,.49,.64,'wood',GREEN)
+        x=-31.69+j*.315
+        h=[(y,g+(.56-g)*(j+1)/4) for y,g in grade]
+        for (y,z),(v,w) in zip(h,h[1:]):
+            s.poly([(x,y,z),(x+.315,y,z),(x+.315,v,w),(x,v,w)],'concrete',BASE)
+            s.poly([(x,v,-.36),(x,y,-.36),(x,y,z),(x,v,w)],'concrete',BASE)
+        for y,z in (h[0],h[-1]):
+            side=[(x,y,-.36),(x+.315,y,-.36),(x+.315,y,z),(x,y,z)]
+            s.poly(side if y< -2 else side[::-1],'concrete',BASE)
+    # Keep the skirt out of the opening and off the concrete threshold.
+    for a,b in [(-5.06,-2.36),(-.44,5.38)]:
+        s.box(-30.55,-30.5,a,b,.49,.64,'wood',GREEN)
     s.box(-30.49,14.23,-5.115,-5.07,.49,.64,'wood',GREEN)
     if not lod:
         for x,y,z in [(-30.74,-1.42,3.31),(-18.94,-5.35,3.36)]:
