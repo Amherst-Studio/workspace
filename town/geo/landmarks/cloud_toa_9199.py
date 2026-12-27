@@ -92,8 +92,11 @@ def build(b,lod,m,pieces):
         box(-6.29,-6.16,y-.064,y+.064,.51,2.89)
     box(-6.3,-6.14,-.48,2.08,2.76,2.92)
     box(-6.37,-6.15,.22,1.38,.47,.53)
-    for j in range(-1,4):
-        box(-8.02+.29*j,(-7.73+.29*j if j<3 else -6.145),-.27,1.87,-.7,.025+.165*j,'#a19e93','concrete')
+    # Seven equal rises to the sill landing. Base embedded across the downhill toe.
+    for j in range(8):
+        x = -9.18 + .29*j
+        top = .52 - (7-j)*.156
+        box(x, x+.29 if j<7 else -6.145, -.27, 1.87, -.98, top, '#a19e93', 'concrete')
     if not lod:
         for j in range(19):
             z=.25+j*.155
