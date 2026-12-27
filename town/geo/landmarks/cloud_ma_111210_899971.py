@@ -2,6 +2,7 @@
 south twin gables and registration hip. Operator exterior views 1 and 2
 https://www.knightsinn.com/us/ma/hadley/knights-inn-hadley
 show the court siding, AC, registration and fanlight. Inferred bay spacing.
+Inferred stepped red walk and ramp crossfall from review grades.
 Invented rear openings and utilities. See the ID research note for limits.
 """
 from math import pi, cos, sin
@@ -37,6 +38,10 @@ def build(b, lod, m, pieces):
         for centre, span, sill, head, kind in sorted(bays):
             a, e = centre-span/2, centre+span/2
             assert end <= a < e <= width
+            if kind in ('door','entry'):
+                # Keep the rear service threshold embedded below its +.09 grade.
+                base = -.12 if angle == pi else sill-.11
+                w.box(a-.06,e+.06,-.18,.075,base,sill-.012,'concrete','#bfbab1')
             if lod:
                 panel(end,e,-1.15,top)
                 w.box(a,e,-.03,-.01,sill,head,'glass' if kind!='door' else 'wood',
@@ -62,7 +67,6 @@ def build(b, lod, m, pieces):
             if kind in ('door','entry'):
                 w.box(e-.18,e-.08,-.02,.09,sill+.84,sill+1.1,'metal','#ad9164')
                 w.tube((e-.13,-.08,sill+.88),(e-.13,-.08,sill+1.06),.024,n=6,slot='metal',color='#a98955')
-                w.box(a-.06,e+.06,-.18,.075,sill-.11,sill-.012,'concrete','#bfbab1')
             if kind=='room':
                 w.box(centre-.49,centre+.49,-.18,.03,sill-.52,sill-.09,'metal_panel','#d6d3cc')
                 for k in range(6):
@@ -99,9 +103,19 @@ def build(b, lod, m, pieces):
     plane([(-36.23,4.87,2.73),(1.9,4.87,2.73),(1.9,7.57,3.44),(-36.23,7.57,3.44)])
     box(-36.23,1.9,4.83,4.95,2.56,2.75,'paint',WHITE)
     box(-36.25,5.85,7.46,7.66,4.97,5.13,'paint',WHITE)
+    # The operator photo shows a continuous red edge. Infer a level upper
+    # walk and a lower tread halfway to the sloping court, inside the drip line.
+    box(-36.02,1.23,5.23,6.115,-.42,.119,'concrete',RED)
+    tread = [(-36.02,-.042),(-20,-.034),(-8,-.021),(1.23,.044)]
+    for (x,z),(u,w) in zip(tread,tread[1:]):
+        h.poly([(x,4.88,z),(u,4.88,w),(u,5.23,w),(x,5.23,z)],'concrete',RED)
+        h.poly([(x,4.88,-.42),(u,4.88,-.42),(u,4.88,w),(x,4.88,z)],'concrete',RED)
+    for x,z in [tread[0],tread[-1]]:
+        end = [(x,4.88,-.42),(x,5.23,-.42),(x,5.23,z),(x,4.88,z)]
+        h.poly(end if x>0 else end[::-1],'concrete',RED)
     for i in range(10):
         x=-35.9+i*4.04
-        box(x-.055,x+.055,5,5.11,-.2,2.8,'paint',WHITE)
+        box(x-.055,x+.055,5,5.11,-.37,2.8,'paint',WHITE)
     # Court bays and east return
     rooms=[]
     for k in range(9):
@@ -142,13 +156,31 @@ def build(b, lod, m, pieces):
     box(-1.75,.95,-21.73,-21.65,2.82,3.16,'paint','#343148')
     sign(h,'REGISTRATION',-.4,-21.74,2.89,.194,0,.018,'paint',WHITE,lod=lod)
     box(-.47,1.26,-21.47,-19.25,-.35,.16,'concrete',RED)
-    h.extrude([(-19.25,-.3),(-15.2,-.3),(-15.2,.01),(-19.25,.16)],-.47,1.24,'concrete',RED)
+    # Ease from the flat registration landing to three measured toe levels.
+    # Short ruled strips distribute the change in crossfall along the run.
+    toe = [(-.47,-.042),(.4,-.013),(1.24,.023)]
+    def ramp_point(i,t):
+        x,z = toe[i]
+        return (x,-19.25+4.05*t,.16+(z-.16)*t)
+    for k in range(8):
+        for i in (0,1):
+            a,b0 = ramp_point(i,k/8),ramp_point(i+1,k/8)
+            c,d = ramp_point(i+1,(k+1)/8),ramp_point(i,(k+1)/8)
+            h.poly([a,b0,c],'concrete',RED)
+            h.poly([a,c,d],'concrete',RED)
+    for i in (0,2):
+        x,z = toe[i]
+        end = [(x,-19.25,-.3),(x,-15.2,-.3),ramp_point(i,1),ramp_point(i,0)]
+        h.poly(end if i else end[::-1],'concrete',RED)
+    for i in (0,1):
+        h.poly([(toe[i+1][0],-15.2,-.3),(toe[i][0],-15.2,-.3),
+                ramp_point(i,1),ramp_point(i+1,1)],'concrete',RED)
     if not lod:
         for k in range(45):
             y=-21.42+k*.14
-            z=.16-max(0,y+19.25)*.037
+            z=.16-max(0,y+19.25)*.05
             box(-.47,-.425,y-.022,y+.022,z,z+.93,'paint',WHITE)
-        for a,y,z in [(-21.46,-19.25,.16),(-19.25,-15.19,.01)]:
+        for a,y,z in [(-21.46,-19.25,.16),(-19.25,-15.2,-.042)]:
             bar((-.45,a,1.09),(-.45,y,z+.93),.045)
         box(1.46,1.78,-21.78,-21.55,1.7,2.36,'metal','#534234')
         box(1.5,1.74,-21.8,-21.77,1.8,2.28,'lit_glass','#f7d79c')
