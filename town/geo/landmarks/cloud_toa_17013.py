@@ -114,5 +114,5 @@ def build(b, lod, m, pieces):
         for x,y in [(-9.98,7.84),(-5.35,-7.7)]:
             house.tube((x,y,-.27),(x,y,6.53),.053,n=8,slot='metal',color=cream)
     for j in range(4):
-        B(9.22+.31*j,9.53+.31*j,-4.66,-2.6,-.56,.405-.165*j,'wood',pine)
+        B(9.22+.31*j,9.53+.31*j,-4.66,-2.6,-.56,.397-.173*j,'wood',pine)
     m.add(house,yaw=math.radians(-29.2))
