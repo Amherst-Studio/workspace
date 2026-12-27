@@ -276,5 +276,26 @@
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0?objectIds=5090768",
       "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"
     ]
+  },
+  {
+    "id": "na312-067",
+    "index": 17477,
+    "anchor": [
+      -4027.5,
+      -6227.1
+    ],
+    "record": null,
+    "roof": null,
+    "status": "review",
+    "reason": "Tree canopy above connected farm roofs. Full scan match 0.71. Steep west grade and extent of rear aisle need review.",
+    "scanYear": 2024,
+    "match": 0.71,
+    "offsetM": -0.07,
+    "sources": [
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "18TXN699701",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0?objectIds=4282294",
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"
+    ]
   }
 ]
