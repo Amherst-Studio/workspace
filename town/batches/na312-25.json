@@ -153,5 +153,112 @@
     "scanYear": 2024,
     "match": null,
     "offsetM": null
+  },
+  {
+    "id": "na312-201",
+    "index": 14606,
+    "anchor": [
+      -7413.4,
+      -6223.2
+    ],
+    "record": {
+      "id": "na312-201",
+      "town": "whately",
+      "origin": [
+        -7414.365,
+        -6220.149
+      ],
+      "ring": [
+        [
+          -6.6,
+          8.55
+        ],
+        [
+          -7.3,
+          6.65
+        ],
+        [
+          -14.9,
+          9.65
+        ],
+        [
+          -17.7,
+          2.35
+        ],
+        [
+          -8.1,
+          -1.45
+        ],
+        [
+          -7.8,
+          -0.55
+        ],
+        [
+          -3.6,
+          -2.15
+        ],
+        [
+          -2.9,
+          -0.25
+        ],
+        [
+          3.1,
+          -2.55
+        ],
+        [
+          2.0,
+          -5.35
+        ],
+        [
+          13.0,
+          -9.65
+        ],
+        [
+          17.7,
+          2.35
+        ],
+        [
+          6.6,
+          6.65
+        ],
+        [
+          5.1,
+          2.75
+        ]
+      ],
+      "holes": [],
+      "area": 313.37,
+      "height": 7.39,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 9,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7413.4,
+          -6223.2
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "Aerial and scan show a transverse east roof beside a lower offset link and west gable. South drive. State overlap 98.1%. LOOKS UNPROVEN. Facades inferred.",
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.16
   }
 ]
