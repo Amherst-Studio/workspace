@@ -1,0 +1,650 @@
+[
+  {
+    "id": "na312-144",
+    "index": 26077,
+    "anchor": [
+      -5285.7,
+      -7281.6
+    ],
+    "status": "modeled",
+    "reason": "Dairy barn with twin ventilators and an east solar array. Measured steep central pitches and both shallow skirts. The west roof projects past the wall as an open shelter.",
+    "record": {
+      "id": "na312-144",
+      "town": "sunderland",
+      "origin": [
+        -5285.99,
+        -7280.69
+      ],
+      "ring": [
+        [
+          -2.4044,
+          18.5108
+        ],
+        [
+          -12.3287,
+          -14.0086
+        ],
+        [
+          2.4006,
+          -18.5037
+        ],
+        [
+          12.3249,
+          14.0157
+        ]
+      ],
+      "holes": [],
+      "area": 523.6,
+      "height": 8.15,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5285.7,
+          -7281.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.thomasfarmstand.com/",
+      "https://www.thomasfarmstand.com/about-us"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.12
+  },
+  {
+    "id": "na312-149",
+    "index": 18127,
+    "anchor": [
+      -5495.2,
+      -7230.9
+    ],
+    "status": "modeled",
+    "reason": "Field barn at the west end of the farmyard. The eastern track, separate smaller roof and steep uninterrupted ridge distinguish this building. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-149",
+      "town": "sunderland",
+      "origin": [
+        -5493.62,
+        -7230.44
+      ],
+      "ring": [
+        [
+          -16.9105,
+          -1.2562
+        ],
+        [
+          14.9397,
+          -8.2156
+        ],
+        [
+          16.9102,
+          1.2617
+        ],
+        [
+          -14.94,
+          8.2211
+        ]
+      ],
+      "holes": [],
+      "area": 315.57,
+      "height": 8.29,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5495.2,
+          -7230.9
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.1
+  },
+  {
+    "id": "na312-152",
+    "index": 18107,
+    "anchor": [
+      -5433.9,
+      -7315.5
+    ],
+    "status": "modeled",
+    "reason": "Southeast apartment row. Fitted a 9.71 m central ridge and 9.35\u20139.36 m hip wings. Northern parking faces the long projection. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-152",
+      "town": "sunderland",
+      "origin": [
+        -5434.51,
+        -7313.53
+      ],
+      "ring": [
+        [
+          -41.1162,
+          3.5893
+        ],
+        [
+          38.783,
+          -13.9424
+        ],
+        [
+          41.1084,
+          -3.3445
+        ],
+        [
+          24.7965,
+          0.2347
+        ],
+        [
+          25.1394,
+          1.7975
+        ],
+        [
+          -22.5266,
+          12.2565
+        ],
+        [
+          -22.9231,
+          10.4495
+        ],
+        [
+          -38.8443,
+          13.943
+        ]
+      ],
+      "holes": [],
+      "area": 961.54,
+      "height": 9.71,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5433.9,
+          -7315.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.apartments.com/sugarloaf-estates-sunderland-ma/phep4qv/"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.06
+  },
+  {
+    "id": "na312-163",
+    "index": 18055,
+    "anchor": [
+      -5415.7,
+      -7468.5
+    ],
+    "status": "modeled",
+    "reason": "East lawn apartment block. The central ridge reaches 9.40 m while the two hipped ends reach 9.05 and 9.03 m.",
+    "record": {
+      "id": "na312-163",
+      "town": "sunderland",
+      "origin": [
+        -5415.95,
+        -7466.78
+      ],
+      "ring": [
+        [
+          -40.964,
+          3.6591
+        ],
+        [
+          38.5894,
+          -14.0471
+        ],
+        [
+          40.9683,
+          -3.3586
+        ],
+        [
+          24.8136,
+          0.237
+        ],
+        [
+          25.1178,
+          1.6035
+        ],
+        [
+          -22.3702,
+          12.1729
+        ],
+        [
+          -22.7396,
+          10.5135
+        ],
+        [
+          -38.6502,
+          14.0547
+        ]
+      ],
+      "holes": [],
+      "area": 955.65,
+      "height": 9.4,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5415.7,
+          -7468.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.apartments.com/sugarloaf-estates-sunderland-ma/phep4qv/"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.06
+  },
+  {
+    "id": "na312-164",
+    "index": 18137,
+    "anchor": [
+      -5569.0,
+      -7346.3
+    ],
+    "status": "modeled",
+    "reason": "Southwest apartment block by the open fields. The scan places the center ridge at 9.31 m and west hip at 8.94 m. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-164",
+      "town": "sunderland",
+      "origin": [
+        -5569.04,
+        -7344.49
+      ],
+      "ring": [
+        [
+          -40.8954,
+          2.5652
+        ],
+        [
+          38.8304,
+          -13.0986
+        ],
+        [
+          40.8894,
+          -2.619
+        ],
+        [
+          24.9442,
+          0.5138
+        ],
+        [
+          25.2526,
+          2.0838
+        ],
+        [
+          -22.4357,
+          11.4531
+        ],
+        [
+          -22.7345,
+          9.9322
+        ],
+        [
+          -38.8268,
+          13.0939
+        ]
+      ],
+      "holes": [],
+      "area": 946.33,
+      "height": 9.31,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5569.0,
+          -7346.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.apartments.com/sugarloaf-estates-sunderland-ma/phep4qv/"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.05
+  },
+  {
+    "id": "na312-167",
+    "index": 18124,
+    "anchor": [
+      -5535.6,
+      -7451.5
+    ],
+    "status": "modeled",
+    "reason": "Poolside west apartment block. The center crest reaches 9.44 m. The low east addition has its own hipped roof below the 9.11 m brick wing.",
+    "record": {
+      "id": "na312-167",
+      "town": "sunderland",
+      "origin": [
+        -5534.11,
+        -7451.31
+      ],
+      "ring": [
+        [
+          -44.0702,
+          3.6629
+        ],
+        [
+          -28.2488,
+          0.1815
+        ],
+        [
+          -28.6141,
+          -1.4788
+        ],
+        [
+          18.9481,
+          -11.9446
+        ],
+        [
+          19.3134,
+          -10.2843
+        ],
+        [
+          35.0372,
+          -13.7443
+        ],
+        [
+          35.2844,
+          -12.6211
+        ],
+        [
+          42.0231,
+          -14.104
+        ],
+        [
+          44.0755,
+          -4.7771
+        ],
+        [
+          -41.7708,
+          14.1129
+        ]
+      ],
+      "holes": [],
+      "area": 1015.38,
+      "height": 9.44,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5535.6,
+          -7451.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.apartments.com/sugarloaf-estates-sunderland-ma/phep4qv/"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.05
+  },
+  {
+    "id": "na312-168",
+    "index": 18144,
+    "anchor": [
+      -5524.6,
+      -7492.6
+    ],
+    "status": "modeled",
+    "reason": "West courtyard row with projection facing north. Central ridge 9.34 m, west hip 8.97 m. Tree crowns along the north and west margins account for most of the mismatch.",
+    "record": {
+      "id": "na312-168",
+      "town": "sunderland",
+      "origin": [
+        -5525.14,
+        -7490.69
+      ],
+      "ring": [
+        [
+          -40.6888,
+          3.2978
+        ],
+        [
+          38.3658,
+          -13.883
+        ],
+        [
+          40.687,
+          -3.2023
+        ],
+        [
+          24.6611,
+          0.2806
+        ],
+        [
+          24.969,
+          1.6975
+        ],
+        [
+          -22.3758,
+          11.9868
+        ],
+        [
+          -22.7049,
+          10.4722
+        ],
+        [
+          -38.3888,
+          13.8807
+        ]
+      ],
+      "holes": [],
+      "area": 952.88,
+      "height": 9.34,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5524.6,
+          -7492.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.apartments.com/sugarloaf-estates-sunderland-ma/phep4qv/"
+    ],
+    "scanYear": 2024,
+    "match": 0.9,
+    "offsetM": -0.07
+  },
+  {
+    "id": "na312-169",
+    "index": 18113,
+    "anchor": [
+      -5504.7,
+      -7559.0
+    ],
+    "status": "modeled",
+    "reason": "Northwest boundary row. The center ridge is 9.34 m and shifts toward south parking between the 8.94 and 8.96 m hips. Tree crowns at both ends reduce agreement. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-169",
+      "town": "sunderland",
+      "origin": [
+        -5504.89,
+        -7558.05
+      ],
+      "ring": [
+        [
+          -40.6421,
+          3.516
+        ],
+        [
+          -24.6359,
+          -0.0564
+        ],
+        [
+          -24.9954,
+          -1.6668
+        ],
+        [
+          22.0472,
+          -12.1663
+        ],
+        [
+          22.4393,
+          -10.4095
+        ],
+        [
+          38.3479,
+          -13.9602
+        ],
+        [
+          40.646,
+          -3.6635
+        ],
+        [
+          -38.3113,
+          13.9591
+        ]
+      ],
+      "holes": [],
+      "area": 942.72,
+      "height": 9.34,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5504.7,
+          -7559.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.apartments.com/sugarloaf-estates-sunderland-ma/phep4qv/"
+    ],
+    "scanYear": 2024,
+    "match": 0.92,
+    "offsetM": -0.04
+  }
+]
