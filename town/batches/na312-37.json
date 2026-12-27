@@ -1,5 +1,215 @@
 [
   {
+    "id": "na312-275",
+    "index": 15032,
+    "anchor": [
+      -9569.6,
+      -4851.4
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. No verified local 2024 ortho. MassGIS 106920_909859 and 2024 lidar agree.",
+    "record": {
+      "id": "na312-275",
+      "town": "whately",
+      "origin": [
+        -9571.941,
+        -4851.199
+      ],
+      "ring": [
+        [
+          -4.82,
+          9.46
+        ],
+        [
+          -4.81,
+          9.67
+        ],
+        [
+          -4.77,
+          10.37
+        ],
+        [
+          -4.77,
+          11.08
+        ],
+        [
+          -4.82,
+          11.79
+        ],
+        [
+          -4.9,
+          12.49
+        ],
+        [
+          -5.02,
+          13.19
+        ],
+        [
+          -5.18,
+          13.87
+        ],
+        [
+          -5.38,
+          14.55
+        ],
+        [
+          -5.62,
+          15.22
+        ],
+        [
+          -5.9,
+          15.87
+        ],
+        [
+          -6.21,
+          16.5
+        ],
+        [
+          -6.56,
+          17.12
+        ],
+        [
+          -6.94,
+          17.71
+        ],
+        [
+          -7.35,
+          18.29
+        ],
+        [
+          -7.8,
+          18.84
+        ],
+        [
+          -8.28,
+          19.36
+        ],
+        [
+          -8.78,
+          19.85
+        ],
+        [
+          -9.31,
+          20.32
+        ],
+        [
+          -9.87,
+          20.75
+        ],
+        [
+          -12.47,
+          20.85
+        ],
+        [
+          -14.41,
+          20.04
+        ],
+        [
+          -16.43,
+          18.92
+        ],
+        [
+          -17.13,
+          15.78
+        ],
+        [
+          -16.12,
+          11.57
+        ],
+        [
+          -13.79,
+          8.15
+        ],
+        [
+          -11.95,
+          6.36
+        ],
+        [
+          -7.31,
+          3.81
+        ],
+        [
+          -8.84,
+          1.62
+        ],
+        [
+          2.6,
+          -6.39
+        ],
+        [
+          2.74,
+          -14.47
+        ],
+        [
+          1.6,
+          -14.52
+        ],
+        [
+          1.58,
+          -23.74
+        ],
+        [
+          10.45,
+          -23.87
+        ],
+        [
+          10.58,
+          -10.47
+        ],
+        [
+          9.2,
+          -10.46
+        ],
+        [
+          9.22,
+          -8.49
+        ],
+        [
+          15.08,
+          0.05
+        ],
+        [
+          -1.91,
+          11.56
+        ],
+        [
+          -3.97,
+          8.77
+        ]
+      ],
+      "holes": [],
+      "area": 528.56,
+      "height": 8.57,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 32,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9569.6,
+          -4851.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM694699.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": 0.01
+  },
+  {
     "id": "na312-279",
     "index": 15040,
     "anchor": [
