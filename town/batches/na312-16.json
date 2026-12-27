@@ -134,5 +134,73 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.06
+  },
+  {
+    "id": "na312-139",
+    "index": 14518,
+    "anchor": [
+      -6978.6,
+      -5097.5
+    ],
+    "status": "modeled",
+    "reason": "Weathered silver shed. E end near road, W end by tree line. Both N and S roof planes have uneven sheet tones and a clear ridge seam. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-139",
+      "town": "whately",
+      "origin": [
+        -6980.281,
+        -5096.967
+      ],
+      "ring": [
+        [
+          21.56,
+          5.379
+        ],
+        [
+          -21.752,
+          4.543
+        ],
+        [
+          -21.56,
+          -5.379
+        ],
+        [
+          21.752,
+          -4.543
+        ]
+      ],
+      "holes": [],
+      "area": 429.87,
+      "height": 8.16,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "outbuilding",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6978.6,
+          -5097.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/3161593",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM696699.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.09
   }
 ]
