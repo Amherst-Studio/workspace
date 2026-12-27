@@ -115,8 +115,12 @@ def build(b, lod, m, pieces):
     a.box(-1.14, 6.54, 3.53, 3.72, 5.01, 5.1, 'wood', pale)
     # Arcaded portico with an open central flight.
     a.box(13.05, 15.42, -2.52, 1.16, -.49, .55, 'stone', base)
-    for j in range(4):
-        a.box(15.42+j*.31, 15.73+j*.31, -1.64, .28, -.46, .405-.15*j, 'stone', '#a09684')
+    # The approach at the toe is 36.2 cm below datum on the centreline.
+    tread = (16.66 - 15.42) / 5
+    rise = (.55 + .362) / 6
+    for j in range(5):
+        a.box(15.42+j*tread, 15.42+(j+1)*tread, -1.64, .28,
+              -.58, .55-(j+1)*rise, 'stone', '#a09684')
     hip(13, 15.67, -2.76, 1.4, 13.89, -1.55, .19, 3.61, 3.99, '#666365')
     for y in (-2.35, -1.7, .34, .99):
         a.box(15.13, 15.27, y-.072, y+.072, .54, 3.5, 'wood', pale)
