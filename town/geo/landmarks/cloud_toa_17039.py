@@ -20,9 +20,15 @@ def build(b, lod, m, pieces):
         e = z - half*pitch
         g.extrude([(e0, z0) for e0, z0 in [(-half,e),(0,z),(half,e),
                    (half,e-.15),(0,z-.15),(-half,e-.15)]], y,end,'roof_seam',tin)
-        for a in (y+.17,end-.16):
-            g.extrude([(-half+.21,e-.25),(half-.21,e-.25),(0,z-.12)],
-                      a,a+.05,'wall_shingle',wood)
+        # Return the ends through the wall planes, including the inset
+        # shoulder at the north end of the middle run. Overlap the roof
+        # underside by 10 mm along the entire rake.
+        span = half - .21
+        shoulder = e + .21*pitch - .14
+        profile = [(-span,e-.25),(span,e-.25),(span,shoulder),
+                   (0,z-.14),(-span,shoulder)]
+        for a,b in ((y+.17,y+.43),(end-.62,end-.11)):
+            g.extrude(profile,a,b,'wall_shingle',wood)
         for a in (-half,half):
             g.box(y+.03,end-.03,a-.04,a+.04,e-.22,e-.05,'wood',trim)
         if not lod:
@@ -81,12 +87,12 @@ def build(b, lod, m, pieces):
     gable(-.3,-2.79,5.29,3.84,8.98,.69)
     gable(-1.03,5.02,12.82,3.12,7.6,.66)
     gable(-5.3,-5.28,-1.73,2.92,9.03,.65,True)
-    elevation(-3.9,12.53,-90,7.46,5.56,.57,[(1,.74,rear),(2.48,.96,entry),(6.49,.71,rear)],'#937962')
-    elevation(-3.91,5.07,-90,7.74,6.24,.78,[(.78,.57,[(1.5,1.06)]),(2.43,1.49,pair),(4.99,1.48,[(1.24,1.61),(4.41,1.17)]),(6.95,.64,pair)])
+    elevation(-3.9,12.53,-90,7.46,5.59,.57,[(1,.74,rear),(2.48,.96,entry),(6.49,.71,rear)],'#937962')
+    elevation(-3.91,5.07,-90,7.74,6.36,.78,[(.78,.57,[(1.5,1.06)]),(2.43,1.49,pair),(4.99,1.48,[(1.24,1.61),(4.41,1.17)]),(6.95,.64,pair)])
     elevation(-3.89,-2.67,-90,10.21,6.96,1.02,[(6.33,.49,[(2,.91)]),(8.61,.91,two)])
-    elevation(-5.03,-2.67,-90,5.26,7.04,.86,[(2.63,.92,two)])
+    elevation(-5.03,-2.67,-90,5.26,7.19,.86,[(2.63,.92,two)])
     for y,x,yaw in [(-7.93,-5.03,0),(-2.67,-3.89,180)]:
-        elevation(x,y,yaw,1.14,6.95,.86,[(.56,.78,two)])
+        elevation(x,y,yaw,1.14,7.2,.86,[(.56,.78,two)])
     elevation(-3.89,-12.88,0,8.41,6.96,1.02,[(1.63,.9,two),(4.3,1,two),(6.91,.9,two)])
     elevation(4.52,-12.88,90,10.21,6.96,1,[(1.73,.96,two),(7.66,.93,two)])
     elevation(5.38,-6.24,90,1.89,5.93,1,[(.95,1.32,pair)])
@@ -95,10 +101,10 @@ def build(b, lod, m, pieces):
         if a>b1:q.reverse()
         h.poly([(u,v,z) for (u,v),z in zip(q+q[::-1],[-1.49,-1.49,5.95,5.95])],'wall_shingle',wood)
     box(4.4,5.49,-6.62,-3.84,5.91,6.11,'roof_seam',tin)
-    elevation(3.28,-2.67,90,7.4,6.24,.83,[(1.4,.95,pair),(3.9,1.31,pair),(6.1,.8,pair)])
-    elevation(1.83,4.72,90,7.8,5.56,.5,[(1.6,.8,rear),(4,.87,rear),(6.34,.9,rear)])
-    elevation(1.83,12.53,180,5.73,5.56,.45,[(1.4,.83,rear),(4,.9,rear)])
-    for x,y,w,z in [(4.52,-2.67,1.24,6.96),(3.28,4.72,1.45,6.23)]:
+    elevation(3.28,-2.67,90,7.39,6.38,.83,[(1.4,.95,pair),(3.9,1.31,pair),(6.1,.8,pair)])
+    elevation(1.83,4.72,90,7.81,5.59,.5,[(1.6,.8,rear),(4,.87,rear),(6.34,.9,rear)])
+    elevation(1.83,12.53,180,5.73,5.59,.45,[(1.4,.83,rear),(4,.9,rear)])
+    for x,y,w,z in [(4.52,-2.67,1.24,6.96),(3.28,4.72,1.45,6.38)]:
         elevation(x,y,180,w,z,.89,[])
     # Exposed shoulders between the successive roof runs.
     for x1,x2,y,bottom,top in [(-3.9,4.51,-2.68,5.86,6.96),(-3.9,3.28,4.74,5.15,6.26)]:
@@ -127,10 +133,24 @@ def build(b, lod, m, pieces):
         box(x-.061,x+.061,6.43,6.54,-1.48,-.88,'wood',trim)
     for j in range(10):
         box(-5.28,-3.98,9.07-.29*j,9.36-.29*j,.385-.152*j,.468-.152*j,'wood','#a48e74')
-    # Level concrete foot, feathered to the crossfall outside the walking line.
-    box(-5.32,-3.96,5.66,6.46,-1.42,-1.057,'concrete','#958e84')
-    h.poly([(-5.32,4.59,-1.19),(-3.96,4.59,-1.06),(-3.96,5.66,-1.057)],'concrete','#958e84')
-    h.poly([(-5.32,4.59,-1.19),(-3.96,5.66,-1.057),(-5.32,5.66,-1.057)],'concrete','#958e84')
+    # Level at the bottom riser, blending into the crossfall toward
+    # the drive. Close the perimeter below the lowest surveyed corner.
+    xs = (-5.32, -4.66, -3.96)
+    rows = [[(x,y,z) for x,z in zip(xs,heights)] for y,heights in (
+        (4.59, (-1.030,-.965,-.895)),
+        (5.66, (-1.054,-1.038,-.995)),
+        (6.46, (-1.057,-1.057,-1.057)))]
+    def concrete(vertices):
+        h.poly(vertices,'concrete','#958e84')
+    for front,back in zip(rows,rows[1:]):
+        for j in range(2):
+            concrete([front[j],front[j+1],back[j+1]])
+            concrete([front[j],back[j+1],back[j]])
+    rim = rows[0]+[rows[1][2]]+rows[2][::-1]+[rows[1][0]]
+    foot = [(x,y,-1.42) for x,y,z in rim]
+    for j in range(len(rim)):
+        concrete([foot[j-1],foot[j],rim[j],rim[j-1]])
+    concrete([foot[j] for j in (6,4,2,0)])
     if not lod:
         box(-4.16,-3.92,8.96,9.12,2.32,2.64,'metal',trim)
         box(-4.19,-4.15,8.99,9.09,2.37,2.55,'lit_glass','#f4dda1')
