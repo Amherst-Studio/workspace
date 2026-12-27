@@ -1,5 +1,88 @@
 [
   {
+    "id": "na312-255",
+    "index": 14875,
+    "anchor": [
+      -8846.1,
+      -6168.0
+    ],
+    "record": {
+      "id": "na312-255",
+      "town": "whately",
+      "origin": [
+        -8846.4,
+        -6167.85
+      ],
+      "ring": [
+        [
+          17.1,
+          6.35
+        ],
+        [
+          13.5,
+          6.05
+        ],
+        [
+          13.4,
+          7.25
+        ],
+        [
+          -17.4,
+          4.45
+        ],
+        [
+          -16.3,
+          -7.25
+        ],
+        [
+          14.2,
+          -4.45
+        ],
+        [
+          13.6,
+          2.05
+        ],
+        [
+          17.4,
+          2.45
+        ]
+      ],
+      "holes": [],
+      "area": 375.18,
+      "height": 6.16,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": "Whately Public Works",
+      "kind": "house",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8846.1,
+          -6168.0
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "MassGIS 4532047, spring lidar and bracketing aerials agree. LOOKS UNPROVEN. Yard-facing vehicle bays inferred from pavement and truck access.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.05
+  },
+  {
     "id": "na312-262",
     "index": 14916,
     "anchor": [
