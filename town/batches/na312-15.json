@@ -532,6 +532,187 @@
     "offsetM": -0.06
   },
   {
+    "id": "na312-111",
+    "index": 17506,
+    "anchor": [
+      -4102.8,
+      -7120.7
+    ],
+    "status": "modeled",
+    "reason": "Cliffside, woodline row. Four alternating ridges 8.87\u20138.93 m. Pale roof and four entry projections to the southeast. Gallery evidence applies to the complex only. Parking facade borrows red brick, white sash pairs and blue entrances. Rear windows and both brick gables with vents are inferred. Bay spacing, lights, drainage, thresholds and door counts invented. No individual elevation verified. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-111",
+      "town": "sunderland",
+      "origin": [
+        -4103.35,
+        -7121.3
+      ],
+      "ring": [
+        [
+          32.35,
+          19.9
+        ],
+        [
+          33.65,
+          18.3
+        ],
+        [
+          37.25,
+          21.1
+        ],
+        [
+          35.95,
+          22.6
+        ],
+        [
+          43.45,
+          28.7
+        ],
+        [
+          36.25,
+          37.6
+        ],
+        [
+          15.05,
+          20.5
+        ],
+        [
+          16.25,
+          19.0
+        ],
+        [
+          -2.25,
+          4.1
+        ],
+        [
+          -3.65,
+          5.9
+        ],
+        [
+          -24.65,
+          -11.1
+        ],
+        [
+          -23.45,
+          -12.6
+        ],
+        [
+          -43.45,
+          -28.7
+        ],
+        [
+          -36.25,
+          -37.6
+        ],
+        [
+          -25.55,
+          -29.1
+        ],
+        [
+          -24.25,
+          -30.7
+        ],
+        [
+          -20.95,
+          -28.0
+        ],
+        [
+          -22.25,
+          -26.4
+        ],
+        [
+          -15.95,
+          -21.3
+        ],
+        [
+          -17.05,
+          -20.0
+        ],
+        [
+          -7.05,
+          -11.9
+        ],
+        [
+          -5.85,
+          -13.4
+        ],
+        [
+          -2.35,
+          -10.6
+        ],
+        [
+          -3.55,
+          -9.1
+        ],
+        [
+          3.05,
+          -3.7
+        ],
+        [
+          4.25,
+          -5.3
+        ],
+        [
+          13.65,
+          2.3
+        ],
+        [
+          14.75,
+          1.0
+        ],
+        [
+          18.55,
+          4.1
+        ],
+        [
+          17.25,
+          5.7
+        ],
+        [
+          23.35,
+          10.6
+        ],
+        [
+          22.35,
+          11.9
+        ]
+      ],
+      "holes": [],
+      "area": 1225.85,
+      "height": 8.83,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4102.8,
+          -7120.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://cliffsideapts.com/gallery/",
+      "https://livingatlas.arcgis.com/wayback/#active=16453"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.07
+  },
+  {
     "id": "na312-120",
     "index": 17621,
     "anchor": [
