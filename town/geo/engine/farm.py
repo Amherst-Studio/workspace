@@ -1,4 +1,4 @@
-"""Hadley's farm buildings and long sheds: which record is one, and of which kind.   ./run.sh py engine/farm.py [--ids kind]
+"""Farm buildings and long sheds: which record is one, and of which kind.   ./run.sh py engine/farm.py [--ids kind]
 
 The records call most of them 'house', and give them the style and year of the house on the same lot. Their measured
 shape tells them apart: outline, ridge and eaves of the laser scans (records/hadley-heights.json, records/roofs.json).
@@ -29,7 +29,8 @@ def data():
     global _data
     if _data is None:
         j = lambda n: json.load(open(f'{G}/records/{n}'))
-        recs = [r for r in j('buildings.json') if r['town'] == 'hadley']
+        records = j('buildings.json')
+        recs = [r for r in records if r['town'] == 'hadley']
         own = {f[:-4] for f in os.listdir(G + '/out/landmarks') if f.endswith('.npz')}
         skip = j('hadley-heights-skip.json')
         own |= set(skip['protected']) | set(skip['own_model'])
@@ -43,6 +44,7 @@ def data():
             x, y = Polygon(r['ring']).centroid.coords[0]
             _data['at'][r['id']] = (r['origin'][0] + x, y - r['origin'][1])
         _data['all'] = {r['id']: kind(r) for r in recs}
+        _data['amherst'] = amherst(records, own, _data['F'])
     return _data
 
 
@@ -90,8 +92,68 @@ def clear(rec):
         and (h.get('ridge') or 3) >= 2.4
 
 
+def amherst(records, own, roofs):
+    """Classify only unstyled agricultural structures in the measured Amherst stock.
+
+    Keep colours and building groups separate from Hadley. Mixed businesses,
+    houses on farms and plots merely beside a field do not qualify. FARMS.md
+    lists the aerial checks for the parallel rows of ribbed structures.
+    """
+    kinds, at, tunnels = {}, {}, {}
+    for rec in records:
+        key = rec['id']
+        if (rec['town'] != 'amherst' or rec.get('protected') or key in own or rec['kind'] != 'large'
+                or not (rec.get('use') or '').startswith('Agricultural/Horticultural Land')
+                or any(rec.get(k) for k in ('name', 'style', 'stories', 'decks', 'stairs', 'porches', 'holes'))
+                or len(rec['ring']) != 4 or rec['street'] < 10):
+            continue
+        s = shape(rec)
+        L, W = s['L'], s['W']
+        if s['fill'] < .995 or L < 18:
+            continue
+        at[key] = (s['x'], s['y'])
+        f = roofs.get(key)
+        if not f:
+            if rec.get('height') is None and 7 <= W <= 10 and 25 <= L <= 65 and L / W >= 2.8:
+                tunnels[key] = s
+            continue
+        if (f.get('kind') != 'gable' or len(f.get('parts') or []) != 1 or f.get('confidence', 0) < .9
+                or f.get('chimney') or f.get('dormers') or L / W < 1.7):
+            continue
+        eave, ridge = f['eave'], f['ridge']
+        if 4 <= eave <= 6.5 and 7 <= ridge <= 10.5 and ridge - eave >= 2.5:
+            if 8.5 <= W <= 12 and L / W >= 2.3:
+                kinds[key] = 'tobacco'
+            elif 9 <= W <= 16:
+                kinds[key] = 'barn' if W < 14 else 'hall'
+
+    # Parallel, similarly sized arches with a separate aisle, side by side.
+    # The two ends of each candidate row must be nearly aligned.
+    for key, a in tunnels.items():
+        for other, b in tunnels.items():
+            turn = (b['th'] - a['th'] + 90) % 180 - 90
+            if other == key or abs(a['L'] - b['L']) > 4 or abs(turn) > 4:
+                continue
+            th = math.radians(a['th'] + turn / 2)
+            u, v = math.cos(th), math.sin(th)
+            dx, dy = b['x'] - a['x'], b['y'] - a['y']
+            aisle = abs(dx * v - dy * u) - (a['W'] + b['W']) / 2
+            if 1 <= aisle <= 8 and abs(dx * u + dy * v) <= 6:
+                kinds[key] = 'greenhouse'
+                break
+    return dict(all=kinds, at=at, matched={r['id']: r for r in records if r['id'] in kinds})
+
+
+def district(rec):
+    D = data()
+    return D['amherst'] if rec['town'] == 'amherst' else D
+
+
 def kind(rec):
     """One of the kinds above, or None."""
+    if rec['town'] == 'amherst':
+        A = district(rec)
+        return A['all'][rec['id']] if A['matched'].get(rec['id']) == rec else None
     if rec['town'] != 'hadley':
         return None
     D = data()
@@ -178,7 +240,9 @@ if __name__ == '__main__':
     recs = json.load(open(G + '/records/buildings.json'))
     K = {r['id']: kind(r) for r in recs}
     long = {r['id'] for r in recs if data() and usable(r) and r['area'] > 200 and shape(r)['L'] > 25}
-    if '--ids' in sys.argv:
+    if '--amherst' in sys.argv:
+        print(*sorted(data()['amherst']['all']))
+    elif '--ids' in sys.argv:
         print(*[i for i, k in K.items() if k == sys.argv[-1]])
     else:
         print('farm buildings', dict(collections.Counter(k for k in K.values() if k).most_common()))

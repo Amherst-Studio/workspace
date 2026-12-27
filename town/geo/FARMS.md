@@ -1,4 +1,4 @@
-# Hadley's farm buildings
+# Farm buildings in Amherst and Hadley
 
 Barns, tobacco sheds, greenhouses, halls and storage rows without a model of their own. The town's records call most of them "house" and give them the style and year of the house on the same lot, so the house kit drew them as barracks with rows of windows.
 
@@ -8,7 +8,31 @@ Barns, tobacco sheds, greenhouses, halls and storage rows without a model of the
 | `engine/farmbuild.py` | Draws each kind, near and far. |
 | `engine/compile.py` | Asks `farm.kind()` first. Every other record takes the house route as before. |
 
-Only Hadley is sorted. Amherst, protected records and buildings with a model of their own are never touched. `pack.py` needed no change.
+Protected records and buildings with a model of their own keep priority. The original Hadley survey is described below the Amherst section.
+
+## Amherst agricultural buildings
+
+The Amherst pass checks the whole building inventory. It requires the agricultural or horticultural land designation and an unstyled large structure with a nearly rectangular, four-corner survey. Named buildings, homes, stairs, porches, decks, holes, protected records, authored models and sites less than 10 m from the street are excluded. Amherst gets its own groups and colours so the Hadley generator keeps its earlier choices.
+
+The current selection covers 38 existing buildings in 13 cells. Every one has the same packed origin, wall ring and replacement anchors as the Sprint 33 data. The sample pack uses 61,908 near and 1,314 far triangles. It adds no ground collision outlines. Alternate roof details, board colours and ventilator positions come from the existing seeded farm kit. The new buildings have no added lean-tos or swinging door leaves projecting into the yard.
+
+| Exterior | Count | Evidence |
+| --- | ---: | --- |
+| Ventilated drying shed | 9 | Single gables with roof-fit confidence of at least 0.9, high eaves, 8.5–12 m widths and length at least 2.3 times the width. [West fields](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025_CIR/MapServer/tile/17/48458/39124) and [east fields](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025_CIR/MapServer/tile/17/48459/39139) show isolated long roofs. |
+| Timber barn | 2 | The same roof tests on shorter, steeply pitched buildings. [North](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025_CIR/MapServer/tile/17/48455/39132) and [south](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025_CIR/MapServer/tile/17/48499/39142). |
+| Farm hall | 1 | A wide, low-pitch gable [beside a longer shed](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025_CIR/MapServer/tile/17/48457/39123). |
+| Hoop greenhouse | 26 | [Western rows](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025_CIR/MapServer/tile/19/193822/156494), [northern pair](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025_CIR/MapServer/tile/19/193817/156496) and [southern group](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025_CIR/MapServer/tile/19/193995/156547) show repeated roof ribs. Only aligned pairs or groups separated by 1–8 m aisles qualify. Each tunnel follows its measured footprint and uses an estimated 3.6 m arch because these roofs lack a fitted height. |
+
+On the Amherst tunnels the opaque roof film dips 45 mm at midspan between hoops. The frame bands share edges with the film to avoid flicker. The near view includes screened sides, rolled curtains, framed doors and louvres. These are inferred details. The far view keeps the arch, shaded sides and closed doors. The Hadley greenhouse kit is unchanged.
+
+These are exterior interpretations of the survey and MassGIS spring 2025 colour-infrared images. The imagery does not establish what a building stores, what farmers grow or whether any structure remains in use.
+
+Run from the workspace root with the normal restored town data and the full staging shell directory selected. The first command tests selection, unchanged outlines, road clearance and reproducibility. The last command refreshes the selected shells. Pack the complete town afterward. A sample pack alone would omit the rest of the valley.
+
+```sh
+town/geo/run.sh py town/geo/engine/test_farm.py
+town/geo/run.sh py town/geo/engine/farm.py --amherst | xargs town/geo/run.sh py town/geo/engine/compile.py --out "${SHELLS:?set the staging shell directory}"
+```
 
 ## Reviewed barns
 
