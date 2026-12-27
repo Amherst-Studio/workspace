@@ -1,5 +1,81 @@
 [
   {
+    "id": "na312-232",
+    "index": 14806,
+    "anchor": [
+      -8396.8,
+      -6189.1
+    ],
+    "record": {
+      "id": "na312-232",
+      "town": "whately",
+      "origin": [
+        -8396.3,
+        -6189.05
+      ],
+      "ring": [
+        [
+          -30.6,
+          -2.45
+        ],
+        [
+          -29.1,
+          -13.05
+        ],
+        [
+          30.6,
+          -4.65
+        ],
+        [
+          28.1,
+          13.05
+        ],
+        [
+          20.7,
+          12.05
+        ],
+        [
+          21.7,
+          4.85
+        ]
+      ],
+      "holes": [],
+      "area": 697.65,
+      "height": 8.77,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8396.8,
+          -6189.1
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "MassGIS 3232933, spring lidar and bracketing aerials agree. LOOKS UNPROVEN. Transverse north gable and pale south sheet repair. Barn use inferred.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.1
+  },
+  {
     "id": "na312-255",
     "index": 14875,
     "anchor": [
