@@ -63,6 +63,9 @@ def build(b, lod, m, pieces):
                         a=z+f*(t-z)
                         slab(u,w-.12,a,a+.037,-.031,CREAM,inner=-.107)
                 continue
+            if kind in ('slide','pair') and z>.3:
+                slab(u,w+.22,-.7,z-.055,.122,STONE,'stone')
+                slab(u,w+.28,z-.148,z-.061,.183,'#aea18b','concrete',.12)
             if kind=='slide':
                 slab(u,w*1.83,t+.13,t+.22,.18,IRON,'metal',-.01)
                 for dx in (-.38,.38):
@@ -72,6 +75,7 @@ def build(b, lod, m, pieces):
                 slab(u,.53,1.24,1.86,-.044,PANE,'glass',-.071)
                 slab(u,.035,1.24,1.86,-.015,CREAM,inner=-.048)
                 slab(u,1.42,-.55,z-.035,.81,STONE,'concrete')
+                slab(u,1.48,-.57,(z-.035)/2,1.14,'#988c7a','concrete',.79)
                 slab(u+.73,.2,1.74,2.08,.18,IRON,'metal')
                 slab(u+.73,.15,1.8,2.02,.215,'#ffd697','lit_glass',.15)
                 slab(u-.34,.105,.85,1.13,-.063,IRON,'metal',-.11)
@@ -99,10 +103,20 @@ def build(b, lod, m, pieces):
         siding(start,length,.14,h)
         for a in (.071,length-.071):
             s.box(a-.071,a+.071,-.059,0,.14,h-.145,'wood',CREAM,skip='blrdu')
-        s.box(0,length,-.064,0,h-.145,h,'wood',CREAM,skip='blru')
+        if holes and max(item[3] for item in holes)>h:
+            s.box(2.4,length,-.064,0,h-.145,h,'wood',CREAM,skip='blru')
+        else:
+            s.box(0,length,-.064,0,h-.145,h,'wood',CREAM,skip='blru')
         if peak:
             u=length/2
-            s.poly([(0,0,h),(length,0,h),(u,0,peak)],'board_batten',col)
+            if length == 4.72:
+                # Offset ridge over the link, meeting the high edge of the shed.
+                apex = 2.52 if yaw==0 else 2.20
+                left,right = (2.74,3.12) if yaw==0 else (3.12,2.74)
+                s.poly([(0,0,h),(length,0,h),(length,0,right),
+                        (apex,0,peak),(0,0,left)],'board_batten',col)
+            else:
+                s.poly([(0,0,h),(length,0,h),(u,0,peak)],'board_batten',col)
             if peak>6:
                 slab(u,1.85,h+.09,h+1.82,.05,CREAM)
                 slab(u,1.64,h+.2,h+1.71,.08,DARK,'board_batten')
@@ -120,30 +134,39 @@ def build(b, lod, m, pieces):
         barn.add(s,(x,y,0),yaw)
 
     # Tall hay barn. The yard faces southeast.
-    roof(-10.41,2.26,-2.88,7.52,4.52,7.9,'#b8c3b8')
+    roof(-10.41,2.26,-2.88,7.52,4.56,7.96,'#b8c3b8')
     side(-10.15,-2.61,0,12.15,4.61,
-         [(1.42,1.06,1.32,2.62,'sash'),(5.37,3.85,.16,3.85,'slide'),
-          (8.71,1.04,.16,2.31,'walk'),(10.86,.93,1.32,2.62,'sash')])
+         [(1.42,1.06,1.32,2.62,'sash'),(5.37,3.85,.71,3.85,'slide'),
+          (8.71,1.04,.35,2.5,'walk'),(10.86,.93,1.32,2.62,'sash')])
     side(2,-2.61,pi/2,9.86,4.61,
          [(3.08,1.22,1.43,2.62,'sash'),(6.78,1.22,1.43,2.62,'sash')],7.82)
     side(2,7.25,pi,12.15,4.61,[(u,1.28,1.58,2.59,'sash') for u in (2.05,6.1,10.15)])
-    side(-10.15,7.25,-pi/2,9.86,4.61,[(4.93,3.1,.16,3.46,'pair')],7.82)
+    side(-10.15,7.25,-pi/2,9.86,4.61,[(4.93,3.1,.44,3.46,'pair')],7.82)
     # Low link and the wider implement bay at the drive.
     shed='#805043'
-    roof(6.43,13.21,-7.48,-.81,2.59,4.55,'#777b77')
-    side(6.44,-7.24,0,6.55,2.66,[(2.27,3.14,.16,2.45,'pair'),
-                                  (5.29,.97,1.12,2.13,'sash')],col=shed)
-    side(12.99,-7.24,pi/2,6.2,2.66,[(3.1,1.64,1.2,2.16,'sash')],4.47,shed)
-    side(12.99,-1.04,pi,6.55,2.66,[(2.18,1.37,1.11,2.07,'sash')],col=shed)
-    side(6.44,-1.04,-pi/2,6.2,2.66,[],4.47,shed)
+    # The east bay is a lean-to, falling about 24 cm per metre.
+    side(6.44,-7.24,0,6.55,1.43,[(1.4,1.84,.15,2.14,'pair'),
+                                  (4.55,1.28,.67,1.28,'sash')],col=shed)
+    side(12.99,-7.24,pi/2,6.2,1.43,[(3.1,1.64,.68,1.23,'sash')],col=shed)
+    side(12.99,-1.04,pi,6.55,1.43,[(2.18,1.37,.65,1.22,'sash')],col=shed)
+    side(6.44,-1.04,-pi/2,6.2,2.94,[],col=shed)
+    for y, reverse in [(-7.24,False),(-1.04,True)]:
+        for left,right in ((6.44,12.99),) if reverse else ((6.44,6.92),(6.92,8.76),(8.76,12.99)):
+            low=2.14 if left==6.92 else 1.43
+            cap=lambda x: 3.07-.237*(x-6.44)
+            pts=[(left,y,low),(right,y,low),(right,y,cap(right)),(left,y,cap(left))]
+            barn.poly(pts[::-1] if reverse else pts,'board_batten',shed)
     cross=Mesh()
-    for a in (1.53,6.61):
-        cross.extrude([(4.07,4.59),(a,2.59),(a,2.44),(4.07,4.44)],
-                      2.24,7.44,'roof_asphalt','#7c807e')
+    cross.extrude([(6.36,3.21),(13.19,1.59),(13.19,1.46),(6.36,3.08)],
+                  .86,7.47,'roof_seam','#89918e')
+    cross.box(.85,7.48,13.15,13.24,1.42,1.59,'paint',CREAM)
+    for a,h in ((1.51,2.73),(6.53,3.15)):
+        cross.extrude([(4.24,4.68),(a,h),(a,h-.14),(4.24,4.54)],
+                      2.24,7.49,'roof_asphalt','#7c807e')
     barn.add(cross,yaw=-pi/2)
-    side(1.72,-7.24,0,4.72,2.67,[(2.3,1.7,1.04,2.18,'sash')],4.53)
-    side(6.44,-2.42,pi,4.72,2.67,[(1.75,1,1.12,2.03,'sash')],4.53)
-    side(1.72,-2.61,-pi/2,4.63,2.67,[(2.55,1.02,.16,2.26,'walk')])
+    side(1.72,-7.24,0,4.72,2.67,[(2.3,1.7,1.04,2.18,'sash')],4.60)
+    side(6.44,-2.42,pi,4.72,2.67,[(1.75,1,1.12,2.03,'sash')],4.60)
+    side(1.72,-2.61,-pi/2,4.63,2.67,[(2.55,1.02,.27,2.37,'walk')])
     if not lod:
         for x in (-9.94,1.65):
             barn.tube((x,7.36,.16),(x,7.36,4.44),.067,n=8,slot='metal',color=IRON)
