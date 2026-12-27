@@ -2,6 +2,7 @@
 Photographed split block, showroom and six service openings. Rear inferred.
 See out/research/ma-113900_901599.md for the survey and photo references.
 """
+import math
 from mesh import Mesh
 from letters import sign
 
@@ -33,13 +34,30 @@ def build(b, lod, m, pieces):
     box(.29,.84,-.015,.31,3.85,5.51,'block','#942e39')
     box(.01,26.71,-.07,.2,5.48,5.62,'paint',red)
     # The apron grade changes under each bay.
-    for i,z in enumerate([.047,.013,.002,.034,.007,-.064]):
+    # Front and door-track heights in mm, left / middle / right.
+    apron = [(89,88,56),(50,16,-1),(-2,-7,-8),(-8,-6,12),(15,30,17),(12,-14,-49)]
+    track = [(91,79,51),(46,15,0),(-1,-6,-8),(-8,-3,13),(16,35,26),(21,-5,-37)]
+    for i,(toe,seat) in enumerate(zip(apron,track)):
         x=4.66+3.57*i
         box(x,x+.29,0,.35,-.57,1.17,'paint',black)
         box(x,x+.29,0,.35,1.17,3.85,'paint',frame)
         a,c=x+.29,x+3.57
-        box(a,c,.21,.29,z,3.85,'metal_panel','#89898a')
-        box(a,c,-.23,.28,z-.22,z,'concrete','#b9afa0')
+        z=min(seat)/1000
+        # Two triangulated strips follow the crossfall and meet the door seal.
+        for j in range(2):
+            l,r=a+j*1.64,a+(j+1)*1.64
+            u,v=[.009+h/1000 for h in toe[j:j+2]]
+            g,h=[.014+t/1000 for t in seat[j:j+2]]
+            A,B,C,D=(l,-.23,u),(r,-.23,v),(r,.21,h),(l,.21,g)
+            for tri in [(A,B,C),(A,C,D),(A,(l,-.23,-.31),(r,-.23,-.31),B)]:
+                shop.poly(tri,'concrete','#b9afa0')
+            shop.poly([D,C,(r,.21,.31),(l,.21,.31)],'metal_panel','#89898a')
+            shop.poly([(l,.21,g),(r,.21,h),(r,.29,h),(l,.29,g)][::-1],'paint',black)
+            for x0,t0,t1 in [(l,u,g),(r,v,h)]:
+                if x0==a or x0==c:
+                    side=[(x0,-.23,-.31),(x0,.21,-.31),(x0,.21,t1),(x0,-.23,t0)]
+                    shop.poly(side if x0==c else side[::-1],'concrete','#adada5')
+        box(a,c,.21,.29,.31,3.85,'metal_panel','#89898a')
         box(a+.01,c-.01,.12,.20,2.45,3.06,'glass',glass)
         if lod:
             continue
@@ -60,18 +78,46 @@ def build(b, lod, m, pieces):
         box(x,x+w,.048,.155,2.18,2.26,'paint',frame)
         box(x,x+w,.045,.152,.113,.23,'metal',frame)
     box(1.9,4.65,-.12,.21,-.29,.104,'concrete','#b6b0a4')
-    shop.extrude([(-.58,-.12),(-.12,-.12),(-.12,.104),(-.58,.073)],1.9,4.65,"concrete","#b6b0a4")
-    sign(shop,'MIDAS',2.75,-.055,4.35,.62,color=yellow,lod=lod)
-    sign(shop,'AUTO SERVICE EXPERTS',15.5,-.055,4.39,.48,color=frame,lod=lod)
-    # Tapered end of the yellow brow.
-    shop.extrude([(-.88,3.81),(0,3.81),(0,4.24),(-.88,4.05)],22.6,26.72,'paint',yellow)
+    shop.extrude([(-.58,-.12),(-.12,-.12),(-.12,.104),(-.58,.094)],1.9,4.65,"concrete","#b6b0a4")
+    # Raised plain type with a forward rake and dark backing.
+    def title(text,x,z,height,color,width):
+        for shadow in ([False] if lod else [True,False]):
+            letters=Mesh()
+            length=sign(letters,text,0,0,0,height,depth=.076 if shadow else .081,
+                        color=black if shadow else color,lod=lod)
+            letters.v=[(u*width/length+.19*(w-height/2),v,w) for u,v,w in letters.v]
+            shop.add(letters,(x-(.038 if shadow else 0),-.042 if shadow else -.119,z-(.036 if shadow else 0)))
+    title('MIDAS',2.72,4.43,.59,yellow,2.92)
+    title('AUTO SERVICE EXPERTS',16.26,4.61,.41,frame,6.79)
+    shop.tube((2.05,-.04,5.21),(2.05,-.22,5.21),.105,n=12,color='#a42029')
+    medal=Mesh()
+    for y,y1,r,col in [(0,-.16,.53,black),(-.16,-.2,.49,yellow)]:
+        medal.tube((0,y,0),(0,y1,0),r,n=24,color=col)
+    shop.add(medal,(11.87,-.03,4.79),scale=(1.46,1,1))
+    if not lod:
+        sign(shop,'MIDAS',11.87,-.232,4.66,.254,depth=.034,color=black)
+    # Convex front edge, low at the inner point, full depth at the end pier.
+    def brow(t):
+        x=21.96+4.76*t
+        y=-.075-1.03*math.sin(t*2.04)
+        return [(x,y,3.81),(x,-.03,3.81),(x,-.03,3.89+.79*math.sin(t*1.64)),
+                (x,y,3.89+.79*math.sin(t*1.64))]
+    n=6 if lod else 18
+    for j in range(n):
+        p,q=brow(j/n),brow((j+1)/n)
+        for a in range(4):
+            k=(a+1)%4
+            for tri in [(p[a],p[k],q[k]),(p[a],q[k],q[a])]:
+                shop.poly(tri,'paint',yellow if a else '#7a766a')
+    shop.poly(brow(0)[::-1],'paint',yellow)
+    shop.poly(brow(1),'paint',yellow)
     for x,y,z,h in [(25.3,2.6,5.48,7.2),(1.43,4.6,5.44,5.92)]:
         shop.tube((x,y,z),(x,y,h),.13,n=10,slot='metal',color='#858585')
         shop.tube((x,y,h),(x,y,h+.1),.19,n=10,color=black)
     if not lod:
-        for x in [2.84,15.7]:
-            box(x-.13,x+.13,-.135,0,5.18,5.39,"metal",black)
-            box(x-.1,x+.1,-.14,-.09,5.16,5.19,"paint",frame)
+        for x in [2.45,4.21]:
+            box(x-.13,x+.13,-.135,0,2.115,2.169,"metal",black)
+            box(x-.1,x+.1,-.14,-.09,2.09,2.12,"paint",frame)
         box(4.56,4.76,-.11,.01,1.07,1.36,"metal",black)
         for j in range(1,9):
             z=3.86+j*.18
@@ -85,9 +131,6 @@ def build(b, lod, m, pieces):
             box(.032,.18,1.005,3.245,z,z+.07,'paint',black)
         for x in [2,12,25]:
             box(x,x+.14,13.25,13.42,-.57,5.3,'metal',grey)
-        box(8,9.1,13.27,13.34,-.075,2.025,'metal_panel',black)
-        box(7.95,9.15,13.23,13.58,-.54,-.07,'concrete',grey)
-        box(8.4,8.7,13.28,13.51,2.15,2.31,'paint',frame)
         for x in [4,14,22]:
             box(x,x+1,13.25,13.36,3,3.69,'metal',black)
             for j in range(7):
