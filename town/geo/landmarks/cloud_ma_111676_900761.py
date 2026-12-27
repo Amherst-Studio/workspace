@@ -70,9 +70,9 @@ def build(b, lod, m, pieces):
                 o.box(-r,r,-.112,-.05,z+h*.48,z+h*.48+.055,'paint',sash)
                 if blinds:
                     for u in (-r-.22,r+.22):
-                        o.box(u-.16,u+.16,-.086,0,z-.04,z+h+.04,'wood',shutter)
+                        o.box(u-.16,u+.16,-.086,0,z-.04,z+h+.04,'wood','#4b533d')
                         for v in (z+.12,z+.74):
-                            o.box(u-.115,u+.115,-.105,-.08,v,v+.46,'wood','#343130')
+                            o.box(u-.115,u+.115,-.105,-.08,v,v+.46,'wood','#585d48')
         house.add(o,(x,y,0),angle)
     for x in (-6.95,-3.2,.59):
         opening(x,-5.01,3.16,blinds=True)
@@ -80,7 +80,7 @@ def build(b, lod, m, pieces):
             opening(x,-4.55,.89,blinds=True)
     opening(-3.2,-4.55,.475,1.49,2.01,door=True)
     opening(5.05,-4.08,3.16,blinds=True)
-    opening(4.18,-3.39,.31,.94,2.08,door=True)
+    opening(4.18,-3.39,.333,.94,2.08,door=True)
     opening(6.28,-3.39,1.03,.91,1.17)
     for y in (-2.66,2.69):
         opening(7.21,y,3.58,.94,1.1,pi/2)
@@ -104,7 +104,10 @@ def build(b, lod, m, pieces):
     # West apron, piecewise ruled to edge 4 at 3 m.
     for x,u,h,k in [(7.3,10.55,-.16,-.216),(10.55,13.9,-.216,-.269)]:
         house.poly([(x,-7.08,h),(u,-7.08,k),(u,-4.12,.01),(x,-4.12,.01)],'concrete',base)
-    for x,y,z in [(-3.2,-4.55,.435),(4.18,-3.39,.27)]:
+    for x,h in [(7.3,-.16),(13.9,-.269)]:
+        side=[(x,-7.08,h),(x,-7.08,-.43),(x,-4.12,-.43),(x,-4.12,.01)]
+        house.poly(side if x>10 else side[::-1],'concrete',base)
+    for x,y,z in [(-3.2,-4.55,.435),(4.18,-3.39,.293)]:
         for n in range(3 if x<0 else 2):
             box(x-1.07,x+1.07,y-1.23-n*.31,y-.31*n if n==0 else y-.92-n*.31,
                 -.46+n*.01,z-n*.16,'concrete',base)
