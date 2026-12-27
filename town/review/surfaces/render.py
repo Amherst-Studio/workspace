@@ -2,7 +2,7 @@
 
 import json
 import sys
-import zlib
+
 from pathlib import Path
 
 import bpy
@@ -11,7 +11,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from build import BRICKS, EXTRA, IDS, SCANS, D, G, mesh
+from build import BRICKS, EXTRA, IDS, SCANS, D, G, mesh, assign
 
 T = G.parents[2] / "game/Assets/Resources/Fabric"
 scales = json.loads(Path("tex/scale.json").read_text())
@@ -38,24 +38,8 @@ def material(s):
         t.image.alpha_mode = "CHANNEL_PACKED"
         return t.outputs
 
-    if s == "trial_marks":
-        b.inputs["Base Color"].default_value = (0.018, 0.012, 0.007, 1)
-        link(tex(ROOT / "trial_marks.png")[1], b.inputs["Alpha"])
-        return m
-    if s in ("dust", "runoff"):
-        b.inputs["Base Color"].default_value = (
-            (0.52, 0.42, 0.29, 1) if s == "dust" else (0.018, 0.012, 0.007, 1)
-        )
-        v = new("ShaderNodeSeparateXYZ")
-        link(new("ShaderNodeTexCoord").outputs["UV"], v.inputs[0])
-        scale = new("ShaderNodeMath")
-        scale.operation = "MULTIPLY"
-        scale.inputs[1].default_value = 0.15 if s == "dust" else 0.68
-        link(v.outputs[1], scale.inputs[0])
-        link(scale.outputs[0], b.inputs["Alpha"])
-        return m
     src = new("ShaderNodeVertexColor").outputs[0]
-    b.inputs["Roughness"].default_value = 1 - smooth.get(s, 0)
+    b.inputs["Roughness"].default_value = 1 - (0.32 if after and s == "paint" else smooth.get(s, 0))
     b.inputs["Metallic"].default_value = 0.55 if s == "metal" else 0
     if s in scales and s != "glass":
         mult = new("ShaderNodeMixRGB")
@@ -74,7 +58,11 @@ def material(s):
             lum.operation = "DOT_PRODUCT"
             lum.inputs[1].default_value = (0.2126, 0.7152, 0.0722)
             link(src, lum.inputs[0])
-            link(lum.outputs["Value"], mix.inputs[1])
+            joint = new("ShaderNodeVectorMath")
+            joint.operation = "SCALE"
+            joint.inputs[0].default_value = (1.08, 1, 0.78)
+            link(lum.outputs["Value"], joint.inputs["Scale"])
+            link(joint.outputs[0], mix.inputs[1])
             link(mix.outputs[0], mult.inputs[1])
         link(tile[0], mult.inputs[2])
         src = mult.outputs[0]
@@ -88,7 +76,7 @@ def material(s):
             mask = tex(ROOT / (s + "_mask.png"))
             inv = new("ShaderNodeMath")
             inv.operation = "MULTIPLY_ADD"
-            inv.inputs[1].default_value = -age
+            inv.inputs[1].default_value = -1
             inv.inputs[2].default_value = 1
             link(mask[1], inv.inputs[0])
             link(inv.outputs[0], b.inputs["Roughness"])
@@ -126,6 +114,8 @@ def material(s):
 
 
 def obj(d, at=(0, 0, 0), yaw=0, sx=1, sz=1):
+    if after:
+        d = assign(d, scheme)
     me = bpy.data.meshes.new("surface")
     count = len(d["pos"])
     me.from_pydata(d["pos"].tolist(), [], np.arange(count).reshape(-1, 3).tolist())
@@ -145,10 +135,8 @@ def obj(d, at=(0, 0, 0), yaw=0, sx=1, sz=1):
         me.materials.append(material(s))
         if s in scales and s != "glass":
             uv[d["slot"] == slot] /= scales[s]
-            if s in BRICKS:
+            if s in SCANS:
                 col[d["slot"] == slot, :3] *= 2.5
-            elif s in SCANS:
-                col[d["slot"] == slot, :3] = 1
             else:
                 col[d["slot"] == slot, :3] *= 1.25
     me.uv_layers.new().data.foreach_set("uv", uv.ravel())
@@ -170,20 +158,20 @@ def obj(d, at=(0, 0, 0), yaw=0, sx=1, sz=1):
 
 draft = "draft" in sys.argv
 for label, key in IDS.items():
-    if "house-only" in sys.argv and label != "house":
+    extra = label not in ("shop", "house")
+    if "front" in sys.argv and label != "shop":
         continue
-    for stage in ["after"] if draft or "after" in sys.argv else ["before", "after"]:
+    for stage in ["before", "after"] if extra else ["after"]:
         after = stage == "after"
-        age = 0.9 + 0.1 * (zlib.crc32(key.encode()) % 997) / 997
         bpy.ops.wm.read_factory_settings(use_empty=True)
         sc = bpy.context.scene
         mats = {}
-        m, L = mesh.load(D / stage / f"{key}.npz")
+        m, L = mesh.load(D / f"{key}.npz")
         scheme = schemes[m["scheme"]]
         obj(L[0])
         for name, x, y, z, yaw, sx, sz in m["pieces"]:
             obj(
-                mesh.load((D if after else G) / "out/kit" / f"{name}.npz")[1][0],
+                mesh.load(G / "out/kit" / f"{name}.npz")[1][0],
                 (x, y, z),
                 yaw,
                 sx,
@@ -217,7 +205,8 @@ for label, key in IDS.items():
         sun.rotation_euler = (
             (-n * 0.46 + r - up * 0.31).to_track_quat("-Z", "Y").to_euler()
         )
-        for dist in [3, 15, 1] if after and label == "shop" else [3, 15]:
+        distances = [3, 15, 1] if label == "shop" else [3, 15]
+        for dist in [15] if extra or "front" in sys.argv else distances:
             house = label == "house"
             target = n * (7.22 if house else 19.48) + r * (
                 (1.38 if house else -10.95) if dist == 3 else (0 if house else -2)
@@ -232,13 +221,16 @@ for label, key in IDS.items():
             if dist == 1:
                 target = n * 16.7 - r * 11.61 - up * 1.6
                 cam.location = target + up * 3.1 - r + n * 0.21
+            if extra:
+                target = mathutils.Vector((0, 0, 0))
+                cam.location = n * 26 - r * 10 + up * (16 if label == "gray" else 6)
             cam.rotation_euler = (
                 (target + up * (1.5 if dist == 3 else 3.1) - cam.location)
                 .to_track_quat("-Z", "Y")
                 .to_euler()
             )
             cam.data.lens = 32 if dist <= 3 else (32 if house else 23)
-            for light in ["sun"] if draft or dist == 1 else ["sun", "overcast"]:
+            for light in ["sun"] if extra or draft or dist == 1 else ["sun", "overcast"]:
                 bg.inputs[1].default_value = 0.46 if light == "sun" else 0.95
                 sun.data.energy = 3.1 if light == "sun" else 0
                 sc.render.filepath = str(

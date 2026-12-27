@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from build import BRICKS, EXTRA, IDS, D, mesh
+from build import BRICKS, EXTRA, IDS, D, mesh, assign
 
 ROOT = Path(__file__).resolve().parent
 Y = np.array([0.2126, 0.7152, 0.0722])
@@ -28,7 +28,7 @@ old = (
     / 255
 )
 for label, key in IDS.items():
-    d = mesh.load(D / "after" / f"{key}.npz")[1][0]
+    d = assign(mesh.load(D / f"{key}.npz")[1][0], {})
     for i, color in enumerate(d["colors"]):
         for s in np.unique(d["slot"][d["color"] == i]):
             name = (mesh.SLOTS + EXTRA)[s]
@@ -40,7 +40,7 @@ for label, key in IDS.items():
             data = np.asarray(Image.open(ROOT / (name + "_base.png")), float) / 255
             coverage = data[:, :, 3:]
             result = (
-                data[:, :, :3] * 2.5 * ((1 - coverage) * (paint @ Y) + coverage * paint)
+                data[:, :, :3] * 2.5 * ((1 - coverage) * (paint @ Y) * [1.08, 1, 0.78] + coverage * paint)
             )
             print(
                 label,

@@ -1,14 +1,15 @@
-"""Rebuild the trial maps from Poly Haven's CC0 1K scans and geo/tex profiles."""
+"""Rebuild the surface maps from Poly Haven's CC0 1K scans and geo/tex profiles."""
 
 import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, uniform_filter1d, maximum_filter
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "geo/tex"))
@@ -53,7 +54,7 @@ g -= 0.5 * (np.roll(g, 1) + np.roll(g, -1))
 gain = 1 + 0.053 * g / np.max(np.abs(g))
 save("trial_lap_base", base * gain[row])
 
-cache = Path("/tmp/ph438")
+cache = Path(tempfile.gettempdir()) / "ph"
 cache.mkdir(exist_ok=True)
 for key, asset in {
     "red": "brick_wall_006",
@@ -94,6 +95,8 @@ for key, asset in {
             rng.uniform(0.845, 1.155, (16, 7, 1))[row, col]
             * rng.uniform(0.965, 1.035, (16, 7, 3))[row, col]
         )
+        # Normalize each channel so the palette, including gray roofs, sets the hue.
+        rgb = 0.4 * rgb / rgb.mean((0, 1))
         dv, du = np.gradient(h)
         normal[:, :, 0] -= du / t.px
         normal[:, :, 1] += dv / t.px
@@ -109,11 +112,20 @@ for key, asset in {
             field = (ao - 0.55) / 0.24
         face = gaussian_filter(np.clip(field, 0, 1), 0.85, mode="wrap")
         face = face * face * (3 - 2 * face)
+        # Keep long bed and head joints. Isolated chips retain their dark
+        # diffuse value but take clay paint, even across the tile boundary.
+        span = {"brown": 43, "red": 15, "buff": 31}[key]
+        support = np.maximum(*[
+            uniform_filter1d(1 - face, span, axis=axis, mode="wrap")
+            for axis in (0, 1)
+        ])
+        joint_area = maximum_filter(support, size=5, mode="wrap") > 0.57
+        face = 1 - (1 - face) * gaussian_filter(joint_area.astype(float), 1, mode="wrap")
         y = rgb @ np.array([0.2126, 0.7152, 0.0722])
         # Keep fine scan detail and a fraction of the per-brick chroma variation.
         detail = rgb / rgb[face > 0.95].mean(0)
         gray = y / y[face > 0.95].mean()
-        clay = 0.4 * (0.5 * detail + 0.5 * gray[:, :, None])
+        clay = 0.4 * (0.18 * detail + 0.82 * gray[:, :, None])
         joint = (0.735 if key == "buff" else 0.65) * (y / y[face < 0.05].mean()) ** 0.55
         gains = clay * face[:, :, None] + joint[:, :, None] * (1 - face[:, :, None])
         rgb = np.dstack((gains, face))
@@ -122,27 +134,3 @@ for key, asset in {
     save("trial_" + key + "_normal", normal * 0.5 + 0.5)
     mask("trial_" + key, ao, 1 - rough)
     print(key, asset)
-
-# Upper half repeats horizontally over 2.4 m. Lower quadrants map to separate sill ends.
-rng = np.random.default_rng(438)
-x, y = np.meshgrid((np.arange(512) + 0.5) / 512, (np.arange(256) + 0.5) / 256)
-
-
-def noise(sigma):
-    a = gaussian_filter(rng.standard_normal(x.shape), sigma, mode="wrap")
-    return a / a.std()
-
-
-h = 0.77 + 0.064 * noise((25, 16)) + 0.032 * noise((4, 3))
-splash = 0.61 * np.clip(1 - y / h, 0, 1) * (1 + 0.09 * noise((9, 4)))
-flecks = gaussian_filter(
-    (rng.random(x.shape) < 0.0018).astype(float), (2, 1), mode="wrap"
-)
-splash += 3.5 * flecks * np.sin(np.pi * y) ** 2
-u = x * 2 % 1
-drift = np.where(x < 0.5, 0.05 * np.sin(6 * y), -0.11 * y)
-r = (u - 0.5 - drift - 0.01 * noise((30, 4))) / (0.22 - 0.09 * y)
-flow = np.exp(-r * r) * np.clip(1 - y, 0, 1) ** 1.65
-flow *= np.where(x < 0.5, 0.32, 0.24) * (1 + 0.14 * noise((25, 6)))
-flow *= np.clip((0.5 - abs(u - 0.5)) * 12, 0, 1)
-save("trial_marks", np.dstack((np.ones((512, 512, 3)), np.vstack((splash, flow)))))
