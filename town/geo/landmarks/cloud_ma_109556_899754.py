@@ -219,23 +219,24 @@ def build(b, lod, m, pieces):
     box(3.13, 4.03, -4.81, -3.98, 3.47, 5.14, "brick", "#82513e")
     box(3.08, 4.08, -4.86, -3.93, 5.13, 5.27, "brick", "#654339")
     for x in (-0.79, 1.78):
-        for pad, rise, col, slot in [
-            (0.08, 0.087, DARK, "metal"),
-            (0, 0.108, "#90a7b5", "glass"),
+        # Flashing follows the shingle pitch. The pane sits on a raised metal lip.
+        for pad, base, rise, col, slot in [
+            (0.08, 0, 0.087, DARK, "metal"),
+            (0, 0.087, 0.108, "#90a7b5", "glass"),
         ]:
-            h.poly(
-                [
-                    (x + dx, y, 4.83 + (y + 1.94) * 1.71 / 5.08 + rise)
-                    for dx, y in [
-                        (-0.39 - pad, -3.59 - pad),
-                        (0.39 + pad, -3.59 - pad),
-                        (0.39 + pad, -2.51 + pad),
-                        (-0.39 - pad, -2.51 + pad),
-                    ]
-                ],
-                slot,
-                col,
-            )
+            top = [
+                (x + dx, y, 4.83 + (y + 1.94) * 1.71 / 5.08 + rise)
+                for dx, y in [
+                    (-0.39 - pad, -3.59 - pad),
+                    (0.39 + pad, -3.59 - pad),
+                    (0.39 + pad, -2.51 + pad),
+                    (-0.39 - pad, -2.51 + pad),
+                ]
+            ]
+            h.poly(top, slot, col)
+            foot = [(x0, y, z - rise + base) for x0, y, z in top]
+            for j in range(4):
+                h.poly([foot[j-1], foot[j], top[j], top[j-1]], "metal", DARK)
     for x in (-2.69, -1.27):
         box(x - 0.13, x + 0.13, -6.551, -6.43, 1.14, 2.29, "glass", GLASS)
     box(-2.52, -1.44, -6.59, -6.43, 0.23, 2.36, "wood", "#dfded2")
