@@ -40,11 +40,47 @@ def build(b, lod, m, pieces):
         front=y-depth
         if rear or abs(x)>20:
             box(left,right,front,y,-1.32 if x<-22 and not rear else grade-.22,level,'concrete','#b8aea1')
+        toe={-23.54:-10.216,23.67:-9.572,-7.09:-8.319,7.27:-8.032,
+             -23.6:-10.479,-7.2:-11.742,7.25:-11.742,23.55:-10.906}[x]
+        hillside=x==-23.54
+        landing=.97 if hillside else .287
+        if hillside:
+            # Nearly 35 cm of crossfall. Walk in from high (+X) side.
+            box(x-.86,x+.62,toe,toe+landing,-1.19,grade,'concrete','#bbb4a9')
+            lip=Mesh()
+            lip.extrude([(.62,-1.18),(.86,-1.18),(.86,-.411),(.62,grade)],0,landing,'concrete','#bbb4a9')
+            w.add(lip,(x,toe+landing,0),-pi/2)
+            box(x-.94,x-.86,toe-.08,toe+landing,-1.18,grade+.103,'concrete','#ada596')
+            box(x-.86,x+.86,toe-.08,toe,-1.17,grade+.103,'concrete','#ada596')
+            for u,v in [(-.9,.92),(-.9,-.04),(0,-.04),(.81,-.04)]:
+                box(x+u-.032,x+u+.032,toe+v-.032,toe+v+.032,grade+.09,grade+.91,'paint',white)
+            box(x-.94,x-.86,toe-.045,toe+landing,grade+.86,grade+.923,'paint',white)
+            box(x-.92,x+.85,toe-.079,toe-.001,grade+.87,grade+.93,'paint',white)
+            if not lod:
+                for j in range(1,14):
+                    u=x-.86+j*.121
+                    box(u-.016,u+.016,toe-.057,toe-.023,grade+.1,grade+.88,'paint',white)
+                for j in range(1,8):
+                    v=toe+j*.115
+                    box(x-.916,x-.884,v-.018,v+.018,grade+.1,grade+.88,'paint',white)
+        # Keep the measured toe fixed. Finish the bottom pad above the high corner.
         n=round((level-grade)/.16)
         rise=(level-grade)/n
-        for j in range(n):
-            u=front-.287*j
-            box(x-.86,x+.86,u-.287,u,grade-.41,level-(j+1)*rise,'concrete','#c7bcb1')
+        run=(front-toe-landing)/(n-1)
+        for j in range(n-1):
+            u=front-run*j
+            box(x-.86,x+.86,u-run,u,-1.22 if hillside else grade-.38,level-(j+1)*rise,'concrete','#c7bcb1')
+        edge={23.67:(-.056,-.061),-7.09:(-.248,-.263),7.27:(-.12,-.091),
+              -23.6:(-.139,-.13),-7.2:(-.09,-.075),7.25:(.012,.017),23.55:(-.199,-.251)}
+        if not hillside:
+            # Two triangles taper the last pad to measured crossfall.
+            low,high=edge[x]
+            q=[(x-.86,toe,low+.008),(x+.86,toe,high+.008),
+               (x+.86,toe+landing,grade),(x-.86,toe+landing,grade)]
+            for a,b,c in [(0,1,2),(0,2,3)]:
+                w.poly([q[a],q[b],q[c]],'concrete','#bdb4a9')
+            for a,b in zip(q,q[1:]+q[:1]):
+                w.poly([(*a[:2],grade-.28),(*b[:2],grade-.28),b,a],'concrete','#aaa195')
         box(x-.54,x+.54,y-.045,y+.02,level,level+2.12,'paint','#443934')
         for s in [-1,1]:
             u=x+.56*s
@@ -61,10 +97,10 @@ def build(b, lod, m, pieces):
         for s in [-1,1]:
             u=x+s*.803
             for j in range(n+1):
-                v=front-.287*j
+                v=front-.055-(run*(n-1))*j/n
                 foot=level-j*rise
-                box(u-.03,u+.03,v-.035,v+.035,foot-(.22 if j==n else .055),foot+.89,'paint',white)
-            w.tube((u,front,level+.88),(u,front-n*.287,grade+.88),.044,n=6,color=white)
+                box(u-.03,u+.03,v-.035,v+.035,level-(int((front-v)/run)+1)*rise-.015 if j<n else grade-.035,foot+.89,'paint',white)
+            w.tube((u,front-.055,level+.88),(u,toe+landing-.055,grade+.88),.044,n=6,color=white)
             a=x+s*(span/2-.08)
             box(a-.05,a+.05,front+.025,front+.125,level-.012,level+.95,'paint',white)
             box(a-.045,a+.045,front+.01,y-.02,level+.89,level+.96,'paint',white)
@@ -103,12 +139,13 @@ def build(b, lod, m, pieces):
 
     # South range facing the oval. Shallow shed above the full-height colonnade.
     for a,d,front,back in [(-33.4,-14.22,-6.27,5.67),(14.3,33.59,-6.2,5.53),(-14.22,14.3,-4.74,7.08)]:
-        mid=a==-14.22
         box(a,d,front,back,-1.36,.48,'concrete','#928880')
         box(a,d,front,back,.48,3.56,'brick','#d2a571')
-        box(a,d,front,back,3.56,6.25,'brick' if mid else 'clapboard',brick if mid else siding)
-        if not lod and not mid:
-            box(a-.03,d+.03,front-.045,back+.04,3.52,3.6,'paint',white)
+        box(a,d,front,back,3.56,6.25,'brick',brick)
+    # 057 shows the light upper end wall. 006 suggests continuous brick on the long face.
+    for a,d,f,r in [(-33.417,-33.4,-6.27,5.67),(33.59,33.607,-6.2,5.53)]:
+        box(a,d,f+.01,r-.01,3.56,6.12,'clapboard',siding)
+        box(a-.007,d+.007,f,r,3.51,3.57,'paint',white)
     hip(-33.78,-14.19,-6.65,6.04,-.27,6.21,8.76,6.22,0)
     hip(14.23,33.94,-6.59,5.91,-.37,6.22,8.75,0,6.22)
     hip(-14.36,14.44,-5.12,7.45,1.16,6.2,8.79,0,0)
@@ -120,7 +157,7 @@ def build(b, lod, m, pieces):
         if not lod:
             for z in [.98,6.21]:
                 box(u-.166,u+.166,-6.32,-5.99,z,z+.14,'paint','#e7dfd1')
-    for x,y,level,grade in [(-23.54,-6.27,.71,-.59),(23.67,-6.2,.99,.04)]:
+    for x,y,level,grade in [(-23.54,-6.27,.71,-.393),(23.67,-6.2,.99,-.017)]:
         entry(x,y,level,grade,1.65,4.21)
         porch(x,y,1.65,3.89,5.01,level)
     if not lod:
@@ -129,7 +166,7 @@ def build(b, lod, m, pieces):
             x=-5.69+j*.166
             box(x-.019,x+.019,-6.314,-6.28,.964,1.85,"paint",white)
     # Both central doors share the raised gallery, with separate stairs.
-    for x,g in [(-7.09,-.14),(7.27,-.06)]:
+    for x,g in [(-7.09,-.194),(7.27,-.064)]:
         entry(x,-4.74,.97,g,1.57,3.05)
         cap=Mesh()
         cap.extrude([(-.69,3.185),(.69,3.185),(0,3.55)],-.022,.17,"paint",white)
@@ -138,7 +175,7 @@ def build(b, lod, m, pieces):
         y=-6.27 if s<0 else -6.2
         for z in [1.73,4.54]:
             for x in [17.08,20.48,26.73,30.4]:
-                window(w,s*x,y,z,1.58 if x<29 else .95,z<2,x==26.73)
+                window(w,s*x,y,z,1.58 if x<29 else .95,True,x==26.73)
             for x in [1.5,4.41,10.44,12.9]:
                 window(w,s*x,-4.74,z,1.64 if x<11 else .62,x<5,x==10.44)
         window(w,s*7.41,-4.74,4.54,.92)
@@ -154,7 +191,7 @@ def build(b, lod, m, pieces):
     w=Mesh()
     box=w.box
     # South walk, four separate landings, stack just off centre.
-    for x,y,g in [(-23.6,-5.53,-.16),(-7.2,-7.08,.09),(7.25,-7.08,.06),(23.55,-5.67,-.36)]:
+    for x,y,g in [(-23.6,-5.53,-.099),(-7.2,-7.08,-.051),(7.25,-7.08,.036),(23.55,-5.67,-.188)]:
         entry(x,y,.98,g,2.94,3.42,True)
         for u in [-3.18,-1.39,1.4,3.18]:
             window(w,x+u,y,1.7,.83)

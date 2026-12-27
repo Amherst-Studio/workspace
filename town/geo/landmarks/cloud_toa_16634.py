@@ -39,11 +39,28 @@ def build(b, lod, m, pieces):
         left,right=x-span/2,x+span/2
         front=y-depth
         box(left,right,front,y,grade-.22,level,'concrete','#b8aea1')
+        toe={-23.7:-9.455,-7.25:-7.915,7.19:-7.915,23.56:-9.505}[x] if not rear else {
+             -23.55:-10.012,-7.18:-11.325,7.19:-11.325,23.72:-10.032}[x]
+        landing=.287
+        hillside=False
+        # Keep the measured toe fixed. Finish the bottom pad above the high corner.
         n=round((level-grade)/.16)
         rise=(level-grade)/n
-        for j in range(n):
-            u=front-.287*j
-            box(x-.86,x+.86,u-.287,u,grade-.24,level-(j+1)*rise,'concrete','#c7bcb1')
+        run=(front-toe-landing)/(n-1)
+        for j in range(n-1):
+            u=front-run*j
+            box(x-.86,x+.86,u-run,u,grade-.38,level-(j+1)*rise,'concrete','#c7bcb1')
+        edge=({-23.7:(-.16,-.134),-7.25:(-.107,-.121),7.19:(-.096,-.068),23.56:(-.042,-.024)}
+              if not rear else {-23.55:(-.173,-.183),-7.18:(-.24,-.236),7.19:(-.177,-.163),23.72:(-.177,-.206)})
+        if not hillside:
+            # Two triangles taper the last pad to measured crossfall.
+            low,high=edge[x]
+            q=[(x-.86,toe,low+.008),(x+.86,toe,high+.008),
+               (x+.86,toe+landing,grade),(x-.86,toe+landing,grade)]
+            for a,b,c in [(0,1,2),(0,2,3)]:
+                w.poly([q[a],q[b],q[c]],'concrete','#bdb4a9')
+            for a,b in zip(q,q[1:]+q[:1]):
+                w.poly([(*a[:2],grade-.28),(*b[:2],grade-.28),b,a],'concrete','#aaa195')
         box(x-.54,x+.54,y-.045,y+.02,level,level+2.12,'paint','#443934')
         for s in [-1,1]:
             u=x+.56*s
@@ -60,10 +77,10 @@ def build(b, lod, m, pieces):
         for s in [-1,1]:
             u=x+s*.803
             for j in range(n+1):
-                v=front-.287*j
+                v=front-.055-(run*(n-1))*j/n
                 foot=level-j*rise
-                box(u-.03,u+.03,v-.035,v+.035,foot-(.22 if j==n else .055),foot+.89,'paint',white)
-            w.tube((u,front,level+.88),(u,front-n*.287,grade+.88),.044,n=6,color=white)
+                box(u-.03,u+.03,v-.035,v+.035,level-(int((front-v)/run)+1)*rise-.015 if j<n else grade-.035,foot+.89,'paint',white)
+            w.tube((u,front-.055,level+.88),(u,toe+landing-.055,grade+.88),.044,n=6,color=white)
             a=x+s*(span/2-.08)
             box(a-.05,a+.05,front+.025,front+.125,level-.012,level+.95,'paint',white)
             box(a-.045,a+.045,front+.01,y-.02,level+.89,level+.96,'paint',white)
@@ -111,7 +128,7 @@ def build(b, lod, m, pieces):
     hip(-33.87,-14.16,-6.64,5.79,-.4,5.9,8.41,6.13,0)
     hip(14.2,33.86,-6.66,5.77,-.44,5.89,8.4,0,6.15)
     hip(-14.36,14.4,-5.07,7.37,1.09,5.88,8.43,0,0)
-    for x,y,level,grade in [(-23.7,-6.24,.69,-.15),(-7.25,-4.7,.72,-.12),(7.19,-4.7,.78,-.07),(23.56,-6.29,.83,.025)]:
+    for x,y,level,grade in [(-23.7,-6.24,.69,-.108),(-7.25,-4.7,.72,-.097),(7.19,-4.7,.78,-.056),(23.56,-6.29,.83,-.008)]:
         tall=abs(x)<10
         entry(x,y,level,grade,1.78,4.26)
         porch(x,y,1.78,5.96 if tall else 3.56,7.07 if tall else 4.71,level)
@@ -135,7 +152,7 @@ def build(b, lod, m, pieces):
     outside=w
     w=Mesh()
     box=w.box
-    for x,y,g,span in [(-23.55,-5.4,-.16,3.5),(-7.18,-7,-.1,3.52),(7.19,-7,-.1,3.56),(23.72,-5.42,-.18,3.54)]:
+    for x,y,g,span in [(-23.55,-5.4,-.16,3.5),(-7.18,-7,-.217,3.52),(7.19,-7,-.151,3.56),(23.72,-5.42,-.165,3.54)]:
         entry(x,y,.73,g,2.89,span,True)
         for u in [-3.19,-1.48,1.48,3.19]:
             window(w,x+u,y,1.46,.86)
