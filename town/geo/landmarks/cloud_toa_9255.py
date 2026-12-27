@@ -105,7 +105,7 @@ def draw(m,b,lod,pieces):
     for l,r in [(1.08,2.04),(3.48,4.07)]:
         m.box(l,r,7.21,7.33,.69,1.42,'clapboard',MILK)
         m.box(l,r,7.18,7.36,1.42,1.49,'wood',CASING)
-    for j in range(4):
+    for j in range(3):
         m.box(2.05,3.47,7.37+j*.305,7.675+j*.305,-.28,.54-j*.15,'concrete','#a69f93')
     # Drip edge and corner returns on the rear shed.
     m.box(-3.29,4.79,-6.58,-6.48,3.28,3.40,'metal',CASING)
@@ -113,6 +113,13 @@ def draw(m,b,lod,pieces):
         m.box(x-.055,x+.055,-6.24,-6.17,.68,3.36,'wood',CASING)
         m.box(x-.041,x+.041,-6.36,-6.25,.04,3.23,'metal',MILK)
         m.tube((x,-6.3,3.19),(x,-6.53,3.34),.055,n=6,slot='metal',color=MILK)
+    # The outer riser falls 25 mm from east to west over its width.
+    low=[(2.05,8.285,-.28),(3.47,8.285,-.28),(3.47,8.59,-.28),(2.05,8.59,-.28)]
+    high=[(x,y,.065 if x<2.5 else .09) for x,y,_ in low]
+    m.poly(high,'concrete','#a69f93')
+    m.poly(low[::-1],'concrete','#a69f93')
+    for i in range(4):
+        m.poly([low[i-1],low[i],high[i],high[i-1]],'concrete','#a69f93')
     for x in (-3.66,4.98):
         m.box(x-.055,x+.055,5.,5.09,.68,6.55,'wood',CASING)
         if not lod:
