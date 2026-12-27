@@ -65,5 +65,73 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.05
+  },
+  {
+    "id": "na312-132",
+    "index": 14478,
+    "anchor": [
+      -6892.4,
+      -4883.5
+    ],
+    "status": "modeled",
+    "reason": "Measured field barn with tree returns at the east end. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-132",
+      "town": "whately",
+      "origin": [
+        -6894.668,
+        -4882.869
+      ],
+      "ring": [
+        [
+          18.838,
+          2.222
+        ],
+        [
+          -17.343,
+          7.659
+        ],
+        [
+          -18.831,
+          -2.232
+        ],
+        [
+          17.35,
+          -7.668
+        ]
+      ],
+      "holes": [],
+      "area": 365.94,
+      "height": 8.1,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6892.4,
+          -4883.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/3016886",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM696699.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM697699.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.06
   }
 ]
