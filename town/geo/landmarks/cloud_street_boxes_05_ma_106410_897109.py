@@ -124,6 +124,29 @@ def wall(m,lod,p,q,h,count,levels,material,color,trim,frame,door=-1,
     m.add(f,(*p,0),math.atan2(dy,dx))
 
 
+def capped_roof(m,points,planes,base,trim,color='#79787b',slot='roof_slate',over=0):
+    """Close gables on the wall line and carry just the thin roof past it."""
+    if not over:
+        return roof(m,points,planes,base,trim,color,slot)
+    core=Mesh()
+    roof(core,points,planes,base,trim,color,slot)
+    for indices,mat,col,_ in core.f:
+        if mat=='paint':
+            m.poly([core.v[k] for k in indices],mat,col)
+    outline=sh.Polygon(points).buffer(over,join_style='mitre',mitre_limit=1.14)
+    skin=Mesh()
+    roof(skin,list(outline.exterior.coords)[:-1],planes,base,trim,color,slot)
+    lip=np.array([0,0,.125])
+    for indices,mat,col,_ in skin.f:
+        face=np.array([skin.v[k] for k in indices])
+        if mat=='paint':
+            a,c=face[2:]
+            m.poly([c-lip,a-lip,a,c],mat,col)
+        else:
+            m.poly(face,mat,col)
+            m.poly(face[::-1]-lip,'paint',trim)
+
+
 def build(b,lod,m,pieces):
     r = np.array(b['ring'])
     split = r[13]+.65*(r[14]-r[13])
@@ -133,17 +156,17 @@ def build(b,lod,m,pieces):
     link = r[[5,6,7,16,17,18]]
     for pts,levels,cap,base in [(north,[6.8,8.52,6.8,5.96],10.8,5.56),
                                 (south,[8.87,10.46,8.7,7.52],13.31,7.15)]:
-        roof(m,pts,[slope(a,c,z,.9) for a,c,z in zip(pts,np.roll(pts,-1,axis=0),levels)]+[flat(cap)],base,CREAM,over=.32)
-    roof(m,r[[0,1,2,21]],[slope(r[j],r[(j+1)%22],4.94,.34) for j in [1,21]],4.58,CREAM,over=.3)
+        capped_roof(m,pts,[slope(a,c,z,.9) for a,c,z in zip(pts,np.roll(pts,-1,axis=0),levels)]+[flat(cap)],base,CREAM,over=.32)
+    capped_roof(m,r[[0,1,2,21]],[slope(r[j],r[(j+1)%22],4.94,.34) for j in [1,21]],4.58,CREAM,over=.3)
     for a,c in [(5,17),(6,16)]:
-        roof(m,r[[a,a+1,c,c+1]],[slope(r[j],r[j+1],5.16,1.08) for j in (a,c)]+[flat(8 if a==5 else 7.99)],4.55,CREAM,over=.3)
+        capped_roof(m,r[[a,a+1,c,c+1]],[slope(r[j],r[j+1],5.16,1.08) for j in (a,c)]+[flat(8 if a==5 else 7.99)],4.55,CREAM,over=.3)
     # Gallery stair housing at the return into the north hip.
     stair = np.array([[1.7,9.8],[6.7,9.8],[6.7,14.4],[1.7,14.4]])
     angle = math.radians(50)
     stair = stair @ [[math.cos(angle),math.sin(angle)],[-math.sin(angle),math.cos(angle)]]
-    roof(m,stair,[flat(10.18)],7.7,CREAM)
-    roof(m,[split,r[14],r[15],r[16]],[flat(5.09)],4.83,CREAM,'#444348','roof_membrane')
-    roof(m,r[10:14],[slope(r[11],r[12],8.64,.78)],8.2,CREAM,over=.31)
+    capped_roof(m,stair,[flat(10.18)],7.7,CREAM)
+    capped_roof(m,[split,r[14],r[15],r[16]],[flat(5.09)],4.83,CREAM,'#444348','roof_membrane')
+    capped_roof(m,r[10:14],[slope(r[11],r[12],8.64,.78)],8.2,CREAM,over=.31)
     heights=[4.58,4.58,5.56,5.56,5.56,4.55,4.55,7.15,7.15,7.15,8.2,8.2,8.2,7.15,4.83,4.83,4.55,4.55,5.56,5.56,5.56,4.58]
     for j,count in enumerate([3,2,1,5,2,3,3,3,5,0,1,1,1,5,4,2,4,3,0,4,1,2]):
         h=heights[j]
@@ -163,7 +186,7 @@ def build(b,lod,m,pieces):
             f.box(-.85,.85,.75,3.4,9.25,11.26,'paint',CREAM,skip='d')
             f.poly([(-.62,.73,9.73),(.62,.73,9.73),(.62,.73,11),(-.62,.73,11)],'glass','#495561')
             f.box(-.03,.03,.66,.74,9.7,11.05,'wood',CREAM)
-            roof(f,[(-.96,.55),(.96,.55),(.96,3.6),(-.96,3.6)],[np.array([s*.45,0,11.81]) for s in (-1,1)],11.24,CREAM)
+            capped_roof(f,[(-.96,.55),(.96,.55),(.96,3.6),(-.96,3.6)],[np.array([s*.45,0,11.81]) for s in (-1,1)],11.24,CREAM)
             m.add(f,(*(a+(c-a)*(.21+.58*k/(n-1))),0),math.atan2(dy,dx))
     for x,y,z in [(-16.2,10.15,12.1),(-10.8,15,12.1),(7.14,-16.22,14.3),(11.66,-10.66,14.3),(-.35,8.4,10.24),(6.36,1.22,10.75)]:
         m.box(x-.79,x+.79,y-.79,y+.79,z-3.4,z,'stucco',CREAM,skip='d')
