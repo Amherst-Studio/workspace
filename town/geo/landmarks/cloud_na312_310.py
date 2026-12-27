@@ -14,6 +14,8 @@ from cloud_na312_285 import panels, wall
 sys.path.pop(0)
 
 NAME = "roadside_farmhouse"
+# Align the survey datum with the game terrain around this footprint.
+SEAT = {"na312-310": -0.96}
 IDS = ["na312-310"]
 
 
@@ -54,16 +56,16 @@ def build(b,lod,m,pieces):
     high = roof([g,c,d,e,f],main,[[(11.59,-4),(11.59,19)]],"#585456")
     def side(A,B,parts,head,holes,base=paint):
         wall(body,lod,A,B,parts,head,base,trim,holes,"clapboard")
-    side(h,i,left,3.26,[(u,.88,1.56,1.28,"light") for u in (3,8,13,16)])
+    side(h,i,left,3.26,[(u,.88,1.73,1.28,"light") for u in (3,8,13,16)])
     side(i,j,left,3.02,[(u,1,1.8,1.06,"light") for u in (2,5,8,10)])
-    side(j,k,left,3.08,[(4,1.05,.41,2.1,"door"),(8.1,1.1,1.25,1.3,"light"),(11,1.1,1.25,1.3,"light")])
-    side(p,h,left,3.02,[(3,.9,1.24,1.2,"light"),(8,.9,1.24,1.2,"light")])
+    side(j,k,left,3.08,[(4,1.05,.6,2.1,"door"),(8.1,1.1,1.25,1.3,"light"),(11,1.1,1.25,1.3,"light")])
+    side(p,h,left,3.02,[(3,.9,1.67,1.2,"light"),(8,.9,1.67,1.2,"light")])
     side(g,p,mid,3.31,[(u,.87,1.2,1.28,"light") for u in (2,5,8)])
     side(k,l,mid,2.97,[(1.28,1,.39,2.1,"door"),(4.3,1.23,1.22,1.15,"light")])
     side(l,a,mid,2.61,[])
     side(a,q,mid,2.62,[(2.25,1.6,1.13,1.13,"light")])
     wall(body,1,q,b,front,4.89,paint,trim,[(1.26,1,1.09,1.51,"light"),(3.83,1,1.09,1.51,"light")],"clapboard")
-    side(b,c,front,5.52,[(1.5,1,.22,2.1,"door"),(4.43,1,1,1.6,"light")])
+    side(b,c,front,5.52,[(1.5,1,.16,2.1,"door"),(4.43,1,1,1.6,"light")])
     side(c,d,high,5.48,[(u,1,1.02,1.6,"light") for u in (1.4,3.8,6.2)])
     side(d,e,high,5.43,[(u,1.1,1,1.62,"light") for u in (1.5,4,9,11.5)],"#d3cbb6")
     side(e,f,high,5.34,[(u,1,1.05,1.59,"light") for u in (2,5,8,11)])

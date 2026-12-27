@@ -11,6 +11,8 @@ from shapely.ops import split
 from shapely.geometry.polygon import orient
 
 NAME = "roadside_drying_barn"
+# Align the survey datum with the game terrain around this footprint.
+SEAT = {"na312-285": -0.11}
 IDS = ["na312-285"]
 
 
@@ -80,7 +82,7 @@ def wall(m, lod, a, b, edges, head, paint, trim, openings, siding="board_batten"
                 for j in (-1,1):
                     w.tube((center+j*.12,.06,sill+.17),(center+j*(width/2-.12),.06,top-.17),.06,n=4,slot="wood",color=trim)
             else:
-                box(l-.12,r+.12,-.36,.1,sill-.14,sill-.05,"concrete","#939084")
+                box(l-.12,r+.12,-.36,.1,sill-.35,sill-.05,"concrete","#939084")
                 box(center-.14,center+.14,-.18,-.02,top+.16,top+.29,"lit_glass","#d8c398")
             box(r-.22,r-.17,-.03,.15,sill+.84,sill+1.1,"metal","#a19779")
     face(last,length,base,head,siding,paint)
@@ -101,14 +103,14 @@ def build(b,lod,m,pieces):
                    "#acb2b1",trim)
     west,south,east,north = ring
     wall(barn,lod,west,south,eaves,4.92,"#795044",trim,
-         [(4.8,3.75,.22,3.86,"slide")])
+         [(4.8,3.75,.17,3.86,"slide")])
     wall(barn,lod,south,east,eaves,4.9,"#875849",trim,
          [(u,.76,2.56,1.28,"vent") for u in (3,7,11,15,21,25,29,33)])
     wall(barn,lod,east,north,eaves,4.92,"#805342",trim,
-         [(4.8,3.3,.18,3.7,"slide"),(8,1,.38,2.1,"door")])
+         [(4.8,3.3,.18,3.7,"slide"),(8,1,.29,2.1,"door")])
     wall(barn,lod,north,west,eaves,4.9,"#734939",trim,
-         [(3,1,.09,2.1,"door"),(9,3.8,.08,3.55,"slide"),
-          (18,1.2,2,1.4,"light"),(25,1.2,2,1.4,"light"),(32,3.4,.22,3.55,"slide")])
+         [(3,1,.22,2.1,"door"),(9,3.8,.12,3.55,"slide"),
+          (18,1.2,2,1.4,"light"),(25,1.2,2,1.4,"light"),(32,3.4,.15,3.55,"slide")])
     if not lod:
         for x in (-17.9,17.9):
             barn.tube((x,4.89,.11),(x,4.89,5.29),.072,slot="metal",color=trim)

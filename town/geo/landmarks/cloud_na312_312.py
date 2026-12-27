@@ -14,6 +14,8 @@ from cloud_na312_285 import panels, wall
 sys.path.pop(0)
 
 NAME = "gambrel_and_shed"
+# Align the survey datum with the game terrain around this footprint.
+SEAT = {"na312-312": -0.35}
 IDS = ["na312-312"]
 
 
@@ -41,12 +43,12 @@ def build(b,lod,m,pieces):
         if abs(a[1]+5.62)<.001 and abs(b[1]+5.62)<.001:
             body.poly([(*a,shed(*a)),(*b,shed(*b)),(*b,t),(*a,z)],"board_batten","#794231")
     wall(body,lod,west,sw,high,3.7,"#794135",trim,[(u,.66,2.21,1,"vent") for u in (2,5,8)])
-    wall(body,lod,sw,se,high,3.75,"#8d4835",trim,[(4.9,3.25,1.16,2.36,"slide")])
+    wall(body,lod,sw,se,high,3.75,"#8d4835",trim,[(4.9,3.25,.96,2.36,"slide")])
     wall(body,lod,se,east,high,3.73,"#854534",trim,
-         [(2.2,.88,2.24,.92,"light"),(5.35,1,.91,2.1,"door"),(8.5,.88,1.83,.92,"light")])
-    wall(body,lod,east,inside,low,3.98,"#834130",trim,[(4.1,3.5,.27,3.35,"slide")])
-    wall(body,lod,inside,elbow,low,2.23,"#814b39",trim,[(2.36,1,-.04,2.1,"door")])
-    wall(body,lod,elbow,ne,low,2.22,"#754136",trim,[(3,2.6,-.23,2.24,"slide"),(9,2.65,-.61,2.45,"slide")])
+         [(2.2,.88,2.24,.92,"light"),(5.35,1,.74,2.1,"door"),(8.5,.88,1.83,.92,"light")])
+    wall(body,lod,east,inside,low,3.98,"#834130",trim,[(4.1,3.5,.02,3.35,"slide")])
+    wall(body,lod,inside,elbow,low,2.23,"#814b39",trim,[(2.36,1,-.11,2.1,"door")])
+    wall(body,lod,elbow,ne,low,2.22,"#754136",trim,[(3,2.6,-.30,2.24,"slide"),(9,2.65,-.66,2.45,"slide")])
     wall(body,lod,ne,nw,low,2.18,"#77402f",trim,[(4,.8,.8,1,"vent"),(9,2.47,-.91,2.92,"slide")])
     wall(body,lod,nw,west,low,4,"#773d30",trim,[(x,.8,1.81,1.34,"vent") for x in (2,7,12,17,20)])
     body.box(-1.92,-.58,-16.64,-16.49,5.01,6.64,"wood","#493528")
