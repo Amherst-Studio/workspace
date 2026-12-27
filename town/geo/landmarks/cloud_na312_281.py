@@ -50,6 +50,8 @@ def pitches(*planes):
 
 NAME = "whately_281"
 IDS = ["na312-281"]
+# Local survey zero relative to the game foundation datum.
+SEAT = {"na312-281": -0.6}
 SIDING, WALL, TRIM, DOOR = "board_batten", "#884b3e", "#c4b99f", "#683e34"
 ROOF, TIN = "roof_asphalt", "#797570"
 # Bank barn with a raised threshing floor between the north and south ramps.
@@ -61,12 +63,12 @@ OPENINGS = {
     ],
     6: [(5.65, 3.75, 1.23, 4.3, "wagon"), (5.65, 1.05, 6.6, 1.29, "sash")],
     5: [(x, 1.14, 1.4, 1.29, "sash") for x in (3.2, 7.3, 11.4, 19.4, 23.5)]
-    + [(15.3, 1.06, 0.32, 2.1, "entry")],
+    + [(15.3, 1.06, 0.28, 2.1, "entry")],
     1: [
         (x, 1.22, 1.27, 1.31, "sash")
         for x in (7.6, 12, 16.4, 20.8, 29.6, 34, 38.4, 42.8)
     ]
-    + [(25.2, 3.7, 0.27, 3.45, "wagon")],
+    + [(25.2, 3.7, 0.115, 3.45, "wagon")],
     3: [(3.2, 1.31, 0.72, 1.1, "sash"), (9.2, 1.31, 0.72, 1.1, "sash")],
 }
 
@@ -280,7 +282,7 @@ def elevation(m, lod, a, b, heights, openings):
                     r + 0.18,
                     -0.64,
                     0.02,
-                    z - 0.16,
+                    z - 0.38,
                     z - 0.08,
                     "concrete",
                     "#938e83",

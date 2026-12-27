@@ -50,12 +50,14 @@ def pitches(*planes):
 
 NAME = "whately_294"
 IDS = ["na312-294"]
+# Local survey zero relative to the game foundation datum.
+SEAT = {"na312-294": -0.1}
 SIDING, WALL, TRIM, DOOR = "board_batten", "#694439", "#95725b", "#795343"
 ROOF, TIN = "roof_seam", "#818e91"
 OPENINGS = {
-    0: [(5.08, 3.46, 0.25, 3.95, "wagon")],
-    2: [(4.77, 3.96, 0.19, 4.19, "wagon"), (4.77, 1.12, 5.08, 1.6, "sash")],
-    3: [(4.85, 1.03, 0.11, 2.1, "entry")],
+    0: [(5.08, 3.46, 0.19, 3.95, "wagon")],
+    2: [(4.77, 3.96, 0.13, 4.19, "wagon"), (4.77, 1.12, 5.08, 1.6, "sash")],
+    3: [(4.85, 1.03, 0.18, 2.1, "entry")],
 }
 
 
@@ -261,7 +263,7 @@ def elevation(m, lod, a, b, heights, openings):
                     r + 0.18,
                     -0.64,
                     0.02,
-                    z - 0.16,
+                    z - 0.38,
                     z - 0.08,
                     "concrete",
                     "#938e83",

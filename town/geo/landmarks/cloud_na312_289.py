@@ -50,6 +50,8 @@ def pitches(*planes):
 
 NAME = "whately_289"
 IDS = ["na312-289"]
+# Local survey zero relative to the game foundation datum.
+SEAT = {"na312-289": -0.11}
 SIDING, WALL, TRIM, DOOR = "clapboard", "#c4bb9e", "#ece5ce", "#4c5b54"
 ROOF, TIN = "roof_asphalt", "#525559"
 # Five bays on the road side. The offset connector runs behind the east return.
@@ -64,8 +66,8 @@ OPENINGS = {
     0: [(x, 1.04, z, 1.3, "sash") for x in (2.34, 6.81) for z in (1.05, 3.7)]
     + [(4.68, 0.78, 5.97, 0.93, "sash")],
     2: [(3.4, 1.1, 1, 1.38, "sash"), (3.4, 1.1, 3.77, 1.38, "sash")],
-    3: [(1.34, 1.02, 0.24, 2.1, "entry"), (3.71, 1.46, 0.94, 1.16, "sash")],
-    5: [(4.32, 5.3, 0.16, 2.3, "wagon")],
+    3: [(1.34, 1.02, 0.27, 2.1, "entry"), (3.71, 1.46, 0.94, 1.16, "sash")],
+    5: [(4.32, 5.3, 0.035, 2.3, "wagon")],
     6: [(2.5, 0.86, 0.93, 0.94, "sash"), (5, 0.86, 0.93, 0.94, "sash")],
     7: [(3.31, 0.84, 0.54, 0.74, "sash")],
     9: [(3, 1.16, 0.74, 1.24, "sash")],
@@ -275,7 +277,7 @@ def elevation(m, lod, a, b, heights, openings):
                     r + 0.18,
                     -0.64,
                     0.02,
-                    z - 0.16,
+                    z - 0.38,
                     z - 0.08,
                     "concrete",
                     "#938e83",

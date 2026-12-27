@@ -50,12 +50,14 @@ def pitches(*planes):
 
 NAME = "whately_273"
 IDS = ["na312-273"]
+# Local survey zero relative to the game foundation datum.
+SEAT = {"na312-273": -0.1}
 SIDING, WALL, TRIM, DOOR = "board_batten", "#74584a", "#a2947c", "#60493c"
 ROOF, TIN = "roof_seam", "#aeb6b5"
 # Broad wagon leaves at either end, south personnel door by the west turn.
 OPENINGS = {
-    0: [(5.6, 4.1, 0.13, 4.15, "wagon"), (5.6, 1, 5.19, 1.13, "sash")],
-    1: [(3.7, 1.05, 0.09, 2.1, "entry")],
+    0: [(5.6, 4.1, 0.085, 4.15, "wagon"), (5.6, 1, 5.19, 1.13, "sash")],
+    1: [(3.7, 1.05, -0.025, 2.1, "entry")],
     2: [(5.05, 3.65, 0.23, 3.95, "wagon")],
 }
 
@@ -73,7 +75,7 @@ def details(m, lod, ring):
     for a, b in [(ring[1], ring[2]), (ring[3], ring[0])]:
         for t in np.arange(0.05, 1, 0.055):
             x, y = a + t * (b - a)
-            m.tube((x, y, -0.2), (x, y, 4.05), 0.085, n=6, slot="wood", color=TRIM)
+            m.tube((x, y, -0.6), (x, y, 4.05), 0.085, n=6, slot="wood", color=TRIM)
 
 
 def build(b, lod, m, pieces):
@@ -246,7 +248,7 @@ def elevation(m, lod, a, b, heights, openings):
                     r + 0.18,
                     -0.64,
                     0.02,
-                    z - 0.16,
+                    z - 0.38,
                     z - 0.08,
                     "concrete",
                     "#938e83",

@@ -50,14 +50,16 @@ def pitches(*planes):
 
 NAME = "whately_292"
 IDS = ["na312-292"]
+# Local survey zero relative to the game foundation datum.
+SEAT = {"na312-292": -0.2}
 SIDING, WALL, TRIM, DOOR = "clapboard", "#c2b9a6", "#e1dece", "#536356"
 ROOF, TIN = "roof_asphalt", "#655f58"
 OPENINGS = {
-    2: [(x, 4.06, 0.2, 2.76, "wagon") for x in (2.78, 8.09)],
+    2: [(x, 4.06, 0.09, 2.76, "wagon") for x in (2.78, 8.09)],
     3: [(x, 0.95, 1.24, 1.07, "sash") for x in (2.18, 6.8)]
     + [(4.5, 1.05, 4.07, 1.1, "sash")],
     4: [(x, 1, 1, 1.17, "sash") for x in (2.43, 5.64, 8.88, 16.49, 19.71, 21.87)]
-    + [(13.69, 1.02, 0.25, 2.1, "entry")],
+    + [(13.69, 1.02, 0.19, 2.1, "entry")],
     5: [(4.53, 1.05, 1.14, 1.17, "sash")],
     6: [
         (x, 1.06, z, 1.21, "sash")
@@ -115,7 +117,7 @@ def details(m, lod, ring):
         entry.box(x - 0.09, x + 0.09, -0.16, 0, 0.26, 2.62, "wood", TRIM)
     m.add(entry, (*ring[6], 0), 0.1283)
     for x, y, z in [(-18.1, -2.39, 4.16), (6.98, -8.23, 5.81), (19.29, -6.42, 5.73)]:
-        m.tube((x, y, 0.07), (x, y, z), 0.059, n=8, slot="metal", color=TRIM)
+        m.tube((x, y, -0.36), (x, y, z), 0.059, n=8, slot="metal", color=TRIM)
 
 
 def build(b, lod, m, pieces):
@@ -298,7 +300,7 @@ def elevation(m, lod, a, b, heights, openings):
                     r + 0.18,
                     -0.64,
                     0.02,
-                    z - 0.16,
+                    z - 0.38,
                     z - 0.08,
                     "concrete",
                     "#938e83",

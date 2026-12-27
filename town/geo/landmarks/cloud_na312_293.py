@@ -50,18 +50,20 @@ def pitches(*planes):
 
 NAME = "whately_293"
 IDS = ["na312-293"]
+# Local survey zero relative to the game foundation datum.
+SEAT = {"na312-293": -0.18}
 SIDING, WALL, TRIM, DOOR = "metal_panel", "#979685", "#d2cab6", "#676e65"
 ROOF, TIN = "roof_seam", "#938e88"
 # The paved approach is just west of centre at the south end.
 OPENINGS = {
     0: [
-        (6.33, 6.2, 0.37, 3.99, "wagon"),
+        (6.33, 6.2, 0.26, 3.99, "wagon"),
         (12.86, 1.06, 0.35, 2.1, "entry"),
         (8, 0.95, 5.21, 1.04, "sash"),
     ],
     1: [(x, 1.68, 2.79, 0.92, "sash") for x in (5.3, 10.38, 15.46, 30.7, 35.78, 40.86)]
     + [(23.1, 1.07, 0.28, 2.1, "entry")],
-    2: [(7.97, 5.45, 0.28, 3.82, "wagon"), (2.4, 1.05, 1.2, 1.23, "sash")],
+    2: [(7.97, 5.45, 0.20, 3.82, "wagon"), (2.4, 1.05, 1.2, 1.23, "sash")],
     3: [
         (x, 1.42, 2.71, 1.02, "sash")
         for x in (5.4, 10.4, 15.4, 20.4, 25.4, 30.4, 35.4, 40.4)
@@ -286,7 +288,7 @@ def elevation(m, lod, a, b, heights, openings):
                     r + 0.18,
                     -0.64,
                     0.02,
-                    min(-0.23, z - 0.16),
+                    min(-0.23, z - 0.38),
                     z - 0.08,
                     "concrete",
                     "#938e83",

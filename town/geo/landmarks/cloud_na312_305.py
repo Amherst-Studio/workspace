@@ -50,20 +50,22 @@ def pitches(*planes):
 
 NAME = "whately_305"
 IDS = ["na312-305"]
+# Local survey zero relative to the game foundation datum.
+SEAT = {"na312-305": -0.35}
 SIDING, WALL, TRIM, DOOR = "wall_shingle", "#917f69", "#ddd6bd", "#42595c"
 ROOF, TIN = "roof_asphalt", "#79786e"
 # Broad low roof with projecting eaves and a skew garage link.
 OPENINGS = {
     0: [(x, 1.37, 0.75, 1.29, "sash") for x in (1.78, 4.23, 6.68)],
     1: [(x, 1.01, 0.55, 1.24, "sash") for x in (2.6, 5.65, 8.7)],
-    2: [(x, 1.45, 0.69, 1.37, "sash") for x in (2.02, 4.62, 10.41, 13.02, 15.62)]
-    + [(7.52, 1.06, 0.03, 2.1, "entry")],
+    2: [(x, 1.45, 0.38, 1.37, "sash") for x in (2.02, 4.62, 10.41, 13.02, 15.62)]
+    + [(7.52, 1.06, -0.45, 2.1, "entry")],
     4: [(x, 1.4, 0.73, 1.16, "sash") for x in (2.11, 4.61, 7.11)],
     5: [(3.46, 1.4, 0.91, 1.13, "sash"), (8.25, 1.05, 0.88, 1.18, "sash")],
     8: [(2.98, 1.05, 1.37, 1.03, "sash")],
-    10: [(3.95, 5.16, 0.64, 2.02, "wagon"), (10.63, 1.03, 0.48, 2.1, "entry")],
+    10: [(3.95, 5.16, 0.49, 2.02, "wagon"), (10.63, 1.03, 0.35, 2.1, "entry")],
     11: [(x, 1.37, 0.93, 1.11, "sash") for x in (1.83, 4.15, 6.47)],
-    13: [(1.59, 1.09, 0.18, 2.1, "entry"), (4.14, 1.18, 0.81, 1.3, "sash")],
+    13: [(1.59, 1.09, 0.04, 2.1, "entry"), (4.14, 1.18, 0.81, 1.3, "sash")],
 }
 
 
@@ -122,7 +124,7 @@ def details(m, lod, ring):
             0.02, np.hypot(dx, dy) - 0.02, -0.081, 0.018, 2.69, 2.83, "wood", "#6f6153"
         )
         m.add(f, (*a, 0), np.arctan2(dy, dx))
-    m.box(5.51, 7.02, -2.35, -1.29, -0.31, 0.09, "concrete", "#9b9183")
+    m.box(5.51, 7.02, -2.35, -1.29, -0.55, -0.05, "concrete", "#9b9183")
 
 
 def build(b, lod, m, pieces):
@@ -305,7 +307,7 @@ def elevation(m, lod, a, b, heights, openings):
                     r + 0.18,
                     -0.64,
                     0.02,
-                    min(-0.23, z - 0.16),
+                    min(-0.23, z - 0.38),
                     z - 0.08,
                     "concrete",
                     "#938e83",
@@ -362,6 +364,6 @@ def elevation(m, lod, a, b, heights, openings):
                 0.065, 0.19, -0.052, 0.019, -0.18, heights[0][1] - 0.16, "wood", TRIM
             )
             face.box(
-                0.01, length - 0.01, -0.065, -0.005, -0.75, -0.14, "concrete", "#817e73"
+                0.01, length - 0.01, -0.065, -0.005, -1.04, min([-0.14] + [z-.10 for _,_,z,_,kind in openings if kind!="sash"]), "concrete", "#817e73"
             )
     m.add(face, (*a, 0), np.arctan2(dy, dx))
