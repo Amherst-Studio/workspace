@@ -55,8 +55,12 @@ def build(b, lod, m, pieces):
             w.box(a-.064,x+.41*n+.064,y-.145,y-.04,v-.04,v+.04,'paint',white)
         w.box(a-.1,x+.41*n+.1,y-.21,y+.01,z-.12,z-.045,'metal','#cec7b8')
 
-    for x in [-10.7,-6.6,-2.4]:
+    for x in [-10.7,-6.6]:
         lights(t,x,-10.04,.82,3,1.53)
+    lights(t,-2.88,-10.04,.92,1,1.31)
+    reveal = Mesh()
+    lights(reveal,-8.38,0,3.6,1,1.61)
+    t.add(reveal,at=(.73,0,0),yaw=pi/2)
     for x in [-11,-7.8,-4.63]:
         lights(t,x,-11.08,3.41,2,2.02 if x==-4.63 else 1.49)
     lights(t,2.84,-6.56,3.58,3,1.75)
@@ -74,7 +78,8 @@ def build(b, lod, m, pieces):
                 lights(w,x,0,z)
         t.add(w,at=at,yaw=yaw)
     block(18.12,18.24,-.85,.32,.34,2.46,'metal',blue)
-    block(18.1,18.86,-1,.46,-.06,.34,'concrete','#969385')
+    block(18.1,18.54,-1,.46,-.14,.34,'concrete','#969385')
+    block(18.54,18.86,-1,.46,-.14,.22,'concrete','#969385')
     # Landing and balcony railings in the photographed corner.
     def rail(a,c,y,z):
         for v in [z+.09,z+1.03]:
@@ -89,11 +94,18 @@ def build(b, lod, m, pieces):
 
     block(-6.21,-3.12,-12.17,-11.05,3.16,3.33,'wood','#d8d1c5')
     rail(-6.15,-3.18,-12.1,3.33)
-    block(-3.95,3.97,-11.36,-10,-1.16,.35,'concrete','#a49b8b')
-    block(.74,3.96,-10,-6.54,-.99,.35,'concrete','#a49b8b')
+    block(-3.95,3.97,-11.36,-10,-1.39,.35,'concrete','#a49b8b')
+    block(.74,3.96,-10,-6.54,-1.19,.35,'concrete','#a49b8b')
     rail(-3.86,1.77,-11.25,.35)
+    # Eight treads and a final rise onto the porch.
+    rise = (.19 + .945) / 7
     for j in range(8):
-        block(1.84,3.87,-13.76+.3*j,-13.46+.3*j,-1.16,.35-.15*(7-j),'concrete','#99958c')
+        block(1.84,3.87,-13.76+.3*j,-13.46+.3*j,-1.36,-.945+rise*j,'concrete','#99958c')
+    for u in [1.88,3.82]:
+        t.tube((u,-13.69,.015),(u,-11.29,.015+8*rise),.044,n=6,color=white)
+        for j in ([0,4,8] if lod else range(9)):
+            y = -13.69+.3*j
+            t.tube((u,y,-.98+rise*j),(u,y,.015+rise*j),.026,n=6,color=white)
     block(.75,4.3,-8.29,-6.48,2.56,2.81,'paint',white)
     block(1.14,4.12,-6.64,-6.55,.35,2.51,'wood','#d6cfb8')
     block(2.15,3.27,-6.72,-6.63,.35,2.47,'metal',blue)
@@ -109,10 +121,6 @@ def build(b, lod, m, pieces):
             block(u-.045,u+.045,-6.823,-6.628,.35,2.5,'metal',white)
         block(2.24,2.31,-6.86,-6.7,1.18,1.52,'metal','#484747')
         block(2.4,2.97,-6.98,-6.63,2.51,2.57,'lit_glass','#ffe6b6')
-        for u in [1.88,3.82]:
-            t.tube((u,-13.69,.21),(u,-11.33,1.3),.044,color=white)
-            for j in range(8):
-                t.tube((u,-13.69+.3*j,-.76+.15*j),(u,-13.69+.3*j,.21+.138*j),.026,color=white)
         for u in [-6.15,-3.18]:
             for j in range(7):
                 y=-11.19-.127*j
@@ -121,12 +129,13 @@ def build(b, lod, m, pieces):
                 block(u-.047,u+.047,-12.1,-11.06,z,z+.06,'paint',white)
         for u in [-12.92,.5]:
             t.tube((u,-11.16,-1.54),(u,-11.16,5.76),.056,slot='metal',color=white)
-        # Plain dimensional chapter letters.
-        for path in [[(0,.68),(-.55,.68),(-.27,.35),(-.55,0),(0,0)],
-                     [(.21,0),(.55,.68),(.88,0),(.21,0)],
-                     [(1.03,.68),(1.63,.68)],[(1.33,.68),(1.33,0)]]:
-            for a,c in zip(path,path[1:]):
-                t.tube((a[0]-2.37,-11.17,4.14+a[1]),(c[0]-2.37,-11.17,4.14+c[1]),.052,slot='metal',color='#364d5c')
         for u in [7,8]:
             block(u,u+.45,6.05,6.23,.88,1.49,'metal','#77746b')
+    # Plain dimensional chapter letters.
+    for path in [[(0,.68),(-.55,.68),(-.27,.35),(-.55,0),(0,0)],
+                 [(.21,0),(.55,.68),(.88,0),(.21,0)],
+                 [(1.03,.68),(1.63,.68)],[(1.33,.68),(1.33,0)]]:
+        z = 4.26 if path[0][0] == 0 else 4.14 if path[0][0] < 1 else 4.02
+        for a,c in zip(path,path[1:]):
+            t.tube((a[0]-2.37,-11.17,z+a[1]),(c[0]-2.37,-11.17,z+c[1]),.052,n=6 if lod else 10,slot='metal',color='#364d5c')
     m.add(t,yaw=-1.200465)
