@@ -36,7 +36,7 @@ def surfaces(m, ring, patches, openings, lod):
                 v = ring[(i+1)%len(ring)] - o
                 u = v/np.linalg.norm(v)
                 normal = np.array([-u[1],u[0]])
-                if max(abs((p-o)@normal),abs((q-o)@normal)) < .001 and (q-p)@u > 0:
+                if max(abs((p-o)@normal),abs((q-o)@normal)) < .001 and (q-p)@u > 0 and (p-o)@u > -.001 and (q-o)@u < np.linalg.norm(v)+.001:
                     sides[i].append(((float((p-o)@u),z),(float((q-o)@u),h)))
                     break
             else:
@@ -49,11 +49,11 @@ def surfaces(m, ring, patches, openings, lod):
                             mid = (*(p+t*(q-p)), z+t*(h-z))
                             first = [(*a,l),mid,(*a,z)]
                             last = [mid,(*b,k),(*b,h)]
-                            m.poly(first if z>l else first[::-1],SIDING,WALL[0])
-                            m.poly(last if h>k else last[::-1],SIDING,WALL[0])
+                            m.poly(first,SIDING,WALL[0])
+                            m.poly(last,SIDING,WALL[0])
                         else:
                             wall = [(*a,l),(*b,k),(*b,h),(*a,z)]
-                            m.poly(wall if z+h>k+l else wall[::-1], SIDING, WALL[0])
+                            m.poly(wall, SIDING, WALL[0])
                 else:
                     seams[a,b] = z,h
     assert not seams, seams
@@ -108,7 +108,7 @@ def facade(m, ring, edge, profile, openings, lod, color):
             wall.tube((r-.09,.11,z+.97),(r-.09,-.025,z+.97),.044,slot='metal',color='#947548')
             box(r+.21,r+.38,-.15,0,z+1.68,z+1.96,'lit_glass','#edd6a6')
             box(r+.17,r+.42,-.19,.01,z+1.96,z+2.02,'metal','#393738')
-            box(l-.24,r+.24,-.94,.03,z-.53,z-.075,'concrete',SILL)
+            box(l-.24,r+.24,-.94,.03,max(-1.18,min(z-.53,-.08)),z-.075,'concrete',SILL)
         else:
             for dz in np.arange(.38,height,.4):
                 box(l,r,.085,.112,z+dz,z+dz+.025,'metal',PANEL)
@@ -121,7 +121,7 @@ def facade(m, ring, edge, profile, openings, lod, color):
             if u-x > .02:
                 face([(x,z-.18),(u,h-.18),(u,h),(x,z)],'wood',TRIM,-.035)
         box(.01,.12,-.045,.006,-1.17,profile[0][1]-.19,'wood',TRIM)
-        box(.13,length-.02,-.03,.006,-1.19,-.06,'concrete',SILL)
+        box(.13,length-.02,-.03,.006,-1.19,min([-.06]+[z-.08 for x,z,*_ in openings]),'concrete',SILL)
     m.add(wall,(*a,0),np.arctan2(*(b-a)[::-1]))
 
 
@@ -148,8 +148,8 @@ def build(b,lod,m,pieces):
     windows = {2:[1.4,3],3:[2.3,5.6,8.6,13,16.7],4:[2,4.8],
                5:[2.7,6.3],6:[1.3,3.8],9:[2,4.8],10:[2.5,8,12],11:[3,6],12:[2]}
     bays = {i:[(x,1.04,1,1.34,'sash') for x in row] for i,row in windows.items()}
-    bays[0] = [(1,1.09,.7,1.2,'sash'),(2.32,.26,1.04,2.1,'entry'),(3.65,1.09,.7,1.2,'sash')]
-    bays[8] = [(2,.49,1,2.1,'entry'),(6,.41,3,2.48,'bay'),(10,.38,3,2.48,'bay'),(14,.34,3,2.48,'bay')]
+    bays[0] = [(1,1.09,.7,1.2,'sash'),(2.32,.17,1.04,2.1,'entry'),(3.65,1.09,.7,1.2,'sash')]
+    bays[8] = [(2,.59,1,2.1,'entry'),(6,.49,3,2.48,'bay'),(10,.42,3,2.48,'bay'),(14,.08,3,2.48,'bay')]
     bays[3].append((5.7,3.92,1,1.21,'sash'))
     surfaces(body,p,patches,bays,lod)
     body.box(-9,-8.4,4.1,4.68,6.39,7.81,'brick','#814f40')

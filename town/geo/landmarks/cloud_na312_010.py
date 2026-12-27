@@ -49,11 +49,11 @@ def surfaces(m, ring, patches, openings, lod):
                             mid = (*(p+t*(q-p)), z+t*(h-z))
                             first = [(*a,l),mid,(*a,z)]
                             last = [mid,(*b,k),(*b,h)]
-                            m.poly(first if z>l else first[::-1],SIDING,WALL[0])
-                            m.poly(last if h>k else last[::-1],SIDING,WALL[0])
+                            m.poly(first,SIDING,WALL[0])
+                            m.poly(last,SIDING,WALL[0])
                         else:
                             wall = [(*a,l),(*b,k),(*b,h),(*a,z)]
-                            m.poly(wall if z+h>k+l else wall[::-1], SIDING, WALL[0])
+                            m.poly(wall, SIDING, WALL[0])
                 else:
                     seams[a,b] = z,h
     assert not seams, seams
