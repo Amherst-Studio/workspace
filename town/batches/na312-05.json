@@ -348,5 +348,27 @@
     "scanYear": 2024,
     "match": 0.97,
     "offsetM": -0.03
+  },
+  {
+    "id": "na312-032",
+    "index": 17267,
+    "anchor": [
+      -3041.5,
+      -5749.8
+    ],
+    "status": "review",
+    "reason": "The mapped northeast wing extends across open yard. No roof can be verified there, so preserve the box pending outline review.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
   }
 ]
