@@ -6,9 +6,87 @@
       440.8,
       -5905.7
     ],
-    "status": "review",
-    "reason": "Pending mesh checks",
-    "record": null,
+    "status": "modeled",
+    "reason": "Solar roofs and breezeway. LOOKS UNPROVEN. Confirm link clearance.",
+    "record": {
+      "id": "na312-040",
+      "town": "leverett",
+      "origin": [
+        440.91,
+        -5905.06
+      ],
+      "ring": [
+        [
+          8.05,
+          -6.87
+        ],
+        [
+          3.64,
+          -6.44
+        ],
+        [
+          4.6,
+          3.37
+        ],
+        [
+          1.51,
+          3.67
+        ],
+        [
+          2.67,
+          15.68
+        ],
+        [
+          -6.79,
+          16.6
+        ],
+        [
+          -8.04,
+          3.71
+        ],
+        [
+          -6.67,
+          3.58
+        ],
+        [
+          -7.01,
+          0.09
+        ],
+        [
+          0.75,
+          -0.66
+        ],
+        [
+          -0.73,
+          -15.85
+        ],
+        [
+          7.1,
+          -16.61
+        ]
+      ],
+      "holes": [],
+      "area": 261.02,
+      "height": 6.56,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 8,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          440.8,
+          -5905.7
+        ]
+      ],
+      "protected": null
+    },
     "roof": null,
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27116933_910793%27&f=json",
@@ -17,8 +95,8 @@
       "https://livingatlas.arcgis.com/wayback/?active=16453"
     ],
     "scanYear": 2024,
-    "match": null,
-    "offsetM": null
+    "match": 0.95,
+    "offsetM": -0.05
   },
   {
     "id": "na312-053",
