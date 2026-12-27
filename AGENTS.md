@@ -41,6 +41,8 @@ codex exec -m gpt-6.3-astra -c model_reasoning_effort=medium "<brief>"   # in ..
 
 Run this way, `agy` and `grok` refuse shell commands that you have not allowed in their own settings, so put any file lists or command output they need in the brief.
 
+**Work on the game itself** (`Unity/`) follows "Unity first" in [the game's AGENTS.md](https://github.com/Amherst-Studio/game/blob/main/AGENTS.md): Unity's own feature instead of our own system, and one way instead of two. `scripts/check-rules.py` there checks it on every pull request.
+
 ## File lanes
 
 Read top to bottom: **the first entry that matches a file owns it.** In a pattern `*` also matches `/`.
