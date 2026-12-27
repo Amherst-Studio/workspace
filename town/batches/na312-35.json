@@ -312,6 +312,74 @@
     "offsetM": -0.11
   },
   {
+    "id": "na312-258",
+    "index": 14958,
+    "anchor": [
+      -9101.2,
+      -5632.4
+    ],
+    "status": "modeled",
+    "reason": "West of the road, the 46 m shed has a bright metal roof partly obscured by southwest branches. Ridge 8.18 m, slope 0.633, south of centre by 0.58 m.",
+    "record": {
+      "id": "na312-258",
+      "town": "whately",
+      "origin": [
+        -9101.25,
+        -5632.35
+      ],
+      "ring": [
+        [
+          -23.45,
+          3.45
+        ],
+        [
+          -22.85,
+          -6.25
+        ],
+        [
+          23.45,
+          -3.45
+        ],
+        [
+          22.85,
+          6.25
+        ]
+      ],
+      "holes": [],
+      "area": 450.79,
+      "height": 8.18,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9101.2,
+          -5632.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=3202709&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.93,
+    "offsetM": -0.13
+  },
+  {
     "id": "na312-295",
     "index": 15072,
     "anchor": [
