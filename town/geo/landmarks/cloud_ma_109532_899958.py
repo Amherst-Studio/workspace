@@ -84,6 +84,14 @@ def build(b, lod, m, pieces):
     # (centres 105,142 and 145,141). Sills partly masked by car.
     for x in [6.15,14.1]:
         sash((x,-4.78,.67),0,.72,1.49)
+    # Guide p17: pale vertical strip behind the deck rails directly above
+    # the lower sash. Access inferred from landing, leaf detail unreadable.
+    hall.box(13.53,14.67,-4.855,-4.75,2.925,5.095,'wood',trim)
+    hall.box(13.61,14.59,-4.88,-4.84,2.94,5.02,'wood','#504148')
+    for x in [13.56,14.64]:
+        hall.box(x-.052,x+.052,-4.95,-4.82,2.926,5.07,'wood',trim)
+    hall.box(13.46,14.74,-4.965,-4.79,5.015,5.127,'wood',trim)
+    hall.box(13.52,14.68,-5.01,-4.74,2.918,2.949,'wood','#85756d')
     # South catwalk and stair descending west along low wing
     deck = '#533339'
     hall.box(11.2,15.85,-6.33,-4.76,2.68,2.93,'wood',deck)
