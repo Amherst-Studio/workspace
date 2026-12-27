@@ -1,5 +1,7 @@
 """Whately • offset farmhouse. Surveyed roofs, inferred openings. See research/na312-291.md."""
 NAME = "offset_farmhouse"
+# Vertical placement against the sampled game terrain.
+SEAT = {"na312-291": -0.62}
 IDS = ["na312-291"]
 roof, wall = "#67635d", "#e0d8c9"
 siding, surface = "clapboard", "roof_asphalt"
@@ -35,6 +37,7 @@ def build(b, lod, m, pieces):
         part(l-.1, r+.1, -.08, 0, .2, '#aaa699')
         if door:
             if w > 3:
+                part(l-.1, r+.1, -.41, -.08, .22, '#928c82', 'concrete')
                 for u in (l/2, r/2):
                     part(u-w*.23,u+w*.23,.08,h-.08,.065,wall,"board_batten")
                     for z in [.23,h-.31]:
@@ -43,7 +46,7 @@ def build(b, lod, m, pieces):
                 return
             part(l+.12, r-.12, .86, h-.13, .06, '#435465', 'glass')
             part(r-.16, r-.1, .79, .96, .135, '#b69a63', 'metal')
-            part(l-.18, r+.18, -.14, -.08, .54, '#928c82', 'concrete')
+            part(l-.18, r+.18, -.45, -.08, .54, '#928c82', 'concrete')
             part(r+.21, r+.36, 1.63, 1.91, .19, dark, 'metal')
         else:
             part(-.018, .018, .03, h-.03, .078)
@@ -52,7 +55,7 @@ def build(b, lod, m, pieces):
 
     def gable(x, X, y, Y, ridge, peak, south, north, color=roof):
         # Section running west to east, asymmetric pitches allowed
-        box(x, X, y, Y, -.55, min(south, north)-.14, siding, wall)
+        box(x, X, y, Y, -2.55, min(south, north)-.14, siding, wall)
         for a, z, v, Z in [(y, south, ridge, peak), (ridge, peak, Y, north)]:
             plane([(x-.16,a,z), (X+.16,a,z), (X+.16,v,Z), (x-.16,v,Z)], color)
             base = min(south, north)-.14
@@ -76,7 +79,7 @@ def build(b, lod, m, pieces):
     for y in [-6.36,-3.92,.43,2.51]:
         opening(y,-15.54,0,.96,.89,1.55)
         opening(y,-15.54,0,.72,3.21,1.06)
-    opening(-1.8,-15.54,0,1.13,.17,2.18,True)
+    opening(-1.8,-15.54,0,1.13,-.13,2.18,True)
     for x in [7.46,10.85,13.62]:
         opening(-8,-x,-90,1.09)
         opening(3.93,-x,90,.94)
@@ -90,15 +93,15 @@ def build(b, lod, m, pieces):
     # Shallow rear lean-to stops at the return beside the chimney
     plane([(-11.61,2.41,5.91),(-2.72,2.41,5.91),(-2.72,6,3.14),(-11.61,6,3.14)])
     for x in [-11.45,-7.2,-2.92]:
-        box(x-.07,x+.07,5.71,5.87,-.34,3.11,'wood',wall)
+        box(x-.07,x+.07,5.71,5.87,-1.6,3.11,'wood',wall)
     box(1.85,2.53,.17,1,6,8.08,'brick','#82584b')
-    opening(-16.22,1.6,0,3.52,.1,3.45,True)
+    opening(-16.22,1.6,0,3.52,.91,3.45,True)
     opening(-20.62,5.2,-90,1.1,4.7,1.09)
     for x in [-18.9,-13.48]:
-        opening(x,8.32,180)
+        opening(x,8.32,180,sill=2.05)
     for x in [-9.8,-7.97,-4.07,-.64,3.42]:
         opening(x,-3.41,0,.96,.84,1.3)
-    opening(-6.12,-3.41,0,1.08,.18,2.1,True)
+    opening(-6.12,-3.41,0,1.08,.19,2.1,True)
     for x in [-9.2,-4.5,.5,3.23]:
-        opening(x,2.43,180)
+        opening(x,2.43,180,sill=1.23)
     m.add(shell, yaw=math.radians(8.9))

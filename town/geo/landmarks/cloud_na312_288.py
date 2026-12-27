@@ -1,5 +1,7 @@
 """Whately • field tobacco barn. Surveyed roofs, inferred openings. See research/na312-288.md."""
 NAME = "field_tobacco_barn"
+# Vertical placement against the sampled game terrain.
+SEAT = {"na312-288": -0.29}
 IDS = ["na312-288"]
 roof, wall = "#976e5c", "#825042"
 siding, surface = "board_batten", "roof_seam"
@@ -35,6 +37,7 @@ def build(b, lod, m, pieces):
         part(l-.1, r+.1, -.08, 0, .2, '#aaa699')
         if door:
             if w > 3:
+                part(l-.1, r+.1, -.41, -.08, .22, '#928c82', 'concrete')
                 for u in (l/2, r/2):
                     part(u-w*.23,u+w*.23,.08,h-.08,.065,wall,"board_batten")
                     for z in [.23,h-.31]:
@@ -43,7 +46,7 @@ def build(b, lod, m, pieces):
                 return
             part(l+.12, r-.12, .86, h-.13, .06, '#435465', 'glass')
             part(r-.16, r-.1, .79, .96, .135, '#b69a63', 'metal')
-            part(l-.18, r+.18, -.14, -.08, .54, '#928c82', 'concrete')
+            part(l-.18, r+.18, -.45, -.08, .54, '#928c82', 'concrete')
             part(r+.21, r+.36, 1.63, 1.91, .19, dark, 'metal')
         else:
             part(-.018, .018, .03, h-.03, .078)
@@ -52,7 +55,7 @@ def build(b, lod, m, pieces):
 
     def gable(x, X, y, Y, ridge, peak, south, north, color=roof):
         # Section running west to east, asymmetric pitches allowed
-        box(x, X, y, Y, -.55, min(south, north)-.14, siding, wall)
+        box(x, X, y, Y, -2.55, min(south, north)-.14, siding, wall)
         for a, z, v, Z in [(y, south, ridge, peak), (ridge, peak, Y, north)]:
             plane([(x-.16,a,z), (X+.16,a,z), (X+.16,v,Z), (x-.16,v,Z)], color)
             base = min(south, north)-.14
@@ -72,12 +75,12 @@ def build(b, lod, m, pieces):
     # Low sun on the south pitch of the long field barn
     gable(-16.4,16.4,-4.85,4.85,-.82,8.43,5.73,4.85)
     for end, angle in [(16.4,90),(-16.4,-90)]:
-        opening(end,-.4,angle,4.14,.09,4.03,True)
+        opening(end,-.4,angle,4.14,-.32 if end>0 else .59,4.45 if end>0 else 3.54,True)
         if not lod:
             for j in range(9):
                 x = end*1.004
                 box(x-.04,x+.04,-1.12,0,5.39+j*.12,5.46+j*.12,'wood',dark)
-    opening(12.8,-4.85,0,1.17,.14,2.15,True)
+    opening(12.8,-4.85,0,1.17,-.17,2.15,True)
     if not lod:
         for y in [-4.88,4.88]:
             for i in range(16):
@@ -89,7 +92,7 @@ def build(b, lod, m, pieces):
                     box(x-.29,x+.29,y-.063,y+.063,h,h+.085,'metal',dark)
         for x in [-16.49,16.49]:
             box(x-.06,x+.06,-4,3.2,4.29,4.44,'metal',dark)
-            box(x-.08,x+.08,-.44,-.36,.16,4.04,'wood',trim)
+            box(x-.08,x+.08,-.44,-.36,-.31 if x>0 else .60,4.04,'wood',trim)
         for i in range(-15,16):
             for y,z in [(-4.85,5.73),(4.85,4.85)]:
                 shell.tube((i,y,z),(i,-.82,8.43),.024,n=5,slot='metal',color='#754f44')

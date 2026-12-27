@@ -1,5 +1,7 @@
 """Whately • enclosed south yard. Surveyed roofs, inferred openings. See research/na312-304.md."""
 NAME = "enclosed_south_yard"
+# Vertical placement against the sampled game terrain.
+SEAT = {"na312-304": 0.12}
 IDS = ["na312-304"]
 roof, wall = "#716960", "#d8cdb7"
 siding, surface = "clapboard", "roof_asphalt"
@@ -35,6 +37,7 @@ def build(b, lod, m, pieces):
         part(l-.1, r+.1, -.08, 0, .2, '#aaa699')
         if door:
             if w > 3:
+                part(l-.1, r+.1, -.41, -.08, .22, '#928c82', 'concrete')
                 for u in (l/2, r/2):
                     part(u-w*.23,u+w*.23,.08,h-.08,.065,wall,"board_batten")
                     for z in [.23,h-.31]:
@@ -43,7 +46,7 @@ def build(b, lod, m, pieces):
                 return
             part(l+.12, r-.12, .86, h-.13, .06, '#435465', 'glass')
             part(r-.16, r-.1, .79, .96, .135, '#b69a63', 'metal')
-            part(l-.18, r+.18, -.14, -.08, .54, '#928c82', 'concrete')
+            part(l-.18, r+.18, -.45, -.08, .54, '#928c82', 'concrete')
             part(r+.21, r+.36, 1.63, 1.91, .19, dark, 'metal')
         else:
             part(-.018, .018, .03, h-.03, .078)
@@ -52,7 +55,7 @@ def build(b, lod, m, pieces):
 
     def gable(x, X, y, Y, ridge, peak, south, north, color=roof):
         # Section running west to east, asymmetric pitches allowed
-        box(x, X, y, Y, -.55, min(south, north)-.14, siding, wall)
+        box(x, X, y, Y, -2.55, min(south, north)-.14, siding, wall)
         for a, z, v, Z in [(y, south, ridge, peak), (ridge, peak, Y, north)]:
             plane([(x-.16,a,z), (X+.16,a,z), (X+.16,v,Z), (x-.16,v,Z)], color)
             base = min(south, north)-.14
@@ -73,7 +76,7 @@ def build(b, lod, m, pieces):
     gable(-6.87,2.37,-.04,7.11,3.78,7.19,4.49,4.91)
     for y in [-5.37,-3.14,-1.17]:
         opening(y,7.11,180,.81)
-        opening(y,-.04,0,.96)
+        opening(y,-.04,0,.96,1.24)
     opening(-6.87,3.69,-90,1.03,4.62,1.27)
     ell = shell
     shell = Mesh()
@@ -81,9 +84,9 @@ def build(b, lod, m, pieces):
     box = shell.box
     # Long main pitch and shallow offset eaves
     gable(-2.6,12.59,3.18,10.49,6.04,8.93,6.75,5.93)
-    box(-4.93,3.27,2.37,3.18,-.43,6.12,siding,wall)
-    box(-4.93,-2.6,3.18,5.31,-.41,6.06,siding,wall)
-    box(.04,3.27,.89,2.37,-.45,6.08,siding,wall)
+    box(-4.93,3.27,2.37,3.18,-2.55,6.12,siding,wall)
+    box(-4.93,-2.6,3.18,5.31,-2.55,6.06,siding,wall)
+    box(.04,3.27,.89,2.37,-2.55,6.08,siding,wall)
     plane([(-4.98,2.35,6.31),(3.35,2.35,6.31),(3.35,3.28,6.62),(-4.98,3.28,6.62)])
     plane([(-4.99,3.28,6.62),(-2.56,3.28,6.62),(-2.56,5.36,6.28),(-4.99,5.36,6.28)])
     plane([(-.03,.81,6.18),(3.35,.81,6.18),(3.35,2.35,6.31),(-.03,2.35,6.31)])
@@ -94,11 +97,11 @@ def build(b, lod, m, pieces):
         for x in [-.9,1.53,4.08,6.64,9.09,11.44]:
             opening(x,10.49,180,.91,z)
         for x in [4.67,6.61,8.52,10.83]:
-            opening(x,3.18,0,1.09,z)
-    opening(15.45,6.87,90,1.36,.23,2.27,True)
-    opening(13.87,4.39,0,.87)
-    opening(13.87,9.52,180,.87)
-    opening(1.81,.89,0,1.1,.14,2.13,True)
+            opening(x,3.18,0,1.09,1.61 if z==1 else z)
+    opening(15.45,6.87,90,1.36,1.02,2.27,True)
+    opening(13.87,4.39,0,.87,1.66)
+    opening(13.87,9.52,180,.87,1.54)
+    opening(1.81,.89,0,1.1,.67,2.13,True)
     opening(-2.6,7.81,-90,1.21)
     # Open southern rectangle. Only the narrow canopy at the north is roofed.
     plane([(-7.13,-8.86,3.03),(.04,-8.86,3.03),(.04,-6.82,3.61),(-7.13,-6.82,3.61)])
@@ -106,8 +109,8 @@ def build(b, lod, m, pieces):
         box(x-.075,x+.075,-8.72,-8.57,-.31,3,'wood',trim)
     opening(-3.74,-6.87,0,1.81,.69,2.29,True)
     # Raised deck reads 0.60 m consistently, well below the perimeter returns.
-    box(-13.4,.09,-12.77,-8.07,-.81,.6,'concrete','#b5afa2')
-    box(-7.11,.04,-8.07,-6.87,-.53,.6,'concrete','#b5afa2')
+    box(-13.4,.09,-12.77,-8.07,-2.2,.6,'concrete','#b5afa2')
+    box(-7.11,.04,-8.07,-6.87,-2.2,.6,'concrete','#b5afa2')
     box(-13.4,-13.17,-12.77,-8.07,.6,2.33,'wood','#aaa093')
     box(-13.17,.09,-12.77,-12.51,.6,2.34,'wood','#aaa093')
     box(-.15,.09,-12.51,-8.87,.6,2.21,'wood','#aaa093')

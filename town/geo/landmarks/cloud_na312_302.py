@@ -1,5 +1,7 @@
 """Whately • whately inn. Surveyed roofs, inferred openings. See research/na312-302.md."""
 NAME = "whately_inn"
+# Vertical placement against the sampled game terrain.
+SEAT = {"na312-302": 0.52}
 IDS = ["na312-302"]
 roof, wall = "#888680", "#e5e3de"
 siding, surface = "clapboard", "roof_asphalt"
@@ -35,6 +37,7 @@ def build(b, lod, m, pieces):
         part(l-.1, r+.1, -.08, 0, .2, '#aaa699')
         if door:
             if w > 3:
+                part(l-.1, r+.1, -.41, -.08, .22, '#928c82', 'concrete')
                 for u in (l/2, r/2):
                     part(u-w*.23,u+w*.23,.08,h-.08,.065,wall,"board_batten")
                     for z in [.23,h-.31]:
@@ -43,7 +46,7 @@ def build(b, lod, m, pieces):
                 return
             part(l+.12, r-.12, .86, h-.13, .06, '#435465', 'glass')
             part(r-.16, r-.1, .79, .96, .135, '#b69a63', 'metal')
-            part(l-.18, r+.18, -.14, -.08, .54, '#928c82', 'concrete')
+            part(l-.18, r+.18, -.45, -.08, .54, '#928c82', 'concrete')
             part(r+.21, r+.36, 1.63, 1.91, .19, dark, 'metal')
         else:
             part(-.018, .018, .03, h-.03, .078)
@@ -52,7 +55,7 @@ def build(b, lod, m, pieces):
 
     def gable(x, X, y, Y, ridge, peak, south, north, color=roof):
         # Section running west to east, asymmetric pitches allowed
-        box(x, X, y, Y, -.55, min(south, north)-.14, siding, wall)
+        box(x, X, y, Y, -2.55, min(south, north)-.14, siding, wall)
         for a, z, v, Z in [(y, south, ridge, peak), (ridge, peak, Y, north)]:
             plane([(x-.16,a,z), (X+.16,a,z), (X+.16,v,Z), (x-.16,v,Z)], color)
             base = min(south, north)-.14
@@ -102,14 +105,14 @@ def build(b, lod, m, pieces):
         opening(x,1.1,180,.92)
     # Stepped footprint under the low north service roof
     for x,X,y,Y,h in [(-8.6,-1.6,1.1,9.21,5.06),(-6.71,-1.6,9.21,11.22,4.88),(-5.42,-1.6,11.22,12.88,4.69)]:
-        box(x,X,y,Y,-.4,h-.19,siding,wall)
+        box(x,X,y,Y,-2.55,h-.19,siding,wall)
         box(x-.045,X+.045,y-.05,Y+.05,h-.19,h,'roof_membrane','#777471')
-    opening(-8.6,5,-90,1.33,.18,2.25,True)
-    opening(-3.4,12.88,180,1.08,.18,2.11,True)
+    opening(-8.6,5,-90,1.33,-.94,2.25,True)
+    opening(-3.4,12.88,180,1.08,-1.22,2.11,True)
     box(-4.66,-3.12,5.3,7.04,5,5.26,'metal','#979690')
     # Veranda wraps the southeast corner. The second storey on the south is enclosed.
     box(-2.07,9.32,-11.04,-9.14,3.98,6.87,siding,wall)
-    box(-2.07,-1.6,-9.14,-7.73,-.45,6.89,siding,wall)
+    box(-2.07,-1.6,-9.14,-7.73,-2.55,6.89,siding,wall)
     plane([(-2.11,-11.16,7.02),(9.39,-11.16,7.02),(9.39,-9.04,7.49),(-2.11,-9.04,7.49)])
     plane([(9.4,-9.15,7.5),(10.75,-9.15,7.12),(10.75,-4.78,7.12),(9.4,-4.78,7.5)])
     plane([(9.36,-4.78,7.63),(12.51,-4.78,7.12),(12.51,-.28,7.12),(9.36,-.28,7.63)])
@@ -124,20 +127,20 @@ def build(b, lod, m, pieces):
         for a,b in zip(arc,arc[1:]):
             shell.poly([(*a,z-.24),(*b,z-.24),(*b,z),(*a,z)],'paint',trim)
     for x,y in [(u,-10.93) for u in [-1.89,.51,2.76,5.07,7.29,9.19]]+[(10.48,-9.85),(10.57,-8.25),(10.57,-6.47),(10.57,-4.91),(12.28,-4.6),(12.28,-.48)]:
-        box(x-.096,x+.096,y-.096,y+.096,-.23,6.96,'wood',trim)
+        box(x-.096,x+.096,y-.096,y+.096,-2.55,6.96,'wood',trim)
         if not lod:
             for z in [.77,3.55,4.03,6.64]:
                 box(x-.15,x+.15,y-.15,y+.15,z,z+.18,'paint','#f0ebde')
     # Second entrance canopy
     box(9.38,11.64,5.29,8.76,4.31,4.56,'roof_asphalt',roof)
     for y in [5.46,8.59]:
-        box(11.29,11.48,y-.09,y+.09,-.27,4.31,'wood',trim)
+        box(11.29,11.48,y-.09,y+.09,-2.55,4.31,'wood',trim)
     if not lod:
-        for j in range(5):
-            box(12.42+.33*j,12.75+.33*j,-4.27,-.82,-.14,.64-.15*j,'concrete','#99948c')
+        for j in range(3):
+            box(12.42+.37*j,12.79+.37*j,-4.27,-.82,-.14,.66-.145*j,'concrete','#99948c')
         for y in [-4.21,-.88]:
-            shell.tube((12.42,y,1.62),(14.05,y,.93),.055,color=trim)
-            shell.tube((14.05,y,.12),(14.05,y,.93),.054,color=trim)
+            shell.tube((12.42,y,1.62),(13.53,y,1.27),.055,color=trim)
+            shell.tube((13.53,y,.28),(13.53,y,1.27),.054,color=trim)
         for x in [-1.85,.48,2.76,5.07,7.29,9.16]:
             box(x-.061,x+.061,-11.13,-11.04,4.09,6.79,'paint',trim)
         for a,b in zip(arc+[(10.67,-6.41),(10.67,-4.77)],arc[1:]+[(10.67,-6.41),(10.67,-4.77)]):
@@ -148,12 +151,12 @@ def build(b, lod, m, pieces):
             for h in [4.12,4.97]:
                 shell.tube((*a,h),(*b,h),.058,n=8,color=trim)
         # Sloping southern approach and edge rails
-        plane([(-1.97,-12.63,.07),(7.83,-12.63,.77),(7.83,-11.06,.77),(-1.97,-11.06,.07)],'#98938b')
+        plane([(-1.97,-12.63,.26),(7.83,-12.63,.77),(7.83,-11.06,.77),(-1.97,-11.06,.26)],'#98938b')
         for j in range(7):
             x = -1.96+1.63*j
-            shell.tube((x,-12.54,-.1),(x,-12.54,1.03+.117*j),.063,color=trim)
-        for h in [.44,1.04]:
-            shell.tube((-1.98,-12.54,h),(7.84,-12.54,h+.7),.067,color=trim)
+            shell.tube((x,-12.54,-.1),(x,-12.54,1.22+.085*j),.063,color=trim)
+        for h in [.63,1.23]:
+            shell.tube((-1.98,-12.54,h),(7.84,-12.54,h+.51),.067,color=trim)
         # Return rails across balcony and short ground rail to the stairs
         for x,start,end,z in [(12.37,-4.63,-.43,4.03),(10.63,-9.06,-4.83,.77)]:
             count = round((end-start)/.158)
@@ -166,8 +169,9 @@ def build(b, lod, m, pieces):
             for z in [3.72,6.8]:
                 for dy in [-.32,.32]:
                     shell.tube((10.57,y,z-.46),(10.57,y+dy,z),.054,n=6,color=trim)
-        for j in range(4):
-            box(9.97+j*.36,10.33+j*.36,6.23,8.3,-.13,.52-j*.14,'concrete','#938e86')
+        box(9.4,10,6.23,8.3,-.13,.55,'concrete','#938e86')
+        for j in range(2):
+            box(9.97+j*.36,10.33+j*.36,6.23,8.3,-.13,.52-j*.115,'concrete','#938e86')
         for y in [1.8,4.2,6.1]:
             box(9.51,9.72,y-.52,y+.52,4.32,4.71,'metal','#8f908d')
     m.add(shell, yaw=math.radians(4.5))

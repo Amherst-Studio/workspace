@@ -1,5 +1,7 @@
 """Whately • curved pavilion. Surveyed roofs, inferred openings. See research/na312-275.md."""
 NAME = "curved_pavilion"
+# Vertical placement against the sampled game terrain.
+SEAT = {"na312-275": -0.14}
 IDS = ["na312-275"]
 roof, wall = "#967a67", "#b9b0a1"
 siding, surface = "clapboard", "roof_asphalt"
@@ -35,6 +37,7 @@ def build(b, lod, m, pieces):
         part(l-.1, r+.1, -.08, 0, .2, '#aaa699')
         if door:
             if w > 3:
+                part(l-.1, r+.1, -.41, -.08, .22, '#928c82', 'concrete')
                 for u in (l/2, r/2):
                     part(u-w*.23,u+w*.23,.08,h-.08,.065,wall,"board_batten")
                     for z in [.23,h-.31]:
@@ -43,7 +46,7 @@ def build(b, lod, m, pieces):
                 return
             part(l+.12, r-.12, .86, h-.13, .06, '#435465', 'glass')
             part(r-.16, r-.1, .79, .96, .135, '#b69a63', 'metal')
-            part(l-.18, r+.18, -.14, -.08, .54, '#928c82', 'concrete')
+            part(l-.18, r+.18, -.45, -.08, .54, '#928c82', 'concrete')
             part(r+.21, r+.36, 1.63, 1.91, .19, dark, 'metal')
         else:
             part(-.018, .018, .03, h-.03, .078)
@@ -74,7 +77,7 @@ def build(b, lod, m, pieces):
     apex = (-10.84,12.32,4.86)
     for i,(x,y) in enumerate(arc):
         u,v = arc[i-1]
-        shell.poly([(u,v,-.43),(x,y,-.43),(x,y,2.79),(u,v,2.79)],siding,wall)
+        shell.poly([(u,v,-1.5),(x,y,-1.5),(x,y,2.79),(u,v,2.79)],siding,wall)
         plane([(u,v,2.93),(x,y,2.93),apex],'#55565a')
         if i in [20,22,23,24,25,26]:
             opening((x+u)/2,(y+v)/2,math.degrees(math.atan2(y-v,x-u)),1.17,.74,1.53)
@@ -83,12 +86,12 @@ def build(b, lod, m, pieces):
     hall = Mesh()
     outer = shell
     shell, box = hall, hall.box
-    gable(-10.31,10.28,-6.2,6.16,-.2,4.92,2.81,2.79,'#977b68', footing=-.51)
+    gable(-10.31,10.28,-6.2,6.16,-.2,4.92,2.81,2.79,'#977b68', footing=-1.5)
     for x in [-8,-5.7,-2.3,.1,2.6,5.5,8.21]:
         opening(x,6.16,180,1.23,.71,1.58)
     for x in [-8.3,-6,-1.31,1.22]:
         opening(x,-6.2,0,1.06,.81,1.35)
-    opening(-3.66,-6.2,0,1.19,.14,2.16,True)
+    opening(-3.66,-6.2,0,1.19,.30,2.16,True)
     opening(10.28,1.82,90)
     box(3.55,4.3,-1,.04,4,5.55,'stone','#8c837a')
     shell,box = outer,outer.box
@@ -105,7 +108,7 @@ def build(b, lod, m, pieces):
         opening(x,-23.81,0,1.08,.98)
     for y in [-21.68,-18.53,-15.81]:
         opening(1.59,y,-90,1.02,4.15,1.53)
-    opening(1.59,-18.5,-90,3.74,.1,2.64,True)
-    opening(2.73,-12.42,-90,1,.16,2.1,True)
+    opening(1.59,-18.5,-90,3.74,.14,2.64,True)
+    opening(2.73,-12.42,-90,1,.29,2.1,True)
     opening(2.69,-8.1,-90,1.62,.86)
     m.add(shell, yaw=math.radians(0))

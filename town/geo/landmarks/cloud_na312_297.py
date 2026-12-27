@@ -1,5 +1,7 @@
 """Whately • green west range. Surveyed roofs, inferred openings. See research/na312-297.md."""
 NAME = "green_west_range"
+# Vertical placement against the sampled game terrain.
+SEAT = {"na312-297": -0.36}
 IDS = ["na312-297"]
 roof, wall = "#98938d", "#d4cbb9"
 siding, surface = "clapboard", "roof_asphalt"
@@ -35,6 +37,7 @@ def build(b, lod, m, pieces):
         part(l-.1, r+.1, -.08, 0, .2, '#aaa699')
         if door:
             if w > 3:
+                part(l-.1, r+.1, -.41, -.08, .22, '#928c82', 'concrete')
                 for u in (l/2, r/2):
                     part(u-w*.23,u+w*.23,.08,h-.08,.065,wall,"board_batten")
                     for z in [.23,h-.31]:
@@ -43,7 +46,7 @@ def build(b, lod, m, pieces):
                 return
             part(l+.12, r-.12, .86, h-.13, .06, '#435465', 'glass')
             part(r-.16, r-.1, .79, .96, .135, '#b69a63', 'metal')
-            part(l-.18, r+.18, -.14, -.08, .54, '#928c82', 'concrete')
+            part(l-.18, r+.18, -.45, -.08, .54, '#928c82', 'concrete')
             part(r+.21, r+.36, 1.63, 1.91, .19, dark, 'metal')
         else:
             part(-.018, .018, .03, h-.03, .078)
@@ -52,7 +55,7 @@ def build(b, lod, m, pieces):
 
     def gable(x, X, y, Y, ridge, peak, south, north, color=roof):
         # Section running west to east, asymmetric pitches allowed
-        box(x, X, y, Y, -.55, min(south, north)-.14, siding, wall)
+        box(x, X, y, Y, -2.55, min(south, north)-.14, siding, wall)
         for a, z, v, Z in [(y, south, ridge, peak), (ridge, peak, Y, north)]:
             plane([(x-.16,a,z), (X+.16,a,z), (X+.16,v,Z), (x-.16,v,Z)], color)
             base = min(south, north)-.14
@@ -76,26 +79,26 @@ def build(b, lod, m, pieces):
     gable(7.3,17.8,-2.61,6.39,1.72,8.87,6.23,6.27)
     plane([(7.31,-4,3.84),(17.8,-4,3.84),(17.8,-2.6,4.24),(7.3,-2.6,4.24)])
     for x in [7.46,10,12.55,15,17.65]:
-        box(x-.08,x+.08,-3.95,-3.79,-.4,3.78,'wood',trim)
+        box(x-.08,x+.08,-3.95,-3.79,-1.6,3.78,'wood',trim)
     for x in [8.6,11.25,13.95,16.5]:
         opening(x,-2.61,0,sill=4.02)
         opening(x,6.39,180,sill=3.98)
-        opening(x,6.39,180)
+        opening(x,6.39,180,sill=1.42)
     for x in [8.6,11.25,16.5]:
-        opening(x,-2.61,0)
-    opening(13.95,-2.61,0,1.07,.18,2.15,True)
+        opening(x,-2.61,0,sill=1.32)
+    opening(13.95,-2.61,0,1.07,.61,2.15,True)
     for y in [-.8,1.8,4.55]:
-        opening(17.8,y,90)
+        opening(17.8,y,90,sill=1.42)
         opening(17.8,y,90,sill=4)
     for x in [-6,-3,0,3.3,5.8]:
-        opening(x,6.39,180)
-    opening(-1,.27,0,1,.17,2.1,True)
+        opening(x,6.39,180,sill=1.42)
+    opening(-1,.27,0,1,.33,2.1,True)
     opening(4,-4,0,1.6)
     for x in [-16,-13,-10]:
         opening(x,-8.54,0,1.2,1.24,1)
         opening(x,1.58,180,1.2,1.24,1)
-    opening(-18.55,-4.4,-90,3.2,.08,3,True)
-    opening(-7.6,-4.3,90,3.3,.08,3,True)
+    opening(-18.55,-4.4,-90,3.2,-.55,3.42,True)
+    opening(-7.6,-4.3,90,3.3,-.13,3.08,True)
     if not lod:
         for x in [-18.45,-7.8,17.69]:
             y = 6.5 if x>0 else -8.65
