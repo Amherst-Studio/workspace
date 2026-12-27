@@ -83,7 +83,12 @@ def build(b, lod, m, pieces):
     for y in [-2.89,-1.79]:
         box(5.64,5.89,y,y+.09,.27,2.37,'paint',W)
     box(5.61,5.91,-2.92,-1.68,2.37,2.46,'paint',W)
-    box(5.79,6.67,-3.07,-1.53,-.23,.27,'concrete','#b9af9e')
+    # Inferred south approach. Keep the landing level and bury the toe
+    # just below the sampled game ground (-.017 to -.027 m at x=8).
+    approach = Mesh()
+    approach.extrude([(5.79,-.23),(8.0,-.23),(8.0,-.035),
+                      (6.67,.27),(5.79,.27)],1.53,3.07,'concrete','#b9af9e')
+    a.add(approach,yaw=-pi/2)
     # High louvre above the display and free-standing board on the shed.
     panel(-1.15,-.55,-3.77,4.28,4.91,W)
     panel(-1.09,-.61,-3.785,4.32,4.83,D)
