@@ -1,6 +1,6 @@
 """Middle corridor conversion. East gable and three successive service roofs."""
 from mesh import Mesh
-from math import pi
+from math import pi,cos,sin
 NAME='middle_gravel_court'
 IDS=['ma-110226_899511']
 
@@ -43,15 +43,19 @@ def build(b,lod,m,pieces):
             q.box(a,b,-t,.025,c,d,slot,col,skip='b')
         u=w/2
         face(-u-.09,u+.09,-.09,h+.1,.062,trim)
-        face(-u,u,0,h,.078,'#413531' if door else glass,'paint' if door else 'glass')
+        face(-u,u,0,h,.078,(trim if door=='light' else '#413531') if door else glass,'paint' if door else 'glass')
+        if door=='oval':
+            for rx,rz,depth,slot,col in ((.278,.667,.098,'paint',trim),(.223,.598,.11,'glass',glass)):
+                q.poly([(rx*cos(i*pi/10),-depth,1.43+rz*sin(i*pi/10)) for i in range(20)],slot,col)
+        elif door:
+            face(-u+.12,u-.12,.93,h-.16,.097,glass,'glass')
         if not lod:
             for i in (-u,u):face(i-.045,i+.045,.01,h-.01,.13,trim)
             face(-u-.12,u+.12,-.085,.005,.176,trim)
             face(-u-.1,u+.1,h,h+.12,.15,trim)
             if door:
-                face(-u+.12,u-.12,.93,h-.16,.097,glass,'glass')
                 face(u-.15,u-.09,.86,.97,.163,'#beaa79','metal')
-                for a in (-.35,.03):face(a,a+.31,.14,.79,.095,'#56443d')
+                for a in (-.35,.03):face(a,a+.31,.14,.79,.095,'#e2ded4' if door=='light' else '#56443d')
             else:
                 face(-u+.01,u-.01,h*.5-.032,h*.5+.032,.11,trim)
                 if h>1.3:
@@ -64,27 +68,29 @@ def build(b,lod,m,pieces):
     m.box(15.22,15.38,-4.74,4.9,6.54,6.81,'paint',trim)
     for x in (5.34,7.69,11.92,13.76):
         opening(x,-4.64,4.34,.89,1.8)
-        if x!=11.92:opening(x,-4.64,1.11,.89,1.69)
+        if x!=11.92:opening(x,-4.64,1.11,.76 if x==13.76 else .89,1.69)
+    opening(11.92,-4.64,.31,.95,2.19,door='light')
     opening(9.86,-4.64,.31,1,2.24,door=True)
-    opening(1.97,-4.64,.3,1.07,2.32,door=True)
+    opening(1.97,-4.64,.3,1.07,2.32,door="oval")
     for x in (-.52,.29):opening(x,-4.64,1.7,.54,1.06)
     for x in (-2.66,-1.93):opening(x,-2.47,1.85,.46,.72)
     opening(-4.93,-2.47,.54,.88,.98)
-    for x in (-8.12,-10.51,-15.28):opening(x,-3.68,-.35,.77,1.1)
-    opening(-9.46,-3.68,-.98,.86,1.96,door=True)
-    for x in (-14.4,-8.36,-3.54):opening(x,3.49,.03,.83,1.01,pi)
+    opening(-7.82,-3.68,-.35,.77,1.1)
+    for x in (-15.66,-14.89):opening(x,-3.63,-.51,.56,1.08)
+    opening(-9.46,-3.68,-.98,.86,1.96,door='light')
+    for x,y in ((-14.4,3.42),(-8.36,3.45),(-3.54,3.5)):opening(x,y,.03,.83,1.01,pi)
     opening(-17.63,.38,-.29,.89,1.1,-pi/2)
     for x in (12.97,12.08):opening(x,4.82,2.03,.62,.94,pi)
     opening(10.68,4.82,1.08,turn=pi)
     opening(12.01,4.82,4.22,turn=pi)
     opening(8.47,4.82,3.64,1,2.17,pi,True)
     # South thresholds on edge 7, lower tread follows the drop to the west.
-    for x,z,n in [(9.86,.31,2),(1.97,.30,4)]:
+    for x,z,n,width in [(10.89,.31,2,1.91),(1.97,.30,4,.82)]:
         for j in range(n):
             end=-5.49-j*.31
-            m.box(x-.82,x+.82,end,(-4.62 if j==0 else end+.31),-.62,z-j*(.162 if n==2 else .14),'wood',oak)
+            m.box(x-width,x+width,end,(-4.62 if j==0 else end+.31),-.62,z-j*(.162 if n==2 else .14),'wood',oak)
         if not lod:
-            for u in (x-.77,x+.77):
+            for u in (x-width+.05,x+width-.05):
                 for v in (-5.43,-4.76):m.box(u-.045,u+.045,v-.04,v+.04,z,z+.91,'wood',oak)
                 m.box(u-.06,u+.06,-5.5,-4.66,z+.86,z+.94,'wood',oak)
             m.box(x-.11,x+.11,-4.87,-4.61,2.93,3.21,'metal','#4c4941')
@@ -108,7 +114,10 @@ def build(b,lod,m,pieces):
             m.box(x-.055,x+.055,y-.055,y+.055,-.98,6.08-.157*j,'wood',oak)
         for z in (-.14,.43,.67,.94,2.42):
             m.tube((1.16,y,z-.128),(7.64,y,z+3.64),.064,n=4,slot='wood',color=oak)
-    for j in range(5):m.box(7.61,9.35,6.16,6.25,3.73+j*.19,3.84+j*.19,'wood',oak)
+    m.box(9.22,9.36,4.84,4.98,3.59,6.1,'wood',oak)
+    for j in range(5):
+        m.box(9.235,9.345,4.87,6.17,3.63+j*.205,3.76+j*.205,'wood',oak)
+        m.box(7.61,9.35,6.16,6.25,3.63+j*.205,3.76+j*.205,'wood',oak)
     m.box(7.53,9.52,4.73,6.39,6.02,6.16,'roof_asphalt','#665747')
     q=Mesh()
     q.extrude([(1.04,2.184),(7.65,6.03),(7.65,6.17),(1.04,2.324)],-6.37,-4.88,'roof_asphalt','#665747')
