@@ -31,10 +31,16 @@ def build(b, lod, m, pieces):
     # Cross gable over the south door. Its east eave runs into a low shed.
     box(-4.92,1.62,-8.24,-2.9,-.32,.36,'concrete','#91877a')
     box(-4.92,1.62,-8.24,-2.9,.36,3.14,'clapboard',cream)
-    a.poly([(-4.92,-8.24,3.14),(1.62,-8.24,3.14),(-2,-8.24,4.79)],'clapboard',cream)
+    gable=Mesh()
+    gable.extrude([(-4.92,3.14),(1.62,3.14),(-2,4.79)],2.90,8.24,'clapboard',cream)
+    gable.extrude([(-5.11,3.02),(-2,4.78),(1.81,3.02),(1.81,2.99),(-2,4.75),(-5.11,2.99)],8.23,8.47,"paint",white)
+    a.add(gable,yaw=-pi/2)
     for x in (-5.13,1.83):
         p=Mesh()
         p.extrude([(-2,4.92),(x,3.15),(x,3.0),(-2,4.77)],2.89,8.46,'roof_asphalt','#b5a18e')
+        # Painted underside of the rake and boxed eave return into the wall.
+        wall = -4.91 if x < 0 else 1.61
+        box(x+.015 if x<0 else x-.015,wall,-8.44,-2.91,2.99,3.035,'paint',white)
         p.extrude([(-2,4.93),(x,3.16),(x,2.97),(-2,4.74)],8.46,8.5,'paint',white)
         a.add(p,yaw=-pi/2)
         box(x-.035,x+.035,-8.45,-2.93,2.98,3.14,'paint',white)
@@ -99,11 +105,13 @@ def build(b, lod, m, pieces):
 
     # The approach turns across the south face of the enclosed porch.
     box(4.02,5.56,-2.65,-.59,-.26,.313,'wood','#9e876a')
-    ramp=Mesh()
-    ramp.extrude([(5.56,.32),(10.96,-.12),(10.96,-.26),(5.56,.18)],.97,2.42,'wood','#aa967b')
-    a.add(ramp,yaw=-pi/2)
+    # Match the landing, then ease the last rail bay down to driveway grade.
     def rise(x):
-        return .32-max(0,x-5.56)*.44/5.4
+        return .313 - (x-5.56)*.082 - max(0,x-9.61)*.001
+    ramp=Mesh()
+    deck=[(x,rise(x)) for x in (5.56,9.61,10.96)]
+    ramp.extrude(deck+[(x,z-.14) for x,z in reversed(deck)],.97,2.42,'wood','#aa967b')
+    a.add(ramp,yaw=-pi/2)
     for y in (-2.39,-1):
         for j in range(5):
             x=5.56+1.35*j
@@ -114,12 +122,14 @@ def build(b, lod, m, pieces):
                 for k in range(1,10):
                     t=x+k*.135
                     box(t-.018,t+.018,y-.019,y+.019,rise(t),rise(t)+.86,'paint',white)
+    drive = -.056
+    step = (.513-drive)/3
     for j in range(3):
-        box(-2.54,-1.02,-9.38+j*.32,-9.06+j*.32 if j<2 else -8.24,-.22,.513*(j+1)/3,'concrete',concrete)
+        box(-2.54,-1.02,-9.38+j*.32,-9.06+j*.32 if j<2 else -8.24,-.22,drive+step*(j+1),'concrete',concrete)
     for x in (-2.49,-1.07):
-        for y,z in [(-9.29,1.04),(-8.62,1.38),(-8.27,1.38)]:
+        for y,z in [(-9.29,drive+step+.867),(-8.62,1.38),(-8.27,1.38)]:
             box(x-.025,x+.025,y-.025,y+.025,-.18,z,'metal',dark)
-        a.tube((x,-9.29,1.04),(x,-8.62,1.38),.03,n=6,slot='metal',color=dark)
+        a.tube((x,-9.29,drive+step+.867),(x,-8.62,1.38),.03,n=6,slot='metal',color=dark)
         a.tube((x,-8.62,1.38),(x,-8.27,1.38),.03,n=6,slot='metal',color=dark)
     if not lod:
         box(-1.89,-1.67,-8.36,-8.24,2.95,3.07,'metal',dark)
