@@ -11,7 +11,7 @@ MILK = "#ebe9e1"
 TRIM = "#faf6e9"
 BLUE = "#849196"
 PANE = "#414e50"
-TIN = "#dce5dd"
+TIN = "#e0e7e7"
 
 
 def build(b, lod, m, pieces):
@@ -115,8 +115,18 @@ def build(b, lod, m, pieces):
         g.add(w, (x, y, 0), atan2(Y - y, X - x))
 
     rows = [(1.21, 2.72), (3.85, 5.34)]
-    # Two triplets with a single stair sash above the central door.
-    wall(6, 5.91, [(2.75, 3, rows), (6.75, 0, [(0.36, 2.69)]), (10.74, 3, rows)])
+    # Two pairs with independent shutter leaves with a single stair sash above the central door.
+    wall(
+        6,
+        5.91,
+        [
+            (1.88, 1, rows),
+            (3.62, 1, rows),
+            (6.75, 0, [(0.36, 2.69)]),
+            (9.87, 1, rows),
+            (11.61, 1, rows),
+        ],
+    )
     wall(7, 5.91, [(2.72, 1, rows), (4.47, 1, rows), (8.16, 1, rows), (9.96, 1, rows)])
     wall(5, 5.91, [(5.2, 1, rows), (8.38, 1, rows), (12.96, 1, rows)])
     wall(0, 2.86, [(1.48, 1, [(1, 2.29)]), (3.57, 1, [(1, 2.29)])])
@@ -152,6 +162,23 @@ def build(b, lod, m, pieces):
     for x in (-2.08, 3.52):
         box(x - 0.29, x + 0.29, -5.22, -4.52, 8.54, 9.91, "brick", "#825846")
         box(x - 0.36, x + 0.36, -5.29, -4.45, 9.87, 10.06, "brick", "#704c40")
+    if not lod:
+        for j in range(28):
+            x = -6.12 + j * 0.494
+            g.extrude(
+                [
+                    (-10.8, 5.929),
+                    (-4.72, 9.269),
+                    (1.73, 5.83),
+                    (1.73, 5.87),
+                    (-4.72, 9.31),
+                    (-10.8, 5.97),
+                ],
+                x,
+                x + 0.023,
+                "roof_seam",
+                "#bfc8c3",
+            )
     # Perpendicular wing.
     for x, z, X, Z in [(-4.87, 2.91, -1.76, 5.21), (-1.76, 5.21, 2.56, 2.91)]:
         g.poly(
@@ -166,9 +193,9 @@ def build(b, lod, m, pieces):
     )
     box(-4.87, 2.56, 1.58, 14.44, 2.77, 2.915, "wood", MILK, "u")
     # Entrance surround.
-    box(-0.86, 2.12, -11.68, -10.41, -0.39, 0.122, "stone", "#797777")
-    box(-0.78, 2.04, -11.36, -10.46, 0.12, 0.25, "stone", "#999691")
-    box(-0.68, 1.94, -11.05, -10.47, 0.24, 0.369, "stone", "#aba79d")
+    box(-0.86, 2.12, -11.68, -10.41, -0.39, 0.082, "stone", "#797777")
+    box(-0.78, 2.04, -11.36, -10.46, 0.078, 0.225, "stone", "#999691")
+    box(-0.68, 1.94, -11.05, -10.47, 0.22, 0.369, "stone", "#aba79d")
     box(-0.97, 2.23, -10.82, -10.45, 2.68, 3.08, "wood", MILK)
     box(-1.07, 2.33, -10.95, -10.42, 3.07, 3.21, "wood", TRIM)
     for x in (-0.61, -0.01, 1.27, 1.87):
