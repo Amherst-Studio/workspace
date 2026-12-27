@@ -28,7 +28,7 @@ def slider(wall, x, width, z, height, paint, lod):
     if not lod:
         for t in [x-.14,x+.14]:
             wall.box(t-.02,t+.02,-.24,-.14,z+.94,z+1.19,'metal','#303435')
-        wall.box(left-.07,right+.07,-.48,.04,z-.12,z,'concrete','#96938a')
+        wall.box(left-.07,right+.07,-.48,.04,-.88,z,'concrete','#96938a')
 
 
 def vent(w, x, z, width, height, lod):
@@ -82,11 +82,11 @@ def build(b, lod, m, pieces):
                (2.782,12.91,4)],'board_batten',red)
     hall.box(-7.67,28.8,3.13,3.31,8.93,9.04,'metal','#774c43')
     south, road, west, yard = Mesh(), Mesh(), Mesh(), Mesh()
-    slider(road,3.25,4.9,.14,4.19,'#733b33',lod)
+    slider(road,3.25,4.9,-.18,4.51,'#733b33',lod)
     vent(road,3.25,6.33,1.34,1.05,lod)
-    slider(west,0,4.8,.08,4.56,'#8e877a',lod)
+    slider(west,0,4.8,.18,4.46,'#8e877a',lod)
     slider(yard,17,3.7,.08,3.81,'#783c32',lod)
-    slider(south,6.35,4.58,.09,4.64,'#938e80',lod)
+    slider(south,6.35,4.58,-.13,4.86,'#938e80',lod)
     for x in [-15,-9,-3,2]:
         vent(south,x,5.62,2,.8,lod)
     for y in [-1.6,8,11.3]:

@@ -28,7 +28,7 @@ def slider(wall, x, width, z, height, paint, lod):
     if not lod:
         for t in [x-.14,x+.14]:
             wall.box(t-.02,t+.02,-.24,-.14,z+.94,z+1.19,'metal','#303435')
-        wall.box(left-.07,right+.07,-.48,.04,z-.12,z,'concrete','#96938a')
+        wall.box(left-.07,right+.07,-.48,.04,-.88,z,'concrete','#96938a')
 
 
 def vent(w, x, z, width, height, lod):
@@ -59,7 +59,7 @@ def build(b, lod, m, pieces):
             return ridge-pitch*abs(y)+.03
         barn.poly([(7.52,a,h(a)),(span+.16,a,h(a)),(span+.16,c,h(c)),(7.52,c,h(c))],
                   'roof_seam','#e2ded2')
-    slider(west,0,4.48,.2,4.25,'#645849',lod)
+    slider(west,0,4.48,.015,4.435,'#645849',lod)
     slider(south,-10.7,3.2,.12,3.71,'#716052',lod)
     vent(west,0,5.6,1.48,1.06,lod)
     vent(east,0,5.56,.95,1.31,lod)
