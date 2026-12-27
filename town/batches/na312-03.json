@@ -176,6 +176,97 @@
     "offsetM": null
   },
   {
+    "id": "na312-031",
+    "index": 14112,
+    "anchor": [
+      -1302.9,
+      -6138.8
+    ],
+    "status": "modeled",
+    "reason": "Connected roadside wings with lower link. State IoU 0.946. Kept all eight map corners and restored two north setback corners from MassGIS.",
+    "record": {
+      "id": "na312-031",
+      "town": "leverett",
+      "origin": [
+        -1302.85,
+        -6139.95
+      ],
+      "ring": [
+        [
+          14.75,
+          -6.55
+        ],
+        [
+          16.45,
+          -0.65
+        ],
+        [
+          2.86,
+          3.17
+        ],
+        [
+          2.51,
+          1.89
+        ],
+        [
+          -14.25,
+          6.55
+        ],
+        [
+          -16.45,
+          -1.15
+        ],
+        [
+          -6.75,
+          -3.85
+        ],
+        [
+          -6.25,
+          -2.25
+        ],
+        [
+          -0.05,
+          -4.05
+        ],
+        [
+          0.45,
+          -2.45
+        ]
+      ],
+      "holes": [],
+      "area": 212.08,
+      "height": 5.95,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1302.9,
+          -6138.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN702701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.95,
+    "offsetM": -0.01
+  },
+  {
     "id": "na312-043",
     "index": 14057,
     "anchor": [
