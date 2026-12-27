@@ -48,18 +48,40 @@ def build(b,lod,m,pieces):
     h.box(1.26,1.97,.48,1.2,10.86,11,'stone','#a89382')
     # Garden wing steps down over the bank.
     h.box(-6.2,.59,3.35,11.36,-2.92,.74,'stone','#807b72')
-    h.box(-6.2,.59,3.35,11.36,.74,3.19,'clapboard','#d5d5ce')
+    h.box(-6.2,.59,3.35,11.36,.74,3.24,'clapboard','#d5d5ce')
     gable(-6.2,.59,3.35,11.36,-2.69,3.24,5.62)
     h.box(-4.38,-.65,-9.32,-6.59,-1,.79,'stone','#858177')
-    h.box(-4.38,-.65,-9.32,-6.59,.79,3.61,'clapboard',lap)
+    # Meet each roof plane 15 mm inside its 140 mm skin.
+    def west_head(y):
+        return 3.77 + .46*(y+9.61)/3.20 - .125
+
+    h.extrude([(-9.32,.79),(-6.59,.79),(-6.59,west_head(-6.59)),
+               (-9.32,west_head(-9.32))],-4.38,-.65,'clapboard',lap)
     h.box(-.65,6.84,-9.31,-6.59,-.63,.73,'wood','#ada99f')
     h.box(-.65,6.84,-9.31,-6.59,.73,.795,'wood','#83786a')
-    h.box(6.02,6.84,-6.59,-2.82,-.52,3.57,'clapboard',lap)
-    skin([(-4.64,-9.61,3.77),(7.05,-9.61,3.77),(7.05,-6.41,4.23),(-4.64,-6.41,4.23)])
-    skin([(6.01,-6.4,4.22),(7.05,-6.4,3.77),(7.05,-2.66,3.77),(6.01,-2.66,4.22)])
+    # Mitre the canopy at the return. The common diagonal splits the
+    # east enclosure head into a small front triangle and a sloping quad.
+    elbow = (6.01,-6.41,4.23)
+    corner = (7.05,-9.61,3.77)
+    skin([(-4.64,-9.61,3.77),corner,elbow,(-4.64,-6.41,4.23)])
+    skin([elbow,corner,(7.05,-2.66,3.77),(6.01,-2.66,4.23)])
+
+    def east_head(x):
+        return 4.23 - .46*(x-6.01)/1.04 - .125
+
+    seam_x = 6.01 + .18*1.04/3.20
+    seam_y = -6.41 - .01*3.20/1.04
+    head = [(6.02,-6.59,west_head(-6.59)),(seam_x,-6.59,east_head(seam_x)),
+            (6.84,-6.59,east_head(6.84)),(6.84,-2.82,east_head(6.84)),
+            (6.02,-2.82,east_head(6.02)),(6.02,seam_y,east_head(6.02))]
+    for a,A in zip(head[-1:]+head[:-1],head):
+        h.poly([(*a[:2],-.52),(*A[:2],-.52),A,a],'clapboard',lap)
+    h.poly([head[5],head[0],head[1]],'wood',trim)
+    h.poly(head[1:],'wood',trim)
     h.box(-4.55,6.96,-9.57,-9.13,3.43,3.64,'paint',trim)
     # Upper balcony, sheltered by the short return of the east gable.
     h.box(3.49,6.68,-7.67,-6.53,4.03,4.27,'wood',trim)
+    h.box(3.52,6.66,-7.64,-6.55,3.89,4.05,'wood',trim)
     h.box(3.45,6.69,-7.65,-6.57,6.72,6.96,'wood',trim)
     gable(3.46,6.68,-7.36,-5.19,5.12,6.96,7.58)
     for x in (-.39,.97,3.14,4.94,6.54):
@@ -72,7 +94,12 @@ def build(b,lod,m,pieces):
                 h.tube((x,-9.11,z),(x,-9.11,z+.065),w,n=8,color=trim)
     for x in (3.64,6.51):
         h.box(x-.077,x+.077,-7.59,-7.43,4.26,6.73,'wood',trim)
-    for a,A,n in [((3.65,-7.51),(6.51,-7.51),14),((6.51,-7.51),(6.51,-6.57),9)]:
+    # The east corner extends past the wall. Wrap back to the siding.
+    h.box(6.44,6.58,-6.72,-6.58,4.25,6.75,'wood',trim)
+    for a,A,n in [((3.64,-7.51),(6.51,-7.51),14),
+                  ((3.64,-7.51),(3.64,-6.55),5),
+                  ((6.51,-7.51),(6.51,-6.65),5),
+                  ((6.51,-6.65),(5.95,-6.55),3)]:
         for z in (4.38,5.24):
             h.tube((*a,z),(*A,z),.063,n=5,color=trim)
         if not lod:
@@ -80,19 +107,26 @@ def build(b,lod,m,pieces):
                 x,y=[v+(V-v)*j/n for v,V in zip(a,A)]
                 h.box(x-.031,x+.031,y-.031,y+.031,4.35,5.25,'paint',trim)
     # Projected toe spans the slight eastward rise in grade.
+    def tread(x,station):
+        return .795 - .171*station + .008*station*(x-2)
+
+    def rail_foot(x,y):
+        station = 0 if y >= -9.31 else 1 + int((-9.31-y)/.3875)
+        return tread(x,station) - .012
+
     for j in range(1,5):
-        top=.795-.171*j
+        top=tread(2,j)
         v=-9.31-.3875*j
         p=len(h.v)
         h.box(1.22,2.78,v,v+.3875,-.49,top,'stone','#989185')
         for k in range(p,len(h.v)):
             x,y,z=h.v[k]
             if z>0:
-                h.v[k]=(x,y,z+.008*j*(x-2))
+                h.v[k]=(x,y,tread(x,j))
     for x in (1.26,2.74):
-        h.tube((x,-10.73,.096),(x,-10.73,.98),.058,n=6,color=trim)
+        h.tube((x,-10.73,rail_foot(x,-10.73)),(x,-10.73,.98),.058,n=6,color=trim)
         h.tube((x,-10.73,.98),(x,-9.24,1.68),.063,n=6,color=trim)
-        h.tube((x,-9.24,.77),(x,-9.24,1.68),.057,n=6,color=trim)
+        h.tube((x,-9.24,rail_foot(x,-9.24)),(x,-9.24,1.68),.057,n=6,color=trim)
 
     def sash(x,y,ang,z,w=.86,H=1.42,shutters=False,door=False):
         f=Mesh()
@@ -160,7 +194,7 @@ def build(b,lod,m,pieces):
         for x in (1.28,2.72):
             for j in range(1,7):
                 v=-9.24-j*.21
-                h.tube((x,v,.78-.171*(1+(j-1)//2)),(x,v,1.68-.099*j),.024,n=5,color=trim)
+                h.tube((x,v,rail_foot(x,v)),(x,v,1.68-.70*(-9.24-v)/1.49),.024,n=5,color=trim)
         h.box(-5.17,-4.7,11.36,11.58,.1,.57,"metal","#858782")
         h.tube((-4.92,11.49,-1.99),(-4.92,11.49,.18),.039,n=7,color="#777979")
     m.add(h,yaw=radians(10.8))
