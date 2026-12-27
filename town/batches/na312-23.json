@@ -174,6 +174,93 @@
     "offsetM": 0.05
   },
   {
+    "id": "na312-156",
+    "index": 18099,
+    "anchor": [
+      -5418.3,
+      -7425.9
+    ],
+    "status": "modeled",
+    "reason": "Sunderland. Mapped vs MassGIS IoU 0.786 before registration. 18TXN697702, 54123 points. One continuous gray roof in the southern row, two hips and a higher middle section projecting toward parking. The state outline is displaced relative to the scan.",
+    "record": {
+      "id": "na312-156",
+      "town": "sunderland",
+      "origin": [
+        -5418.283,
+        -7425.407
+      ],
+      "ring": [
+        [
+          22.9,
+          -10.6
+        ],
+        [
+          37.7,
+          -13.8
+        ],
+        [
+          40.0,
+          -3.3
+        ],
+        [
+          -37.6,
+          13.8
+        ],
+        [
+          -40.0,
+          3.3
+        ],
+        [
+          -24.7,
+          -0.1
+        ],
+        [
+          -25.1,
+          -1.9
+        ],
+        [
+          -17.7,
+          -3.6
+        ],
+        [
+          22.5,
+          -12.4
+        ]
+      ],
+      "holes": [],
+      "area": 949.82,
+      "height": 9.41,
+      "kind": "large",
+      "game": [
+        [
+          -5418.3,
+          -7425.9
+        ]
+      ],
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.0
+  },
+  {
     "id": "na312-160",
     "index": 18160,
     "anchor": [
