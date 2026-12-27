@@ -1,0 +1,2021 @@
+[
+  {
+    "id": "na312-065",
+    "index": 26103,
+    "anchor": [
+      -4046.3,
+      -6174.3
+    ],
+    "record": {
+      "id": "na312-065",
+      "town": "sunderland",
+      "origin": [
+        -4042.57,
+        -6176.03
+      ],
+      "ring": [
+        [
+          -19.33,
+          -6.29
+        ],
+        [
+          10.21,
+          -13.87
+        ],
+        [
+          10.96,
+          -10.97
+        ],
+        [
+          16.67,
+          -12.43
+        ],
+        [
+          19.33,
+          -2.07
+        ],
+        [
+          13.62,
+          -0.6
+        ],
+        [
+          13.58,
+          -0.75
+        ],
+        [
+          -2.5,
+          3.38
+        ],
+        [
+          -1.76,
+          6.24
+        ],
+        [
+          -11.45,
+          8.73
+        ],
+        [
+          -10.33,
+          13.08
+        ],
+        [
+          -13.43,
+          13.88
+        ],
+        [
+          -14.55,
+          9.52
+        ],
+        [
+          -15.23,
+          9.7
+        ]
+      ],
+      "holes": [],
+      "area": 531.8,
+      "height": 7.36,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 6,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4046.3,
+          -6174.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 43.25,
+      "eave": 4.18,
+      "ridge": 7.5,
+      "pitch": 19.3,
+      "axis": [
+        0.9686,
+        -0.2486
+      ],
+      "kind": "saltbox",
+      "parts": [
+        {
+          "kind": "saltbox",
+          "axis": [
+            0.9686,
+            -0.2486
+          ],
+          "eave": 4.18,
+          "ridge": 7.5,
+          "pitch": 19.3,
+          "ring": [
+            [
+              -15.23,
+              9.7
+            ],
+            [
+              -14.99,
+              9.64
+            ],
+            [
+              -14.55,
+              9.52
+            ],
+            [
+              -14.55,
+              9.52
+            ],
+            [
+              -3.81,
+              6.77
+            ],
+            [
+              -1.76,
+              6.24
+            ],
+            [
+              -2.5,
+              3.38
+            ],
+            [
+              13.58,
+              -0.75
+            ],
+            [
+              13.6,
+              -0.69
+            ],
+            [
+              10.6,
+              -12.35
+            ],
+            [
+              10.21,
+              -13.87
+            ],
+            [
+              -19.33,
+              -6.29
+            ]
+          ],
+          "area": 454.3,
+          "err": 0.035,
+          "points": 5139,
+          "frac": 0.38,
+          "back": [
+            0.2486,
+            0.9686
+          ]
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            0.9686,
+            -0.2486
+          ],
+          "eave": 4.05,
+          "ridge": 5.81,
+          "pitch": 18.3,
+          "ring": [
+            [
+              13.6,
+              -0.68
+            ],
+            [
+              19.31,
+              -2.14
+            ],
+            [
+              16.67,
+              -12.43
+            ],
+            [
+              13.82,
+              -11.7
+            ],
+            [
+              10.96,
+              -10.97
+            ],
+            [
+              13.6,
+              -0.69
+            ]
+          ],
+          "area": 62.6,
+          "err": 0.015,
+          "points": 658
+        },
+        {
+          "kind": "flat",
+          "axis": [
+            0.2486,
+            0.9686
+          ],
+          "eave": 3.66,
+          "ridge": 3.66,
+          "pitch": 0.0,
+          "ring": [
+            [
+              -13.43,
+              13.88
+            ],
+            [
+              -10.33,
+              13.08
+            ],
+            [
+              -10.89,
+              10.91
+            ],
+            [
+              -11.45,
+              8.73
+            ],
+            [
+              -11.45,
+              8.73
+            ],
+            [
+              -11.45,
+              8.73
+            ],
+            [
+              -14.55,
+              9.52
+            ]
+          ],
+          "area": 14.4,
+          "err": 0.051,
+          "points": 103
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 7454,
+      "median_error": 0.032,
+      "confidence": 0.97,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    "status": "modeled",
+    "reason": "Measured roofprint and lidar planes. Exterior details inferred.",
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.03,
+    "sources": [
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "18TXN699701",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/5090768",
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"
+    ]
+  },
+  {
+    "id": "na312-067",
+    "index": 17477,
+    "anchor": [
+      -4027.5,
+      -6227.1
+    ],
+    "record": null,
+    "roof": null,
+    "status": "review",
+    "reason": "Tree canopy above connected farm roofs. Full scan match 0.71. Steep west grade and extent of rear aisle need review.",
+    "scanYear": 2024,
+    "match": 0.71,
+    "offsetM": -0.07,
+    "sources": [
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "18TXN699701",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0?objectIds=4282294",
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"
+    ]
+  },
+  {
+    "id": "na312-075",
+    "index": 17448,
+    "anchor": [
+      -3967.4,
+      -6595.5
+    ],
+    "record": {
+      "id": "na312-075",
+      "town": "sunderland",
+      "origin": [
+        -3968.07,
+        -6595.22
+      ],
+      "ring": [
+        [
+          34.16,
+          13.65
+        ],
+        [
+          19.72,
+          10.42
+        ],
+        [
+          20.19,
+          8.32
+        ],
+        [
+          10.19,
+          6.08
+        ],
+        [
+          9.83,
+          7.71
+        ],
+        [
+          2.18,
+          6.0
+        ],
+        [
+          1.94,
+          7.09
+        ],
+        [
+          -2.21,
+          6.16
+        ],
+        [
+          -1.89,
+          4.72
+        ],
+        [
+          -11.22,
+          2.63
+        ],
+        [
+          -10.77,
+          0.62
+        ],
+        [
+          -18.8,
+          -1.17
+        ],
+        [
+          -19.27,
+          0.92
+        ],
+        [
+          -36.15,
+          -2.86
+        ],
+        [
+          -33.74,
+          -13.64
+        ],
+        [
+          -19.39,
+          -10.43
+        ],
+        [
+          -18.95,
+          -12.39
+        ],
+        [
+          -8.02,
+          -9.95
+        ],
+        [
+          -8.58,
+          -7.46
+        ],
+        [
+          11.76,
+          -2.92
+        ],
+        [
+          12.2,
+          -4.87
+        ],
+        [
+          22.7,
+          -2.53
+        ],
+        [
+          22.23,
+          -0.42
+        ],
+        [
+          33.17,
+          2.03
+        ],
+        [
+          32.72,
+          4.03
+        ],
+        [
+          36.14,
+          4.8
+        ]
+      ],
+      "holes": [],
+      "area": 794.5,
+      "height": 7.32,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 6,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3967.4,
+          -6595.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 49.78,
+      "eave": 4.7,
+      "ridge": 7.35,
+      "pitch": 21.5,
+      "axis": [
+        0.9759,
+        0.2182
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.9759,
+            0.2182
+          ],
+          "eave": 4.7,
+          "ridge": 7.35,
+          "pitch": 21.5,
+          "ring": [
+            [
+              36.14,
+              4.8
+            ],
+            [
+              32.72,
+              4.03
+            ],
+            [
+              33.17,
+              2.03
+            ],
+            [
+              22.23,
+              -0.42
+            ],
+            [
+              22.29,
+              -0.69
+            ],
+            [
+              11.79,
+              -3.04
+            ],
+            [
+              11.76,
+              -2.92
+            ],
+            [
+              -8.58,
+              -7.46
+            ],
+            [
+              -8.55,
+              -7.59
+            ],
+            [
+              -33.83,
+              -13.24
+            ],
+            [
+              -36.15,
+              -2.86
+            ],
+            [
+              -19.27,
+              0.92
+            ],
+            [
+              -18.8,
+              -1.17
+            ],
+            [
+              -10.77,
+              0.62
+            ],
+            [
+              -11.22,
+              2.63
+            ],
+            [
+              -1.89,
+              4.72
+            ],
+            [
+              -2.21,
+              6.16
+            ],
+            [
+              1.94,
+              7.09
+            ],
+            [
+              2.18,
+              6.0
+            ],
+            [
+              9.83,
+              7.71
+            ],
+            [
+              10.19,
+              6.08
+            ],
+            [
+              20.19,
+              8.32
+            ],
+            [
+              19.72,
+              10.42
+            ],
+            [
+              34.16,
+              13.65
+            ]
+          ],
+          "area": 741.2,
+          "err": 0.149,
+          "points": 8467
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.9759,
+            0.2182
+          ],
+          "eave": 5.0,
+          "ridge": 5.99,
+          "pitch": 22.3,
+          "ring": [
+            [
+              -18.95,
+              -12.39
+            ],
+            [
+              -19.17,
+              -11.41
+            ],
+            [
+              -19.48,
+              -10.03
+            ],
+            [
+              -8.73,
+              -7.63
+            ],
+            [
+              -8.21,
+              -9.99
+            ]
+          ],
+          "area": 26.6,
+          "err": 0.02,
+          "points": 212,
+          "high": [
+            -0.2182,
+            0.9759
+          ]
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.9759,
+            0.2182
+          ],
+          "eave": 4.8,
+          "ridge": 5.78,
+          "pitch": 22.1,
+          "ring": [
+            [
+              12.41,
+              -4.82
+            ],
+            [
+              12.0,
+              -2.99
+            ],
+            [
+              22.25,
+              -0.7
+            ],
+            [
+              22.66,
+              -2.54
+            ]
+          ],
+          "area": 19.7,
+          "err": 0.024,
+          "points": 155,
+          "high": [
+            -0.2182,
+            0.9759
+          ]
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 11263,
+      "median_error": 0.141,
+      "confidence": 0.78,
+      "shift": [
+        0.4,
+        0
+      ]
+    },
+    "status": "modeled",
+    "reason": "MassGIS outline registered to lidar. Gallery establishes complex materials only.",
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.05,
+    "sources": [
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "18TXN699702",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/4573539",
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "https://www.thesocialamherst.com/gallery/"
+    ]
+  },
+  {
+    "id": "na312-078",
+    "index": 17445,
+    "anchor": [
+      -3927.4,
+      -6640.8
+    ],
+    "record": {
+      "id": "na312-078",
+      "town": "sunderland",
+      "origin": [
+        -3928.7,
+        -6640.64
+      ],
+      "ring": [
+        [
+          -0.32,
+          36.19
+        ],
+        [
+          -11.38,
+          34.27
+        ],
+        [
+          -8.96,
+          19.95
+        ],
+        [
+          -6.21,
+          20.31
+        ],
+        [
+          -4.87,
+          10.03
+        ],
+        [
+          -6.43,
+          9.83
+        ],
+        [
+          -3.68,
+          -11.36
+        ],
+        [
+          -0.79,
+          -10.98
+        ],
+        [
+          0.41,
+          -20.28
+        ],
+        [
+          -1.73,
+          -20.56
+        ],
+        [
+          0.31,
+          -36.19
+        ],
+        [
+          9.62,
+          -34.58
+        ],
+        [
+          9.03,
+          -31.16
+        ],
+        [
+          11.34,
+          -30.76
+        ],
+        [
+          9.44,
+          -19.82
+        ],
+        [
+          11.38,
+          -19.49
+        ],
+        [
+          9.55,
+          -8.95
+        ],
+        [
+          7.61,
+          -9.29
+        ],
+        [
+          4.03,
+          11.32
+        ],
+        [
+          5.82,
+          11.62
+        ],
+        [
+          3.96,
+          22.36
+        ],
+        [
+          2.13,
+          22.05
+        ]
+      ],
+      "holes": [],
+      "area": 785.8,
+      "height": 7.32,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 5,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3927.4,
+          -6640.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 49.71,
+      "eave": 4.85,
+      "ridge": 7.25,
+      "pitch": 20.0,
+      "axis": [
+        -0.1543,
+        0.988
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            -0.1543,
+            0.988
+          ],
+          "eave": 4.85,
+          "ridge": 7.25,
+          "pitch": 20.0,
+          "ring": [
+            [
+              2.13,
+              22.05
+            ],
+            [
+              2.42,
+              22.1
+            ],
+            [
+              4.1,
+              11.33
+            ],
+            [
+              4.03,
+              11.32
+            ],
+            [
+              4.72,
+              7.33
+            ],
+            [
+              10.69,
+              -30.87
+            ],
+            [
+              9.03,
+              -31.16
+            ],
+            [
+              9.62,
+              -34.58
+            ],
+            [
+              0.31,
+              -36.19
+            ],
+            [
+              -1.73,
+              -20.56
+            ],
+            [
+              0.41,
+              -20.28
+            ],
+            [
+              -0.79,
+              -10.98
+            ],
+            [
+              -3.68,
+              -11.36
+            ],
+            [
+              -6.43,
+              9.83
+            ],
+            [
+              -4.87,
+              10.03
+            ],
+            [
+              -6.21,
+              20.31
+            ],
+            [
+              -8.96,
+              19.95
+            ],
+            [
+              -11.38,
+              34.27
+            ],
+            [
+              -0.32,
+              36.19
+            ]
+          ],
+          "area": 733.9,
+          "err": 0.21,
+          "points": 5786
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            -0.1543,
+            0.988
+          ],
+          "eave": 4.83,
+          "ridge": 5.84,
+          "pitch": 22.5,
+          "ring": [
+            [
+              5.81,
+              11.66
+            ],
+            [
+              4.09,
+              11.4
+            ],
+            [
+              2.45,
+              21.9
+            ],
+            [
+              4.0,
+              22.15
+            ]
+          ],
+          "area": 17.6,
+          "err": 0.028,
+          "points": 99,
+          "high": [
+            -0.988,
+            -0.1543
+          ]
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            -0.1543,
+            0.988
+          ],
+          "eave": 5.13,
+          "ridge": 6.1,
+          "pitch": 21.7,
+          "ring": [
+            [
+              11.38,
+              -19.49
+            ],
+            [
+              10.41,
+              -19.66
+            ],
+            [
+              8.97,
+              -19.88
+            ],
+            [
+              7.35,
+              -9.49
+            ],
+            [
+              9.58,
+              -9.14
+            ]
+          ],
+          "area": 24.7,
+          "err": 0.031,
+          "points": 152,
+          "high": [
+            -0.988,
+            -0.1543
+          ]
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 7685,
+      "median_error": 0.194,
+      "confidence": 0.72,
+      "shift": [
+        0,
+        -0.8
+      ]
+    },
+    "status": "modeled",
+    "reason": "MassGIS outline registered to lidar. Gallery establishes complex materials only.",
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.06,
+    "sources": [
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "18TXN699702",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/4581636",
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "https://www.thesocialamherst.com/gallery/"
+    ]
+  },
+  {
+    "id": "na312-082",
+    "index": 17458,
+    "anchor": [
+      -3966.6,
+      -6701.7
+    ],
+    "record": {
+      "id": "na312-082",
+      "town": "sunderland",
+      "origin": [
+        -3966.01,
+        -6701.23
+      ],
+      "ring": [
+        [
+          25.74,
+          11.04
+        ],
+        [
+          15.67,
+          22.53
+        ],
+        [
+          -4.21,
+          5.15
+        ],
+        [
+          -5.51,
+          6.64
+        ],
+        [
+          -25.74,
+          -11.05
+        ],
+        [
+          -15.67,
+          -22.53
+        ],
+        [
+          4.08,
+          -5.26
+        ],
+        [
+          5.39,
+          -6.76
+        ]
+      ],
+      "holes": [],
+      "area": 815.0,
+      "height": 8.2,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3966.6,
+          -6701.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 49.91,
+      "eave": 5.12,
+      "ridge": 8.29,
+      "pitch": 22.5,
+      "axis": [
+        0.7527,
+        0.6584
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.7527,
+            0.6584
+          ],
+          "eave": 5.12,
+          "ridge": 8.29,
+          "pitch": 22.5,
+          "ring": [
+            [
+              5.62,
+              -6.56
+            ],
+            [
+              -4.44,
+              4.94
+            ],
+            [
+              5.73,
+              13.84
+            ],
+            [
+              15.67,
+              22.53
+            ],
+            [
+              25.74,
+              11.04
+            ]
+          ],
+          "area": 408.3,
+          "err": 0.06,
+          "points": 4525
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            0.7527,
+            0.6584
+          ],
+          "eave": 5.21,
+          "ridge": 8.27,
+          "pitch": 22.4,
+          "ring": [
+            [
+              -15.67,
+              -22.53
+            ],
+            [
+              -24.43,
+              -12.54
+            ],
+            [
+              -4.38,
+              5.0
+            ],
+            [
+              4.37,
+              -5.0
+            ],
+            [
+              -5.8,
+              -13.9
+            ]
+          ],
+          "area": 353.9,
+          "err": 0.068,
+          "points": 3929
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.7527,
+            0.6584
+          ],
+          "eave": 5.06,
+          "ridge": 5.83,
+          "pitch": 21.4,
+          "ring": [
+            [
+              -25.74,
+              -11.05
+            ],
+            [
+              -5.74,
+              6.44
+            ],
+            [
+              -4.44,
+              4.94
+            ],
+            [
+              -24.43,
+              -12.54
+            ]
+          ],
+          "area": 52.7,
+          "err": 0.074,
+          "points": 463,
+          "high": [
+            0.6584,
+            -0.7527
+          ]
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 11366,
+      "median_error": 0.065,
+      "confidence": 0.95,
+      "shift": [
+        -0.4,
+        -0.4
+      ]
+    },
+    "status": "modeled",
+    "reason": "MassGIS outline registered to lidar. Gallery establishes complex materials only.",
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.04,
+    "sources": [
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "18TXN699702",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/2775503",
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "https://www.thesocialamherst.com/gallery/"
+    ]
+  },
+  {
+    "id": "na312-084",
+    "index": 17488,
+    "anchor": [
+      -4034.5,
+      -6705.1
+    ],
+    "record": {
+      "id": "na312-084",
+      "town": "sunderland",
+      "origin": [
+        -4033.27,
+        -6703.95
+      ],
+      "ring": [
+        [
+          13.87,
+          33.73
+        ],
+        [
+          12.39,
+          30.84
+        ],
+        [
+          10.4,
+          31.86
+        ],
+        [
+          5.48,
+          22.3
+        ],
+        [
+          3.89,
+          23.11
+        ],
+        [
+          -1.26,
+          13.09
+        ],
+        [
+          0.2,
+          12.34
+        ],
+        [
+          -9.38,
+          -6.28
+        ],
+        [
+          -11.18,
+          -5.36
+        ],
+        [
+          -16.28,
+          -15.27
+        ],
+        [
+          -15.11,
+          -15.87
+        ],
+        [
+          -21.63,
+          -28.54
+        ],
+        [
+          -11.55,
+          -33.72
+        ],
+        [
+          -4.99,
+          -20.97
+        ],
+        [
+          -6.64,
+          -20.13
+        ],
+        [
+          -1.93,
+          -10.99
+        ],
+        [
+          0.04,
+          -12.01
+        ],
+        [
+          10.01,
+          7.35
+        ],
+        [
+          8.23,
+          8.27
+        ],
+        [
+          13.01,
+          17.57
+        ],
+        [
+          14.87,
+          16.61
+        ],
+        [
+          21.63,
+          29.75
+        ]
+      ],
+      "holes": [],
+      "area": 781.9,
+      "height": 7.29,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 16,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4034.5,
+          -6705.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 49.51,
+      "eave": 4.4,
+      "ridge": 7.34,
+      "pitch": 21.8,
+      "axis": [
+        0.4575,
+        0.8892
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.4575,
+            0.8892
+          ],
+          "eave": 4.4,
+          "ridge": 7.34,
+          "pitch": 21.8,
+          "ring": [
+            [
+              21.63,
+              29.75
+            ],
+            [
+              14.87,
+              16.61
+            ],
+            [
+              13.01,
+              17.57
+            ],
+            [
+              8.23,
+              8.27
+            ],
+            [
+              10.01,
+              7.35
+            ],
+            [
+              0.04,
+              -12.01
+            ],
+            [
+              -1.93,
+              -10.99
+            ],
+            [
+              -6.64,
+              -20.13
+            ],
+            [
+              -4.99,
+              -20.97
+            ],
+            [
+              -11.55,
+              -33.72
+            ],
+            [
+              -21.63,
+              -28.54
+            ],
+            [
+              -15.11,
+              -15.87
+            ],
+            [
+              -16.28,
+              -15.27
+            ],
+            [
+              -11.18,
+              -5.36
+            ],
+            [
+              -9.38,
+              -6.28
+            ],
+            [
+              0.2,
+              12.34
+            ],
+            [
+              -1.26,
+              13.09
+            ],
+            [
+              3.89,
+              23.11
+            ],
+            [
+              5.48,
+              22.3
+            ],
+            [
+              10.4,
+              31.86
+            ],
+            [
+              12.39,
+              30.84
+            ],
+            [
+              13.87,
+              33.73
+            ]
+          ],
+          "area": 781.9,
+          "err": 0.119,
+          "points": 8424
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 10520,
+      "median_error": 0.119,
+      "confidence": 0.79,
+      "shift": [
+        -0.4,
+        -0.8
+      ]
+    },
+    "status": "modeled",
+    "reason": "MassGIS outline registered to lidar. Gallery establishes complex materials only.",
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.06,
+    "sources": [
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "18TXN699702",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/3982368",
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "https://www.thesocialamherst.com/gallery/"
+    ]
+  },
+  {
+    "id": "na312-089",
+    "index": 17495,
+    "anchor": [
+      -4067.0,
+      -6732.2
+    ],
+    "record": {
+      "id": "na312-089",
+      "town": "sunderland",
+      "origin": [
+        -4066.87,
+        -6732.59
+      ],
+      "ring": [
+        [
+          24.77,
+          11.38
+        ],
+        [
+          13.91,
+          8.78
+        ],
+        [
+          14.38,
+          6.83
+        ],
+        [
+          4.72,
+          4.52
+        ],
+        [
+          4.22,
+          6.6
+        ],
+        [
+          -6.8,
+          3.97
+        ],
+        [
+          -6.36,
+          2.12
+        ],
+        [
+          -15.97,
+          -0.17
+        ],
+        [
+          -16.53,
+          2.17
+        ],
+        [
+          -27.28,
+          -0.39
+        ],
+        [
+          -26.84,
+          -2.24
+        ],
+        [
+          -30.25,
+          -3.05
+        ],
+        [
+          -28.55,
+          -10.16
+        ],
+        [
+          -25.64,
+          -9.46
+        ],
+        [
+          -25.17,
+          -11.39
+        ],
+        [
+          -14.88,
+          -8.93
+        ],
+        [
+          -14.38,
+          -10.99
+        ],
+        [
+          -3.32,
+          -8.35
+        ],
+        [
+          -3.64,
+          -6.99
+        ],
+        [
+          5.79,
+          -4.74
+        ],
+        [
+          6.31,
+          -6.9
+        ],
+        [
+          17.76,
+          -4.17
+        ],
+        [
+          17.27,
+          -2.13
+        ],
+        [
+          27.5,
+          0.31
+        ],
+        [
+          27.13,
+          1.86
+        ],
+        [
+          30.26,
+          2.61
+        ],
+        [
+          28.26,
+          10.97
+        ],
+        [
+          25.05,
+          10.21
+        ]
+      ],
+      "holes": [],
+      "area": 663.5,
+      "height": 7.2,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4067.0,
+          -6732.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 49.04,
+      "eave": 4.45,
+      "ridge": 7.2,
+      "pitch": 21.3,
+      "axis": [
+        0.9727,
+        0.2322
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.9727,
+            0.2322
+          ],
+          "eave": 4.45,
+          "ridge": 7.2,
+          "pitch": 21.3,
+          "ring": [
+            [
+              25.05,
+              10.21
+            ],
+            [
+              28.26,
+              10.97
+            ],
+            [
+              30.26,
+              2.61
+            ],
+            [
+              27.13,
+              1.86
+            ],
+            [
+              27.5,
+              0.31
+            ],
+            [
+              17.27,
+              -2.13
+            ],
+            [
+              17.57,
+              -3.36
+            ],
+            [
+              6.12,
+              -6.1
+            ],
+            [
+              5.79,
+              -4.74
+            ],
+            [
+              -3.64,
+              -6.99
+            ],
+            [
+              -3.32,
+              -8.35
+            ],
+            [
+              -8.85,
+              -9.67
+            ],
+            [
+              -14.38,
+              -10.99
+            ],
+            [
+              -14.88,
+              -8.93
+            ],
+            [
+              -25.17,
+              -11.39
+            ],
+            [
+              -25.64,
+              -9.46
+            ],
+            [
+              -28.55,
+              -10.16
+            ],
+            [
+              -30.25,
+              -3.05
+            ],
+            [
+              -26.84,
+              -2.24
+            ],
+            [
+              -27.28,
+              -0.39
+            ],
+            [
+              -16.53,
+              2.17
+            ],
+            [
+              -15.97,
+              -0.17
+            ],
+            [
+              -6.36,
+              2.12
+            ],
+            [
+              -6.8,
+              3.97
+            ],
+            [
+              4.22,
+              6.6
+            ],
+            [
+              4.72,
+              4.52
+            ],
+            [
+              14.38,
+              6.83
+            ],
+            [
+              13.91,
+              8.78
+            ],
+            [
+              24.77,
+              11.38
+            ]
+          ],
+          "area": 653.8,
+          "err": 0.166,
+          "points": 7016
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.9727,
+            0.2322
+          ],
+          "eave": 4.76,
+          "ridge": 5.95,
+          "pitch": 22.0,
+          "ring": [
+            [
+              17.27,
+              -2.13
+            ],
+            [
+              17.51,
+              -3.15
+            ],
+            [
+              17.76,
+              -4.17
+            ],
+            [
+              6.31,
+              -6.9
+            ],
+            [
+              6.05,
+              -5.82
+            ],
+            [
+              5.62,
+              -4.04
+            ],
+            [
+              17.07,
+              -1.3
+            ],
+            [
+              17.27,
+              -2.13
+            ]
+          ],
+          "area": 34.7,
+          "err": 0.025,
+          "points": 233,
+          "high": [
+            -0.2322,
+            0.9727
+          ]
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 8882,
+      "median_error": 0.157,
+      "confidence": 0.71,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    "status": "modeled",
+    "reason": "MassGIS outline registered to lidar. Gallery establishes complex materials only.",
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.06,
+    "sources": [
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "18TXN699702",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/4393600",
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "https://www.thesocialamherst.com/gallery/"
+    ]
+  },
+  {
+    "id": "na312-091",
+    "index": 17493,
+    "anchor": [
+      -4044.3,
+      -6783.0
+    ],
+    "record": {
+      "id": "na312-091",
+      "town": "sunderland",
+      "origin": [
+        -4043.83,
+        -6782.46
+      ],
+      "ring": [
+        [
+          15.05,
+          -22.45
+        ],
+        [
+          5.96,
+          2.48
+        ],
+        [
+          8.05,
+          3.24
+        ],
+        [
+          -0.88,
+          27.76
+        ],
+        [
+          -15.05,
+          22.61
+        ],
+        [
+          -6.11,
+          -1.95
+        ],
+        [
+          -8.63,
+          -2.86
+        ],
+        [
+          0.44,
+          -27.76
+        ]
+      ],
+      "holes": [],
+      "area": 805.8,
+      "height": 8.29,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4044.3,
+          -6783.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 49.18,
+      "eave": 5.03,
+      "ridge": 8.42,
+      "pitch": 22.4,
+      "axis": [
+        -0.3422,
+        0.9396
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            -0.3422,
+            0.9396
+          ],
+          "eave": 5.03,
+          "ridge": 8.42,
+          "pitch": 22.4,
+          "ring": [
+            [
+              0.44,
+              -27.76
+            ],
+            [
+              -8.63,
+              -2.86
+            ],
+            [
+              -6.11,
+              -1.95
+            ],
+            [
+              -6.12,
+              -1.93
+            ],
+            [
+              5.97,
+              2.47
+            ],
+            [
+              12.02,
+              -14.14
+            ],
+            [
+              15.05,
+              -22.45
+            ]
+          ],
+          "area": 412.0,
+          "err": 0.07,
+          "points": 4504
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            -0.3422,
+            0.9396
+          ],
+          "eave": 5.0,
+          "ridge": 8.12,
+          "pitch": 22.5,
+          "ring": [
+            [
+              -15.05,
+              22.61
+            ],
+            [
+              -0.88,
+              27.76
+            ],
+            [
+              8.05,
+              3.24
+            ],
+            [
+              5.96,
+              2.48
+            ],
+            [
+              6.03,
+              2.28
+            ],
+            [
+              -6.05,
+              -2.12
+            ],
+            [
+              -10.58,
+              10.33
+            ]
+          ],
+          "area": 396.3,
+          "err": 0.024,
+          "points": 4417
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 11242,
+      "median_error": 0.045,
+      "confidence": 0.94,
+      "shift": [
+        0,
+        -0.4
+      ]
+    },
+    "status": "modeled",
+    "reason": "MassGIS outline registered to lidar. Gallery establishes complex materials only.",
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.05,
+    "sources": [
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "18TXN699702",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/4825754",
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "https://www.thesocialamherst.com/gallery/"
+    ]
+  }
+]

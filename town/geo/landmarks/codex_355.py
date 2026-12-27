@@ -80,10 +80,12 @@ def draw(m, b, lod, pieces):
     wing(-20.4, 4, -19.9, -3.7, 4.9)
     wing(-33, -19.8, -25, -6, 4.25, 'v')
 
-    def elevation(p, end, count, porch=(), door=-1, height=6.15, big=False):
+    def elevation(p, end, count, porch=(), door=-1, height=6.15, big=False, turn=False):
+        # turn: p and end run the other way round the outline; bays keep their places
         def facade(f, length):
             ops = []
             for i, x in enumerate(bays(length, count, .42) if length>2 else []):
+                i = count-1-i if turn else i
                 w = min((length-.84)/count-.72, 4.6 if big else (2.6 if i%3==0 else 1.85))
                 if i == door:
                     ops.append(W(x, 2, .35, 2.45, door=True, leaf=WHITE))
@@ -116,18 +118,18 @@ def draw(m, b, lod, pieces):
                         finish_bay(f,o,p==(-19.8,-20.8))
                 bx(f,.09,length-.09,0,.07,2.97,3.06,WHITE,'wood')
                 if length > 2:
-                    downpipe(f,.19,height-.15)
+                    downpipe(f,length-.19 if turn else .19,height-.15)
         face(m,p,end,facade)
 
-    elevation((-62.7,45.2),(-33,45.2),7,(3,))
-    elevation((-33,45.2),(-33,46),1)
-    elevation((-33,46),(16,46),10,(3,7))
+    elevation((-33,45.2),(-62.7,45.2),7,(3,),turn=True)
+    elevation((-33,46),(-33,45.2),1,turn=True)
+    elevation((16,46),(-33,46),10,(3,7),turn=True)
     elevation((-43.9,27.65),(-3,27.65),9,(3,7))
     elevation((-43.9,-10.5),(-43.9,27.65),8,(1,5),1)
     elevation((-3,27.65),(-3,16),3,(1,))
     elevation((-3,16),(-2.55,16),1)
     elevation((-2.55,16),(-2.55,-5.7),5)
-    elevation((-62.7,8.5),(-62.7,45.2),8,(4,))
+    elevation((-62.7,45.2),(-62.7,8.5),8,(4,),turn=True)
     elevation((-62.7,8.5),(-76.5,8.5),3)
     elevation((-76.5,8.5),(-76.5,-10.5),4,door=2)
     elevation((-76.5,-10.5),(-43.9,-10.5),7,(2,))

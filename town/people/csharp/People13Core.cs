@@ -11,7 +11,7 @@ namespace Amherst
 {
     internal enum Role13 : byte { Walker, Driver }
     /// What somebody is about to do, for the others to read.
-    internal enum Intent13 : byte { Go, Wait, StepOut, Cross, Yield, TurnLeft, TurnRight, Stop, Park }
+    internal enum Intent13 : byte { Go, Wait, StepOut, Cross, Yield, TurnLeft, TurnRight, Stop, Park, MyTurn }
     internal enum Pose13 : byte { Walk, Jog, Wait, Chat, Sit, Phone }
 
     /// One person or one car. Both kinds share this record.
@@ -248,6 +248,7 @@ namespace Amherst
             party = new Party13[crowd]; last = new double[crowd * habits.groups]; seen = new int[crowd * 8]; taken = new int[area.places]; want = new double[habits.types]; weightOf = new double[area.places];
             int blocks = Math.Max(crowd * 5 / 2, 600); wayPool = new Blocks13(crowd, LongestWay, 6, blocks); wx = new float[blocks * 64]; wy = new float[blocks * 64]; wh = new float[blocks * 64]; wk = new byte[blocks * 64]; wcs = new short[blocks * 64]; wce = new short[blocks * 64];
             linkPool = new Blocks13(crowd, 2048, 5, crowd * 4 + 64); wl = new ushort[(crowd * 4 + 64) * 32];
+            tag = new int[crowd]; endNode = new int[crowd]; offNode = new int[crowd]; offLink = new int[crowd]; endLink = new int[crowd]; offX = new float[crowd]; offY = new float[crowd]; endX = new float[crowd]; endY = new float[crowd];
             queue = new int[crowd]; askTo = new int[crowd]; askA = new int[crowd]; askVia1 = new int[crowd]; askVia2 = new int[crowd]; askBan = new int[crowd]; askLinks = new int[crowd]; askTurn = new bool[crowd]; askAt = new float[crowd];
             best = new double[area.nodes]; from = new int[area.nodes]; by = new int[area.nodes]; seenAt = new int[area.nodes]; done = new int[area.nodes]; heapF = new double[area.links * 2 + 16]; heapN = new int[area.links * 2 + 16]; linkOld = new int[area.links]; linkUsed = new byte[area.links]; usedList = new int[area.links];
             int m = 0; foreach (int v in habits.sizes) m = Math.Max(m, v); layerA = new float[m]; layerB = new float[m];
@@ -258,7 +259,7 @@ namespace Amherst
         public void Start()
         {
             var h = habits; for (int i = 0; i < N; i++) { bodyOf[i] = -1; world.now[i].here = false; pend[i] = false; }
-            for (int i = 0; i < taken.Length; i++) taken[i] = -1;
+            for (int i = 0; i < taken.Length; i++) taken[i] = -1; Array.Clear(tag, 0, tag.Length); gotInCount = 0;
             queueN = 0; planOf = -1; startAgain = true;
             for (int i = 0; i < party.Length; i++) { if (party[i].rn > 0) wayPool.Size(i, party[i].rn, 0); if (party[i].linkN > 0) linkPool.Size(i, party[i].linkN, 0); party[i] = default; party[i].goal = -1; }
             for (int i = 0; i < party.Length; i++)
@@ -348,12 +349,12 @@ namespace Amherst
                 double mx = (cx + area.px[to]) / 2, my = (cy + area.py[to]) / 2; int v = Pick(i, false, true, mx, my);
                 if (v != to && Area13.Far(area.px[v] - mx, area.py[v] - my) < 60 && v != p.place) { p.then = to; to = v; }
             }
-            Ask(i, area.node[p.place], to, via1, via2, -1, false, 0, 0);
+            if (tag[i] < 0) Ask(i, offNode[i], to, -1, -1, offLink[i], false, 0, 0); else Ask(i, area.node[p.place], to, via1, via2, -1, false, 0, 0);
         }
         /// Someone changes their mind: a new goal from the next junction ahead.
         void Turn(int i)
         {
-            ref var p = ref party[i]; if (p.planning || p.rn - p.s < 25 || p.kind == habits.jogger || p.kind == habits.dog || p.linkN < 1) return;
+            ref var p = ref party[i]; if (p.planning || tag[i] != 0 || p.rn - p.s < 25 || p.kind == habits.jogger || p.kind == habits.dog || p.linkN < 1) return;
             int l0 = wl[linkPool.At(i, 0)], A = area.linkA[l0], B = area.linkB[l0], n;
             if (p.linkN > 1) { int l1 = wl[linkPool.At(i, 1)]; n = area.linkA[l1] == B || area.linkB[l1] == B ? A : B; }
             else { int k = wayPool.At(i, 0); n = Area13.Far(area.nx[A] - wx[k], area.ny[A] - wy[k]) < Area13.Far(area.nx[B] - wx[k], area.ny[B] - wy[k]) ? A : B; }
@@ -400,7 +401,7 @@ namespace Amherst
         }
         void Leg()
         {
-            int i = planOf; legTo = legNo == 0 ? askVia1[i] : legNo == 1 ? askVia2[i] : area.node[askTo[i]]; if (legTo < 0) { legNo = 2; legTo = area.node[askTo[i]]; }
+            int i = planOf, end = tag[i] > 0 ? endNode[i] : area.node[askTo[i]]; legTo = legNo == 0 ? askVia1[i] : legNo == 1 ? askVia2[i] : end; if (legTo < 0) { legNo = 2; legTo = end; }
             search++; legX = area.nx[legTo]; legY = area.ny[legTo]; heapSize = 0; if (legFrom != legTo) { seenAt[legFrom] = search; best[legFrom] = 0; Push(0, legFrom); } else heapSize = -1;
         }
         void LegDone(bool found)
@@ -417,7 +418,7 @@ namespace Amherst
         {
             int i = planOf; ref var p = ref party[i]; while (usedN > 0) linkUsed[usedList[--usedN]] = 0; bool turn = askTurn[i]; int n = 0;
             if (turn && (p.goal < 0 || p.state != State13.Walk || p.s > askAt[i] - 1)) { planOf = -1; p.planning = false; plans++; return; }      // arrived or walked past in the meantime
-            if (ok) { n = Trace(askA[i]); if (n > 0) n = Smooth(n); if (n > 0) Spot(i, askTo[i], n); }
+            if (ok) { n = Trace(askA[i]); if (tag[i] < 0 && n > 0) n = Spur(offX[i], offY[i], offLink[i], offNode[i], n, true); else if (tag[i] > 0 && n > 0) n = Spur(endX[i], endY[i], endLink[i], endNode[i], n, false); if (n > 0) n = Smooth(n); if (n > 0) Spot(i, askTo[i], n); }
             if (!turn && !direct && ok && (n == 0 || n > WayLimit)) { direct = true; askBan[i] = -1; if (n > 0) KeepLinks(i, 0); Begin(); return; }
             planOf = -1; p.planning = false; plans++; ok &= n > 0 && n < LongestWay;
             if (turn)
@@ -429,11 +430,12 @@ namespace Amherst
                 p.goal = askTo[i]; p.s = Math.Min(s, n - 1); p.then = -1; p.ver++; if (p.body) Again(i); return;
             }
             if (ok) { KeepLinks(i, 0); ok = Keep(i, n); }
+            if (tag[i] < 0 || !ok) tag[i] = 0;
             if (!ok) { p.state = Outdoor(p.place) ? State13.Stay : State13.Inside; if (p.rn > 0) { wayPool.Size(i, p.rn, 0); p.rn = 0; } p.goal = -1; p.until = now + 2; p.then = -1; return; }
             p.goal = askTo[i]; p.s = 0; p.state = State13.Walk; p.ver++; p.born = true;
         }
         bool Outdoor(int place) { int t = area.type[place]; return t == habits.bench || t == habits.bus; }
-        void Lost(int i) { ref var p = ref party[i]; lost++; if (p.body) Drop(i); p.rn = 0; p.goal = -1; p.state = State13.Inside; p.until = now + 2; }
+        void Lost(int i) { ref var p = ref party[i]; lost++; tag[i] = 0; if (p.body) Drop(i); p.rn = 0; p.goal = -1; p.state = State13.Inside; p.until = now + 2; }
         void KeepLinks(int i, int head) { ref var p = ref party[i]; int n = Math.Min(head + legsN, 2047), had = p.linkN; if (!linkPool.Size(i, had, n)) { p.linkN = 0; return; } p.linkN = n; for (int k = head; k < n; k++) wl[linkPool.At(i, k)] = (ushort)legs[k - head]; }
         bool Keep(int i, int n)
         {
@@ -542,6 +544,7 @@ namespace Amherst
         }
         void Arrive(int i)
         {
+            if (tag[i] > 0) { if (gotInCount < gotIn.Length) gotIn[gotInCount++] = tag[i] - 1; tag[i] = 0; }
             ref var p = ref party[i]; int q = p.place = p.goal, t = area.type[q]; seen[i * 8 + (p.seenN & 7)] = q; p.seenN++; if (p.seenN >= 1 << 20) p.seenN -= 1 << 19; last[i * habits.groups + habits.group[t]] = now; trips++;
             wayPool.Size(i, p.rn, 0); p.rn = 0; p.goal = -1; p.s = 0; p.until = now + Stay(i, q) * (p.then >= 0 ? .35 : 1); p.state = Outdoor(q) ? State13.Stay : State13.Inside;
         }
@@ -555,6 +558,61 @@ namespace Amherst
         // ---- bodies
         public readonly int[] bodyOf = new int[N], member = new int[N]; public readonly float[] s = new float[N], habit = new float[N], pau = new float[N], aside = new float[N], stuck = new float[N], acc = new float[N], turn = new float[N], pace = new float[N], round = new float[N], room = new float[N];
         public readonly bool[] stand = new bool[N], pend = new bool[N], sit = new bool[N], halt = new bool[N], reason = new bool[N], waits = new bool[N], crossing = new bool[N]; bool startAgain = true; float lastX = 1e9f, lastY; int secondTick;
+        // ---- out of a car, into a car. Drivers13Core calls these; without it nobody uses them and the day is the same as before.
+        readonly int[] tag, endNode; readonly float[] offX, offY, endX, endY; readonly int[] offNode, offLink, endLink; int nextOut;
+        /// Bays whose driver has just got in, since the reader last set gotInCount to 0.
+        public readonly int[] gotIn = new int[32]; public int gotInCount;
+        /// Somebody gets out of a car at (x, y) and walks on into town. False if nobody can.
+        public bool FromCar(float x, float y)
+        {
+            if (!Foot(x, y, out int l, out int a)) return false; int least = -1; double near = 1e18; for (int j = 0; j < area.places; j++) if (area.type[j] == habits.car) { double d = Area13.Far(area.px[j] - x, area.py[j] - y); if (d < near) { near = d; least = j; } } if (least < 0) return false;
+            for (int k = 0; k < party.Length; k++)
+            {
+                int i = nextOut = (nextOut + 1) % party.Length; ref var p = ref party[i]; if (p.state != State13.Inside || p.body || p.planning || tag[i] != 0 || p.kind == habits.jogger || p.kind == habits.dog) continue; int t = area.type[p.place]; if (t != habits.car && t != habits.edge) continue;
+                p.place = least; p.then = -1; tag[i] = -1; offX[i] = x; offY[i] = y; offNode[i] = a; offLink[i] = l; Leave(i); return true;
+            }
+            return false;
+        }
+        /// Somebody from a house nearby walks to the car at (x, y); gotIn has the bay when they are there. False if nobody can.
+        public bool ToCar(float x, float y, int bay)
+        {
+            if (queueN > 6 || !Foot(x, y, out int l, out int a)) return false; int who = -1, to = -1; double near = 1e18; for (int j = 0; j < area.places; j++) if (area.type[j] == habits.car) { double d = Area13.Far(area.px[j] - x, area.py[j] - y); if (d < near) { near = d; to = j; } } if (to < 0) return false; near = 200;
+            for (int i = 0; i < party.Length; i++)
+            {
+                ref var p = ref party[i]; if (p.state != State13.Inside || p.body || p.planning || tag[i] != 0 || p.kind == habits.jogger || p.kind == habits.dog || p.place == to) continue; int t = area.type[p.place]; if (t == habits.car || t == habits.edge) continue;
+                double d = Area13.Far(area.px[p.place] - x, area.py[p.place] - y); if (d < near && d > 15) { near = d; who = i; }
+            }
+            if (who < 0) return false; party[who].then = -1; tag[who] = bay + 1; endX[who] = x; endY[who] = y; endNode[who] = a; endLink[who] = l; Ask(who, area.node[party[who].place], to, -1, -1, -1, false, 0, 0); return true;
+        }
+        /// The footway nearest to a car, on its side of the street, and the end of it that is nearer.
+        bool Foot(float x, float y, out int link, out int node)
+        {
+            link = node = -1; double least = 30;
+            for (int l = 0; l < area.links; l++)
+            {
+                if (area.linkKind[l] == Area13.Cross) continue; double ux = area.nx[area.linkA[l]], uy = area.ny[area.linkA[l]]; if (Math.Abs(ux - x) > 220 || Math.Abs(uy - y) > 220) continue; double gone = 0, at = 0, my = 1e9, fx = 0, fy = 0; int c = area.linkCount[l], f = area.linkFirst[l];
+                for (int k = 0; k <= c; k++)
+                {
+                    double vx = k < c ? area.bendX[f + k] : area.nx[area.linkB[l]], vy = k < c ? area.bendY[f + k] : area.ny[area.linkB[l]], ex = vx - ux, ey = vy - uy, e = Math.Sqrt(ex * ex + ey * ey), q = e < .01 ? 0 : Math.Min(1, Math.Max(0, ((x - ux) * ex + (y - uy) * ey) / (e * e))), px = ux + ex * q, py = uy + ey * q, d = Area13.Far(px - x, py - y);
+                    if (d < my) { my = d; at = gone + q * e; fx = px; fy = py; } gone += e; ux = vx; uy = vy;
+                }
+                if (my >= least) continue; int bad = 0; for (int k = 1; k < 8; k++) if (area.KindAt((float)(x + (fx - x) * k / 8), (float)(y + (fy - y) * k / 8)) == Area13.Street) bad++; if (bad > 2) continue; least = my; link = l; node = at < gone / 2 ? area.linkA[l] : area.linkB[l];
+            }
+            return link >= 0;
+        }
+        /// From the car to `node` along `link`, a point every metre, in front of the way in rx, ry (fore) or, turned round, behind it. New number of points.
+        int Spur(float x, float y, int link, int node, int n, bool fore)
+        {
+            int c = area.linkCount[link], f = area.linkFirst[link]; bool toA = area.linkA[link] == node; double least = 1e18; int from = 0; double fx = 0, fy = 0;       // corners of the link counted from the far end to `node`
+            for (int k = 0; k <= c; k++) { Corner(link, k, toA, c, f, out double ux, out double uy); Corner(link, k + 1, toA, c, f, out double vx, out double vy); double ex = vx - ux, ey = vy - uy, e = ex * ex + ey * ey, q = e < 1e-4 ? 0 : Math.Min(1, Math.Max(0, ((x - ux) * ex + (y - uy) * ey) / e)), px = ux + ex * q, py = uy + ey * q, d = Area13.Far(px - x, py - y); if (d < least) { least = d; from = k; fx = px; fy = py; } }
+            int m = 0; ax[0] = x; ay[0] = y; sum[0] = 0; for (int k = from; k <= c + 1; k++) { double vx = fx, vy = fy; if (k > from) Corner(link, k, toA, c, f, out vx, out vy); m++; ax[m] = vx; ay[m] = vy; sum[m] = sum[m - 1] + Area13.Far(vx - ax[m - 1], vy - ay[m - 1]); }
+            int add = (int)Math.Ceiling(sum[m]), j = 0; if (add < 1 || add + n >= Room) return n; double half = area.linkHalf[link]; byte kind = area.linkKind[link];
+            if (fore) for (int k = n - 1; k >= 0; k--) { rx[k + add] = rx[k]; ry[k + add] = ry[k]; rh[k + add] = rh[k]; rk[k + add] = rk[k]; }
+            for (int k = 0; k < add; k++) { double u = k; while (j < m - 1 && sum[j + 1] <= u) j++; double d = sum[j + 1] - sum[j], q = d > 0 ? (u - sum[j]) / d : 0; int w = fore ? k : n + add - 1 - k; rx[w] = ax[j] + (ax[j + 1] - ax[j]) * q; ry[w] = ay[j] + (ay[j + 1] - ay[j]) * q; rh[w] = j == 0 ? .5 : half; rk[w] = kind; }
+            return n + add;
+        }
+        void Corner(int l, int k, bool toA, int c, int f, out double x, out double y) { if (toA) k = c + 1 - k; if (k == 0) { x = area.nx[area.linkA[l]]; y = area.ny[area.linkA[l]]; } else if (k > c) { x = area.nx[area.linkB[l]]; y = area.ny[area.linkB[l]]; } else { x = area.bendX[f + k - 1]; y = area.bendY[f + k - 1]; } }
+
         public Pose13 Pose(int i)
         {
             if (sit[i]) return Pose13.Sit; if (stand[i] || waits[i] && pau[i] <= 0) return Pose13.Wait; int p = bodyOf[i]; if (p < 0) return Pose13.Walk;
@@ -602,6 +660,8 @@ namespace Amherst
                     }
                     s[i] = to;
                 }
+                // who walks but gets no farther circles round a sharp turn of the way: go on to what comes after it
+                if (s[i] > farS[i] + .1f || s[i] < farS[i] - 3) { farS[i] = s[i]; noGain[i] = 0; } else if (b.speed > .5f && round[i] == 0 && !careless && (noGain[i] += DT) > 2.5f) { s[i] = Math.Min(Math.Max(s[i], farS[i]) + 1.2f, n - 1); noGain[i] = 1.5f; }
             }
         }
         internal bool careless;                                     // for comparison only: look at cars as first delivered (one look at the kerb, 0.36 s)
@@ -622,18 +682,27 @@ namespace Amherst
 
         void Aim(int i, float ahead, out float fore, out float side)
         {
-            int p = bodyOf[i], n = party[p].rn; float q = s[i] + ahead; OnWay(p, q, out var x, out var y, out var dx, out var dy, out var w, out _); if (!careless && Math.Abs(round[i]) > .01f && Math.Abs(latNow - Lane(i, halfNow) - round[i]) > .5f) { q = s[i] + Clamp(room[i] - 1.75f, -1, .3f); OnWay(p, q, out x, out y, out dx, out dy, out w, out _); }      // first sideways, then on
+            int p = bodyOf[i], n = party[p].rn; float q = s[i] + ahead; OnWay(p, q, out var x, out var y, out var dx, out var dy, out var w, out _); if (!careless && (Math.Abs(round[i]) > .01f || aslant[i]) && Math.Abs(latNow - Lane(i, halfNow) - round[i]) > .5f) { q = s[i] + Clamp(room[i] - 1.75f, -1, .3f); OnWay(p, q, out x, out y, out dx, out dy, out w, out _); }      // first sideways, then on
             float o = (Lane(i, Math.Min(w, halfNow + .3f)) + round[i]) * Math.Max(Clamp((n - 1 - q) / 1.6f, 0, 1), party[p].n > 1 ? .8f : .25f);
             x = x - dy * o - world.now[i].x; y = y + dx * o - world.now[i].y; fore = x * cosH[i] + y * sinH[i]; side = -x * sinH[i] + y * cosH[i];
         }
+        readonly bool[] aslant = new bool[N];      // my line is free, but something stands between it and me: sideways first
+        readonly float[] farS = new float[N], noGain = new float[N];      // the farthest place on the way, and how long nobody got beyond it
         float halfNow, latNow; readonly float[] lo = new float[8], hi = new float[8];
         public void See()
         {
             for (int i = 0; i < N; i++) { cosH[i] = Cos(world.now[i].heading); sinH[i] = Sin(world.now[i].heading); halt[i] = reason[i] = crossing[i] = false; danger[i] = 6; }
+            for (int k = World13.People; k < World13.All; k++) { ref var o = ref world.now[k]; float a = o.here ? Clamp((o.speed - before[k]) / DT, 0, 2.5f) : 0; gains[k] = o.here ? gains[k] + (a - gains[k]) * .5f : 0; before[k] = o.speed; }
             if (useNetwork) Array.Clear(input, 0, input.Length);
             for (int i = 0; i < N; i++) if (Moves(i)) See(i);
             for (int i = 0; i < N; i++) { aside[i] = Math.Max(aside[i] - DT, 0); pau[i] = Math.Max(pau[i] - DT, 0); }
         }
+        /// Seconds until car k has driven d metres. Everybody sees when one speeds up, because it has just set off or comes out of a turn.
+        float Until(float d, float v, int k)
+        {
+            if (d <= 0) return 0; v = Math.Max(v, .5f); float a = careless ? 0 : gains[k]; if (a < .3f || d > 20) return d / v; return (-v + (float)Math.Sqrt(v * v + 2 * a * d)) / a;
+        }
+        readonly float[] before = new float[World13.All], gains = new float[World13.All];      // speed of each car a tick ago, and how fast it gains speed
         void See(int i)
         {
             ref var b = ref world.now[i]; int p = bodyOf[i], n = party[p].n; float v = b.speed, c = cosH[i], sn = sinH[i]; var g = area;
@@ -680,20 +749,20 @@ namespace Amherst
                         float cc = Cos(o.heading), cn = Sin(o.heading), det = cc * ey - cn * ex;
                         if (Math.Abs(det) >= .25f)
                         {
-                            float qx = ax - o.x, qy = ay - o.y, u = (qx * ey - qy * ex) / det, m = (qx * cn - qy * cc) / det, cv = o.speed;        // u: metres of the car to my line; m: where on it
-                            if (u < 80 && m - me > -1.2f && u > -14)
+                            float qx = ax - o.x, qy = ay - o.y, u = (qx * ey - qy * ex) / det, m = (qx * cn - qy * cc) / det, cv = o.speed, nose = (float)(o.length * .5 - .2), tail = nose + .4f;        // u: metres of the car to my line; m: where on it
+                            if (u < 80 && m - me > -1.2f && u > -nose - 11.8f)
                             {
                                 // a car that stands across my line: which lines are shut (3.1 m each way of its middle)
-                                if (cv < .3f && blocks < 8 && m > -1.5f && m < el + 1.5f && m - me < 3.6f && u < 14) { float p1 = line + (u - 3.1f) * det, p2 = line + (u + 3.1f) * det; lo[blocks] = Math.Min(p1, p2); hi[blocks++] = Math.Max(p1, p2); if (m - me > 0) space = Math.Min(space, m - me); }
-                                tta = cv < .6f && u > 2.2f ? 25 : Math.Max(u - 2.2f, 0) / Math.Max(cv, .5f);
-                                if (m > -1.5f && m < el + 1.5f && u > -2.5f) { hit = true; gap = Clamp(tta - Math.Max(m - me - 1.2f, 0) / walk, -6, 6); bad = gap > -1.3f && tta < 14; }
+                                if (cv < .3f && blocks < 8 && m > -1.5f && m < el + 1.5f && m - me < 3.6f && u < 14) { float p1 = line + (u - nose - .9f) * det, p2 = line + (u + nose + .9f) * det; lo[blocks] = Math.Min(p1, p2); hi[blocks++] = Math.Max(p1, p2); if (m - me > 0) space = Math.Min(space, m - me); }
+                                tta = cv < .6f && u > nose ? o.intent == Intent13.MyTurn && !cross && u < nose + 7 ? 1 : 25 : Until(u - nose, cv, k);
+                                if (m > -1.5f && m < el + 1.5f && u > .1f - tail) { hit = true; gap = Clamp(tta - Math.Max(m - me - 1.2f, 0) / walk, -6, 6); bad = gap > -1.3f && tta < 14; }
                                 // on the way back to my line after going round a car: the whole strip between here and there counts
-                                float u1 = u, u2 = u, back = cross && round[i] == 0 && !careless ? lane - latNow : 0; if (Math.Abs(back) > .5f) { float e = u - Clamp(back, -3, 3) / det; u1 = Math.Min(u, e); u2 = Math.Max(u, e); if (u1 < 2.2f && u2 > -2.6f || cv >= .6f) tta = Math.Max(u1 - 2.2f, 0) / Math.Max(cv, .5f); }
+                                float u1 = u, u2 = u, back = cross && round[i] == 0 && !careless ? lane - latNow : 0; if (Math.Abs(back) > .5f) { float e = u - Clamp(back, -3, 3) / det; u1 = Math.Min(u, e); u2 = Math.Max(u, e); if (u1 < nose && u2 > -tail || cv >= .6f) tta = Until(u1 - nose, cv, k); }
                                 float wide = 1.5f + Clamp(.15f * u, 0, 5);
-                                if (m > -wide && m < el + wide && u2 > -2.6f && tta < 14 && !(o.intent == Intent13.Yield && u1 > 2.2f))
+                                if (m > -wide && m < el + wide && u2 > -tail && tta < 14 && !((o.intent == Intent13.Yield || o.intent == Intent13.MyTurn && cross) && (u1 > nose || !careless && cross && cv < .3f)))
                                 {
-                                    float din = m - me - 1.2f, tin = Math.Max(din, 0) / walk, tout = (m - me + 1.2f) / walk, rear = (u2 + 2.6f) / Math.Max(cv, .5f);
-                                    if (tta < tout + habits.late && rear > tin - habits.early) { bool beside = u1 < 2.9f && m - me > .9f; if (din <= 0 && !beside) inside = true; if (beside) pinned = true; if (din < habits.line + brake || !cross && dk < habits.kerb + brake) stop = true; }
+                                    float din = m - me - 1.2f, tin = Math.Max(din, 0) / walk, tout = (m - me + 1.2f) / walk, rear = (u2 + tail) / Math.Max(cv, .5f);
+                                    if (tta < tout + habits.late && rear > tin - habits.early) { bool beside = u1 < nose + .7f && m - me > .9f; if (din <= 0 && !beside) inside = true; if (beside) pinned = true; if (din < habits.line + brake || !cross && dk < habits.kerb + brake) stop = true; }
                                 }
                             }
                         }
@@ -704,12 +773,14 @@ namespace Amherst
                     if (key < key1) { key2 = key1; car2 = car1; gap2 = gap1; bad2 = bad1; key1 = key; car1 = k; gap1 = bad ? gap : 6; bad1 = bad; } else if (key < key2) { key2 = key; car2 = k; gap2 = bad ? gap : 6; bad2 = bad; }
                 }
             }
-            float goal = 0; room[i] = space;
+            float goal = 0; room[i] = space; bool free = true;
             if (blocks > 0 && !careless && (cross || dk < 2.6f))
             {
-                float least = 1e9f; for (int k = -1; k < 2 * blocks; k++) { float to = k < 0 ? lane : (k & 1) == 0 ? lo[k >> 1] : hi[k >> 1]; bool shut = Math.Abs(to) > 5.5f; for (int j = 0; j < blocks && !shut; j++) shut = to > lo[j] + .01f && to < hi[j] - .01f; float d = Math.Abs(to - latNow) + .3f * Math.Abs(to); if (!shut && d < least) { least = d; goal = to - lane; } }
+                // my own line is free and nothing stands between here and there: back to it. Otherwise the nearest free line.
+                bool open = true; free = false; float from = Math.Min(latNow, lane), upto = Math.Max(latNow, lane); for (int j = 0; j < blocks && open; j++) open = hi[j] < from + .3f || lo[j] > upto - .3f || hi[j] <= lane && hi[j] < latNow + .5f || lo[j] >= lane && lo[j] > latNow - .5f; for (int j = 0; j < blocks && open; j++) open = !(lane > lo[j] + .01f && lane < hi[j] - .01f);
+                free = open; float least = 1e9f; if (!open) for (int k = -1; k < 2 * blocks; k++) { float to = k < 0 ? lane : (k & 1) == 0 ? lo[k >> 1] : hi[k >> 1]; bool shut = Math.Abs(to) > 5.5f; for (int j = 0; j < blocks && !shut; j++) shut = to > lo[j] + .01f && to < hi[j] - .01f; float d = Math.Abs(to - latNow) + .3f * Math.Abs(to); if (!shut && d < least) { least = d; goal = to - lane; } }
             }
-            round[i] = goal;
+            round[i] = goal; aslant[i] = blocks > 0 && !free;
             kerb[i] = cross || ce < 0 ? 9 : dk; halt[i] = careless ? kerb[i] < 1.4f && danger[i] < .36f : stop && (pinned || !inside); reason[i] = halt[i] || kerb[i] < 2.6f && danger[i] < 5;
             if (!useNetwork) return;
             int z = i * Inputs; var I = input;
@@ -727,6 +798,7 @@ namespace Amherst
         // ---- what they do
         public readonly float[] goAcc = new float[N], goTurn = new float[N]; public readonly bool[] goStand = new bool[N];
         public void Steer() { for (int i = 0; i < N; i++) if (Moves(i)) { if (useNetwork) Network(i); else Rules(i); } }
+        public Soft13 soft;      // optional: one small network for walkers and drivers, for pace and swerving only
         void Rules(int i)
         {
             var k = habits; float v = world.now[i].speed, want = (float)Math.Atan2(nearY[i], nearX[i]), bend = 0, top = 0, lead = 9, w = wish[i]; bool soon = false, stop = false;
@@ -737,7 +809,12 @@ namespace Amherst
                 float side = Math.Abs(my) < k.right ? (ux < -.6f * v - .3f ? 1 : y > 0 ? -1 : 1) : my > 0 ? -1 : 1; bend += risk * side; if (risk > top) top = risk;
                 if (x > 0 && x < 2 && Math.Abs(y) < .42f) { if (ux + v > .25f) lead = Math.Min(lead, Math.Max(ux + v, 0) + (x - .8f) * k.gapk); else if (x < .62f) stop = true; }
             }
-            bend *= k.bend; w *= 1 - k.brake * Math.Min(soon ? top : 0, 1); w = Math.Min(w, Math.Max(lead, 0)); if (stop) w = Math.Min(w, .25f);
+            float bendBy = 1; if (soft != null && !halt[i])
+            {
+                var q = soft.x; q[0] = 0; q[1] = v / 2; q[2] = w / 2; q[3] = Math.Min(lead, 3) / 3; q[4] = crossing[i] ? 1 : 0; q[5] = soon ? 1 : 0; q[6] = top; q[7] = Math.Min(stuck[i], 3) / 3; q[8] = Math.Min(kerb[i], 10) / 10; q[9] = acc[i] / 3; q[10] = Math.Min(ring[i * 12], 5) / 5; q[11] = Clamp(bend, -1, 1); q[12] = Clamp(want, -1, 1); q[13] = member[i] == 0 ? 0 : 1;
+                soft.Think(); if (!crossing[i]) w *= soft.y[4]; bendBy = soft.y[5];
+            }
+            bend *= k.bend * bendBy; w *= 1 - k.brake * Math.Min(soon ? top : 0, 1); w = Math.Min(w, Math.Max(lead, 0)); if (stop) w = Math.Min(w, .25f);
             int r = i * 12; float lf = Math.Min(Math.Min(ring[r + 2], ring[r + 4]), ring[r + 6] * 1.3f), rt = Math.Min(Math.Min(ring[r + 1], ring[r + 3]), ring[r + 5] * 1.3f); bend += (lf < rt ? 1 : -1) * Clamp(1 - Math.Min(lf, rt) / k.wall, 0, 1) * k.wallk; if (ring[r] < .6f) w = Math.Min(w, .5f);
             if (stuck[i] > 2.5f) w = Math.Max(w, .55f); bool go = wish[i] > .05f; if (go) w = Math.Max(w * Clamp(1.15f - Math.Abs(want) * k.slow, .25f, 1), lead > .2f ? Math.Min(k.creep, wish[i]) : 0);
             goAcc[i] = Clamp((w - v) / k.tau, -3.5f, 1.8f); goTurn[i] = Clamp(k.gain * Wrap(want + Clamp(bend, -1.2f, 1.2f)), -3, 3); goStand[i] = halt[i] || !go;
@@ -755,6 +832,7 @@ namespace Amherst
         }
 
         readonly float[] pushX = new float[N], pushY = new float[N]; public readonly bool[] touch = new bool[N];
+        readonly sbyte[] roundWay = new sbyte[N]; readonly int[] roundAt = new int[N], roundFrom = new int[N];      // round a standing car: which way, last touched, since when
         void Move()
         {
             var g = area;
@@ -765,13 +843,24 @@ namespace Amherst
                 acc[i] = a; turn[i] = w; b.heading = Wrap(b.heading + w * DT); waits[i] = goStand[i]; b.x += b.speed * Cos(b.heading) * DT; b.y += b.speed * Sin(b.heading) * DT;
                 float d = g.Soft(g.wallField, b.x, b.y) - .25f; touch[i] = d < .2f;
                 if (d < .18f) { float x = g.Soft(g.wallField, b.x + .3f, b.y) - g.Soft(g.wallField, b.x - .3f, b.y), y = g.Soft(g.wallField, b.x, b.y + .3f) - g.Soft(g.wallField, b.x, b.y - .3f), l = Math.Max((float)Math.Sqrt(x * x + y * y), .05f), k = Math.Min(.18f - d, .15f); b.x += x / l * k; b.y += y / l * k; }
-                if (!careless && (crossing[i] || kerb[i] < 2)) for (int k = World13.People; k < World13.All; k++)      // a standing car is a wall
+                if (!careless) for (int k = World13.People; k < World13.All; k++)      // a standing car is a wall
                 {
-                    ref var o = ref world.now[k]; if (!o.here || o.speed > .3f) continue; float x = b.x - o.x, y = b.y - o.y; if (x * x + y * y > 12) continue; float c = Cos(o.heading), e = Sin(o.heading), u = x * c + y * e, l = y * c - x * e, p = o.length / 2 + .2f - Math.Abs(u), q = o.width / 2 + .2f - Math.Abs(l); if (p <= 0 || q <= 0) continue;
-                    if (q < p) { q = Math.Min(q, .15f) * Math.Sign(l); b.x -= e * q; b.y += c * q; } else { p = Math.Min(p, .15f) * Math.Sign(u); b.x += c * p; b.y += e * p; }
+                    ref var o = ref world.now[k]; if (!o.here) continue; float x = b.x - o.x, y = b.y - o.y; if (x * x + y * y > 90) continue;
+                    if (Math.Abs(o.speed) > (crossing[i] ? .3f : .9f))      // one that drives past too close: a step back from it
+                    {
+                        float co = Cos(o.heading), si = Sin(o.heading), on = (x * co + y * si) * Math.Sign(o.speed), off = y * co - x * si, gap = Math.Abs(off) - o.width / 2; if (on < -o.length / 2 - .3f || on > o.length / 2 + .3f + Math.Min(Math.Abs(o.speed), 8) * .5f || gap > .55f) continue;
+                        float to = off < 0 ? -1 : 1, mine = b.speed * (Sin(b.heading) * co - Cos(b.heading) * si) * to, step = Math.Min(.11f, .55f - gap) - Math.Min(mine, 0) * DT; float nx = b.x - si * to * step, ny = b.y + co * to * step; if (g.Soft(g.wallField, nx, ny) > .3f) { b.x = nx; b.y = ny; } continue;
+                    } float c = Cos(o.heading), e = Sin(o.heading), u = x * c + y * e, l = y * c - x * e, p = o.length / 2 + .2f - Math.Abs(u), q = o.width / 2 + .2f - Math.Abs(l); if (p <= 0 || q <= 0) continue;
+                    // who walks against it goes round it: first to the nearer corner, and then on the same way round (the other way after 10 s)
+                    float along = Cos(b.heading) * c + Sin(b.heading) * e, across = Sin(b.heading) * c - Cos(b.heading) * e, slip = 0; bool flank = q < p; if (b.speed > .3f && (flank ? across * l : along * u) < 0)
+                    {
+                        if (tick - roundAt[i] > 25) { roundWay[i] = (sbyte)((flank ? -1 : 1) * (u < 0 ? -1 : 1) * (l < 0 ? -1 : 1)); roundFrom[i] = tick; } else if (tick - roundFrom[i] > 100) { roundWay[i] = (sbyte)-roundWay[i]; roundFrom[i] = tick; }
+                        roundAt[i] = tick; if (!crossing[i] && kerb[i] > 2 || tick - roundFrom[i] > 20) slip = (flank ? -.7f * roundWay[i] * (l < 0 ? -1 : 1) - along * b.speed : .7f * roundWay[i] * (u < 0 ? -1 : 1) - across * b.speed) * DT;
+                    }
+                    if (flank) { q = Math.Min(q, .15f) * Math.Sign(l); b.x += -e * q + c * slip; b.y += c * q + e * slip; } else { p = Math.Min(p, .15f) * Math.Sign(u); b.x += c * p - e * slip; b.y += e * p + c * slip; }
                 }
                 stuck[i] = b.speed < .25f && pau[i] <= 0 && !reason[i] ? stuck[i] + DT : Math.Max(stuck[i] - 3 * DT, 0);
-                b.intent = goStand[i] ? Intent13.Wait : crossing[i] ? Intent13.Cross : kerb[i] < 2 ? Intent13.StepOut : Intent13.Go;
+                b.intent = crossing[i] ? Intent13.Cross : goStand[i] ? Intent13.Wait : kerb[i] < 2 ? Intent13.StepOut : Intent13.Go;
             }
             for (int i = 0; i < N; i++) if (world.now[i].here) for (int j = i + 1; j < N; j++)
             {

@@ -104,12 +104,14 @@ def mixer(m):
     """Big dough mixer."""
     c='#c9c7bd';m.box(-.28,.28,-.3,.38,0,.12,'gloss',c,'',.03);m.box(-.16,.16,.1,.36,.12,1.15,'gloss',c,'d',.04);m.box(-.17,.17,-.34,.36,1.0,1.36,'gloss',c,'',.06);m.lathe([(.05,.34),(.17,.38),(.24,.55),(.25,.82),(.235,.82),(.22,.56),(0,.42)],16,(0,-.12),'chrome','#c9cccc');m.tube((0,-.12,.55),(0,-.12,1.0),.02,.03,8,'metal','#8a8d8d');m.tube((.17,.1,1.18),(.23,.1,1.18),.03,.03,8,'metal','#a83a2c')
 @prop(solid=None)
-def sack(m,label='label_12',color='#e4dcc8',h=.62,lie=False):
-    n=12;R=[(.17,0),(.21,.08),(.2,.3),(.205,.5),(.15,h),(0,h+.02)];q=Mesh()
-    for (a,z),(b,w) in zip(R,R[1:]):
-        for i in range(n):
-            t,u=2*math.pi*i/n,2*math.pi*(i+1)/n;f=lambda t,r,z:(r*1.15*math.cos(t),r*.72*math.sin(t),z);Q=[f(t,a,z),f(u,a,z),f(u,b,w),f(t,b,w)];q.poly(Q if b>0 else Q[:3],'weave',color,True)
-    q.quad(-.08,.08,.18,.37,-.152,'print','#ffffff',P()[label]);m.add(q,(0,0,0) if not lie else (0,.3,.15),0,1,0 if not lie else 90)
+def sack(m,label='label_12',color='#d9ccae',h=.66,lie=False,sheet='print'):
+    """Filled paper sack: a cushion below, flat and sewn at the top. The front is at -Y."""
+    n=16;R=[(.185,.10,0),(.232,.148,.05),(.242,.166,.18),(.236,.158,.36),(.226,.112,.5),(.222,.045,.59),(.226,.010,.615),(.226,.008,h)];q=Mesh()
+    def at(i,k):
+        a,d,z=R[k];t=2*math.pi*i/n;c,s=math.cos(t),math.sin(t);e=.62;w=.012*math.sin(3*t+k*1.7)*(0<k<5);return (math.copysign(abs(c)**e,c)*(a+w),math.copysign(abs(s)**e,s)*(d+w),z*h/.66)
+    for k in range(len(R)-1):
+        for i in range(n):q.poly([at(i,k),at(i+1,k),at(i+1,k+1),at(i,k+1)],'weave',color if k<6 else shade(color,.72),k<6)
+    U=(P() if sheet=='print' else Sheet(sheet))[label];q.poly([(-.125,-.186,.13),(.125,-.186,.13),(.125,-.176,.41),(-.125,-.176,.41)],'print' if sheet=='print' else 'sign','#ffffff',[(U[0],U[1]),(U[2],U[1]),(U[2],U[3]),(U[0],U[3])]);m.add(q,(0,0,0) if not lie else (0,.3,.16),0,1,0 if not lie else 90)
 @prop(solid=())
 def slip_rail(m,w=.9,n=7):
     m.box(-w/2,w/2,-.03,0,0,.03,'metal','#b9bcbc','b');r=random.Random(7)

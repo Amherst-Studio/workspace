@@ -42,10 +42,10 @@ sealed class Way
 // Other people's cars and feet, simple enough for a test: they follow a way at a speed.
 sealed class Car
 {
-    public Way Way;public float S,V,Want,Side=1.8f;public EngineKind Kind=EngineKind.Four;public bool Horn;public float StopAt=-1,StopFor;Gears gears;
+    public Way Way;public float S,V,Want,Side=1.8f;public EngineKind Kind=EngineKind.Four;public bool Horn;public float StopAt=-1,StopFor,A;public Func<Car,float> Brain;Gears gears;
     public void Step(float dt,ref World.Mover m){
         float want=Want;if(StopAt>=0){float left=StopAt-S;if(left<0){if(StopFor>0){want=0;V=0;StopFor-=dt;}else StopAt=-1;}else want=MathF.Min(Want,MathF.Sqrt(MathF.Max(0,2*1.9f*left))+.15f);}
-        float a=Dsp.Clamp((want-V)*.8f,-3.2f,Kind==EngineKind.Diesel?1.0f:1.9f);V=MathF.Max(0,V+a*dt);S+=V*dt;
+        float a=Dsp.Clamp((want-V)*.8f,-3.2f,Kind==EngineKind.Diesel?1.0f:1.9f);if(Brain!=null)a=Brain(this);A=a;V=MathF.Max(0,V+a*dt);S+=V*dt;
         gears.Step(Kind,V,a,dt,out m.Rpm,out m.Load);
         Way.At_(S,out float x,out float y,out float h);x+=MathF.Cos(h)*Side;y+=MathF.Sin(h)*Side;
         m.Live=S<Way.Length&&S>=0;m.Kind=Kind;m.X=x;m.Y=y;m.Vx=MathF.Sin(h)*V;m.Vy=-MathF.Cos(h)*V;m.Ground=Ground.Asphalt;m.Horn=Horn;

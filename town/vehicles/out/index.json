@@ -153,6 +153,48 @@
    1.586
   ]
  },
+ "rally_pippin": {
+  "what": "Pippin: a small three-door hatchback of about 2002 in light rally trim. White floating roof, black glasshouse, oval lamps in a clamshell hood, black arch bands.",
+  "kind": "car",
+  "tris": [
+   34443,
+   4881,
+   496
+  ],
+  "size": [
+   1.99,
+   3.744,
+   1.46
+  ]
+ },
+ "rally_quabbin": {
+  "what": "Rally raid pickup: a compact four-wheel-drive extended-cab truck of about 2001, raised on all-terrain tyres, with black flares, a cap over the bed and lamps on the rack.",
+  "kind": "truck",
+  "tris": [
+   39648,
+   5600,
+   697
+  ],
+  "size": [
+   1.968,
+   5.081,
+   2.013
+  ]
+ },
+ "rally_vetta": {
+  "what": "Vetta rally car: a boxy five-door four-wheel-drive hatchback of about 1990 in gravel trim, with blistered arches, four round lamps and a tall wing. Invented name, stripes and sponsors.",
+  "kind": "car",
+  "tris": [
+   34911,
+   4192,
+   594
+  ],
+  "size": [
+   1.864,
+   3.975,
+   1.612
+  ]
+ },
  "schoolbus": {
   "what": "School bus: long hood, yellow body, high green benches, a stop sign that swings out and a gate on the bumper. The district's name is real, the numbers are invented.",
   "kind": "bus",

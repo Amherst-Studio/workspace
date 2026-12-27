@@ -1,0 +1,469 @@
+[
+  {
+    "id": "na312-007",
+    "index": 16350,
+    "anchor": [
+      2916.3,
+      -2396.0
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 119377_907244 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details.",
+    "record": {
+      "id": "na312-007",
+      "town": "shutesbury",
+      "origin": [
+        2916.286,
+        -2394.766
+      ],
+      "ring": [
+        [
+          -6.154,
+          11.253
+        ],
+        [
+          -10.745,
+          10.68
+        ],
+        [
+          -10.46,
+          8.394
+        ],
+        [
+          -15.117,
+          7.813
+        ],
+        [
+          -12.737,
+          -11.253
+        ],
+        [
+          -5.97,
+          -10.409
+        ],
+        [
+          -7.043,
+          -1.814
+        ],
+        [
+          -1.68,
+          -1.145
+        ],
+        [
+          -1.057,
+          -6.135
+        ],
+        [
+          15.116,
+          -4.118
+        ],
+        [
+          14.258,
+          2.758
+        ],
+        [
+          -0.874,
+          0.871
+        ],
+        [
+          -1.933,
+          9.354
+        ],
+        [
+          -5.856,
+          8.865
+        ]
+      ],
+      "holes": [],
+      "area": 320.3,
+      "height": 6.88,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          2916.3,
+          -2396.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM706698.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.08
+  },
+  {
+    "id": "na312-008",
+    "index": 16226,
+    "anchor": [
+      2957.3,
+      -3236.6
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 119422_908084 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details.",
+    "record": {
+      "id": "na312-008",
+      "town": "shutesbury",
+      "origin": [
+        2958.828,
+        -3233.295
+      ],
+      "ring": [
+        [
+          -10.259,
+          13.821
+        ],
+        [
+          -15.873,
+          7.038
+        ],
+        [
+          -0.408,
+          -5.748
+        ],
+        [
+          -3.573,
+          -9.572
+        ],
+        [
+          1.567,
+          -13.822
+        ],
+        [
+          15.873,
+          3.466
+        ],
+        [
+          10.417,
+          7.977
+        ],
+        [
+          5.86,
+          2.471
+        ],
+        [
+          -1.184,
+          8.295
+        ],
+        [
+          -2.156,
+          7.122
+        ]
+      ],
+      "holes": [],
+      "area": 343.8,
+      "height": 7.49,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 5,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          2957.3,
+          -3236.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM706698.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.92,
+    "offsetM": -0.08
+  },
+  {
+    "id": "na312-009",
+    "index": 16340,
+    "anchor": [
+      3188.5,
+      -2712.7
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 119645_907561 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details. Trees above the ends lower the full scan score to 0.84.",
+    "record": {
+      "id": "na312-009",
+      "town": "shutesbury",
+      "origin": [
+        3188.448,
+        -2713.598
+      ],
+      "ring": [
+        [
+          -13.246,
+          11.256
+        ],
+        [
+          -17.587,
+          2.81
+        ],
+        [
+          -7.819,
+          -2.207
+        ],
+        [
+          -6.91,
+          -0.438
+        ],
+        [
+          14.153,
+          -11.256
+        ],
+        [
+          17.586,
+          -4.578
+        ]
+      ],
+      "holes": [],
+      "area": 282.1,
+      "height": 5.43,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          3188.5,
+          -2712.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM706698.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.84,
+    "offsetM": -0.08
+  },
+  {
+    "id": "na312-010",
+    "index": 16721,
+    "anchor": [
+      2652.8,
+      -4536.2
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 119132_909389 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details.",
+    "record": {
+      "id": "na312-010",
+      "town": "shutesbury",
+      "origin": [
+        2655.787,
+        -4535.346
+      ],
+      "ring": [
+        [
+          11.417,
+          7.757
+        ],
+        [
+          3.996,
+          16.72
+        ],
+        [
+          0.272,
+          13.64
+        ],
+        [
+          1.573,
+          12.068
+        ],
+        [
+          -1.306,
+          9.687
+        ],
+        [
+          -0.634,
+          8.875
+        ],
+        [
+          -3.189,
+          6.762
+        ],
+        [
+          -6.397,
+          10.637
+        ],
+        [
+          -10.354,
+          6.637
+        ],
+        [
+          -6.494,
+          2.0
+        ],
+        [
+          -11.417,
+          -14.227
+        ],
+        [
+          -2.055,
+          -16.72
+        ],
+        [
+          2.413,
+          0.31
+        ]
+      ],
+      "holes": [],
+      "area": 336.2,
+      "height": 5.29,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 11,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          2652.8,
+          -4536.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM706699.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.04
+  },
+  {
+    "id": "na312-011",
+    "index": 16595,
+    "anchor": [
+      2858.3,
+      -4411.2
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 119335_909262 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details. Ground returns in southwest survey corner warrant a recessed wall. Check seating.",
+    "record": {
+      "id": "na312-011",
+      "town": "shutesbury",
+      "origin": [
+        2858.356,
+        -4411.127
+      ],
+      "ring": [
+        [
+          1.423,
+          10.804
+        ],
+        [
+          -11.203,
+          10.286
+        ],
+        [
+          -10.713,
+          -1.656
+        ],
+        [
+          -5.753,
+          -1.452
+        ],
+        [
+          -5.369,
+          -10.803
+        ],
+        [
+          11.203,
+          -10.124
+        ],
+        [
+          10.588,
+          4.86
+        ],
+        [
+          4.951,
+          4.629
+        ],
+        [
+          5.076,
+          1.587
+        ],
+        [
+          1.807,
+          1.453
+        ]
+      ],
+      "holes": [],
+      "area": 346.5,
+      "height": 9.26,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          2858.3,
+          -4411.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM706699.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.92,
+    "offsetM": -0.1
+  }
+]

@@ -1,0 +1,858 @@
+[
+  {
+    "id": "na312-035",
+    "index": 17165,
+    "anchor": [
+      -1803.6,
+      -6168.6
+    ],
+    "status": "modeled",
+    "reason": "Yard shed. MassGIS 114698_911074. LOOKS UNPROVEN. Pale grey-green metal-like gable and lower south bay, with a paved apron west and an approach north. The two 0.412 slopes meet 0.53 m east of centre. The south plane falls at 0.202.",
+    "record": {
+      "id": "na312-035",
+      "town": "sunderland",
+      "origin": [
+        -1803.452,
+        -6168.005
+      ],
+      "ring": [
+        [
+          7.92,
+          -14.356
+        ],
+        [
+          5.438,
+          15.464
+        ],
+        [
+          -7.921,
+          14.355
+        ],
+        [
+          -5.439,
+          -15.465
+        ]
+      ],
+      "holes": [],
+      "area": 401.11,
+      "height": 7.08,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1803.6,
+          -6168.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r01/MapServer/4"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.04
+  },
+  {
+    "id": "na312-036",
+    "index": 17197,
+    "anchor": [
+      -2313.9,
+      -6161.7
+    ],
+    "status": "modeled",
+    "reason": "Eastern roadside barn. MassGIS 114188_911074. LOOKS UNPROVEN. Pale roof and reddish south edge parallel to road. The 49.6 m ridge runs 11.69° north of east. Both slopes are near 0.70. The scan extends farther west than the state print.",
+    "record": {
+      "id": "na312-036",
+      "town": "sunderland",
+      "origin": [
+        -2313.958,
+        -6161.682
+      ],
+      "ring": [
+        [
+          25.625,
+          -1.445
+        ],
+        [
+          22.941,
+          11.497
+        ],
+        [
+          -25.625,
+          1.445
+        ],
+        [
+          -22.941,
+          -11.498
+        ]
+      ],
+      "holes": [],
+      "area": 655.54,
+      "height": 10.36,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -2313.9,
+          -6161.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 95.56,
+      "eave": 5.88,
+      "ridge": 10.49,
+      "pitch": 34.9,
+      "axis": [
+        0.9792,
+        0.2027
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.9792,
+            0.2027
+          ],
+          "eave": 5.88,
+          "ridge": 10.49,
+          "pitch": 34.9,
+          "ring": [
+            [
+              -22.94,
+              -11.5
+            ],
+            [
+              -25.62,
+              1.45
+            ],
+            [
+              22.94,
+              11.5
+            ],
+            [
+              25.62,
+              -1.45
+            ]
+          ],
+          "area": 655.5,
+          "err": 0.095,
+          "points": 7227
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 9096,
+      "median_error": 0.095,
+      "confidence": 0.92,
+      "shift": [
+        -1.2,
+        0
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r01/MapServer/4",
+      "https://livingatlas.arcgis.com/wayback/#active=12718",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.1
+  },
+  {
+    "id": "na312-038",
+    "index": 17172,
+    "anchor": [
+      -1891.8,
+      -6251.1
+    ],
+    "status": "modeled",
+    "reason": "Cross-wing house. MassGIS 114611_911157. LOOKS UNPROVEN. Three pale roof lights on a dark south slope, an eastern drive and a set-back north wing. The main roof reaches 10.16 m at the ridge. Two short high clusters above the garage slope suggest dormers. A narrow west return suggests a chimney. The east fringe is less certain where the scan stops short of the outline.",
+    "record": {
+      "id": "na312-038",
+      "town": "sunderland",
+      "origin": [
+        -1892.293,
+        -6251.141
+      ],
+      "ring": [
+        [
+          6.168,
+          -10.886
+        ],
+        [
+          5.631,
+          -7.586
+        ],
+        [
+          10.973,
+          -6.718
+        ],
+        [
+          9.502,
+          2.321
+        ],
+        [
+          11.27,
+          2.609
+        ],
+        [
+          9.535,
+          13.271
+        ],
+        [
+          -0.157,
+          11.697
+        ],
+        [
+          0.832,
+          5.617
+        ],
+        [
+          -11.27,
+          3.652
+        ],
+        [
+          -8.517,
+          -13.271
+        ]
+      ],
+      "holes": [],
+      "area": 398.57,
+      "height": 9.88,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 9,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1891.8,
+          -6251.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r01/MapServer/4"
+    ],
+    "scanYear": 2024,
+    "match": 0.94,
+    "offsetM": -0.09
+  },
+  {
+    "id": "na312-039",
+    "index": 17205,
+    "anchor": [
+      -2391.6,
+      -6145.4
+    ],
+    "status": "modeled",
+    "reason": "Western roadside barn. MassGIS 114110_911058. LOOKS UNPROVEN. Pale roof and dark red end. The ridge is 13.80° north of east, about 0.09 m north of centre. The laser returns extend slightly west of the mapped rectangle.",
+    "record": {
+      "id": "na312-039",
+      "town": "sunderland",
+      "origin": [
+        -2391.623,
+        -6145.367
+      ],
+      "ring": [
+        [
+          25.593,
+          -0.496
+        ],
+        [
+          22.447,
+          12.292
+        ],
+        [
+          -25.592,
+          0.495
+        ],
+        [
+          -22.446,
+          -12.293
+        ]
+      ],
+      "holes": [],
+      "area": 651.45,
+      "height": 10.44,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -2391.6,
+          -6145.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 95.17,
+      "eave": 5.99,
+      "ridge": 10.57,
+      "pitch": 34.8,
+      "axis": [
+        0.9711,
+        0.2385
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.9711,
+            0.2385
+          ],
+          "eave": 5.99,
+          "ridge": 10.57,
+          "pitch": 34.8,
+          "ring": [
+            [
+              -22.45,
+              -12.29
+            ],
+            [
+              -25.59,
+              0.5
+            ],
+            [
+              22.45,
+              12.29
+            ],
+            [
+              25.59,
+              -0.5
+            ]
+          ],
+          "area": 651.4,
+          "err": 0.068,
+          "points": 6048
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 7576,
+      "median_error": 0.068,
+      "confidence": 0.95,
+      "shift": [
+        -0.8,
+        0
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r01/MapServer/4",
+      "https://livingatlas.arcgis.com/wayback/#active=12718",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.09
+  },
+  {
+    "id": "na312-049",
+    "index": 14116,
+    "anchor": [
+      -1296.6,
+      -6637.4
+    ],
+    "status": "modeled",
+    "reason": "House with angled ell. MassGIS 115211_911539. LOOKS UNPROVEN. Brown roof and light south fascia, with a separate outbuilding to the southwest. The lower northwest ell changes bearing by about 33 degrees. Three crossing ridges converge over the centre. Small eave projections are less certain.",
+    "record": {
+      "id": "na312-049",
+      "town": "leverett",
+      "origin": [
+        -1297.156,
+        -6638.675
+      ],
+      "ring": [
+        [
+          15.886,
+          3.416
+        ],
+        [
+          10.369,
+          11.049
+        ],
+        [
+          -3.795,
+          1.006
+        ],
+        [
+          -3.964,
+          5.188
+        ],
+        [
+          -10.285,
+          4.933
+        ],
+        [
+          -10.354,
+          6.633
+        ],
+        [
+          -13.263,
+          6.515
+        ],
+        [
+          -13.197,
+          4.881
+        ],
+        [
+          -15.887,
+          4.773
+        ],
+        [
+          -15.622,
+          -1.754
+        ],
+        [
+          -6.372,
+          -1.381
+        ],
+        [
+          -4.094,
+          -4.532
+        ],
+        [
+          -1.955,
+          -2.989
+        ],
+        [
+          3.871,
+          -11.049
+        ],
+        [
+          11.517,
+          -5.533
+        ],
+        [
+          8.763,
+          -1.723
+        ]
+      ],
+      "holes": [],
+      "area": 307.06,
+      "height": 7.2,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 13,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1296.6,
+          -6637.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r01/MapServer/4"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.07
+  },
+  {
+    "id": "na312-054",
+    "index": 14071,
+    "anchor": [
+      -1141.9,
+      -6716.4
+    ],
+    "status": "modeled",
+    "reason": "Long connected range. MassGIS 115365_911616. LOOKS UNPROVEN. Dark west return and central roof with a separately angled east ridge, south hardstand and open yard at east. The east ridge turns about 6.6 degrees relative to the main run. The shallow north return is least certain. Allow for 1.2 m ground fall.",
+    "record": {
+      "id": "na312-054",
+      "town": "leverett",
+      "origin": [
+        -1142.916,
+        -6715.777
+      ],
+      "ring": [
+        [
+          -14.174,
+          7.703
+        ],
+        [
+          -13.652,
+          9.592
+        ],
+        [
+          -27.497,
+          13.409
+        ],
+        [
+          -30.62,
+          2.104
+        ],
+        [
+          -22.407,
+          -0.16
+        ],
+        [
+          -21.938,
+          1.539
+        ],
+        [
+          5.468,
+          -6.017
+        ],
+        [
+          5.663,
+          -4.737
+        ],
+        [
+          11.482,
+          -5.624
+        ],
+        [
+          10.722,
+          -10.594
+        ],
+        [
+          29.173,
+          -13.408
+        ],
+        [
+          30.619,
+          -3.943
+        ],
+        [
+          16.904,
+          -1.851
+        ],
+        [
+          17.664,
+          1.284
+        ],
+        [
+          12.998,
+          2.414
+        ],
+        [
+          13.784,
+          5.658
+        ],
+        [
+          -6.421,
+          10.549
+        ],
+        [
+          -7.55,
+          5.891
+        ]
+      ],
+      "holes": [],
+      "area": 674.98,
+      "height": 8.32,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 5,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1141.9,
+          -6716.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r01/MapServer/4"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.11
+  },
+  {
+    "id": "na312-059",
+    "index": 14089,
+    "anchor": [
+      -1180.3,
+      -6835.7
+    ],
+    "status": "modeled",
+    "reason": "Linked courtyard ranges. MassGIS 115329_911742. LOOKS UNPROVEN. Three red pitched masses and a lower grey connector around an open court. Class 5 canopy over the link (median 12 m) obscures its class 6 roof (median 5.07 m) in the all-return comparison. Kept the roof at its measured height. The east footprint misses part of the south eave. Check this edge on integration.",
+    "record": {
+      "id": "na312-059",
+      "town": "leverett",
+      "origin": [
+        -1180.257,
+        -6838.118
+      ],
+      "ring": [
+        [
+          -15.542,
+          12.151
+        ],
+        [
+          -23.213,
+          -3.062
+        ],
+        [
+          -13.921,
+          -7.738
+        ],
+        [
+          -7.216,
+          5.558
+        ],
+        [
+          5.22,
+          -0.7
+        ],
+        [
+          4.384,
+          -2.356
+        ],
+        [
+          10.786,
+          -5.578
+        ],
+        [
+          9.608,
+          -7.915
+        ],
+        [
+          18.026,
+          -12.152
+        ],
+        [
+          23.214,
+          -1.864
+        ],
+        [
+          -4.454,
+          12.06
+        ],
+        [
+          -6.662,
+          7.682
+        ]
+      ],
+      "holes": [],
+      "area": 450.03,
+      "height": 9.35,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 7,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1180.3,
+          -6835.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r01/MapServer/4"
+    ],
+    "scanYear": 2024,
+    "match": 0.86,
+    "offsetM": -0.1
+  },
+  {
+    "id": "na312-061",
+    "index": 14092,
+    "anchor": [
+      -1191.1,
+      -6893.1
+    ],
+    "status": "modeled",
+    "reason": "Lane shed. MassGIS 115319_911791. LOOKS UNPROVEN. Long pale green-grey roof beside a track, distinct from the small roof to the northeast. The ridge sits 1.02 m south of centre, with slopes 0.633 and 0.641.",
+    "record": {
+      "id": "na312-061",
+      "town": "leverett",
+      "origin": [
+        -1191.093,
+        -6893.02
+      ],
+      "ring": [
+        [
+          16.283,
+          -5.037
+        ],
+        [
+          -12.158,
+          11.935
+        ],
+        [
+          -16.282,
+          5.038
+        ],
+        [
+          12.158,
+          -11.934
+        ]
+      ],
+      "holes": [],
+      "area": 266.15,
+      "height": 6.68,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1191.1,
+          -6893.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 98.64,
+      "eave": 4.14,
+      "ridge": 6.73,
+      "pitch": 32.9,
+      "axis": [
+        0.8587,
+        -0.5125
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.8587,
+            -0.5125
+          ],
+          "eave": 4.14,
+          "ridge": 6.73,
+          "pitch": 32.9,
+          "ring": [
+            [
+              12.16,
+              -11.93
+            ],
+            [
+              -16.28,
+              5.04
+            ],
+            [
+              -12.16,
+              11.94
+            ],
+            [
+              16.28,
+              -5.04
+            ]
+          ],
+          "area": 266.2,
+          "err": 0.042,
+          "points": 2928
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 3707,
+      "median_error": 0.042,
+      "confidence": 0.97,
+      "shift": [
+        -1.2,
+        -0.4
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r01/MapServer/4"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.09
+  }
+]

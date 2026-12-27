@@ -1,0 +1,1356 @@
+[
+  {
+    "id": "na312-115",
+    "index": 18165,
+    "anchor": [
+      -5746.1,
+      -5993.8
+    ],
+    "status": "modeled",
+    "reason": "Sunderland \u00b7 MassGIS 110757_910943. Fourteen corners retained. High asymmetric south gable, lower connector and perpendicular west return. The southern eave extends past the old line in the returns so confirm the drip edge.",
+    "record": {
+      "id": "na312-115",
+      "town": "sunderland",
+      "origin": [
+        -5746.3,
+        -5994.1
+      ],
+      "ring": [
+        [
+          2.3,
+          2.4
+        ],
+        [
+          5.8,
+          13.4
+        ],
+        [
+          -1.6,
+          15.7
+        ],
+        [
+          -2.7,
+          12.0
+        ],
+        [
+          -7.0,
+          13.3
+        ],
+        [
+          -8.6,
+          8.2
+        ],
+        [
+          1.0,
+          5.2
+        ],
+        [
+          -3.3,
+          -8.8
+        ],
+        [
+          -2.0,
+          -9.2
+        ],
+        [
+          -3.2,
+          -13.0
+        ],
+        [
+          5.6,
+          -15.7
+        ],
+        [
+          8.6,
+          -6.2
+        ],
+        [
+          5.2,
+          -5.2
+        ],
+        [
+          7.1,
+          0.9
+        ]
+      ],
+      "holes": [],
+      "area": 244.9,
+      "height": 6.95,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5746.1,
+          -5993.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 41.1,
+      "eave": 2.95,
+      "ridge": 5.47,
+      "pitch": 32.8,
+      "axis": [
+        0.297,
+        0.9549
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.297,
+            0.9549
+          ],
+          "eave": 2.95,
+          "ridge": 5.47,
+          "pitch": 32.8,
+          "ring": [
+            [
+              -4.32,
+              6.86
+            ],
+            [
+              -2.72,
+              12.01
+            ],
+            [
+              -2.7,
+              12.0
+            ],
+            [
+              -2.15,
+              13.85
+            ],
+            [
+              -1.58,
+              15.69
+            ],
+            [
+              5.49,
+              13.5
+            ],
+            [
+              2.74,
+              4.67
+            ],
+            [
+              -3.8,
+              6.7
+            ]
+          ],
+          "area": 68.4,
+          "err": 0.064,
+          "points": 582
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            0.297,
+            0.9549
+          ],
+          "eave": 3.14,
+          "ridge": 5.06,
+          "pitch": 27.2,
+          "ring": [
+            [
+              7.1,
+              0.9
+            ],
+            [
+              6.15,
+              -2.15
+            ],
+            [
+              5.21,
+              -5.17
+            ],
+            [
+              -1.54,
+              -3.07
+            ],
+            [
+              -1.15,
+              -1.8
+            ],
+            [
+              0.34,
+              3.01
+            ],
+            [
+              3.9,
+              1.9
+            ]
+          ],
+          "area": 45.0,
+          "err": 0.043,
+          "points": 315
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.297,
+            0.9549
+          ],
+          "eave": 5.58,
+          "ridge": 6.95,
+          "pitch": 17.4,
+          "ring": [
+            [
+              -2.79,
+              -13.12
+            ],
+            [
+              0.17,
+              -3.61
+            ],
+            [
+              4.38,
+              -4.92
+            ],
+            [
+              1.42,
+              -14.42
+            ]
+          ],
+          "area": 43.9,
+          "err": 0.032,
+          "points": 361,
+          "high": [
+            0.9549,
+            -0.297
+          ]
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.297,
+            0.9549
+          ],
+          "eave": 3.82,
+          "ridge": 7.35,
+          "pitch": 38.7,
+          "ring": [
+            [
+              5.2,
+              -5.2
+            ],
+            [
+              6.9,
+              -5.7
+            ],
+            [
+              8.59,
+              -6.23
+            ],
+            [
+              5.6,
+              -15.7
+            ],
+            [
+              1.42,
+              -14.42
+            ],
+            [
+              4.38,
+              -4.92
+            ],
+            [
+              5.21,
+              -5.17
+            ]
+          ],
+          "area": 43.6,
+          "err": 0.087,
+          "points": 342,
+          "high": [
+            -0.9549,
+            0.297
+          ]
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            0.9549,
+            -0.297
+          ],
+          "eave": 2.67,
+          "ridge": 4.46,
+          "pitch": 32.1,
+          "ring": [
+            [
+              -8.6,
+              8.2
+            ],
+            [
+              -7.0,
+              13.3
+            ],
+            [
+              -4.85,
+              12.65
+            ],
+            [
+              -2.73,
+              11.99
+            ],
+            [
+              -4.32,
+              6.86
+            ]
+          ],
+          "area": 24.0,
+          "err": 0.028,
+          "points": 149
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.297,
+            0.9549
+          ],
+          "eave": 3.13,
+          "ridge": 3.96,
+          "pitch": 24.8,
+          "ring": [
+            [
+              -2.0,
+              -9.2
+            ],
+            [
+              -2.65,
+              -9.0
+            ],
+            [
+              -3.3,
+              -8.8
+            ],
+            [
+              -1.54,
+              -3.07
+            ],
+            [
+              0.17,
+              -3.61
+            ],
+            [
+              -1.61,
+              -9.32
+            ],
+            [
+              -2.0,
+              -9.2
+            ]
+          ],
+          "area": 10.7,
+          "err": 0.045,
+          "points": 69,
+          "high": [
+            0.9549,
+            -0.297
+          ]
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 2455,
+      "median_error": 0.048,
+      "confidence": 0.93,
+      "shift": [
+        0.4,
+        -0.4
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": 0.06
+  },
+  {
+    "id": "na312-121",
+    "index": 18166,
+    "anchor": [
+      -5740.6,
+      -6147.9
+    ],
+    "status": "modeled",
+    "reason": "Sunderland \u00b7 MassGIS 110764_911103. The long pale roof sits between the road and other agricultural roofs. Fitted the four edges to a 37.9 by 10.75 m roof.",
+    "record": {
+      "id": "na312-121",
+      "town": "sunderland",
+      "origin": [
+        -5739.95,
+        -6147.6665
+      ],
+      "ring": [
+        [
+          -1.764,
+          -19.618
+        ],
+        [
+          8.8,
+          -17.623
+        ],
+        [
+          1.763,
+          19.618
+        ],
+        [
+          -8.8,
+          17.622
+        ]
+      ],
+      "holes": [],
+      "area": 407.4,
+      "height": 7.84,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5740.6,
+          -6147.9
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 41.02,
+      "eave": 4.69,
+      "ridge": 7.93,
+      "pitch": 31.1,
+      "axis": [
+        -0.1857,
+        0.9826
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            -0.1857,
+            0.9826
+          ],
+          "eave": 4.69,
+          "ridge": 7.93,
+          "pitch": 31.1,
+          "ring": [
+            [
+              -8.8,
+              17.62
+            ],
+            [
+              1.76,
+              19.62
+            ],
+            [
+              8.8,
+              -17.62
+            ],
+            [
+              -1.76,
+              -19.62
+            ]
+          ],
+          "area": 407.4,
+          "err": 0.025,
+          "points": 3675
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 4553,
+      "median_error": 0.025,
+      "confidence": 0.98,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": 0.02
+  },
+  {
+    "id": "na312-123",
+    "index": 18161,
+    "anchor": [
+      -5713.4,
+      -6223.5
+    ],
+    "status": "modeled",
+    "reason": "Sunderland \u00b7 MassGIS 110786_911185. Fourteen corners retained including the deep notch. The offset western roof and larger eastern roof connect across the low transverse ridge. Excluded the detached structure across the drive to the south.",
+    "record": {
+      "id": "na312-123",
+      "town": "sunderland",
+      "origin": [
+        -5713.15,
+        -6223.9
+      ],
+      "ring": [
+        [
+          13.15,
+          -3.1
+        ],
+        [
+          14.15,
+          0.5
+        ],
+        [
+          3.65,
+          3.3
+        ],
+        [
+          4.25,
+          5.5
+        ],
+        [
+          -3.35,
+          7.6
+        ],
+        [
+          -2.75,
+          9.9
+        ],
+        [
+          -11.95,
+          12.3
+        ],
+        [
+          -14.15,
+          4.0
+        ],
+        [
+          1.45,
+          -0.2
+        ],
+        [
+          -0.85,
+          -9.0
+        ],
+        [
+          11.85,
+          -12.3
+        ],
+        [
+          12.95,
+          -8.2
+        ],
+        [
+          8.45,
+          -7.0
+        ],
+        [
+          9.75,
+          -2.2
+        ]
+      ],
+      "holes": [],
+      "area": 270.3,
+      "height": 8.05,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 6,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5713.4,
+          -6223.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 41.3,
+      "eave": 3.14,
+      "ridge": 6.42,
+      "pitch": 31.8,
+      "axis": [
+        0.257,
+        0.9664
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.257,
+            0.9664
+          ],
+          "eave": 3.14,
+          "ridge": 6.42,
+          "pitch": 31.8,
+          "ring": [
+            [
+              8.45,
+              -7.0
+            ],
+            [
+              8.46,
+              -7.0
+            ],
+            [
+              7.36,
+              -11.13
+            ],
+            [
+              -0.85,
+              -9.0
+            ],
+            [
+              0.3,
+              -4.6
+            ],
+            [
+              2.48,
+              3.61
+            ],
+            [
+              8.9,
+              1.9
+            ],
+            [
+              10.7,
+              1.42
+            ],
+            [
+              9.1,
+              -4.6
+            ]
+          ],
+          "area": 110.6,
+          "err": 0.035,
+          "points": 837
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            0.257,
+            0.9664
+          ],
+          "eave": 4.43,
+          "ridge": 8.19,
+          "pitch": 30.4,
+          "ring": [
+            [
+              -11.95,
+              12.3
+            ],
+            [
+              -2.75,
+              9.9
+            ],
+            [
+              -3.35,
+              7.6
+            ],
+            [
+              -2.08,
+              7.25
+            ],
+            [
+              -3.66,
+              1.29
+            ],
+            [
+              -14.13,
+              4.08
+            ]
+          ],
+          "area": 89.3,
+          "err": 0.031,
+          "points": 805
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            0.9664,
+            -0.257
+          ],
+          "eave": 2.74,
+          "ridge": 4.66,
+          "pitch": 29.1,
+          "ring": [
+            [
+              3.07,
+              5.83
+            ],
+            [
+              1.5,
+              -0.08
+            ],
+            [
+              -3.66,
+              1.29
+            ],
+            [
+              -2.08,
+              7.22
+            ],
+            [
+              0.45,
+              6.55
+            ]
+          ],
+          "area": 32.7,
+          "err": 0.039,
+          "points": 278
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.257,
+            0.9664
+          ],
+          "eave": 1.77,
+          "ridge": 3.77,
+          "pitch": 23.3,
+          "ring": [
+            [
+              12.95,
+              -8.2
+            ],
+            [
+              11.85,
+              -12.3
+            ],
+            [
+              7.36,
+              -11.13
+            ],
+            [
+              8.46,
+              -7.0
+            ],
+            [
+              10.7,
+              -7.6
+            ]
+          ],
+          "area": 19.8,
+          "err": 0.046,
+          "points": 113,
+          "high": [
+            -0.9664,
+            0.257
+          ]
+        }
+      ],
+      "dormers": [
+        [
+          3.0,
+          2.11
+        ]
+      ],
+      "chimney": null,
+      "points": 2715,
+      "median_error": 0.036,
+      "confidence": 0.95,
+      "shift": [
+        0.4,
+        0
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.95,
+    "offsetM": 0.08
+  },
+  {
+    "id": "na312-136",
+    "index": 14344,
+    "anchor": [
+      -6309.2,
+      -6048.7
+    ],
+    "status": "modeled",
+    "reason": "Whately \u00b7 MassGIS 110196_911011. Isolated alongside crop rows. The measured four corners move the centre about 3.1 m west. Opposite high gable doors are plausible for field access. No open passage established.",
+    "record": {
+      "id": "na312-136",
+      "town": "whately",
+      "origin": [
+        -6312.322,
+        -6048.308
+      ],
+      "ring": [
+        [
+          15.059,
+          -7.832
+        ],
+        [
+          16.717,
+          2.941
+        ],
+        [
+          -15.058,
+          7.832
+        ],
+        [
+          -16.717,
+          -2.941
+        ]
+      ],
+      "holes": [],
+      "area": 350.4,
+      "height": 8.1,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6309.2,
+          -6048.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 42.45,
+      "eave": 4.79,
+      "ridge": 8.23,
+      "pitch": 32.2,
+      "axis": [
+        0.9884,
+        -0.1521
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.9884,
+            -0.1521
+          ],
+          "eave": 4.79,
+          "ridge": 8.23,
+          "pitch": 32.2,
+          "ring": [
+            [
+              -16.72,
+              -2.94
+            ],
+            [
+              -15.06,
+              7.83
+            ],
+            [
+              16.72,
+              2.94
+            ],
+            [
+              15.06,
+              -7.83
+            ]
+          ],
+          "area": 350.4,
+          "err": 0.024,
+          "points": 3773
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 4728,
+      "median_error": 0.024,
+      "confidence": 0.98,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": 0.02
+  },
+  {
+    "id": "na312-153",
+    "index": 14416,
+    "anchor": [
+      -6562.7,
+      -6135.3
+    ],
+    "status": "review",
+    "reason": "Whately \u00b7 MassGIS 109943_911101. Canopy over west wing dominates the maximum-return grid. The north and east roof edges also differ from the old footprint. Trial fit below 0.80. Retain the original box. Scan origin [-6566.542, -6134.846], local ground 42.03 m NAVD88, roof P98 7.15 m.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.71,
+    "offsetM": 0.06
+  },
+  {
+    "id": "na312-161",
+    "index": 14375,
+    "anchor": [
+      -6486.1,
+      -6360.8
+    ],
+    "status": "modeled",
+    "reason": "Whately \u00b7 MassGIS 110012_911326. The eastern portion of the 43.8 m game rectangle is bare field in both aerials. Class 6 returns span 30.6 m and agree with the shorter roof in both images. Four measured corners shift the centre 9.9 m west.",
+    "record": {
+      "id": "na312-161",
+      "town": "whately",
+      "origin": [
+        -6495.973,
+        -6360.7745
+      ],
+      "ring": [
+        [
+          14.923,
+          -6.172
+        ],
+        [
+          15.609,
+          4.144
+        ],
+        [
+          -14.924,
+          6.172
+        ],
+        [
+          -15.609,
+          -4.144
+        ]
+      ],
+      "holes": [],
+      "area": 316.4,
+      "height": 8.46,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6486.1,
+          -6360.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 40.57,
+      "eave": 5.21,
+      "ridge": 8.59,
+      "pitch": 33.1,
+      "axis": [
+        0.9978,
+        -0.0663
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.9978,
+            -0.0663
+          ],
+          "eave": 5.21,
+          "ridge": 8.59,
+          "pitch": 33.1,
+          "ring": [
+            [
+              -15.61,
+              -4.14
+            ],
+            [
+              -14.92,
+              6.17
+            ],
+            [
+              15.61,
+              4.14
+            ],
+            [
+              14.92,
+              -6.17
+            ]
+          ],
+          "area": 316.4,
+          "err": 0.056,
+          "points": 3622
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 4533,
+      "median_error": 0.056,
+      "confidence": 0.95,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": 0.02
+  },
+  {
+    "id": "na312-177",
+    "index": 14457,
+    "anchor": [
+      -6691.8,
+      -6660.4
+    ],
+    "status": "modeled",
+    "reason": "Whately \u00b7 MassGIS 109823_911626. Six corners including the north step. The bright eastern section shares the ridge line with the weathered western span. Its north slope breaks into a shallow extension toward parked equipment.",
+    "record": {
+      "id": "na312-177",
+      "town": "whately",
+      "origin": [
+        -6694.5335,
+        -6658.2085
+      ],
+      "ring": [
+        [
+          12.731,
+          3.596
+        ],
+        [
+          -26.553,
+          8.594
+        ],
+        [
+          -27.865,
+          -1.723
+        ],
+        [
+          26.15,
+          -8.594
+        ],
+        [
+          27.865,
+          4.898
+        ],
+        [
+          13.135,
+          6.772
+        ]
+      ],
+      "holes": [],
+      "area": 613.8,
+      "height": 8.0,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6691.8,
+          -6660.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 43.28,
+      "eave": 4.52,
+      "ridge": 8.09,
+      "pitch": 32.9,
+      "axis": [
+        0.992,
+        -0.1262
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.992,
+            -0.1262
+          ],
+          "eave": 4.52,
+          "ridge": 8.09,
+          "pitch": 32.9,
+          "ring": [
+            [
+              12.73,
+              3.6
+            ],
+            [
+              27.46,
+              1.72
+            ],
+            [
+              26.15,
+              -8.59
+            ],
+            [
+              -27.86,
+              -1.72
+            ],
+            [
+              -26.55,
+              8.59
+            ],
+            [
+              -0.36,
+              5.26
+            ],
+            [
+              12.73,
+              3.6
+            ]
+          ],
+          "area": 566.3,
+          "err": 0.079,
+          "points": 5295
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.992,
+            -0.1262
+          ],
+          "eave": 5.16,
+          "ridge": 5.92,
+          "pitch": 13.4,
+          "ring": [
+            [
+              12.87,
+              4.65
+            ],
+            [
+              13.14,
+              6.77
+            ],
+            [
+              27.86,
+              4.9
+            ],
+            [
+              27.46,
+              1.72
+            ],
+            [
+              12.73,
+              3.6
+            ]
+          ],
+          "area": 47.5,
+          "err": 0.01,
+          "points": 322,
+          "high": [
+            -0.1262,
+            -0.992
+          ]
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 7080,
+      "median_error": 0.072,
+      "confidence": 0.93,
+      "shift": [
+        -0.4,
+        0
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": 0.02
+  },
+  {
+    "id": "na312-182",
+    "index": 14469,
+    "anchor": [
+      -6752.0,
+      -6681.7
+    ],
+    "status": "modeled",
+    "reason": "Whately \u00b7 MassGIS 109762_911649. Four roof edges measured between pond and yard. A relatively shallow pitch distinguishes this from the taller narrow barns. Equipment clusters at the south apron.",
+    "record": {
+      "id": "na312-182",
+      "town": "whately",
+      "origin": [
+        -6754.236,
+        -6681.3135
+      ],
+      "ring": [
+        [
+          -4.388,
+          -16.412
+        ],
+        [
+          8.919,
+          -14.458
+        ],
+        [
+          4.388,
+          16.412
+        ],
+        [
+          -8.919,
+          14.458
+        ]
+      ],
+      "holes": [],
+      "area": 419.6,
+      "height": 7.6,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6752.0,
+          -6681.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 42.51,
+      "eave": 4.88,
+      "ridge": 7.67,
+      "pitch": 22.5,
+      "axis": [
+        -0.1452,
+        0.9894
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            -0.1452,
+            0.9894
+          ],
+          "eave": 4.88,
+          "ridge": 7.67,
+          "pitch": 22.5,
+          "ring": [
+            [
+              -8.92,
+              14.46
+            ],
+            [
+              4.39,
+              16.41
+            ],
+            [
+              8.92,
+              -14.46
+            ],
+            [
+              -4.39,
+              -16.41
+            ]
+          ],
+          "area": 419.6,
+          "err": 0.059,
+          "points": 4102
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 5067,
+      "median_error": 0.059,
+      "confidence": 0.95,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": 0.02
+  }
+]

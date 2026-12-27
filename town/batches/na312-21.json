@@ -1,0 +1,738 @@
+[
+  {
+    "id": "na312-134",
+    "index": 17782,
+    "anchor": [
+      -4806.0,
+      -7414.3
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 111717_912356. Three gables peak near 7.61, 5.83 and 7.95 m. Both aerials show the change from dark roofing to light metal-like panels. The state outline restores two small jogs.",
+    "record": {
+      "id": "na312-134",
+      "town": "sunderland",
+      "origin": [
+        -4805.789,
+        -7413.799
+      ],
+      "ring": [
+        [
+          -30.07,
+          4.67
+        ],
+        [
+          -21.46,
+          2.43
+        ],
+        [
+          -21.76,
+          1.26
+        ],
+        [
+          -15.93,
+          -0.26
+        ],
+        [
+          -15.19,
+          2.58
+        ],
+        [
+          -2.82,
+          -0.65
+        ],
+        [
+          -3.7,
+          -4.02
+        ],
+        [
+          27.44,
+          -12.13
+        ],
+        [
+          30.07,
+          -2.07
+        ],
+        [
+          -0.46,
+          5.88
+        ],
+        [
+          -0.69,
+          4.99
+        ],
+        [
+          -28.12,
+          12.13
+        ]
+      ],
+      "holes": [],
+      "area": 532.94,
+      "height": 7.81,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4806.0,
+          -7414.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.95,
+    "offsetM": -0.11
+  },
+  {
+    "id": "na312-140",
+    "index": 17733,
+    "anchor": [
+      -4726.4,
+      -7618.4
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 111797_912559. The game restaurant label agrees with the distinctive vent groups, rear parking and east return. Main ridge near 6.16 m. The lower east roof and cross gable meet at simplified valleys. The white southeast roof patch is not separately coloured.",
+    "record": {
+      "id": "na312-140",
+      "town": "sunderland",
+      "origin": [
+        -4726.26,
+        -7617.099
+      ],
+      "ring": [
+        [
+          4.2,
+          10.1
+        ],
+        [
+          -1.49,
+          11.06
+        ],
+        [
+          -2.05,
+          7.75
+        ],
+        [
+          -13.88,
+          9.75
+        ],
+        [
+          -16.49,
+          -5.63
+        ],
+        [
+          -5.78,
+          -7.44
+        ],
+        [
+          -5.98,
+          -8.62
+        ],
+        [
+          10.57,
+          -11.42
+        ],
+        [
+          13.47,
+          5.72
+        ],
+        [
+          15.8,
+          5.33
+        ],
+        [
+          16.49,
+          9.38
+        ],
+        [
+          4.43,
+          11.42
+        ]
+      ],
+      "holes": [],
+      "area": 526.79,
+      "height": 6.15,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 6,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4726.4,
+          -7618.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.93,
+    "offsetM": -0.01
+  },
+  {
+    "id": "na312-150",
+    "index": 17851,
+    "anchor": [
+      -4989.6,
+      -7622.7
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 111534_912570. The tall north ridge reaches 7.58 m, the short connector 6.68 and rear ridge 6.04. Small cross slopes simplified. Tree returns and the junction account for the weaker fit. Separate building just west excluded.",
+    "record": {
+      "id": "na312-150",
+      "town": "sunderland",
+      "origin": [
+        -4989.941,
+        -7622.933
+      ],
+      "ring": [
+        [
+          6.35,
+          11.3
+        ],
+        [
+          6.92,
+          14.18
+        ],
+        [
+          0.16,
+          15.51
+        ],
+        [
+          -2.03,
+          4.5
+        ],
+        [
+          -4.89,
+          5.06
+        ],
+        [
+          -9.04,
+          -13.93
+        ],
+        [
+          -1.23,
+          -15.51
+        ],
+        [
+          1.88,
+          0.17
+        ],
+        [
+          4.05,
+          -0.26
+        ],
+        [
+          4.86,
+          3.86
+        ],
+        [
+          7.56,
+          3.33
+        ],
+        [
+          9.04,
+          10.77
+        ]
+      ],
+      "holes": [],
+      "area": 257.27,
+      "height": 7.41,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4989.6,
+          -7622.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.9,
+    "offsetM": -0.12
+  },
+  {
+    "id": "na312-151",
+    "index": 17898,
+    "anchor": [
+      -5057.8,
+      -7600.0
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 111469_912533. Continuous U plan and long south range with hipped ends. North ridges near 3.72 m, connector 4.17 and rear 4.52. Inner corners open to the north drive. Intersecting hips simplified at connector.",
+    "record": {
+      "id": "na312-151",
+      "town": "sunderland",
+      "origin": [
+        -5054.768,
+        -7600.007
+      ],
+      "ring": [
+        [
+          -2.87,
+          40.95
+        ],
+        [
+          -10.29,
+          42.14
+        ],
+        [
+          -15.93,
+          7.05
+        ],
+        [
+          -1.64,
+          4.76
+        ],
+        [
+          -5.58,
+          -16.74
+        ],
+        [
+          -7.05,
+          -16.47
+        ],
+        [
+          -7.8,
+          -20.52
+        ],
+        [
+          -6.46,
+          -20.77
+        ],
+        [
+          -9.96,
+          -39.75
+        ],
+        [
+          3.04,
+          -42.14
+        ],
+        [
+          11.65,
+          4.53
+        ],
+        [
+          10.66,
+          4.69
+        ],
+        [
+          15.93,
+          37.46
+        ],
+        [
+          8.66,
+          38.63
+        ],
+        [
+          5.01,
+          15.94
+        ],
+        [
+          -6.59,
+          17.8
+        ]
+      ],
+      "holes": [],
+      "area": 1272.76,
+      "height": 4.4,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5057.8,
+          -7600.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.02
+  },
+  {
+    "id": "na312-155",
+    "index": 17913,
+    "anchor": [
+      -5111.8,
+      -7648.4
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 111412_912594. Game garage label agrees with vehicle yard. Light roof with 6.62 m rear ridge, lower 5.61 m offset front ridge and shallow west slope.",
+    "record": {
+      "id": "na312-155",
+      "town": "sunderland",
+      "origin": [
+        -5111.8,
+        -7648.283
+      ],
+      "ring": [
+        [
+          -2.59,
+          17.57
+        ],
+        [
+          -4.87,
+          5.42
+        ],
+        [
+          -6.31,
+          5.69
+        ],
+        [
+          -10.18,
+          -14.91
+        ],
+        [
+          4.03,
+          -17.57
+        ],
+        [
+          10.18,
+          15.18
+        ]
+      ],
+      "holes": [],
+      "area": 463.6,
+      "height": 6.53,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5111.8,
+          -7648.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.04
+  },
+  {
+    "id": "na312-158",
+    "index": 17953,
+    "anchor": [
+      -5232.9,
+      -7573.2
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 111290_912521. Two offset grey gables at 6.68 and 6.63 m with ridge shift at the middle jog. The gap to the northern pair is clear.",
+    "record": {
+      "id": "na312-158",
+      "town": "sunderland",
+      "origin": [
+        -5232.906,
+        -7573.165
+      ],
+      "ring": [
+        [
+          3.1,
+          0.34
+        ],
+        [
+          4.96,
+          20.49
+        ],
+        [
+          -3.35,
+          21.26
+        ],
+        [
+          -5.27,
+          0.46
+        ],
+        [
+          -3.19,
+          0.27
+        ],
+        [
+          -5.11,
+          -20.48
+        ],
+        [
+          3.3,
+          -21.26
+        ],
+        [
+          5.27,
+          0.14
+        ]
+      ],
+      "holes": [],
+      "area": 351.63,
+      "height": 6.62,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5232.9,
+          -7573.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.04
+  },
+  {
+    "id": "na312-165",
+    "index": 17954,
+    "anchor": [
+      -5228.3,
+      -7641.7
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 111296_912590. Grey offset roof halves at 7.14 and 7.16 m, taller above local ground than the pair to the south. Separate roof across north drive excluded.",
+    "record": {
+      "id": "na312-165",
+      "town": "sunderland",
+      "origin": [
+        -5228.303,
+        -7641.675
+      ],
+      "ring": [
+        [
+          3.21,
+          -0.46
+        ],
+        [
+          5.12,
+          20.14
+        ],
+        [
+          -3.36,
+          20.92
+        ],
+        [
+          -5.31,
+          -0.12
+        ],
+        [
+          -3.07,
+          -0.33
+        ],
+        [
+          -4.9,
+          -20.15
+        ],
+        [
+          3.43,
+          -20.92
+        ],
+        [
+          5.31,
+          -0.66
+        ]
+      ],
+      "holes": [],
+      "area": 347.51,
+      "height": 7.09,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5228.3,
+          -7641.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.03
+  },
+  {
+    "id": "na312-166",
+    "index": 18053,
+    "anchor": [
+      -5409.8,
+      -7537.1
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 111111_912486. State outline tracks the aerial edges and lidar better than the displaced map polygon. Central projection rises to 9.37 m with shorter hipped end roofs near 9 m. Hip breaks approximate.",
+    "record": {
+      "id": "na312-166",
+      "town": "sunderland",
+      "origin": [
+        -5411.368,
+        -7536.854
+      ],
+      "ring": [
+        [
+          -37.91,
+          14.21
+        ],
+        [
+          -40.37,
+          3.75
+        ],
+        [
+          -25.34,
+          0.22
+        ],
+        [
+          -25.72,
+          -1.39
+        ],
+        [
+          21.28,
+          -12.44
+        ],
+        [
+          21.76,
+          -10.4
+        ],
+        [
+          38.01,
+          -14.21
+        ],
+        [
+          40.37,
+          -4.18
+        ]
+      ],
+      "holes": [],
+      "area": 936.75,
+      "height": 9.28,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5409.8,
+          -7537.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.94,
+    "offsetM": -0.08
+  }
+]

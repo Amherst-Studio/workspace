@@ -1,0 +1,614 @@
+[
+  {
+    "id": "na312-001",
+    "index": 14125,
+    "anchor": [
+      -1338.0,
+      -4485.2
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 115142_909384, Leverett, 31 corners. Connected cluster of gables and a skewed northwest wing. The Leverett-Sunderland town line crosses the roof. About 365 m\u00b2 lies in Leverett and 35 m\u00b2 in Sunderland, so the record uses Leverett.",
+    "record": {
+      "id": "na312-001",
+      "town": "leverett",
+      "origin": [
+        -1340.4,
+        -4484.05
+      ],
+      "ring": [
+        [
+          2.3,
+          2.95
+        ],
+        [
+          2.2,
+          4.35
+        ],
+        [
+          4.5,
+          4.65
+        ],
+        [
+          4.1,
+          8.45
+        ],
+        [
+          0.3,
+          8.05
+        ],
+        [
+          -0.1,
+          12.25
+        ],
+        [
+          -2.1,
+          13.45
+        ],
+        [
+          -1.1,
+          14.95
+        ],
+        [
+          -9.8,
+          20.35
+        ],
+        [
+          -14.0,
+          13.55
+        ],
+        [
+          -5.2,
+          8.05
+        ],
+        [
+          -3.7,
+          10.35
+        ],
+        [
+          -3.2,
+          6.95
+        ],
+        [
+          -5.3,
+          6.75
+        ],
+        [
+          -5.0,
+          3.85
+        ],
+        [
+          -2.9,
+          4.05
+        ],
+        [
+          -2.3,
+          -1.25
+        ],
+        [
+          -3.9,
+          -1.45
+        ],
+        [
+          -3.2,
+          -7.95
+        ],
+        [
+          2.4,
+          -7.25
+        ],
+        [
+          3.8,
+          -20.35
+        ],
+        [
+          12.0,
+          -19.45
+        ],
+        [
+          11.2,
+          -12.25
+        ],
+        [
+          14.0,
+          -11.95
+        ],
+        [
+          13.4,
+          -6.35
+        ],
+        [
+          8.8,
+          -6.85
+        ],
+        [
+          8.4,
+          -2.85
+        ],
+        [
+          9.8,
+          -2.65
+        ],
+        [
+          9.6,
+          -0.95
+        ],
+        [
+          11.7,
+          -0.65
+        ],
+        [
+          11.2,
+          3.95
+        ]
+      ],
+      "holes": [],
+      "area": 401.1,
+      "height": 5.85,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 29,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1338.0,
+          -4485.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM702699.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip"
+    ],
+    "scanYear": 2024,
+    "match": 0.92,
+    "offsetM": -0.02
+  },
+  {
+    "id": "na312-002",
+    "index": 14012,
+    "anchor": [
+      -817.7,
+      -4549.2
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 115663_909443, Leverett, 14 corners. Cross-gabled house with a long drive-side return and lower south terrace.",
+    "record": {
+      "id": "na312-002",
+      "town": "leverett",
+      "origin": [
+        -818.8,
+        -4549.75
+      ],
+      "ring": [
+        [
+          10.3,
+          5.15
+        ],
+        [
+          7.7,
+          3.95
+        ],
+        [
+          2.6,
+          15.65
+        ],
+        [
+          -4.3,
+          12.55
+        ],
+        [
+          0.3,
+          2.25
+        ],
+        [
+          -12.7,
+          -3.45
+        ],
+        [
+          -8.8,
+          -12.45
+        ],
+        [
+          -4.3,
+          -10.45
+        ],
+        [
+          -1.9,
+          -15.65
+        ],
+        [
+          4.3,
+          -12.95
+        ],
+        [
+          2.4,
+          -8.55
+        ],
+        [
+          11.2,
+          -4.65
+        ],
+        [
+          9.7,
+          -1.45
+        ],
+        [
+          12.7,
+          -0.15
+        ]
+      ],
+      "holes": [],
+      "area": 361.2,
+      "height": 8.38,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -817.7,
+          -4549.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM703699.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip"
+    ],
+    "scanYear": 2024,
+    "match": 0.94,
+    "offsetM": -0.07
+  },
+  {
+    "id": "na312-003",
+    "index": 14018,
+    "anchor": [
+      -864.6,
+      -4641.4
+    ],
+    "status": "review",
+    "reason": "MassGIS 115615_909533, Leverett, 12 corners. Tree canopy obscures 39% of interior test cells above ridge + 1.5 m. Class 6 coverage 77%, ridge 9.62 m, eaves 4.05 m. Trial roof failed match. West connection unclear. Scan origin [-867.15,-4638.0]. No replacement.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM703699.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip"
+    ],
+    "scanYear": 2024,
+    "match": 0.55,
+    "offsetM": -0.24
+  },
+  {
+    "id": "na312-004",
+    "index": 17179,
+    "anchor": [
+      -2038.6,
+      -4666.2
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 114445_909575, Sunderland, 4 corners. Long gabled hall with two paved approaches on the south. Use unconfirmed.",
+    "record": {
+      "id": "na312-004",
+      "town": "sunderland",
+      "origin": [
+        -2038.7,
+        -4666.25
+      ],
+      "ring": [
+        [
+          -24.9,
+          3.15
+        ],
+        [
+          -20.4,
+          -14.65
+        ],
+        [
+          24.9,
+          -3.15
+        ],
+        [
+          20.5,
+          14.65
+        ]
+      ],
+      "holes": [],
+      "area": 858.4,
+      "height": 6.99,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -2038.6,
+          -4666.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM702699.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.05
+  },
+  {
+    "id": "na312-005",
+    "index": 17199,
+    "anchor": [
+      -2314.8,
+      -4635.8
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 114171_909549, Sunderland, 12 corners. Bent single building with unequal shed roofs, a tall central step and open paving at the northeast end.",
+    "record": {
+      "id": "na312-005",
+      "town": "sunderland",
+      "origin": [
+        -2311.5,
+        -4635.3
+      ],
+      "ring": [
+        [
+          5.7,
+          21.6
+        ],
+        [
+          4.9,
+          19.8
+        ],
+        [
+          0.0,
+          22.0
+        ],
+        [
+          -8.2,
+          3.7
+        ],
+        [
+          -12.9,
+          1.9
+        ],
+        [
+          -8.2,
+          -6.8
+        ],
+        [
+          -8.6,
+          -21.9
+        ],
+        [
+          -1.1,
+          -22.0
+        ],
+        [
+          -1.0,
+          -12.4
+        ],
+        [
+          1.6,
+          -12.3
+        ],
+        [
+          1.9,
+          -4.0
+        ],
+        [
+          12.9,
+          18.3
+        ]
+      ],
+      "holes": [],
+      "area": 509.2,
+      "height": 6.82,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -2314.8,
+          -4635.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM702699.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip"
+    ],
+    "scanYear": 2024,
+    "match": 0.95,
+    "offsetM": -0.04
+  },
+  {
+    "id": "na312-006",
+    "index": 13922,
+    "anchor": [
+      21.3,
+      -4623.3
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 116503_909508, Leverett, 23 corners. Dark multi-wing house with a faceted north bay and a large stack near the crossing.",
+    "record": {
+      "id": "na312-006",
+      "town": "leverett",
+      "origin": [
+        21.4,
+        -4623.35
+      ],
+      "ring": [
+        [
+          9.1,
+          5.65
+        ],
+        [
+          6.0,
+          14.15
+        ],
+        [
+          3.3,
+          13.15
+        ],
+        [
+          -1.3,
+          21.65
+        ],
+        [
+          -5.1,
+          22.85
+        ],
+        [
+          -7.8,
+          21.95
+        ],
+        [
+          -9.4,
+          18.35
+        ],
+        [
+          -8.5,
+          15.15
+        ],
+        [
+          -9.8,
+          14.65
+        ],
+        [
+          -7.3,
+          6.55
+        ],
+        [
+          -12.7,
+          4.95
+        ],
+        [
+          -10.2,
+          -3.05
+        ],
+        [
+          -5.5,
+          -1.55
+        ],
+        [
+          -4.7,
+          -3.95
+        ],
+        [
+          -6.6,
+          -11.35
+        ],
+        [
+          -1.2,
+          -14.05
+        ],
+        [
+          0.4,
+          -18.45
+        ],
+        [
+          3.1,
+          -17.45
+        ],
+        [
+          5.1,
+          -22.85
+        ],
+        [
+          12.0,
+          -20.25
+        ],
+        [
+          9.9,
+          -14.65
+        ],
+        [
+          12.7,
+          -13.65
+        ],
+        [
+          5.9,
+          4.55
+        ]
+      ],
+      "holes": [],
+      "area": 617.6,
+      "height": 9.42,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 10,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          21.3,
+          -4623.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM703699.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip"
+    ],
+    "scanYear": 2024,
+    "match": 0.87,
+    "offsetM": 0.0
+  }
+]

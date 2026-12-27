@@ -1,0 +1,469 @@
+[
+  {
+    "id": "na312-145",
+    "index": 18178,
+    "anchor": [
+      -5761.1,
+      -6865.5
+    ],
+    "status": "modeled",
+    "reason": "Sunderland. Mapped vs MassGIS IoU 0.995 before registration. 18TXN697702, 18274 points. Silver blue roof beside the field junction. Continuous north to south gable with 0.67 slopes.",
+    "record": {
+      "id": "na312-145",
+      "town": "sunderland",
+      "origin": [
+        -5758.972,
+        -6864.876
+      ],
+      "ring": [
+        [
+          -7.35,
+          -22.5
+        ],
+        [
+          1.55,
+          -23.6
+        ],
+        [
+          7.35,
+          22.5
+        ],
+        [
+          -1.55,
+          23.6
+        ]
+      ],
+      "holes": [],
+      "area": 416.67,
+      "height": 8.49,
+      "kind": "house",
+      "game": [
+        [
+          -5761.1,
+          -6865.5
+        ]
+      ],
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.04
+  },
+  {
+    "id": "na312-148",
+    "index": 18168,
+    "anchor": [
+      -5765.3,
+      -6975.3
+    ],
+    "status": "review",
+    "reason": "The new footprint intersects service route 4590 for 22.15 m. Check the northern apron and route geometry before replacing the original. The three vehicle bays are unverified. Candidate retained at a7835659 for later review.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-156",
+    "index": 18099,
+    "anchor": [
+      -5418.3,
+      -7425.9
+    ],
+    "status": "modeled",
+    "reason": "Sunderland. Mapped vs MassGIS IoU 0.786 before registration. 18TXN697702, 54123 points. One continuous gray roof in the southern row, two hips and a higher middle section projecting toward parking. The state outline is displaced relative to the scan.",
+    "record": {
+      "id": "na312-156",
+      "town": "sunderland",
+      "origin": [
+        -5418.283,
+        -7425.407
+      ],
+      "ring": [
+        [
+          22.9,
+          -10.6
+        ],
+        [
+          37.7,
+          -13.8
+        ],
+        [
+          40.0,
+          -3.3
+        ],
+        [
+          -37.6,
+          13.8
+        ],
+        [
+          -40.0,
+          3.3
+        ],
+        [
+          -24.7,
+          -0.1
+        ],
+        [
+          -25.1,
+          -1.9
+        ],
+        [
+          -17.7,
+          -3.6
+        ],
+        [
+          22.5,
+          -12.4
+        ]
+      ],
+      "holes": [],
+      "area": 949.82,
+      "height": 9.41,
+      "kind": "large",
+      "game": [
+        [
+          -5418.3,
+          -7425.9
+        ]
+      ],
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.0
+  },
+  {
+    "id": "na312-160",
+    "index": 18160,
+    "anchor": [
+      -5689.2,
+      -7208.5
+    ],
+    "status": "modeled",
+    "reason": "Sunderland. Mapped vs MassGIS IoU 0.996 before registration. 18TXN697702, 15890 points. Weathered gray field roof immediately west of the road. Ridge follows the field edge with slopes near 0.69.",
+    "record": {
+      "id": "na312-160",
+      "town": "sunderland",
+      "origin": [
+        -5687.501,
+        -7208.242
+      ],
+      "ring": [
+        [
+          -9.9,
+          -16.6
+        ],
+        [
+          -1.1,
+          -19.3
+        ],
+        [
+          9.9,
+          16.6
+        ],
+        [
+          1.0,
+          19.3
+        ]
+      ],
+      "holes": [],
+      "area": 347.28,
+      "height": 8.34,
+      "kind": "house",
+      "game": [
+        [
+          -5689.2,
+          -7208.5
+        ]
+      ],
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.09
+  },
+  {
+    "id": "na312-162",
+    "index": 17886,
+    "anchor": [
+      -5036.6,
+      -7741.2
+    ],
+    "status": "review",
+    "reason": "Sunderland. Mapped vs MassGIS IoU 0.995 before registration. 18TXN699702, 28228 points. The classified roof runs across the mapped north notch and spans about 15 m across both pitches including a shallow southern lean-to. The mapped main run is only 9.3 m wide. The 2025 aerial also shows the wider roof. Resolve the changed footprint before replacement.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-181",
+    "index": 18066,
+    "anchor": [
+      -5402.7,
+      -7943.3
+    ],
+    "status": "modeled",
+    "reason": "Sunderland. Mapped vs MassGIS IoU 0.995 before registration. 18TXN697702, 26102 points. Dark transverse gable with two lower wings and visible valleys west of the courts.",
+    "record": {
+      "id": "na312-181",
+      "town": "sunderland",
+      "origin": [
+        -5401.018,
+        -7942.797
+      ],
+      "ring": [
+        [
+          8.6,
+          4.9
+        ],
+        [
+          6.0,
+          5.4
+        ],
+        [
+          7.8,
+          14.3
+        ],
+        [
+          -0.4,
+          15.9
+        ],
+        [
+          -2.0,
+          7.6
+        ],
+        [
+          -6.0,
+          8.4
+        ],
+        [
+          -8.6,
+          -4.3
+        ],
+        [
+          -4.6,
+          -5.1
+        ],
+        [
+          -6.5,
+          -14.5
+        ],
+        [
+          0.9,
+          -15.9
+        ],
+        [
+          2.8,
+          -6.8
+        ],
+        [
+          6.1,
+          -7.5
+        ]
+      ],
+      "holes": [],
+      "area": 336.68,
+      "height": 10.04,
+      "kind": "house",
+      "game": [
+        [
+          -5402.7,
+          -7943.3
+        ]
+      ],
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.15
+  },
+  {
+    "id": "na312-188",
+    "index": 18138,
+    "anchor": [
+      -5519.9,
+      -7990.4
+    ],
+    "status": "review",
+    "reason": "The new barn lies just 0.08 m from the centre of service route 3609. Resolve driveway clearance and refit the west doors to the game slope before replacement. Candidate retained at a7835659 for later review.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "https://www.openstreetmap.org/copyright",
+      "https://commons.wikimedia.org/?curid=184997841"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-191",
+    "index": 18116,
+    "anchor": [
+      -5473.1,
+      -8134.7
+    ],
+    "status": "modeled",
+    "reason": "Sunderland. Mapped vs MassGIS IoU 0.960 before registration. 18TXN697704, 24685 points. Road-end high gable with lower connecting roof, long western ell and short terminal shed. The state outline has an additional slight southern kink.",
+    "record": {
+      "id": "na312-191",
+      "town": "sunderland",
+      "origin": [
+        -5473.45,
+        -8133.6
+      ],
+      "ring": [
+        [
+          18.75,
+          -2.1
+        ],
+        [
+          13.45,
+          -0.4
+        ],
+        [
+          14.05,
+          1.5
+        ],
+        [
+          4.15,
+          4.7
+        ],
+        [
+          3.65,
+          3.4
+        ],
+        [
+          -16.35,
+          9.9
+        ],
+        [
+          -18.75,
+          2.6
+        ],
+        [
+          16.25,
+          -9.9
+        ]
+      ],
+      "holes": [],
+      "area": 316.51,
+      "height": 8.36,
+      "kind": "house",
+      "game": [
+        [
+          -5473.1,
+          -8134.7
+        ]
+      ],
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.05
+  }
+]

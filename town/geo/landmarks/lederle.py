@@ -165,7 +165,8 @@ def field(m,p0,p1,a,b,depth,top,lod,glass=True,ground=True,parapet=True):
     solid(m,p0,at(a),top,lod);solid(m,at(L-b),p1,top,lod)
     solid(m,at(a),at(a,-depth),top,lod,CON,joints=False);solid(m,at(L-b,-depth),at(L-b),top,lod,CON,joints=False)
     ribbons(m,at(a,-depth),at(L-b,-depth),top,lod,glass,ground)
-    m.poly([(*at(a,-depth),top),(*at(a),top),(*at(L-b),top),(*at(L-b,-depth),top)][::-1],'concrete',LEDGE)
+    lid=lambda z:[(*at(a,-depth),z),(*at(a),z),(*at(L-b),z),(*at(L-b,-depth),z)]
+    m.poly(lid(top-.015),'concrete',LEDGE);m.poly(lid(top-.05)[::-1],'concrete',LEDGE)      # seen from above, and from the ground
     if lod==0:face(m,at(a),at(L-b),lambda f,w:bx(f,0,w,-.3,.0,top-.9,top-.004,PIER,skip='bu'))
 
 def parapet(m,pts,z,h,lod,col=LEDGE):
@@ -439,7 +440,7 @@ def lowrise(m,lod):
         if not lod:m.tube((u,-2.2,16.6),(u,-2.2,18.9 if k%2 else 18.3),.22,n=8,slot='metal',color=DARK)
     n=5 if lod else 10
     pr=[(69.6-3.4*math.cos(math.pi*i/n),12.22+1.75*math.sin(math.pi*i/n)) for i in range(n+1)]
-    for (a,za),(b,zb) in zip(pr,pr[1:]):m.poly([(a,52,za),(a,63,za),(b,63,zb),(b,52,zb)],'roof_seam',PLANT,True)
+    for (a,za),(b,zb) in zip(pr,pr[1:]):m.poly([(a,52,za),(b,52,zb),(b,63,zb),(a,63,za)],'roof_seam',PLANT,True)
     m.poly([(a,52,z) for a,z in pr],'metal_panel',STEEL)
     m.poly([(a,63,z) for a,z in pr][::-1],'metal_panel',STEEL)
     for u0,u1,v0,v1,z in ((56.5,59.8,77,82,13.3),(68,71,66,69,13.7),(71.8,73.6,19.5,23,14.4),(65,66.6,9.5,18,13.2),(67.5,70,9.5,15,13.3),

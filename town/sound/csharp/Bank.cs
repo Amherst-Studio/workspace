@@ -12,7 +12,7 @@ namespace Amherst.TownSound
         internal int last=-1,last2=-1;
     }
 
-    // All sounds as 16-bit samples in memory (about 50 MB). The files are plain WAV, so no import setting can touch them.
+    // All sounds as 16-bit samples in memory, about twice the size of the files. The files are read as bytes, so no import setting can touch them.
     public sealed class Bank
     {
         public readonly Sound[] Sounds;readonly Dictionary<string,int> ids=new Dictionary<string,int>();
@@ -25,7 +25,7 @@ namespace Amherst.TownSound
                 var m=Json.Map(pair.Value);var at=Json.Nums(m,"at");
                 var s=new Sound{Name=pair.Key,Loop=(bool)m["loop"],Lufs=Json.Num(m,"lufs"),Start=new int[at.Length/2],Length=new int[at.Length/2]};
                 for(int i=0;i<s.Start.Length;i++){s.Start[i]=(int)at[2*i];s.Length[i]=(int)at[2*i+1];}
-                s.Pcm=Wav(file((string)m["file"]));
+                s.Pcm=Flac.Read(file((string)m["file"]));
                 // The last rule that fits wins: "step/*" first, then "step/gravel/*".
                 bool found=false;
                 foreach(var o in mix){
@@ -49,12 +49,6 @@ namespace Amherst.TownSound
             int v;
             do v=(int)(r.Unit()*n)%n;while(v==s.last||n>3&&v==s.last2);
             s.last2=s.last;s.last=v;return v;
-        }
-        public static short[] Wav(byte[] b){
-            int channels=b[22],bits=b[34],rate=BitConverter.ToInt32(b,24),at=12;
-            if(channels!=1||bits!=16||rate!=Dsp.Rate)throw new Exception("not a 48 kHz 16 bit mono file");
-            while(!(b[at]=='d'&&b[at+1]=='a'&&b[at+2]=='t'&&b[at+3]=='a'))at+=8+BitConverter.ToInt32(b,at+4);
-            var x=new short[BitConverter.ToInt32(b,at+4)/2];Buffer.BlockCopy(b,at+8,x,0,x.Length*2);return x;
         }
     }
 }

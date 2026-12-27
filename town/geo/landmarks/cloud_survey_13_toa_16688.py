@@ -1,0 +1,201 @@
+"""Golf-side residence with a courtyard and connected historic wings.
+
+MEASURED: gabled west wing, stepped connectors and tall hipped east roof.
+FOUND: same courtyard and wings on MassGIS 2025 and OpenStreetMap.
+INFERRED: side facing the courtyard is the principal approach.
+MADE UP: siding and trim, exact entrance, joinery and side elevations.
+"""
+from pathlib import Path
+import sys
+
+import shapely
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry.polygon import orient
+from shapely.ops import split
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from old_campus_common import W, bx, face, lamp, offset, turned, uv, wall
+
+IDS = ['toa-16688']
+NAME = 'cloud_survey_13_toa_16688'
+ANGLE = 13.7
+SIDING = '#c9bc9e'
+TRIM = '#e0d9c8'
+ASPHALT = '#767773'
+MEMBRANE = '#77756e'
+GROUND = (-.21,-.27,-.26,-.14,-.18,.16,.14,.12,.07,.02,.01,0,-.01,
+          -.04,-.10,-.09,-.13,-.34,-.44,-.55,-.76,-.64,-.69,-.49,-.53,-.47,-.42,-.47,-.23)
+
+def z(plane,p):
+    return plane[0]*p[0]+plane[1]*p[1]+plane[2]
+
+
+def regions(g):
+    return [p for p in shapely.get_parts(g) if p.geom_type=='Polygon' and p.area>.0001]
+
+
+def envelope(domain, planes):
+    for active in planes:
+        cells=regions(domain)
+        for other in planes:
+            a,b,c=[x-y for x,y in zip(other,active)]
+            if abs(a)+abs(b)<1e-7:
+                continue
+            if abs(a)>abs(b):
+                axis=LineString([(-(b*t+c)/a,t) for t in (-50,50)])
+            else:
+                axis=LineString([(t,-(a*t+c)/b) for t in (-50,50)])
+            cells=[p for cell in cells for p in split(cell,axis).geoms
+                   if z((a,b,c),p.representative_point().coords[0])>=0]
+        yield from ((orient(p),active,ASPHALT) for p in cells)
+
+
+def segments(g):
+    for p in shapely.get_parts(g):
+        if p.geom_type=='LineString' and p.length>.008:
+            yield p
+
+
+def build_roofs(outline):
+    zones=(
+        ((-23,-24,-6.96,4.02), ((.543,0,12.048),(-.530,0,.480),(0,.287,9.640))),
+        ((-23,4.02,-6.96,17), ((0,-.083,4.417),(0,-.280,5.485))),
+        ((-6.96,-23,-2.60,8.43), ((0,.405,4.256),(0,-.563,9.9))),
+        ((-2.60,-23,6.06,8.43), ((0,.559,5.695),(0,-.630,11.291))),
+        ((6.06,-5.36,25,17), ((.397,0,4.488),(-.449,0,14.213),
+                              (0,.485,8.991),(0,-.481,11.145))),
+        ((6.06,-23,25,-5.36), ((0,0,6.032),)),
+        ((-6.96,8.43,6.06,17), ((0,0,2.68),)),
+    )
+    return [piece for bounds,planes in zones
+            for piece in envelope(outline.intersection(box(*bounds)),planes)]
+
+
+def close_steps(m, outline, panels):
+    for panel,plane,_ in panels:
+        border=LineString(panel.exterior.coords)
+        for other,lower,_ in panels:
+            if other is panel:
+                continue
+            for seg in segments(panel.boundary.intersection(other.boundary)):
+                a,b=seg.coords[0],seg.coords[-1]
+                if outline.boundary.distance(seg.interpolate(.5,normalized=True))<.012:
+                    continue
+                u,v=z(plane,a)-z(lower,a),z(plane,b)-z(lower,b)
+                if max(u,v)<.006:
+                    continue
+                distance=(border.project(Point(b))-border.project(Point(a)))%border.length
+                if distance>seg.length+.02:
+                    a,b,u,v=b,a,v,u
+                if u*v<0:
+                    t=u/(u-v)
+                    crossing=tuple(x+t*(y-x) for x,y in zip(a,b))
+                    if u<0:
+                        a=crossing
+                    else:
+                        b=crossing
+                high_a,high_b=z(plane,a),z(plane,b)
+                low_a,low_b=min(z(lower,a),high_a),min(z(lower,b),high_b)
+                seam=[(*a,low_a),(*b,low_b)]
+                if high_b-low_b>.001:
+                    seam.append((*b,high_b))
+                if high_a-low_a>.001:
+                    seam.append((*a,high_a))
+                if len(seam)>2:
+                    m.poly(seam,'clapboard',SIDING)
+
+
+def flash(m, outer, inner, previous, following):
+    """Close the end of a vertical roof step through the overhang."""
+    low,high=sorted((previous,following))
+    if high-low<.018:
+        return
+    pts=[(*outer,low-.16),(*inner,low-.16),(*inner,high),(*outer,high)]
+    m.poly(pts if previous>following else pts[::-1],'clapboard',SIDING)
+
+
+def clad(m, ring, inset, i, panels, lod):
+    a,b=ring[i],ring[(i+1)%len(ring)]
+    c,d=inset[i],inset[(i+1)%len(inset)]
+    edge=LineString([a,b]); length=edge.length
+    wall_edge=LineString([c,d]); w=wall_edge.length
+    if w<.18:
+        return None
+    cuts={0.,length}
+    for p,_,_ in panels:
+        for span in segments(edge.intersection(p.buffer(1e-7))):
+            cuts.update(edge.project(Point(span.coords[k])) for k in (0,-1))
+    stops=[]
+    for q in sorted(cuts):
+        if not stops or q-stops[-1]>.018:
+            stops.append(q)
+    stops[-1]=length
+    profiles=[]
+    for u,v in zip(stops,stops[1:]):
+        mid=edge.interpolate((u+v)/2)
+        probe=Point(mid.x-(b[1]-a[1])*.01/length,mid.y+(b[0]-a[0])*.01/length)
+        _,plane,_=min(panels,key=lambda q:q[0].distance(probe))
+        pa,pb=edge.interpolate(u).coords[0],edge.interpolate(v).coords[0]
+        ha,hb=z(plane,pa),z(plane,pb)
+        s,t=u*w/length,v*w/length
+        pc,pd=wall_edge.interpolate(s).coords[0],wall_edge.interpolate(t).coords[0]
+        profiles.append((s,t,ha,hb))
+        m.poly([(*pa,ha-.16),(*pb,hb-.16),(*pb,hb),(*pa,ha)],'paint',TRIM)
+        m.poly([(*pa,ha-.16),(*pc,ha-.16),(*pd,hb-.16),(*pb,hb-.16)],'wood',TRIM)
+        if len(profiles)>1 and abs(pa[0]+2.60)>.02:
+            flash(m,pa,pc,profiles[-2][3],ha)
+    if not profiles:
+        return
+    roof_base=min(min(h,k) for _,_,h,k in profiles)-.20
+    ga,gb=GROUND[i],GROUND[(i+1)%len(GROUND)]
+    ground=max(ga,gb)+.02
+    wall_color='#b5af9e' if (a[0]+b[0])/2<-7 else SIDING
+    entry=i==19
+    openings=[]
+    positions=(.18,.42,.66,.85) if w>14 else (.26,.74) if w>5 else (.5,) if w>2.55 else ()
+    door=w*.52
+    for floor,h in enumerate((0,2.68)):
+        for t in positions:
+            x=t*w
+            base=ground+.80+h
+            if base+1.26>roof_base-.08 or (entry and floor==0 and abs(x-door)<1.25):
+                continue
+            openings.append(W(x,min(1.04,w*.25),base,base+1.26,frame=TRIM,
+                              bars=(0,1),head=None,depth=.16))
+    if entry:
+        openings.append(W(door,1.06,ground+.17,ground+2.27,door=True,frame=TRIM,
+                          leaf='#4c554a',head=None,depth=.18))
+    def elevation(f, size):
+        low=min(ga,gb)-.24
+        wall(f,size,low,roof_base,wall_color,openings,lod,'clapboard')
+        for u,v,h,k in profiles:
+            f.poly([(u,0,roof_base),(v,0,roof_base),(v,0,k-.16),(u,0,h-.16)],
+                   'clapboard',wall_color)
+        if not lod and entry:
+            bx(f,door-.75,door+.75,.012,.58,ground-.09,ground+.145,'#aba396','stone','b')
+            bx(f,door-.89,door+.89,.018,.51,ground+2.38,ground+2.49,TRIM,'wood','b')
+            lamp(f,door+.88,ground+1.99)
+    face(m,c,d,elevation)
+    return profiles[0][2],profiles[-1][3]
+
+
+def draw(m, b, lod, pieces):
+    ring=uv(b['ring'],ANGLE)
+    outline=Polygon(ring)
+    inset=offset(ring,-.30)
+    panels=build_roofs(outline)
+    for p,plane,color in panels:
+        for tri in shapely.constrained_delaunay_triangles(p).geoms:
+            if tri.area>.00015:
+                m.poly([(*q,z(plane,q)) for q in orient(tri).exterior.coords[:-1]],
+                       'roof_asphalt' if plane[0] or plane[1] else 'roof_membrane',
+                       '#595c56' if p.centroid.x<-7 else color)
+    close_steps(m,outline,panels)
+    elevations=[clad(m,ring,inset,i,panels,lod) for i in range(len(ring))]
+    for i,heights in enumerate(elevations):
+        if heights and elevations[i-1] and abs(ring[i][0]+2.60)>.02:
+            flash(m,ring[i],inset[i],elevations[i-1][1],heights[0])
+
+
+draw.angle=ANGLE
+build=turned(draw)

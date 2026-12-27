@@ -51,7 +51,6 @@ def shared():
         im=paper(110,130,c,i,5);d=ImageDraw.Draw(im);d.rectangle([5,5,104,124],outline=k,width=2);text(d,55,34,t,'black',24,k,fit=88);d.ellipse([33,52,77,96],outline=k,width=3);d.ellipse([45,64,65,84],fill=k);text(d,55,110,q,'serifi',14,k,fit=90);p.add(f'label_{i:02d}',im)
     im,d=p.new('clock',150,150,'#efe8d6');d.ellipse([4,4,146,146],outline='#3a332a',width=4)
     for k in range(12):q=math.radians(k*30);text(d,75+55*math.sin(q),75-55*math.cos(q),str(k or 12),'serif',17,'#2a2420')
-    d.line([(75,75),(108,58)],fill='#1f1c18',width=6);d.line([(75,75),(75,24)],fill='#1f1c18',width=4);d.ellipse([70,70,80,80],fill='#1f1c18')
     z=np.load(H+'/../../map/downtown.npz');W,h=380,300;S=2;im=paper(W*S,h*S,'#e4d6b2',9,7);d=ImageDraw.Draw(im);X=lambda x,y:((x+900)/1000*W*S,(y-1050)/790*h*S)         # the town's own streets, from the map file
     for n,t,_,q in json.loads(str(z['roads'])):
         Q=[X(a,b) for a,b in zip(q[::2],q[1::2])]
@@ -85,6 +84,25 @@ def wear():
             if px>.95:break
         return a
     put('crack',256,128,crack,'#2a241e')
+    fib=lambda w,h,k,sd:ns(w,h,k,sd)*.55+ns(w,h,k*5,sd+1)*.45
+    streak=lambda w,h,nx,ny,sd:np.array(Image.fromarray(np.random.default_rng(sd).uniform(0,255,(ny,nx)).astype(np.uint8)).resize((w,h),3))/255
+    put('worn',384,256,lambda x,y:.62*np.clip((edge(x,y,.42)*1.25+fib(384,256,7,21)*.9-1.02)*2.4,0,1)*(.45+.75*streak(384,256,9,90,22)),'#c8ab80')            # varnish gone, the wood shows; long side = along the boards
+    put('dirt',256,256,lambda x,y:.42*np.clip((edge(x,y,.4)+fib(256,256,8,31)-.85)*1.6,0,1),'#241a12')
+    put('hands',128,128,lambda x,y:.4*np.clip((np.clip(1-np.hypot(x-.5,y-.5)*2,0,1)+fib(128,128,9,41)*.7-.62)*1.8,0,1),'#2a1d12')
+    put('chips',256,96,lambda x,y:.85*(fib(256,96,13,51)*(.55+.75*y**1.6)>.60)*np.clip(edge(x,y+.3,.06)*3,0,1),'#cdb695')
+    put('rub',384,64,lambda x,y:.42*edge(x,y,.3)*np.clip(streak(384,64,7,22,61)*1.7-.6,0,1),'#1d1712')
+    def prints(x,y):
+        a=np.zeros_like(x);q=np.random.default_rng(71)
+        for k in range(9):
+            u,v,t=.5+(.09 if k%2 else -.09)+q.uniform(-.16,.16),.06+k*.1,q.uniform(-.25,.25);c,z=math.cos(t),math.sin(t);X,Y=((x-u)*c+(y-v)*z)*1.5,(-(x-u)*z+(y-v)*c)*2.2
+            a=np.maximum(a,(.5-.035*k)*np.clip((1-np.hypot(X/.055,(Y-.02)/.085))*5,0,1)*(np.sin(Y*230)>-.35));a=np.maximum(a,(.5-.035*k)*np.clip((1-np.hypot(X/.042,(Y+.115)/.04))*5,0,1))
+        return a*(.5+.7*ns(192,384,14,72))
+    put('prints',192,384,prints,'#3a2a1c')
+    def crumbs(x,y):
+        a=np.zeros_like(x);q=np.random.default_rng(81)
+        for k in range(46):u,v=np.clip(q.normal(.5,.17,2),.04,.96);a=np.maximum(a,np.clip((1-np.hypot(x-u,y-v)/q.uniform(.006,.02))*4,0,1)*q.uniform(.4,.9))
+        return a
+    put('crumbs',128,128,crumbs,'#8a6236')
     put('glow',128,128,lambda x,y:.5*np.clip(1-np.hypot(x-.5,y-.5)*2,0,1)**2,'#ffd9a0')
     p.save()
 if __name__=='__main__':shared();wear()
