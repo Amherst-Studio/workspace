@@ -200,5 +200,73 @@
     "scanYear": 2024,
     "match": null,
     "offsetM": null
+  },
+  {
+    "id": "na312-185",
+    "index": 14542,
+    "anchor": [
+      -7113.7,
+      -6211.2
+    ],
+    "status": "modeled",
+    "reason": "109394_911183 · Woodlot barn. Both roof slopes show pale sheeting with a brighter east section. Access track on the west and south, trees to the east, open ground north. Ridge 8.31 m, fall 0.618 m/m. Shift 2.08 m west and 0.75 m south.\n\nDrying use inferred. Invented west loading door and lamp, south side slider, east vents, north and south vertical shutters and weathered timber. No solar panels visible here.",
+    "record": {
+      "id": "na312-185",
+      "town": "whately",
+      "origin": [
+        -7115.729,
+        -6210.507
+      ],
+      "ring": [
+        [
+          16.847,
+          -3.351
+        ],
+        [
+          15.829,
+          6.666
+        ],
+        [
+          -16.848,
+          3.35
+        ],
+        [
+          -15.83,
+          -6.666
+        ]
+      ],
+      "holes": [],
+      "area": 330.68,
+      "height": 8.24,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7113.7,
+          -6211.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696701.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.07
   }
 ]
