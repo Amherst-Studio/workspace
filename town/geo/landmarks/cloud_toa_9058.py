@@ -35,13 +35,46 @@ def wall(a, b, base, top, bays, lod, finish=WALL):
             foot = h
             door = lights < 0
             depth = 0.18 if not door else 0.32
-            corners = [(l, z), (r, z), (r, h), (l, h)]
-            for (x, u), (y, v) in zip(corners, corners[1:] + corners[:1]):
-                w.poly([(x, 0, u), (y, 0, v), (y, depth, v), (x, depth, u)], *TRIM)
-            panel(l, r, z, h, ("glass", "#344854" if door else "#405461"), depth)
-            if lod:
-                continue
             frame = ("metal", "#24292b") if door else FRAME
+            # At distance combine the frame and reveal into a splayed lining.
+            inset = 0.078 if lod else 0
+            front = [(l, z), (r, z), (r, h), (l, h)]
+            back = [
+                (x + (inset if x == l else -inset), u + (inset if u == z else -inset))
+                for x, u in front
+            ]
+            for j, (x, u) in enumerate(front):
+                y, v = front[j - 1]
+                w.poly(
+                    [
+                        (y, 0, v),
+                        (x, 0, u),
+                        (back[j][0], depth, back[j][1]),
+                        (back[j - 1][0], depth, back[j - 1][1]),
+                    ],
+                    *(frame if lod else TRIM)
+                )
+            panel(
+                l + inset,
+                r - inset,
+                z + inset,
+                h - inset,
+                ("glass", "#344854" if door else "#405461"),
+                depth,
+            )
+            if lod:
+                if door or width > 3:
+                    for k in range(1, abs(lights)):
+                        x = l + width * k / abs(lights)
+                        panel(
+                            x - 0.045,
+                            x + 0.045,
+                            z + inset,
+                            h - inset,
+                            frame,
+                            depth - 0.04,
+                        )
+                continue
             for x in [l + 0.036, r - 0.036] + [
                 l + width * i / abs(lights) for i in range(1, abs(lights))
             ]:
