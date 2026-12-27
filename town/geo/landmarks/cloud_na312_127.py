@@ -35,7 +35,7 @@ def build(b, lod, m, pieces):
             if not lod:
                 for x in np.arange(left+.42,right,.86):
                     barn.tube((x,edge(x),z(x,edge(x))),(x,ridge,z(x,ridge)),.021,
-                              n=5,slot='metal',color=iron)
+                              n=5,slot='metal',color=iron,caps=False)
         # Light replacement sheets along the north slope in the later photo.
         if i == 0:
             barn.poly([(x,y,z(x,y)+.026) for x,y in [(1.9,2.4),(6,2.4),(6,5),(1.9,5)]],
@@ -46,7 +46,12 @@ def build(b, lod, m, pieces):
         length = np.linalg.norm(d)
         f = Mesh()
         def panel(x,w,lo,hi,t,col,slot='wood'):
-            f.box(x-w/2,x+w/2,-t,-.004,lo,hi,slot,col,skip='b')
+            if w <= .18 and hi - lo < .1:
+                # Flush hinge plates only need a visible front face.
+                f.poly([(x-w/2,-t,lo), (x+w/2,-t,lo),
+                        (x+w/2,-t,hi), (x-w/2,-t,hi)], slot, col)
+            else:
+                f.box(x-w/2,x+w/2,-t,-.004,lo,hi,slot,col,skip='b')
 
         path = [length,0]
         if i%2:
@@ -56,7 +61,8 @@ def build(b, lod, m, pieces):
         f.poly([(0,0,-1.2),(length,0,-1.2)] +
                [(x,0,z(*(p+d*x/length))) for x in path], 'board_batten', boards[1])
         if i%2:
-            grade = -.23 if i==3 else .58
+            # Terrain at the two vehicle entrances differs by about 0.7 m.
+            grade = -.49 if i == 3 else .22
             x = length/2
             panel(x,4.26,grade,grade+3.87,.054,iron)
             for side in [-1,1]:
