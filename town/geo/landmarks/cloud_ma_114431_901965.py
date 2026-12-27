@@ -32,7 +32,7 @@ def build(b, lod, m, pieces):
     box(-1.4, 1.4, -3.57, -3.4, 4.28, 5.21, 'metal', BLACK)
     box(-1.32, 1.32, -3.6, -3.56, 4.35, 5.14, 'paint', WHITE)
     sign(deck, 'Pride', 0, -3.61, 4.46, .54, color=BLUE, lod=lod)
-    for x, grade in zip((-11.43, -3.81, 3.81, 11.43), (-.07, -.08, -.06, -.02)):
+    for x, grade in zip((-11.43, -3.81, 3.81, 11.43), (-.014, -.072, -.085, -.118)):
         z = grade + .14
         box(x-.62, x+.62, -2.47, 2.47, -.34, z, 'concrete', '#aca598')
         for s in (-1, 1):
