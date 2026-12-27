@@ -20,9 +20,9 @@ def build(b, lod, m, pieces):
         frame = Mesh()
         block = frame.box
         w = width / 2
-        block(-w, w, -.038, .016, 0, height, 'glass', GLASS)
+        block(-w, w, -.038, .016, 0, height, 'glass', GLASS, skip='b' if lod else '')
         for side in (-w, w):
-            block(side-.045, side+.045, -.11, .01, -.04, height+.04, 'paint', TRIM)
+            block(side-.045, side+.045, -.11, .01, -.04, height+.04, 'paint', TRIM, skip='b' if lod else '')
         for h in (0, height):
             block(-w-.06, w+.06, -.145, .018, h-.043, h+.043, 'paint', TRIM)
         for i in range(1, panes):
@@ -99,7 +99,10 @@ def build(b, lod, m, pieces):
         p=[(-5.05,-9.27,3.03),(3.65,-9.27,3.03),(3.65,-5.78,3.03),(-5.05,-5.78,3.03),
            (-2.36,-6.32,3.58),(.96,-6.32,3.58),(.96,-5.79,3.58),(-2.36,-5.79,3.58)]
         house.poly([p[a],p[c],p[d],p[e]],'roof_asphalt',ROOF)
-    box(-2.52,-.86,-9.43,-9.08,-.34,.416,'concrete',STONE)
+    # Shared nosing and walking height on both levels of detail.
+    box(-2.52,-.86,-9.43,-9.08,-.34,.391,'concrete',STONE)
+    box(-2.57,-.81,-9.46,-9.06,.378,.418,'stone','#adaba4')
+    box(-5.01,3.61,-9.28,-9.19,2.846,2.982,'wood',TRIM)
     for y in (-3.41,-1.62,1.27,3.88):
         if abs(y)>3:
             window(-4.88,y,1.06,.85,1.58,1,-pi/2)
@@ -116,15 +119,15 @@ def build(b, lod, m, pieces):
         for x in (-1.78,-.58,.62):
             for dx in (-.145,.145):
                 box(x+dx-.014,x+dx+.014,-5.934,-5.872,4.69,5.38,'paint',TRIM)
-        box(-2.57,-.81,-9.46,-9.06,.384,.43,'stone','#adaba4')
-        for j in range(22):
-            x=-.32+.153*j
-            box(x-.025,x+.025,-8.97,-8.92,.58,1.38,'paint',TRIM)
-        box(-.51,3.28,-9.01,-8.84,1.36,1.45,'wood',TRIM)
+        # The white elevation shows an open porch and a ceiling fan.
+        house.tube((-.08,-7.61,2.65),(-.08,-7.61,2.91),.035,slot='metal',color=TRIM)
+        house.tube((-.08,-7.61,2.57),(-.08,-7.61,2.71),.134,slot='metal',color=TRIM)
+        for j in range(4):
+            blade = Mesh()
+            blade.box(.1,.73,-.068,.068,0,.022,'wood','#d6d3be')
+            house.add(blade,(-.08,-7.61,2.606),yaw=j*pi/2)
+        for x in (-4.65,-.55,3.22):
+            box(x-.174,x+.174,-9.044,-8.696,2.818,2.925,'wood',TRIM)
         for x in (-4.82,4.91):
             box(x-.052,x+.052,5.8,5.98,-1.55,2.93,'metal',TRIM)
-        for j in range(14):
-            x=-4.43+j*.13
-            box(x-.024,x+.024,-8.95,-8.9,.59,1.38,'paint',TRIM)
-        box(-4.71,-2.61,-8.99,-8.85,1.36,1.45,'wood',TRIM)
     m.add(house, yaw=1.75924)
