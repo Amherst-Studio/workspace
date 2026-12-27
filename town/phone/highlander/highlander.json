@@ -40,8 +40,8 @@
    }
   ]
  },
- "passengers": 4,
- "seatCount": 5,
+ "passengers": 6,
+ "seatCount": 7,
  "seats": [
   {
    "name": "driver",
@@ -212,6 +212,74 @@
     ]
    ],
    "side": "right"
+  },
+  {
+   "name": "third_left",
+   "point": [
+    -0.25,
+    -1.735,
+    0.745
+   ],
+   "facing": [
+    0,
+    1,
+    0
+   ],
+   "pose": "sit",
+   "recline": 15.0,
+   "eye": [
+    -0.25,
+    -1.715,
+    1.465
+   ],
+   "door": "door_rl",
+   "footPoints": [
+    [
+     -0.36,
+     -1.36,
+     0.5
+    ],
+    [
+     -0.14,
+     -1.36,
+     0.5
+    ]
+   ],
+   "side": "left"
+  },
+  {
+   "name": "third_right",
+   "point": [
+    0.25,
+    -1.735,
+    0.745
+   ],
+   "facing": [
+    0,
+    1,
+    0
+   ],
+   "pose": "sit",
+   "recline": 15.0,
+   "eye": [
+    0.25,
+    -1.715,
+    1.465
+   ],
+   "door": "door_rr",
+   "footPoints": [
+    [
+     0.14,
+     -1.36,
+     0.5
+    ],
+    [
+     0.36,
+     -1.36,
+     0.5
+    ]
+   ],
+   "side": "right"
   }
  ],
  "playerCamera": {
@@ -343,7 +411,7 @@
    "point": [
     0.549,
     2.063,
-    0.793
+    0.794
    ],
    "direction": [
     0,
@@ -359,7 +427,7 @@
    "point": [
     -0.549,
     2.063,
-    0.793
+    0.794
    ],
    "direction": [
     0,
@@ -373,9 +441,9 @@
    "side": "right",
    "part": "body",
    "point": [
-    0.784,
-    1.896,
-    0.83
+    0.785,
+    1.895,
+    0.828
    ],
    "direction": [
     0,
@@ -389,9 +457,9 @@
    "side": "left",
    "part": "body",
    "point": [
-    -0.784,
-    1.896,
-    0.83
+    -0.785,
+    1.895,
+    0.829
    ],
    "direction": [
     0,
@@ -405,8 +473,8 @@
    "side": "right",
    "part": "body",
    "point": [
-    0.837,
-    -2.117,
+    0.836,
+    -2.118,
     0.938
    ],
    "direction": [
@@ -421,9 +489,9 @@
    "side": "left",
    "part": "body",
    "point": [
-    -0.837,
+    -0.836,
     -2.118,
-    0.937
+    0.938
    ],
    "direction": [
     0,
@@ -438,8 +506,8 @@
    "part": "body",
    "point": [
     0.701,
-    2.069,
-    0.508
+    2.068,
+    0.507
    ],
    "direction": [
     0,
@@ -453,8 +521,8 @@
    "side": "left",
    "part": "body",
    "point": [
-    -0.701,
-    2.069,
+    -0.7,
+    2.068,
     0.507
    ],
    "direction": [
@@ -501,8 +569,8 @@
    "side": "right",
    "part": "body",
    "point": [
-    0.759,
-    -2.165,
+    0.754,
+    -2.167,
     0.815
    ],
    "direction": [
@@ -517,8 +585,8 @@
    "side": "middle",
    "part": "tailgate",
    "point": [
-    0.003,
-    -2.139,
+    -0.014,
+    -2.138,
     1.609
    ],
    "direction": [
@@ -533,8 +601,8 @@
    "side": "left",
    "part": "body",
    "point": [
-    -0.759,
-    -2.165,
+    -0.754,
+    -2.167,
     0.815
    ],
    "direction": [
@@ -549,9 +617,9 @@
    "side": "right",
    "part": "body",
    "point": [
-    0.714,
-    -2.221,
-    0.939
+    0.715,
+    -2.22,
+    0.938
    ],
    "direction": [
     0,
@@ -567,7 +635,7 @@
    "point": [
     -0.714,
     -2.221,
-    0.938
+    0.939
    ],
    "direction": [
     0,
@@ -824,7 +892,7 @@
  ],
  "name": "highlander",
  "file": "highlander.bin",
- "bytes": 3796816,
+ "bytes": 24760898,
  "vertexStride": 48,
  "vertexLayout": [
   [
@@ -1268,8 +1336,8 @@
    "name": "cargo_box",
    "pivot": [
     -0.14,
-    -1.72,
-    0.712
+    -2.13,
+    0.705
    ],
    "parent": null,
    "group": "interior",
@@ -1347,1243 +1415,1227 @@
  "lods": [
   {
    "vertexOffset": 16,
-   "vertexCount": 56207,
-   "indexOffset": 2697952,
-   "indexCount": 178449,
-   "triangles": 59483,
+   "vertexCount": 57072,
+   "indexOffset": 2739472,
+   "indexCount": 178452,
+   "triangles": 59484,
    "submeshes": [
     {
      "part": "body",
      "slot": "paint",
      "vertexStart": 0,
-     "vertexCount": 6818,
+     "vertexCount": 6628,
      "indexStart": 0,
-     "indexCount": 28005
+     "indexCount": 26937
     },
     {
      "part": "body",
      "slot": "plastic",
-     "vertexStart": 6818,
-     "vertexCount": 2229,
-     "indexStart": 28005,
-     "indexCount": 5208
+     "vertexStart": 6628,
+     "vertexCount": 2023,
+     "indexStart": 26937,
+     "indexCount": 4581
     },
     {
      "part": "body",
      "slot": "rubber",
-     "vertexStart": 9047,
-     "vertexCount": 485,
-     "indexStart": 33213,
-     "indexCount": 1308
+     "vertexStart": 8651,
+     "vertexCount": 449,
+     "indexStart": 31518,
+     "indexCount": 1212
     },
     {
      "part": "body",
      "slot": "chrome",
-     "vertexStart": 9532,
-     "vertexCount": 1848,
-     "indexStart": 34521,
-     "indexCount": 4737
+     "vertexStart": 9100,
+     "vertexCount": 1794,
+     "indexStart": 32730,
+     "indexCount": 4542
     },
     {
      "part": "body",
      "slot": "steel",
-     "vertexStart": 11380,
+     "vertexStart": 10894,
      "vertexCount": 182,
-     "indexStart": 39258,
+     "indexStart": 37272,
      "indexCount": 372
     },
     {
      "part": "body",
      "slot": "glass",
-     "vertexStart": 11562,
-     "vertexCount": 108,
-     "indexStart": 39630,
-     "indexCount": 468
+     "vertexStart": 11076,
+     "vertexCount": 92,
+     "indexStart": 37644,
+     "indexCount": 402
     },
     {
      "part": "body",
      "slot": "glass_dark",
-     "vertexStart": 11670,
+     "vertexStart": 11168,
      "vertexCount": 60,
-     "indexStart": 40098,
+     "indexStart": 38046,
      "indexCount": 168
     },
     {
      "part": "body",
      "slot": "glass_band",
-     "vertexStart": 11730,
-     "vertexCount": 40,
-     "indexStart": 40266,
-     "indexCount": 120
+     "vertexStart": 11228,
+     "vertexCount": 32,
+     "indexStart": 38214,
+     "indexCount": 90
     },
     {
      "part": "body",
      "slot": "lens",
-     "vertexStart": 11770,
-     "vertexCount": 362,
-     "indexStart": 40386,
-     "indexCount": 1533
+     "vertexStart": 11260,
+     "vertexCount": 356,
+     "indexStart": 38304,
+     "indexCount": 1509
     },
     {
      "part": "body",
      "slot": "lens_red",
-     "vertexStart": 12132,
-     "vertexCount": 250,
-     "indexStart": 41919,
-     "indexCount": 1266
+     "vertexStart": 11616,
+     "vertexCount": 236,
+     "indexStart": 39813,
+     "indexCount": 1212
     },
     {
      "part": "body",
      "slot": "lens_amber",
-     "vertexStart": 12382,
+     "vertexStart": 11852,
      "vertexCount": 12,
-     "indexStart": 43185,
+     "indexStart": 41025,
      "indexCount": 24
     },
     {
      "part": "body",
      "slot": "reflector",
-     "vertexStart": 12394,
-     "vertexCount": 1824,
-     "indexStart": 43209,
-     "indexCount": 5388
+     "vertexStart": 11864,
+     "vertexCount": 1629,
+     "indexStart": 41049,
+     "indexCount": 4845
     },
     {
      "part": "body",
      "slot": "satin",
-     "vertexStart": 14218,
+     "vertexStart": 13493,
      "vertexCount": 617,
-     "indexStart": 48597,
+     "indexStart": 45894,
      "indexCount": 1065
     },
     {
      "part": "body",
      "slot": "gloss",
-     "vertexStart": 14835,
-     "vertexCount": 58,
-     "indexStart": 49662,
-     "indexCount": 162
+     "vertexStart": 14110,
+     "vertexCount": 56,
+     "indexStart": 46959,
+     "indexCount": 156
     },
     {
      "part": "body",
      "slot": "plate",
-     "vertexStart": 14893,
-     "vertexCount": 272,
-     "indexStart": 49824,
-     "indexCount": 648
+     "vertexStart": 14166,
+     "vertexCount": 268,
+     "indexStart": 47115,
+     "indexCount": 636
     },
     {
      "part": "body",
      "slot": "under",
-     "vertexStart": 15165,
-     "vertexCount": 535,
-     "indexStart": 50472,
-     "indexCount": 1344
+     "vertexStart": 14434,
+     "vertexCount": 506,
+     "indexStart": 47751,
+     "indexCount": 1263
     },
     {
      "part": "body",
      "slot": "clear",
-     "vertexStart": 15700,
+     "vertexStart": 14940,
      "vertexCount": 96,
-     "indexStart": 51816,
+     "indexStart": 49014,
      "indexCount": 180
     },
     {
      "part": "body",
      "slot": "lamp_low",
-     "vertexStart": 15796,
+     "vertexStart": 15036,
      "vertexCount": 30,
-     "indexStart": 51996,
+     "indexStart": 49194,
      "indexCount": 126
     },
     {
      "part": "body",
      "slot": "lamp_high",
-     "vertexStart": 15826,
-     "vertexCount": 24,
-     "indexStart": 52122,
-     "indexCount": 90
-    },
-    {
-     "part": "body",
-     "slot": "lamp_fog",
-     "vertexStart": 15850,
+     "vertexStart": 15066,
      "vertexCount": 22,
-     "indexStart": 52212,
+     "indexStart": 49320,
      "indexCount": 78
     },
     {
      "part": "body",
+     "slot": "lamp_fog",
+     "vertexStart": 15088,
+     "vertexCount": 16,
+     "indexStart": 49398,
+     "indexCount": 54
+    },
+    {
+     "part": "body",
      "slot": "lamp_turn",
-     "vertexStart": 15872,
-     "vertexCount": 60,
-     "indexStart": 52290,
-     "indexCount": 204
+     "vertexStart": 15104,
+     "vertexCount": 56,
+     "indexStart": 49452,
+     "indexCount": 180
     },
     {
      "part": "body",
      "slot": "lamp_tail",
-     "vertexStart": 15932,
+     "vertexStart": 15160,
      "vertexCount": 30,
-     "indexStart": 52494,
+     "indexStart": 49632,
      "indexCount": 102
     },
     {
      "part": "body",
      "slot": "lamp_brake",
-     "vertexStart": 15962,
-     "vertexCount": 40,
-     "indexStart": 52596,
-     "indexCount": 138
+     "vertexStart": 15190,
+     "vertexCount": 36,
+     "indexStart": 49734,
+     "indexCount": 126
     },
     {
      "part": "body",
      "slot": "lamp_reverse",
-     "vertexStart": 16002,
-     "vertexCount": 24,
-     "indexStart": 52734,
-     "indexCount": 90
+     "vertexStart": 15226,
+     "vertexCount": 22,
+     "indexStart": 49860,
+     "indexCount": 78
     },
     {
      "part": "body",
      "slot": "frame",
-     "vertexStart": 16026,
-     "vertexCount": 942,
-     "indexStart": 52824,
-     "indexCount": 2577
+     "vertexStart": 15248,
+     "vertexCount": 903,
+     "indexStart": 49938,
+     "indexCount": 2433
     },
     {
      "part": "door_fr",
      "slot": "paint",
-     "vertexStart": 16968,
-     "vertexCount": 630,
-     "indexStart": 55401,
-     "indexCount": 2571
+     "vertexStart": 16151,
+     "vertexCount": 599,
+     "indexStart": 52371,
+     "indexCount": 2451
     },
     {
      "part": "door_fr",
      "slot": "plastic",
-     "vertexStart": 17598,
-     "vertexCount": 51,
-     "indexStart": 57972,
-     "indexCount": 147
+     "vertexStart": 16750,
+     "vertexCount": 43,
+     "indexStart": 54822,
+     "indexCount": 123
     },
     {
      "part": "door_fr",
      "slot": "mirror",
-     "vertexStart": 17649,
+     "vertexStart": 16793,
      "vertexCount": 8,
-     "indexStart": 58119,
+     "indexStart": 54945,
      "indexCount": 18
     },
     {
      "part": "door_fr",
      "slot": "frame",
-     "vertexStart": 17657,
-     "vertexCount": 352,
-     "indexStart": 58137,
-     "indexCount": 1434
+     "vertexStart": 16801,
+     "vertexCount": 346,
+     "indexStart": 54963,
+     "indexCount": 1401
     },
     {
      "part": "door_rr",
      "slot": "paint",
-     "vertexStart": 18009,
-     "vertexCount": 360,
-     "indexStart": 59571,
-     "indexCount": 1560
+     "vertexStart": 17147,
+     "vertexCount": 354,
+     "indexStart": 56364,
+     "indexCount": 1524
     },
     {
      "part": "door_rr",
      "slot": "glass_dark",
-     "vertexStart": 18369,
-     "vertexCount": 68,
-     "indexStart": 61131,
-     "indexCount": 192
+     "vertexStart": 17501,
+     "vertexCount": 62,
+     "indexStart": 57888,
+     "indexCount": 168
     },
     {
      "part": "door_rr",
      "slot": "frame",
-     "vertexStart": 18437,
-     "vertexCount": 526,
-     "indexStart": 61323,
-     "indexCount": 2094
+     "vertexStart": 17563,
+     "vertexCount": 518,
+     "indexStart": 58056,
+     "indexCount": 2070
     },
     {
      "part": "window_fr",
      "slot": "glass",
-     "vertexStart": 18963,
-     "vertexCount": 86,
-     "indexStart": 63417,
-     "indexCount": 264
+     "vertexStart": 18081,
+     "vertexCount": 84,
+     "indexStart": 60126,
+     "indexCount": 252
     },
     {
      "part": "door_fl",
      "slot": "paint",
-     "vertexStart": 19049,
-     "vertexCount": 602,
-     "indexStart": 63681,
-     "indexCount": 2418
+     "vertexStart": 18165,
+     "vertexCount": 572,
+     "indexStart": 60378,
+     "indexCount": 2304
     },
     {
      "part": "door_fl",
      "slot": "plastic",
-     "vertexStart": 19651,
-     "vertexCount": 51,
-     "indexStart": 66099,
-     "indexCount": 147
+     "vertexStart": 18737,
+     "vertexCount": 43,
+     "indexStart": 62682,
+     "indexCount": 123
     },
     {
      "part": "door_fl",
      "slot": "mirror",
-     "vertexStart": 19702,
+     "vertexStart": 18780,
      "vertexCount": 8,
-     "indexStart": 66246,
+     "indexStart": 62805,
      "indexCount": 18
     },
     {
      "part": "door_fl",
      "slot": "frame",
-     "vertexStart": 19710,
-     "vertexCount": 354,
-     "indexStart": 66264,
-     "indexCount": 1419
+     "vertexStart": 18788,
+     "vertexCount": 351,
+     "indexStart": 62823,
+     "indexCount": 1404
     },
     {
      "part": "door_rl",
      "slot": "paint",
-     "vertexStart": 20064,
-     "vertexCount": 360,
-     "indexStart": 67683,
-     "indexCount": 1560
+     "vertexStart": 19139,
+     "vertexCount": 354,
+     "indexStart": 64227,
+     "indexCount": 1524
     },
     {
      "part": "door_rl",
      "slot": "glass_dark",
-     "vertexStart": 20424,
-     "vertexCount": 68,
-     "indexStart": 69243,
-     "indexCount": 192
+     "vertexStart": 19493,
+     "vertexCount": 62,
+     "indexStart": 65751,
+     "indexCount": 168
     },
     {
      "part": "door_rl",
      "slot": "frame",
-     "vertexStart": 20492,
-     "vertexCount": 527,
-     "indexStart": 69435,
-     "indexCount": 2097
+     "vertexStart": 19555,
+     "vertexCount": 517,
+     "indexStart": 65919,
+     "indexCount": 2061
     },
     {
      "part": "window_fl",
      "slot": "glass",
-     "vertexStart": 21019,
-     "vertexCount": 86,
-     "indexStart": 71532,
-     "indexCount": 264
+     "vertexStart": 20072,
+     "vertexCount": 84,
+     "indexStart": 67980,
+     "indexCount": 252
     },
     {
      "part": "wheel_fr",
      "slot": "rubber",
-     "vertexStart": 21105,
+     "vertexStart": 20156,
      "vertexCount": 136,
-     "indexStart": 71796,
+     "indexStart": 68232,
      "indexCount": 204
     },
     {
      "part": "wheel_fr",
      "slot": "chrome",
-     "vertexStart": 21241,
-     "vertexCount": 42,
-     "indexStart": 72000,
-     "indexCount": 126
+     "vertexStart": 20292,
+     "vertexCount": 40,
+     "indexStart": 68436,
+     "indexCount": 120
     },
     {
      "part": "wheel_fr",
      "slot": "alloy",
-     "vertexStart": 21283,
-     "vertexCount": 731,
-     "indexStart": 72126,
-     "indexCount": 2229
+     "vertexStart": 20332,
+     "vertexCount": 689,
+     "indexStart": 68556,
+     "indexCount": 2103
     },
     {
      "part": "wheel_fr",
      "slot": "steel",
-     "vertexStart": 22014,
+     "vertexStart": 21021,
      "vertexCount": 230,
-     "indexStart": 74355,
+     "indexStart": 70659,
      "indexCount": 465
     },
     {
      "part": "wheel_fr",
      "slot": "tyre",
-     "vertexStart": 22244,
-     "vertexCount": 284,
-     "indexStart": 74820,
-     "indexCount": 1617
+     "vertexStart": 21251,
+     "vertexCount": 273,
+     "indexStart": 71124,
+     "indexCount": 1551
     },
     {
      "part": "wheel_fr",
      "slot": "under",
-     "vertexStart": 22528,
-     "vertexCount": 58,
-     "indexStart": 76437,
-     "indexCount": 168
+     "vertexStart": 21524,
+     "vertexCount": 55,
+     "indexStart": 72675,
+     "indexCount": 159
     },
     {
      "part": "wheel_fr_hub",
      "slot": "steel",
-     "vertexStart": 22586,
-     "vertexCount": 44,
-     "indexStart": 76605,
-     "indexCount": 96
+     "vertexStart": 21579,
+     "vertexCount": 40,
+     "indexStart": 72834,
+     "indexCount": 84
     },
     {
      "part": "wheel_fl",
      "slot": "rubber",
-     "vertexStart": 22630,
+     "vertexStart": 21619,
      "vertexCount": 136,
-     "indexStart": 76701,
+     "indexStart": 72918,
      "indexCount": 204
     },
     {
      "part": "wheel_fl",
      "slot": "chrome",
-     "vertexStart": 22766,
-     "vertexCount": 42,
-     "indexStart": 76905,
-     "indexCount": 126
+     "vertexStart": 21755,
+     "vertexCount": 40,
+     "indexStart": 73122,
+     "indexCount": 120
     },
     {
      "part": "wheel_fl",
      "slot": "alloy",
-     "vertexStart": 22808,
-     "vertexCount": 731,
-     "indexStart": 77031,
-     "indexCount": 2229
+     "vertexStart": 21795,
+     "vertexCount": 689,
+     "indexStart": 73242,
+     "indexCount": 2103
     },
     {
      "part": "wheel_fl",
      "slot": "steel",
-     "vertexStart": 23539,
+     "vertexStart": 22484,
      "vertexCount": 230,
-     "indexStart": 79260,
+     "indexStart": 75345,
      "indexCount": 465
     },
     {
      "part": "wheel_fl",
      "slot": "tyre",
-     "vertexStart": 23769,
-     "vertexCount": 278,
-     "indexStart": 79725,
-     "indexCount": 1590
+     "vertexStart": 22714,
+     "vertexCount": 267,
+     "indexStart": 75810,
+     "indexCount": 1524
     },
     {
      "part": "wheel_fl",
      "slot": "under",
-     "vertexStart": 24047,
-     "vertexCount": 61,
-     "indexStart": 81315,
-     "indexCount": 177
+     "vertexStart": 22981,
+     "vertexCount": 58,
+     "indexStart": 77334,
+     "indexCount": 168
     },
     {
      "part": "wheel_fl_hub",
      "slot": "steel",
-     "vertexStart": 24108,
-     "vertexCount": 44,
-     "indexStart": 81492,
-     "indexCount": 96
+     "vertexStart": 23039,
+     "vertexCount": 40,
+     "indexStart": 77502,
+     "indexCount": 84
     },
     {
      "part": "wheel_rr",
      "slot": "rubber",
-     "vertexStart": 24152,
+     "vertexStart": 23079,
      "vertexCount": 136,
-     "indexStart": 81588,
+     "indexStart": 77586,
      "indexCount": 204
     },
     {
      "part": "wheel_rr",
      "slot": "chrome",
-     "vertexStart": 24288,
-     "vertexCount": 43,
-     "indexStart": 81792,
-     "indexCount": 129
+     "vertexStart": 23215,
+     "vertexCount": 41,
+     "indexStart": 77790,
+     "indexCount": 123
     },
     {
      "part": "wheel_rr",
      "slot": "alloy",
-     "vertexStart": 24331,
-     "vertexCount": 731,
-     "indexStart": 81921,
-     "indexCount": 2229
+     "vertexStart": 23256,
+     "vertexCount": 689,
+     "indexStart": 77913,
+     "indexCount": 2103
     },
     {
      "part": "wheel_rr",
      "slot": "steel",
-     "vertexStart": 25062,
+     "vertexStart": 23945,
      "vertexCount": 230,
-     "indexStart": 84150,
+     "indexStart": 80016,
      "indexCount": 465
     },
     {
      "part": "wheel_rr",
      "slot": "tyre",
-     "vertexStart": 25292,
-     "vertexCount": 283,
-     "indexStart": 84615,
-     "indexCount": 1611
+     "vertexStart": 24175,
+     "vertexCount": 271,
+     "indexStart": 80481,
+     "indexCount": 1539
     },
     {
      "part": "wheel_rr",
      "slot": "under",
-     "vertexStart": 25575,
-     "vertexCount": 57,
-     "indexStart": 86226,
-     "indexCount": 165
+     "vertexStart": 24446,
+     "vertexCount": 55,
+     "indexStart": 82020,
+     "indexCount": 159
     },
     {
      "part": "wheel_rr_hub",
      "slot": "steel",
-     "vertexStart": 25632,
-     "vertexCount": 44,
-     "indexStart": 86391,
-     "indexCount": 96
+     "vertexStart": 24501,
+     "vertexCount": 40,
+     "indexStart": 82179,
+     "indexCount": 84
     },
     {
      "part": "wheel_rl",
      "slot": "rubber",
-     "vertexStart": 25676,
+     "vertexStart": 24541,
      "vertexCount": 136,
-     "indexStart": 86487,
+     "indexStart": 82263,
      "indexCount": 204
     },
     {
      "part": "wheel_rl",
      "slot": "chrome",
-     "vertexStart": 25812,
-     "vertexCount": 43,
-     "indexStart": 86691,
-     "indexCount": 129
+     "vertexStart": 24677,
+     "vertexCount": 41,
+     "indexStart": 82467,
+     "indexCount": 123
     },
     {
      "part": "wheel_rl",
      "slot": "alloy",
-     "vertexStart": 25855,
-     "vertexCount": 729,
-     "indexStart": 86820,
-     "indexCount": 2223
+     "vertexStart": 24718,
+     "vertexCount": 687,
+     "indexStart": 82590,
+     "indexCount": 2097
     },
     {
      "part": "wheel_rl",
      "slot": "steel",
-     "vertexStart": 26584,
+     "vertexStart": 25405,
      "vertexCount": 230,
-     "indexStart": 89043,
+     "indexStart": 84687,
      "indexCount": 465
     },
     {
      "part": "wheel_rl",
      "slot": "tyre",
-     "vertexStart": 26814,
-     "vertexCount": 283,
-     "indexStart": 89508,
-     "indexCount": 1614
+     "vertexStart": 25635,
+     "vertexCount": 270,
+     "indexStart": 85152,
+     "indexCount": 1536
     },
     {
      "part": "wheel_rl",
      "slot": "under",
-     "vertexStart": 27097,
-     "vertexCount": 58,
-     "indexStart": 91122,
-     "indexCount": 168
+     "vertexStart": 25905,
+     "vertexCount": 55,
+     "indexStart": 86688,
+     "indexCount": 159
     },
     {
      "part": "wheel_rl_hub",
      "slot": "steel",
-     "vertexStart": 27155,
-     "vertexCount": 44,
-     "indexStart": 91290,
-     "indexCount": 96
+     "vertexStart": 25960,
+     "vertexCount": 40,
+     "indexStart": 86847,
+     "indexCount": 84
     },
     {
      "part": "hood",
      "slot": "paint",
-     "vertexStart": 27199,
-     "vertexCount": 499,
-     "indexStart": 91386,
-     "indexCount": 2268
+     "vertexStart": 26000,
+     "vertexCount": 481,
+     "indexStart": 86931,
+     "indexCount": 2160
     },
     {
      "part": "tailgate",
      "slot": "paint",
-     "vertexStart": 27698,
-     "vertexCount": 735,
-     "indexStart": 93654,
-     "indexCount": 2946
+     "vertexStart": 26481,
+     "vertexCount": 716,
+     "indexStart": 89091,
+     "indexCount": 2871
     },
     {
      "part": "tailgate",
      "slot": "plastic",
-     "vertexStart": 28433,
-     "vertexCount": 104,
-     "indexStart": 96600,
-     "indexCount": 216
+     "vertexStart": 27197,
+     "vertexCount": 98,
+     "indexStart": 91962,
+     "indexCount": 204
     },
     {
      "part": "tailgate",
      "slot": "rubber",
-     "vertexStart": 28537,
-     "vertexCount": 43,
-     "indexStart": 96816,
-     "indexCount": 90
+     "vertexStart": 27295,
+     "vertexCount": 39,
+     "indexStart": 92166,
+     "indexCount": 78
     },
     {
      "part": "tailgate",
      "slot": "chrome",
-     "vertexStart": 28580,
-     "vertexCount": 148,
-     "indexStart": 96906,
-     "indexCount": 684
+     "vertexStart": 27334,
+     "vertexCount": 121,
+     "indexStart": 92244,
+     "indexCount": 537
     },
     {
      "part": "tailgate",
      "slot": "glass_dark",
-     "vertexStart": 28728,
-     "vertexCount": 94,
-     "indexStart": 97590,
-     "indexCount": 384
+     "vertexStart": 27455,
+     "vertexCount": 92,
+     "indexStart": 92781,
+     "indexCount": 372
     },
     {
      "part": "tailgate",
      "slot": "satin",
-     "vertexStart": 28822,
+     "vertexStart": 27547,
      "vertexCount": 930,
-     "indexStart": 97974,
+     "indexStart": 93153,
      "indexCount": 1614
     },
     {
      "part": "tailgate",
      "slot": "gloss",
-     "vertexStart": 29752,
-     "vertexCount": 67,
-     "indexStart": 99588,
-     "indexCount": 213
+     "vertexStart": 28477,
+     "vertexCount": 60,
+     "indexStart": 94767,
+     "indexCount": 192
     },
     {
      "part": "tailgate",
      "slot": "plate",
-     "vertexStart": 29819,
-     "vertexCount": 272,
-     "indexStart": 99801,
-     "indexCount": 648
+     "vertexStart": 28537,
+     "vertexCount": 266,
+     "indexStart": 94959,
+     "indexCount": 630
     },
     {
      "part": "tailgate",
      "slot": "lamp_brake",
-     "vertexStart": 30091,
-     "vertexCount": 8,
-     "indexStart": 100449,
-     "indexCount": 24
+     "vertexStart": 28803,
+     "vertexCount": 7,
+     "indexStart": 95589,
+     "indexCount": 18
     },
     {
      "part": "interior",
      "slot": "plastic",
-     "vertexStart": 30099,
-     "vertexCount": 6095,
-     "indexStart": 100473,
-     "indexCount": 15216
+     "vertexStart": 28810,
+     "vertexCount": 7428,
+     "indexStart": 95607,
+     "indexCount": 18561
     },
     {
      "part": "interior",
      "slot": "rubber",
-     "vertexStart": 36194,
-     "vertexCount": 1378,
-     "indexStart": 115689,
-     "indexCount": 3618
+     "vertexStart": 36238,
+     "vertexCount": 1444,
+     "indexStart": 114168,
+     "indexCount": 3801
     },
     {
      "part": "interior",
      "slot": "chrome",
-     "vertexStart": 37572,
-     "vertexCount": 892,
-     "indexStart": 119307,
-     "indexCount": 2142
+     "vertexStart": 37682,
+     "vertexCount": 1004,
+     "indexStart": 117969,
+     "indexCount": 2286
     },
     {
      "part": "interior",
      "slot": "steel",
-     "vertexStart": 38464,
-     "vertexCount": 239,
-     "indexStart": 121449,
-     "indexCount": 420
+     "vertexStart": 38686,
+     "vertexCount": 294,
+     "indexStart": 120255,
+     "indexCount": 576
     },
     {
      "part": "interior",
      "slot": "leather",
-     "vertexStart": 38703,
-     "vertexCount": 3135,
-     "indexStart": 121869,
-     "indexCount": 13686
+     "vertexStart": 38980,
+     "vertexCount": 4611,
+     "indexStart": 120831,
+     "indexCount": 17976
     },
     {
      "part": "interior",
      "slot": "fabric",
-     "vertexStart": 41838,
-     "vertexCount": 560,
-     "indexStart": 135555,
-     "indexCount": 1806
+     "vertexStart": 43591,
+     "vertexCount": 709,
+     "indexStart": 138807,
+     "indexCount": 1815
     },
     {
      "part": "interior",
      "slot": "soft",
-     "vertexStart": 42398,
-     "vertexCount": 599,
-     "indexStart": 137361,
-     "indexCount": 2031
+     "vertexStart": 44300,
+     "vertexCount": 587,
+     "indexStart": 140622,
+     "indexCount": 1968
     },
     {
      "part": "interior",
      "slot": "satin",
-     "vertexStart": 42997,
-     "vertexCount": 1287,
-     "indexStart": 139392,
-     "indexCount": 4335
+     "vertexStart": 44887,
+     "vertexCount": 1524,
+     "indexStart": 142590,
+     "indexCount": 4710
     },
     {
      "part": "interior",
      "slot": "wood",
-     "vertexStart": 44284,
-     "vertexCount": 193,
-     "indexStart": 143727,
-     "indexCount": 747
+     "vertexStart": 46411,
+     "vertexCount": 185,
+     "indexStart": 147300,
+     "indexCount": 723
     },
     {
      "part": "interior",
      "slot": "gloss",
-     "vertexStart": 44477,
-     "vertexCount": 1314,
-     "indexStart": 144474,
-     "indexCount": 3627
+     "vertexStart": 46596,
+     "vertexCount": 1279,
+     "indexStart": 148023,
+     "indexCount": 3561
     },
     {
      "part": "interior",
      "slot": "mirror",
-     "vertexStart": 45791,
+     "vertexStart": 47875,
      "vertexCount": 12,
-     "indexStart": 148101,
+     "indexStart": 151584,
      "indexCount": 30
     },
     {
      "part": "interior",
      "slot": "plate",
-     "vertexStart": 45803,
+     "vertexStart": 47887,
      "vertexCount": 4,
-     "indexStart": 148131,
+     "indexStart": 151614,
      "indexCount": 6
     },
     {
      "part": "interior",
      "slot": "glow_dials",
-     "vertexStart": 45807,
+     "vertexStart": 47891,
      "vertexCount": 828,
-     "indexStart": 148137,
+     "indexStart": 151620,
      "indexCount": 2166
     },
     {
      "part": "interior",
      "slot": "glow_radio",
-     "vertexStart": 46635,
+     "vertexStart": 48719,
      "vertexCount": 1112,
-     "indexStart": 150303,
+     "indexStart": 153786,
      "indexCount": 3042
     },
     {
      "part": "interior",
      "slot": "glow_compass",
-     "vertexStart": 47747,
+     "vertexStart": 49831,
      "vertexCount": 24,
-     "indexStart": 153345,
+     "indexStart": 156828,
      "indexCount": 66
     },
     {
      "part": "interior",
      "slot": "glow_shift",
-     "vertexStart": 47771,
+     "vertexStart": 49855,
      "vertexCount": 200,
-     "indexStart": 153411,
+     "indexStart": 156894,
      "indexCount": 540
     },
     {
      "part": "interior",
      "slot": "glow_dome",
-     "vertexStart": 47971,
+     "vertexStart": 50055,
      "vertexCount": 288,
-     "indexStart": 153951,
+     "indexStart": 157434,
      "indexCount": 816
     },
     {
      "part": "interior",
      "slot": "frame",
-     "vertexStart": 48259,
-     "vertexCount": 224,
-     "indexStart": 154767,
-     "indexCount": 558
+     "vertexStart": 50343,
+     "vertexCount": 209,
+     "indexStart": 158250,
+     "indexCount": 519
     },
     {
      "part": "steering",
      "slot": "plastic",
-     "vertexStart": 48483,
-     "vertexCount": 200,
-     "indexStart": 155325,
-     "indexCount": 408
+     "vertexStart": 50552,
+     "vertexCount": 192,
+     "indexStart": 158769,
+     "indexCount": 384
     },
     {
      "part": "steering",
      "slot": "chrome",
-     "vertexStart": 48683,
-     "vertexCount": 129,
-     "indexStart": 155733,
-     "indexCount": 582
+     "vertexStart": 50744,
+     "vertexCount": 123,
+     "indexStart": 159153,
+     "indexCount": 546
     },
     {
      "part": "steering",
      "slot": "leather",
-     "vertexStart": 48812,
-     "vertexCount": 360,
-     "indexStart": 156315,
-     "indexCount": 2160
+     "vertexStart": 50867,
+     "vertexCount": 326,
+     "indexStart": 159699,
+     "indexCount": 1956
     },
     {
      "part": "steering",
      "slot": "soft",
-     "vertexStart": 49172,
-     "vertexCount": 642,
-     "indexStart": 158475,
-     "indexCount": 1926
+     "vertexStart": 51193,
+     "vertexCount": 638,
+     "indexStart": 161655,
+     "indexCount": 1914
     },
     {
      "part": "steering",
      "slot": "satin",
-     "vertexStart": 49814,
+     "vertexStart": 51831,
      "vertexCount": 241,
-     "indexStart": 160401,
+     "indexStart": 163569,
      "indexCount": 639
     },
     {
      "part": "gear",
      "slot": "chrome",
-     "vertexStart": 50055,
+     "vertexStart": 52072,
      "vertexCount": 73,
-     "indexStart": 161040,
+     "indexStart": 164208,
      "indexCount": 132
     },
     {
      "part": "gear",
      "slot": "steel",
-     "vertexStart": 50128,
+     "vertexStart": 52145,
      "vertexCount": 16,
-     "indexStart": 161172,
+     "indexStart": 164340,
      "indexCount": 36
     },
     {
      "part": "gear",
      "slot": "leather",
-     "vertexStart": 50144,
-     "vertexCount": 82,
-     "indexStart": 161208,
-     "indexCount": 432
+     "vertexStart": 52161,
+     "vertexCount": 80,
+     "indexStart": 164376,
+     "indexCount": 420
     },
     {
      "part": "gear",
      "slot": "soft",
-     "vertexStart": 50226,
+     "vertexStart": 52241,
      "vertexCount": 40,
-     "indexStart": 161640,
+     "indexStart": 164796,
      "indexCount": 84
     },
     {
      "part": "door_fr_in",
      "slot": "paint",
-     "vertexStart": 50266,
+     "vertexStart": 52281,
      "vertexCount": 124,
-     "indexStart": 161724,
+     "indexStart": 164880,
      "indexCount": 321
     },
     {
      "part": "door_fr_in",
      "slot": "plastic",
-     "vertexStart": 50390,
-     "vertexCount": 526,
-     "indexStart": 162045,
-     "indexCount": 1293
+     "vertexStart": 52405,
+     "vertexCount": 442,
+     "indexStart": 165201,
+     "indexCount": 1089
     },
     {
      "part": "door_fr_in",
      "slot": "rubber",
-     "vertexStart": 50916,
-     "vertexCount": 58,
-     "indexStart": 163338,
-     "indexCount": 174
+     "vertexStart": 52847,
+     "vertexCount": 53,
+     "indexStart": 166290,
+     "indexCount": 159
     },
     {
      "part": "door_fr_in",
      "slot": "chrome",
-     "vertexStart": 50974,
-     "vertexCount": 56,
-     "indexStart": 163512,
-     "indexCount": 228
+     "vertexStart": 52900,
+     "vertexCount": 45,
+     "indexStart": 166449,
+     "indexCount": 186
     },
     {
      "part": "door_fr_in",
      "slot": "leather",
-     "vertexStart": 51030,
-     "vertexCount": 70,
-     "indexStart": 163740,
-     "indexCount": 210
+     "vertexStart": 52945,
+     "vertexCount": 68,
+     "indexStart": 166635,
+     "indexCount": 201
     },
     {
      "part": "door_fr_in",
      "slot": "soft",
-     "vertexStart": 51100,
-     "vertexCount": 18,
-     "indexStart": 163950,
-     "indexCount": 60
-    },
-    {
-     "part": "door_fr_in",
-     "slot": "wood",
-     "vertexStart": 51118,
-     "vertexCount": 46,
-     "indexStart": 164010,
-     "indexCount": 102
-    },
-    {
-     "part": "door_fr_in",
-     "slot": "frame",
-     "vertexStart": 51164,
-     "vertexCount": 97,
-     "indexStart": 164112,
-     "indexCount": 312
-    },
-    {
-     "part": "door_fl_in",
-     "slot": "paint",
-     "vertexStart": 51261,
-     "vertexCount": 124,
-     "indexStart": 164424,
-     "indexCount": 321
-    },
-    {
-     "part": "door_fl_in",
-     "slot": "plastic",
-     "vertexStart": 51385,
-     "vertexCount": 567,
-     "indexStart": 164745,
-     "indexCount": 1359
-    },
-    {
-     "part": "door_fl_in",
-     "slot": "rubber",
-     "vertexStart": 51952,
-     "vertexCount": 58,
-     "indexStart": 166104,
-     "indexCount": 174
-    },
-    {
-     "part": "door_fl_in",
-     "slot": "chrome",
-     "vertexStart": 52010,
-     "vertexCount": 56,
-     "indexStart": 166278,
-     "indexCount": 228
-    },
-    {
-     "part": "door_fl_in",
-     "slot": "leather",
-     "vertexStart": 52066,
-     "vertexCount": 70,
-     "indexStart": 166506,
-     "indexCount": 210
-    },
-    {
-     "part": "door_fl_in",
-     "slot": "soft",
-     "vertexStart": 52136,
-     "vertexCount": 18,
-     "indexStart": 166716,
-     "indexCount": 60
-    },
-    {
-     "part": "door_fl_in",
-     "slot": "wood",
-     "vertexStart": 52154,
-     "vertexCount": 46,
-     "indexStart": 166776,
-     "indexCount": 102
-    },
-    {
-     "part": "door_fl_in",
-     "slot": "frame",
-     "vertexStart": 52200,
-     "vertexCount": 97,
-     "indexStart": 166878,
-     "indexCount": 312
-    },
-    {
-     "part": "door_rr_in",
-     "slot": "paint",
-     "vertexStart": 52297,
-     "vertexCount": 129,
-     "indexStart": 167190,
-     "indexCount": 345
-    },
-    {
-     "part": "door_rr_in",
-     "slot": "plastic",
-     "vertexStart": 52426,
-     "vertexCount": 417,
-     "indexStart": 167535,
-     "indexCount": 1155
-    },
-    {
-     "part": "door_rr_in",
-     "slot": "rubber",
-     "vertexStart": 52843,
-     "vertexCount": 98,
-     "indexStart": 168690,
-     "indexCount": 261
-    },
-    {
-     "part": "door_rr_in",
-     "slot": "chrome",
-     "vertexStart": 52941,
-     "vertexCount": 56,
-     "indexStart": 168951,
-     "indexCount": 228
-    },
-    {
-     "part": "door_rr_in",
-     "slot": "leather",
-     "vertexStart": 52997,
-     "vertexCount": 72,
-     "indexStart": 169179,
-     "indexCount": 207
-    },
-    {
-     "part": "door_rr_in",
-     "slot": "soft",
-     "vertexStart": 53069,
+     "vertexStart": 53013,
      "vertexCount": 17,
-     "indexStart": 169386,
-     "indexCount": 60
+     "indexStart": 166836,
+     "indexCount": 57
     },
     {
-     "part": "door_rr_in",
+     "part": "door_fr_in",
      "slot": "wood",
-     "vertexStart": 53086,
+     "vertexStart": 53030,
      "vertexCount": 44,
-     "indexStart": 169446,
+     "indexStart": 166893,
      "indexCount": 90
     },
     {
-     "part": "door_rr_in",
+     "part": "door_fr_in",
      "slot": "frame",
-     "vertexStart": 53130,
-     "vertexCount": 115,
-     "indexStart": 169536,
-     "indexCount": 363
+     "vertexStart": 53074,
+     "vertexCount": 97,
+     "indexStart": 166983,
+     "indexCount": 312
     },
     {
-     "part": "door_rl_in",
+     "part": "door_fl_in",
      "slot": "paint",
-     "vertexStart": 53245,
-     "vertexCount": 129,
-     "indexStart": 169899,
-     "indexCount": 345
+     "vertexStart": 53171,
+     "vertexCount": 124,
+     "indexStart": 167295,
+     "indexCount": 321
     },
     {
-     "part": "door_rl_in",
+     "part": "door_fl_in",
      "slot": "plastic",
-     "vertexStart": 53374,
-     "vertexCount": 417,
-     "indexStart": 170244,
+     "vertexStart": 53295,
+     "vertexCount": 484,
+     "indexStart": 167616,
      "indexCount": 1155
     },
     {
-     "part": "door_rl_in",
+     "part": "door_fl_in",
      "slot": "rubber",
-     "vertexStart": 53791,
-     "vertexCount": 98,
-     "indexStart": 171399,
-     "indexCount": 261
+     "vertexStart": 53779,
+     "vertexCount": 53,
+     "indexStart": 168771,
+     "indexCount": 159
     },
     {
-     "part": "door_rl_in",
+     "part": "door_fl_in",
      "slot": "chrome",
-     "vertexStart": 53889,
-     "vertexCount": 56,
-     "indexStart": 171660,
-     "indexCount": 228
+     "vertexStart": 53832,
+     "vertexCount": 45,
+     "indexStart": 168930,
+     "indexCount": 186
     },
     {
-     "part": "door_rl_in",
+     "part": "door_fl_in",
      "slot": "leather",
+     "vertexStart": 53877,
+     "vertexCount": 68,
+     "indexStart": 169116,
+     "indexCount": 201
+    },
+    {
+     "part": "door_fl_in",
+     "slot": "soft",
      "vertexStart": 53945,
-     "vertexCount": 72,
-     "indexStart": 171888,
-     "indexCount": 207
+     "vertexCount": 17,
+     "indexStart": 169317,
+     "indexCount": 57
+    },
+    {
+     "part": "door_fl_in",
+     "slot": "wood",
+     "vertexStart": 53962,
+     "vertexCount": 44,
+     "indexStart": 169374,
+     "indexCount": 90
+    },
+    {
+     "part": "door_fl_in",
+     "slot": "frame",
+     "vertexStart": 54006,
+     "vertexCount": 97,
+     "indexStart": 169464,
+     "indexCount": 312
+    },
+    {
+     "part": "door_rr_in",
+     "slot": "paint",
+     "vertexStart": 54103,
+     "vertexCount": 129,
+     "indexStart": 169776,
+     "indexCount": 345
+    },
+    {
+     "part": "door_rr_in",
+     "slot": "plastic",
+     "vertexStart": 54232,
+     "vertexCount": 331,
+     "indexStart": 170121,
+     "indexCount": 942
+    },
+    {
+     "part": "door_rr_in",
+     "slot": "rubber",
+     "vertexStart": 54563,
+     "vertexCount": 91,
+     "indexStart": 171063,
+     "indexCount": 240
+    },
+    {
+     "part": "door_rr_in",
+     "slot": "chrome",
+     "vertexStart": 54654,
+     "vertexCount": 45,
+     "indexStart": 171303,
+     "indexCount": 186
+    },
+    {
+     "part": "door_rr_in",
+     "slot": "leather",
+     "vertexStart": 54699,
+     "vertexCount": 71,
+     "indexStart": 171489,
+     "indexCount": 204
+    },
+    {
+     "part": "door_rr_in",
+     "slot": "soft",
+     "vertexStart": 54770,
+     "vertexCount": 17,
+     "indexStart": 171693,
+     "indexCount": 60
+    },
+    {
+     "part": "door_rr_in",
+     "slot": "wood",
+     "vertexStart": 54787,
+     "vertexCount": 44,
+     "indexStart": 171753,
+     "indexCount": 90
+    },
+    {
+     "part": "door_rr_in",
+     "slot": "frame",
+     "vertexStart": 54831,
+     "vertexCount": 114,
+     "indexStart": 171843,
+     "indexCount": 360
+    },
+    {
+     "part": "door_rl_in",
+     "slot": "paint",
+     "vertexStart": 54945,
+     "vertexCount": 129,
+     "indexStart": 172203,
+     "indexCount": 345
+    },
+    {
+     "part": "door_rl_in",
+     "slot": "plastic",
+     "vertexStart": 55074,
+     "vertexCount": 329,
+     "indexStart": 172548,
+     "indexCount": 936
+    },
+    {
+     "part": "door_rl_in",
+     "slot": "rubber",
+     "vertexStart": 55403,
+     "vertexCount": 91,
+     "indexStart": 173484,
+     "indexCount": 240
+    },
+    {
+     "part": "door_rl_in",
+     "slot": "chrome",
+     "vertexStart": 55494,
+     "vertexCount": 45,
+     "indexStart": 173724,
+     "indexCount": 186
+    },
+    {
+     "part": "door_rl_in",
+     "slot": "leather",
+     "vertexStart": 55539,
+     "vertexCount": 71,
+     "indexStart": 173910,
+     "indexCount": 204
     },
     {
      "part": "door_rl_in",
      "slot": "soft",
-     "vertexStart": 54017,
+     "vertexStart": 55610,
      "vertexCount": 17,
-     "indexStart": 172095,
+     "indexStart": 174114,
      "indexCount": 60
     },
     {
      "part": "door_rl_in",
      "slot": "wood",
-     "vertexStart": 54034,
+     "vertexStart": 55627,
      "vertexCount": 44,
-     "indexStart": 172155,
+     "indexStart": 174174,
      "indexCount": 90
     },
     {
      "part": "door_rl_in",
      "slot": "frame",
-     "vertexStart": 54078,
-     "vertexCount": 115,
-     "indexStart": 172245,
-     "indexCount": 363
+     "vertexStart": 55671,
+     "vertexCount": 114,
+     "indexStart": 174264,
+     "indexCount": 360
     },
     {
      "part": "tailgate_in",
      "slot": "paint",
-     "vertexStart": 54193,
-     "vertexCount": 164,
-     "indexStart": 172608,
-     "indexCount": 504
+     "vertexStart": 55785,
+     "vertexCount": 162,
+     "indexStart": 174624,
+     "indexCount": 498
     },
     {
      "part": "tailgate_in",
      "slot": "plastic",
-     "vertexStart": 54357,
-     "vertexCount": 448,
-     "indexStart": 173112,
-     "indexCount": 1419
+     "vertexStart": 55947,
+     "vertexCount": 433,
+     "indexStart": 175122,
+     "indexCount": 1368
     },
     {
      "part": "tailgate_in",
      "slot": "steel",
-     "vertexStart": 54805,
+     "vertexStart": 56380,
      "vertexCount": 14,
-     "indexStart": 174531,
+     "indexStart": 176490,
      "indexCount": 42
     },
     {
      "part": "sunroof_glass",
      "slot": "rubber",
-     "vertexStart": 54819,
+     "vertexStart": 56394,
      "vertexCount": 70,
-     "indexStart": 174573,
+     "indexStart": 176532,
      "indexCount": 216
     },
     {
      "part": "sunroof_glass",
      "slot": "glass_dark",
-     "vertexStart": 54889,
-     "vertexCount": 46,
-     "indexStart": 174789,
-     "indexCount": 138
+     "vertexStart": 56464,
+     "vertexCount": 44,
+     "indexStart": 176748,
+     "indexCount": 132
     },
     {
      "part": "sunroof_shade",
      "slot": "plastic",
-     "vertexStart": 54935,
-     "vertexCount": 152,
-     "indexStart": 174927,
-     "indexCount": 528
+     "vertexStart": 56508,
+     "vertexCount": 140,
+     "indexStart": 176880,
+     "indexCount": 504
     },
     {
      "part": "sunroof_shade",
      "slot": "fabric",
-     "vertexStart": 55087,
-     "vertexCount": 46,
-     "indexStart": 175455,
-     "indexCount": 138
-    },
-    {
-     "part": "cargo_box",
-     "slot": "plastic",
-     "vertexStart": 55133,
-     "vertexCount": 90,
-     "indexStart": 175593,
-     "indexCount": 210
+     "vertexStart": 56648,
+     "vertexCount": 44,
+     "indexStart": 177384,
+     "indexCount": 132
     },
     {
      "part": "cargo_box",
      "slot": "fabric",
-     "vertexStart": 55223,
-     "vertexCount": 740,
-     "indexStart": 175803,
-     "indexCount": 1968
+     "vertexStart": 56692,
+     "vertexCount": 248,
+     "indexStart": 177516,
+     "indexCount": 600
     },
     {
      "part": "cargo_box",
      "slot": "clear",
-     "vertexStart": 55963,
-     "vertexCount": 120,
-     "indexStart": 177771,
-     "indexCount": 354
-    },
-    {
-     "part": "cargo_box",
-     "slot": "frame",
-     "vertexStart": 56083,
-     "vertexCount": 52,
-     "indexStart": 178125,
-     "indexCount": 156
+     "vertexStart": 56940,
+     "vertexCount": 60,
+     "indexStart": 178116,
+     "indexCount": 168
     },
     {
      "part": "strut_r",
      "slot": "plastic",
-     "vertexStart": 56135,
+     "vertexStart": 57000,
      "vertexCount": 20,
-     "indexStart": 178281,
+     "indexStart": 178284,
      "indexCount": 48
     },
     {
      "part": "strut_r_rod",
      "slot": "steel",
-     "vertexStart": 56155,
+     "vertexStart": 57020,
      "vertexCount": 16,
-     "indexStart": 178329,
+     "indexStart": 178332,
      "indexCount": 36
     },
     {
      "part": "strut_l",
      "slot": "plastic",
-     "vertexStart": 56171,
+     "vertexStart": 57036,
      "vertexCount": 20,
-     "indexStart": 178365,
+     "indexStart": 178368,
      "indexCount": 48
     },
     {
      "part": "strut_l_rod",
      "slot": "steel",
-     "vertexStart": 56191,
+     "vertexStart": 57056,
      "vertexCount": 16,
-     "indexStart": 178413,
+     "indexStart": 178416,
      "indexCount": 36
     }
    ]
   },
   {
-   "vertexOffset": 3411748,
-   "vertexCount": 5654,
-   "indexOffset": 3683140,
-   "indexCount": 17697,
-   "triangles": 5899,
+   "vertexOffset": 3453280,
+   "vertexCount": 5892,
+   "indexOffset": 3736096,
+   "indexCount": 17700,
+   "triangles": 5900,
    "submeshes": [
     {
      "part": "body",
@@ -2829,288 +2881,296 @@
      "part": "window_fl",
      "slot": "glass",
      "vertexStart": 3619,
-     "vertexCount": 13,
+     "vertexCount": 14,
      "indexStart": 11625,
-     "indexCount": 39
+     "indexCount": 42
     },
     {
      "part": "wheel_fr",
      "slot": "rubber",
-     "vertexStart": 3632,
+     "vertexStart": 3633,
      "vertexCount": 24,
-     "indexStart": 11664,
+     "indexStart": 11667,
      "indexCount": 72
     },
     {
      "part": "wheel_fr",
      "slot": "alloy",
-     "vertexStart": 3656,
+     "vertexStart": 3657,
      "vertexCount": 78,
-     "indexStart": 11736,
+     "indexStart": 11739,
      "indexCount": 258
     },
     {
      "part": "wheel_fr",
      "slot": "tyre",
-     "vertexStart": 3734,
-     "vertexCount": 103,
-     "indexStart": 11994,
-     "indexCount": 330
+     "vertexStart": 3735,
+     "vertexCount": 105,
+     "indexStart": 11997,
+     "indexCount": 342
     },
     {
      "part": "wheel_fr",
      "slot": "under",
-     "vertexStart": 3837,
+     "vertexStart": 3840,
      "vertexCount": 22,
-     "indexStart": 12324,
+     "indexStart": 12339,
      "indexCount": 66
     },
     {
      "part": "wheel_fl",
      "slot": "rubber",
-     "vertexStart": 3859,
+     "vertexStart": 3862,
      "vertexCount": 24,
-     "indexStart": 12390,
+     "indexStart": 12405,
      "indexCount": 72
     },
     {
      "part": "wheel_fl",
      "slot": "alloy",
-     "vertexStart": 3883,
+     "vertexStart": 3886,
      "vertexCount": 78,
-     "indexStart": 12462,
+     "indexStart": 12477,
      "indexCount": 258
     },
     {
      "part": "wheel_fl",
      "slot": "tyre",
-     "vertexStart": 3961,
-     "vertexCount": 102,
-     "indexStart": 12720,
-     "indexCount": 324
+     "vertexStart": 3964,
+     "vertexCount": 106,
+     "indexStart": 12735,
+     "indexCount": 348
     },
     {
      "part": "wheel_fl",
      "slot": "under",
-     "vertexStart": 4063,
+     "vertexStart": 4070,
      "vertexCount": 23,
-     "indexStart": 13044,
+     "indexStart": 13083,
      "indexCount": 69
     },
     {
      "part": "wheel_rr",
      "slot": "rubber",
-     "vertexStart": 4086,
+     "vertexStart": 4093,
      "vertexCount": 24,
-     "indexStart": 13113,
+     "indexStart": 13152,
      "indexCount": 72
     },
     {
      "part": "wheel_rr",
      "slot": "alloy",
-     "vertexStart": 4110,
+     "vertexStart": 4117,
      "vertexCount": 78,
-     "indexStart": 13185,
+     "indexStart": 13224,
      "indexCount": 258
     },
     {
      "part": "wheel_rr",
      "slot": "tyre",
-     "vertexStart": 4188,
+     "vertexStart": 4195,
      "vertexCount": 104,
-     "indexStart": 13443,
+     "indexStart": 13482,
      "indexCount": 336
     },
     {
      "part": "wheel_rr",
      "slot": "under",
-     "vertexStart": 4292,
+     "vertexStart": 4299,
      "vertexCount": 23,
-     "indexStart": 13779,
+     "indexStart": 13818,
      "indexCount": 69
     },
     {
      "part": "wheel_rl",
      "slot": "rubber",
-     "vertexStart": 4315,
+     "vertexStart": 4322,
      "vertexCount": 24,
-     "indexStart": 13848,
+     "indexStart": 13887,
      "indexCount": 72
     },
     {
      "part": "wheel_rl",
      "slot": "alloy",
-     "vertexStart": 4339,
+     "vertexStart": 4346,
      "vertexCount": 78,
-     "indexStart": 13920,
+     "indexStart": 13959,
      "indexCount": 258
     },
     {
      "part": "wheel_rl",
      "slot": "tyre",
-     "vertexStart": 4417,
+     "vertexStart": 4424,
      "vertexCount": 104,
-     "indexStart": 14178,
+     "indexStart": 14217,
      "indexCount": 336
     },
     {
      "part": "wheel_rl",
      "slot": "under",
-     "vertexStart": 4521,
+     "vertexStart": 4528,
      "vertexCount": 23,
-     "indexStart": 14514,
+     "indexStart": 14553,
      "indexCount": 69
     },
     {
      "part": "hood",
      "slot": "paint",
-     "vertexStart": 4544,
+     "vertexStart": 4551,
      "vertexCount": 66,
-     "indexStart": 14583,
+     "indexStart": 14622,
      "indexCount": 294
     },
     {
      "part": "hood",
      "slot": "frame",
-     "vertexStart": 4610,
+     "vertexStart": 4617,
      "vertexCount": 26,
-     "indexStart": 14877,
+     "indexStart": 14916,
      "indexCount": 72
     },
     {
      "part": "tailgate",
      "slot": "paint",
-     "vertexStart": 4636,
+     "vertexStart": 4643,
      "vertexCount": 171,
-     "indexStart": 14949,
+     "indexStart": 14988,
      "indexCount": 534
     },
     {
      "part": "tailgate",
      "slot": "glass_dark",
-     "vertexStart": 4807,
+     "vertexStart": 4814,
      "vertexCount": 28,
-     "indexStart": 15483,
+     "indexStart": 15522,
      "indexCount": 105
     },
     {
      "part": "tailgate",
      "slot": "gloss",
-     "vertexStart": 4835,
+     "vertexStart": 4842,
      "vertexCount": 53,
-     "indexStart": 15588,
+     "indexStart": 15627,
      "indexCount": 171
     },
     {
      "part": "tailgate",
      "slot": "plate",
-     "vertexStart": 4888,
+     "vertexStart": 4895,
      "vertexCount": 51,
-     "indexStart": 15759,
+     "indexStart": 15798,
      "indexCount": 84
     },
     {
      "part": "tailgate",
      "slot": "lamp_brake",
-     "vertexStart": 4939,
+     "vertexStart": 4946,
      "vertexCount": 4,
-     "indexStart": 15843,
+     "indexStart": 15882,
      "indexCount": 6
     },
     {
      "part": "interior",
+     "slot": "plastic",
+     "vertexStart": 4950,
+     "vertexCount": 264,
+     "indexStart": 15888,
+     "indexCount": 396
+    },
+    {
+     "part": "interior",
      "slot": "leather",
-     "vertexStart": 4943,
-     "vertexCount": 401,
-     "indexStart": 15849,
-     "indexCount": 984
+     "vertexStart": 5214,
+     "vertexCount": 360,
+     "indexStart": 16284,
+     "indexCount": 540
     },
     {
      "part": "interior",
      "slot": "fabric",
-     "vertexStart": 5344,
-     "vertexCount": 8,
-     "indexStart": 16833,
-     "indexCount": 18
+     "vertexStart": 5574,
+     "vertexCount": 16,
+     "indexStart": 16824,
+     "indexCount": 30
     },
     {
      "part": "interior",
      "slot": "soft",
-     "vertexStart": 5352,
+     "vertexStart": 5590,
      "vertexCount": 20,
-     "indexStart": 16851,
+     "indexStart": 16854,
      "indexCount": 51
     },
     {
      "part": "interior",
      "slot": "satin",
-     "vertexStart": 5372,
+     "vertexStart": 5610,
      "vertexCount": 17,
-     "indexStart": 16902,
+     "indexStart": 16905,
      "indexCount": 48
     },
     {
      "part": "interior",
      "slot": "frame",
-     "vertexStart": 5389,
+     "vertexStart": 5627,
      "vertexCount": 96,
-     "indexStart": 16950,
+     "indexStart": 16953,
      "indexCount": 294
     },
     {
      "part": "steering",
      "slot": "leather",
-     "vertexStart": 5485,
+     "vertexStart": 5723,
      "vertexCount": 110,
-     "indexStart": 17244,
+     "indexStart": 17247,
      "indexCount": 300
     },
     {
      "part": "door_fr_in",
      "slot": "frame",
-     "vertexStart": 5595,
+     "vertexStart": 5833,
      "vertexCount": 6,
-     "indexStart": 17544,
+     "indexStart": 17547,
      "indexCount": 12
     },
     {
      "part": "door_fl_in",
      "slot": "frame",
-     "vertexStart": 5601,
+     "vertexStart": 5839,
      "vertexCount": 6,
-     "indexStart": 17556,
+     "indexStart": 17559,
      "indexCount": 12
     },
     {
      "part": "door_rr_in",
      "slot": "frame",
-     "vertexStart": 5607,
+     "vertexStart": 5845,
      "vertexCount": 8,
-     "indexStart": 17568,
+     "indexStart": 17571,
      "indexCount": 18
     },
     {
      "part": "door_rl_in",
      "slot": "frame",
-     "vertexStart": 5615,
+     "vertexStart": 5853,
      "vertexCount": 8,
-     "indexStart": 17586,
+     "indexStart": 17589,
      "indexCount": 18
     },
     {
      "part": "tailgate_in",
      "slot": "frame",
-     "vertexStart": 5623,
+     "vertexStart": 5861,
      "vertexCount": 31,
-     "indexStart": 17604,
+     "indexStart": 17607,
      "indexCount": 93
     }
    ]
   },
   {
-   "vertexOffset": 3753928,
+   "vertexOffset": 3806896,
    "vertexCount": 721,
-   "indexOffset": 3788536,
+   "indexOffset": 3841504,
    "indexCount": 2070,
    "triangles": 690,
    "submeshes": [
@@ -3252,5 +3312,6 @@
     }
    ]
   }
- ]
+ ],
+ "trimOffset": 3849784
 }
