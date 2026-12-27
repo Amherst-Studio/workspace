@@ -10,6 +10,7 @@ tex/scale.json and tex/<slot>_detail.png.  Writes, under the Unity Assets folder
 --sample: pack only the ids listed in the file (one per line).
 A building whose outer ring comes onto a mapped road (StreamingAssets/Amherst/routes.bin: within 1.5 m of any
 centreline, or 0.8 of the half width of a public street) is left out, so the old world stays there.
+The former footprint on the western South Amherst roundabout also stays out of the generated shells.
 
 Axes.  geo (x east, y north, z up) -> Unity (x, z, y); game map is (x east, south) with south = -Unity z.
 Triangle winding is reversed (a,b,c -> a,c,b).  All numbers little endian.  "raw deflate" = zlib wbits -15.
@@ -27,6 +28,10 @@ u32 dirPacked, u32 dirRaw, raw deflate of:
                   u8 nanchor, nanchor x (f32 x, f32 south) }       game buildings it replaces
     ncell x { i16 cx, i16 csouth, u32 first building, u16 count,
               u32 nearOffset, u32 nearPacked, u32 nearRaw, u32 farOffset, u32 farPacked, u32 farRaw }
+    optional COL1 section after the last cell, only for models with separate ground outlines:
+        ASCII 'COL1', u32 building count
+        each u32 directory index, u8 part count, then each u8 low, u16 n, n x (f32 east, f32 south)
+        Coordinates are absolute map metres. The original ring still controls terrain and replacement.
 (buildings are stored in cell order; offsets count from the start of the file)
 then the blobs.
 
@@ -90,6 +95,104 @@ LANDMARKS = os.environ.get('LANDMARKS', f'{G}/out/landmarks')
 MODELS = {f[:-4] for f in os.listdir(LANDMARKS) if f.endswith('.npz')} if os.path.isdir(LANDMARKS) else set()
 MODELS -= set(os.environ.get('KEEP_OLD', '').split())   # models not ready yet: what stood there before stays
 REPLACE = set(BETTER)
+
+
+
+def office_solids(meta):
+    """Ground level of the brick offices in the edge 10 frame of cloud_toa_10118."""
+    ring = np.asarray(meta['ring'])
+    if (ring.shape != (12, 2) or np.linalg.norm(ring[10] - [15.67, -7.39]) > .02
+            or np.linalg.norm(ring[11] - [-6.89, 14.05]) > .02):
+        raise ValueError('Triangle Street office changed, check gallery solids')
+    front = ring[11] - ring[10]
+    x, y = front / np.linalg.norm(front)
+    axes = np.array([[x, y], [-y, x]])
+    # The roof wraps around a walk. Keep the L-shaped brick wall, not the roof edge.
+    parts = [[(0, 0), (31.12, 0), (31.12, 7.23), (28.75, 7.23),
+              (28.75, 14.70), (21.50, 14.70), (21.50, 7.23), (0, 7.23)]]
+
+    def rect(a, b, c, d):
+        parts.append([(a, c), (b, c), (b, d), (a, d)])
+
+    for u in (-1.19, .84, 3.07, 6.94, 9.3, 11.5, 14.85, 17.46, 20.19):
+        rect(u-.112, u+.112, 8.45, 8.69)
+    for v in (4.19, 6.25):
+        rect(-1.26, -1.10, v-.07, v+.07)
+    for v in (9.11, 11.68):
+        # The stepped bases are wider than the shafts at the return entrance.
+        rect(20.09, 20.38, v-.145, v+.145)
+    # Solid stair and rails. No upper-storey walk surface in this pack.
+    rect(20.27, 21.50, 11.80, 16.24)
+    return [(False, (ring[10] + np.asarray(poly) @ axes) * [1, -1] + meta['origin'])
+            for poly in parts]
+
+
+def shed_solids(meta):
+    """Two occupied volumes inside the single mapped outline of parallel_boat_sheds."""
+    ring = np.asarray(meta['ring'])
+    if (ring.shape != (22, 2) or not np.allclose(ring[[6, 7, 20, 21]],
+            [[-10.30, -2.68], [-8.12, -6.21], [7.73, 3.63], [5.72, 6.88]], rtol=0, atol=.02)):
+        raise ValueError('Boat sheds changed, review the passage')
+    # Use the two wall runs and annexes in cloud_ma-108133_899096, before its yaw.
+    north = [(-12.70, 3.19), (9.88, 3.19), (9.88, 12.31),
+             (-14.04, 12.31), (-14.04, 9.50), (-12.70, 9.50)]
+    south = [(-12.92, -11.23), (9.10, -11.23), (9.10, -10.61), (10.8, -10.61),
+             (10.8, -11.59), (13.40, -11.59), (13.40, -7.98), (15.92, -7.98),
+             (15.92, .23), (10.8, .23), (10.8, -1.02), (-12.92, -1.02)]
+    theta = math.radians(32)
+    c, s = math.cos(theta), math.sin(theta)
+    axes = np.array([[c, -s], [-s, -c]])
+    shapes = [(False, north), (False, south)]
+    # Three short protective posts beside the bay doors.
+    for x, y in [(-13.30, 3.58), (-13.52, -6.14), (-13.52, -10.94)]:
+        shapes.append((True, [(x-.095, y-.095), (x+.095, y-.095),
+                              (x+.095, y+.095), (x-.095, y+.095)]))
+    return [(low, np.asarray(points) @ axes + meta['origin']) for low, points in shapes]
+
+
+def arcade_solids(meta):
+    """Occupied walls and supports for individual landmarks with open canopies."""
+    if meta.get('id') == 'ma-108133_899096' and meta.get('style') == 'parallel_boat_sheds':
+        return shed_solids(meta)
+    if meta.get('id') == 'toa-10118' and meta.get('style') == 'Triangle Street brick offices':
+        return office_solids(meta)
+    if meta.get('id') != 'toa-10185' or meta.get('style') != 'Triangle Street shops':
+        return []
+    ring = np.asarray(meta['ring'])
+    front = ring[4] - ring[3]
+    length = np.linalg.norm(front)
+    if len(ring) != 13 or abs(length - 27.126) > .02 or np.linalg.norm(ring[3] - [-18.74, .95]) > .02:
+        raise ValueError('Triangle Street frontage changed, check arcade solids')
+    x, y = front / length
+    axes = np.array([[x, y], [-y, x]])
+    # Keep the brick ends, piers between the three recessed fronts and the clipped rear corner.
+    occupied = [[(-4.70, 1.57), (0, 1.57), (0, 2.89)]]
+    for left, right in [(1.10, 9.05), (9.46, 17.72), (18.28, 21.80), (22.42, 26)]:
+        occupied[0].extend([(left, 2.89), (left, 3.22), (right, 3.22), (right, 2.89)])
+    occupied[0].extend([(27.12, 2.89), (27.12, 1.57), (31.79, 1.57), (31.82, 24.31),
+                        (.59, 24.31), (-4.70, 20.77)])
+    # The drive cover has two outer supports. Keep the strip between them and the wall open.
+    for y0 in (9.99, 13.46):
+        occupied.append([(36.12, y0-.19), (36.55, y0-.19), (36.55, y0+.19), (36.12, y0+.19)])
+    walls = len(occupied)
+    for a, b, shift in [(-1.4, .5, .12), (4.1, 7.3, 0), (12.4, 15.2, -.18), (19, 22.2, .06)]:
+        occupied.append([(a-.04, shift-1.52), (b+.04, shift-1.52),
+                         (b+.04, shift-.44), (a-.04, shift-.44)])
+    return [(i >= walls, (ring[3] + np.asarray(poly) @ axes) * [1, -1] + meta['origin'])
+            for i, poly in enumerate(occupied)]
+
+
+def collision_directory(solids):
+    # Optional after the last cell entry. Earlier readers stop at that entry.
+    if not solids:
+        return b''
+    data = bytearray(struct.pack('<4sI', b'COL1', len(solids)))
+    for index, polygons in solids:
+        data += struct.pack('<IB', index, len(polygons))
+        for low, poly in polygons:
+            data += struct.pack('<BH', int(low), len(poly))  # low, vertex count
+            data += np.asarray(poly, dtype='<f4').tobytes()
+    return bytes(data)
 
 
 def shell_path(i):
@@ -239,13 +342,22 @@ def blob(buildings, pieces, step):
 
 
 def on_road(recs, routes):
-    """Ids of records whose ring comes onto the drivable part of a mapped road."""
+    """Generated buildings on mapped roads, including surveyed traffic islands."""
     from shapely.geometry import Polygon, LineString
     from shapely.strtree import STRtree
     half = [2.85, 4.3, 5, 5.9, 7]
     tree = STRtree([Polygon([(r['origin'][0] + x, r['origin'][1] - y) for x, y in r['ring']]) for r in recs])
-    out = set()
-    for road in json.load(open(routes))['roads']:
+    # #415. The western roundabout replaced this survey footprint. The
+    # circulating lanes curve around it, 5.56 m from the nearest edge.
+    # Spring 2025 MassGIS imagery, tile 19/193998/156518, pixel (17, 35).
+    # Restrict the exception to the old unanchored ring. Keep the survey.
+    out = {r['id'] for r in recs if r['id'] == 'toa-309'
+           and not r.get('game') and not r.get('protected')
+           and r['origin'] == [-1035.33, 7900.19]
+           and r['ring'] == [[-1.49, 11.92], [-8.09, -8.89], [1.49, -11.93], [8.09, 8.88]]}
+    with open(routes) as source:
+        streets = json.load(source)['roads']
+    for road in streets:
         kind, a = road[1], road[2]
         if len(a) >= 4:
             line = LineString(list(zip(a[::2], a[1::2])))
@@ -315,6 +427,7 @@ def main():
         ox, os_ = r['origin']
         cells.setdefault((math.floor(ox / CELL), math.floor(os_ / CELL)), []).append(r)
 
+    solids = []
     directory, table, blobs, skipped_pieces = [], [], [], {}
     tall = set()   # cells with a building over 30 m: the game keeps those in sight for kilometres
     nb, tris, verts = 0, [0, 0], [0, 0]
@@ -328,6 +441,9 @@ def main():
                 tall.add(key)
             if r['id'] in MODELS:
                 raise_to_street(r, meta, lods, seat_roads)
+                polygons = arcade_solids(meta)
+                if polygons:
+                    solids.append((nb + bi, polygons))
             ox, os_ = meta['origin']
             dx, dn = ox - cx, -(os_ - cz)
             seed = zlib.crc32(r['id'].encode()) & 0x7fffffff
@@ -374,6 +490,7 @@ def main():
     head += np.array(scheme_codes, '<u2').tobytes() + bytes((12 - len(schemes)) * 8)
     head += struct.pack('<II', nb, len(table))
     dir_fixed = b''.join(directory)
+    collision = collision_directory(solids)
     entry = struct.Struct('<hhIHIIIIII')
 
     def cell_table(base):
@@ -384,8 +501,8 @@ def main():
         return b''.join(t)
 
     # the offsets live inside the packed directory: reserve a little room, then pad (deflate ignores the tail)
-    base = len(head) + 8 + len(deflate(dir_fixed + cell_table(0))) + len(table) * 8 + 64
-    d = dir_fixed + cell_table(base)
+    base = len(head) + 8 + len(deflate(dir_fixed + cell_table(0) + collision)) + len(table) * 8 + 64
+    d = dir_fixed + cell_table(base) + collision
     z = deflate(d)
     assert len(head) + 8 + len(z) <= base
     z += bytes(base - len(head) - 8 - len(z))

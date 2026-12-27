@@ -17,7 +17,7 @@ def base():
     c.part('hood', (0, 1.13, 1.07), axis=[1, 0, 0], openAngle=52.); c.part('tailgate', (0, -1.935, 1.572), axis=[1, 0, 0], openAngle=-82.)
     c.part('interior', group='interior'); c.part('steering', SW, 'interior', 'interior', axis=[float(v) for v in SA], turns=540.); c.part('gear', (.004, .430, .700), 'interior', 'interior', axis=[1, 0, 0], travelAngle=-24.)
     for n in ('fr', 'fl', 'rr', 'rl'): c.part(f'door_{n}_in', c.parts['door_' + n]['pivot'], 'door_' + n, 'interior')
-    c.part('tailgate_in', (0, -1.935, 1.572), 'tailgate', 'interior'); c.part('sunroof_glass', (0, -.075, 1.655), closedOffset=[0, .45, .012]); c.part('sunroof_shade', (0, -.075, 1.62), None, 'interior', closedOffset=[0, .45, 0]); c.part('cargo_box', (-.14, -1.72, .712), None, 'interior', removable=True)
+    c.part('tailgate_in', (0, -1.935, 1.572), 'tailgate', 'interior'); c.part('sunroof_glass', (0, -.075, 1.655), closedOffset=[0, .45, .012]); c.part('sunroof_shade', (0, -.075, 1.62), None, 'interior', closedOffset=[0, .45, 0]); c.part('cargo_box', (-.14, -2.13, .705), None, 'interior', removable=True)
     for n, s in (('strut_r', 1), ('strut_l', -1)): c.part(n, (s * .638, -2.015, 1.115), axis=[1, 0, 0]); c.part(n + '_rod', (s * .638, -2.015, 1.115), n)
     return c
 def build(q):
@@ -65,7 +65,9 @@ def meta(c):
     v = lambda *a: [round(float(x), 4) for x in a]; box_ = lambda n, a, b: dict(name=n, min=v(*a), max=v(*b)); seat = lambda n, x, y, z, d, foot, lean: dict(name=n, point=v(x, y, z), facing=[0, 1, 0], pose='sit', recline=lean, eye=v(x, y + .02, z + .72), door=d, footPoints=[v(x - .11, *foot), v(x + .11, *foot)], side='right' if x > 0 else 'left' if x < 0 else 'middle')
     return dict(spec=SPEC, axes='x right, y forward, z up; metres; origin on the ground midway between the axles',
         wheel=dict(radius=WR, width=SPEC['tyre_width'], tyre=SPEC['tyre'], maxSteerDegrees=36., axles=[dict(name='front', y=AX, track=SPEC['track_front'], parts=['wheel_fl', 'wheel_fr']), dict(name='rear', y=-AX, track=SPEC['track_rear'], parts=['wheel_rl', 'wheel_rr'])]),
-        passengers=4, seatCount=5, seats=[seat('driver', -.372, -.10, .665, 'door_fl', (.56, .37), 20.), seat('front_right', .372, -.10, .665, 'door_fr', (.56, .37), 20.), seat('rear_left', -.43, -.96, .725, 'door_rl', (-.50, .37), 24.), seat('rear_middle', 0., -.95, .735, 'door_rr', (-.50, .39), 24.), seat('rear_right', .43, -.96, .725, 'door_rr', (-.50, .37), 24.)],
+        passengers=6, seatCount=7, seats=[seat('driver', -.372, -.10, .665, 'door_fl', (.56, .37), 20.), seat('front_right', .372, -.10, .665, 'door_fr', (.56, .37), 20.), seat('rear_left', -.43, -.96, .725, 'door_rl', (-.50, .37), 24.), seat('rear_middle', 0., -.95, .735, 'door_rr', (-.50, .39), 24.), seat('rear_right', .43, -.96, .725, 'door_rr', (-.50, .37), 24.),
+            seat('third_left', -.25, -1.735, .745, 'door_rl', (-1.36, .50), 15.),
+            seat('third_right', .25, -1.735, .745, 'door_rr', (-1.36, .50), 15.)],
         playerCamera=dict(seat='rear_middle', eye=v(.03, -.94, 1.32), lookAt=v(.06, 1., 1.02), fieldOfView=84),
         handholds=[dict(name='steering_left', part='steering', point=v(SW[0] - .185, SW[1], SW[2])), dict(name='steering_right', part='steering', point=v(SW[0] + .185, SW[1], SW[2])), dict(name='gear', part='gear', point=v(.004, .45, .87))] + [dict(name=f'handle_out_{n}', part=f'door_{n}', point=v((1 if n[1] == 'r' else -1) * .925, y, 1.0)) for n, y in (('fl', -.055), ('fr', -.055), ('rl', -1.03), ('rr', -1.03))] + [dict(name='tailgate_handle', part='tailgate', point=v(0, -2.35, .985))],
         lamps=lamps(c), glow=dict(radio='glow_radio', dials='glow_dials', note='every slot that begins with glow_ or lamp_ is a surface of its own to switch on and off', slots=[s for s in SLOTS if s.startswith('glow') or s.startswith('lamp')]),
@@ -76,3 +78,5 @@ def meta(c):
         limits=[60000, 6500, 750], insideAtLeast=25000, groups=dict(interior='draw only near the car or from within; in levels 1 and 2 the few interior triangles belong to the whole'), lodDistances=[18, 60, 400], removable=['cargo_box'], openByDefault=['sunroof_glass', 'sunroof_shade'])
 if __name__ == '__main__':
     t = time.time(); L = [near(), middle(), far()]; print([c.tris() for c in L], round(time.time() - t, 1), 's'); write(os.path.dirname(os.path.abspath(__file__)), 'highlander', L, meta(L[0]))
+    from cabin_finish import bake
+    bake(os.path.dirname(os.path.abspath(__file__)))
