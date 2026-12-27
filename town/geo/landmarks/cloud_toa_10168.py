@@ -90,10 +90,10 @@ def build(b,lod,m,pieces):
             opening(10.41,2.69,2)
         elif i in (12,14,16):
             opening(2.1,2.8,3)
-            opening(L-1.91,1.72,2,True,{12:-.046,14:.061,16:-.027}[i])
+            opening(L-1.91,1.72,2,True,{12:-.046,14:.165,16:-.027}[i])
         elif i==0:
             opening(2.35,2.99,3)
-            opening(7.24,1.84,2,True,-.121)
+            opening(7.24,1.84,2,True,.165)
         if not lod and i in [4,6,10,12,14,16,0]:
             x=.21
             w.box(x-.09,x+.09,-.17,.025,2.26,2.55,'metal',CAP)

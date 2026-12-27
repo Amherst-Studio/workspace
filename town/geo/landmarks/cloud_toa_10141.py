@@ -29,16 +29,18 @@ def build(b,lod,m,pieces):
         for i in range(rows+1):
             h=z+(top-z)*i/rows
             w.box(x0-.09,x1+.09,y-.047,y+.145,h-.054,h+.054,'metal_panel',IRON)
-        if not lod and entry:
+        if entry:
             center=(x0+x1)/2
-            for x in (center-.16,center+.16):
-                w.box(x-.024,x+.024,y-.168,y+.121,.72,1.21,'metal','#d2c8a0')
+            if not lod:
+                for x in (center-.16,center+.16):
+                    w.box(x-.024,x+.024,y-.168,y+.121,.72,1.21,'metal','#d2c8a0')
             w.box(center-1.09,center+1.09,y-.24,y+.27,-.27,-.073,'concrete','#b6af9f')
             w.box(center-1.05,center+1.05,y-.058,y+.11,.005,.22,'metal',IRON)
             for u in (center-1.04,center+1.04):
                 w.box(u-.07,u+.07,y-.08,y+.11,-.045,2.08,'metal_panel',IRON)
             w.box(center-1.1,center+1.1,y-.1,y+.102,2.06,2.18,'metal_panel',IRON)
-            w.box(center-.83,center-.36,y-.08,y+.05,1.92,2.01,'metal','#5b5652')
+            if not lod:
+                w.box(center-.83,center-.36,y-.08,y+.05,1.92,2.01,'metal','#5b5652')
     q.box(-18.98,19.74,-8.71,9.81,-.49,4.19,'block',GOLD)
     # Roof stops either side of a rectangular equipment recess.
     q.extrude([(-9.3,4.1),(9.98,4.1),(9.98,4.4),(.27,5.99),(-9.3,4.41)],-19.08,12.68,'roof_seam',ROOF)
