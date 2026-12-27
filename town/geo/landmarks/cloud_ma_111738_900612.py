@@ -1,6 +1,6 @@
 """Low ranch with clipped garage corners and a braced porch.
 MEASURED April 2024, central ridge and east cross gable.
-FOUND https://ssl.cdn-redfin.com/photo/52/bigphoto/888/71345888_0.jpg
+FOUND https://ssl.cdn-redfin.com/photo/52/bigphoto/888/71345888_1_0.jpg
 INFERRED deck, landings, rear roof breaks. MADE UP unseen windows and service details.
 """
 from math import pi, radians
@@ -70,24 +70,26 @@ def build(b, lod, m, pieces):
     for x,h in [(-10.35,-.104),(-2.97,-.028)]:
         side=[(x,-8.78,h),(x,-8.78,-.34),(x,-5.79,-.34),(x,-5.79,.11)]
         q.poly(side if x>-5 else side[::-1],'concrete',shadow)
-    box(-2.48,4.61,-5.89,-4.02,-.49,.35,'concrete',concrete)
-    box(-2.41,-1.04,-6.22,-5.865,-.42,.19,'concrete',concrete)
+    box(-2.48,4.61,-5.89,-4.02,-.49,.396,'concrete',concrete)
+    box(2.82,4.28,-6.22,-5.865,-.42,.237,'concrete',concrete)
     box(-2.49,4.62,-5.92,-5.72,2.62,2.93,'wood',white)
-    for x in (-.99,1.54,4.17):
-        box(x-.075,x+.075,-5.86,-5.71,.34,2.69,'wood',white)
+    for x in (-2.37,.13,2.63):
+        box(x-.075,x+.075,-5.86,-5.71,.38,2.69,'wood',white)
         if not lod:
-            box(x-.115,x+.115,-5.89,-5.68,.345,.5,'paint',white)
-            for sign in (-1,1):
+            box(x-.115,x+.115,-5.89,-5.68,.389,.56,'paint',white)
+            for sign in ((1,) if x<0 else (-1,1)):
                 q.tube((x,-5.784,2.13),(x+.48*sign,-5.784,2.68),.067,n=4,slot='wood',color=white)
-    for z in (.46,1.2,1.37):
-        box(-1.01,4.62,-5.834,-5.74,z,z+.066,'wood',white)
+    for z in (.51,1.25,1.42):
+        box(-2.4,2.66,-5.834,-5.74,z,z+.066,'wood',white)
     if not lod:
-        for j in range(39):
-            x=-.86+j*.14
-            box(x,x+.035,-5.81,-5.76,.515,1.21,'wood',white)
-    box(-2.21,-1.21,-4.11,-4.01,.345,2.46,'paint',white)
-    box(-2.12,-1.3,-4.136,-4.07,.37,2.39,'wood','#607583')
-    box(-2.04,-1.38,-4.175,-4.13,1.26,2.29,'glass',pane)
+        for j in range(35):
+            x=-2.26+j*.14
+            box(x,x+.035,-5.81,-5.76,.564,1.26,'wood',white)
+    # Wide exterior view shows the leaf east of the final post.
+    box(3.01,4.09,-4.11,-4.01,.39,2.53,'paint',white)
+    box(3.09,4.01,-4.136,-4.07,.408,2.46,'wood','#58332e')
+    box(3.17,3.93,-4.175,-4.13,1.18,2.37,'glass',pane)
+    box(2.97,4.13,-4.24,-4.05,.38,.424,'metal',shadow)
 
     def sash(x,y,w,angle=0,z=1.02,h=1.29,n=2):
         frame=Mesh()
@@ -102,7 +104,13 @@ def build(b, lod, m, pieces):
             f(-w/2,w/2,-.112,-.055,z+.58,z+.626,'paint',white)
         q.add(frame,(x,y,0),angle)
 
-    sash(1.62,-4.03,3.19,n=3)
+    sash(-.36,-4.03,2.94,n=3)
+    for x in (-2.15,1.43):
+        box(x-.21,x+.21,-4.13,-4.015,.93,2.39,'paint',blue)
+        if not lod:
+            for j in range(22):
+                z=1+j*.061
+                box(x-.17,x+.17,-4.156,-4.123,z,z+.024,'paint','#398dc0')
     sash(7.56,-7.64,2.21,n=3)
     for x in (6.14,8.98):
         box(x-.212,x+.212,-7.74,-7.62,.93,2.39,'paint',blue)
@@ -127,22 +135,21 @@ def build(b, lod, m, pieces):
             y = 7.06 if x<0 else (6.71 if x<5 else 5.54)
             q.tube((x,y+.065,-.32),(x,y+.065,2.48),.055,slot='metal',color=white)
             q.tube((x,y+.065,2.48),(x,y+.26,5.1-.331*(y+.26)),.055,slot='metal',color=white)
-        for x,y in [(-6.66,-5.78),(-1.031,-4.03)]:
+        for x,y in [(-6.66,-5.78),(2.77,-4.03)]:
             q.tube((x,y,1.99),(x,y-.17,1.99),.119,n=8,slot='metal',color='#282a2a')
             q.tube((x,y-.145,1.89),(x,y-.145,2.105),.078,n=6,slot='glass',color='#c7b58f')
             q.tube((x,y-.145,2.1),(x,y-.145,2.21),.139,.028,n=6,slot='metal',color='#313435')
         for x in (-8.71,-4.58):
             box(x-.05,x+.05,-5.921,-5.77,2.57,2.79,'metal',shadow)
             q.tube((x,-5.91,2.67),(x,-6.015,2.59),.046,.089,slot='paint',color=vinyl)
-        box(-1.43,-1.348,-4.21,-4.12,1.13,1.44,'metal','#a3946e')
-        for x in (-2.045,-1.69):
-            box(x,x+.285,-4.167,-4.128,.51,1.114,'wood','#758695')
-        for j in range(4):
-            x = -2.09+.25*j
-            box(x,x+.04,-4.197,-4.17,1.24,2.3,'paint',white)
-        for j in range(3):
-            z = 1.48+.28*j
-            box(-2.06,-1.36,-4.208,-4.163,z,z+.034,'paint',white)
+        box(3.11,3.168,-4.205,-4.122,1.22,1.51,'metal','#aa9060')
+        q.tube((3.14,-4.19,1.33),(3.14,-4.258,1.33),.039,slot='metal',color=shadow)
+        for x in (3.18,3.59):
+            box(x,x+.33,-4.162,-4.128,.53,1.086,'wood','#75433a')
+        for x in (3.15,3.92):
+            box(x,x+.035,-4.197,-4.17,1.15,2.39,'paint','#82675a')
+        for z in (1.16,2.36):
+            box(3.14,3.962,-4.208,-4.163,z,z+.034,'paint','#82675a')
         for x in (-1.2,4.06):
             box(x-.09,x+.09,6.705,6.85,.32,2.37,'paint',white)
         box(2.38,2.43,6.767,6.96,1.13,1.48,'metal',shadow)
