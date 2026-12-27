@@ -25,7 +25,7 @@ def sheet(m, half, width, peak, rise, south, north):
     return z
 
 
-def vent_wall(length, heights, boards, cuts, lod, walk=None):
+def vent_wall(length, heights, boards, cuts, lod, walk=None, step=.12):
     """Vertical airing shutters between fixed boards on the long walls."""
     m=Mesh()
     a,b=heights
@@ -40,12 +40,12 @@ def vent_wall(length, heights, boards, cuts, lod, walk=None):
             continue
         if j == walk:
             u=(x+y)/2
-            m.box(u-.55,u+.55,-.09,.01,.1,2.26,'wood',boards[2],skip='b')
-            m.box(u-.48,u+.48,-.13,-.08,.13,2.19,'wood',boards[1],skip='b')
+            m.box(u-.55,u+.55,-.09,.01,step-.02,2.26,'wood',boards[2],skip='b')
+            m.box(u-.48,u+.48,-.13,-.08,step+.01,2.19,'wood',boards[1],skip='b')
             for t in (.32,1.98):
                 m.box(u-.46,u+.46,-.17,-.119,t,t+.12,'wood',boards[0])
             m.box(u+.29,u+.36,-.21,-.13,.98,1.11,'metal','#393734')
-            m.box(u-.62,u+.62,-.44,0,-.25,.12,'concrete','#898277')
+            m.box(u-.62,u+.62,-.44,0,min(-.25,step-.37),step,'concrete','#898277')
             continue
         for k in range(4):
             t=x+.15+(y-x-.22)*k/4
@@ -57,20 +57,20 @@ def vent_wall(length, heights, boards, cuts, lod, walk=None):
     return m
 
 
-def sliding_end(span, crown, opening, top, boards, lod, vents):
+def sliding_end(span, crown, opening, top, boards, lod, vents, sill=.03):
     m=Mesh()
     m.poly([(-span,0,-1.2),(span,0,-1.2),(span,0,crown[2]),
             (0,0,crown[1]),(-span,0,crown[0])],'board_batten',boards[0])
-    m.box(-opening,opening,-.095,.01,-.25,top,'wood',boards[2],skip='b')
+    m.box(-opening,opening,-.095,.01,sill-.28,top,'wood',boards[2],skip='b')
     m.box(-opening*1.85,opening*1.85,-.28,.01,top,top+.13,'metal','#524d45')
     for side in (-1,1):
         x=side*opening*.5
-        m.box(x-opening*.49,x+opening*.49,-.15,-.08,.03,top-.04,'board_batten',boards[1])
+        m.box(x-opening*.49,x+opening*.49,-.15,-.08,sill,top-.04,'board_batten',boards[1])
         if lod:
             continue
-        for h in (.1,top*.5,top-.25):
+        for h in (sill+.07,top*.5,top-.25):
             m.box(x-opening*.475,x+opening*.475,-.21,-.14,h,h+.14,'wood',boards[0])
-        m.tube((x-opening*.44,-.18,.25),(x+opening*.44,-.18,top-.28),.062,n=4,slot='wood',color=boards[0])
+        m.tube((x-opening*.44,-.18,sill+.22),(x+opening*.44,-.18,top-.28),.062,n=4,slot='wood',color=boards[0])
         m.box(.1*side,.16*side,-.27,-.14,1,1.33,'metal','#3b3937')
         for u in (x-.6,x+.6):
             m.box(u-.055,u+.055,-.24,-.132,top-.36,top+.025,'metal','#38332e')
@@ -94,10 +94,10 @@ def build(b, lod, m, pieces):
     x, y = 20.2, 4.65
     low = height(-x,-y), height(x,-y)
     high = height(x,y), height(-x,y)
-    barn.add(vent_wall(2*x, low, timber, posts, lod, 3), (-x,-y,0))
+    barn.add(vent_wall(2*x, low, timber, posts, lod, 3, step=.005), (-x,-y,0))
     barn.add(vent_wall(2*x, high, timber, posts, lod, None), (x,y,0), math.pi)
     east = low[1], height(x,0), high[0]
     west = high[1], height(-x,0), low[0]
     barn.add(sliding_end(y,east,2.06,4.14,timber,lod,[-1, 1]), (x,0,0), math.pi/2)
-    barn.add(sliding_end(y,west,1.84,4.05,timber,lod,[0]), (-x,0,0), -math.pi/2)
+    barn.add(sliding_end(y,west,1.84,4.05,timber,lod,[0],sill=-.10), (-x,0,0), -math.pi/2)
     m.add(barn, yaw=0.08)

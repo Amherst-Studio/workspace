@@ -49,7 +49,7 @@ def build(b,lod,m,pieces):
               6:[(2.4,1.8,.82,2.2,'window')]+lights(5.8,7.6),
               8:[(1.6,1,.12,2.22,'door')],
               10:lights(1.8,4,7.6,9.1),
-              11:lights(2.1,4.1,7.1)+[(9.5,1.12,.16,2.26,'door'),(13.9,2.66,.86,2.2,'window')],
+              11:lights(2.1,4.1,7.1)+[(9.5,1.12,.06,2.16,'door'),(13.9,2.66,.86,2.2,'window')],
               13:[(3.85,4.74,.05,2.36,'bay')]}
     body=Mesh()
     planar_shell(body,ring,cuts,plane,[('clapboard','#acaa96'),('clapboard','#a7a692')],

@@ -27,9 +27,9 @@ def build(b, lod, m, pieces):
     low = height(-x,-y), height(x,-y)
     high = height(x,y), height(-x,y)
     barn.add(vent_wall(2*x, low, timber, posts, lod, None), (-x,-y,0))
-    barn.add(vent_wall(2*x, high, timber, posts, lod, 5), (x,y,0), math.pi)
+    barn.add(vent_wall(2*x, high, timber, posts, lod, 5, step=.04), (x,y,0), math.pi)
     east = low[1], height(x,0), high[0]
     west = high[1], height(-x,0), low[0]
     barn.add(sliding_end(y,east,2.26,4.32,timber,lod,[-1.2, 0, 1.2]), (x,0,0), math.pi/2)
-    barn.add(sliding_end(y,west,1.96,4.05,timber,lod,[0]), (-x,0,0), -math.pi/2)
+    barn.add(sliding_end(y,west,1.96,4.05,timber,lod,[0],sill=-.27), (-x,0,0), -math.pi/2)
     m.add(barn, yaw=0.1161)

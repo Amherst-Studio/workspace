@@ -88,7 +88,7 @@ def porch(m,lod):
         for x in (-18.45,-9.31):
             m.box(x-1,x+1,-23.96,-23.47,.59,.69,'wood','#86452f')
             for u in (x-.79,x+.79):
-                m.box(u-.06,u+.06,-23.91,-23.5,.02,.6,'metal','#65332b')
+                m.box(u-.06,u+.06,-23.91,-23.5,-.23,.6,'metal','#65332b')
 
 
 def build(b,lod,m,pieces):
@@ -110,8 +110,8 @@ def build(b,lod,m,pieces):
     cuts.append([(36,-6.185),(50,-6.185)])
     def row(*xs,width=2.34):
         return [(x,width,.83,2.37,'window') for x in xs]
-    def door(x,width=1.8):
-        return (x,width,.25,2.35,'door')
+    def door(x,width=1.8,sill=.16):
+        return (x,width,sill,sill+2.10,'door')
     openings={
         0:row(2,5,8,11),1:row(2.5,6.1,10.7,14.3)+[door(18)],
         2:row(2.8,6.2,12.6,16.2)+[door(9.4)],
@@ -122,12 +122,12 @@ def build(b,lod,m,pieces):
            +[(x,1.78,2.79,3.64,'window') for x in (5.5,7.8)],
         12:row(2.22),14:row(1.96,4.71,7.44),
         16:row(1.84,4.61,8.59,11.44,14,width=2.07),
-        18:[door(2.3),*row(5.12,width=1.78)],20:row(1.66,4.53,7.29,10.13),
+        18:[door(2.3,sill=.06),*row(5.12,width=1.78)],20:row(1.66,4.53,7.29,10.13),
         21:row(2,5.22,8.7),23:row(2.5,5.42,8.62),
         24:row(2.3,5.4,8.5,14.2,17.3,20.6,24,27.22,30.4,36,39.1,42.3,45.5)
-           +[door(11.39),door(33.2)],
+           +[door(11.39,sill=-.06),door(33.2,sill=-.01)],
         29:row(2.11,5.16,8.34,11.4,14.5,17.7),
-        30:[door(2.2),*row(5.13,7.57,width=1.86)]}
+        30:[door(2.2,sill=-.08),*row(5.13,7.57,width=1.86)]}
     planar_shell(local,ring,cuts,pitches,[('brick',BRICK),('brick','#ca7655')],openings,TRIM,lod)
     porch(local,lod)
     local.box(-45.5,-23.1,-12.646,-12.53,5.41,7.0,"paint","#dfd9c2")

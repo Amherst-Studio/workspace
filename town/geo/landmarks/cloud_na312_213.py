@@ -36,7 +36,7 @@ def aperture(m, x, width, bottom, top, style, trim, lod):
         for h in np.arange(bottom+.5,top-.1,.5):
             m.box(a+.04,b-.04,.115,.165,h,h+.04,'metal','#544f46')
         for u in np.linspace(a+.48,b-.48,4):
-            m.box(u-.31,u+.31,.088,.145,bottom+2.11,bottom+2.41,'glass','#354651')
+            m.box(u-.31,u+.31,.088,.145,top-.77,top-.47,'glass','#354651')
         return
     for k in range(1,math.ceil(width/1.12)):
         u=a+k*width/math.ceil(width/1.12)
@@ -45,7 +45,7 @@ def aperture(m, x, width, bottom, top, style, trim, lod):
     m.box(a+.03,b-.03,.062,.175,mid-.026,mid+.026,'metal',trim,skip='b')
     if door:
         m.box(a+.034,b-.034,.053,.17,bottom+.035,mid-.03,'metal',trim)
-        m.box(a-.12,b+.12,-.39,.03,bottom-.21,bottom-.04,'concrete','#8c887e')
+        m.box(a-.12,b+.12,-.39,.03,-.94,bottom-.04,'concrete','#8c887e')
         for u in ([x-.11,x+.11] if width>1.4 else [b-.17]):
             m.tube((u,-.047,bottom+.88),(u,-.047,bottom+1.26),.022,n=6,slot='metal',color='#c9c7b9')
             for h in (.9,1.24):
@@ -132,14 +132,14 @@ def build(b,lod,m,pieces):
         s=.622 if x<.71 else -.63
         return s,0,8.93-s*.71,'roof_asphalt','#56504b'
     windows=lambda *xs:[(x,1.06,.89,2.27,'sash') for x in xs]
-    openings={0:[(3.4,4.1,.09,4.25,'bay'),(9,3.65,.09,4.05,'bay')],
-              2:[(3,1,.13,2.23,'door')]+windows(5.7),
+    openings={0:[(3.4,4.1,-.09,4.25,'bay'),(9,3.65,-.07,4.05,'bay')],
+              2:[(3,1,.07,2.17,'door')]+windows(5.7),
               4:windows(2,4.55,9.4)+[(7,1,.12,2.22,'door')],
               5:windows(1.45,4.7,8,10.25)+[(u,1.06,3.96,5.39,'sash') for u in (4.9,7.05,9.3)],
               6:windows(2.1,6,10.7)+[(u,.98,3.93,5.33,'sash') for u in (2,6,10.6)],
-              8:windows(2.5,5.7),9:[(3.6,1,.09,2.19,'door')],
+              8:windows(2.5,5.7),9:[(3.6,1,.02,2.12,'door')],
               10:[(4,1.2,2.85,3.68,'sash'),(9,1.2,2.85,3.68,'sash')],
-              11:[(3.2,1,.14,2.24,'door')]+windows(10.4,13.7)}
+              11:[(3.2,1,-.12,1.98,'door')]+windows(10.4,13.7)}
     shell=Mesh()
     planar_shell(shell,ring,cuts,plane,[('clapboard','#96826c'),('clapboard','#90806f')],openings,'#ddd6bf',lod)
     if not lod:
