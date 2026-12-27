@@ -8,6 +8,8 @@ from mesh import Mesh
 
 NAME = "whately_244"
 IDS = ["na312-244"]
+# Local survey zero relative to the game foundation datum.
+SEAT = {"na312-244": -0.08}
 
 
 def build(b, lod, m, pieces):
@@ -77,7 +79,7 @@ def build(b, lod, m, pieces):
                 face.box(l-.09,r+.09,-.24,-.05,head,head+.11,"paint",trim)
                 face.box(l-.1,r+.1,-.26,-.06,sill-.075,sill,"stone","#aaa59b")
                 if door:
-                    face.box(l-.17,r+.17,-.7,-.02,-.2,.05,"concrete","#89857d")
+                    face.box(l-.17,r+.17,-.7,-.02,-.38,.05,"concrete","#89857d")
                     face.box(r-.2,r-.15,-.18,-.075,.87,1.16,"metal","#413f38")
                     if wide:
                         for k in range(1,6):

@@ -8,6 +8,8 @@ from mesh import Mesh
 
 NAME = "whately_296"
 IDS = ["na312-296"]
+# Local survey zero relative to the game foundation datum.
+SEAT = {"na312-296": 1.06}
 
 
 def build(b, lod, m, pieces):
@@ -58,9 +60,14 @@ def build(b, lod, m, pieces):
         x,y = ring[(edge+1)%len(ring)] - start
         span = math.hypot(x,y)
         face = Mesh()
-        grade = {0:-1.1,1:-1.52,4:-.7,6:.43,7:1.88,8:1.64,10:.44,11:-.32}.get(edge,0)
-        face.box(.04,span-.04,-.055,.02,-3.51,grade+.19,"stone","#837d73")
+        grade = {0:-1.1,1:-1.52,4:-.43,6:1.87,7:2.05,8:1.72,10:-.33,11:-.71}.get(edge,0)
+        face.box(.04,span-.04,-.055,.02,-3.51,(-1.1 if edge==4 else .58 if edge==6 else grade+.19),"stone","#837d73")
+        # Step window groups down the hillside. Keep the wagon leaf at the yard.
         for j,kind in enumerate(pattern):
+            if edge == 4:
+                grade = (-1.03,-.78,-.55,-.3,-.05,.21,.43)[j]
+            elif edge == 10:
+                grade = (.93,.48,.08,-.24)[j]
             center = span*(j+.5)/len(pattern)
             if edge == 4:
                 center = 8.4 + (span-8.4)*(j+.5)/len(pattern)

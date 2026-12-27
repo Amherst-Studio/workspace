@@ -31,16 +31,16 @@ def build(b, lod, m, pieces):
     for x in []:
         hall.box(x-1.5,x+1.5,crown-.24,crown+.24,peak-.12,peak+.11,"metal","#d1d4d1")
 
-    def slider(face, x, w, h):
-        face.box(x-w,x+w,-.095,-.01,-.08,h,"wood",dark)
+    def slider(face, x, w, h, sill):
+        face.box(x-w,x+w,-.095,-.01,sill-.055,h,"wood",dark)
         if lod:
             return
         for sign in (-1, 1):
             a = x + sign*w/2
-            face.box(a-w/2+.025,a+w/2-.025,-.14,-.09,.05,h-.05,"board_batten",wood)
-            for z in (.22, h-.24):
+            face.box(a-w/2+.025,a+w/2-.025,-.14,-.09,sill,h-.05,"board_batten",wood)
+            for z in (sill+.22, h-.24):
                 face.box(a-w/2,a+w/2,-.18,-.14,z,z+.12,"wood",trim)
-            face.box(x+sign*.14-.03,x+sign*.14+.03,-.22,-.14,1,1.34,"metal","#282727")
+            face.box(x+sign*.14-.03,x+sign*.14+.03,-.22,-.14,sill+1,sill+1.34,"metal","#282727")
         face.box(x-w*1.8,x+w*1.8,-.23,-.04,h,h+.1,"metal","#534f48")
 
     for yaw, eave, entries in [(0,south,[-8.86, 8.86]),(pi,north,[-8.86, 8.86])]:
@@ -48,7 +48,8 @@ def build(b, lod, m, pieces):
         side.box(-length+.04,length-.04,-.06,.03,-1.22,.17,"concrete","#76726a")
         side.box(-length+.03,length-.03,-.16,0,eave-.3,eave-.14,"wood",trim)
         for x in entries:
-            slider(side,x,1.32,3.63)
+            sill = (-.41 if x<0 else -.15) if yaw==0 else -.055
+            slider(side,x,1.32,3.63,sill)
         bays = 11
         for k in range(bays):
             x = length*((2*k+1)/bays-1)
@@ -64,9 +65,9 @@ def build(b, lod, m, pieces):
         hall.add(side,(0, -width if yaw==0 else width,0),yaw)
     for sign in (-1,1):
         end = Mesh()
-        slider(end,0,1.85,4.18)
+        slider(end,0,1.85,4.18,.09 if sign<0 else -.04)
         for x in (-width+.1,width-.1):
-            end.box(x-.09,x+.09,-.08,.02,-.1,min(south,north)-.15,"wood",trim)
+            end.box(x-.09,x+.09,-.08,.02,-.72,min(south,north)-.15,"wood",trim)
         end.box(-.57,.57,-.06,.02,peak-2.26,peak-1.14,"wood",dark)
         if not lod:
             for j in range(8):
