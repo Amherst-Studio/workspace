@@ -10,12 +10,13 @@ import math
 from pathlib import Path
 import sys
 
+from shapely import STRtree, constrained_delaunay_triangles, set_precision
 from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.polygon import orient
-from shapely.ops import split
+from shapely.ops import split, unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from old_campus_common import W, bx, face, turned, uv, wall
+from old_campus_common import W, bx, face, q, turned, uv, wall
 
 NAME = 'cloud_survey_38_toa_15227'
 IDS = ['toa-15227']
@@ -28,6 +29,10 @@ WEST_JOINT = [(0,.61,7.36),(0,-.68,9.50),(.42,0,10.93),(-.6,0,5.1)]
 REAR = [(.67,0,8.76),(-.73,0,3.3)]
 ENTRY = [(.76,0,8.82),(-.65,0,4.45),(0,.66,10.91)]
 GARAGE = [(0,.46,6.02),(0,-.44,4.18)]
+
+
+BOUNDARIES = [(1,0,-2.48),(0,1,-6.79),(1,0,7.84),(0,1,7.63),
+              (0,1,.45),(0,1,-5.5),(1,0,5.2)]
 
 
 def groups(x,y):
@@ -59,67 +64,158 @@ def cut(p):
     return LineString([(-40,(-c+40*a)/b),(40,(-c-40*a)/b)])
 
 
-def roof(m, ring, lod):
-    plan = Polygon(ring).buffer(.23,join_style='mitre')
+def roof_sections(ring):
+    """Separate the fitted planes and dissolve cuts within the same surface."""
+    plan = set_precision(Polygon(ring).buffer(.35, join_style='mitre'), .0001)
+
+    def divide(cells, plane):
+        return [piece for cell in cells for piece in split(cell, cut(plane)).geoms
+                if piece.area > 1e-8]
+
     cells = [plan]
-    def apply(cells,p):
-        return [part for cell in cells for part in split(cell,cut(p)).geoms if part.area>.00055]
-    for p in [(1,0,-2.48),(0,1,-6.79),(1,0,7.84),(0,1,7.63),
-              (0,1,.45),(0,1,-5.5),(1,0,5.2)]:
-        cells = apply(cells,p)
-    roofs=[]
+    for boundary in BOUNDARIES:
+        cells = divide(cells, boundary)
+    surfaces = {}
     for cell in cells:
-        t=cell.representative_point()
-        variants=[p for g in groups(t.x,t.y) for p in g]
-        parts=[cell]
-        for j,p in enumerate(variants):
-            for q in variants[:j]:
-                eq=[a-b for a,b in zip(p,q)]
-                if abs(eq[0])+abs(eq[1])>1e-8:
-                    parts=apply(parts,eq)
+        sample = cell.representative_point()
+        variants = list(dict.fromkeys(p for group in groups(sample.x, sample.y) for p in group))
+        parts = [cell]
+        for i, plane in enumerate(variants):
+            for other in variants[:i]:
+                cross = tuple(a-b for a,b in zip(plane, other))
+                if abs(cross[0])+abs(cross[1]) > 1e-8:
+                    parts = divide(parts, cross)
         for part in parts:
-            part=orient(part.simplify(.001))
-            pt=part.representative_point()
-            p=active(pt.x,pt.y)
-            roofs.append((part,p))
-            xy=[]
-            for point in list(part.exterior.coords)[:-1]:
-                if not xy or math.dist(xy[-1],point)>.001:
-                    xy.append(point)
-            if len(xy)>2 and math.dist(xy[0],xy[-1])<.001:
-                xy.pop()
-            if len(xy)<3:
+            p = part.representative_point()
+            surfaces.setdefault(active(p.x, p.y), []).append(part)
+    roofs = []
+    for plane, parts in surfaces.items():
+        joined = unary_union([set_precision(p, .0001) for p in parts])
+        for poly in joined.geoms if joined.geom_type == 'MultiPolygon' else [joined]:
+            if poly.area > 1e-7:
+                roofs.append((orient(poly), plane))
+    return plan, roofs
+
+
+def roof_join(m, a, b, upper, lower):
+    """Close an exposed roof step and cap the upper edge with fascia."""
+    high = [z(upper,*a), z(upper,*b)]
+    low = [z(lower,*a), z(lower,*b)]
+    gaps = [h-l for h,l in zip(high,low)]
+    if max(gaps) < .002:
+        return
+    cuts = [0., 1.]
+    for depth in (0., .13):
+        if (gaps[0]-depth)*(gaps[1]-depth) < 0:
+            cuts.append((depth-gaps[0])/(gaps[1]-gaps[0]))
+    cuts.sort()
+
+    def point(t, height):
+        return (a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1]), height)
+
+    def strip(start,end,lo0,lo1,hi0,hi1,slot,colour):
+        left, right = hi0-lo0 > .00001, hi1-lo1 > .00001
+        if not (left or right) or (end-start)*math.dist(a,b) < .0001:
+            return
+        points = [point(start,lo0),point(end,lo1)]
+        if right:
+            points.append(point(end,hi1))
+        if left:
+            points.append(point(start,hi0))
+        m.poly(points,slot,colour)
+
+    for start,end in zip(cuts,cuts[1:]):
+        h0,h1 = [high[0]+t*(high[1]-high[0]) for t in (start,end)]
+        l0,l1 = [low[0]+t*(low[1]-low[0]) for t in (start,end)]
+        if h0+h1 <= l0+l1:
+            continue
+        trim0,trim1 = max(l0,h0-.13),max(l1,h1-.13)
+        strip(start,end,l0,l1,trim0,trim1,'clapboard',SIDING)
+        strip(start,end,trim0,trim1,h0,h1,'paint',TRIM)
+
+
+def roof(m, ring, lod):
+    plan, roofs = roof_sections(ring)
+    tree = STRtree([p.boundary for p,_ in roofs])
+    for index, (section, plane) in enumerate(roofs):
+        colour = WING if plane in GARAGE else ROOF
+        for tri in constrained_delaunay_triangles(section).geoms:
+            if tri.area < 1e-8:
                 continue
-            P=[(x,y,z(p,x,y)) for x,y in xy]
-            m.poly(P,'roof_asphalt',WING if p in GARAGE else ROOF)
-            m.poly([(x,y,h-.13) for x,y,h in reversed(P)],'paint',TRIM)
-            for a,b in zip(P,P[1:]+P[:1]):
-                mid=Point((a[0]+b[0])*.5,(a[1]+b[1])*.5)
-                if plan.boundary.distance(mid)<.001:
-                    m.poly([(a[0],a[1],a[2]-.13),(b[0],b[1],b[2]-.13),b,a],'paint',TRIM)
-    for cell,p in roofs:
-        pts=list(cell.exterior.coords)
-        for a,b in zip(pts,pts[1:]):
-            L=math.dist(a,b)
-            if L<.04:
-                continue
-            x=(a[0]+b[0])*.5+.02*(b[1]-a[1])/L
-            y=(a[1]+b[1])*.5-.02*(b[0]-a[0])/L
-            if not plan.contains(Point(x,y)):
-                continue
-            q=active(x,y)
-            if z(p,x,y)-z(q,x,y)>.14:
-                h0,h1=z(p,*a)-.115,z(p,*b)-.115
-                m.poly([(*a,min(h0-.004,z(q,*a)-.125)),(*b,min(h1-.004,z(q,*b)-.125)),
-                        (*b,h1),(*a,h0)],'clapboard',SIDING)
+            top = [(x,y,z(plane,x,y)) for x,y in list(orient(tri).exterior.coords)[:3]]
+            m.poly(top, 'roof_asphalt', colour)
+            m.poly([(x,y,h-.13) for x,y,h in reversed(top)], 'paint', TRIM)
+
+        for ring_boundary in (section.exterior, *section.interiors):
+            coords = list(ring_boundary.coords)
+            for a,b in zip(coords,coords[1:]):
+                if math.dist(a,b) < .0002:
+                    continue
+                middle = Point((a[0]+b[0])*.5, (a[1]+b[1])*.5)
+                if plan.boundary.distance(middle) < .0003:
+                    h0, h1 = z(plane,*a), z(plane,*b)
+                    m.poly([(*a,h0-.13), (*b,h1-.13), (*b,h1), (*a,h0)], 'paint', TRIM)
+                    continue
+                edge = LineString([a,b])
+                for j in tree.query(edge):
+                    if j == index:
+                        continue
+                    boundary, other = roofs[j]
+                    shared = edge.intersection(boundary.boundary)
+                    for line in shared.geoms if hasattr(shared, 'geoms') else [shared]:
+                        if line.geom_type != 'LineString' or line.length < .0002:
+                            continue
+                        ends = list(line.coords)
+                        if edge.project(Point(ends[0])) > edge.project(Point(ends[-1])):
+                            ends.reverse()
+                        for start,end in zip(ends,ends[1:]):
+                            roof_join(m,start,end,plane,other)
     for v0,v1,p in [(-5.3,-1.73,GARAGE[0]),(-1.44,1.55,GARAGE[1])]:
         n=8 if not lod else 1
         for k in range(n):
             a,b=6.0+9.25*k/n,6.0+9.25*(k+1)/n-.05
-            m.poly([(x,y,z(p,x,y)+.05) for x,y in [(a,v0),(b,v0),(b,v1),(a,v1)]],'paint',PANEL)
+            corners = [(a,v0),(b,v0),(b,v1),(a,v1)]
+            panel = [(x,y,z(p,x,y)+.05) for x,y in corners]
+            m.poly(panel,'paint',PANEL)
+            for start,end in zip(panel,panel[1:]+panel[:1]):
+                m.poly([(start[0],start[1],start[2]-.055),
+                        (end[0],end[1],end[2]-.055),end,start],'metal',PANEL)
     x,y=-5.51,3.55
     h=z(active(x,y),x,y)
     m.box(x-.34,x+.34,y-.26,y+.26,h-.27,h+.72,'brick','#837064','d')
+
+
+def wall_profile(a, b):
+    """Trace actual plane transitions on an exterior wall, including gables."""
+    dx, dy = b[0]-a[0], b[1]-a[1]
+    length = math.hypot(dx, dy)
+
+    def xy(t, inset=0):
+        return (a[0]+t*dx-inset*dy/length, a[1]+t*dy+inset*dx/length)
+
+    def crossings(planes, lo, hi):
+        for p in planes:
+            start, end = z(p,*xy(lo, .00001)), z(p,*xy(hi, .00001))
+            if start*end < 0:
+                t = lo+(hi-lo)*start/(start-end)
+                if lo+1e-7 < t < hi-1e-7:
+                    yield t
+
+    domains = sorted({0., 1., *crossings(BOUNDARIES,0.,1.)})
+    profile = []
+    for lo,hi in zip(domains,domains[1:]):
+        variants = list(dict.fromkeys(p for g in groups(*xy((lo+hi)/2,.00001)) for p in g))
+        joints = (tuple(a-b for a,b in zip(p,q))
+                  for i,p in enumerate(variants) for q in variants[:i])
+        marks = sorted({lo,hi,*crossings(joints,lo,hi)})
+        for start,end in zip(marks,marks[1:]):
+            plane = active(*xy((start+end)/2, .00001))
+            if profile and profile[-1][2] == plane:
+                profile[-1] = (profile[-1][0],end,plane)
+            else:
+                profile.append((start,end,plane))
+    return [(lo,hi,z(p,*xy(lo))-.12,z(p,*xy(hi))-.12)
+            for lo,hi,p in profile]
 
 
 def draw(m,record,lod,pieces):
@@ -129,13 +225,15 @@ def draw(m,record,lod,pieces):
         return W(x,w,bottom,bottom+1.33,bars=(int(w>1.45),1),frame=TRIM,head=None,depth=.17)
     for i,(a,b) in enumerate(zip(ring,ring[1:]+ring[:1])):
         def facade(f,L):
-            dx,dy=(b[0]-a[0])/L,(b[1]-a[1])/L
+            profile = wall_profile(a,b)
+            cap = min(min(h0,h1) for _,_,h0,h1 in profile)-.012
+
             def top(t):
-                x,y=a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])
-                return z(active(x-.028*dy,y+.028*dx),x,y)-.118
-            n=max(1,math.ceil(L/(1 if lod else .35)))
-            ts=[(j/n,top(j/n)) for j in range(n+1)]
-            cap=min(h for _,h in ts)-.012
+                for lo,hi,h0,h1 in profile:
+                    if lo <= t <= hi:
+                        return h0+(h1-h0)*(t-lo)/(hi-lo)
+                return profile[-1][-1]
+
             ops={
                 0:[win(2.15,1.28),win(2.15,1.23,3.79)],
                 1:[win(1.45,1.17),win(4.45,1.19),win(2.85,1.17,3.76)],
@@ -155,10 +253,11 @@ def draw(m,record,lod,pieces):
             }.get(i,[])
             ops=[o for o in ops if o['z1']<cap]
             wall(f,L,-.55,cap,SIDING,ops,lod,'clapboard')
-            for (s0,h0),(s1,h1) in zip(ts,ts[1:]):
-                f.poly([(s0*L,0,cap),(s1*L,0,cap),(s1*L,0,h1),(s0*L,0,h0)],'clapboard',SIDING)
+            for s0,s1,h0,h1 in profile:
+                f.poly([(s0*L,0,cap),(s1*L,0,cap),
+                        (s1*L,0,h1),(s0*L,0,h0)],'clapboard',SIDING)
             if i not in (8, 13):
-                bx(f,0,L,0,.018,-.55,-.08,BASE,'concrete','bd')
+                q(f,0,L,-.55,-.08,.018,BASE,'concrete')
             if i==8:
                 bx(f,2.24,4.59,0,.88,-.23,.10,BASE,'concrete','bd')
                 if not lod:
