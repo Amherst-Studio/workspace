@@ -94,6 +94,6 @@ def build(b,lod,m,pieces):
             if y>0: continue
             for j in range(1,26):
                 x=-23.1+j*1.777
-                model.box(x-.056,x+.056,-5.045,-4.93,.59,2.59,'wood','#726955') 
+                model.box(x-.056,x+.056,-5.045,-4.93,.59,2.59,'wood','#726955')
     model.box(-23.22,23.22,-.51,-.23,8.46,8.59,'metal','#717a79')
     m.add(model,yaw=-.035)
