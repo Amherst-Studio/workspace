@@ -1,11 +1,26 @@
-"""Steep light roof, shorter transverse west ell, low south slope and ridge stack."""
+"""Steep light roof, shorter transverse west ell, low south slope and ridge stack.
+Measured: footprint, roof planes, wall positions and chimneys. No facade photo exists, so every window,
+door, step, porch and garage door is designed, not measured. The front is taken to be the south side, toward the road.
+"""
 import math
+import openings
 from mesh import Mesh
 from shapely.geometry import Polygon, box
 from shapely.affinity import rotate
 
 NAME = 'elmwood_west_ell'
 IDS = ['ma-109102_899561']
+
+# Openings are designed, not measured: (wall, centre from its left end, width, sill, head, kind).
+WALL = '#d6d2c4'
+OPENINGS = [
+    (7, 2.9, 1.0, 0.3, 2.38, 'p'), (7, 1.0, 0.9, 1.15, 2.55, 's'), (7, 4.9, 0.9, 1.15, 2.55, 's'),
+    (0, 1.5, 0.8, 1.15, 2.55, 'w'), (0, 3.1, 0.8, 1.15, 2.55, 'w'), (1, 2.7, 0.9, 4.2, 5.4, 's'),
+    (1, 4.7, 0.9, 4.2, 5.4, 's'), (2, 2.0, 0.95, 1.15, 2.5, 'w'), (2, 4.4, 0.95, 1.15, 2.5, 'w'),
+    (2, 6.8, 0.95, 1.15, 2.5, 'w'), (2, 9.0, 0.95, 1.15, 2.5, 'w'), (2, 4.0, 0.95, 3.6, 4.9, 'w'),
+    (2, 7.6, 0.95, 3.6, 4.9, 'w'), (3, 1.6, 0.95, 1.15, 2.5, 'w'), (3, 4.0, 0.95, 1.15, 2.5, 'w'),
+    (3, 2.6, 0.9, 3.7, 4.9, 'w'), (3, 5.5, 0.9, 0.3, 2.38, 'h'), (6, 1.5, 0.9, 1.15, 2.3, 'w'),
+    (6, 3.6, 0.9, 1.15, 2.3, 'w'), (4, 2.5, 0.9, 1.15, 2.5, 'w')]
 
 
 def build(b, lod, m, pieces):
@@ -27,11 +42,12 @@ def build(b, lod, m, pieces):
               (ell.intersection(box(-10,-3,0,.95)),lambda x,y: 5.25+.804*(y-.95)),
               (ell.intersection(box(-10,.95,0,9)),lambda x,y: 5.25-.771*(y-.95)),
               (south,lambda x,y: 5.38+.317*y-.016*x)]
-    skin(local,lod,plan,facets,'#c5c1b5',('roof_seam','#deded8'),'#dad9cd',-.48)
+    skin(local,lod,plan,facets,WALL,('roof_seam','#deded8'),'#dad9cd',-.48)
     # Small cluster at 8.19–8.27 m above ground just west of crest.
     local.box(1.28,1.84,-.85,-.17,6.82,8.23,'block','#86807a',skip='du' if not lod else 'd')
     if not lod:
         local.box(1.235,1.885,-.895,-.125,8.22,8.27,'concrete','#a4a098')
+    openings.apply(local, {WALL: 'clapboard', '#88857d': 'concrete'}, OPENINGS, lod, door='#7a2e28', shutter='#27352d', ground=-.2)
     m.add(local,yaw=math.radians(yaw))
 
 
