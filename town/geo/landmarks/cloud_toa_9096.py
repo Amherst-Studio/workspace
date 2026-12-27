@@ -56,30 +56,39 @@ def build(b,lod,m,pieces):
     block(-4.09,2.52,6.96,13.39,-.57,2.38)
     a.extrude([(6.96,2.38),(13.39,2.38),(10.14,4.63)],-4.09,2.52,'clapboard',wall)
     a.extrude([(6.74,2.23),(10.14,4.63),(13.61,2.23),(13.61,2.38),(10.14,4.78),(6.74,2.38)],-4.29,2.73,'roof_asphalt',grey)
-    # Post-yaw terrain samples, ordered south to north. Feather to the drive.
-    stations = [7.74, 8.94, 10.14, 10.74, 11.345, 11.95, 12.55]
-    profiles = [
-        (2.52, .018, [-.617, -.615, -.579, -.526, -.478, -.520, -.587]),
-        (3.30, .015, [-.521, -.538, -.562, -.508, -.491, -.533, -.579]),
-        (4.04, .003, [-.421, -.466, -.511, -.492, -.504, -.546, -.587]),
+    # Game terrain clipped to the apron after yaw .247, in local metres.
+    ground = [
+        (2.52, 11.97334, -.52111), (3.48552, 12.55, -.57744),
+        (2.52, 12.55, -.58697), (2.52, 11.30704, -.47534),
+        (4.04, 10.92377, -.47534), (4.04, 12.55, -.58704),
+        (2.52, 9.50247, -.63574), (4.04, 10.4103, -.52098),
+        (3.91102, 7.86239, -.43784), (4.04, 8.3739, -.44444),
+        (2.52, 8.21314, -.58728), (2.52, 7.74, -.61728),
+        (3.7061, 7.74, -.4709), (3.88016, 7.74, -.43626),
+        (4.04, 7.93942, -.43917), (4.04, 7.82987, -.42399),
+        (4.04, 7.74, -.42061),
     ]
-    grid = [[(x,y,h+lift) for y,h in zip(stations,heights)] for x,lift,heights in profiles]
+    patches = [
+        [0, 1, 2], [1, 0, 3, 4, 5], [4, 3, 6, 7], [8, 9, 7, 6, 10],
+        [8, 10, 11, 12], [8, 12, 13], [8, 14, 9], [8, 15, 14], [15, 8, 13, 16],
+    ]
+    top = [(x, y, z + .009) for x, y, z in ground]
+    base = [(x, y, -1.02) for x, y, z in ground]
+    rim = set()
     def slab(face):
         a.poly(face, 'concrete', '#99958b')
-    def foot(p):
-        return (*p[:2], -1.02)
-    for left,right in zip(grid,grid[1:]):
-        for j in range(len(stations)-1):
-            u,v,w,t = left[j],right[j],right[j+1],left[j+1]
-            # Choose the higher diagonal to avoid sinking across a grade break.
-            if u[2]+w[2] < v[2]+t[2]:
-                u,v,w,t = v,w,t,u
-            slab([u,v,w])
-            slab([u,w,t])
-            slab([foot(t),foot(w),foot(v),foot(u)])
-    rim = [row[0] for row in grid] + grid[-1][1:] + [grid[1][-1]] + grid[0][:0:-1]
-    for u,v in zip(rim,rim[1:]+rim[:1]):
-        slab([foot(u),foot(v),v,u])
+    for patch in patches:
+        for u, v in zip(patch, patch[1:] + patch[:1]):
+            if (v, u) in rim:
+                rim.remove((v, u))
+            else:
+                rim.add((u, v))
+        for u, v in zip(patch[1:], patch[2:]):
+            slab([top[patch[0]], top[u], top[v]])
+            slab([base[v], base[u], base[patch[0]]])
+    for u, v in sorted(rim):
+        slab([base[u], base[v], top[v], top[u]])
+
     def sash(x,y,w,z,h):
         l,r=y-w/2,y+w/2
         box(x,x+.04,l,r,z,z+h,'#303539','glass')
