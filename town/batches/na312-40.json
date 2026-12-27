@@ -515,5 +515,104 @@
     "scanYear": 2024,
     "match": 0.82,
     "offsetM": -0.09
+  },
+  {
+    "id": "na312-306",
+    "index": 15181,
+    "anchor": [
+      -10155.0,
+      -5544.9
+    ],
+    "record": {
+      "id": "na312-306",
+      "town": "whately",
+      "origin": [
+        -10155.307,
+        -5544.682
+      ],
+      "ring": [
+        [
+          -6.867,
+          -15.818
+        ],
+        [
+          1.954,
+          -15.108
+        ],
+        [
+          1.301,
+          -6.984
+        ],
+        [
+          5.537,
+          -6.644
+        ],
+        [
+          4.839,
+          2.028
+        ],
+        [
+          7.73,
+          2.261
+        ],
+        [
+          6.639,
+          15.817
+        ],
+        [
+          -3.03,
+          15.039
+        ],
+        [
+          -2.604,
+          9.756
+        ],
+        [
+          -6.841,
+          9.416
+        ],
+        [
+          -5.686,
+          -4.938
+        ],
+        [
+          -7.729,
+          -5.103
+        ]
+      ],
+      "holes": [],
+      "area": 340.78,
+      "height": 5.84,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -10155.0,
+          -5544.9
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "Three offset ridges rise about 6.1, 4.7 and 4.5 m. The western lean-to continues under two different roof sections. Both aerials show a separate smaller structure to the west, excluded here.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN693701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": 0.01
   }
 ]
