@@ -86,32 +86,35 @@ def build(b, lod, m, pieces):
             house.box(x+.34,x+.48,6.34,6.44,1,1.07,'metal',IVORY)
     # South double door and pediment, parking side
     porch=Mesh()
-    porch.box(-2.57,2.57,-3.49,.1,-1.15,.68,'concrete','#aba398','d')
-    porch.box(-2.06,2.06,-.19,.04,.68,3.49,'metal',IRON,'b')
+    # Game grade is +.116 to +.121 at the walk. Keep the approach
+    # inside the measured canopy with a 1.5 percent rise to the doors.
+    porch.extrude([(-3.49,-1.15),(.1,-1.15),(.1,.18),(-3.49,.126)],
+                  -2.57,2.57,'concrete','#aba398')
+    porch.box(-2.06,2.06,-.19,.04,.17,3.49,'metal',IRON,'b')
     for x in (-1.47,-.5,.5,1.47):
-        porch.box(x-.436,x+.436,-.21,-.18,.84,3.35,'glass',GLASS,'b')
+        porch.box(x-.436,x+.436,-.21,-.18,.32,3.35,'glass',GLASS,'b')
         if not lod:
-            porch.box(x-.46,x+.46,-.26,-.2,2.78,2.87,'metal',IRON)
-            porch.box(x-.46,x+.46,-.27,-.187,.69,.93,'metal','#514e4a')
+            porch.box(x-.46,x+.46,-.26,-.2,2.28,2.37,'metal',IRON)
+            porch.box(x-.46,x+.46,-.27,-.187,.18,.43,'metal','#514e4a')
     for s in (-1,1):
         x=s*2.18
-        porch.box(x-.23,x+.23,-3.26,-2.8,.68,3.68,'paint',IVORY,'du')
-        porch.box(x-.32,x+.32,-3.35,-2.71,.68,1.53,'stone',ROCK,'d')
+        porch.box(x-.23,x+.23,-3.26,-2.8,.12,3.68,'paint',IVORY,'du')
+        porch.box(x-.32,x+.32,-3.35,-2.71,.105,1.22,'stone',ROCK,'d')
         porch.extrude([(-3.57,3.36),(-3.57,3.58),(-2.65,3.58),(-2.65,3.36)],min(0,x),max(0,x),'paint',IVORY)
         if not lod:
-            porch.tube((s*.15,-.34,1.35),(s*.15,-.34,1.96),.028,n=8,color=IVORY)
-            for z in (1.38,1.93):
+            porch.tube((s*.15,-.34,.85),(s*.15,-.34,1.46),.028,n=8,color=IVORY)
+            for z in (.88,1.43):
                 porch.tube((s*.15,-.34,z),(s*.15,-.19,z),.024,n=6,color=IVORY)
         roof=Mesh()
         roof.extrude([(0,4.68),(s*2.76,3.22),(s*2.76,3.41),(0,4.87)],-3.68,.04,'roof_seam',ZINC)
         porch.add(roof,yaw=math.pi/2)
     porch.poly([(-2.45,-3.56,3.54),(2.45,-3.56,3.54),(0,-3.56,4.8)],'clapboard',GOLD)
     if not lod:
-        porch.box(-1.06,1.06,-.43,-.2,.672,.715,"metal","#b5ac96")
-        porch.box(1.46,1.69,-.33,-.21,1.66,1.96,"metal",IRON)
-        porch.box(1.5,1.65,-.35,-.3,1.72,1.91,"paint",IVORY)
+        porch.box(-1.06,1.06,-.43,-.2,.16,.183,"metal","#b5ac96")
+        porch.box(1.46,1.69,-.33,-.21,1.16,1.46,"metal",IRON)
+        porch.box(1.5,1.65,-.35,-.3,1.22,1.41,"paint",IVORY)
         for x in (-.48,.48):
-            porch.box(x-.23,x+.23,-.32,-.24,2.62,2.75,"metal",ZINC)
+            porch.box(x-.23,x+.23,-.32,-.24,2.12,2.25,"metal",ZINC)
         porch.box(-.48,.48,-1.99,-1.66,3.61,3.83,"lit_glass",IVORY)
     porch.box(-2.3,2.3,-3.54,-.02,3.54,3.69,"paint",IVORY,"u")
     house.add(porch,(-6.5,-6.78,0))
