@@ -31,6 +31,8 @@ def build(b,lod,m,pieces):
     hip(-7.9,6.63,-8.31,3.74,8.08,-2.32,.91,-2.59,-1.92,11.78)
     wall(-6.1,4.18,3.32,9.15,8.01)
     hip(-6.46,4.57,-2.55,9.52,8.01,-1.2,-.88,-1.9,6.69,11.56)
+    # Projected hip above the side gallery. Full soffit below its four pitches.
+    house.poly([(2.82,-2.88,7.43),(2.82,4.7,7.43),(7.54,4.7,7.43),(7.54,-2.88,7.43)],'paint',ivory)
     wall(4.18,7.21,3.32,4.37,7.43)
     house.box(6.24,7.21,.97,3.32,-1.5,7.44,"clapboard",yellow)
     hip(2.82,7.54,-2.88,4.7,7.43,3.76,4.22,-1.32,1.22,9.5)
@@ -86,6 +88,7 @@ def build(b,lod,m,pieces):
             house.poly([(*p,8.04),(*q,8.04),(cx,cy,7.84)][::-1],"paint",ivory)
     bay([(1.56,-7.9),(2.57,-8.97),(4.78,-8.98),(6.24,-7.48)],3.76,-5.1)
     bay([(-7.69,3.32),(-9.46,1.81),(-9.46,-.81),(-7.51,-2.67)],-5.15,.22)
+    house.box(-7.69,-7.51,3.2,3.32,-1.79,8.04,'clapboard',yellow)
     for z in (1.86,5.39):
         light(-5.19,-7.9,z,1.57,1.84,shutter=True)
         light(-7.51,-5.35,z,1.21,1.74,-math.pi/2,True)
@@ -115,6 +118,11 @@ def build(b,lod,m,pieces):
                 for h in (z+.004,4.28):
                     trim(a-.15,a+.15,c-.15,c+.15,h,h+.16)
         if x<0:
+            for a in (x+.07,X-.07):
+                for c in (y+.065,Y-.09):
+                    trim(a-.087,a+.087,c-.087,c+.087,4.82,5.83)
+                    if not lod:
+                        trim(a-.11,a+.11,c-.11,c+.11,5.83,5.91)
             for h in (4.95,5.67):
                 trim(x,X,y,y+.12,h,h+.086)
                 for a in (x+.07,X-.07):
@@ -135,16 +143,24 @@ def build(b,lod,m,pieces):
                     c=y+.4+j*.142
                     trim(X-.18,X-.13,c-.025,c+.025,1.39,2.15)
         n=6 if x<0 else 7
-        rise=.161 if x<0 else .173
+        rise=.162 if x<0 else .169
+        # Crossfall diminishes continuously toward the level threshold.
+        def tread(a,j):
+            fall=.025 if x<0 else .033
+            return z-rise*j-fall*(a-mid)/1.07*j/(n-1)
         mid=(x+X)/2
         for i in range(1,n):
-            house.box(mid-1.07,mid+1.07,y-.32*i,y-.32*(i-1),-.51,z-rise*i,'concrete','#a59e93')
+            slab=Mesh()
+            left,right=mid-1.07,mid+1.07
+            slab.box(left,right,y-.32*i,y-.32*(i-1),-.51,0,'concrete','#a59e93')
+            slab.v=[(u,v,tread(u,i) if h==0 else h) for u,v,h in slab.v]
+            house.add(slab)
         for a in (mid-1.04,mid+1.04):
             for j in (0,n-1):
                 t=y-.32*j+.09
-                house.tube((a,t,z-rise*j-.03),(a,t,z-rise*j+.9),.028,n=4 if lod else 5,slot='metal',color='#434242')
-            house.tube((a,y+.09,z+.9),(a,y-.32*(n-1)+.09,z-rise*(n-1)+.9),.032,n=4 if lod else 5,slot='metal',color='#434242')
-    for x,y,z,r in [(-.83,-7.9,1.31,0),(6.24,-1.89,1.21,math.pi/2)]:
+                house.tube((a,t,tread(a,j)-.03),(a,t,tread(a,j)+.9),.028,n=4 if lod else 5,slot='metal',color='#434242')
+            house.tube((a,y+.09,z+.9),(a,y-.32*(n-1)+.09,tread(a,n-1)+.9),.032,n=4 if lod else 5,slot='metal',color='#434242')
+    for x,y,z,r in [(-.83,-7.9,1.28,0),(6.24,-1.89,1.21,math.pi/2)]:
         entry=Mesh()
         entry.box(-.78,.78,-.081,.01,0,2.74,'paint',ivory)
         entry.box(-.56,.56,-.12,-.07,.06,2.37,'wood','#354135')
