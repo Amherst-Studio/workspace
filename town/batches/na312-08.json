@@ -186,6 +186,97 @@
     "offsetM": -0.1
   },
   {
+    "id": "na312-038",
+    "index": 17172,
+    "anchor": [
+      -1891.8,
+      -6251.1
+    ],
+    "status": "modeled",
+    "reason": "Cross-wing house. MassGIS 114611_911157. LOOKS UNPROVEN. Three pale roof lights on a dark south slope, an eastern drive and a set-back north wing. The main roof reaches 10.16 m at the ridge. Two short high clusters above the garage slope suggest dormers. A narrow west return suggests a chimney. The east fringe is less certain where the scan stops short of the outline.",
+    "record": {
+      "id": "na312-038",
+      "town": "sunderland",
+      "origin": [
+        -1892.293,
+        -6251.141
+      ],
+      "ring": [
+        [
+          6.168,
+          -10.886
+        ],
+        [
+          5.631,
+          -7.586
+        ],
+        [
+          10.973,
+          -6.718
+        ],
+        [
+          9.502,
+          2.321
+        ],
+        [
+          11.27,
+          2.609
+        ],
+        [
+          9.535,
+          13.271
+        ],
+        [
+          -0.157,
+          11.697
+        ],
+        [
+          0.832,
+          5.617
+        ],
+        [
+          -11.27,
+          3.652
+        ],
+        [
+          -8.517,
+          -13.271
+        ]
+      ],
+      "holes": [],
+      "area": 398.57,
+      "height": 9.88,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 9,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1891.8,
+          -6251.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r01/MapServer/4"
+    ],
+    "scanYear": 2024,
+    "match": 0.94,
+    "offsetM": -0.09
+  },
+  {
     "id": "na312-039",
     "index": 17205,
     "anchor": [
