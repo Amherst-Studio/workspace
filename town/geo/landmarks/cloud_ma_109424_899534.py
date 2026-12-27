@@ -18,7 +18,7 @@ def build(b, lod, m, pieces):
 
     def face(x, y, yaw, length, top, bays, colour=GREY):
         w = Mesh()
-        w.box(0,length,.01,.18,-.94,.41,'concrete','#767470','ud')
+        w.box(0,length,.01,.23,-.94,.41,'concrete','#767470','ud')
         def panel(l,r,s,t):
             if r>l and t>s:
                 w.poly([(l,0,s),(r,0,s),(r,0,t),(l,0,t)],'wall_shingle',colour)
@@ -51,7 +51,7 @@ def build(b, lod, m, pieces):
                     w.box(right+.18,right+.3,-.188,-.17,head-.34,head-.19,'lit_glass','#e1d6bd')
                 else:
                     w.box(left+.04,right-.04,.041,.106,sill+height*.49,sill+height*.49+.04,'paint',WHITE)
-                    if width>1.2:
+                    if width==.96 and sill<2:
                         w.box(centre-.047,centre+.047,-.018,.107,sill+.04,head-.07,'wood',WHITE)
             panel(left,right,bottom,top)
         panel(start,length,.41,top)
@@ -65,11 +65,11 @@ def build(b, lod, m, pieces):
     face(5.68,3.33,pi,8.44,6.29,[
         (.83,.93,[entry]),(2.19,.92,[low,high]),(5.96,1.12,[low,high])])
     face(-2.76,3.33,-pi/2,7.73,6.29,[
-        (1.22,1.12,[low,high]),(2.87,.91,[entry]),(3.99,.9,[high]),(6.28,1.37,[low])])
+        (1.22,1.12,[low,high]),(2.58,.91,[entry]),(4.175,.96,[low,high])])
     face(5.68,-4.4,pi/2,7.73,6.29,[
         (1.31,1.01,[low,high]),(4.83,.98,[(3.5,2.12)]),(6.84,.92,[low])])
     face(-2.76,-4.4,0,8.44,6.29,[
-        (1.28,.9,[low,high]),(4.91,.9,[high]),(7.17,.89,[low,high])])
+        (.91,.9,[low,high]),(4.91,.9,[high]),(7.17,.89,[low,high])])
     # Return adjoining the low west projection.
     face(-2.76,-1.44,pi,9.18,3.68,[
         (1.48,.9,[low]),(3.69,.55,[(1.55,1.08)]),(6.31,.93,[low])],'#707577')
@@ -92,9 +92,13 @@ def build(b, lod, m, pieces):
         roof(p,'#787563')
     for u,v,z,t in [(-4.93,-3.77,4.45,5.27),(-3.77,-1.15,5.27,3.62)]:
         roof([(-12.15,u,z),(-2.67,u,z),(-2.67,v,t),(-12.15,v,t)],'#202122')
-    box(-11.94,-2.76,-4.61,-4.55,3.68,4.59,'clapboard',GREY,'l')
+    box(-11.94,-2.76,-4.61,-4.55,3.68,4.59,'clapboard',GREY,'lr')
     h.poly([(-11.94,-1.44,3.64),(-11.94,-4.61,3.64),(-11.94,-4.61,4.6),
             (-11.94,-3.77,5.24)],'clapboard',GREY)
+    # The ell projects 21 cm beyond the rear face. Close its east cheek
+    # under the raking south roof and return the foundation into the joint.
+    h.poly([(-2.76,-4.61,.41),(-2.76,-4.4,.41),(-2.76,-4.4,4.72),
+            (-2.76,-4.61,4.58)],'clapboard',GREY)
     box(-7.16,-6.68,-3.62,-3.14,4.62,6.34,'brick','#854b36')
     box(-.77,-.29,-1.81,-1.32,7.03,8.56,'brick','#925e4b')
     # Street gallery, folding around the northwest corner.
@@ -111,7 +115,9 @@ def build(b, lod, m, pieces):
         g.box(0,L,-.061,.061,1.55,1.625,'wood',WHITE)
         g.box(0,L,-.049,.049,.76,.826,'wood',WHITE)
         g.box(.01,L-.01,-.081,.081,3.08,3.26 if x>7 else (3.29 if angle!=pi else 3.37),'wood',WHITE)
-        g.box(.034,L-.034,.089,.12,-.72,.42,'wood','#423f39')
+        g.box(.022,L-.022,.013,.082,.386,.474,'wood',WHITE)
+        g.box(.023,L-.023,.014,.085,-.135,-.055,'wood',WHITE)
+        g.box(.034,L-.034,.089,.12,-.72,.46,'wood','#423f39')
         for j in range(count+1):
             p=j*L/count
             g.box(p-.069,p+.069,-.069,.069,-.73,3.25,'wood',WHITE)
@@ -130,10 +136,15 @@ def build(b, lod, m, pieces):
     gallery(6.31,5.25,pi,10.80,5)
     gallery(-4.49,5.06,-pi/2,3.53,2)
 
+    for x,y in [(-4.49,5.16),(6.39,5.25),(8.065,5.175)]:
+        box(x-.084,x+.084,y-.092,y+.092,-.76,.51,'wood',WHITE)
     # A gate opening to the west stair, with a return at the wing.
     box(-4.49,-2.79,-.25,-.17,1.51,1.59,'wood',WHITE)
     box(-4.56,-4.43,-.28,-.15,-.65,3.25,'wood',WHITE)
     box(-4.53,-4.42,-.29,1.53,3.09,3.29,'wood',WHITE)
+    for y0,y1 in ((-.19,.26),(1.23,1.55)):
+        box(-4.61,-4.44,y0,y1,-.755,.47,'wood',WHITE)
+        box(-4.69,-4.46,y0,y1,1.516,1.582,'wood',WHITE)
     box(6.48,8.19,3.34,5.41,.44,.62,'wood',WHITE)
     gallery(8.01,5.25,pi,1.54,1)
     gallery(8.1,3.42,pi/2,1.67,1)
@@ -150,7 +161,11 @@ def build(b, lod, m, pieces):
             end=y+(n-1)*run
             for z in (z0+.02,z0+.97):
                 stairs.tube((x,y,z),(x,end,z+step*(n-1)),.072,n=4,color=WHITE if z>z0+.5 else GREY)
-            for j in range(0,n,4):
+            # Embed the top newels in both the stair stringer and deck rim.
+            box(x-.066,x+.066,end-.068,end+.068,z1-.29,z1+1.01,'wood',WHITE)
+            if not lod:
+                box(x-.081,x+.081,end-.082,end+.082,z1+1.01,z1+1.055,'wood',WHITE)
+            for j in range(0,n-1,4):
                 p=y+j*run
                 box(x-.049,x+.049,p-.05,p+.05,z0+step*j-.12,z0+step*j+1,'wood',WHITE)
             if not lod:
@@ -176,8 +191,8 @@ def build(b, lod, m, pieces):
         box(x-.06,x+.06,-4.29,-4.15,-.64,.48,'wood',GREY)
     if not lod:
         for z in (1.1,1.84):
-            box(-2.94,-2.74,-1.31,-.61,z,z+.46,'metal','#606466')
-        for y in (-1.39,-1.28):
+            box(-2.94,-2.74,-.245,.095,z,z+.42,'metal','#606466')
+        for y in (-.215,-.106):
             box(-2.87,-2.82,y,y+.04,-.21,5.98,'metal','#4a4c4d')
         for i in range(4):
             box(-12.01,-11.93,-3.63+i*.06,-2.98-i*.06,4.19+i*.12,4.25+i*.12,'wood',WHITE)
