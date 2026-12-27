@@ -14,7 +14,7 @@ def build(b, lod, m, pieces):
     hall.box(-16.85,16.85,-.04,.2,8.15,8.26,'roof_asphalt','#69574c')
     for side in range(2):
         end = Mesh()
-        opening(end,lod,0,4.6 if not side else 3.7,.09,4.18,'slide',trim)
+        opening(end,lod,0,4.6 if not side else 3.7,-.26 if side else .09,4.18,'slide',trim)
         end.box(-1,1,-.08,.03,5.28,6.4,'wood','#352f28')
         if not lod:
             for h in np.arange(5.3,6.4,.15):

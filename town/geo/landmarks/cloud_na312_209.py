@@ -27,20 +27,22 @@ def build(b, lod, m, pieces):
             house.poly([(u,v,height(u,v)) for u,v in outline[:-1]], ROOF, CAP)
             for a,d in zip(outline,outline[1:]):
                 ha,hd = height(*a),height(*d)
-                house.poly([(*a,-.54),(*d,-.54),(*d,hd),(*a,ha)], SIDING, WALL)
+                house.poly([(*a,-1.36),(*d,-1.36),(*d,hd),(*a,ha)], SIDING, WALL)
 
     def facade(i, windows=(), doors=(), upper=(), gutter=None):
         a = ring[i]
         dx,dy = ring[(i+1)%len(ring)]-a
         length = np.hypot(dx,dy)
         face = Mesh()
-        face.box(.07,length-.07,-.048,.018,-.55,.12,'concrete','#817f76')
+        face.box(.07,length-.07,-.028,.018,-.85,.12,'concrete','#817f76')
         for x in windows:
             opening(face,lod,x,1.15,.94,1.24,'window',TRIM)
         for x,z in upper:
             opening(face,lod,x,.94,z,1.04,'window',TRIM)
         for x,w,h,kind in doors:
-            opening(face,lod,x,w,.13,h,kind,TRIM)
+            # Sill datum relative to the smoothed game terrain.
+            sill = {2: -.13}.get(i, .13)
+            opening(face,lod,x,w,sill,h,kind,TRIM)
         if not lod and gutter:
             face.box(-.04,length+.04,-.19,.015,gutter-.12,gutter,'metal',TRIM)
             for x in [.19,length-.19]:
@@ -103,7 +105,7 @@ def opening(m, lod, x, width, bottom, height, kind, frame):
     elif kind=='entry':
         m.box(left+.17,right-.17,-.068,-.035,top-.94,top-.18,'glass',glass)
         m.box(right-.24,right-.1,-.15,-.04,bottom+.97,bottom+1.02,'metal','#b9ac8c')
-        m.box(left-.16,right+.16,-.72,0,-.24,bottom+.01,'concrete','#928f85')
+        m.box(left-.16,right+.16,-.72,0,-.73,bottom+.01,'concrete','#928f85')
         m.box(left-.3,left-.14,-.22,0,top-.28,top-.03,'lit_glass','#d6c59d')
     else:
         m.box(left-.11,right+.11,-.21,.01,bottom-.07,bottom,'paint',frame)
