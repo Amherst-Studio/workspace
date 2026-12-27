@@ -85,9 +85,13 @@ def build(b,lod,m,pieces):
     plane([(9.12,-2.89,4.82),(11.07,-2.89,4.49),(11.07,2.89,4.49),(9.12,2.89,4.82)])
     for y in [-2.8,2.8]:
         a.poly([(9.14,y,4.34),(11,y,4.34),(9.14,y,4.68)][::1 if y<0 else -1],'paint',trim)
-    for j in range(2):
-        B(10.91+j*.31,11.22+j*.31,-.86,.86,-.16,.65-.16*j,'stone','#928a80')
-    a.extrude([(-.86,-.14),(.86,-.14),(.86,.372),(-.86,.283)],11.53,11.84,"stone","#928a80")
+    # Share the measured crossfall over the three treads and level landing.
+    for j in range(3):
+        left=.81-(j+1)*(.81-.169)/4
+        right=.81-(j+1)*(.81-.218)/4
+        x=10.91+j*.31
+        a.extrude([(-.86,-.14),(.86,-.14),(.86,right),(-.86,left)],
+                  x,x+.31,'stone','#928a80')
     if not lod:
         for y in [-.92,.92]:
             B(9.13,9.34,y-.08,y+.08,2.34,2.65,'metal',dark)
