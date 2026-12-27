@@ -1,5 +1,5 @@
 """Orchard red tile house. Assessor oblique for pergola, centre portico,
-shutters and dormer. Garden doors, rear glazing and deck underside inferred."""
+shutters and dormer. Garage enclosure inferred from UGR sketch and flat roof returns."""
 from math import atan2
 from mesh import Mesh
 
@@ -29,7 +29,7 @@ def build(b,lod,m,pieces):
         if not lod: q.tube(A,C,.087,slot='roof_asphalt',color=tile)
         B(l+.01,r-.01,f+.01,k-.01,h-.19,h-.16,'wood','#76594a')
 
-    # U plan. The lower rectangle behind the south arm reads at deck level.
+    # U plan. The south arm adjoins the low garage.
     for l,r,f,k,z in [(-9.21,7.6,-7.8,3.19,7.12),(-9.21,-2,3.19,7.3,7.17),
                       (1.5,7.6,3.19,5.79,7.14)]:
         B(l,r,f,k,-1.34,.59,'brick','#79574a')
@@ -37,12 +37,18 @@ def build(b,lod,m,pieces):
     hip(-9.65,8.25,-8.42,3.74,7.02,10.24,(-4.14,-2.53,10.24),(3.08,-2.53,10.24))
     hip(-9.72,-1.47,-2.33,7.92,7.04,9.21,(-5.59,.42,9.21),(-5.59,3.92,9.21))
     hip(1.12,8.32,-2.31,7.58,7.01,8.99,(4.71,.24,8.99),(4.71,4.03,8.99))
-    B(2.31,9.51,5.8,12.01,2.36,2.59,'wood','#776958')
-    for x in (2.49,5.71,9.31):
-        for y in (5.97,11.81):
-            B(x-.1,x+.1,y-.1,y+.1,-1.41,2.36,'wood','#685747')
-    for y in (6.04,11.79):
-        B(2.34,9.47,y-.075,y+.075,2.56,2.96,'wood','#807263')
+    # The assessor labels this rectangle UGR. The measured low roof
+    # rises slightly at the edges. No opening location can be established.
+    B(2.31,9.51,5.79,12.01,-1.41,-.52,'block','#81776e')
+    B(2.31,9.51,5.79,12.01,-.52,2.34,'stucco',plaster)
+    B(2.26,9.56,5.78,12.06,2.34,2.55,'roof_membrane','#64625f')
+    for x in (2.26,9.45):
+        B(x,x+.11,5.79,12.06,2.55,2.64,'metal','#716b66')
+    B(2.37,9.45,11.95,12.06,2.55,2.64,'metal','#716b66')
+    B(7.59,9.45,5.79,5.9,2.55,2.64,'metal','#716b66')
+    if not lod:
+        for x in (2.5,9.32):
+            q.tube((x,12.06,-.98),(x,12.06,2.48),.055,slot='metal',color='#726862')
     # Centred tile cap and paired attic lights.
     B(-2.13,1.32,-7.42,-4.46,7.69,9.21,'stucco',plaster)
     hip(-2.48,1.69,-7.8,-4.12,9.27,9.97,(-.75,-5.62,9.97),(-.1,-5.62,9.97))

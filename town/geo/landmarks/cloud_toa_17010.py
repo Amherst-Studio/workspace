@@ -19,7 +19,7 @@ def build(b,lod,m,pieces):
     # Main front gable and cross ridge. The lower rear wing steps back on
     # both sides and carries a low extension at the garden end.
     for x,X,y,Y,h in [(-6.29,2.04,-9,-3.59,8.14),(-5.8,6.48,-3.59,3.89,8.29),
-                      (-5.76,3.87,3.89,8.93,5.53),(-5.78,3.89,9.25,11.12,4.71)]:
+                      (-5.76,3.87,3.89,8.93,5.53),(-5.78,3.89,8.93,11.12,4.71)]:
         B(x,X,y,Y,-1.41,1.06,'brick','#76504a')
         B(x,X,y,Y,1.06,h,'clapboard',siding)
     def pitch(l,r,f,k,h,x,H):
@@ -32,7 +32,7 @@ def build(b,lod,m,pieces):
         q.add(a,(0,k,0),-pi/2)
     pitch(-6.29,2.04,-9,-2.1,8.14,-1.84,12.03)
     pitch(-5.76,3.01,2.39,8.87,5.53,-1.95,9.62)
-    q.extrude([(8.88,5.81),(11.44,4.85),(11.44,4.68),(8.96,4.68)],-6.02,4.08,'roof_asphalt',charcoal)
+    q.extrude([(8.88,5.81),(11.44,4.85),(11.44,4.68),(8.88,4.68)],-6.02,4.08,'roof_asphalt',charcoal)
     # Hip descending toward the north drive.
     q.extrude([(-3.59,8.27),(3.89,8.27),(3.89,8.54),(-3.59,8.54)],-5.79,1.72,'wall_shingle',siding)
     # Projecting three-sided bay beneath a smaller hip.
@@ -85,19 +85,20 @@ def build(b,lod,m,pieces):
     B(.38,1.97,-2.3,-.56,12.52,12.72,'stone','#7c7167')
     # White belt course and timber king post against the little pediment.
     white(-6.31,2.06,-9.16,-8.98,7.88,8.03)
-    white(-.28,-.14,-10.81,-10.65,4.53,5.44)
-    for x in (-1.13,.71):
-        q.tube((-.21,-10.74,4.56),(x,-10.74,4.99),.054,color=trim)
+    white(-.27,-.15,-10.735,-10.65,4.53,5.35)
+    for x in (-.87,.45):
+        q.tube((-.21,-10.69,4.57),(x,-10.69,4.86),.044,color=trim)
     # Stacked galleries: lower roof pitches toward the walk and upper
     # porch sits back, leaving the left shuttered bay unobstructed.
     B(-1.91,5.61,-10.4,-6.94,.77,1.07,'wood','#786858')
     B(2.04,6.5,-6.99,-3.59,.71,1.05,'brick','#6d4d45')
     B(2.04,6.49,-7.04,-3.59,1.05,7.93,'clapboard',siding)
     q.extrude([(-10.67,4.47),(-6.98,5.1),(-6.98,4.92),(-10.67,4.29)],-2.08,5.88,'roof_asphalt',charcoal)
-    white(-2.09,5.89,-10.72,-10.62,4.21,4.46)
+    white(-2.09,1.53,-10.72,-10.62,4.21,4.32)
+    white(1.53,5.89,-10.72,-10.62,4.21,4.46)
     white(-1.98,5.71,-10.39,-10.02,4.06,4.38)
     pitch(-1.72,1.17,-10.67,-8.88,4.54,-.21,5.69)
-    white(-1.78,1.25,-10.73,-10.34,4.4,4.57)
+    white(-1.59,1.03,-10.71,-10.34,4.27,4.55)
     B(2.03,6.52,-8.62,-6.99,4.68,4.91,'wood','#837768')
     q.extrude([(-8.93,7.66),(-5.4,9.81),(-5.4,9.63),(-8.93,7.43)],1.79,6.74,'roof_asphalt',charcoal)
     white(1.84,6.68,-8.78,-8.43,7.32,7.69)

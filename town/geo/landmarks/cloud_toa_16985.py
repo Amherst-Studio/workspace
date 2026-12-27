@@ -26,8 +26,19 @@ def build(b,lod,m,pieces):
     def crest(l,r,f,k,x,h,z):
         g=Mesh()
         left = 7.85 if k>8 else h
-        g.extrude([(l,left),(r,h),(x,z-.14)],0,k-f,'wall_shingle',red)
+        cross = k > 8
+        g.extrude([(l,left),(r,h),(x,z-.14)],0,k-4.24 if cross else k-f,'wall_shingle',red)
         for u,h in ((l-.35,left),(r+.35,h)):
+            if cross:
+                # Keep the upper ridge, terminate the lower slopes inside
+                # the transverse gable and omit its hidden front fascia.
+                v = 4.05 if u > x else -3.72
+                mid = z + (h-.25-z)*(v-x)/(u-x)
+                g.extrude([(u,h-.25),(v,mid),(v,mid-.17),(u,h-.42)],
+                          -.36,k-4.28,'roof_slate',roof)
+                g.extrude([(v,mid),(x,z),(x,z-.17),(v,mid-.17)],
+                          -.36,k-f+.36,'roof_slate',roof)
+                continue
             g.extrude([(u,h-.25),(x,z),(x,z-.17),(u,h-.42)],-.36,k-f+.36,'roof_slate',roof)
             g.extrude([(u,h-.27),(x,z-.01),(x,z-.27),(u,h-.53)],k-f+.35,k-f+.46,'wood',brown)
         q.add(g,(0,k,0),-pi/2)
@@ -66,16 +77,17 @@ def build(b,lod,m,pieces):
     for x in (.67,2.79):
         sash(x,-6.79,1.88,1.18,1.92,-1,False)
     for x in (-2.85,1.13,3.85):
-        sash(x,9.01,4.82,1.03,1.32,1,False)
+        sash(x,9.01,5.19 if x<0 else 4.88,1.03,.94 if x<0 else 1.23,1,False)
         if x>0:
             sash(x,9.01,1.72,1.14,1.92,1,False)
-    for x,y in [(-6.39,-1.17),(-6.39,2.42),(-3.96,-5.36),(5.79,2.34),(5.79,6.49)]:
-        for z in (1.77,5.04):
-            B(x-.051,x+.051,y-.57,y+.57,z,z+1.68,'glass','#3e3336')
+    for x,y in [(-6.39,-1.17),(-6.39,2.42),(-3.96,-5.36),(5.79,2.34),(5.79,6.73)]:
+        for z in (1.77,4.9 if x>5 else 5.04):
+            height = 1.01 if x>5 and z>4 else 1.68
+            B(x-.051,x+.051,y-.57,y+.57,z,z+height,'glass','#3e3336')
             for u in (y-.6,y+.6):
-                wood(x-.11,x+.11,u-.055,u+.055,z-.08,z+1.75)
+                wood(x-.11,x+.11,u-.055,u+.055,z-.08,z+height+.07)
             if not lod:
-                for t in (z-.065,z+.79,z+1.68):
+                for t in (z-.065,z+height*.48,z+height):
                     wood(x-.14,x+.14,y-.54,y+.54,t,t+.062)
     # Entrance under a low projecting pediment, side porch turns south.
     wood(-3.89,4.2,-10.29,-6.74,.71,1.01)
