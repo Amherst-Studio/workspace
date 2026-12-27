@@ -67,6 +67,105 @@
     "offsetM": -0.1
   },
   {
+    "id": "na312-042",
+    "index": 17313,
+    "anchor": [
+      -3225.2,
+      -6095.4
+    ],
+    "status": "modeled",
+    "reason": "Four connected spans with different ridge levels. Vegetation, the north return and the offset between the east gable and mapped edge reduce agreement.",
+    "record": {
+      "id": "na312-042",
+      "town": "sunderland",
+      "origin": [
+        -3226.75,
+        -6093.25
+      ],
+      "ring": [
+        [
+          21.65,
+          7.75
+        ],
+        [
+          18.05,
+          15.95
+        ],
+        [
+          2.05,
+          8.85
+        ],
+        [
+          0.05,
+          13.25
+        ],
+        [
+          -21.65,
+          3.55
+        ],
+        [
+          -13.05,
+          -15.95
+        ],
+        [
+          -0.35,
+          -10.35
+        ],
+        [
+          -4.85,
+          -0.05
+        ],
+        [
+          4.85,
+          4.25
+        ],
+        [
+          5.65,
+          2.45
+        ],
+        [
+          9.35,
+          4.05
+        ],
+        [
+          10.05,
+          2.65
+        ]
+      ],
+      "holes": [],
+      "area": 544.63,
+      "height": 7.54,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 11,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3225.2,
+          -6095.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://www.openstreetmap.org/copyright",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27113265_911013%27&outFields=STRUCT_ID&f=json",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.89,
+    "offsetM": -0.06
+  },
+  {
     "id": "na312-070",
     "index": 17402,
     "anchor": [
