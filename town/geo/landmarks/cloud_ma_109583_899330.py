@@ -34,10 +34,15 @@ def build(b,lod,m,pieces):
     cross.box(-4.13,6.66,-5.18,1.09,.28,5.94,'clapboard',wall)
     gable(cross,-4.13,6.66,-5.18,1.09,-2.96,5.94,8.12)
     a.add(cross,yaw=pi/2)
-    B(-2.06,-1.46,-2.8,-2.18,5.1,6.65,'brick','#926654')
-    B(-2.13,-1.39,-2.87,-2.11,6.61,6.78,'brick','#784c43')
-    a.extrude([(-5.8,3.32),(-2.05,6.74),(1.8,3.32)],-2.56,.37,"roof_asphalt",grey)
-    light_yard=0
+    # Compact unclassified returns above the south slope of the rear wing.
+    B(-10.94,-10.25,-4.23,-3.61,3.85,6.31,'brick','#996954')
+    B(-11,-10.19,-4.29,-3.55,6.29,6.44,'brick','#784c43')
+    B(-10.85,-10.34,-4.15,-3.69,6.43,6.48,'metal','#433632')
+    # Clad the exposed west gable separately from the two shingle planes.
+    a.extrude([(-5.8,3.02),(-5.8,3.32),(-1.46,6.94),(1.8,3.32),(1.8,3.02)],
+              -2.46,-.56,'clapboard',wall)
+    a.extrude([(-5.88,3.24),(-1.46,6.94),(1.88,3.23),(1.88,3.38),
+               (-1.46,7.09),(-5.88,3.39)],-2.62,-.48,'roof_asphalt',grey)
     # Enclosed L porch, shed roofs meet below the projecting upper lights
     block(9.85,11.43,-4.17,5.5,3.01)
     block(5.16,9.85,-4.17,-2.23,2.98)
@@ -94,18 +99,36 @@ def build(b,lod,m,pieces):
     B(11.42,11.56,-.54,.67,.39,2.74,'wood',edge)
     B(11.56,11.59,-.34,.47,1.17,2.49,'glass',glass)
     B(11.56,11.601,-.36,.49,.53,1.06,'paint','#dbd6c7')
-    for j in range(3):
-        B(11.39,12.58-.32*j,-.83,.98,-.56 if j==0 else .08+(j-1)*.17,.08+j*.17,'stone','#90877b')
+    def steps(o, left, right, grades, noses, wall, sill):
+        # Across each station the actual approach-to-sill rise is divided
+        # equally. The transverse fall diminishes to zero at the landing.
+        def face(*p):
+            o.poly(p,'stone','#90877b')
+        n=len(noses)
+        def level(i,j):
+            return sill-(sill-grades[i]*.001)*(n-j)/n if j else -.71
+        for j,(y,Y) in enumerate(zip(noses,noses[1:]+[wall])):
+            for i in range(len(grades)-1):
+                x=left+(right-left)*i/(len(grades)-1)
+                X=left+(right-left)*(i+1)/(len(grades)-1)
+                z,Z=level(i,j+1),level(i+1,j+1)
+                face((x,y,z),(X,y,Z),(X,Y,Z),(x,Y,z))
+                face((x,y,level(i,j)),(X,y,level(i+1,j)),(X,y,Z),(x,y,z))
+                if i==0:face((x,Y,-.71),(x,y,-.71),(x,y,z),(x,Y,z))
+                if i==len(grades)-2:face((X,y,-.71),(X,Y,-.71),(X,Y,Z),(X,y,Z))
+    front=Mesh()
+    steps(front,-.83,.98,[-9,5,-21,-68,-114],[-12.58,-12.26,-11.94],-11.4,.42)
+    a.add(front,yaw=pi/2)
     if not lod:
         B(11.57,11.69,-.46,-.39,1.29,1.51,'metal','#645643')
         for y in [-4.12,-.64,.79,5.44]:
             B(11.4,11.61,y-.068,y+.068,.29,2.86,'paint',edge)
     B(-3.52,-2.35,-5.88,-5.74,.22,2.57,'paint',edge)
     B(-3.39,-2.48,-5.91,-5.88,1.39,2.4,'glass',glass)
-    B(-3.75,-2.1,-6.75,-5.75,-.45,.065,"stone","#8c8173")
+    steps(a,-3.75,-2.1,[-37,-30,-23],[-6.75,-6.42],-5.74,.23)
     B(-1.02,-.85,-5.56,-4.35,.27,2.47,"paint",edge)
     B(-.85,-.82,-5.44,-4.47,1.49,2.28,"glass",glass)
-    B(-1.05,-.18,-5.66,-4.25,-.46,.09,"stone","#928677")
-    B(-1.04,-.47,-5.62,-4.29,.09,.26,"stone","#91867c")
-    B(-3.7,-2.15,-6.42,-5.72,-.41,.23,'stone','#8d8276')
+    side=Mesh()
+    steps(side,-5.66,-4.25,[7,25,38],[.18,.47],1.04,.27)
+    a.add(side,yaw=pi/2)
     m.add(a,yaw=.016)
