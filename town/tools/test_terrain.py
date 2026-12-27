@@ -6,11 +6,32 @@ from pathlib import Path
 import numpy as np
 import shapely as sh
 
-from check_terrain import WEST, NORTH, COLS, ROWS, lattice
-from rural import ROOT, ROWS_CIR, dirt_ids, project, protected, tracks
+from check_terrain import WEST, NORTH, COLS, ROWS, lattice, bridges, steps, diagonal_max
+from rural import ROOT, ROWS_CIR, dirt_ids, project, protected, pavement, tracks
 
 
-def check(root, dem, rural=None):
+def check_pavement():
+    # A short road beside the shared diagonal touches the fan at (3,-3).
+    # Mirroring it to (3,3) misses the clipped corner of the same fan.
+    point = sh.points([[0,0]])
+    narrow = [[0,0,0,[2,2]]]
+    assert pavement(point,[('',0,[3,-3,4,-3])],narrow)[0]
+    assert not pavement(point,[('',0,[3,3,4,3])],narrow)[0]
+    assert pavement(point,[('',0,[3,3,4,3])],[[0,0,0,[2,6]]])[0]
+    # Default 2.85 m half-width, including the extra 10 cm at a tile edge.
+    points = sh.points([[144,0],[144,1]])
+    assert pavement(points,[('',0,[140,-5.9,148,-5.9])],[[]]).tolist()==[True,False]
+
+
+def check(root, dem, rural=None, previous=None):
+    check_pavement()
+    # Interior edges and both outside borders, including a strip join.
+    rng = np.random.default_rng(42)
+    grid = rng.random((243,17))
+    dx,dy = abs(np.diff(grid,axis=1)),abs(np.diff(grid,axis=0))
+    dx[-2] = np.maximum(dx[-2],dx[-1])
+    dy[:,-2] = np.maximum(dy[:,-2],dy[:,-1])
+    assert np.array_equal(steps(grid),np.maximum(dx[:-1],dy[:,:-1]))
     data = json.loads((rural or root/'rural.json').read_text())
     world = json.loads((ROOT/'src/map.json').read_text())
     roads = json.loads((root/'routes.bin').read_text())['roads']
@@ -38,22 +59,43 @@ def check(root, dem, rural=None):
     x,y,mm = xy.T
     assert len(set(zip(x,y))) == len(x)
     assert np.all((x%3==0)&(y%3==0)&(abs(mm)<=750)&(abs(mm)>=25))
-    assert not protected(sh.points(x,y),roads,root,world).any()
+    profiles = json.loads((root.parents[1]/'Resources/RoadRules.json').read_text())['profile']
+    assert not protected(sh.points(x,y),roads,root,world,profiles).any()
     i,j = (x-WEST)//3,(y-NORTH)//3
     assert np.all((i>0)&(i<COLS)&(j>0)&(j<ROWS))
     base, grade = lattice(root)
+    anchors = bridges(root,base,grade)
+    fixed = set(zip(*anchors))
+    assert fixed.isdisjoint(zip(j,i))
     assert dem.shape==(ROWS//2,COLS//2) and np.isfinite(dem).all()
     assert np.all(abs(base[j//2*2,i//2*2]-dem[j//2,i//2])<.8)
     adjusted = grade[j,i]+mm
     assert np.all((adjusted>=-32768)&(adjusted<=32767))
     old = base + grade.astype(np.float32)*.001
+    if previous:
+        # Also check away from the new edit set if older corrections vanished.
+        a,b,d = np.array(json.loads(previous.read_text())['adjustments']).T
+        u,v = (a-WEST)//3,(b-NORTH)//3
+        keep = np.array([pt not in fixed for pt in zip(v,u)])
+        u,v,d = u[keep],v[keep],d[keep]
+        prior = old.copy()
+        prior[v,u] = base[v,u]+(grade[v,u]+d).astype(np.float32)*.001
     grade[j,i] = adjusted
     new = base + grade.astype(np.float32)*.001
+    # Check that the first tile includes its last diagonal.
+    first = abs(new[1:49,:48]-new[:48,1:49])
+    assert diagonal_max(new)[0,0]==first.max()
     # Every changed triangle edge, including edges running into a neighbour tile.
     for dx,dy in ((1,0),(-1,0),(0,1),(0,-1),(-1,1),(1,-1)):
         before = abs(old[j,i]-old[j+dy,i+dx])
         after = abs(new[j,i]-new[j+dy,i+dx])
         assert np.all(after<=np.maximum(1.5,before+.0002))
+        if previous:
+            col,row = np.r_[i,u],np.r_[j,v]
+            prev = abs(prior[row,col]-prior[row+dy,col+dx])
+            now = abs(new[row,col]-new[row+dy,col+dx])
+            # Compare slope over equal distance. A diagonal is 3√2 m long.
+            assert np.all(now<=np.maximum(1.5*np.hypot(dx,dy),prev+.0002))
     print('Terrain checks passed', {k:len(v) for k,v in data.items()})
 
 
@@ -62,5 +104,6 @@ if __name__ == '__main__':
     parser.add_argument('root',type=Path)
     parser.add_argument('dem',type=Path)
     parser.add_argument('--rural',type=Path)
+    parser.add_argument('--previous',type=Path,help='also check against a previous bake of the same base')
     opts = parser.parse_args()
-    check(opts.root, np.load(opts.dem), opts.rural)
+    check(opts.root, np.load(opts.dem), opts.rural, opts.previous)
