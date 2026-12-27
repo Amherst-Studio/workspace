@@ -380,6 +380,74 @@
     "offsetM": -0.13
   },
   {
+    "id": "na312-274",
+    "index": 14989,
+    "anchor": [
+      -9355.0,
+      -5447.5
+    ],
+    "status": "modeled",
+    "reason": "Isolated short shed between fields. Light grey roof with an unbroken ridge at 8.16 m. Slope 0.673, ridge 0.54 m south of centre.",
+    "record": {
+      "id": "na312-274",
+      "town": "whately",
+      "origin": [
+        -9355.05,
+        -5447.45
+      ],
+      "ring": [
+        [
+          -16.55,
+          3.75
+        ],
+        [
+          -15.95,
+          -5.65
+        ],
+        [
+          16.55,
+          -3.75
+        ],
+        [
+          15.95,
+          5.65
+        ]
+      ],
+      "holes": [],
+      "area": 306.64,
+      "height": 8.16,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9355.0,
+          -5447.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=3757623&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.09
+  },
+  {
     "id": "na312-295",
     "index": 15072,
     "anchor": [
