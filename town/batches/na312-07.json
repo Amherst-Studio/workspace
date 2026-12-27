@@ -466,5 +466,124 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.05
+  },
+  {
+    "id": "na312-073",
+    "index": 17378,
+    "anchor": [
+      -3680.9,
+      -6732.8
+    ],
+    "status": "modeled",
+    "reason": "Independent middle gable across the drive aisle from the field row. The mapped outline and ridge confirm separation.",
+    "record": {
+      "id": "na312-073",
+      "town": "sunderland",
+      "origin": [
+        -3680.9,
+        -6732.8
+      ],
+      "ring": [
+        [
+          10.5,
+          -16.1
+        ],
+        [
+          17.1,
+          -8.8
+        ],
+        [
+          -10.5,
+          16.1
+        ],
+        [
+          -17.1,
+          8.8
+        ]
+      ],
+      "holes": [],
+      "area": 365.82,
+      "height": 5.41,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3680.9,
+          -6732.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "kind": "gable",
+      "axis": [
+        0.7382,
+        -0.67458
+      ],
+      "eave": 3.399,
+      "ridge": 5.474,
+      "pitch": 22.38,
+      "ground": 53.67,
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.7382,
+            -0.67458
+          ],
+          "eave": 3.399,
+          "ridge": 5.474,
+          "pitch": 22.38,
+          "ring": [
+            [
+              10.5,
+              -16.1
+            ],
+            [
+              17.1,
+              -8.8
+            ],
+            [
+              -10.5,
+              16.1
+            ],
+            [
+              -17.1,
+              8.8
+            ]
+          ],
+          "area": 365.82,
+          "err": 0.017,
+          "points": 3871
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 3871,
+      "median_error": 0.017,
+      "confidence": null,
+      "shift": [
+        -0.367,
+        -0.402
+      ]
+    },
+    "sources": [
+      "https://www.openstreetmap.org/copyright",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27112830_911661%27&outFields=STRUCT_ID&f=json",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.04
   }
 ]
