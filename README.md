@@ -1,6 +1,18 @@
-# Amherst · The Long Way Home
+<p align="center">
+  <img src="assets/GTA-Amherst.png" alt="GTA Amherst logo" width="420" />
+</p>
 
-An original driving and walking game set in western Massachusetts. Start on Cherry Lane. The first destination is the south beach at Puffer’s Pond.
+<h1 align="center">Amherst · The Long Way Home</h1>
+
+<p align="center">
+  <em>An original, non-commercial hobby driving and walking game set in western Massachusetts.</em>
+</p>
+
+<p align="center">
+  <sub><strong>Hobby project notice:</strong> Amherst Studio and GTA Amherst are an independent, non-commercial hobby project created for fun and learning. Not affiliated with, endorsed by, or connected to Rockstar Games, Take-Two Interactive, or the Town of Amherst.</sub>
+</p>
+
+Start on Cherry Lane. The first destination is the south beach at Puffer’s Pond.
 
 ## Start here
 
