@@ -1,0 +1,31 @@
+# Valley terrain and farm surfaces
+
+The Unity player reads `Assets/StreamingAssets/Amherst/rural.json` alongside the survey. It applies the corrections to grading before bridges load. The rendered surface and the collision mesh sample the same heights. Border lighting uses the neighbouring triangles on both sides of each 144 m tile. Lowered bridge beds retain their own normals.
+
+## Reproduce the terrain check
+
+Use the matching restored Unity project, Python 3.11 or newer, NumPy, Shapely 2.1 or newer and Rasterio. Run from the workspace root. Keep the cache outside the repository.
+
+```sh
+stream=Unity/Assets/StreamingAssets/Amherst
+work=$(mktemp -d)
+python3 town/tools/check_terrain.py "$stream" --download-dem "$work/cache" --dem "$work/dem.npy" --csv "$work/tiles.csv"
+python3 town/tools/rural.py "$stream" "$work/dem.npy" "$work/rural.json"
+cmp "$work/rural.json" "$stream/rural.json"
+python3 town/tools/test_terrain.py "$stream" "$work/dem.npy"
+```
+
+The first command caches 24 GeoTIFFs and checks dimensions, orientation, bounds, coordinate system and sample validity. Reuse the cache for comparisons. A new edition of a public service or a different geometry library can change a bake. Inspect any differences before updating the game. A route reorder, road-width edit or change to footprints or grading calls for a fresh bake.
+
+## What to inspect
+
+The CSV has one row for each of the 218 × 150 tiles, from (-72,-59) to (145,90). X points east and Y south. The playable rectangle spans 31.392 km by 21.6 km. The first two height columns give the largest absolute rise over a cardinal 3 m edge assigned to each tile. The next column gives the largest edit. The last column compares the ungraded game survey with the independently aligned LiDAR at 576 points per tile. A high value deserves inspection. It may reflect survey dates, canopy, quarrying or changes to a road.
+
+The initial bake compared 18,835,200 elevations. Median absolute difference was 0.37 m and the 95th percentile was 2.18 m. The solver only considers sharp transitions near grading on gentler underlying slopes, where the reference surveys agree within 0.8 m at the northwest 6 m sample. It excludes mapped building buffers, roads, bridge approaches, mapped lakes and selected custom sites. Each correction is at most 0.75 m. The test checks all six incident edges, including the mesh diagonal. The 6,245 edits reduced the count of cells with a cardinal rise of 2 m or more from 276,189 to 275,830 without creating another such cell. This measures the common lattice before local modelling, water, bridge decks and runtime colliders. It does not classify every steep hillside as a defect.
+
+## Land cover and sources
+
+- [MassGIS LiDAR terrain](https://www.mass.gov/info-details/massgis-data-lidar-terrain-data) supplies the independent bare-earth check. The game keeps its USGS 3DEP base heights. The exporter samples the 2013–2021 float DEM in WGS84 at the centres of the game survey pixels.
+- [MassGIS 2025 spring aerial imagery](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) supplies [colour-infrared field evidence](https://massgis.maps.arcgis.com/apps/mapviewer/index.html?layers=7fe956c5efa34ddf9755623e17a32141). The measured bearings and six visible lane segments in rural.py use original zoom 17 pixels, X east and Y south. Lane width is an estimated 3.2 m. Segments do not imply a connection beyond the image, a routing link or public access.
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The route indices reference the matching road survey and 336 entries tagged as loose surfaces. Field runs encode direction clockwise from north plus one, reserving zero for no field. Where individual rows were not measured the estimate follows the long side of the minimum rotated field rectangle. Rows use a visual spacing of 1.8 m.
+- The existing NOAA C-CAP pixels separate cultivated fields, pasture, grassland and woodland. A planting run is only a candidate. The game checks the original farm fill and cultivated class at each tuft and still applies the usual building and pavement exclusions. [Existing farm structures](../geo/FARMS.md) have their own modelling pipeline.
