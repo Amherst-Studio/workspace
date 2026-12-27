@@ -55,6 +55,14 @@ def build(b,lod,m,pieces):
                                   (4.02,6.79,3.82,2.51,4.49,.44,9.96,9),
                                   (5.72,8.4,5.51,2.72,4.76,10.61,14.96,4)]:
         pitch=(z-e)/(7.05-c if c<5 else 8.65-c)
+        # A continuous inclined mounting tray below each bank. Its sides
+        # embed in the shingles, and the lip meets the module undersides.
+        tray=[(u,v,z+.092-(u-c)*pitch) for u,v in
+              [(l,y),(r,y),(r,Y-.044),(l,Y-.044)]]
+        for n in range(4):
+            a,A=tray[n-1],tray[n]
+            h.poly([(*a[:2],a[2]-.125),(*A[:2],A[2]-.125),A,a],'metal','#42474a')
+        h.poly([(x,v,H-.014) for x,v,H in tray],'metal','#43474b')
         for j in range(count):
             v=y+(Y-y)*j/count
             V=v+(Y-y)/count-.044
@@ -68,6 +76,7 @@ def build(b,lod,m,pieces):
     for x in (-6.19,-5.11,-3.59,-2.51):
         h.box(x-.12,x+.12,-11.83,-11.65,.48,3,'wood',white)
         h.box(x-.15,x+.15,-11.87,-11.64,2.83,3.01,'wood',white)
+    h.box(-6.405,-2.295,-11.865,-11.64,-.115,.52,'wood',white)
     for j in range(3):
         h.box(-5.16,-3.54,-12.79-j*.3,-11.66 if not j else -12.49-j*.3,-.24,.576-.166*j,'stone','#92897e')
 
@@ -124,6 +133,15 @@ def build(b,lod,m,pieces):
         opening(7.96,y,90,1.1,.95,1.24)
     for x in (3.87,5.59,7.31):
         opening(x,15.21,180,.81,.95,1.36)
+    # East entrance documented in the zoning packet. The station and
+    # finish are inferred. Terminate the stone at the local crossfall.
+    opening(7.05,-2.6,90,.765,1.02,2.12,door=True)
+    apron=[(7.05,-3.24,.751),(7.7,-3.24,.722),(7.7,-1.96,.667),(7.05,-1.96,.751)]
+    for j in (1,2):
+        h.poly([apron[0],apron[j],apron[j+1]],'stone','#aa9e90')
+    for j in range(4):
+        a,A=apron[j-1],apron[j]
+        h.poly([(*a[:2],.48),(*A[:2],.48),A,a],'stone','#998d80')
     for x in (-5.55,-3.15):
         h.box(x-.083,x+.083,-11.94,-11.66,2.03,2.38,'metal',black)
         h.box(x-.065,x+.065,-11.97,-11.94,2.1,2.32,'lit_glass','#d5c79f')
