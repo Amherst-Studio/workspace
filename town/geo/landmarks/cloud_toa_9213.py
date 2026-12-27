@@ -47,13 +47,18 @@ def build(b,lod,m,pieces):
         y=-5.31+i*9.91/(50 if not lod else 23)
         box(9.62,9.67,y,y+.04,1.055,1.8,rail)
     if not lod:
-        for i in range(64):
-            y=-5.45+i*.159
-            box(9.783,9.81,y,y+.035,.05,.77,lip)
-        for j in range(6):
-            box(9.795,9.83,-5.52,4.785,.11+j*.124,.14+j*.124,rail)
+        for sign in (-1,1):
+            for i in range(53):
+                y=-6.2+i*.22
+                lo=max(0,-5.49-y)
+                hi=min(.71,4.77-y)
+                if hi-lo<.04:
+                    continue
+                x=9.789+.006*sign
+                z=.43-.355*sign
+                w.tube((x,y+lo,z+lo*sign),(x,y+hi,z+hi*sign),.021,n=4,slot='wood',color=lip)
     # Only visible sash positions. Right side of tree unresolved.
-    for y,z,h in [(.62,6.66,1.45),(.62,4.64,1.39),(-2.05,4.64,1.39),(.62,1.55,1.99),(-2.05,1.55,1.99)]:
+    for y,z,h in [(.62,6.66,1.45),(.62,4.64,1.39),(-2.05,4.64,1.39),(.62,1.55,1.99),(-2.05,1.55,1.99),(3.25,1.55,1.99)]:
         box(7.94,8.03,y-.49,y+.49,z-.07,z+h+.07,rail)
         box(8.02,8.05,y-.39,y+.39,z,z+h,'#393736','glass')
         for a in (y-.414,y+.414):
@@ -63,4 +68,20 @@ def build(b,lod,m,pieces):
         if not lod:
             for a in [-.13,.13]:
                 box(8.045,8.066,y+a-.01,y+a+.01,z+.5*h,z+h,'#b9aa99')
+    # Side approach on the south return. Last tread follows crossfall.
+    stone='#aba698'
+    steps=Mesh()
+    for j in range(5):
+        d=5.57+.30*j
+        left=.86-.164*(j+1)
+        right=.86-.153*(j+1)
+        base=-.75-.01*j
+        steps.extrude([(7.62,base),(9.45,base),(9.45,right),(7.62,left)],d,d+.30,'concrete',stone)
+    w.add(steps,yaw=radians(-90))
+    box(9.45,9.73,-6.98,-5.56,-.81,.76,'#858278','concrete')
+    box(9.43,9.75,-7.01,-5.55,.745,.81,stone,'stone')
+    for x in (7.69,9.36):
+        for y,z,H in [(-5.49,.83,1.75),(-6.93,.03,.99)]:
+            w.tube((x,y,z),(x,y,H),.027,n=8,slot='metal',color='#42413e')
+        w.tube((x,-6.93,.99),(x,-5.49,1.75),.031,n=8,slot='metal',color='#474746')
     m.add(w,yaw=radians(13))
