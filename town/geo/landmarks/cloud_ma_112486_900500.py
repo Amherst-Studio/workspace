@@ -174,7 +174,8 @@ def build(b, lod, m, pieces):
     # Six smaller shutters by the south turn, broad ones beyond.
     full = length / 28
     aisle(-1, [full / 2] * 6 + [full] * 25, 3.19, "#10423d")
-    aisle(1, [length / 30] * 30, 3.19, "#10423d")
+    # Field side unseen. Continue the west structural pitch without splitting bays.
+    aisle(1, [full] * 28, 3.19, "#10423d")
 
     # Map the four corners back to the surveyed quadrilateral, including rounding.
     for k, (x, y, z) in enumerate(row.v):

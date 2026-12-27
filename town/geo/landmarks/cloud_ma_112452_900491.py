@@ -1,10 +1,10 @@
-"""Ideal south fleet court, seventh row. See out/research/ma-112452_900491.md for observations and inferences."""
+"""Ideal seventh row, paired full-width aisles. See out/research/ma-112452_900491.md for observations and inferences."""
 
 import math
 import numpy as np
 from mesh import Mesh
 
-NAME = "ideal_fleet_court"
+NAME = "ideal_paired_aisles"
 IDS = ["ma-112452_900491"]
 
 
@@ -130,12 +130,14 @@ def build(b, lod, m, pieces):
         row.box(-0.16, 0.16, y - 0.095, y + 0.095, 2.76, 2.91, "metal", "#434c4c")
         row.box(-0.115, 0.115, y - 0.101, y + 0.101, 2.735, 2.79, "lit_glass", "#f7efd7")
 
-    # Service cabinet sits to the right of the truck parking, well off centre.
+    # The dark meter is just west of the lamp axis. The pale box above
+    # it is less distinct. Cabinet dimensions and conduit runs are inferred.
     if not lod:
-        row.box(3.03, 3.43, -l - 0.14, -l + 0.02, 0.49, 1.24, "metal", "#abb4b5")
-        for x in (3.1, 3.32):
-            row.tube((x, -l - 0.056, -0.18), (x, -l - 0.056, 0.56), 0.029, slot="metal", color=steel)
-        row.tube((3.23, -l - 0.05, 1.22), (3.23, -l - 0.05, 3.24), 0.022, slot="metal", color=steel)
+        row.box(-0.58, -0.21, -l - 0.14, -l + 0.02, 0.65, 1.22, "metal", "#abb4b5")
+        row.tube((-0.39, -l - 0.13, 1.04), (-0.39, -l - 0.23, 1.04), 0.105, slot="metal", color=steel)
+        row.box(-0.19, 0.13, -l - 0.10, -l + 0.02, 1.18, 1.57, "metal", "#c0c8c9")
+        for x in (-0.47, -0.32):
+            row.tube((x, -l - 0.056, -0.18), (x, -l - 0.056, 0.71), 0.029, slot="metal", color=steel)
 
     def aisle(sign, bays, height, curtain):
         # Both schedules read from the road northward. Turn the west elevation.
@@ -198,7 +200,8 @@ def build(b, lod, m, pieces):
         row.add(wall, (sign * w, 0, 0), sign * math.pi / 2)
 
     aisle(-1, [length / 31] * 31, 3.18, "#164b3e")
-    aisle(1, [length / 28] * 28, 3.235, "#164b3e")
+    # Second from the field in the eight-row southeast photograph.
+    aisle(1, [length / 31] * 31, 3.235, "#164b3e")
 
     # Map the four corners back to the surveyed quadrilateral, including rounding.
     for k, (x, y, z) in enumerate(row.v):

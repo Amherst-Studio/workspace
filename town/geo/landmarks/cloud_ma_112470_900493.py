@@ -148,7 +148,8 @@ def build(b, lod, m, pieces):
     # The west elevation changes from half modules to full at the last third.
     pitch = length / 30
     aisle(-1, [pitch / 2] * 38 + [pitch] * 11, 3.11, "#144939")
-    aisle(1, [length / 31] * 31, 3.15, "#144939")
+    # Outermost in the earlier southeast view, before the ninth row.
+    aisle(1, [length / 30] * 30, 3.15, "#144939")
 
     # Map the four corners back to the surveyed quadrilateral, including rounding.
     for k, (x, y, z) in enumerate(row.v):
