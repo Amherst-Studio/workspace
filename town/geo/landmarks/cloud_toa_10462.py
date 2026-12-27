@@ -139,14 +139,14 @@ def gallery(m,lod):
 def entry(m,lod):
     # The recess meets the wing behind the lettered brick pier.
     def reveal(f,L):
-        wall(f,L,-.29,3.56,CLAY,[W(1.17,1.91,.145,2.55,head=None,sill=False,
-             frame=SASH,glass='#243134',bars=(0,0),depth=.18)],lod)
-        if lod:
-            return
+        wall(f,L,-.29,3.56,CLAY,[W(1.17,1.91,.190,2.55,head=None,sill=False,
+             frame=SASH,glass='#243134',bars=(0,0),depth=.18)],0)
         bx(f,.85,1.99,-.145,-.10,.19,2.29,'#482a28','wood','')
         for u in (.8,2.02):
-            bx(f,u-.037,u+.037,-.154,-.06,.14,2.54,SASH,'metal','')
+            bx(f,u-.037,u+.037,-.154,-.06,.19,2.54,SASH,'metal','')
         bx(f,.24,2.11,-.153,-.04,2.26,2.34,SASH,'metal','')
+        if lod:
+            return
         bx(f,.88,1.96,-.1,-.083,.2,.37,STEEL,'metal','')
         bx(f,1.79,1.835,-.1,.021,1.04,1.32,'#bea578','metal','')
         bx(f,1.27,1.62,-.10,-.016,2.12,2.21,STEEL,'metal','')
@@ -157,10 +157,47 @@ def entry(m,lod):
     m.box(9.12,10.87,-8.04,-5.62,3.46,3.56,'wood',WOOD)
     m.box(9.12,10.90,-5.64,-5.48,-.38,3.48,'brick',CLAY)
     m.box(9.11,11.47,-9.78,-7.02,3.36,3.47,'wood',EDGE)
-    # Edge 1 grades +.12 to +.07. Taper the approach towards the existing path.
-    m.box(8.95,11.02,-8.03,-5.66,-.26,.141,'concrete','#b8b0a5')
-    face(m,(11.02,-7.94),(11.02,-6.34),lambda f,L:f.extrude(
-        [(0,-.24),(0,.141),(-1.30,.136),(-3.46,-.017),(-3.46,-.24)],0,L,'concrete','#b8b0a5'))
+    # Finished elevations in mm above zero seat, on the sampled game grid.
+    # Keep the landing level across the recess and ease into the lawn crossfall.
+    rows = [
+        (8.95, [184]*5),
+        (9.15, [184]*5),
+        (11.02, [162]*5),
+        (11.60, [150, 148, 146, 143, 140]),
+        (12.32, [136, 132, 127, 121, 115]),
+        (13.04, [105, 104, 99, 93, 87]),
+        (13.76, [52, 52, 50, 44, 37]),
+        (14.48, [-2, -2, -2, -7, -19]),
+    ]
+    def slab(points):
+        m.poly(points,'concrete','#b8b0a5')
+
+    def skirt(a,b):
+        slab([a,(*a[:2],-.24),(*b[:2],-.24),b])
+
+    def section(x,levels):
+        return [(x,-7.94+.4*j,h/1000) for j,h in enumerate(levels)]
+
+    grid = [section(x,h) for x,h in rows]
+    for left,right in zip(grid,grid[1:]):
+        for j in range(4):
+            slab([left[j],right[j],right[j+1]])
+            slab([left[j],right[j+1],left[j+1]])
+        if left[0][0] >= 11.02:
+            skirt(left[0],right[0])
+            skirt(right[-1],left[-1])
+        else:
+            # Extend the same plane to the walls beside the clear path.
+            for j,y in [(0,-8.04),(-1,-5.64)]:
+                a,b = left[j],right[j]
+                p,r = (a[0],y,a[2]),(b[0],y,b[2])
+                slab([p,r,b,a] if j==0 else [a,b,r,p])
+                if b[0]==11.02:
+                    skirt(r,b) if j==0 else skirt(b,r)
+    for a,b in zip(grid[-1],grid[-1][1:]):
+        skirt(a,b)
+    # The inner stone reveal continues under the leaf at the same height.
+    m.box(9.15,9.23,-7.825,-5.915,.15,.190,'stone',STONE,'ld')
     m.tube((13.64,-5.37,-.33),(13.64,-5.37,1.89),.046,n=8,slot='metal',color=STEEL)
     m.lathe([(0,1.85),(.13,1.92),(.195,2.2),(.2,2.24),(0,2.24)],n=6,
             center=(13.64,-5.37),slot='lit_glass',color='#ede6d7',smooth=False)
