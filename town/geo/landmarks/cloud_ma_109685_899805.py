@@ -30,7 +30,7 @@ def build(b, lod, m, pieces):
     # Two cross gables project through the south plane of the ell.
     for x in (.37,5.48):
         f=Mesh()
-        f.extrude([(x-1,4.48),(x+1,4.48),(x+1,5.85),(x,6.47),(x-1,5.85)],1.54,4.32,'clapboard',ivory)
+        f.extrude([(x-1,4.48),(x+1,4.48),(x+1,5.89),(x,6.47),(x-1,5.89)],1.54,4.32,'clapboard',ivory)
         f.extrude([(x-1.1,5.79),(x,6.43),(x+1.1,5.79),(x+1.1,5.94),(x,6.58),(x-1.1,5.94)],1.54,4.49,'roof_asphalt',gray)
         a.add(f,yaw=-pi/2)
 
@@ -79,11 +79,11 @@ def build(b, lod, m, pieces):
     canopy.v=[(x-(y+15.51)*1.92/2.18 if x>7 else x,y,z) for x,y,z in canopy.v]
     a.add(canopy,yaw=-pi/2)
     wing=Mesh()
-    wing.extrude([(-7.43,3.13),(-5.51,3.63),(-5.51,3.81),(-7.43,3.31)],-13.35,-2.95,'roof_asphalt',gray)
+    wing.extrude([(-7.43,3.14),(-5.51,3.63),(-5.51,3.81),(-7.43,3.32)],-13.35,-2.95,'roof_asphalt',gray)
     wing.v=[(-15.51+(y+7.43)*2.18/1.92 if x<-13 else x,y,z) for x,y,z in wing.v]
     a.add(wing)
     def post(x,y):
-        box(x-.093,x+.093,y-.093,y+.093,.43,3.39,'wood',wood)
+        box(x-.093,x+.093,y-.093,y+.093,.43,3.31,'wood',wood)
         if not lod:
             for z in (.44,2.99):
                 box(x-.139,x+.139,y-.139,y+.139,z,z+.21,'wood',wood)
@@ -101,7 +101,13 @@ def build(b, lod, m, pieces):
                 rail.box(t-.022,t+.022,-.022,.022,.665,1.36,'wood',wood)
         a.add(rail,(x,y,0),angle)
     # The northern bay projects under the verandah roof.
-    box(-14.96,-13.34,1.57,4.74,.44,3.36,'clapboard',ivory)
+    bay = Mesh()
+    # Extend 45 mm into the sloping soffit, short of the shingle face.
+    def cap(x):
+        return 3.14 + (x+15.51)*.49/2.18 + .045
+    bay.extrude([(-14.96,.44),(-13.34,.44),(-13.34,cap(-13.34)),
+                 (-14.96,cap(-14.96))],-4.74,-1.57,'clapboard',ivory)
+    a.add(bay,yaw=-pi/2)
     for y,w in [(2.24,.69),(3.62,1.17)]:
         light(-14.96,y,1.01,-pi/2,w,1.96)
     light(-14.19,1.57,1.14,0,.71,1.61)
