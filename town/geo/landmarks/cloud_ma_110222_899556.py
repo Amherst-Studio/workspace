@@ -5,10 +5,10 @@ NAME='middle_crossbuck'
 IDS=['ma-110222_899556']
 
 def build(b,lod,m,pieces):
-    ivory='#e3daca'
-    wall='#c4c6bf'
+    ivory='#e6e2df'
+    wall='#e3ded8'
     slate='#39321d'
-    shutter='#243245'
+    shutter='#182c49'
     def gable(x,X,y,Y,r,h,e,E,turn=0):
         q=Mesh()
         q.box(x,X,y,Y,-1.08 if turn else -.97,.14 if turn else .16,'stone','#817a71')
@@ -25,7 +25,7 @@ def build(b,lod,m,pieces):
                 for i in range(1,int((Y-y)/.315)):
                     u=y+i*.315
                     top=h+(u-r)*((e-h)/(y-r) if u<r else (E-h)/(Y-r))
-                    q.box(end-.032,end+.032,u-.023,u+.023,.19,top-.08,'wood','#cbd0c7')
+                    q.box(end-.032,end+.032,u-.023,u+.023,.19,top-.08,'wood','#ebe6df')
         m.add(q,yaw=turn)
     gable(-9.62,1.2,-3.25,3.98,.14,6.47,3.74,3.87)
     gable(3.27,8.89,-2.37,4.3,.27,7,4.94,4.02)
@@ -43,13 +43,19 @@ def build(b,lod,m,pieces):
         a=w/2
         s.box(-a-.09,a+.09,-.083,.045,-.1,h+.09,'paint',ivory,skip='b')
         s.box(-a,a,-.099,-.08,0,h,'glass','#3d4851')
+        east = x == 8.89
+        if east:
+            # Single upper sash, paired lower lights with one central divider.
+            s.box(-a+.01,a-.01,-.137,-.091,.48*h,.52*h,'wood',ivory)
+            if double:
+                s.box(-.047,.047,-.15,-.088,.008,h-.008,'wood',ivory)
+                s.box(-a-.19,a+.19,-.32,.016,h+.14,h+.215,'wood','#f1e9dc')
         if not lod:
             s.box(-a-.15,a+.15,-.21,-.075,h+.03,h+.16,'wood','#e7dfcf')
             s.box(-a-.13,a+.13,-.19,-.074,-.12,-.04,'wood',ivory)
+        if not lod and not east:
             s.box(-a+.01,a-.01,-.126,-.092,.49*h,.52*h,'wood',ivory)
-            for i in ((-.25,0,.25) if double else (0,)):
-                t=.046 if double and i==0 else .014
-                s.box(i*w-t,i*w+t,-.118,-.09,.012,h-.012,'wood',ivory)
+            s.box(-.014,.014,-.118,-.09,.012,h-.012,'wood',ivory)
             for j in (.25,.75):
                 s.box(-a+.02,a-.02,-.115,-.092,j*h-.013,j*h+.013,'wood',ivory)
         if blind:
@@ -58,16 +64,16 @@ def build(b,lod,m,pieces):
                 s.box(u-.24,u+.24,-.122,.02,-.03,h+.04,'wood',shutter)
                 if not lod:
                     for j in (.03,h*.49,h-.07):
-                        s.box(u-.245,u+.245,-.158,-.117,j,j+.08,'wood','#454951')
+                        s.box(u-.245,u+.245,-.158,-.117,j,j+.08,'wood','#364056')
                     for j in [k for k in range(1,int(h/.075)) if abs(.075*k-.49*h)>.11]:
-                        s.box(u-.19,u+.19,-.14,-.12,j*.075,j*.075+.024,'wood','#222c39')
+                        s.box(u-.19,u+.19,-.14,-.12,j*.075,j*.075+.024,'wood','#182844')
         m.add(s,(x,y,z),angle)
     sash(8.89,.86,1.12,1.65,1.64,pi/2,True,True)
     sash(8.89,.86,4.23,1.19,1.5,pi/2)
     for z,H in ((.19,.75),(2.96,1.06)):
         for d in (-1,1):
-            m.tube((8.96,.86+d*.69,z),(8.96,.86-d*.69,z+H),.049,n=4,slot='wood',color=ivory)
-        for y in (.15,1.57):m.box(8.91,9,y-.035,y+.035,z-.018,z+H+.018,'paint',ivory)
+            m.tube((8.916,.86+d*.69,z),(8.916,.86-d*.69,z+H),.049,n=4,slot='wood',color=ivory)
+        for y in (.15,1.57):m.box(8.865,8.979,y-.035,y+.035,z-.018,z+H+.018,'paint',ivory)
     for x in (.09,3.66):sash(x,-6.17,1.03,.93,1.69)
     sash(2.15,-6.17,4.45,.86,1.27,blind=False)
     for x in (-7.85,-4.92,-2.67):sash(x,-3.25,.97,.97,1.46,blind=False)
@@ -84,9 +90,12 @@ def build(b,lod,m,pieces):
     sash(5.81,-3.82,4.21,.84,1.14,pi/2)
     sash(7.35,-2.37,1.04,.93,1.54)
     # The covered entry returns against the east wall of the transverse wing.
-    m.box(5.68,8.81,-5.67,-2.34,-.42,.34,'wood','#948270')
-    m.box(5.68,5.81,-4.81,-3.43,.33,2.72,'wood',ivory)
-    m.box(5.79,5.85,-4.68,-3.56,.34,2.59,'wood','#625044')
+    # Recess the step between the corner posts, clear of the driveway.
+    m.box(5.68,8.81,-5.4,-2.34,-.42,.39,'wood','#948270')
+    for left,right in ((5.68,6.4),(8,8.81)):
+        m.box(left,right,-5.67,-5.4,-.42,.39,'wood','#948270')
+    m.box(5.68,5.81,-4.81,-3.43,.38,2.72,'wood',ivory)
+    m.box(5.79,5.85,-4.68,-3.56,.39,2.59,'wood','#625044')
     m.box(5.84,5.88,-4.56,-3.68,1.33,2.46,'glass','#384048')
     m.box(5.84,5.94,-3.74,-3.65,1.17,1.25,'metal','#c4a76e')
     for x,y in ((8.61,-5.46),(8.61,-2.57),(5.96,-5.46)):
@@ -107,10 +116,6 @@ def build(b,lod,m,pieces):
         m.tube(a,peak,.041,n=5,slot='metal',color='#937860')
         m.tube(a,d,.066,n=4,slot='wood',color=ivory)
     m.poly(corners[::-1],'wood',ivory)
-    # Edge 9 falls to the west of the walk. A low tapered flag
-    # continues the bottom step into the grade at the porch corner.
-    approach=Mesh()
-    approach.extrude([(-4.95,-.42),(-3.23,-.42),(-3.23,-.068),(-4.95,-.145)],9.44,9.87,'stone','#978d7c')
-    m.add(approach)
-    for j in range(2):
-        m.box(8.81+j*.32,9.13+j*.32,-4.95,-3.23,-.55,.18-.16*j,'stone','#a1998d')
+    # South walk at y=-6.00, measured centre grade -0.056 m.
+    m.box(6.4,8,-5.70,-5.40,-.28,.24,'stone','#a1998d')
+    m.box(6.4,8,-6.00,-5.70,-.31,.09,'stone','#a1998d')
