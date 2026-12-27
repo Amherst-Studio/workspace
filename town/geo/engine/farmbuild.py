@@ -870,6 +870,89 @@ def storage(J):
 
 
 # ---------------------------------------------------------------- greenhouses
+def film_tunnel(v, profile, x0, x1, z, tint, lod):
+    """Amherst single spans. Opaque film suggests the crop shade and frame underneath."""
+    radius, up = -profile[1][0], profile[1][1]
+    arch = profile[1:-1]
+    film = mix('#516862', tint, .22)
+    ends = mix(film, '#3d4942', .50)
+    hoop, frame, sill = '#3e504f', '#263537', '#443c32'
+    shade = '#344640'
+
+    # Wind outward along the crown. Use shared edges for film and strapping
+    # so the dark bands stay on the surface even at grazing angles.
+    def section(x, sag):
+        return [(x, y, z(x) + h - sag * (1 - (y / radius) ** 2)) for y, h in arch]
+
+    def strip(a, b, colour, smooth):
+        for i in range(len(a) - 1):
+            v.poly([a[i], b[i], b[i + 1], a[i + 1]], 'paint', colour, smooth)
+
+    bays = max(2, round((x1 - x0) / 1.85))
+    if lod:
+        strip(section(x0, 0), section(x1, 0), mix(film, hoop, .07), True)
+    else:
+        pitch = (x1 - x0) / bays
+        for i in range(bays + 1):
+            x = x0 + pitch * i
+            left, right = max(x0, x - .055), min(x1, x + .055)
+            strip(section(left, 0), section(right, 0), hoop, True)
+            if i < bays:
+                mid = section(x + pitch / 2, .045)
+                strip(section(right, 0), mid, film, True)
+                strip(mid, section(x + pitch - .055, 0), film, True)
+
+    # Roll-up sides over a dark mesh skirt, anchored by a timber base.
+    for s in (-1, 1):
+        def side(a, b, low, high, colour, offset=0.):
+            y = s * (radius + offset)
+            q = [(a, y, z(a) + low), (b, y, z(b) + low), (b, y, z(b) + high), (a, y, z(a) + high)]
+            v.poly(q if s < 0 else q[::-1], 'paint', colour)
+
+        side(x0, x1, -.5, up, shade)
+        if not lod:
+            side(x0, x1, -.5, .25, sill, .025)
+            side(x0, x1, up - .19, up, film, .04)
+            side(x0, x1, up - .25, up - .19, frame, .04)
+            for i in range(bays + 1):
+                x = x0 + (x1 - x0) * i / bays
+                side(max(x0, x - .045), min(x1, x + .045), .25, up - .25, '#697472', .02)
+
+    # Both gables have closed double doors, a screened louvre and a curved rim.
+    for x, s in ((x0, -1), (x1, 1)):
+        face = Mesh()
+
+        def panel(a, b, low, high, offset, colour):
+            quad(face, a, b, low, high, -offset, 'paint', colour)
+
+        contour = [(-radius, -.5)] + arch + [(radius, -.5)]
+        face.poly([(y, 0, h) for y, h in reversed(contour)], 'paint', ends)
+        dw, h = min(1.25, radius * .32), 2.15
+        panel(-dw, dw, 0, h, .024, '#354443')
+        if not lod:
+            panel(-radius, radius, -.5, .23, .012, sill)
+            panel(-radius, radius, up - .13, up, .012, frame)
+            for (a, ha), (b, hb) in zip(arch, arch[1:]):
+                face.poly([(a * .974, -.026, ha - .10), (b * .974, -.026, hb - .10),
+                           (b, -.026, hb), (a, -.026, ha)], 'paint', frame)
+            for sign in (-1, 1):
+                p = radius * .65
+                roof = next(ha + (hb - ha) * (p - a) / (b - a)
+                            for (a, ha), (b, hb) in zip(arch, arch[1:]) if a <= p <= b)
+                for pos, top in ((dw, h + .15), (p, roof - .08), (radius - .06, up)):
+                    panel(sign * pos - .055, sign * pos + .055, .22, top, .04, frame)
+                centre = sign * dw / 2
+                panel(centre - dw / 2 + .07, centre + dw / 2 - .07, .27, h - .10, .04, '#526866')
+            panel(-.05, .05, 0, h, .05, frame)
+            panel(-dw, dw, .92, 1.02, .055, frame)
+            panel(-dw - .25, dw + .25, h, h + .15, .056, frame)
+            panel(-.7, .7, h + .32, h + .94, .03, '#202a29')
+            for i in range(3):
+                low = h + .40 + .16 * i
+                panel(-.65, .65, low, low + .065, .05, '#657370')
+        v.add(face, at=(x, 0, z(x)), yaw=s * math.pi / 2)
+
+
 def greenhouse(J):
     rec = J.rec
     ring = rectangle(rec)
@@ -918,6 +1001,10 @@ def greenhouse(J):
             P = profile(k)
             v = Mesh()
             x0, x1 = -L / 2 + .02, L / 2 - .02
+            if rec['town'] == 'amherst':
+                film_tunnel(v, P, x0, x1, z, film, lod)
+                m.add(v, at=(float(o[0]), float(o[1]), 0), yaw=math.atan2(ax[1], ax[0]))
+                continue
             for i, ((ya, za), (yb, zb)) in enumerate(zip(P, P[1:])):
                 if math.hypot(yb - ya, zb - za) < .02:
                     continue
