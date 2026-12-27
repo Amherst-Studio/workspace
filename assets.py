@@ -29,12 +29,13 @@ def restore(name, spec, folder, verify):
     missing = []
     for rel, expected in spec["files"].items():
         path = target(rel)
-        if not path.exists():
-            missing.append(rel)
-        elif digest(path) != expected:
+        found = digest(path) if path.exists() else None
+        if found is None or found in spec.get("replaces", {}).get(rel, []):
+            missing.append(rel)      # not there, or the untouched file of an earlier release
+        elif found != expected:
             raise SystemExit(f"Local change in {rel}. Back it up before restoring.")
     if missing and verify:
-        raise SystemExit(f"{len(missing)} missing from {name}, starting with {missing[0]}")
+        raise SystemExit(f"{len(missing)} missing or out of date from {name}, starting with {missing[0]}")
     if missing:
         with tempfile.TemporaryDirectory() as tmp:
             archive = (folder or Path(tmp)) / name
@@ -54,9 +55,33 @@ def restore(name, spec, folder, verify):
                         if hashlib.file_digest(fp, "sha256").hexdigest() != spec["files"][rel]:
                             raise SystemExit(f"Wrong file checksum: {rel}")
                         fp.seek(0)
-                        with path.open("xb") as dest:
+                        with path.open("wb") as dest:
                             shutil.copyfileobj(fp, dest)
     print(f"{name}: {len(spec['files'])} verified, {len(missing)} restored")
+
+
+def sounds(verify):
+    """The town sounds live in this repository. Unity reads its own copy."""
+    source, dest = ROOT / "town/sound/bank", ROOT / "Unity/Assets/StreamingAssets/Sound/bank"
+    files = [p for p in sorted(source.glob("*")) if p.suffix in (".wav", ".json")]
+    if not files or not dest.parent.is_dir():
+        return
+    stale = [p for p in files if not (dest / p.name).exists() or digest(dest / p.name) != digest(p)]
+    if stale and verify:
+        raise SystemExit(f"{len(stale)} town sounds missing or out of date")
+    dest.mkdir(exist_ok=True)
+    for p in stale:
+        shutil.copyfile(p, dest / p.name)
+    print(f"Town sounds: {len(files)} verified, {len(stale)} restored")
+
+
+def licensed():
+    """Files whose licence keeps them out of public repositories. The game runs without them but looks different."""
+    game = ROOT / "Unity"
+    if not (game / "Assets/PrivateClothes").is_dir():
+        print("Missing: the hero's clothes. Run scripts/private-clothes.sh (or .ps1) in the Unity folder.")
+    if not (game / "Assets/Resources/Store22").is_dir():
+        print("Missing: four free Asset Store packs for road, grass, sky and smoke. See Unity/STORE22.md.")
 
 
 if __name__ == "__main__":
@@ -70,3 +95,6 @@ if __name__ == "__main__":
     for name, spec in LOCK.items():
         if not args.web or name == "native-data.zip":
             restore(name, spec, args.from_dir, args.verify)
+    if not args.web:
+        sounds(args.verify)
+        licensed()
