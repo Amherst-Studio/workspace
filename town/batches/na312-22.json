@@ -134,5 +134,89 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.1
+  },
+  {
+    "id": "na312-152",
+    "index": 18107,
+    "anchor": [
+      -5433.9,
+      -7315.5
+    ],
+    "status": "modeled",
+    "reason": "Southeast apartment row. Fitted a 9.71 m central ridge and 9.35\u20139.36 m hip wings. Northern parking faces the long projection. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-152",
+      "town": "sunderland",
+      "origin": [
+        -5434.51,
+        -7313.53
+      ],
+      "ring": [
+        [
+          -41.1162,
+          3.5893
+        ],
+        [
+          38.783,
+          -13.9424
+        ],
+        [
+          41.1084,
+          -3.3445
+        ],
+        [
+          24.7965,
+          0.2347
+        ],
+        [
+          25.1394,
+          1.7975
+        ],
+        [
+          -22.5266,
+          12.2565
+        ],
+        [
+          -22.9231,
+          10.4495
+        ],
+        [
+          -38.8443,
+          13.943
+        ]
+      ],
+      "holes": [],
+      "area": 961.54,
+      "height": 9.71,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5433.9,
+          -7315.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.apartments.com/sugarloaf-estates-sunderland-ma/phep4qv/"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.06
   }
 ]
