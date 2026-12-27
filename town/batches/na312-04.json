@@ -185,6 +185,114 @@
     "offsetM": 0.02
   },
   {
+    "id": "na312-020",
+    "index": 13953,
+    "anchor": [
+      -246.5,
+      -5109.5
+    ],
+    "status": "modeled",
+    "reason": "Three ridge directions around the pond approach. Low terrace cover mapped as open awnings. Supports and glazing inferred.",
+    "record": {
+      "id": "na312-020",
+      "town": "leverett",
+      "origin": [
+        -246.3,
+        -5111.8
+      ],
+      "ring": [
+        [
+          4.9,
+          2.2
+        ],
+        [
+          5.0,
+          -1.9
+        ],
+        [
+          -4.4,
+          1.7
+        ],
+        [
+          -13.6,
+          9.3
+        ],
+        [
+          -17.7,
+          4.4
+        ],
+        [
+          -7.4,
+          -4.4
+        ],
+        [
+          -8.2,
+          -5.9
+        ],
+        [
+          -2.9,
+          -9.3
+        ],
+        [
+          -0.3,
+          -5.6
+        ],
+        [
+          5.8,
+          -7.5
+        ],
+        [
+          17.7,
+          -7.7
+        ],
+        [
+          17.7,
+          -2.2
+        ],
+        [
+          11.6,
+          -2.1
+        ],
+        [
+          11.5,
+          2.3
+        ]
+      ],
+      "holes": [],
+      "area": 265.4,
+      "height": 4.71,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -246.5,
+          -5109.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.91,
+    "offsetM": -0.06
+  },
+  {
     "id": "na312-021",
     "index": 26558,
     "anchor": [
