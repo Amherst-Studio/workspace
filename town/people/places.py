@@ -64,6 +64,7 @@ def write(area):
             front=e==b['front'];T=[.5]
             if k in('shop','cafe') and front and not um and L>14:T=[(j+.5)/round(L/8.5) for j in range(round(L/8.5))]
             elif want>1 and L>24:T=[.25,.75]
+            if i=='toa-9591' and front:T=[1-.905/L]  # south jamb offset + half the opening
             for t in T:
                 for sg in (1,-1):
                     w=p+u*L*t

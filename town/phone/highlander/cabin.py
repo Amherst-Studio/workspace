@@ -124,23 +124,100 @@ def seats(car):
     for s in (1, -1):
         x = s * .372; hh = lambda y: .600 + .16 * (y + .25)
         L = [((x, y, z), w, a, b, bo, 1) for y, z, w, a, b, bo in ((.222, .590, .205, .012, .012, 0), (.215, .600, .235, .045, .060, .004), (.170, .605, .250, .060, .080, .014), (.090, .602, .256, .058, .085, .022), (-.02, .590, .258, .052, .080, .028), (-.13, .578, .256, .050, .075, .028), (-.22, .570, .250, .045, .065, .020), (-.262, .568, .230, .012, .020, .0))]; car.solid(IN, 'leather', HIDE, cushion(L, -1), 62)
-        d = unit(A([0, -.36, 1.])); o = A([x, -.215, .615]); L = [((o + d * t), w, a, b, bo) for t, w, a, b, bo in ((-.02, .205, .02, .03, 0), (.01, .232, .050, .050, .010), (.08, .246, .056, .060, .026), (.17, .254, .056, .062, .036), (.26, .256, .052, .060, .036), (.34, .248, .046, .056, .028), (.41, .228, .040, .050, .016), (.455, .198, .032, .042, .006), (.482, .150, .016, .024, 0))]; car.solid(IN, 'leather', HIDE, cushion(L, 1, fine=2), 62)
-        h = o + d * .590; M = np.stack([A([1., 0, 0]), np.cross(d, [1., 0, 0]), d], 1); car.solid(IN, 'leather', HIDE, pillow((.270, .105, .175), h + A([0, .012, 0]), M, 3.2, 32, 14), 75); [car.solid(IN, 'chrome', '#b9bcbe', tube([o + d * .46 + A([q, 0, 0]), o + d * .54 + A([q, 0, 0])], .0055, 6), 60) for q in (-.06, .06)]
-        b = Board(car, IN, o + d * .20 + np.cross([1., 0, 0], d) * .0615, np.cross([1., 0, 0], d), d); b.box('leather', HIDE2, .36, .20, .046, .02, (0, -.04), -.040); b.btn('leather', '#6b6d69', .35, .008, .012, (0, .062), -.004)                 # map pocket on the back
+        d = unit(A([0, -.36, 1.])); o = A([x, -.215, .615]); L = [((o + d * t), w, a, b, bo) for t, w, a, b, bo in ((-.02, .205, .02, .03, 0), (.01, .232, .050, .050, .010), (.08, .246, .056, .060, .026), (.17, .254, .056, .062, .036), (.26, .256, .052, .060, .036), (.34, .248, .046, .056, .028), (.41, .228, .040, .050, .016), (.455, .198, .032, .042, .006), (.482, .150, .016, .024, 0))]; car.solid(IN, 'leather', HIDE, cushion(L, -1, fine=2), 62)
+        # The driver sits upright. The posts rise from the shoulder into the pad behind the head.
+        h = A([x, -.358, 1.259])
+        pad = rot((1,0,0), 9)
+        car.solid(IN, 'leather', HIDE, pillow((.284, .132, .205), h, pad, 3.2, 28, 13), 75)
+        for q in (-.06,.06):
+            stem = o + d*.458 + [q,0,0]
+            car.solid(IN, 'chrome', '#b9bcbe', tube([stem, h+[q,-.01,-.074]], .006, 7), 60)
+            car.solid(IN, 'plastic', '#565853', tube([stem, stem+[0,0,.029]], .012, 8), 55)
+        M = np.stack(([1., 0, 0], np.cross(d, [1.,0,0]), d), 1)
+        # Closed map pocket and welt embedded in the back shell.
+        car.solid(IN, 'leather', HIDE2, rbox((.36,.045,.20), .018, o + M @ [0,-.065,.17], M))
+        car.solid(IN, 'leather', '#6b6d69', rbox((.34,.016,.012), .005, o + M @ [0,-.085,.25], M))
         car.solid(IN, 'plastic', '#7f817d', rbox((.030, .36, .075), .012, (x + s * .262, -.03, .545), n=2), 50); car.solid(IN, 'plastic', '#4a4b4a', rbox((.40, .42, .10), .01, (x, -.02, .475), n=1, bottom=False)); car.solid(IN, 'plastic', '#55575a', rbox((.012, .055, .018), .004, (x + s * .280, .02, .565), n=1))
-        for q in (-.17, .17): car.solid(IN, 'steel', '#4c4d4f', rbox((.03, .55, .02), .004, (x + q, -.05, .418), n=1, bottom=False))
         # belt: from the pillar down to the seat, buckle at the inner side
         px = float(B.side([(-.262, 1.30)])[0, 0]) - .062; p = [(s * px, -.262, 1.315), (s * (px + .012), -.262, 1.05), (s * (px + .03), -.262, .75), (s * (px + .03), -.262, .52)]; car.solid(IN, 'fabric', '#6e6f6d', belt_strap(p), 60); car.solid(IN, 'plastic', '#8d8e8a', rbox((.028, .070, .05), .008, (s * px, -.262, 1.322), n=2), 50); i = A([s * .118, -.17, .625]); car.solid(IN, 'plastic', '#2a2b2c', rbox((.022, .034, .075), .006, i, rot((1, 0, 0), 18), n=1)); car.solid(IN, 'plastic', '#c8201e', rbox((.013, .022, .012), .003, i + [0, -.012, .036], rot((1, 0, 0), 18), n=1))
+        for q in (-.17, .17):
+            car.solid(IN, 'steel', '#4c4d4f', rbox((.029, .41, .025), .004, (x+q, -.02, .403)))
     # back bench 60/40 with three head restraints
     for x0, x1 in ((-.640, .158), (.164, .640)):
         x, w = (x0 + x1) / 2, (x1 - x0) / 2; k = w / .24; q = .012
         L = [((x, y, z), w * v, a, b, bo) for y, z, v, a, b, bo in ((-.705, .625, .94, .01, .01, 0), (-.712, .640, .99, .045, .070, .003), (-.76, .655, 1., .062, .080, .008), (-.86, .652, 1., .060, .08, .014), (-1.0, .640, 1., .052, .08, .014), (-1.13, .630, .99, .040, .07, .008), (-1.17, .63, .95, .01, .02, 0))]; car.solid(IN, 'leather', HIDE, cushion(L, -1), 62)
-        d = unit(A([0, -.42, 1.])); o = A([x, -1.145, .665]); L = [((o + d * t), w * v, a, b, bo) for t, v, a, b, bo in ((-.02, .94, .01, .02, 0), (.01, .99, .045, .045, .004), (.10, 1., .055, .05, .014), (.24, 1., .054, .05, .016), (.36, 1., .046, .046, .012), (.43, .985, .034, .040, .005), (.46, .94, .012, .02, 0))]; car.solid(IN, 'leather', HIDE, cushion(L, 1), 62); car.solid(IN, 'fabric', '#6f6c66', facing(grid(np.stack([np.c_[[x0 + .01, x1 - .01], [o[1] - .06] * 2, [.64] * 2], np.c_[[x0 + .01, x1 - .01], [(o + d * .43)[1] - .047] * 2, [(o + d * .43)[2]] * 2]], 1)), [0, -1, 0]))
+        d = unit(A([0, -.42, 1.])); o = A([x, -1.145, .665]); L = [((o + d * t), w * v, a, b, bo) for t, v, a, b, bo in ((-.02, .94, .01, .02, 0), (.01, .99, .045, .045, .004), (.10, 1., .055, .05, .014), (.24, 1., .054, .05, .016), (.36, 1., .046, .046, .012), (.43, .985, .034, .040, .005), (.46, .94, .012, .02, 0))]; car.solid(IN, 'leather', HIDE, cushion(L, -1), 62)
+        car.solid(IN, 'plastic', '#55575a', rbox((2*w-.07, .33, .14), .018, (x, -.96, .535)))
+    # Stowed centre armrest on the wide half of the 60/40 bench. The middle seat stays usable.
+    arm = Board(car, IN, A([0, -1.145, .665]) + d*.246, np.cross(d,[1.,0.,0.]), d)
+    arm.put('leather', '#51534f', rbox((.280,.345,.029),.014,(0,0,.0535)))
+    arm.put('leather', HIDE, rbox((.269,.334,.040),.019,(0,0,.052)))
+    arm.btn('fabric', '#5b5c58', .039, .057, .005, (0,.143), .072)
     for x, w in ((-.43, .25), (0, .20), (.43, .25)):
         h = A([x, -1.145, .665]) + d * (.545 if x else .51); M = np.stack([A([1., 0, 0]), np.cross(d, [1., 0, 0]), d], 1); car.solid(IN, 'leather', HIDE, pillow((w, .095, .145 if x else .11), h, M, 3.4, 16, 7), 70); [car.solid(IN, 'chrome', '#b9bcbe', tube([h - d * .11 + A([q, 0, 0]), h - d * .05 + A([q, 0, 0])], .005, 5), 60) for q in (-.045, .045)]
-    for x in (-.60, .60):
-        sx = np.sign(x); t = A([sx * .60, -1.36, 1.28]); p = [t, A([sx * .57, -1.235, 1.06]), A([sx * .53, -1.11, .84]), A([sx * .52, -1.055, .70])]; car.solid(IN, 'fabric', '#6e6f6d', belt_strap(p, side=(1, .2, 0)), 60); car.solid(IN, 'plastic', '#8d8e8a', rbox((.07, .045, .04), .01, t + [0, -.01, .015], n=2), 50)
+    car.solid(IN, 'fabric', '#6e6f6d', belt_strap([(-.15,-1.32,1.08), (-.15,-1.23,1.01),
+        (-.15,-1.10,.73), (-.15,-1.10,.68)], side=(1,0,0)))
+    # Put each height adjuster on the narrow C-pillar ahead of the quarter glass.
+    for side in (-1,1):
+        top = A([side*.644, -1.167, 1.285])
+        width = float(B.side([(-1.167,1.285)])[0,0]) - .036
+        anchor = ((width+.634)*side/2, -1.167, 1.285)
+        car.solid(IN,'plastic',LINE,rbox((width-.634,.047,.083),.011,anchor))
+        car.solid(IN,'plastic','#666663',rbox((.027,.063,.037),.008,top))
+        belt = [top, (side*.600,-1.158,1.052), (side*.549,-1.087,.838), (side*.52,-1.038,.674)]
+        car.solid(IN,'fabric','#6e6f6d',belt_strap(belt,side=(1,.16,0)),60)
+        car.solid(IN,'satin','#7a7c7b',rbox((.061,.016,.028),.004, belt[2],n=1))
     for x in (-.20, .06, .24): car.solid(IN, 'plastic', '#2a2b2c', rbox((.030, .020, .060), .005, (x, -1.065, .725), rot((1, 0, 0), 25), n=1)); car.solid(IN, 'plastic', '#c8201e', rbox((.020, .012, .010), .003, (x, -1.082, .757), rot((1, 0, 0), 25), n=1))
+    for x in (-.20,.06,.24):
+        car.solid(IN, 'fabric', '#2a2b2c', tube([(x,-1.05,.65),(x,-1.06,.71)], .009, 5))
+    third_row(car)
+
+def third_row(car):
+    # Two stitched seating areas on one folding frame. X cross spine points
+    # aft on an upright back, so use -1 for the bolstered face throughout.
+    M = rot((1,0,0), 15)
+    d = M[:,2]
+    o = A([0,-1.855,.69])
+    car.solid(IN, 'plastic', '#55575a', rbox((.96,.36,.14), .02, (0,-1.67,.57)))
+    car.solid(IN, 'fabric', CARPET, rbox((.94,.04,.43), .015, o + M @ [0,-.051,.20], M))
+    for s in (-1,1):
+        x = s*.25
+        base = o + [x,0,0]
+        pan = [((x,y,.674), w, a, a+.015, .014) for y,w,a in
+               ((-1.455,.218,.012), (-1.49,.246,.054), (-1.57,.249,.062),
+                (-1.74,.249,.051), (-1.83,.245,.04), (-1.875,.22,.012))]
+        back = [(base+d*t,w,a,a,.016) for t,w,a in
+                ((-.035,.23,.015), (.01,.246,.045), (.14,.249,.055),
+                 (.31,.249,.046), (.40,.24,.036), (.43,.21,.014))]
+        for rows in (pan,back):
+            car.solid(IN, 'leather', HIDE, cushion(rows,-1), 62)
+        car.solid(IN, 'leather', HIDE, pillow((.24,.093,.14), base+d*.518, M, 3.4))
+        for q in (-.05,.05):
+            car.solid(IN, 'chrome', '#b9bcbe', tube([base+[q,0,0]+d*t for t in (.407,.48)], .006, 6))
+        car.solid(IN, 'steel', '#55575a', tube([(s*r,-1.84,.676) for r in (.43,.509)], .033, 10))
+        # Retracted webbing from quarter trim to outboard hinge
+        car.solid(IN, 'plastic', LINE, rbox((.105,.065,.054), .01, (s*.623,-1.94,1.295)))
+        path = [(s*.58,-1.94,1.29),(s*.52,-1.88,1.04),(s*.514,-1.81,.77),(s*.505,-1.84,.68)]
+        car.solid(IN, 'fabric', '#6e6f6d', belt_strap(path), 60)
+        car.solid(IN,'satin','#7a7c7b',rbox((.018,.064,.030),.004,path[2],n=1))
+        b = A([s*.04,-1.785,.73])
+        car.solid(IN, 'plastic', '#2a2b2c', rbox((.038,.032,.08), .006, b, M))
+        car.solid(IN, 'plastic', '#c8201e', rbox((.026,.019,.012), .003, b+d*.043, M))
+        # Molded wheel-house armrest, with a dark well and a raised retaining rim.
+        shelf = Board(car,IN,(s*.483,-1.625,.965),(0,0,1),(0,1,0))
+        shelf.box('plastic','#989790',.188,.357,.075,.023,z=-.074)
+        shelf.ring('plastic','#777773',.040,.052,.008,(0,.071),.001)
+        shelf.disc('rubber','#202120',.042,(0,.071),.002)
+        shelf.ring('rubber','#434541',.032,.040,.004,(0,.071),.002)
+        if s > 0:
+            shelf.box('plastic','#585954',.074,.086,.009,.004,(0,-.074),.001)
+            shelf.knob('plastic','#30312f',.022,.014,(0,-.074),.01)
+            shelf.btn('plastic','#cdcdc8',.003,.012,.002,(0,-.064),.024)
+
+    panel = Board(car, IN, o+M@[0,-.071,.20], -M[:,1], d)
+    panel.box('plastic','#373733',.139,.043,.009,.004,(.29,.131))
+    panel.btn('plastic','#83837c',.114,.017,.006,(.29,.136),.008)
+
 def rim(car, part, slot, col, loop, top, prof, crease=50, d=(0, 0, -1), two=False):
     """Strip round a loop in the plan view. prof: (outwards, below the roof skin)."""
     g = Polygon(loop); q = [A(r) for r in [loop]][0]; t = unit(np.roll(q, -1, 0) - np.roll(q, 1, 0)); o = np.c_[t[:, 1], -t[:, 0]] * (1 if g.exterior.is_ccw else -1); R = []
@@ -194,7 +271,19 @@ def floor(car):
     # sill trim inside the door openings
     for s in (1, -1): R = np.stack([np.c_[np.full(6, s * .755), np.linspace(.90, -1.0, 6), np.full(6, .40)], np.c_[np.full(6, s * .765), np.linspace(.90, -1.0, 6), np.full(6, .435)], np.c_[np.full(6, s * .84), np.linspace(.90, -1.0, 6), np.full(6, .435)], np.c_[np.full(6, s * .855), np.linspace(.90, -1.0, 6), np.full(6, .39)]], 1); car.solid(IN, 'plastic', '#7e7c76', facing(grid(R), [0, 0, 1]), 50)
     # boot: carpet, side trims over the wheel houses, sill at the back, cover for the spare
-    zc = .705; yb = -2.255; car.solid(IN, 'fabric', '#5f5c56', facing(grid(np.stack([np.c_[np.linspace(-.60, .60, 7), np.full(7, y), np.full(7, h)] for y, h in ((-1.185, .48), (-1.186, .66), (-1.26, zc), (-1.7, zc), (yb, zc))], 1)), [0, 0, 1])); b = Board(car, IN, (0, -1.80, zc + .001), (0, 0, 1), (0, 1, 0)); b.frame('plastic', '#3c3a36', rrect(.86, .72, .03, 3), rrect(.85, .71, .03, 3), .0012); b.box('plastic', '#3a3936', .10, .028, .003, .008, (0, -.33)); xb = np.linspace(-.60, .60, 7); yr = B.rear(np.c_[xb, np.full(7, .738)])[:, 1]
+    zc = .705; yb = -2.255
+    # Continuous carpet from under row two, with returns to the arch liners.
+    lip = R[:,-1].copy()
+    lip[:,1:] = [-1.20,.50]
+    car.solid(IN, 'fabric', CARPET, grid(np.stack([lip,R[:,-1]],1)))
+    profile = [(-1.20,.50),(-1.83,.50),(-1.89,zc),(yb,zc)]
+    car.solid(IN, 'fabric', CARPET, grid(A([[(x,y,z) for y,z in profile] for x in (.60,-.60)])))
+    for s in (-1,1):
+        car.solid(IN, 'plastic', '#a29f97', rbox((.078,.78,.25), .014, (s*.569,-1.50,.61)))
+        car.solid(IN, 'plastic', '#a29f97', rbox((.05,.46,.24), .014, (s*.578,-1.84,.87)))
+    b = Board(car, IN, (.25,-2.13,zc), (0,0,1), (0,1,0))
+    b.box('plastic', '#3a3936', .10,.028,.004,.008)
+    xb = np.linspace(-.60, .60, 7); yr = B.rear(np.c_[xb, np.full(7, .738)])[:, 1]
     car.solid(IN, 'plastic', '#55534e', facing(grid(np.stack([np.c_[xb, np.full(7, yb), np.full(7, zc + .001)], np.c_[xb, np.full(7, yb - .012), np.full(7, zc + .026)], np.c_[xb, yr + .030, np.full(7, zc + .026)], np.c_[xb, yr + .008, np.full(7, .738)], np.c_[xb, yr + .006, np.full(7, .70)]], 1)), [0, 0, 1]), 45)
     for s in (1, -1):
         y = np.linspace(-1.28, -2.17, 9); hump = .030 * np.exp(-((y + 1.40) / .30) ** 4); a = np.c_[.585 - hump, y, np.full(9, zc - .004)]; w = B.side(np.c_[y, np.full(9, 1.125)])[:, 0] - .05; R = np.stack([a, a + np.c_[-.012 + 0 * y, 0 * y, .06 + 0 * y], np.c_[.575 - hump, y, np.full(9, .98)], np.c_[.590 - hump, y, np.full(9, 1.030)], np.c_[.62 + 0 * y, y, np.full(9, 1.050)], np.c_[w, y, np.full(9, 1.085)], np.c_[w + .02, y, np.full(9, 1.15)]], 1); zz = R[-1, :, 2]; R = tuck(R, .046); xe = np.interp(zz, [.70, .762, .85, .98, 1.08, 1.15], [.545, .562, .580, .620, .656, .664]); e = B.rear(np.c_[xe, np.maximum(zz, .75)]) + [0, .050, 0]; e[:, 2] = zz; R = np.concatenate([R, e[None]]) * [s, 1, 1]; car.solid(IN, 'plastic', '#a29f97', facing(grid(R), [-s, 0, .3]), 50); b = Board(car, IN, (s * .553, -1.80, .87), (-s, 0, .06)); b.frame('plastic', '#8a8780', rrect(.26, .20, .03, 3), rrect(.25, .19, .028, 3), .002); b.box('plastic', '#85827b', .05, .02, .005, .005, (0, .07)); Board(car, IN, (s * .56, -2.02, .92), (-s, 0, .06)).box('glow_dome', '#efe9d8', .07, .035, .008, .006)
@@ -235,13 +324,16 @@ def tuck(P, d):
 def boot(car):
     p = 'tailgate_in'; f = offset(B.surf, B.nrm, .046); g = inset(G['gate'], .026, B.surf).difference(G['gate_glass'].buffer(-.024)); g = largest(g); s = mesh_region(f, B.nrm, g, tol=.003, ang=8, edge=.002, maxlen=.2, nmax=260, cand=.02); car.add(p, 'plastic', '#b3b1aa', s.P, -s.N, s.T[:, ::-1]); ribbon(car, p, JAMB, G['gate'], [(.0035, .011), (.012, .030), (.028, .0465)], inner=True); P, N, T = flange(s, 0, -.036); car.add(p, 'plastic', '#918f89', P, N, T); ribbon(car, p, '#191a1b', G['gate_glass'], [(.006, .008), (.010, .046)], slot='rubber') if False else None
     b = Board(car, p, S1(B.rear, 0, .80) + [0, .050, 0], (0, 1, 0)); b.frame('plastic', '#8c8a84', rrect(.24, .06, .02, 3), rrect(.21, .04, .014, 3), .006); b.face('plastic', '#4a4946', rrect(.212, .042, .014, 3), .001); b.box('steel', '#8d9092', .05, .03, .006, .004, (0, -.045)); [Board(car, p, S1(B.rear, x, .95) + [0, .049, 0], (0, 1, 0)).frame('plastic', '#9c9a94', rrect(.30, .14, .03, 3), rrect(.29, .13, .027, 3), .0015) for x in (-.30, .30)]
-    # clear box with clothes and odds and ends
-    c = A([-.14, -1.72, .712]); W, L, H = .56, .40, .29; k = lambda s, z: np.c_[rrect(W * s, L * s, .03, 3), np.full(16, z)]; q = 'cargo_box'; o = [k(.90, .0), k(.93, .02), k(.985, H - .03), k(1.0, H - .025), k(1.03, H - .02), k(1.03, H)]; m = facing(grid(np.stack(o, 1), close_u=True), lambda c: c * [1, 1, 0]); car.solid(q, 'clear', '#e6ecec', move(m, c), 40); i = facing(grid(np.stack([k(1.01, H), k(.97, H - .03), k(.915, .02), k(.88, .006)], 1), close_u=True), lambda c: -c * [1, 1, 0]); car.solid(q, 'clear', '#e6ecec', move(i, c), 40); car.solid(q, 'clear', '#dfe6e6', move(fan(k(.88, .006)), c)); car.solid(q, 'frame', '#d9dedd', move(facing(grid(np.stack([k(1.035, H - .012), k(1.035, H + .002), k(1.0, H + .002)], 1), close_u=True), lambda c: c * [1, 1, 0] + [0, 0, .1]), c), 40)
-    r = np.random.default_rng(4); cl = ['#32466b', '#8c2f35', '#d8d3c6', '#56665a', '#23262b', '#b98a3e', '#7a8aa3', '#5d3f57']
-    for j in range(11):
-        w = r.uniform(.16, .26); l = r.uniform(.12, .20); h = r.uniform(.05, .10); z = .05 + .06 * (j // 3) + r.uniform(-.01, .02); m = pillow((w, l, h), (0, 0, 0), p=2.6, nu=10, nv=5); m = (m[0] + .012 * np.sin(m[0][:, [1, 2, 0]] * 47 + j) + .008 * np.sin(m[0][:, [2, 0, 1]] * 83 + 2 * j), m[1]); x = r.uniform(-1, 1) * (W * .45 - w / 2); y = r.uniform(-1, 1) * (L * .45 - l / 2); car.solid(q, 'fabric', cl[j % 8], move(m, c + [x, y, z], rot((0, 0, 1), r.uniform(-40, 40))), 75)
-    car.solid(q, 'plastic', '#e3e4df', move(outward(tube([(.0, 0, 0), (.0, 0, .19), (.0, 0, .2), (0, 0, .225)], [.032, .032, .014, .013], 12)), c + [.17, -.10, .06], rot((0, 1, 0), 14)), 40); car.solid(q, 'plastic', '#2467a8', rbox((.15, .03, .20), .004, c + [-.16, -.13, .17], rot((0, 1, 0), 20), n=1))
-    car.solid(IN, 'fabric', '#2e3138', pillow((.34, .24, .16), (.34, -1.62, .785), rot((0, 0, 1), 25), 2.6, 16, 7), 75); car.solid(IN, 'fabric', '#1f2126', tube([(.28, -1.66, .85), (.30, -1.62, .90), (.38, -1.58, .90), (.41, -1.56, .85)], .008, 5), 70); car.solid(IN, 'steel', '#7b7d80', outward(tube([(.12, -2.10, .722), (.42, -2.14, .722)], .010, 6)), 60)
+    # Shallow removable bin in the remaining space behind the upright back.
+    q = 'cargo_box'
+    c = A(car.parts[q]['pivot'])
+    def ring(w,l,z):
+        return np.c_[rrect(w,l,.018,3), np.full(16,z)] + c
+    car.solid(q, 'clear', '#e6ecec', loft([ring(.48,.174,0), ring(.51,.204,.20),
+        ring(.50,.194,.20), ring(.47,.164,.006)]))
+    for i,col in enumerate(('#32466b','#8c2f35','#d8d3c6')):
+        car.solid(q, 'fabric', col, rbox((.42,.15,.06), .018, c+[0,0,.036+i*.06]))
+
 def engine(car):
     """What shows when the hood is up: dark bay, engine cover, battery, caps."""
     g = 'body'; car.solid(g, 'under', '#1d1d1e', facing(grid(np.stack([np.c_[[-.495, -.495, .495, .495], [y] * 4, [.80, .55, .55, .80]] for y in (1.97, 1.16)], 1)), [0, 0, 1]), 40); [car.solid(g, 'under', '#1d1d1e', facing(grid(A([[(s * x, y, .803) for x in (.495, .74)] for y in (1.94, 1.16)])), [0, 0, 1])) for s in (1, -1)]; car.solid(g, 'under', '#161617', facing(grid(A([[(x, 1.972, z) for z in (.55, .90)] for x in (-.60, .60)])), [0, -1, 0])); car.solid(g, 'under', '#1a1a1b', facing(grid(np.stack([np.c_[np.linspace(-.72, .72, 5), np.full(5, 1.165), np.full(5, z)] for z in (.55, 1.05)], 1)), [0, 1, 0])); car.solid(g, 'plastic', '#17181a', rbox((1.05, .10, .05), .01, (0, 2.03, .865), n=1))
@@ -265,10 +357,33 @@ def inside(car):
 def simple(car):
     """Middle level: what shows dimly through the windows."""
     p = IN; xs = np.linspace(-.74, .74, 7); car.solid(p, 'soft', TOP, facing(grid(np.stack([np.c_[xs, Y0(xs) - .06, np.full(7, 1.10)], np.c_[xs, EE(xs), TT(xs)], np.c_[xs, EE(xs), TT(xs) - .03]], 1)), [0, -.3, 1])); car.solid(p, 'satin', SILVER, facing(grid(np.stack([np.c_[xs, EE(xs), TT(xs) - .03], np.c_[xs, EE(xs) - .02, np.full(7, .88)], np.c_[xs, EE(xs) + .1, np.full(7, .68)]], 1)), [0, -1, 0])); car.solid('steering', 'leather', '#232425', move(tube([(.1875 * math.cos(t), .1875 * math.sin(t), 0) for t in np.arange(13) * math.pi / 6], .014, 4), SW, Board(car, 'steering', SW, SA).M), 80)
-    for x, w, y, z, lean, h in ((-.372, .25, -.215, .6, .36, .47), (.372, .25, -.215, .6, .36, .47), (0, .64, -1.145, .665, .42, .45)):
-        d = unit(A([0, -lean, 1.])); o = A([x, y, z]); M = np.stack([A([1., 0, 0]), np.cross(d, [1., 0, 0]), d], 1); car.solid(p, 'leather', HIDE, move(rbox((2 * w, .11, h), .04, (0, 0, h / 2), n=1), o, M), 60); car.solid(p, 'leather', HIDE, rbox((2 * w, .48, .13), .04, (x, y + .22, z), n=1), 60)
-        for q in ((x,) if w < .5 else (-.43, .43)): car.solid(p, 'leather', HIDE, move(rbox((.26, .09, .16), .04, n=1), o + d * (h + .11) + [q - x, 0, 0], M), 60)
-    s = mesh_region(offset(TS, B.nrm, .014), B.nrm, box(-.60, -1.97, .60, .33).difference(Polygon(rrect(.84, .5, .05, 1) + [0, -.075])), tol=.01, ang=25, edge=.01, nmax=40, cand=.1); car.add(p, 'frame', LINE, s.P, -s.N, s.T[:, ::-1]); car.solid(p, 'fabric', CARPET, facing(grid(A([[(x, y, z) for y, z in ((.9, .42), (-.7, .42), (-1.2, .66), (-2.25, .70))] for x in (-.78, .78)])), [0, 0, 1]))
+    # Protect closed silhouettes and restraint necks from middle-level collapse.
+    start = len(car.ch)
+    def block(size, at, M=None, slot='leather'):
+        w,l,h = size
+        rect = A([[-w,-l],[w,-l],[w,l],[-w,l]])/2
+        mesh = loft([np.c_[rect, np.full(4,z)] for z in (-h/2,h/2)])
+        car.solid(p, slot, HIDE if slot=='leather' else CARPET, move(mesh,at,M))
+    for x,w,y,z,lean,h,depth,heads in (
+            (-.372,.50,-.215,.615,20,.48,.44,(-.372,)),
+            (.372,.50,-.215,.615,20,.48,.44,(.372,)),
+            (0,1.28,-1.145,.665,23,.46,.44,(-.43,0,.43)),
+            (0,1.,-1.855,.69,15,.43,.40,(-.25,.25))):
+        M = rot((1,0,0), lean)
+        d = M[:,2]
+        block((w,.105,h), A([x,y,z])+d*h/2,M)
+        block((w,depth,.125), (x,y+depth/2,z-.025))
+        block((w-.06,depth-.06,.21), (x,y+depth/2,z-.18), slot='plastic')
+        for q in heads:
+            top = A([q,y,z])+d*h
+            if y > -.5:
+                block((.09,.04,.16), top+[0,.013,.062],slot='plastic')
+                block((.284,.132,.205), (q,-.358,1.259),rot((1,0,0),9))
+                continue
+            block((.09,.04,.08), top+d*.02,M,'plastic')
+            block((.24 if q else .19,.095,.15 if q else .11), top+d*(.09 if q else .055),M)
+    car.freeze(start)
+    s = mesh_region(offset(TS, B.nrm, .014), B.nrm, box(-.60, -1.97, .60, .33).difference(Polygon(rrect(.84, .5, .05, 1) + [0, -.075])), tol=.01, ang=25, edge=.01, nmax=40, cand=.1); car.add(p, 'frame', LINE, s.P, -s.N, s.T[:, ::-1]); car.solid(p, 'fabric', CARPET, facing(grid(A([[(x, y, z) for y, z in ((.9, .42), (-.7, .42), (-1.2, .50), (-1.83, .50), (-1.89, .705), (-2.25, .705))] for x in (-.78, .78)])), [0, 0, 1]))
     g = largest(G['frame'].difference(box(-9, 0, 99, .62))); s = mesh_region(offset(B.surf, B.nrm, .012), B.nrm, g, tol=.02, ang=40, edge=.012, maxlen=.8, nmax=70, squash=.5, cand=.08); car.add(p, 'frame', '#b0ada5', s.P, -s.N, s.T[:, ::-1], None, p)
     for k in 'fr': s = sheet(G['skin_' + k], offset(B.surf, B.nrm, .010), B.nrm, tol=.03, ang=50, edge=.02, nmax=20, cand=.15); [car.add(f'door_{k}{e}_in', 'frame', '#9a9890', s.P * [m, 1, 1], -s.N * [m, 1, 1], s.T[:, ::-m]) for e, m in (('r', 1), ('l', -1))]
     s = sheet(G['gate'].difference(G['gate_glass']), offset(B.surf, B.nrm, .010), B.nrm, tol=.02, ang=50, edge=.012, nmax=30, cand=.15); car.add('tailgate_in', 'frame', '#9a9890', s.P, -s.N, s.T[:, ::-1])
