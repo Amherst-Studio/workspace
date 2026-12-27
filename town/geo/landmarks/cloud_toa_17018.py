@@ -19,16 +19,21 @@ def build(b,lod,m,pieces):
         def siding(a,c,z,t):
             if c>a and t>z:
                 g.poly([(a,0,z),(c,0,z),(c,0,t),(a,0,t)],'wall_shingle',blue)
-        last=0
-        for u,width,kind in bays:
-            a,c=u-width/2,u+width/2
-            siding(last,a,.55,h)
-            last=c
-            low=.55
-            for z,t in ([(.68,2.86)] if kind=='door' else [(1.12,2.91)])+[(4.45,6.18)]:
-                if t>h:continue
+        for level in range(2):
+            bottom,top=(.55,min(3.78,h)) if not level else (3.78,h)
+            if top<=bottom:continue
+            last=0
+            for u,width,kind in bays:
+                if (kind=='upper' and not level) or (kind in ('door','low') and level):continue
+                a,c=u-width/2,u+width/2
+                siding(last,a,bottom,top)
+                last=c
+                z,t=(4.45,6.18) if level else (.68,2.86) if kind=='door' else (1.12,2.91)
+                if t>top:
+                    siding(a,c,bottom,top)
+                    continue
                 door=z<1
-                siding(a,c,low,z)
+                siding(a,c,bottom,z)
                 d=0 if lod else .14
                 g.poly([(a,d,z),(c,d,z),(c,d,t),(a,d,t)],'wood' if door else 'glass',navy if door else '#364550')
                 if not lod:
@@ -41,9 +46,9 @@ def build(b,lod,m,pieces):
                         g.tube((c-.125,-.07,z+.94),(c-.125,.13,z+.94),.046,n=8,color='#bf9255')
                     else:
                         g.box(a,c,.048,.148,z+.82,z+.866,'wood',white)
-                low=t
-            siding(a,c,low,h)
-        siding(last,w,.55,h)
+                siding(a,c,t,top)
+
+            siding(last,w,bottom,top)
         for l in ([.1,w-.1] if w>1 else []):g.box(l-.061,l+.061,-.07,.023,.54,h,'wood',white,skip='du')
         house.add(g,(x,y,0),radians(yaw))
 
@@ -63,7 +68,7 @@ def build(b,lod,m,pieces):
     pitched(.23,-4.58,-1.25,2.76,9.17,.87,True)
     pitched(2.21,2.11,5.68,2.67,8.95,.815,True)
     pitched(-3.78,2.38,4.61,1.61,9.53,1.12,True)
-    face(-3.86,-6.54,0,8.53,6.89,[(1.44,.95,'pair'),(3.72,1,'pair'),(6.61,1.04,'door')])
+    face(-3.86,-6.54,0,8.53,6.89,[(1.14,.94,'upper'),(2.41,1,'low'),(3.14,.94,'upper'),(5.03,1.09,'door'),(6.05,1.02,'upper'),(7.24,1.03,'low')])
     face(-3.86,4.5,-90,11.04,6.91,[(1.45,.97,''),(4.62,1,''),(8.09,1.02,'')])
     face(4.67,-6.54,90,6.38,6.87,[(1.87,.97,''),(4.67,.92,'')])
     face(5.45,-.16,90,4.89,6.96,[(1.36,.9,''),(3.7,.9,'')])
@@ -96,8 +101,8 @@ def build(b,lod,m,pieces):
                     house.tube(point(k*2*pi/9),point((k+1)*2*pi/9),.025,n=5,color=white)
     # Wrap at the west. Low outer shed, raised gable over the stair.
     box(-3.86,4.69,-8.26,-6.5,.44,.67,'wood',navy)
-    box(1.43,3.38,-8.57,-8.22,.45,.664,'wood',navy)
-    for x in [-3.68,-1.46,.58,1.35,3.76,4.52]:
+    box(-.01,2.35,-8.57,-8.22,.45,.664,'wood',navy)
+    for x in [-3.68,-1.82,-.03,2.37,4.52]:
         box(x-.102,x+.102,-8.22,-8.01,-.46,1.51,'wood',white)
         box(x-.115,x+.115,-8.24,-8,1.49,1.66,'wood',navy)
         house.tube((x,-8.1,1.64),(x,-8.1,3.59),.086,n=8,color=white)
@@ -111,16 +116,23 @@ def build(b,lod,m,pieces):
         y=-8.77 if not v else -6.42
         box(-4,4.8,y,y+.09,3.68 if not v else 4.31,3.83 if not v else 4.46,'wood',white)
     house.extrude([(-8.79,3.79),(-6.4,4.48),(-6.4,4.32),(-8.79,3.63)],-4.05,4.86,'roof_asphalt','#646272')
-    pitched(2.5,-8.88,-6.37,1.38,4.93,.78)
+    pitched(1.17,-8.88,-6.42,1.38,4.93,.78)
     for j in range(3):
-        box(1.46,3.33,-8.86-j*.29,-8.57-j*.29,-.48,.482-j*.178,'wood',navy)
-    for x in (1.44,3.35):
+        box(.14,2.2,-8.86-j*.29,-8.57-j*.29,-.48,.481-j*.18,'wood',navy)
+    for x in (.13,2.21):
         box(x-.068,x+.068,-9.46,-9.33,-.34,1.02,'wood',white)
         house.tube((x,-9.42,1.02),(x,-8.16,1.59),.066,n=6,color=white)
         if not lod:
             for j in range(9):
                 y=-9.36+.13*j
                 box(x-.024,x+.024,y,y+.05,.081+.056*j,1.07+.06*j,'wood',white)
+    for l,r in [(-3.67,-.04),(2.38,4.49)]:
+        for z in (.81,1.47):
+            box(l,r,-8.178,-8.05,z,z+.069,'wood',white)
+        if not lod:
+            for j in range(1,int((r-l)/.139)):
+                x=l+j*.139
+                box(x-.019,x+.019,-8.145,-8.098,.86,1.49,'wood',white)
     # West sunroom and the rear gabled link above the long low deck.
     face(-7.21,2.33,-90,3.9,3.44,[(.85,.94,''),(2.12,.88,''),(3.21,.77,'')])
     face(-7.21,-1.57,0,3.35,3.43,[(1.68,1.25,'')])
@@ -148,13 +160,13 @@ def build(b,lod,m,pieces):
             box(x,x+.045,10.57,10.62,1.66,2.69,'wood',white)
         box(-.73,.23,7.073,7.106,2.53,3.44,'glass','#3d4847')
         box(-1.07,-.91,7.02,7.16,2.96,3.29,'lit_glass','#f2dfab')
-        box(3.58,3.77,-6.76,-6.52,2.29,2.64,'lit_glass','#fae4bb')
+        box(.21,.4,-6.76,-6.52,2.29,2.64,'lit_glass','#fae4bb')
         for x in (-3.79,4.59):
             house.tube((x,-6.69,.21),(x,-6.69,6.71),.056,n=8,color=white)
         for j in range(4):
             z=3.83+j*.21
             half=(4.84-z)/.78
-            house.poly([(2.5-half,-8.754,z),(2.5+half,-8.754,z),(2.5+half-.27,-8.754,z+.21),(2.5-half+.27,-8.754,z+.21)],'wall_shingle',['#e4b5c0','#e6d3d5','#bdd0da','#d597b0'][j])
+            house.poly([(1.17-half,-8.754,z),(1.17+half,-8.754,z),(1.17+half-.27,-8.754,z+.21),(1.17-half+.27,-8.754,z+.21)],'wall_shingle',['#e4b5c0','#e6d3d5','#bdd0da','#d597b0'][j])
     box(-.86,.35,6.99,7.08,1.68,3.78,'wood',navy)
     for x,y,z in [(-3.94,-5.49,9.85),(-1.43,3.17,10.17)]:
         box(x-.29,x+.29,y-.34,y+.34,.23,z,'brick','#864c43')
