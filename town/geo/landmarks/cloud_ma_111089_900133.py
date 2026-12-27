@@ -2,7 +2,8 @@
 MEASURED: 7.52 ridge and short 6.64 continuation to the north.
 FOUND: paired window beside inward-facing single, warm siding and shaded entry
 https://kuhnriddle.com/work/east-street-commons/
-INFERRED: porch proportions, double garage. MADE UP: hidden window rhythm and post spacing.
+INFERRED: four posts and two singles from the L type (film 2.24 s) and 8.2 m canopy.
+MADE UP: exact spacing and rear openings. See research for the limits of the view.
 """
 NAME='cloud_ma_111089_900133'
 IDS=['ma-111089_900133']
@@ -135,15 +136,15 @@ def build(b,lod,m,pieces):
     wall('N',2.79,-11.51,-.55,[(-9.35,.94,1.48,1.01,1),(-5.2,1.05,.1,2.1,0),(-2.27,1.79,.89,1.58,2)],3.44)
     wall('W',-11.51,-4.86,2.79,[(-2.78,.85,1.41,1.07,1),(.12,.85,1.41,1.07,1)],3.48,(-1.22,6.75))
     wall('S',-4.86,-11.51,-.55,[(-8.36,5.01,-.014,2.25,-4),(-2.22,1.87,.84,1.61,2)],3.75)
-    wall('W',-.55,-9.62,-4.86,[(-8.61,1.05,.1,2.1,0),(-6.19,1.03,.89,1.52,1)],3.71)
-    wall('S',-9.62,-.55,7.04,[(1.74,.94,.93,1.52,1),(4.67,1.85,.93,1.52,2)],3.63,(3.19,7.44))
+    wall('W',-.55,-9.62,-4.86,[(-8.61,1.05,.061,2.1,0),(-6.19,1.03,.89,1.52,1)],3.71)
+    wall('S',-9.62,-.55,7.04,[(1.98,.97,.93,1.52,1),(5.13,.97,.93,1.52,1)],3.63,(3.19,7.44))
     wall('E',7.04,-9.62,10.11,[(-7.69,.87,1.41,1.02,1),(-4.58,.87,1.41,1.02,1),(.87,1.85,.93,1.53,2),(7.25,.92,1,1.52,1)],3.59)
     # Shallow canopy wrapped around the entry, with trimmed hips.
     sheet([(-1.06,-12.1,3.42),(7.52,-12.1,3.42),(6.28,-9.61,4.35),(.15,-9.61,4.35)])
     sheet([(-1.06,-12.1,3.42),(.15,-9.61,4.35),(-1.06,-9.61,3.42)])
     sheet([(7.52,-9.61,3.42),(6.28,-9.61,4.35),(7.52,-12.1,3.42)])
     slab(-.68,7.09,-11.78,-9.61,-.4,.066,'#b9b6af','concrete')
-    slab(-1.96,-.54,-9.61,-7.7,-.39,.057,'#b9b6af','concrete')
+    slab(-1.96,-.54,-9.61,-7.7,-.39,.031,'#b9b6af','concrete')
     slab(-.73,7.15,-11.79,-11.53,3.03,3.46)
     slab(-.65,7.08,-11.6,-9.6,3.1,3.18)
     for x in (-.54,1.98,4.44,6.94):post(x,-11.66,.06,3.08)
@@ -155,7 +156,7 @@ def build(b,lod,m,pieces):
             slab(x-.431,x+.431,-9.754,-9.72,5.32,5.36)
     if not lod:
         slab(.35,6.04,-9.74,-9.61,4.36,4.45)
-        slab(-1.53,-.8,-9.36,-7.94,.06,.085,'#625848','wood')
+        slab(-1.53,-.8,-9.36,-7.94,.032,.049,'#625848','wood')
         slab(-12,0,-5.64,-5.53,3.14,3.27,TRIM,'metal')
         slab(-11.66,-11.5,1.36,1.73,.89,1.4,'#979589','metal')
         slab(-11.62,-11.54,1.45,1.54,-.26,.91,IRON,'metal')
@@ -166,20 +167,20 @@ def build(b,lod,m,pieces):
     pipe(6.89,10.17,3.55)
     pipe(-.61,3.91,3.65)
     flue(-3.18,-1.96,6.25)
-    # Modest apron facing the paired sash, short of the garage.
+    # Measured approach samples on the apron facing the paired sash, short of the garage.
     if not lod:
-        slab(-.71,-.55,-9.21,-8.02,.058,.092,BASE,'concrete')
+        slab(-.71,-.55,-9.21,-8.02,.032,.056,BASE,'concrete')
         slab(-1.02,7.48,-12.18,-12.09,3.28,3.41,TRIM,'metal')
         for x in (1.7,4.68):
             slab(x-.11,x+.11,-10.84,-10.62,3.08,3.12,'#ffdfb3','lit_glass')
     flue(2.46,-4.53,6.82)
-    # Interpolate edge 0 at the garage jambs, then toward outside grade.
+    # Grade samples across the garage toe, then the entry return.
     xs=(-10.865,-8.36,-5.855)
     approach([(x,-4.985,-.015) for x in xs],
-             [(x,-6.08,z) for x,z in zip(xs,(-.128,-.098,-.061))])
+             [(x,-6.08,z) for x,z in zip(xs,(-.142,-.107,-.06))])
     ys=(-7.93,-8.38,-8.83)
-    approach([(-1.96,y,.056) for y in ys],
-             [(-3.61,y,z) for y,z in zip(ys,(.008,-.006,-.02))])
+    approach([(-1.96,y,.03) for y in ys],
+             [(-3.61,y,z) for y,z in zip(ys,(-.072,-.087,-.101))])
     a=math.radians(ANGLE)
     c,s=math.cos(a),math.sin(a)
     m.v=[(c*x-s*y,s*x+c*y,z) for x,y,z in m.v]
