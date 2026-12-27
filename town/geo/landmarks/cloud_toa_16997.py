@@ -53,11 +53,13 @@ def build(b, lod, m, pieces):
     B(-12.76,-7.77,9.13,11.06,-1.1,-.78,'stone',stone)
     h.extrude([(2.76,-.79),(9.13,-.79),(9.13,3.43),(4.85,4.45),
                (2.76,3.79)],-13.78,-7.77,'clapboard',ivory)
-    B(-12.76,-7.77,9.13,11.06,-.78,2.96,'clapboard','#e6e2d9')
+    # Carry both return cheeks into the underside of the lower pitch.
+    h.extrude([(9.13,-.78),(11.06,-.78),(11.06,2.91),(9.13,3.37)],
+              -12.76,-7.77,'clapboard','#e6e2d9')
     for y,z in [(2.53,3.76),(9.3,3.37)]:
         h.extrude([(y,z-.1),(4.85,4.42),(4.85,4.55),(y,z+.03)],
                   -13.99,-7.59,'roof_asphalt','#65635c')
-    h.extrude([(9.31,3.26),(11.25,2.78),(11.25,2.97),(9.31,3.4)],
+    h.extrude([(9.14,3.30),(11.25,2.78),(11.25,2.97),(9.14,3.43)],
               -12.96,-7.56,'roof_asphalt','#696760')
 
     def sash(x,y,z,yaw,w=.88,t=1.76,hood=False):
@@ -66,6 +68,8 @@ def build(b, lod, m, pieces):
         f.box(-a,a,-.064,.01,0,t,'glass',dark)
         for u in [-a,a]:
             f.box(u-.056,u+.056,-.158,.027,-.044,t+.055,'wood',milk)
+        if yaw == 90 and z > 4:
+            f.box(-a-.1,a+.1,-.18,.02,t+.055,t+.14,'wood',milk)
         if hood:
             f.poly([(-a-.14,-.24,t+.055),(a+.14,-.24,t+.055),
                     (0,-.24,t+.54)],'wood','#dbd8ce')
@@ -132,7 +136,7 @@ def build(b, lod, m, pieces):
             h.tube((x+.414,y-.06,z+1.04),(x+.414,y-.2,z+1.04),.046,slot='metal',color=honey)
     B(-7.66,.06,-5.4,-3.46,.035,.19,'wood','#95836a')
     for x in [-7.45,-4.27,-.08]:
-        B(x-.068,x+.068,-5.34,-5.2,-1.64,2.91,'wood',honey)
+        B(x-.068,x+.068,-5.34,-5.2,-1.64,2.79,'wood',honey)
     for j in range(1,4):
         B(-3.44,-2.32,-5.4-.31*j,-5.4-.31*(j-1),-.94,.19-.164*j,'wood','#8c7762')
     # A short sloped stone apron joins the level stair to the crossfall.
