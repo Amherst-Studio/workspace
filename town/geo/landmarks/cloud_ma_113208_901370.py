@@ -11,7 +11,7 @@ BRICK = '#d89f47'
 IVORY = '#efe5cf'
 IRON = '#464744'
 GLASS = '#394d54'
-ROOF = '#ad8865'
+ROOF = '#cec1ac'
 
 
 def frontage(m, lod):
