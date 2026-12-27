@@ -18,7 +18,7 @@ REACHES = [(-6111,-7334,453838),(-5665,-4404,829489),(-5902,45,1612112),
            (-6718,8126,19738),(-7720,11680,898715),(-10178,11018,849269)]
 
 
-def outline(world):
+def reaches(world):
     lakes = [sh.Polygon(np.reshape(r,(-1,2))) for k,r in world['areas'] if k=='lake']
     parts = []
     for x,z,area in REACHES:
@@ -26,7 +26,11 @@ def outline(world):
         if round(body.area)!=area or not body.is_valid:
             raise ValueError(f'Review changed water outline at {x},{z}')
         parts.append(body)
-    channel = sh.union_all(parts)
+    return sh.union_all(parts)
+
+
+def outline(world):
+    channel = reaches(world)
     # The source map has separate overlay polygons for the island and farms.
     for kind,ring in world['areas']:
         if kind in ('park','farm'):
@@ -111,7 +115,7 @@ def constrain(height,move):
     raise ValueError('Riverbank slope bounds did not converge')
 
 
-def pages(poly,avoid,root,level,slope):
+def pages(poly,original,avoid,root,level,slope,dem):
     # Keep a halo of original heights on the dry side of every page.
     base,grade = lattice(root)
     fixed = bridges(root,base,grade)
@@ -123,13 +127,14 @@ def pages(poly,avoid,root,level,slope):
     move = np.zeros_like(height)
     coast = {}
     dz,dx = np.mgrid[0:144:3,0:144:3]
-    for i,j,box in chunks(poly,144,15):
+    for i,j,box in chunks(original,144,15):
         if not (-72<=i<146 and -59<=j<91):
             continue
         x,z = 144*i+dx,144*j+dz
         points = sh.points(x,z)
         section = poly.intersection(box.buffer(20))
-        distance = np.minimum(12.7,sh.distance(points,section.boundary))
+        distance = (np.full(dx.shape,12.7) if section.is_empty else
+                    np.minimum(12.7,sh.distance(points,section.boundary)))
         signed = np.where(sh.contains_xy(section,x,z),distance,-distance)
         keep = avoid.geometries[avoid.query(box.buffer(6))]
         blend = np.ones_like(signed)
@@ -144,8 +149,13 @@ def pages(poly,avoid,root,level,slope):
         wet = water-np.minimum(2.15,.06+signed*.17)
         bank = water-.18*signed
         target = np.where(signed>0,wet,np.maximum(old,bank))
-        blend *= np.clip((signed+9)/6,0,1)*np.clip((water+1.45-old)/.9,0,1)
-        move[a:a+48,b:b+48] = np.rint(1000*blend*np.clip(target-old,-2.2,.75))
+        # The northern USGS water surface is about 2 m higher than the
+        # MassGIS acquisition. Allow that extra cut only inside the channel
+        # where the independent survey places the surface on the river plane.
+        observed = dem[(z-NORTH)//6,(x-WEST)//6]
+        confirmed = np.clip((.5-abs(observed-water))/.3,0,1)*np.clip(signed/3,0,1)
+        blend *= np.clip((signed+9)/6,0,1)*np.clip((water+1.45+confirmed*2.2-old)/.9,0,1)
+        move[a:a+48,b:b+48] = np.rint(1000*blend*np.clip(target-old,-2.2-2.2*confirmed,.75))
         coast[i,j] = signed
     y,x = fixed
     keep = x<cols
@@ -160,8 +170,61 @@ def pages(poly,avoid,root,level,slope):
         # A high bank or causeway above the water plane is dry. Keep this
         # transition inside the distance range of the surveyed shoreline.
         shore = np.minimum(signed,np.maximum(-12,-above*5))
-        coast_dm = np.rint(shore*10).astype('i1')
+        # -12.7 m is the legacy blue-pixel fallback sentinel. In mapped
+        # island or field interiors above the river, mark known dry land
+        # instead. Leave other water bodies and unknown pixels untouched.
+        dry = (signed<=-12.7)&(above>.25)&sh.contains_xy(original,144*i+dx,144*j+dz)
+        shore[dry] = -12
+        # Use a consistent dry tie-break so no triangle edge is exactly zero.
+        coast_dm = np.floor(shore*10).astype('i1')
+        coast_dm[coast_dm==0] = -1
         yield struct.pack('<hh',i,j)+coast_dm.tobytes()+delta.astype('<i2').tobytes()
+
+
+def waterline(packets):
+    # Trace the zero contour on the same two triangles as Reservoirs.Distance.
+    # Round shared intersections once so segments meet even across page seams.
+    grid = {}
+    for packet in packets:
+        key = struct.unpack_from('<hh',packet)
+        grid[key] = np.frombuffer(packet,'i1',2304,4).reshape(48,48)
+    empty = np.full((48,48),-127,dtype='i1')
+    segments = []
+    for x,z in grid:
+        a = np.block([[grid.get((x+i,z+j),empty) for i in (0,1)] for j in (0,1)])[:49,:49]
+        for dz,dx in [(0,0),(1,1)]:
+            apex = a[dz:48+dz,dx:48+dx]
+            east,south = a[:48,1:],a[1:,:48]
+            mixed = ((apex>0)!=(east>0))|((apex>0)!=(south>0))
+            j,i = np.nonzero(mixed)
+            if not len(j):
+                continue
+            vals = np.column_stack([apex[mixed],east[mixed],south[mixed]]).astype(float)
+            origins = np.column_stack([48*x+i,48*z+j])
+            pts = origins[:,None,:]+np.array([[dx,dz],[1,0],[0,1]])
+            # Two of the triangle's three edges have opposite signs.
+            u,v = np.nonzero((vals>0)!=(np.roll(vals,-1,axis=1)>0))
+            w = (v+1)%3
+            t = vals[u,v]/(vals[u,v]-vals[u,w])
+            pairs = pts[u,v]+t[:,None]*(pts[u,w]-pts[u,v])
+            segments.append(np.round(3*pairs.reshape(-1,2,2),3))
+    contours = sh.linestrings(np.concatenate(segments))
+    faces,cuts,dangles,invalid = sh.polygonize_full(contours)
+    if any(g.length for g in (cuts,dangles,invalid)):
+        raise ValueError('Open river contour')
+    wet = []
+    for face in faces.geoms:
+        x,z = face.representative_point().coords[0]
+        i,j = int(x//3),int(z//3)
+        u,v = x/3-i,z/3-j
+        def value(i,j):
+            return float(grid.get((i//48,j//48),empty)[j%48,i%48])
+        e,b = value(i+1,j),value(i,j+1)
+        d = (value(i,j)*(1-u-v)+e*u+b*v if u+v<=1 else
+             value(i+1,j+1)*(u+v-1)+e*(1-v)+b*(1-u))
+        if d>0:
+            wet.append(face)
+    return sh.MultiPolygon(wet)
 
 
 def surfaces(poly):
@@ -185,12 +248,16 @@ def surfaces(poly):
 
 
 def bake(root,dem,out):
-    channel = outline(json.loads((ROOT/'src/map.json').read_text()))
-    level,slope = profile(channel,np.load(dem))
+    world = json.loads((ROOT/'src/map.json').read_text())
+    channel,original = outline(world),reaches(world)
+    sh.prepare(original)
+    elevations = np.load(dem, mmap_mode="r")
+    level,slope = profile(channel,elevations)
     sh.prepare(channel)
-    coast = list(pages(channel,buffers(root,channel),root,level,slope))
-    mesh = list(surfaces(channel))
-    print('River area',round(channel.area),'pages',len(coast),'sectors',len(mesh))
+    coast = list(pages(channel,original,buffers(root,channel),root,level,slope,elevations))
+    surface = waterline(coast)
+    mesh = list(surfaces(surface))
+    print('River area',round(surface.area),'pages',len(coast),'sectors',len(mesh))
     with out.open('wb') as dest,gzip.GzipFile(fileobj=dest,filename='',mode='wb',mtime=0) as f:
         f.write(struct.pack('<4sffii',b'RIV1',level,slope,len(coast),len(mesh)))
         f.writelines(coast)
