@@ -90,5 +90,90 @@
     "scanYear": 2024,
     "match": 0.99,
     "offsetM": -0.06
+  },
+  {
+    "id": "na312-240",
+    "index": 7051,
+    "anchor": [
+      -6787.9,
+      -8425.9
+    ],
+    "status": "modeled",
+    "reason": "Offset industrial halls. MassGIS 109748_913393. The two parking aisles flank one continuous building. The north roof peaks at 5.87 m and the south roof at 8.91 m. Both rise about 4.2 cm per metre. Returns continue across the step with no ground gap. Both state shoulders retained after a 2.29 m west and 0.61 m south correction. The survey crosses two tiles. Twelve plant clusters are simplified to cabinets.",
+    "record": {
+      "id": "na312-240",
+      "town": "deerfield",
+      "origin": [
+        -6790.169,
+        -8425.298999999999
+      ],
+      "ring": [
+        [
+          12.589,
+          32.749
+        ],
+        [
+          -23.352,
+          27.858
+        ],
+        [
+          -20.027,
+          3.487
+        ],
+        [
+          -18.236,
+          3.731
+        ],
+        [
+          -13.26,
+          -32.749
+        ],
+        [
+          23.351,
+          -27.766
+        ],
+        [
+          18.418,
+          8.399
+        ],
+        [
+          16.377,
+          8.121
+        ]
+      ],
+      "holes": [],
+      "area": 2257.0,
+      "height": 8.91,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6787.9,
+          -8425.9
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.01
   }
 ]
