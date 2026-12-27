@@ -336,5 +336,28 @@
     "scanYear": 2024,
     "match": 0.94,
     "offsetM": -0.06
+  },
+  {
+    "id": "na312-024",
+    "index": 13909,
+    "anchor": [
+      207.2,
+      -5119.1
+    ],
+    "status": "review",
+    "reason": "WWLP exterior oblique and MassGIS show a rounded southern end and open colonnade beneath planted roofs. The squared-off mapped return does not establish the wall line or clearance. West ground drops 2.4 m below datum. Hold for courtyard and passage survey.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.wwlp.com/"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
   }
 ]
