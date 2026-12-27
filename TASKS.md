@@ -14,6 +14,7 @@ Status is one of `Todo`, `In progress`, `Blocked`, `Review` or `Done`. List exac
 
 | Task | Assigned Agent | Locked Files | Status |
 | --- | --- | --- | --- |
+| Textured seven-seat Highlander | Codex | `town/phone/highlander/CAR.md`, `town/phone/highlander/README.md`, `town/phone/highlander/cabin.py`, `town/phone/highlander/highlander.py`, `town/phone/highlander/view.py`, `town/phone/highlander/check.py`, `town/phone/highlander/upholstery.py`, `town/phone/highlander/cabin_finish.py`, `town/phone/highlander/highlander.bin`, `town/phone/highlander/highlander.json`, `town/phone/highlander/highlander.npz`, `town/phone/highlander/cabin_colour.png`, `town/phone/highlander/cabin_normal.png`, `town/phone/highlander/cabin_finish.png` | In progress |
 
 ## Grok-Build
 
