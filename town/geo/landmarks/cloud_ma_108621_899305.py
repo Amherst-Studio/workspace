@@ -124,8 +124,14 @@ def build(b, lod, m, pieces):
     box(-21.29,-19.36,-6.58,-3.85,3.78,3.9,'metal',steel)
     for y in (-6.46,-3.96):
         box(-21.22,-21.14,y,y+.08,-.24,3.8,'metal',steel)
-    box(5.5,6.75,-9.89,-9.76,.03,2.21,'metal',steel)
-    box(5.1,7.2,-10.82,-9.72,2.46,2.78,'metal','#20645d')
+    # The April 2019 charger view shows a glazed leaf and pitched fabric hood.
+    box(5.5,6.75,-9.88,-9.76,.17,2.18,'glass','#415456')
+    for x in (5.5,6.75):
+        box(x-.045,x+.045,-9.96,-9.77,.018,2.23,'metal',trim)
+    for z,top in ((.018,.21),(2.09,2.22)):
+        box(5.545,6.705,-9.95,-9.79,z,top,'metal',steel)
+    s.extrude([(-10.82,2.43),(-9.75,2.43),(-9.75,3.12)],5.1,7.2,'paint','#20645d')
+    box(5.09,7.21,-10.84,-9.78,2.28,2.44,'paint','#184465')
     if not lod:
         for x in (1.32,1.68):
             for z in (.94,1.40):
@@ -135,8 +141,11 @@ def build(b, lod, m, pieces):
             box(x-.27,x+.27,8.52,8.81,2.02,2.13,'metal',dark)
         for y in (-6,-4.54):
             box(-19.48,-19.36,y-.04,y+.04,.01,2.22,'metal',trim)
-        for x in (5.5,6.75):
-            box(x-.045,x+.045,-9.93,-9.77,.01,2.23,'metal',trim)
+        box(6.47,6.51,-10.04,-9.99,.85,1.31,'metal',steel)
+        for z in (.88,1.25):
+            box(6.48,6.50,-10.01,-9.86,z,z+.03,'metal',dark)
+        for x in (5.63,6.15,6.67):
+            s.tube((x,-10.81,2.44),(x,-9.80,3.09),.013,n=6,slot='paint',color='#184c4a')
         for y in (-3.72,-2.98,-2.24):
             s.tube((-19.84,y,-.22),(-19.84,y,.88),.06,slot='paint',color=trim)
         for x in (1.32,1.68):
