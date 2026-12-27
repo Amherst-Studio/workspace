@@ -252,12 +252,12 @@
     }
   },
   "unity-master-map.zip": {
-    "tag": "assets-master-map",
-    "sha256": "dac1231f821e5c955bb1e1b2d89a44ad9ffcfc6340f977d06fbabc1fea99039b",
+    "tag": "assets-buildings-2",
+    "sha256": "4f905852358231a8a5801e4f35557b087a1d12c1dee54acf5cc95b6bb937538f",
     "files": {
-      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": "bd907a0ad7231eb12124f021b41eadebc5f6482c280dfa204132a93173028db9",
+      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": "9852de10cbca0ba273ad6605788a6cf997b682a7c945d0de86aace3a86d4b47b",
       "Unity/Assets/StreamingAssets/Amherst/ground.bin": "10ec9b94d478e0dc2e8ccc3ba0e3750810dcf3a1241f08784f2dc1277bb00cd4",
-      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": "b84a72fa6938a7cb207d3766f7c80efb03d18ea68527b4ecf92e836fe26ddb5b",
+      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": "403fc06868bb4b2a6dfb1c701b80225d36c0cdedfbfb46cbd1b4ba147b56660e",
       "Unity/Assets/StreamingAssets/Amherst/index.bin": "128a45f2721c2cd45d658566eb6b3bd9211b46ed42727538b6df37c2abaac50e",
       "Unity/Assets/StreamingAssets/Amherst/paint.bin": "3e8b9f46d9e6bccb802983fe260b79a03f7b37f69e7ed0b0be0a72a001428c36",
       "Unity/Assets/StreamingAssets/Amherst/world.bin": "b7efd95b88ac9cadbeeed5f13d3da4af0b0ab6524af02f0c5293ad665f541ec2"
