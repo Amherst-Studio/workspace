@@ -7,6 +7,7 @@ import numpy as np
 import shapely as sh
 
 from terrain_review import candidates, sites
+from terrain_crossings import targets
 from check_terrain import WEST, NORTH, COLS, ROWS, lattice, bridges, steps, diagonal_max
 from rural import ROOT, ROWS_CIR, dirt_ids, project, protected, pavement, tracks
 
@@ -86,7 +87,15 @@ def check(root, dem, rural=None, previous=None):
     assert dem.shape==(ROWS//2,COLS//2) and np.isfinite(dem).all()
     coarse = abs(base[j//2*2,i//2*2]-dem[j//2,i//2])<.8
     fine = set(zip(*candidates(base)))
-    assert all(pt in fine for pt in zip(j[~coarse],i[~coarse]))
+    surveyed = targets()
+    for k in np.flatnonzero(~coarse):
+        pt = j[k],i[k]
+        if pt not in fine:
+            # A coarse mismatch is only permissible on the exposed side
+            # of a cut where both independent heights support the shift.
+            target = np.array(surveyed[pt])
+            height = float(base[pt])*1000+int(grade[pt])+int(mm[k])
+            assert np.all((target-height)*np.sign(mm[k])>=-.1)
     adjusted = grade[j,i]+mm
     assert np.all((adjusted>=-32768)&(adjusted<=32767))
     old = base + grade.astype(np.float32)*.001

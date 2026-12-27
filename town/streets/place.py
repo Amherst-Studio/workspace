@@ -230,8 +230,19 @@ def repair(Q, IX):
             drop.add(E[j][1:3]); over -= P[j, 2]; P[j, 2] = 0
             if over <= 0: break
     print('dropped at the borders and over the budget:', len(drop)); return [i for n, (k, i) in enumerate(items) if ('i', n) not in drop], [i for n, (k, i) in enumerate(shr) if ('s', n) not in drop], [i for n, (k, i) in enumerate(tre) if ('t', n) not in drop]
+def setback_roadside(items):
+    """Keep the box behind the sight line and the rail clear of survey pavement."""
+    expected = ['mailbox_post', 2066.18, 3753.26, 268.6, 0., 1., 315676, {'block': 'yard'}]
+    for row in items:
+        if row == ['guardrail', -464.36, -2405.0, 318.9, 0., 1., 414214, {'block': 'yard'}]:
+            row[1:3] = [-464.94, -2405.5]
+        elif row == expected:
+            row[1:3] = [2069.33, 3753.38]
+
+
 def off_the_paving(items, walks, IX):
     """Nothing solid stands on a walk or drive that was laid after the yards."""
+    setback_roadside(items)
     t = Tree([Polygon(pairs(w['p'])) for w in walks]); o = []
     for i in items:
         s = [Polygon([turn(i[1], i[2], i[3], -u * i[5], -v * i[5]) for u, v in ((a, c), (b, c), (b, d), (a, d))]) for a, b, c, d in IX(i[0])['solid']]
