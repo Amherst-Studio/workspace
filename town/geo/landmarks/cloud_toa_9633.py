@@ -49,8 +49,11 @@ def build(b, lod, m, pieces):
         w=(right-left)/2
         q=Mesh()
         q.box(left,right,-6.17,-5.17,-.72,.18,'concrete',BASE)
-        q.box(left,right,-6.17,-5.17,.18,5.46,'clapboard',WALL)
-        q.poly([(left,-6.17,5.46),(right,-6.17,5.46),(x,-6.17,6.82)],'clapboard',WALL)
+        wall=Mesh()
+        height=6.815-1.50*w/(w+.19)
+        wall.extrude([(-w,.18),(w,.18),(w,height),(0,6.815),(-w,height)],
+                     -6.17,-5.17,'clapboard',WALL)
+        q.add(wall,(x,0,0),pi/2)
         for s in [-1,1]:
             e=x+s*(w+.19)
             q.box(x+s*w-.065,x+s*w+.065,-6.24,-6.13,.14,5.47,'paint',EDGE)
@@ -104,15 +107,17 @@ def build(b, lod, m, pieces):
         q=Mesh()
         span=2.03 if s<0 else 2.215
         q.box(-span,span,-width,0,-.65,.19,'concrete',BASE)
-        q.box(-span,span,-width,0,.19,2.84,'clapboard',WALL)
-        q.poly([(-span,-width,2.84),(span,-width,2.84),(0,-width,4.31)],'clapboard',WALL)
-        q.poly([(-1.85,-1.2,2.83),(1.85,-1.2,2.83),(0,-1.2,4.30)],'clapboard',WALL)
-        q.box(-span,span,-1.2,-.93,2.76,2.83,'paint',EDGE)
+        # Run the closed wall and roof profiles along the short return.
+        # One shared pitch fixes the bearing line at both side walls.
+        gable=Mesh()
+        run=span+.20
+        bearing=4.29-1.59*span/run
+        gable.extrude([(-span,.19),(span,.19),(span,bearing),
+                       (0,4.29),(-span,bearing)],-width,0,'clapboard',WALL)
+        gable.extrude([(-run,2.70),(0,4.29),(run,2.70),(run,2.83),
+                       (0,4.42),(-run,2.83)],-1.20,.01,'roof_asphalt',ROOF)
+        q.add(gable,yaw=pi/2)
         for k in [-1,1]:
-            l,r=sorted([(0,4.42),(k*(span+.2),2.83)])
-            q.poly([(l[0],-1.2,l[1]),(r[0],-1.2,r[1]),(r[0],0,r[1]),(l[0],0,l[1])],'roof_asphalt',ROOF)
-            q.poly([(l[0],-1.2,l[1]-.13),(r[0],-1.2,r[1]-.13),
-                    (r[0],-1.2,r[1]),(l[0],-1.2,l[1])],'paint',EDGE)
             sash(q,k*.61,-width,.85,1,1.53,'#55616b')
             sash(q,k*2.85,0,3.38,.83,1.42,'#55616b')
         a.add(q,(edge,mid,0),s*pi/2)
@@ -121,12 +126,21 @@ def build(b, lod, m, pieces):
     for l,r in [(-9.33,-6.28),(-4.11,-1.15),(.93,4.06),(6.20,9.30)]:
         x=-(l+r)/2
         rear.box(-r,-l,-6.35,-5.35,-.62,.18,'concrete',BASE)
-        rear.box(-r,-l,-6.35,-5.35,.18,4.38,'clapboard',WALL)
+        def underside(y):
+            return 4.17+(y+6.57)*1.01/1.33
+
+        rear.extrude([(-6.35,.18),(-5.35,.18),(-5.35,underside(-5.35)),
+                      (-6.35,underside(-6.35))],-r,-l,'clapboard',WALL)
         rear.extrude([(-6.57,4.17),(-5.24,5.18),(-5.24,5.34),(-6.57,4.33)],-r-.11,-l+.11,'roof_asphalt',ROOF)
         for dx in [-.54,.54]:
             sash(rear,x+dx*.93,-6.35,.208,.81,2.03,'#485563')
             sash(rear,x+dx,-6.35,3.03,.86,1.09,'#596571')
-        rear.box(x-1.17,x+1.17,-8.29,-6.33,-.11,.09,'wood','#897560')
+        # Ledger and outer beam carry the boards into the wall and posts.
+        rear.box(x-1.17,x+1.17,-8.29,-6.33,.017,.09,'wood','#897560')
+        for y in (-6.40,-8.15):
+            rear.box(x-1.15,x+1.15,y-.085,y+.085,-.155,.019,'wood','#766453')
+        for dx in (-1.12,0,1.12):
+            rear.box(x+dx-.044,x+dx+.044,-8.20,-6.34,-.111,.018,'wood','#806c59')
         rear.box(x-1.04,x+1.04,-6.62,-6.32,.085,.115,'metal',EDGE)
         rear.box(x-1.12,x+1.12,-8.225,-8.12,.95,1.04,'wood',EDGE)
         if not lod:
