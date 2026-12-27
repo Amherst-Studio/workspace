@@ -108,10 +108,22 @@ def build(b,lod,m,pieces):
         for i in range(4):
             if plane[i][:2] in [(7.39,-7.52),(3.94,-4.91)] and plane[i-1][:2] in [(7.39,-7.52),(3.94,-4.91)]:continue
             house.poly([underside[i-1],underside[i],plane[i],plane[i-1]],'wood',CREAM)
-    # Lowest hip soffit over these beams is 3.962. Seat both on the
-    # 3.74 capitals, including the corner where the return starts.
-    box(-5.43,7.28,-7.38,-6.90,3.73,3.95,'wood',CREAM)
-    box(6.81,7.22,-6.90,.04,3.73,3.95,'wood',CREAM,'f')
+    # Split the continuous beam at the roof hip. Its sloping top enters
+    # the 130 mm roof by 25 mm, while the level base seats on the capitals.
+    def hip_x(y):
+        return 7.39 - (y+7.52)*3.45/2.61
+
+    outline=[(-5.43,-7.38),(hip_x(-7.38),-7.38),(7.28,-7.38),
+             (7.28,-6.90),(7.22,-6.90),(7.22,.04),(6.81,.04),
+             (6.81,-6.90),(hip_x(-6.90),-6.90),(-5.43,-6.90)]
+    base=[(x,y,3.73) for x,y in outline]
+    cap=[(x,y,3.965+.68*min((y+7.52)/2.61,(7.39-x)/3.45)) for x,y in outline]
+    # Front plane, hip corner fan, then side return. Share the seam vertices.
+    for indices in [(0,1,8,9),(1,2,3),(1,3,4),(1,4,7),(1,7,8),(4,5,6,7)]:
+        house.poly([cap[i] for i in indices],'wood',CREAM)
+        house.poly([base[i] for i in reversed(indices)],'wood',CREAM)
+    for i in range(len(outline)):
+        house.poly([base[i-1],base[i],cap[i],cap[i-1]],'wood',CREAM)
     for x,X in [(-5.39,-3.26),(-1.11,.11),(2.79,3.91),(6.15,7.15)]:
         box(x,X,-7.27,-6.89,-.93,1.53,'wall_shingle',STRAW)
         box(x-.035,X+.035,-7.33,-6.86,1.53,1.6,'wood',CREAM)
