@@ -73,4 +73,25 @@ def build(b, lod, m, pieces):
                 z=peak-2.25+j*.14
                 end.box(-.59,.59,-.14,-.06,z,z+.07,"wood",trim)
         hall.add(end,(sign*length,0,0),sign*pi/2)
-    m.add(hall,yaw=0.1225)
+
+    # Set all four wall corners on the survey. The lidar ridge is slightly
+    # oblique to the field boundary, so interpolate the two slopes separately.
+    nw, sw, se, ne = b["ring"]
+
+    def along(a, b, t):
+        return tuple(u+(v-u)*t for u,v in zip(a,b))
+
+    def survey(x, y, z):
+        t = (x+length)/(2*length)
+        low = along(sw,se,t)
+        high = along(nw,ne,t)
+        mid = (width+crown+(-0.003)*x)/(2*width)
+        ridge = along(low, high, mid)
+        if y < crown:
+            q = along(low,ridge,(y+width)/(crown+width))
+        else:
+            q = along(ridge,high,(y-crown)/(width-crown))
+        return (*q,z)
+
+    hall.v = [survey(*point) for point in hall.v]
+    m.add(hall)
