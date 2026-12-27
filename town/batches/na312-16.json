@@ -68,6 +68,310 @@
     "offsetM": -0.1
   },
   {
+    "id": "na312-125",
+    "index": 14354,
+    "anchor": [
+      -6474.5,
+      -5262.8
+    ],
+    "status": "modeled",
+    "reason": "Cross gable residence. S approach and curved bay, E rounded projection, N satellite gable at paved drive and long W wing. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-125",
+      "town": "whately",
+      "origin": [
+        -6475.959,
+        -5258.798
+      ],
+      "ring": [
+        [
+          16.755,
+          12.372
+        ],
+        [
+          9.038,
+          13.851
+        ],
+        [
+          7.351,
+          5.058
+        ],
+        [
+          1.404,
+          6.198
+        ],
+        [
+          0.728,
+          2.672
+        ],
+        [
+          -14.643,
+          5.617
+        ],
+        [
+          -16.755,
+          -5.393
+        ],
+        [
+          -3.463,
+          -7.939
+        ],
+        [
+          -3.919,
+          -10.316
+        ],
+        [
+          3.385,
+          -11.496
+        ],
+        [
+          3.394,
+          -11.578
+        ],
+        [
+          3.451,
+          -11.894
+        ],
+        [
+          3.547,
+          -12.2
+        ],
+        [
+          3.68,
+          -12.491
+        ],
+        [
+          3.848,
+          -12.764
+        ],
+        [
+          4.049,
+          -13.014
+        ],
+        [
+          4.28,
+          -13.237
+        ],
+        [
+          4.536,
+          -13.429
+        ],
+        [
+          4.815,
+          -13.589
+        ],
+        [
+          5.111,
+          -13.712
+        ],
+        [
+          5.42,
+          -13.797
+        ],
+        [
+          5.738,
+          -13.844
+        ],
+        [
+          6.059,
+          -13.851
+        ],
+        [
+          6.378,
+          -13.817
+        ],
+        [
+          6.69,
+          -13.745
+        ],
+        [
+          6.991,
+          -13.634
+        ],
+        [
+          7.276,
+          -13.486
+        ],
+        [
+          7.54,
+          -13.305
+        ],
+        [
+          7.78,
+          -13.092
+        ],
+        [
+          7.991,
+          -12.85
+        ],
+        [
+          8.171,
+          -12.585
+        ],
+        [
+          8.316,
+          -12.299
+        ],
+        [
+          8.425,
+          -11.997
+        ],
+        [
+          8.495,
+          -11.684
+        ],
+        [
+          8.526,
+          -11.365
+        ],
+        [
+          8.516,
+          -11.045
+        ],
+        [
+          8.467,
+          -10.728
+        ],
+        [
+          8.379,
+          -10.42
+        ],
+        [
+          8.253,
+          -10.125
+        ],
+        [
+          8.092,
+          -9.848
+        ],
+        [
+          7.897,
+          -9.593
+        ],
+        [
+          7.672,
+          -9.364
+        ],
+        [
+          8.235,
+          -5.23
+        ],
+        [
+          8.413,
+          -5.106
+        ],
+        [
+          8.723,
+          -4.851
+        ],
+        [
+          9.006,
+          -4.567
+        ],
+        [
+          9.26,
+          -4.256
+        ],
+        [
+          9.481,
+          -3.921
+        ],
+        [
+          9.668,
+          -3.566
+        ],
+        [
+          9.819,
+          -3.194
+        ],
+        [
+          9.931,
+          -2.809
+        ],
+        [
+          10.005,
+          -2.415
+        ],
+        [
+          10.04,
+          -2.015
+        ],
+        [
+          10.034,
+          -1.614
+        ],
+        [
+          9.989,
+          -1.216
+        ],
+        [
+          9.904,
+          -0.824
+        ],
+        [
+          9.78,
+          -0.442
+        ],
+        [
+          9.619,
+          -0.074
+        ],
+        [
+          9.423,
+          0.275
+        ],
+        [
+          9.192,
+          0.604
+        ],
+        [
+          8.93,
+          0.907
+        ],
+        [
+          9.667,
+          4.748
+        ],
+        [
+          15.092,
+          3.708
+        ]
+      ],
+      "holes": [],
+      "area": 414.89,
+      "height": 5.56,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 21,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6474.5,
+          -5262.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/4601533",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697701.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.1
+  },
+  {
     "id": "na312-129",
     "index": 14443,
     "anchor": [
