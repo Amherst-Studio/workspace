@@ -1,8 +1,8 @@
 """North gable and west flank from assessor image. Opposite windows inferred."""
 NAME = 'Blue stepped farmhouse'
 IDS = ['toa-10664']
-WALL = '#487799'
-ROOF = '#888989'
+WALL = '#527ea4'
+ROOF = '#a4a39f'
 SIDING = 'clapboard'
 from math import pi
 from mesh import Mesh
@@ -67,51 +67,51 @@ def build(b, lod, m, pieces):
         house.add(roof, yaw=pi/2 if cross else 0)
 
     # Lower service ell and tall street gable.
-    box(-3.54,3.5,-7.39,2.45,-.76,.47,'stone',STONE)
-    box(-3.54,3.5,-7.39,2.45,.47,5.48,SIDING,WALL)
-    box(-3.53,3.51,2.44,7.23,-1.22,.42,'concrete',STONE)
-    box(-3.53,3.51,2.44,7.23,.42,3.7,SIDING,WALL)
-    gable(-7.39,2.45,-3.5,3.54,5.47,8.07,True)
-    gable(2.43,7.23,-3.51,3.53,3.69,5.37,True)
+    box(-3.54,3.5,-5.55,2.66,-.76,.47,'stone',STONE)
+    box(-3.54,3.5,-5.55,2.66,.47,5.55,SIDING,WALL)
+    box(-3.53,3.51,2.65,7.23,-1.22,.42,'concrete',STONE)
+    box(-3.53,3.51,2.65,7.23,.42,3.7,SIDING,WALL)
+    gable(-5.55,2.66,-3.5,3.54,5.54,8.18,True)
+    gable(2.64,7.23,-3.51,3.53,3.69,5.37,True)
     for x in (-1.71,1.6):
-        window(x,-7.39,3.36,.89,1.94)
-    window(-.06,-7.39,5.77,.61,1.12)
-    window(.77,-7.39,1.06,2.54,1.53,3)
-    door(-2.14,-7.39,.465,'#e0dfce')
-    for y in (-5.08,.42):
+        window(x,-5.55,3.94,.89,1.49)
+    window(-.06,-5.55,5.92,.61,1.12)
+    window(.77,-5.55,1.06,2.54,1.53,3)
+    door(-2.14,-5.55,.44,'#e0dfce')
+    for y in (-4.45,.42):
         window(3.5,y,1.1,.94,1.92,1,pi/2)
         window(3.5,y,4.05,1.02,1.09,1,pi/2)
     for y in (3.39,6.1):
         window(3.51,y,1.12,.83,1.75,1,pi/2)
-    for y in (-5.6,-1.2,1.34):
+    for y in (-4.52,-1.2,1.34):
         window(-3.54,y,1.23,.96,1.6,1,-pi/2)
         window(-3.54,y,3.95,.88,1.19,1,-pi/2)
     window(-3.53,4.92,1.38,1.52,1.21,2,-pi/2)
     window(-1.84,7.23,1.24,1.48,1.36,2,pi)
     # Open shed porch, concrete feet and three rises at the walk.
-    box(-3.51,3.48,-9.16,-7.37,.27,.465,'wood','#968875')
+    box(-3.51,3.48,-7.32,-5.53,.27,.44,'wood','#968875')
     for x in (-3.31,-1.04,3.29):
-        box(x-.105,x+.105,-9.03,-8.82,-.35,2.78,'paint',TRIM)
-        box(x-.17,x+.17,-9.09,-8.77,-.34,.34,'stone',STONE)
-    box(-3.52,3.5,-9.08,-8.8,2.65,2.85,'wood',TRIM)
-    house.extrude([(-9.38,2.71),(-7.36,3.12),(-7.36,3.26),(-9.38,2.85)],
+        box(x-.105,x+.105,-7.19,-6.98,-.35,3.39,'paint',TRIM)
+        box(x-.17,x+.17,-7.25,-6.93,-.34,.34,'stone',STONE)
+    box(-3.52,3.5,-7.24,-6.96,3.21,3.46,'wood',TRIM)
+    house.extrude([(-7.54,3.31),(-5.52,3.72),(-5.52,3.86),(-7.54,3.45)],
                   -3.66,3.63,'roof_asphalt',ROOF)
     for j in range(2):
-        box(-2.95,-1.37,-9.49-j*.32,-9.15-j*.32,-.33-j*.01,.296-j*.169,'concrete',STONE)
+        box(-2.95,-1.37,-7.65-j*.32,-7.31-j*.32,-.33-j*.01,.275-j*.165,'concrete',STONE)
     for x in (-3.46,3.42):
-        box(x-.065,x+.065,-7.47,-7.33,.44,5.46,'paint',TRIM)
+        box(x-.065,x+.065,-5.63,-5.49,.44,5.46,'paint',TRIM)
     box(-.78,-.14,-1.81,-1.09,7.14,8.75,'brick','#804f43')
     box(-.86,-.06,-1.87,-1.03,8.75,8.85,'stone',STONE)
     house.tube((2.29,-2.86,5.7),(2.29,-2.86,8.31),.104,slot='metal',color=STONE)
     if not lod:
         for x in (-3.63,3.59):
-            box(x-.061,x+.061,-7.46,-7.35,-.25,5.32,'metal',TRIM)
-            box(x-.08,x+.08,-7.52,2.61,5.18,5.32,'metal',TRIM)
+            box(x-.061,x+.061,-5.62,-5.51,-.25,5.28,'metal',TRIM)
+            box(x-.08,x+.08,-5.7,2.61,5.18,5.32,'metal',TRIM)
         for x in (-3.28,-1.09):
-            box(x-.042,x+.042,-9.75,-9.67,-.26,1.03,'metal','#454345')
-            house.tube((x,-9.71,1.04),(x,-8.9,1.48),.038,slot='metal',color='#454345')
-        box(-1.02,3.32,-8.99,-8.88,1.22,1.31,'paint',TRIM)
+            box(x-.042,x+.042,-7.91,-7.83,-.26,1.03,'metal','#454345')
+            house.tube((x,-7.87,1.04),(x,-7.06,1.48),.038,slot='metal',color='#454345')
+        box(-1.02,3.32,-7.15,-7.04,1.22,1.31,'paint',TRIM)
         for i in range(25):
             x=-.87+.166*i
-            box(x-.025,x+.025,-8.96,-8.91,.45,1.245,'wood',TRIM)
+            box(x-.025,x+.025,-7.12,-7.07,.45,1.245,'wood',TRIM)
     m.add(house, yaw=3.07059)
