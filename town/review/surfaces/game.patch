@@ -1,161 +1,121 @@
 diff --git a/Assets/Amherst/Fabric.cs b/Assets/Amherst/Fabric.cs
-index fa366ed..bd42056 100644
+index 974ad0a..02100ad 100644
 --- a/Assets/Amherst/Fabric.cs
 +++ b/Assets/Amherst/Fabric.cs
-@@ -85,8 +85,13 @@ namespace Amherst {
-         const float WallGain=1.25f;      // the wall textures are stored 1.25 times darker, to have room above the mean
-         readonly Dictionary<int,Material> fabricPaints=new Dictionary<int,Material>();
-         Texture2D[] fabricShade,fabricRelief;
--        static Material WallMaterial(Texture shade,Texture relief,float bump,Color32 paint,float smooth,float metal){
--            var m=Valley.NewMaterial("FabricLit");
-+        static Material WallMaterial(Texture shade,Texture relief,float bump,Color32 paint,float smooth,float metal,Texture mask=null){
-+            var m=Valley.NewMaterial(mask?"FabricMasked":"FabricLit");
-+            if(mask){
-+                m.SetTexture("_MetallicGlossMap",mask);
-+                m.SetTexture("_OcclusionMap",mask);
-+                m.SetFloat("_SmoothnessTextureChannel",0);
+@@ -94,9 +94,53 @@ namespace Amherst {
+             m.SetFloat("_Smoothness",smooth);m.SetFloat("_Metallic",metal);
+             return m;
+         }
+-        static float FabricSmooth(string slot)=>slot switch{"paint"=>.36f,"clapboard"=>.3f,"wall_shingle"=>.14f,"board_batten"=>.28f,
+-            "brick"=>.17f,"stone"=>.2f,"stucco"=>.14f,"concrete"=>.18f,"block"=>.15f,"metal_panel"=>.46f,
+-            "roof_asphalt"=>.11f,"roof_slate"=>.32f,"roof_seam"=>.5f,"roof_membrane"=>.24f,"metal"=>.55f,"wood"=>.22f,_=>.92f};
++        static float FabricSmooth(string slot)=>slot switch{"paint"=>.32f,"wall_shingle"=>.14f,"board_batten"=>.28f,
++            "stone"=>.2f,"stucco"=>.14f,"concrete"=>.18f,"block"=>.15f,"metal_panel"=>.46f,
++            "roof_slate"=>.32f,"roof_seam"=>.5f,"roof_membrane"=>.24f,"metal"=>.55f,"wood"=>.22f,_=>.92f};
++        // These slots already carry tiled UVs and a palette index in the packed map.
++        static bool ScannedSlot(string slot)=>slot=="brick"||slot=="clapboard"||slot=="roof_asphalt";
++        sealed class FabricFinish {
++            readonly Texture2D gain,normal,mask;
++            readonly float metres,gainScale;
++            static Texture2D Map(string name){
++                var map=Resources.Load<Texture2D>("Fabric/"+name);
++                if(!map)throw new InvalidDataException("Missing Fabric/"+name);
++                return map;
 +            }
-             m.SetTexture("_BaseMap",shade);m.SetTexture("_BumpMap",relief);m.SetFloat("_BumpScale",bump);
-             var c=((Color)paint).linear*WallGain;c.a=1;
-             m.SetColor("_BaseColor",c.gamma);
-@@ -97,6 +102,8 @@ namespace Amherst {
-             "brick"=>.17f,"stone"=>.2f,"stucco"=>.14f,"concrete"=>.18f,"block"=>.15f,"metal_panel"=>.46f,
-             "roof_asphalt"=>.11f,"roof_slate"=>.32f,"roof_seam"=>.5f,"roof_membrane"=>.24f,"metal"=>.55f,"wood"=>.22f,_=>.92f};
++            internal FabricFinish(string name,float metres,float gainScale=2.5f,string profile=null){
++                this.metres=metres;
++                this.gainScale=gainScale; // scans average .4, boards .8
++                gain=Map(name+"_base");
++                normal=Map((profile??name)+"_normal");
++                mask=Map((profile??name)+"_mask");
++            }
++            internal Material Make(Color32 paint,float period,bool brick){
++                var m=Valley.NewMaterial("FabricBrick");
++                // The packed UV already divides metres by the slot period.
++                var scale=Vector2.one*(period/metres);
++                m.SetTexture("_BaseMap",gain);m.SetTextureScale("_BaseMap",scale);
++                m.SetTexture("_BumpMap",normal);m.SetTextureScale("_BumpMap",scale);
++                m.SetTexture("_Finish",mask);m.SetTextureScale("_Finish",scale);
++                var c=((Color)paint).linear*gainScale;
++                float y=.2126f*c.r+.7152f*c.g+.0722f*c.b;
++                var face=new Vector4(c.r,c.g,c.b,1);
++                m.SetVector("_Clay",face);
++                m.SetVector("_Mortar",brick?new Vector4(1.08f*y,y,.78f*y,1):face);
++                m.SetFloat("_Age",1);
++                return m;
++            }
++        }
++        FabricFinish redBrick,brownBrick,buffBrick,boards,asphalt;
++        FabricFinish FinishFor(string slot,Color32 paint){
++            if(slot=="clapboard")return boards;
++            if(slot=="roof_asphalt")return asphalt;
++            // Choose the scan in recorded sRGB. The palette still supplies the exact paint.
++            var rgb=new Vector3(paint.r,paint.g,paint.b);
++            float red=(rgb-new Vector3(165,98,68)).sqrMagnitude;
++            float brown=(rgb-new Vector3(111,74,64)).sqrMagnitude;
++            float buff=(rgb-new Vector3(149,124,102)).sqrMagnitude;
++            return red<=brown&&red<=buff?redBrick:brown<=buff?brownBrick:buffBrick;
++        }
          static float FabricMetal(string slot)=>slot=="metal"?.55f:slot=="roof_seam"?.35f:slot=="metal_panel"?.2f:0;
-+        Texture2D[] fabricFinish;
-+        float[] fabricAge;
          void FabricMaterials(){
              var pixels=new Color32[256*128];
-             for(int i=0;i<fabric.palette.Length&&i<pixels.Length;i++)pixels[i]=fabric.palette[i];
-@@ -112,12 +119,31 @@ namespace Amherst {
+@@ -112,22 +156,28 @@ namespace Amherst {
+             fabricDark.SetTexture("_BaseMap",fabricPanes);
              fabricDark.SetColor("_BaseColor",new Color(.55f,.56f,.6f));
              fabricDark.SetFloat("_Metallic",.32f);
++            redBrick=new FabricFinish("trial_red",3f);
++            brownBrick=new FabricFinish("trial_brown",1.07f);
++            buffBrick=new FabricFinish("trial_buff",1.24f);
++            boards=new FabricFinish("trial_lap",3f,WallGain,"clapboard");
++            asphalt=new FabricFinish("trial_roof",2.24f);
              int n=fabric.slots.Length;
-+            fabricFinish=new Texture2D[n];fabricAge=new float[n];
              fabricMats=new Material[n];fabricShade=new Texture2D[n];fabricRelief=new Texture2D[n];
              for(int i=0;i<n;i++){
--                string slot=fabric.slots[i];
-+                // Only #438 near surfaces carry CRC32(record id) modulo 997.
-+                string[] parts=fabric.slots[i].Split('@');
-+                string slot=parts[0];
-+                fabricAge[i]=parts.Length==2 ? .9f+.1f*int.Parse(parts[1],CultureInfo.InvariantCulture)/997f : 1f;
-+                if(slot=="trial_marks"){
-+                    fabric.periods[i]=1;
-+                    fabricMats[i]=FabricMarks();
-+                    continue;
-+                }
-+                if(slot=="runoff"||slot=="dust"){
-+                    fabric.periods[i]=1; // Group copies the strip UV to UV0.
-+                    fabricMats[i]=FabricContact(slot=="dust");
-+                    continue;
-+                }
-+                if(parts.Length==2&&slot!="paint"){
-+                    fabricFinish[i]=Resources.Load<Texture2D>("Fabric/"+slot+"_mask");
-+                    if(!fabricFinish[i])throw new InvalidDataException("Missing finish for "+slot);
-+                }
+                 string slot=fabric.slots[i];
                  bool glow=slot=="lit_glass",glass=glow||slot=="glass";
-                 if(fabric.periods[i]>0&&!glass){
--                    fabricShade[i]=Resources.Load<Texture2D>("Fabric/"+slot+"_base");
-+                    string gain=parts.Length==2&&slot=="clapboard"?"trial_lap":slot;
-+                    fabricShade[i]=Resources.Load<Texture2D>("Fabric/"+gain+"_base");
+-                if(fabric.periods[i]>0&&!glass){
++                bool scanned=ScannedSlot(slot);
++                if(!scanned&&fabric.periods[i]>0&&!glass){
+                     fabricShade[i]=Resources.Load<Texture2D>("Fabric/"+slot+"_base");
                      fabricRelief[i]=Resources.Load<Texture2D>("Fabric/"+slot+"_normal");
                  }
-                 if(!fabricShade[i]||!fabricRelief[i])fabric.periods[i]=0;
-@@ -126,7 +152,7 @@ namespace Amherst {
+-                if(!fabricShade[i]||!fabricRelief[i])fabric.periods[i]=0;
++                if(!scanned&&(!fabricShade[i]||!fabricRelief[i]))fabric.periods[i]=0;
+                 var m=Valley.NewMaterial(glass?"HomeGlass":"FabricPlain");
+                 m.name="Fabric "+slot;
                  m.SetTexture("_BaseMap",glass?fabricPanes:fabricPalette);
                  if(glass)m.SetTexture("_EmissionMap",fabricMask);
                  m.SetColor("_BaseColor",glass?new Color(.55f,.56f,.6f):Color.white);
 -                m.SetFloat("_Smoothness",glass?fabricDark.GetFloat("_Smoothness"):FabricSmooth(slot));
-+                m.SetFloat("_Smoothness",glass?fabricDark.GetFloat("_Smoothness"):fabricFinish[i]?1:FabricSmooth(slot)*fabricAge[i]);
++                m.SetFloat("_Smoothness",glass?fabricDark.GetFloat("_Smoothness"):FabricSmooth(scanned?"paint":slot));
                  m.SetFloat("_Metallic",glass?.32f:FabricMetal(slot));
                  fabricMats[i]=m;
                  if(glow)fabricGlow=m;
-@@ -137,11 +163,27 @@ namespace Amherst {
-         }
-         // The material of one sub-mesh; paint -1: the colours are in the palette.
-         Material FabricMaterial(int slot,int paint){
--            if(paint<0)return fabricShown[slot];
-+            if(paint<0||fabric.slots[slot]=="trial_marks"||fabric.slots[slot]=="runoff"||fabric.slots[slot]=="dust")return fabricShown[slot];
+@@ -142,7 +192,9 @@ namespace Amherst {
              int key=slot<<16|paint;
              if(fabricPaints.TryGetValue(key,out var m))return m;
              string kind=fabric.slots[slot];
 -            m=WallMaterial(fabricShade[slot],fabricRelief[slot],.9f,fabric.palette[Mathf.Min(paint,fabric.palette.Length-1)],FabricSmooth(kind),FabricMetal(kind));
 +            var recorded=fabric.palette[Mathf.Min(paint,fabric.palette.Length-1)];
-+            if(kind.StartsWith("trial_",StringComparison.Ordinal)&&!kind.StartsWith("trial_roof@",StringComparison.Ordinal)){
-+                // Mask alpha on the base selects clay. Its mean face gain is 0.4.
-+                var face=((Color)recorded).linear*2.5f;
-+                float y=.2126f*face.r+.7152f*face.g+.0722f*face.b;
-+                m=Valley.NewMaterial("FabricBrick");
-+                m.SetVector("_Clay",new Vector4(face.r,face.g,face.b,1));
-+                m.SetVector("_Mortar",new Vector4(y,y,y,1));
-+                m.SetTexture("_BaseMap",fabricShade[slot]);
-+                m.SetTexture("_BumpMap",fabricRelief[slot]);
-+                m.SetTexture("_Finish",fabricFinish[slot]);
-+                m.SetFloat("_Age",fabricAge[slot]);
-+            }else{
-+                m=WallMaterial(fabricShade[slot],fabricRelief[slot],.9f,recorded,
-+                    fabricFinish[slot]?fabricAge[slot]:FabricSmooth(kind),FabricMetal(kind),fabricFinish[slot]);
-+                if(kind.StartsWith("trial_roof@",StringComparison.Ordinal))m.SetColor("_BaseColor",Color.white);
-+            }
++            m=ScannedSlot(kind)?FinishFor(kind,recorded).Make(recorded,fabric.periods[slot],kind=="brick"):
++                WallMaterial(fabricShade[slot],fabricRelief[slot],.9f,recorded,FabricSmooth(kind),FabricMetal(kind));
              m.name="Fabric "+kind+" "+paint;
              return fabricPaints[key]=m;
          }
 diff --git a/Assets/Amherst/FabricWear.cs b/Assets/Amherst/FabricWear.cs
-index e7b1980..513d13c 100644
+index e7b1980..d8b2a18 100644
 --- a/Assets/Amherst/FabricWear.cs
 +++ b/Assets/Amherst/FabricWear.cs
-@@ -35,7 +35,33 @@ namespace Amherst {
-             m.SetTexture("_BaseMap",map);
-             return m;
-         }
-+        // The tagged near mesh has strips at physical contacts. V rises toward the contact.
-+        static Material FabricMarks(){
-+            var m=Valley.NewMaterial("FabricWear");
-+            m.SetTexture("_BaseMap",Resources.Load<Texture2D>("Fabric/trial_marks"));
-+            m.SetColor("_BaseColor",new Color(.018f,.012f,.007f,1).gamma);
-+            m.SetShaderPassEnabled("ShadowCaster",false);
-+            return m;
-+        }
-+        Texture2D fabricWearRamp;
-+        Material FabricContact(bool dust){
-+            if(!fabricWearRamp){
-+                fabricWearRamp=new Texture2D(1,2,TextureFormat.RGBA32,false,true){
-+                    wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear
-+                };
-+                fabricWearRamp.SetPixels(new[]{new Color(1,1,1,0),Color.white});
-+                fabricWearRamp.Apply(false,true);
-+            }
-+            var m=Valley.NewMaterial("FabricWear");
-+            m.SetTexture("_BaseMap",fabricWearRamp);
-+            m.SetTextureScale("_BaseMap",new Vector2(1,.5f));
-+            m.SetTextureOffset("_BaseMap",new Vector2(0,.25f));
-+            m.SetColor("_BaseColor",(dust?new Color(.52f,.42f,.29f,.15f):new Color(.018f,.012f,.007f,.68f)).gamma);
-+            m.SetShaderPassEnabled("ShadowCaster",false);
-+            return m;
-+        }
-         void FabricWearRelease(){
-+            if(fabricWearRamp)Destroy(fabricWearRamp);
-             Destroy(fabricWearWall.GetTexture("_BaseMap"));
-             Destroy(fabricWearRoof.GetTexture("_BaseMap"));
-             Destroy(fabricWearSill.GetTexture("_BaseMap"));
-@@ -46,7 +72,7 @@ namespace Amherst {
+@@ -46,7 +46,8 @@ namespace Amherst {
              var mats=new Material[built.slots.Length];
              for(int k=0;k<mats.Length;k++){
                  string slot=fabric.slots[built.slots[k]];
 -                mats[k]=slot=="glass"||slot=="lit_glass"||slot=="shopfront"||slot.StartsWith("sign_")?fabricWearNone:slot.StartsWith("roof")?fabricWearRoof:fabricWearWall;
-+                mats[k]=slot.Contains("@")||slot=="trial_marks"||slot=="runoff"||slot=="dust"||slot=="glass"||slot=="lit_glass"||slot=="shopfront"||slot.StartsWith("sign_")?fabricWearNone:slot.StartsWith("roof")?fabricWearRoof:fabricWearWall;
++                // No wash over the new finishes or palette-painted trim.
++                mats[k]=ScannedSlot(slot)||slot=="paint"||slot=="glass"||slot=="lit_glass"||slot=="shopfront"||slot.StartsWith("sign_")?fabricWearNone:slot.StartsWith("roof")?fabricWearRoof:fabricWearWall;
              }
              FabricWearChild(near,mesh,mats);
              if(built.sillPosition==null||built.sillPosition.Length==0)return;
-@@ -84,7 +110,7 @@ namespace Amherst {
-             var centre=new Vector3(built.cell.x*144+72,0,-(built.cell.y*144+72));
-             foreach(var group in built.groups){
-                 var kit=set.kits[group.kit];
--                if(!kit.name.StartsWith("win"))continue;
-+                if(!kit.name.StartsWith("win")||kit.name.EndsWith("_438"))continue;
-                 Vector3 lo=Vector3.positiveInfinity,hi=Vector3.negativeInfinity;
-                 foreach(var p in kit.lods[0].position){lo=Vector3.Min(lo,p);hi=Vector3.Max(hi,p);}
-                 foreach(var pose in group.poses){
 diff --git a/Assets/Resources/Fabric/clapboard_mask.png.meta b/Assets/Resources/Fabric/clapboard_mask.png.meta
 new file mode 100644
 index 0000000..331e203
@@ -536,7 +496,7 @@ index 0000000..865deb8
 +  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
 diff --git a/Assets/Resources/Fabric/trial_brown_normal.png.meta b/Assets/Resources/Fabric/trial_brown_normal.png.meta
 new file mode 100644
-index 0000000..de24751
+index 0000000..3cf00ee
 --- /dev/null
 +++ b/Assets/Resources/Fabric/trial_brown_normal.png.meta
 @@ -0,0 +1,120 @@
@@ -598,7 +558,7 @@ index 0000000..de24751
 +  spriteTessellationMethod: 0
 +  spriteTessellationDetail: -1
 +  spriteGeometrySubdivision: -1
-+  textureType: 0
++  textureType: 1
 +  textureShape: 1
 +  singleChannelComponent: 0
 +  flipbookRows: 1
@@ -914,7 +874,7 @@ index 0000000..d86e4bc
 +  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
 diff --git a/Assets/Resources/Fabric/trial_buff_normal.png.meta b/Assets/Resources/Fabric/trial_buff_normal.png.meta
 new file mode 100644
-index 0000000..570ed5a
+index 0000000..d0883c8
 --- /dev/null
 +++ b/Assets/Resources/Fabric/trial_buff_normal.png.meta
 @@ -0,0 +1,120 @@
@@ -976,7 +936,7 @@ index 0000000..570ed5a
 +  spriteTessellationMethod: 0
 +  spriteTessellationDetail: -1
 +  spriteGeometrySubdivision: -1
-+  textureType: 0
++  textureType: 1
 +  textureShape: 1
 +  singleChannelComponent: 0
 +  flipbookRows: 1
@@ -1046,132 +1006,6 @@ index 0000000..1f4f7e4
 @@ -0,0 +1,120 @@
 +fileFormatVersion: 2
 +guid: aa34bf2a9bf2483eb1d2fd59600bc616
-+TextureImporter:
-+  internalIDToNameTable: []
-+  externalObjects: {}
-+  serializedVersion: 13
-+  mipmaps:
-+    mipMapMode: 0
-+    enableMipMap: 1
-+    sRGBTexture: 0
-+    linearTexture: 0
-+    fadeOut: 0
-+    borderMipMap: 0
-+    mipMapsPreserveCoverage: 0
-+    alphaTestReferenceValue: 0.5
-+    mipMapFadeDistanceStart: 1
-+    mipMapFadeDistanceEnd: 3
-+  bumpmap:
-+    convertToNormalMap: 0
-+    externalNormalMap: 0
-+    heightScale: 0.25
-+    normalMapFilter: 0
-+    flipGreenChannel: 0
-+  isReadable: 0
-+  streamingMipmaps: 0
-+  streamingMipmapsPriority: 0
-+  vTOnly: 0
-+  ignoreMipmapLimit: 0
-+  grayScaleToAlpha: 0
-+  generateCubemap: 6
-+  cubemapConvolution: 0
-+  seamlessCubemap: 0
-+  textureFormat: 1
-+  maxTextureSize: 2048
-+  textureSettings:
-+    serializedVersion: 2
-+    filterMode: 2
-+    aniso: 8
-+    mipBias: 0
-+    wrapU: 0
-+    wrapV: 0
-+    wrapW: 0
-+  nPOTScale: 1
-+  lightmap: 0
-+  compressionQuality: 50
-+  spriteMode: 0
-+  spriteExtrude: 1
-+  spriteMeshType: 1
-+  alignment: 0
-+  spritePivot: {x: 0.5, y: 0.5}
-+  spritePixelsToUnits: 100
-+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
-+  spriteGenerateFallbackPhysicsShape: 1
-+  alphaUsage: 1
-+  alphaIsTransparency: 0
-+  spriteTessellationMethod: 0
-+  spriteTessellationDetail: -1
-+  spriteGeometrySubdivision: -1
-+  textureType: 0
-+  textureShape: 1
-+  singleChannelComponent: 0
-+  flipbookRows: 1
-+  flipbookColumns: 1
-+  maxTextureSizeSet: 0
-+  compressionQualitySet: 0
-+  textureFormatSet: 0
-+  ignorePngGamma: 0
-+  applyGammaDecoding: 0
-+  swizzle: 50462976
-+  cookieLightType: 0
-+  platformSettings:
-+  - serializedVersion: 4
-+    buildTarget: DefaultTexturePlatform
-+    maxTextureSize: 1024
-+    resizeAlgorithm: 0
-+    textureFormat: -1
-+    textureCompression: 2
-+    compressionQuality: 50
-+    crunchedCompression: 0
-+    allowsAlphaSplitting: 0
-+    overridden: 0
-+    ignorePlatformSupport: 0
-+    androidETC2FallbackOverride: 0
-+    forceMaximumCompressionQuality_BC6H_BC7: 0
-+  - serializedVersion: 4
-+    buildTarget: Standalone
-+    maxTextureSize: 2048
-+    resizeAlgorithm: 0
-+    textureFormat: -1
-+    textureCompression: 1
-+    compressionQuality: 50
-+    crunchedCompression: 0
-+    allowsAlphaSplitting: 0
-+    overridden: 0
-+    ignorePlatformSupport: 0
-+    androidETC2FallbackOverride: 0
-+    forceMaximumCompressionQuality_BC6H_BC7: 0
-+  spriteSheet:
-+    serializedVersion: 2
-+    sprites: []
-+    outline: []
-+    customData:
-+    physicsShape: []
-+    bones: []
-+    spriteID:
-+    internalID: 0
-+    vertices: []
-+    indices:
-+    edges: []
-+    weights: []
-+    secondaryTextures: []
-+    spriteCustomMetadata:
-+      entries: []
-+    nameFileIdTable: {}
-+  mipmapLimitGroupName:
-+  pSDRemoveMatte: 0
-+  userData:
-+  assetBundleName:
-+  assetBundleVariant:
-+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
-diff --git a/Assets/Resources/Fabric/trial_marks.png.meta b/Assets/Resources/Fabric/trial_marks.png.meta
-new file mode 100644
-index 0000000..b07a158
---- /dev/null
-+++ b/Assets/Resources/Fabric/trial_marks.png.meta
-@@ -0,0 +1,120 @@
-+fileFormatVersion: 2
-+guid: e6ea32db169149e7b8143b9d4bc7fe33
 +TextureImporter:
 +  internalIDToNameTable: []
 +  externalObjects: {}
@@ -1544,7 +1378,7 @@ index 0000000..4dfe959
 +  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
 diff --git a/Assets/Resources/Fabric/trial_red_normal.png.meta b/Assets/Resources/Fabric/trial_red_normal.png.meta
 new file mode 100644
-index 0000000..3b1d977
+index 0000000..a3afc68
 --- /dev/null
 +++ b/Assets/Resources/Fabric/trial_red_normal.png.meta
 @@ -0,0 +1,120 @@
@@ -1606,7 +1440,7 @@ index 0000000..3b1d977
 +  spriteTessellationMethod: 0
 +  spriteTessellationDetail: -1
 +  spriteGeometrySubdivision: -1
-+  textureType: 0
++  textureType: 1
 +  textureShape: 1
 +  singleChannelComponent: 0
 +  flipbookRows: 1
@@ -1922,7 +1756,7 @@ index 0000000..d7b0e0a
 +  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
 diff --git a/Assets/Resources/Fabric/trial_roof_normal.png.meta b/Assets/Resources/Fabric/trial_roof_normal.png.meta
 new file mode 100644
-index 0000000..1b066ef
+index 0000000..05e53b0
 --- /dev/null
 +++ b/Assets/Resources/Fabric/trial_roof_normal.png.meta
 @@ -0,0 +1,120 @@
@@ -1984,7 +1818,7 @@ index 0000000..1b066ef
 +  spriteTessellationMethod: 0
 +  spriteTessellationDetail: -1
 +  spriteGeometrySubdivision: -1
-+  textureType: 0
++  textureType: 1
 +  textureShape: 1
 +  singleChannelComponent: 0
 +  flipbookRows: 1
@@ -2112,7 +1946,7 @@ index 0000000..b131ed9
 +  assetBundleVariant:
 diff --git a/Assets/Resources/Fx/FabricBrick.shadergraph b/Assets/Resources/Fx/FabricBrick.shadergraph
 new file mode 100644
-index 0000000..846d23b
+index 0000000..b3312dd
 --- /dev/null
 +++ b/Assets/Resources/Fx/FabricBrick.shadergraph
 @@ -0,0 +1,2633 @@
@@ -3098,7 +2932,7 @@ index 0000000..846d23b
 +        "m_Guid": ""
 +    },
 +    "isMainTexture": true,
-+    "useTilingAndOffset": false,
++    "useTilingAndOffset": true,
 +    "m_Modifiable": true,
 +    "m_DefaultType": 0
 +}
@@ -3372,7 +3206,7 @@ index 0000000..846d23b
 +        "m_Guid": ""
 +    },
 +    "isMainTexture": false,
-+    "useTilingAndOffset": false,
++    "useTilingAndOffset": true,
 +    "m_Modifiable": true,
 +    "m_DefaultType": 3
 +}
@@ -3646,7 +3480,7 @@ index 0000000..846d23b
 +        "m_Guid": ""
 +    },
 +    "isMainTexture": false,
-+    "useTilingAndOffset": false,
++    "useTilingAndOffset": true,
 +    "m_Modifiable": true,
 +    "m_DefaultType": 0
 +}
@@ -4762,180 +4596,3 @@ index 0000000..b256e5c
 +  externalObjects: {}
 +  serializedVersion: 2
 +  script: {fileID: 11500000, guid: 625f186215c104763be7675aa2d941aa, type: 3}
-diff --git a/Assets/Resources/Fx/FabricMasked.mat b/Assets/Resources/Fx/FabricMasked.mat
-new file mode 100644
-index 0000000..1321345
---- /dev/null
-+++ b/Assets/Resources/Fx/FabricMasked.mat
-@@ -0,0 +1,157 @@
-+%YAML 1.1
-+%TAG !u! tag:unity3d.com,2011:
-+--- !u!114 &-8081582795363580827
-+MonoBehaviour:
-+  m_ObjectHideFlags: 11
-+  m_CorrespondingSourceObject: {fileID: 0}
-+  m_PrefabInstance: {fileID: 0}
-+  m_PrefabAsset: {fileID: 0}
-+  m_GameObject: {fileID: 0}
-+  m_Enabled: 1
-+  m_EditorHideFlags: 0
-+  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
-+  m_Name:
-+  m_EditorClassIdentifier:
-+  version: 11
-+--- !u!21 &2100000
-+Material:
-+  serializedVersion: 8
-+  m_ObjectHideFlags: 0
-+  m_CorrespondingSourceObject: {fileID: 0}
-+  m_PrefabInstance: {fileID: 0}
-+  m_PrefabAsset: {fileID: 0}
-+  m_Name: FabricMasked
-+  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
-+  m_Parent: {fileID: 0}
-+  m_ModifiedSerializedProperties: 0
-+  m_ValidKeywords:
-+  - _METALLICSPECGLOSSMAP
-+  - _NORMALMAP
-+  - _OCCLUSIONMAP
-+  m_InvalidKeywords: []
-+  m_LightmapFlags: 4
-+  m_EnableInstancingVariants: 1
-+  m_DoubleSidedGI: 0
-+  m_CustomRenderQueue: 2000
-+  stringTagMap:
-+    RenderType: Opaque
-+  disabledShaderPasses:
-+  - MOTIONVECTORS
-+  m_LockedProperties:
-+  m_SavedProperties:
-+    serializedVersion: 3
-+    m_TexEnvs:
-+    - _BaseMap:
-+        m_Texture: {fileID: 2800000, guid: e07cb0a815ebb6653704887c152f3570, type: 3}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _BumpMap:
-+        m_Texture: {fileID: 2800000, guid: 0060cadce8a58abbe26c4d959f859b0e, type: 3}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _ClearCoatMap:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _Cube:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _DetailAlbedoMap:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _DetailMask:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _DetailNormalMap:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _EmissionMap:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _MainTex:
-+        m_Texture: {fileID: 2800000, guid: e07cb0a815ebb6653704887c152f3570, type: 3}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _MetallicGlossMap:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _MetallicSpecGlossMap:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _OcclusionMap:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _ParallaxMap:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - _SpecGlossMap:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - unity_Lightmaps:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - unity_LightmapsInd:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    - unity_ShadowMasks:
-+        m_Texture: {fileID: 0}
-+        m_Scale: {x: 1, y: 1}
-+        m_Offset: {x: 0, y: 0}
-+    m_Ints: []
-+    m_Floats:
-+    - _AlphaClip: 0
-+    - _AlphaToMask: 0
-+    - _Blend: 0
-+    - _BlendModePreserveSpecular: 1
-+    - _BumpScale: 0.9
-+    - _ClearCoat: 0
-+    - _ClearCoatMask: 0
-+    - _ClearCoatSmoothness: 0
-+    - _Cull: 2
-+    - _Cutoff: 0.5
-+    - _DetailAlbedoMapScale: 1
-+    - _DetailNormalMapScale: 1
-+    - _DstBlend: 0
-+    - _DstBlendAlpha: 0
-+    - _EnvironmentReflections: 1
-+    - _GlossMapScale: 1
-+    - _Glossiness: 0.5
-+    - _GlossinessSource: 0
-+    - _GlossyReflections: 1
-+    - _Metallic: 0
-+    - _Mode: 0
-+    - _OcclusionStrength: 1
-+    - _Parallax: 0.02
-+    - _QueueOffset: 0
-+    - _ReceiveShadows: 1
-+    - _ReflectionSource: 0
-+    - _Shininess: 1
-+    - _Smoothness: 0.5
-+    - _SmoothnessTextureChannel: 0
-+    - _SpecSource: 0
-+    - _SpecularHighlights: 1
-+    - _SrcBlend: 1
-+    - _SrcBlendAlpha: 1
-+    - _Surface: 0
-+    - _UVSec: 0
-+    - _WorkflowMode: 1
-+    - _ZWrite: 1
-+    m_Colors:
-+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-+    - _Color: {r: 1, g: 1, b: 1, a: 1}
-+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-+    - _SpecColor: {r: 1, g: 1, b: 1, a: 1}
-+  m_BuildTextureStacks: []
-+  m_AllowLocking: 1
-diff --git a/Assets/Resources/Fx/FabricMasked.mat.meta b/Assets/Resources/Fx/FabricMasked.mat.meta
-new file mode 100644
-index 0000000..065befd
---- /dev/null
-+++ b/Assets/Resources/Fx/FabricMasked.mat.meta
-@@ -0,0 +1,8 @@
-+fileFormatVersion: 2
-+guid: c3e67321e56b4b0a9a18ebe746233e30
-+NativeFormatImporter:
-+  externalObjects: {}
-+  mainObjectFileID: 2100000
-+  userData:
-+  assetBundleName:
-+  assetBundleVariant:
