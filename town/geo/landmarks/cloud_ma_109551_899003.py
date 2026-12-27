@@ -1,4 +1,4 @@
-"""Short roadside gable with red ends and a line of pale ridge outlets."""
+"""Short roadside gable with red ends and a low unbroken ridge."""
 import math
 
 NAME = 'bay_road_red_gable'
@@ -26,9 +26,6 @@ def build(b, lod, m, pieces):
         for sign in (1,-1):
             m.extrude([(y,h-.16), (peak,7.393), (peak,7.566), (y,h+.013)],
                       sign*14.11,sign*14.18,'wood','#da7050')
-    for x in (-9.5,-3.3,3.1,9.4):
-        m.box(x-.095,x+.095,peak-.09,peak+.09,7.48,7.76,'metal','#b1a99b')
-        m.box(x-.135,x+.135,peak-.135,peak+.135,7.76,7.81,'metal','#cec6b8')
     # Broad panels between the darker upright joints. No side access onto the road.
     for side in (-1,1):
         def strip(x, w, depth, tint):

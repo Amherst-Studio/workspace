@@ -74,8 +74,5 @@ def build(b, lod, m, pieces):
             for j in range(-18, 19):
                 y = j*.25
                 endbox(y-.022, y+.022, 4.79, roof(y)-.16, 0, .048, '#c9735d')
-    for x in (-6.8, 9.6):
-        m.box(x-.11, x+.11, ridge-.11, ridge+.11, 8.30, 8.65, "metal", "#93887e")
-        m.box(x-.15, x+.15, ridge-.15, ridge+.15, 8.65, 8.71, "metal", "#766964")
     a = -.04221
     m.v = [(x*cos(a)-y*sin(a), x*sin(a)+y*cos(a), z) for x,y,z in m.v]
