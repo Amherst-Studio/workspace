@@ -451,7 +451,7 @@
       -7004.3
     ],
     "status": "review",
-    "reason": "No class 6 returns. Dense canopy prevents a reliable roof fit.",
+    "reason": "Leverett. The 12-corner MassGIS ring and the mapped outline agree, but dense trees obscure the roof in the imagery. No class 6 points inside in 2024. No reliable ridge or replacement. Scan origin [-1062.72, -7005.49], local ground 99.40 m NAVD88, 32389 returns.",
     "record": null,
     "roof": null,
     "sources": [
