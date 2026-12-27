@@ -110,4 +110,3 @@ def build(b, lod, m, pieces):
             h,k = roof(*a),roof(*c)
             shell.poly([(*a,h-.16),(*c,k-.16),(*c,k),(*a,h)],'paint',trim)
     m.add(shell,yaw=math.radians(angle))
-

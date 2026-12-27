@@ -114,5 +114,3 @@ def build(b, lod, m, pieces):
             u,v = z(a[1]),z(c[1])
             shell.poly([(*a,u-.15),(*c,v-.15),(*c,v),(*a,u)],'wood',trim)
     m.add(shell,yaw=math.radians(angle))
-
-

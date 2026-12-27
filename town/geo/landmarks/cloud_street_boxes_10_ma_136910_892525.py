@@ -130,4 +130,3 @@ def build(b, lod, m, pieces):
                     shell.poly([(u,v,roof(u,v)+z) for u,v in
                                 [(x-w,y-d),(x+w,y-d),(x+w,y+d),(x-w,y+d)]],slot,col)
     m.add(shell,yaw=math.radians(angle))
-

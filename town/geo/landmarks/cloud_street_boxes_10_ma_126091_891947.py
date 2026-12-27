@@ -77,4 +77,3 @@ def build(b, lod, m, pieces):
     for x,y in [(-16,8),(-17,20),(12,-16),(-29,-10)]:
         plant(shell,x,y,deck(x,y)-.07,1.26,1.05,.56,lod)
     m.add(shell,yaw=math.radians(angle))
-
