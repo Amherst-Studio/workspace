@@ -67,6 +67,162 @@
     "offsetM": -0.0
   },
   {
+    "id": "na312-277",
+    "index": 14686,
+    "anchor": [
+      -7692.6,
+      -8184.8
+    ],
+    "status": "modeled",
+    "reason": "Growers’ loading hall, MassGIS 108841_913159 registered to USGS. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-277",
+      "town": "whately",
+      "origin": [
+        -7699.36,
+        -8183.04
+      ],
+      "ring": [
+        [
+          2.48,
+          30.08
+        ],
+        [
+          3.53,
+          30.37
+        ],
+        [
+          -0.19,
+          43.85
+        ],
+        [
+          -11.8,
+          40.66
+        ],
+        [
+          -7.9,
+          27.46
+        ],
+        [
+          -13.1,
+          25.94
+        ],
+        [
+          -8.35,
+          9.91
+        ],
+        [
+          -6.15,
+          10.56
+        ],
+        [
+          0.1,
+          -10.56
+        ],
+        [
+          -1.59,
+          -11.06
+        ],
+        [
+          2.61,
+          -25.19
+        ],
+        [
+          -1.77,
+          -25.83
+        ],
+        [
+          -1.53,
+          -27.52
+        ],
+        [
+          -25.88,
+          -30.96
+        ],
+        [
+          -24.06,
+          -43.85
+        ],
+        [
+          0.3,
+          -40.4
+        ],
+        [
+          0.48,
+          -41.73
+        ],
+        [
+          25.88,
+          -38.05
+        ],
+        [
+          23.41,
+          -21.74
+        ],
+        [
+          8.63,
+          -24.11
+        ],
+        [
+          7.38,
+          -19.86
+        ],
+        [
+          9.87,
+          -19.13
+        ],
+        [
+          10.28,
+          -20.53
+        ],
+        [
+          14.17,
+          -19.38
+        ],
+        [
+          13.75,
+          -17.95
+        ],
+        [
+          16.46,
+          -17.15
+        ]
+      ],
+      "holes": [],
+      "area": 1674.8,
+      "height": 7.86,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 5,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7692.6,
+          -8184.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.arcgis.com/home/item.html?id=27fb7e1ab34946d4b04aed6f32f8e184",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.0
+  },
+  {
     "id": "na312-278",
     "index": 7053,
     "anchor": [
