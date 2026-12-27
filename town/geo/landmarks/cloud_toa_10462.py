@@ -1,23 +1,24 @@
-"""Nutting Avenue T-plan, Amherst. No occupant or affiliation assumed.
-Measured crossing gables, vent boxes and gallery from MA_Western_1_B24.
-Partial south elevation and roof from the November 2025 Commons campus aerial.
-Other bay counts, doors, gallery supports and trim inferred. See research note.
+"""Pi Kappa Phi, Theta Mu. See out/research/toa-10462.md for survey and grades.
+UMass Student Life shows the entry recess, gallery, sliders and end flight.
+https://www.umass.edu/student-life/sororities-fraternities/amherst-houses
+The gallery returns, stack and ridges follow 2024 points. Hidden bays inferred.
 """
+import math
 import os
 import sys
 import shapely as sh
 from mesh import Mesh
 sys.path.insert(0, os.path.dirname(__file__))
-from old_campus_common import W, bx, face, lamp, louvre, turned, uv, wall
+from old_campus_common import W, bx, face, q, turned, uv, wall
 
-NAME = 'nutting_gallery'
+NAME = 'theta_mu'
 IDS = ['toa-10462']
-CLAY = '#70534b'
+CLAY = '#775444'
 SASH = '#eee9df'
 ROOF = '#898680'
-EDGE = '#d4d0c5'
-GLASS = '#364450'
-STEEL = '#474446'
+EDGE = '#583530'
+GLASS = '#313e40'
+STEEL = '#382629'
 RIDGE = 7.73
 EAVE = 6.09
 CORE = 4.36
@@ -43,136 +44,260 @@ def roof(m, ring, lod):
         if not lod:
             for z in (7.18,7.26,7.34):
                 m.box(x-.38,x+.38,3.48,3.51,z,z+.035,'metal',STEEL,'f')
-    m.tube((.42,.27,7.60),(.42,.27,8.17),.115,n=8,slot='metal',color=STEEL)
+    # Broad rectangular cap at 8.45. The stack crosses a valley.
+    m.box(6.38,8.23,-5.53,-4.64,6.55,8.36,'brick',CLAY,'du')
+    m.box(6.29,8.32,-5.61,-4.56,8.36,8.46,'concrete','#70625a','d')
     if not lod:
-        m.tube((.42,.27,8.15),(.42,.27,8.21),.16,n=8,slot='metal',color=EDGE)
+        m.box(6.32,8.28,-5.58,-4.59,6.75,7.16,'metal','#718078','d')
+    for a,b in zip(ring,ring[1:]+ring[:1]):
+        def height(p):
+            return RIDGE-.25*min(abs(p[0]-CORE),abs(p[1]))
+        line=[a,b]
+        for axis,mid in [(0,CORE),(1,0)]:
+            if (a[axis]-mid)*(b[axis]-mid)<0:
+                t=(mid-a[axis])/(b[axis]-a[axis])
+                line.insert(1,tuple(x+t*(y-x) for x,y in zip(a,b)))
+        for p,r in zip(line,line[1:]):
+            h,k=height(p),height(r)
+            m.poly([(*p,h-.21),(*r,k-.21),(*r,k),(*p,h)],'wood',EDGE)
 
 
-def gallery(f,L,lod):
-    # Deck is part of the recorded projection. The ground entrance is behind it.
-    bx(f,0,L,0,2.24,3.55,3.79,'#aaa49a','concrete','')
-    bx(f,0,L,0,2.23,3.79,3.84,EDGE,'concrete','')
-    for x in (.19,3.17,9.85,L-.19):
-        bx(f,x-.105,x+.105,1.43,1.64,-.47,3.55,SASH,'paint','u')
-        if not lod:
-            bx(f,x-.16,x+.16,1.38,1.69,-.48,.25,'#999389','concrete','')
-            bx(f,x-.16,x+.16,1.38,1.69,3.37,3.55,EDGE,'paint','')
-    bx(f,0,L,2.09,2.2,4.78,4.87,STEEL,'metal','')
-    bx(f,0,L,2.11,2.18,3.94,4,STEEL,'metal','')
-    for x in (.1,2.26,4.4,6.52,8.65,10.79,L-.1):
-        bx(f,x-.045,x+.045,2.1,2.19,3.84,4.78,STEEL,'metal','')
-    for x in (.1,L-.1):
-        bx(f,x-.05,x+.05,0,2.09,4.78,4.87,STEEL,'metal','')
-        for i in range(1,3 if lod else 14):
-            y = 2.09*i/(3 if lod else 14)
-            bx(f,x-.022,x+.022,y-.022,y+.022,3.84,4.78,STEEL,'metal','')
-    if not lod:
-        for n in range(1,90):
-            if n%15:
-                x=.1+(L-.2)*n/90
-                bx(f,x-.017,x+.017,2.13,2.165,4,4.78,STEEL,'metal','')
-    # Thin flush walk from the threshold out to the path, falling towards the lawn.
-    bx(f,5.23,7.8,0,1.34,-.39,.005,'#a49b90','concrete','')
-    f.extrude([(-2.45,-.39),(-1.34,-.39),(-1.34,.005),(-2.45,-.095)],
-              5.23,7.8,'concrete','#a49b90')
+RED='#813b30'
+WOOD='#402c24'
+STONE='#b0a698'
+DECK=3.79
+
+
+def plaque(f,x,z,w,upper,lod):
+    """Plain strokes in wall coordinates, with the stepped arrangement downstairs."""
+    color='#e2c16a' if upper else '#403332'
+    D=.064
+    bx(f,x-w/2,x+w/2,0,D,z-.23*w,z+.23*w,'#203b75' if upper else SASH,'paint')
+    strokes=[]
+    def stroke(u,v,s,t):
+        dx,dy=s-u,t-v
+        scale=.017/math.hypot(dx,dy)
+        P=[(a*w+x,-D-.012,z+b*w) for a,b in
+           [(u+dy*scale,v-dx*scale),(s+dy*scale,t-dx*scale),
+            (s-dy*scale,t+dx*scale),(u-dy*scale,v+dx*scale)]]
+        strokes.append(sh.Polygon([(u,v) for u,_,v in P]))
     if lod:
         return
-    for x in (5.16,7.86):
-        lamp(f,x,2.05)
-    for x in (5.53,7.5):
-        bx(f,x-.03,x+.03,-.31,-.18,0,2.36,EDGE,'metal','')
-    bx(f,5.49,7.54,-.30,-.17,2.11,2.18,EDGE,'metal','')
-    for x in (6.39,6.64):
-        bx(f,x-.022,x+.022,-.20,-.10,.87,1.28,'#c1af88','metal','')
-    # Kick rails, closer housings, and recessed lock plates on the two leaves.
-    for x in (6.015,7.015):
-        bx(f,x-.43,x+.43,-.302,-.247,.10,.25,'#968c79','metal','')
-        bx(f,x-.18,x+.18,-.273,-.19,2.015,2.107,STEEL,'metal','')
-        for z in (.9,1.25):
-            pin=x+(.375 if x<6.5 else -.375)
-            bx(f,pin-.036,pin+.036,-.30,-.17,z-.024,z+.024,'#ad9970','metal','')
-    bx(f,5.47,7.56,-.31,-.014,.01,.032,'#a99f8f','metal','')
-    for x in (3.96,9.03):
-        bx(f,x-.13,x+.13,1.13,1.44,3.49,3.55,'#ffe3b5','lit_glass','')
+    h=0 if upper else .086
+    stroke(-.4,h-.118,-.4,h+.115)
+    stroke(-.415,h+.11,-.19,h+.11)
+    stroke(-.21,h+.11,-.21,h-.118)
+    stroke(-.09,-.12,-.09,.12)
+    stroke(-.09,-.012,.09,.121)
+    stroke(-.035,.021,.095,-.12)
+    stroke(.31,-h-.135,.31,.135-h)
+    for j in range(16):
+        def arc(i):
+            return .31+.109*math.cos(i*math.pi/8),.084*math.sin(i*math.pi/8)-h
+        stroke(*arc(j),*arc(j+1))
+    for tri in sh.constrained_delaunay_triangles(sh.union_all(strokes)).geoms:
+        f.poly([(u,-D-.012,v) for u,v in list(sh.orient_polygons(tri).exterior.coords)[:-1]],
+               'paint',color)
+
+
+def rail(m,p,r,lod):
+    def run(f,L):
+        n=math.ceil(L/2.35)
+        bx(f,0,L,-.064,.064,4.78,4.86,WOOD,'wood','')
+        bx(f,0,L,-.049,.049,3.87,3.96,WOOD,'wood','')
+        for j in range(n+1):
+            x=.065+j*(L-.13)/n
+            bx(f,x-.06,x+.06,-.06,.06,3.79,4.78,WOOD,'wood','')
+        if not lod:
+            count=math.ceil(L/.15)
+            for j in range(1,count):
+                x=j*L/count
+                bx(f,x-.037,x+.037,.065,.099,3.54,4.837,'#392827','wood','')
+    face(m,p,r,run)
+
+
+def gallery(m,lod):
+    m.box(10.84,13.22,-7.01,7.03,3.54,DECK,'wood',WOOD)
+    for a,b in [((13.16,-7),(13.16,7)),((10.88,-6.94),(13.08,-6.94)),
+                ((13.08,6.96),(10.88,6.96))]:
+        rail(m,a,b,lod)
+    for y in (-5.91,-2.31,2.31,6.83):
+        m.box(12.86,13.06,y-.1,y+.1,-.48,3.54,'wood',WOOD,'u')
+        if y>-5:
+            m.box(12.82,13.16,y-.17,y+.17,-.51,.28,'brick',CLAY)
+    m.box(12.53,13.08,-6.28,-5.21,-.38,1.03,'brick',CLAY)
+    m.box(12.49,13.12,-6.31,-5.18,1.03,1.11,'concrete',STONE,'d')
+    if not lod:
+        for j in range(34):
+            y=-6.86+j*.415
+            m.box(10.93,13.23,y-.046,y+.046,3.45,3.54,'wood',WOOD,'u')
+        # Screen and low plinth beside the lamp leave the landing open on its left.
+        for y in (-6.23,-6.05,-5.87,-5.69,-5.51,-5.33):
+            m.box(12.71,12.83,y-.061,y+.061,1.04,3.54,'wood',WOOD)
+
+
+def entry(m,lod):
+    # The recess meets the wing behind the lettered brick pier.
+    def reveal(f,L):
+        wall(f,L,-.29,3.56,CLAY,[W(1.17,1.91,.145,2.55,head=None,sill=False,
+             frame=SASH,glass='#243134',bars=(0,0),depth=.18)],lod)
+        if lod:
+            return
+        bx(f,.85,1.99,-.145,-.10,.19,2.29,'#482a28','wood','')
+        for u in (.8,2.02):
+            bx(f,u-.037,u+.037,-.154,-.06,.14,2.54,SASH,'metal','')
+        bx(f,.24,2.11,-.153,-.04,2.26,2.34,SASH,'metal','')
+        bx(f,.88,1.96,-.1,-.083,.2,.37,STEEL,'metal','')
+        bx(f,1.79,1.835,-.1,.021,1.04,1.32,'#bea578','metal','')
+        bx(f,1.27,1.62,-.10,-.016,2.12,2.21,STEEL,'metal','')
+        bx(f,.13,.33,.02,.19,2.33,2.58,'#ffda9d','lit_glass','')
+    face(m,(9.15,-8.04),(9.15,-5.63),reveal)
+    m.box(9.17,10.78,-9.61,-8.04,-.29,3.48,'brick',CLAY)
+    face(m,(10.78,-9.61),(10.78,-8.04),lambda f,L:plaque(f,.8,2.04,1.03,False,lod))
+    m.box(9.12,10.87,-8.04,-5.62,3.46,3.56,'wood',WOOD)
+    m.box(9.12,10.90,-5.64,-5.48,-.38,3.48,'brick',CLAY)
+    m.box(9.11,11.47,-9.78,-7.02,3.36,3.47,'wood',EDGE)
+    # Edge 1 grades +.12 to +.07. Taper the approach towards the existing path.
+    m.box(8.95,11.02,-8.03,-5.66,-.26,.141,'concrete','#b8b0a5')
+    face(m,(11.02,-7.94),(11.02,-6.34),lambda f,L:f.extrude(
+        [(0,-.24),(0,.141),(-1.30,.136),(-3.46,-.017),(-3.46,-.24)],0,L,'concrete','#b8b0a5'))
+    m.tube((13.64,-5.37,-.33),(13.64,-5.37,1.89),.046,n=8,slot='metal',color=STEEL)
+    m.lathe([(0,1.85),(.13,1.92),(.195,2.2),(.2,2.24),(0,2.24)],n=6,
+            center=(13.64,-5.37),slot='lit_glass',color='#ede6d7',smooth=False)
+    m.lathe([(.239,2.24),(.24,2.28),(.047,2.44),(.036,2.5),(0,2.51)],n=6,
+            center=(13.64,-5.37),slot='metal',color=STEEL,smooth=False)
+    if not lod:
+        for j in range(6):
+            u,v=math.cos(j*math.pi/3),math.sin(j*math.pi/3)
+            m.tube((13.64+.13*u,-5.37+.13*v,1.91),(13.64+.2*u,-5.37+.2*v,2.24),
+                   .012,n=5,slot='metal',color=STEEL)
+        m.box(11.1,11.65,-8.95,-8.47,-.2,1.18,'brick',CLAY)
+        m.box(11.07,11.68,-8.98,-8.44,1.18,1.24,'concrete',STONE)
+
+
+def end_walk(m,lod):
+    # The upper walk turns around the south end and returns along the west stem.
+    for x0,x1,y0,y1 in [(-2.84,5.28,-18.5,-16.52),(-2.84,-1.25,-16.52,-7.06),
+                         (-18.8,-1.25,-7.06,-5.53)]:
+        m.box(x0,x1,y0,y1,3.55,DECK,'wood',WOOD,'rb')
+    corners=[(5.22,-18.44),(-2.78,-18.44),(-2.78,-7),(-18.71,-7),(-18.71,-5.55)]
+    for a,b in zip(corners,corners[1:]):
+        length=math.dist(a,b)
+        inset=tuple(x+(y-x)*.139/length for x,y in zip(a,b))
+        rail(m,b,inset,lod)
+    for x,y in [(5,-18.22),(1,-18.22),(-2.56,-18.22),(-2.56,-14.6),(-2.56,-10.8),
+                (-2.56,-6.83),(-6.45,-6.83),(-10.4,-6.83),(-14.6,-6.83),(-18.5,-6.83)]:
+        m.box(x-.09,x+.09,y-.09,y+.09,-.49,3.55,'wood',WOOD,'u')
+    # Under the south rake. The landing is measured, the risers inferred.
+    for j in range(21):
+        x=5.28+.25*j
+        z=DECK-(j+1)*.175
+        m.box(x,x+.25,-18.04,-16.58,z-.175,z,'wood',WOOD)
+    for y in (-18.02,-16.64):
+        m.tube((5.21,y,3.61),(10.62,y,-.15),.115,n=6,slot='wood',color=WOOD)
+        m.tube((5.2,y,4.8),(10.57,y,1.04),.054,n=8,slot='wood',color=WOOD)
+        for j in range(0,21,4 if lod else 1):
+            x=5.4+.25*j
+            z=3.615-.175*j
+            m.box(x-.03,x+.03,y-.03,y+.03,z-.13,z+1.03,'wood',WOOD)
+    m.box(10.56,10.96,-16.52,-9.63,-.34,.61,'brick',CLAY)
+    m.box(10.53,11,-16.52,-9.61,.61,.69,'concrete',STONE,'d')
 
 
 def draw(m,b,lod,pieces):
     R=uv(b['ring'],draw.angle)
     roof(m,R,lod)
-    # Centres vary by elevation. The long south-facing return has paired lights.
-    bays = {0:[1.41,4.22,7.17,10.05],4:[1.51,4.46,7.38,10.18],
-            5:[2.43,5.31,7.82,10.68],6:[1.55,4.55,7.4,10.03],
-            7:[1.45,4.09,6.68,10.04,12.67,15.24],8:[2.35,5.16,7.93,10.61],
-            9:[1.39,4.19,6.94,9.71,12.46,15.25],10:[1.48,4.31,7.13,9.99],
-            11:[2.36,5.18,7.93,10.63]}
-    feet = [-.34,-.33,-.45,-.52,-1.27,-1.31,-1.19,-.97,-.86,-.47,-.32,-.38]
-    for i,A in enumerate(R):
-        if i in (1,3):
-            continue
-        B=R[(i+1)%len(R)]
-        if i==2:
-            A,B=R[1],R[4]
-        def elevation(f,L):
-            windows=[]
-            def pair(x,z,w=1.76,h=1.43):
-                windows.append(W(x,w,z,z+h,bars=(1,0),frame=SASH,glass=GLASS,
-                                 depth=.16,head=None,sill=False))
-            if i==2:
-                for x in (1.62,3.88,9.15,11.41):
-                    pair(x,.88,1.56)
-                    pair(x,4.2,1.52,1.28)
-                windows.extend([W(6.515,2.04,.006,2.39,bars=(1,0),depth=.32,
-                                  glass='#25353e',frame=EDGE,sill=False,head=None),
-                                W(6.515,1.06,3.84,5.95,door=True,frame=SASH,leaf=STEEL)])
-            else:
-                for j,x in enumerate(bays[i]):
-                    if i==7 and j==3:
-                        windows.append(W(x,1.04,-.56,1.55,door=True,frame=EDGE,leaf=STEEL))
-                    elif i!=8 or j in (0,3):
-                        pair(x,.86 if i not in (5,6,7) else .61)
-                    pair(x,3.99,2.02 if i==9 else 1.74)
-            wall(f,L,feet[i],EAVE,CLAY if i not in (5,8) else '#695047',windows,lod)
-            if i==2:
-                # The gable projects over the balcony rather than ending at the doors.
-                f.poly([(0,-1.65,EAVE),(L,-1.65,EAVE),(L/2,-1.65,RIDGE)],'clapboard',SASH)
-                bx(f,0,L,0,1.65,5.98,EAVE,EDGE,'paint','u')
-                for x in (.19,3.17,9.85,L-.19):
-                    bx(f,x-.075,x+.075,1.44,1.59,3.84,5.98,SASH,'paint','du')
-                for x,z,a,h in [(0,EAVE,L/2,RIDGE),(L/2,RIDGE,L,EAVE)]:
-                    f.poly([(x,-1.67,z-.14),(a,-1.67,h-.14),(a,-1.67,h),(x,-1.67,z)],'paint',EDGE)
+    entry(m,lod)
+    gallery(m,lod)
+    end_walk(m,lod)
+    # The two storeys have different setbacks within the roof outline.
+    # Each pair gives slider centre and clear opening width.
+    runs=[
+        ((9.68,-16.52),(9.68,-9.61),-.32,[(1.95,2.32),(5.14,2.18)]),
+        ((10.91,-5.48),(10.91,6.53),-.46,[(.99,1.71),(4.77,2.35),(8.73,2.27)]),
+        ((10.91,6.53),(10.91,18.04),-1.28,[(1.67,2.21),(5.35,2.3),(9.28,2.24)]),
+        ((10.91,18.04),(-2.19,18.04),-1.34,[(2.55,2.1),(6.5,1.8),(10.51,2.1)]),
+        ((-2.19,18.04),(-2.19,6.54),-1.23,[(1.95,2.26),(5.75,2.16),(9.46,2.14)]),
+        ((-2.19,6.54),(-18.89,6.54),-.97,[(2.1,2),(5.77,2.15),(10.51,1.93),(14.61,2.17)]),
+        ((-18.89,6.54),(-18.89,-5.53),-.91,[(2.41,2.11),(9.44,2.07)]),
+        ((-18.89,-5.53),(-1.25,-5.53),-.45,[(1.72,2.17),(5.53,2.29),(9.4,2.27),(13.26,2.27)]),
+        ((-1.25,-5.53),(-1.25,-16.52),-.42,[(2.37,2.04),(6.07,2.2),(9.3,1.87)]),
+        ((-1.25,-16.52),(9.68,-16.52),-.32,[(2.14,2.03),(5.03,1.74)])]
+    for i,(a,bottom,foot,lights) in enumerate(runs):
+        def lower(f,L):
+            sill=.93 if i in (0,1) else .71
+            if i in (3,4,5):
+                sill=.33
+            ops=[W(x,w,sill,2.76,depth=.17,bars=(1,0),glass=GLASS,
+                   frame=SASH,sill=False,head=None) for x,w in lights]
+            wall(f,L,foot,3.55,CLAY,ops,lod)
+            for x,w in lights:
+                bx(f,x-w/2,x+w/2,0,.03,2.77,3.5,'#dedacf','paint')
                 if not lod:
-                    vent=Mesh()
-                    louvre(vent,L/2,1.6,6.47,7.03)
-                    f.add(vent,(0,-1.65,0))
-            elif i in (5,8,11):
-                f.poly([(0,0,EAVE),(L,0,EAVE),(L/2,0,RIDGE)],'clapboard',EDGE)
-                for a,z,c,h in [(0,EAVE,L/2,RIDGE),(L/2,RIDGE,L,EAVE)]:
-                    f.poly([(a,-.046,z-.14),(c,-.046,h-.14),(c,-.046,h),(a,-.046,z)],'paint',SASH)
+                    bx(f,x-w/2-.04,x+w/2+.04,0,.092,sill-.12,sill,SASH,'stone')
+                    bx(f,x-.026,x+.026,-.136,-.086,sill+.07,2.69,SASH,'metal','')
+            if i==6 and not lod:
+                bx(f,5.36,6.34,0,.13,.37,1.48,'#847e74','metal_panel')
+                for x in (5.47,6.17):
+                    bx(f,x-.032,x+.032,.035,.087,-.8,.38,STEEL,'metal')
+        face(m,a,bottom,lower)
+    # Siding is set back from the measured fascia.
+
+    upper=[
+        ((10.18,-16.52),(10.18,-6.52),[1.38,3.82,6.22,8.67]),
+        ((11.54,-6.52),(11.54,6.53),[1.59,4.25,8.8,11.52]),
+        ((10.25,6.53),(10.25,17.91),[1.3,4.19,7.15,10.01]),
+        ((10.25,17.91),(-2.19,17.91),[1.88,4.84,7.62,10.54]),
+        ((-2.19,17.91),(-2.19,6.54),[1.59,4.33,7.39,10.04]),
+        ((-2.19,6.54),(-18.89,6.54),[1.82,4.83,8.24,11.74,14.82]),
+        ((-18.89,6.54),(-18.89,-5.53),[1.8,4.7,7.49,10.32]),
+        ((-18.89,-5.53),(-1.25,-5.53),[1.51,4.32,7.05,9.83,12.56,15.44]),
+        ((-1.25,-5.53),(-1.25,-16.52),[1.41,4.13,6.94,9.61]),
+        ((-1.25,-16.52),(10.18,-16.52),[1.47,4.96,8.79])]
+    for i,(a,end,centres) in enumerate(upper):
+        def siding(f,L):
+            ops=[W(x,1.92 if i==1 else 1.70,4.20,5.69,depth=.115,
+                   frame=SASH,glass='#394049',head=None,sill=False,bars=(1,0)) for x in centres]
+            if i==1:
+                ops.append(W(6.53,1.04,3.804,5.75,frame=EDGE,glass='#412724',
+                             head=None,sill=False,bars=(0,0)))
+            wall(f,L,3.55,EAVE,RED,ops,lod,'board_batten')
+            if i==1:
+                plaque(f,6.53,6.14,1.36,True,lod)
                 if not lod:
-                    louvre(f,L/2,1.35,6.47,6.98)
-            else:
-                bx(f,0,L,-.05,.13,5.93,6.075,EDGE,'metal','')
-            if i==2:
-                gallery(f,L,lod)
-            if i==7:
-                bx(f,9.4,10.72,-.38,.63,-.94,-.57,'#958f85','concrete','')
+                    for x in (2.65,2.91):
+                        f.tube((x,0,5.44),(x,-.18,5.36),.048,.085,n=8,slot='metal',color=STONE)
+                    bx(f,6.83,6.88,-.084,.014,4.73,4.9,'#b29a5c','metal','')
+            if not lod:
+                for x in centres:
+                    bx(f,x-.02,x+.02,-.077,-.036,4.27,5.62,SASH,'metal','')
+                bx(f,0,L,-.016,.056,3.51,3.59,EDGE,'wood','blr')
+        face(m,a,end,siding)
+    for a,end in [((10.18,-6.52),(11.54,-6.52)),((11.54,6.53),(10.25,6.53))]:
+        face(m,a,end,lambda f,L:q(f,0,L,3.55,EAVE,0,RED,'board_batten'))
+    for a,end in [((11.54,-6.52),(11.54,6.53)),((10.91,17.91),(-2.19,17.91)),
+                  ((-18.89,6.54),(-18.89,-6.57)),((-2.21,-17.96),(10.9,-17.96))]:
+        def gable(f,L):
+            f.poly([(0,0,EAVE),(L,0,EAVE),(L/2,0,RIDGE)],'board_batten',RED)
+            if a[0]==11.54:
+                # Slim slotted vent above the blue signboard.
+                f.poly([(L/2-1.61,-.035,6.65),(L/2+1.61,-.035,6.65),(L/2,-.035,7.1)],'wood',WOOD)
                 if not lod:
-                    lamp(f,10.94,1.67)
-                    bx(f,8.13,8.66,0,.21,.39,1.18,'#787b75','metal')
-                    f.tube((8.41,-.12,-.83),(8.41,-.12,.4),.045,n=6,slot='metal',color=STEEL)
-            if lod:
-                return
-            if i==8:
-                louvre(f,6.53,2.1,1.01,1.83)
-            if i in (0,4,6,7,9,10):
-                f.tube((.2,-.085,feet[i]),(.2,-.085,5.94),.057,n=8,slot='metal',color=EDGE)
-            for o in windows:
-                if o['z0']<.5 or o.get('door'):
-                    continue
-                x,y,z=o['x0'],o['x1'],o['z0']
-                bx(f,x-.055,y+.055,-.02,.088,z-.105,z,SASH,'concrete','')
-                bx(f,x+.06,y-.06,-.125,-.074,z+.52,z+.565,SASH,'paint','')
-        face(m,A,B,elevation)
+                    for n in range(4):
+                        w=1.4-.32*n
+                        bx(f,L/2-w,L/2+w,.04,.09,6.68+n*.09,6.71+n*.09,STONE,'wood','')
+        face(m,a,end,gable)
+    face(m,(-2.21,-17.96),(10.9,-17.96),lambda f,L:q(f,0,L,6.05,EAVE,0,RED,'board_batten'))
+
+    # Soffits follow the actual surveyed eave perimeter.
+    for r in sh.constrained_delaunay_triangles(sh.Polygon(R)).geoms:
+        m.poly([(x,y,6.061) for x,y in list(sh.orient_polygons(r,exterior_cw=True).exterior.coords)[:-1]],
+               'wood',WOOD)
+    # Close the small return at the top of the sign pier.
+    m.box(9.14,10.82,-9.60,-7.02,3.47,3.55,'wood',WOOD,'ud')
+    m.box(9.68,10.18,-16.52,-9.61,3.48,3.55,'wood',WOOD,'u')
+    m.box(9.15,10.84,-7.02,-5.48,3.49,3.55,'wood',WOOD,'uf')
+    m.box(10.25,10.91,6.53,18.04,3.45,3.55,'wood',WOOD,'ulrfb')
 
 
 draw.angle=23.38
