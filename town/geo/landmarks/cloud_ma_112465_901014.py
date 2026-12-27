@@ -123,8 +123,8 @@ def build(b, lod, m, pieces):
         box(10.47,12.08,y,y+.32,-.08,.56+.16*j,'wood',WOOD)
 
     # Tee slab and a clear through aisle, structural columns inset from drip line.
-    box(10.37,17.5,-3.08,rear,-.17,1.36,'concrete','#77736c')
-    box(15.78,16,-1.32,22.85,4.55,4.95,'metal',STEEL)
+    box(10.37,17.5,-3.08,rear,-.45,1.36,'concrete','#77736c')
+    box(15.78,16,-1.32,22.85,4.55,5.05,'metal',STEEL)
     for j in range(5):
         y = -1.2+5.94*j
         box(15.81,15.97,y-.08,y+.08,1.5,4.64,'metal','#6d4739')
@@ -137,14 +137,16 @@ def build(b, lod, m, pieces):
                 bar((x,y,1.36),(x,y,2.49),.025)
             bar((13.1,y,2.49),(17.1,y,2.49),.047)
             bar((13.1,y,1.4),(17.1,y,1.4),.025)
-    # Sloped walk from the high northwest approach, beside the last mat.
-    ramp = [(rear,1.36),(27.28,1.01),(27.28,-.09),(rear,-.09)]
-    a.extrude(ramp,11.67,13.35,'concrete','#938c80')
-    for x in [11.72,13.3]:
-        for y in [rear,24.98,27.23]:
-            z = 1.36-(y-rear)*.35/4.5
-            box(x-.045,x+.045,y-.045,y+.045,z-.06,z+.94,'wood',WOOD)
-        bar((x,rear,2.3),(x,27.23,1.95),.04,DARK)
+    # Inferred NW landing and steps stop on the bank before the ground falls away.
+    steps = [(rear,1.36),(23.80,1.36),(23.80,1.20),(24.15,1.20),
+             (24.15,1.04),(24.50,1.04),(24.50,.45),(rear,.45)]
+    a.extrude(steps,11.67,13.35,'concrete','#938c80')
+    rail = [(rear,2.34),(23.80,2.34),(24.50,2.02),
+            (24.50,1.94),(23.80,2.26),(rear,2.26)]
+    for x in [11.72,13.30]:
+        for y,z in [(22.84,1.36),(23.75,1.36),(24.45,1.04)]:
+            box(x-.045,x+.045,y-.045,y+.045,z-.04,z+.94,'wood',WOOD)
+        a.extrude(rail,x-.04,x+.04,'wood',DARK)
     # Rail, end screen frame and timber stair nosings.
     for j in range(6):
         y = -5+.32*j
