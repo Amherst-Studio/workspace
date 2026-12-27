@@ -105,5 +105,89 @@
     "scanYear": 2024,
     "match": 0.97,
     "offsetM": -0.06
+  },
+  {
+    "id": "na312-085",
+    "index": 18071,
+    "anchor": [
+      -5414.2,
+      -5471.8
+    ],
+    "status": "modeled",
+    "reason": "Tree crowns over west end and southeast wing lower full scan match. Recheck low frontage and vehicle openings.",
+    "record": {
+      "id": "na312-085",
+      "town": "sunderland",
+      "origin": [
+        -5412.54,
+        -5471.53
+      ],
+      "ring": [
+        [
+          -19.104,
+          12.946
+        ],
+        [
+          -21.054,
+          4.695
+        ],
+        [
+          -3.619,
+          0.582
+        ],
+        [
+          -3.176,
+          2.457
+        ],
+        [
+          7.082,
+          0.037
+        ],
+        [
+          4.708,
+          -10.007
+        ],
+        [
+          17.18,
+          -12.95
+        ],
+        [
+          21.061,
+          3.47
+        ]
+      ],
+      "holes": [],
+      "area": 437.13,
+      "height": 9.19,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5414.2,
+          -5471.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697701.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.81,
+    "offsetM": -0.13
   }
 ]
