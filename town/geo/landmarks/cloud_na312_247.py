@@ -1,0 +1,76 @@
+"""Whately field shed 247. USGS class 6 ridge and slopes, mapped wall bounds.
+MassGIS orthos show the long uninterrupted gable. Tobacco drying use inferred.
+Vent boards, siding, sliding doors and hardware invented. See research for evidence.
+"""
+from math import pi
+from mesh import Mesh
+
+NAME = "whately_247"
+IDS = ["na312-247"]
+
+
+def build(b, lod, m, pieces):
+    hall = Mesh()
+    length, width = 27.1, 5.24  # half spans
+    peak, crown, pitch = 9.13, -0.38, 0.643
+    wood, metal = "#76574a", "#858887"
+    dark, trim = "#392f29", "#95816b"
+    south = peak - (width + crown) * pitch
+    north = peak - (width - crown) * pitch
+    hall.extrude([(-width, -1.2), (width, -1.2), (width, north-.09),
+                  (crown, peak-.09), (-width, south-.09)],
+                 -length, length, "board_batten", wood)
+    for edge, height in [(-width-.22, south-.22*pitch), (width+.22, north-.22*pitch)]:
+        section = [(edge, height), (crown, peak), (crown, peak-.13), (edge, height-.13)]
+        hall.extrude(section, -length-.18, length+.18, "roof_seam", metal)
+        if not lod:
+            for k in range(-int(length), int(length)+1):
+                hall.extrude([(edge,height+.03),(crown,peak+.03),(crown,peak-.01),(edge,height-.01)],
+                             k-.016, k+.016, "metal", "#858782")
+    hall.box(-length-.2,length+.2,crown-.11,crown+.11,peak-.09,peak+.045,"metal","#777975")
+    for x in []:
+        hall.box(x-1.5,x+1.5,crown-.24,crown+.24,peak-.12,peak+.11,"metal","#d1d4d1")
+
+    def slider(face, x, w, h):
+        face.box(x-w,x+w,-.095,-.01,-.08,h,"wood",dark)
+        if lod:
+            return
+        for sign in (-1, 1):
+            a = x + sign*w/2
+            face.box(a-w/2+.025,a+w/2-.025,-.14,-.09,.05,h-.05,"board_batten",wood)
+            for z in (.22, h-.24):
+                face.box(a-w/2,a+w/2,-.18,-.14,z,z+.12,"wood",trim)
+            face.box(x+sign*.14-.03,x+sign*.14+.03,-.22,-.14,1,1.34,"metal","#282727")
+        face.box(x-w*1.8,x+w*1.8,-.23,-.04,h,h+.1,"metal","#534f48")
+
+    for yaw, eave, entries in [(0,south,[-19.6, 1.4, 19.6]),(pi,north,[-19.6, 1.4, 19.6])]:
+        side = Mesh()
+        side.box(-length+.04,length-.04,-.06,.03,-1.22,.17,"concrete","#76726a")
+        side.box(-length+.03,length-.03,-.16,0,eave-.3,eave-.14,"wood",trim)
+        for x in entries:
+            slider(side,x,1.32,3.63)
+        bays = 18
+        for k in range(bays):
+            x = length*((2*k+1)/bays-1)
+            if min(abs(x-j) for j in entries)<2.5:
+                continue
+            for d in (-.94,0,.94):
+                a = x+d
+                side.box(a-.19,a+.19,-.035,0,.36,eave-.43,"wood",dark)
+                if not lod:
+                    side.box(a-.14,a+.22,-.092,-.035,.38,eave-.46,"wood",wood if k%3 else "#806452")
+                    for z in (.67,eave-.8):
+                        side.box(a-.2,a+.04,-.115,-.09,z,z+.055,"metal","#433e39")
+        hall.add(side,(0, -width if yaw==0 else width,0),yaw)
+    for sign in (-1,1):
+        end = Mesh()
+        slider(end,0,1.85,4.18)
+        for x in (-width+.1,width-.1):
+            end.box(x-.09,x+.09,-.08,.02,-.1,min(south,north)-.15,"wood",trim)
+        end.box(-.57,.57,-.06,.02,peak-2.26,peak-1.14,"wood",dark)
+        if not lod:
+            for j in range(8):
+                z=peak-2.25+j*.14
+                end.box(-.59,.59,-.14,-.06,z,z+.07,"wood",trim)
+        hall.add(end,(sign*length,0,0),sign*pi/2)
+    m.add(hall,yaw=0.1225)

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "na312-247",
+    "index": 14904,
+    "anchor": [
+      -8953.8,
+      -5617.9
+    ],
+    "status": "modeled",
+    "reason": "Southern of the paired field sheds east of the road. Long grey roof with a weathered south pitch. Ridge 9.13 m, slope 0.643, south of centre by 0.38 m.",
+    "record": {
+      "id": "na312-247",
+      "town": "whately",
+      "origin": [
+        -8953.8,
+        -5617.9
+      ],
+      "ring": [
+        [
+          -27.6,
+          1.8
+        ],
+        [
+          -26.2,
+          -8.6
+        ],
+        [
+          27.6,
+          -1.9
+        ],
+        [
+          26.3,
+          8.6
+        ]
+      ],
+      "holes": [],
+      "area": 571.84,
+      "height": 9.13,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8953.8,
+          -5617.9
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=2763368&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.09
+  }
+]
