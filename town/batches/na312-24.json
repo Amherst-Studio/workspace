@@ -88,5 +88,27 @@
     "scanYear": 2024,
     "match": null,
     "offsetM": null
+  },
+  {
+    "id": "na312-178",
+    "index": 14560,
+    "anchor": [
+      -7164.3,
+      -6041.1
+    ],
+    "status": "review",
+    "reason": "109352_911017 · The 2011 roofprint joins an angled west wing to the east gable. Class 6 points support only the east mass (98th percentile 6.92 m). Open ground replaces the west wing in the 2024 scan and both aerials. Preserving the old corners would build over the yard. Reconcile extent before replacement.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696701.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
   }
 ]
