@@ -18,6 +18,10 @@ FARM = ('agricultur', 'crops', 'pasture', 'tobacco', 'farm', 'nurser')
 HOMES = ('family', 'accessory land', 'multiple houses')
 TOWNISH = ('housing', 'apartment', 'office', 'retail', 'school', 'elementary', 'church', 'eating', 'shopping', 'stores')
 STORE = ('storage, warehouse', 'warehouses for storage')
+# The assessor's house style belongs to the parcel. The 2023 review and
+# 2025 CIR show separate farm buildings here (see FARMS.md). Match only
+# the inspected outlines. usable() still gives authored models priority.
+REVIEWED_BARNS = {'ma-111099_904418', 'ma-112340_906565'}
 _data = None
 
 
@@ -97,6 +101,8 @@ def kind(rec):
 
 
 def _kind(rec, D):
+    if rec['id'] in REVIEWED_BARNS:
+        return 'barn'
     if rec['id'] in D['glass']:
         return 'greenhouse'
     h, f, s = D['H'].get(rec['id'], {}), D['F'].get(rec['id']) or {}, shape(rec)
