@@ -140,5 +140,83 @@
     "scanYear": 2024,
     "match": 0.99,
     "offsetM": -0.07
+  },
+  {
+    "id": "na312-088",
+    "index": 17456,
+    "anchor": [
+      -3965.4,
+      -6789.6
+    ],
+    "record": {
+      "id": "na312-088",
+      "town": "sunderland",
+      "origin": [
+        -3964.45455,
+        -6789.61294
+      ],
+      "ring": [
+        [
+          23.65282,
+          -9.46301
+        ],
+        [
+          -12.32129,
+          23.73834
+        ],
+        [
+          -23.65282,
+          11.48458
+        ],
+        [
+          8.55197,
+          -18.23783
+        ],
+        [
+          6.6825,
+          -20.25946
+        ],
+        [
+          10.45181,
+          -23.73834
+        ]
+      ],
+      "holes": [],
+      "area": 831.16,
+      "height": 6.79,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3965.4,
+          -6789.6
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "The lot opens toward Amherst Road. A perpendicular gable peaks near 6.86 m on the lot side. The southeast return extends the rear slope. Two raised clusters at 6.69 and 6.25 m suggest mechanical housings.",
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.openstreetmap.org/copyright",
+      "https://banchansunderland.square.site/"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.06
   }
 ]
