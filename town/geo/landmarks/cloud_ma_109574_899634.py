@@ -7,10 +7,10 @@ from math import atan2, hypot, cos, sin
 
 NAME = "cloud_ma_109574_899634"
 IDS = ["ma-109574_899634"]
-WHITE = "#f1f2f0"
+WHITE = "#e3e0d1"
 BOARD = "#e7e7de"
 SASH = "#f8f3e6"
-INK = "#070e12"
+INK = "#040a12"
 GLASS = "#394342"
 ROOF = "#6c7667"
 
@@ -85,7 +85,7 @@ def build(b, lod, m, pieces):
                 )
                 if blind:
                     for u in [l - 0.5, r + 0.085]:
-                        panel(u, u + 0.415, z, h, INK, -0.046, "wood")
+                        panel(u, u + 0.415, z, h, INK, -0.046, "metal")
                         if not lod:
                             for t in (u, u + 0.38):
                                 w.box(
@@ -199,7 +199,7 @@ def build(b, lod, m, pieces):
     box(-5.8, -5.03, -7.23, -6.39, 7.2, 7.39, "brick", "#644538")
     box(-1.04, 1.36, -9.73, -8.81, -0.35, 0.125, "stone", "#848078")
     box(-0.97, 1.29, -9.42, -8.82, 0.12, 0.265, "stone", "#a29a8e")
-    box(-1.05, 1.35, -9.04, -8.78, 2.4, 2.92, "wood", WHITE)
+    box(-1.05, 1.35, -9.04, -8.78, 2.4, 2.92, "wood", "#d7d8ce")
     box(-1.18, 1.48, -9.18, -8.79, 2.91, 3.04, "wood", SASH)
     for x in (-0.83, -0.39, 0.69, 1.13):
         box(x - 0.065, x + 0.065, -9, -8.69, 0.265, 2.46, "wood", WHITE)
@@ -209,7 +209,7 @@ def build(b, lod, m, pieces):
     box(-0.32, 0.62, -8.84, -8.7, 0.27, 2.37, "wood", "#452727")
     box(-0.31, 0.61, -8.89, -8.83, 3.56, 5.12, "glass", GLASS)
     for x in (-0.58, 0.88):
-        box(x - 0.22, x + 0.22, -8.91, -8.84, 3.55, 5.12, "wood", INK)
+        box(x - 0.22, x + 0.22, -8.91, -8.84, 3.55, 5.12, "metal", INK)
     if not lod:
         for x in (-0.31, 0.61):
             box(x - 0.055, x + 0.055, -8.95, -8.86, 3.51, 5.17, "wood", WHITE)
