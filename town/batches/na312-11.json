@@ -1,0 +1,109 @@
+[
+  {
+    "id": "na312-060",
+    "index": 17905,
+    "anchor": [
+      -5087.2,
+      -4847.1
+    ],
+    "status": "modeled",
+    "reason": "Scan confirms MassGIS 111402_909792. Wall details inferred.",
+    "record": {
+      "id": "na312-060",
+      "town": "sunderland",
+      "origin": [
+        -5085.96,
+        -4845.77
+      ],
+      "ring": [
+        [
+          -7.676,
+          15.297
+        ],
+        [
+          -14.162,
+          11.3
+        ],
+        [
+          -9.754,
+          4.159
+        ],
+        [
+          -7.371,
+          5.628
+        ],
+        [
+          -0.916,
+          -4.83
+        ],
+        [
+          -4.228,
+          -6.871
+        ],
+        [
+          -1.42,
+          -11.421
+        ],
+        [
+          1.613,
+          -9.551
+        ],
+        [
+          5.163,
+          -15.303
+        ],
+        [
+          14.157,
+          -9.76
+        ],
+        [
+          9.514,
+          -2.236
+        ],
+        [
+          8.067,
+          -3.127
+        ],
+        [
+          1.519,
+          7.482
+        ],
+        [
+          -1.648,
+          5.53
+        ]
+      ],
+      "holes": [],
+      "area": 298.79,
+      "height": 6.48,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 13,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5087.2,
+          -4847.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM699699.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.06
+  }
+]
