@@ -55,12 +55,65 @@
       ],
       "protected": null
     },
-    "roof": null,
+    "roof": {
+      "kind": "gable",
+      "axis": [
+        0.93287,
+        0.36022
+      ],
+      "eave": 4.463,
+      "ridge": 7.984,
+      "pitch": 33.04,
+      "ground": 93.3,
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.93287,
+            0.36022
+          ],
+          "eave": 4.463,
+          "ridge": 7.984,
+          "pitch": 33.04,
+          "ring": [
+            [
+              -13.4,
+              -10.65
+            ],
+            [
+              17.1,
+              0.75
+            ],
+            [
+              13.3,
+              10.65
+            ],
+            [
+              -17.1,
+              -0.85
+            ]
+          ],
+          "area": 342.87,
+          "err": 0.025,
+          "points": 3108
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 3108,
+      "median_error": 0.025,
+      "confidence": null,
+      "shift": [
+        0.103,
+        -0.267
+      ]
+    },
     "sources": [
       "https://www.openstreetmap.org/copyright",
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27113671_910798%27&outFields=STRUCT_ID&f=json",
       "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
-      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz"
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
+      "https://www.arcgis.com/home/item.html?id=929ed51e5c11448c8ff82ef637bf42d6"
     ],
     "scanYear": 2024,
     "match": 0.82,
@@ -159,7 +212,8 @@
       "https://www.openstreetmap.org/copyright",
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27113265_911013%27&outFields=STRUCT_ID&f=json",
       "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
-      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz"
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
+      "https://www.arcgis.com/home/item.html?id=929ed51e5c11448c8ff82ef637bf42d6"
     ],
     "scanYear": 2024,
     "match": 0.89,
@@ -228,7 +282,8 @@
       "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz",
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
-      "https://www.superiorpluspropane.com/location/sunderland-ma/"
+      "https://www.superiorpluspropane.com/location/sunderland-ma/",
+      "https://www.arcgis.com/home/item.html?id=929ed51e5c11448c8ff82ef637bf42d6"
     ],
     "scanYear": 2024,
     "match": 0.99,
@@ -250,7 +305,8 @@
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27112744_911441%27&outFields=STRUCT_ID&f=json",
       "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
-      "https://asmg.com/"
+      "https://asmg.com/",
+      "https://www.arcgis.com/home/item.html?id=929ed51e5c11448c8ff82ef637bf42d6"
     ],
     "scanYear": 2024,
     "match": null,
@@ -342,7 +398,8 @@
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27112754_911525%27&outFields=STRUCT_ID&f=json",
       "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz",
-      "https://asmg.com/"
+      "https://asmg.com/",
+      "https://www.arcgis.com/home/item.html?id=929ed51e5c11448c8ff82ef637bf42d6"
     ],
     "scanYear": 2024,
     "match": 0.98,
@@ -461,7 +518,8 @@
       "https://www.openstreetmap.org/copyright",
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27112818_911649%27&outFields=STRUCT_ID&f=json",
       "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
-      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz"
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz",
+      "https://www.arcgis.com/home/item.html?id=929ed51e5c11448c8ff82ef637bf42d6"
     ],
     "scanYear": 2024,
     "match": 1.0,
@@ -580,7 +638,8 @@
       "https://www.openstreetmap.org/copyright",
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27112830_911661%27&outFields=STRUCT_ID&f=json",
       "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
-      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz"
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz",
+      "https://www.arcgis.com/home/item.html?id=929ed51e5c11448c8ff82ef637bf42d6"
     ],
     "scanYear": 2024,
     "match": 1.0,
@@ -699,7 +758,8 @@
       "https://www.openstreetmap.org/copyright",
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27112811_911701%27&outFields=STRUCT_ID&f=json",
       "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
-      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz"
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz",
+      "https://www.arcgis.com/home/item.html?id=929ed51e5c11448c8ff82ef637bf42d6"
     ],
     "scanYear": 2024,
     "match": 1.0,

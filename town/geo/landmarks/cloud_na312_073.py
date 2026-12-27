@@ -70,6 +70,10 @@ def build(b, lod, m, pieces):
         row.tube((line[0]-.025,crest,peak),(line[2]+.025,crest,peak),.057,
                  n=6,slot='metal',color=trim)
     ends = (0,2)
+    # Southern end shows a row of narrow dark openings in the July 2024 view.
+    end_pitch = np.linalg.norm(ring[1]-ring[0])/5
+    shutters(row,ring,0,lod,[((i+.5)*end_pitch,1.43,floor,floor+2.01)
+                              for i in range(5)],trim,leaf)
     # Each long face follows its own surveyed edge, including the slight taper.
     for j, widths in lanes.items():
         a,c = ring[j],ring[(j+1)%4]

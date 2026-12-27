@@ -101,12 +101,13 @@ def build(b, lod, m, pieces):
           +[('window',x,1.92,1.59,3.2) for x in (2.1,6,13.8,17.7,21.6)]
           +[('door',9.31,1.05,.48,2.58),('door',10.55,1.05,.48,2.58)]}
     for j,items in bays.items():
-        facade(works,ring,j,lod,items,trim,blue)
+        facade(works,ring,j,lod,items,trim,'#bcbdb8' if j==5 else blue)
     # Long coping over the office, following the skewed outside footprint.
     for j in (6,7,8):
         a,c = ring[j],ring[j+1]
         works.tube((*a,8.97-.009*a[1]),(*c,8.97-.009*c[1]),.19,n=6,
                    slot='metal',color='#888983',caps=False)
+    works.box(36.09,36.74,-18.29,-15.76,-1.2,.264,"concrete","#87857d")
     works.box(35.99,37.58,-19.29,-14.86,3.03,3.22,'metal',blue)
     works.box(24.78,26.49,9.05,11.71,6.09,8.07,'metal_panel','#bbb9ae')
     for x in (26.15,28):
