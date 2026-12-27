@@ -280,6 +280,28 @@
     "offsetM": null
   },
   {
+    "id": "na312-179",
+    "index": 14543,
+    "anchor": [
+      -7110.6,
+      -6131.2
+    ],
+    "status": "review",
+    "reason": "109396_911103 · Multiple buildings under one outline. The front ridge reaches about 5.6 m, the middle ridge 4.3 m and the detached north roof 3.0 m. A 0.95 m transverse strip in the supposed connector contains 72 returns, none above 0.51 m and 55 classified ground. Spring 2025 imagery also shows a break. Scan centred on the state outline shifted 1.15 m west and 0.62 m south. Split before retirement.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696701.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
     "id": "na312-183",
     "index": 14563,
     "anchor": [
