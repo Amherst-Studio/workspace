@@ -75,10 +75,10 @@ def build(b, lod, m, pieces):
         office.extrude([(-5.89,1.04),(-4.91,1.58),(-3.7,1.58),(-3.7,1.67),
                         (-4.91,1.67),(-5.89,1.13)],x-.055,x+.055,'wood',oak)
     if not lod:
-        for x,y in [(-5.8,-4.49),(5.94,-4.49),(-5.8,4.64),(5.94,4.64)]:
-            box(x-.042,x+.042,y-.04,y+.04,-.44,3.61 if y>0 else 3.39,'metal',ivory)
+        # Terminate the corner boards against the underside of each slope.
         for x,y in [(-5.78,-4.1),(5.92,-3.51),(-5.78,4.32),(5.92,4.32)]:
-            box(x-.068,x+.068,y-.038,y+.038,.61,3.91 if y<0 else 3.78,'paint',ivory)
+            soffit=6.32-.215-abs(y-.26)*.58
+            box(x-.068,x+.068,y-.038,y+.038,.61,soffit,'paint',ivory)
         box(-2.88,-2.64,-4.23,-4.08,.89,1.15,'metal','#564d43')
         box(-2.80,-2.74,-4.2,-4.14,-.23,.89,'metal','#72685b')
         box(1.31,1.68,4.29,4.49,.83,1.39,'metal','#75766d')

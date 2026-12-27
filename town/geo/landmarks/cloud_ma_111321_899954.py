@@ -44,7 +44,7 @@ def build(b, lod, m, pieces):
     box(-7.79,-7.16,-1.85,-1.05,3.65,7.25,'brick','#874f40')
     box(-7.84,-7.11,-1.90,-1,7.25,7.40,'brick','#734438')
 
-    def opening(x,y,w,z,h,turn=0,shutters=False,door=False):
+    def opening(x,y,w,z,h,turn=0,picture=False,door=False):
         q = Mesh()
         def bar(l,r,f,g,b,t,col=white,mat='paint'):
             q.box(l,r,f,g,b,t,mat,col)
@@ -52,8 +52,9 @@ def build(b, lod, m, pieces):
         if lod and not door:
             q.poly([(-d,-.04,z),(d,-.04,z),(d,-.04,z+h),(-d,-.04,z+h)],"glass",glass)
             bar(-d-.06,d+.06,-.065,0,z-.05,z)
-            bar(-d,d,-.056,-.041,z+h/2,z+h/2+.045)
-            if shutters:
+            if not picture:
+                bar(-d,d,-.056,-.041,z+h/2,z+h/2+.045)
+            if picture:
                 for k in [-1,1]:
                     bar(k*(d+.1),k*(d+.46),-.09,0,z,z+h,dark)
             house.add(q,(x,y,0),turn)
@@ -61,7 +62,7 @@ def build(b, lod, m, pieces):
         bar(-d,d,-.038,.01,z,z+h,'#969997' if door else glass,'wood' if door else 'glass')
         for k in [-1,1]:
             bar(k*d,k*(d+.083),-.135,0,z,z+h)
-            if shutters:
+            if picture:
                 bar(k*(d+.1),k*(d+.46),-.09,0,z,z+h,dark)
                 if not lod:
                     for j in range(15):
@@ -73,7 +74,7 @@ def build(b, lod, m, pieces):
             bar(d-.11,d-.05,-.16,-.03,z+.91,z+1.05,dark,'metal')
             for t in [.14,.76,1.43]:
                 bar(-d+.05,d-.05,-.08,-.045,z+t,z+t+.05)
-        else:
+        elif not picture:
             bar(-d+.002,d-.002,-.085,-.03,z+h*.5,z+h*.5+.05)
             if not lod:
                 for k in [-1,1]:
@@ -82,9 +83,12 @@ def build(b, lod, m, pieces):
                     bar(-d+.01,d-.01,-.062,-.033,z+h*j/4,z+h*j/4+.02)
         house.add(q,(x,y,0),turn)
 
-    opening(-5.36,-4.52,2.38,1.16,1.38,shutters=True)
-    for x in [-6.01,-4.71]:
-        box(x-.06,x+.06,-4.64,-4.55,1.16,2.54,'paint',white)
+    # One fixed light, flanked by two narrow double-hung units.
+    opening(-5.36,-4.52,2.80,1.16,1.38,picture=True)
+    for k in [-1,1]:
+        x=-5.36+k*.81
+        box(x-.047,x+.047,-4.64,-4.55,1.16,2.54,'paint',white)
+        box(x+k*.047,x+k*.59,-4.61,-4.555,1.83,1.88,'paint',white)
     for x in [.59,1.49]:
         opening(x,-5.94,.71,1.16,1.4)
     for x in [-.11,2.19]:
