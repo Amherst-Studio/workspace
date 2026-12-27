@@ -1,0 +1,566 @@
+[
+  {
+    "id": "na312-045",
+    "index": 17763,
+    "anchor": [
+      -4774.0,
+      -4776.7
+    ],
+    "status": "review",
+    "reason": "Split site needs review. State west footprint IoU 0.519. Separate east roof across open drive in both aerial years. 1034 ground and 1435 building returns inside game polygon. Cannot retire one box for either alone.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "USGS 3DEP MA_Western_1_B24 18TXM699699",
+      "MassGIS Building Structures 5339605 and 3790645",
+      "MassGIS orthos2023 and Massachusetts_Aerial_Imagery_2025"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-046",
+    "index": 17665,
+    "anchor": [
+      -4522.9,
+      -5169.2
+    ],
+    "status": "modeled",
+    "reason": "Fit to the two roof planes of an isolated agricultural shed. Ventilation boards and end doors inferred.",
+    "record": {
+      "id": "na312-046",
+      "town": "sunderland",
+      "origin": [
+        -4521.476,
+        -5168.607
+      ],
+      "ring": [
+        [
+          23.691,
+          -0.354
+        ],
+        [
+          -21.514,
+          9.917
+        ],
+        [
+          -23.69,
+          0.354
+        ],
+        [
+          21.514,
+          -9.918
+        ]
+      ],
+      "holes": [],
+      "area": 454.67,
+      "game": [
+        [
+          -4522.9,
+          -5169.2
+        ]
+      ],
+      "height": 8.48,
+      "kind": "outbuilding",
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": "Agricultural",
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "USGS 3DEP MA_Western_1_B24 18TXN699701",
+      "MassGIS Building Structures 4282701",
+      "MassGIS orthos2023 and Massachusetts_Aerial_Imagery_2025"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.09
+  },
+  {
+    "id": "na312-048",
+    "index": 17732,
+    "anchor": [
+      -4720.0,
+      -4980.1
+    ],
+    "status": "review",
+    "reason": "Field without a verified building. No MassGIS intersection, no class 6 returns, 3413 ground returns and p98 0.31 m above local ground. Both orthos show field east of road.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "USGS 3DEP MA_Western_1_B24 18TXM699699",
+      "MassGIS Building Structures no intersection",
+      "MassGIS orthos2023 and Massachusetts_Aerial_Imagery_2025"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-050",
+    "index": 17751,
+    "anchor": [
+      -4745.6,
+      -4975.5
+    ],
+    "status": "modeled",
+    "reason": "Fit to central gable, chimney, street shed and lower wings. Access details inferred.",
+    "record": {
+      "id": "na312-050",
+      "town": "sunderland",
+      "origin": [
+        -4746.7,
+        -4976.243
+      ],
+      "ring": [
+        [
+          8.965,
+          6.194
+        ],
+        [
+          3.476,
+          7.258
+        ],
+        [
+          4.874,
+          14.458
+        ],
+        [
+          -0.58,
+          15.515
+        ],
+        [
+          -2.216,
+          7.087
+        ],
+        [
+          -1.284,
+          6.907
+        ],
+        [
+          -2.707,
+          -0.424
+        ],
+        [
+          -4.221,
+          -0.131
+        ],
+        [
+          -5.63,
+          -7.383
+        ],
+        [
+          -7.59,
+          -7.003
+        ],
+        [
+          -8.965,
+          -14.09
+        ],
+        [
+          -1.61,
+          -15.516
+        ],
+        [
+          1.061,
+          -1.759
+        ],
+        [
+          7.19,
+          -2.947
+        ]
+      ],
+      "holes": [],
+      "area": 229.23,
+      "game": [
+        [
+          -4745.6,
+          -4975.5
+        ]
+      ],
+      "height": 8.48,
+      "kind": "house",
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "USGS 3DEP MA_Western_1_B24 18TXM699699",
+      "MassGIS Building Structures 2711226",
+      "MassGIS orthos2023 and Massachusetts_Aerial_Imagery_2025"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.07
+  },
+  {
+    "id": "na312-063",
+    "index": 17673,
+    "anchor": [
+      -4572.3,
+      -5674.6
+    ],
+    "status": "modeled",
+    "reason": "Fit to the blue-grey gable beside the hoop houses. Equipment access inferred from yard.",
+    "record": {
+      "id": "na312-063",
+      "town": "sunderland",
+      "origin": [
+        -4571.344,
+        -5674.23
+      ],
+      "ring": [
+        [
+          12.427,
+          20.169
+        ],
+        [
+          3.085,
+          23.483
+        ],
+        [
+          -12.427,
+          -20.169
+        ],
+        [
+          -3.084,
+          -23.483
+        ]
+      ],
+      "holes": [],
+      "area": 459.22,
+      "game": [
+        [
+          -4572.3,
+          -5674.6
+        ]
+      ],
+      "height": 8.18,
+      "kind": "outbuilding",
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": "Agricultural",
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "USGS 3DEP MA_Western_1_B24 18TXN699701",
+      "MassGIS Building Structures 3245139",
+      "MassGIS orthos2023 and Massachusetts_Aerial_Imagery_2025"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.07
+  },
+  {
+    "id": "na312-080",
+    "index": 17826,
+    "anchor": [
+      -4937.3,
+      -5875.7
+    ],
+    "status": "modeled",
+    "reason": "Fit to crossing ridges, low street edge, link and two pitches on east extension. South bays inferred.",
+    "record": {
+      "id": "na312-080",
+      "town": "sunderland",
+      "origin": [
+        -4936.727,
+        -5875.179
+      ],
+      "ring": [
+        [
+          19.222,
+          1.968
+        ],
+        [
+          -6.449,
+          6.631
+        ],
+        [
+          -5.902,
+          9.633
+        ],
+        [
+          -17.243,
+          11.692
+        ],
+        [
+          -19.221,
+          0.816
+        ],
+        [
+          -8.282,
+          -1.171
+        ],
+        [
+          -8.065,
+          0.02
+        ],
+        [
+          1.321,
+          -1.685
+        ],
+        [
+          0.051,
+          -8.662
+        ],
+        [
+          16.736,
+          -11.692
+        ]
+      ],
+      "holes": [],
+      "area": 424.42,
+      "game": [
+        [
+          -4937.3,
+          -5875.7
+        ]
+      ],
+      "height": 7.93,
+      "kind": "house",
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "USGS 3DEP MA_Western_1_B24 18TXN699701",
+      "MassGIS Building Structures 3791966",
+      "MassGIS orthos2023 and Massachusetts_Aerial_Imagery_2025"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": 0.01
+  },
+  {
+    "id": "na312-092",
+    "index": 17926,
+    "anchor": [
+      -5148.7,
+      -5902.3
+    ],
+    "status": "modeled",
+    "reason": "Fit to low long ridge, transverse west end and rear garden gable. Driveway suggests north garage access.",
+    "record": {
+      "id": "na312-092",
+      "town": "sunderland",
+      "origin": [
+        -5147.01,
+        -5902.138
+      ],
+      "ring": [
+        [
+          -14.086,
+          7.9
+        ],
+        [
+          -16.165,
+          0.484
+        ],
+        [
+          -4.605,
+          -2.751
+        ],
+        [
+          -5.607,
+          -6.326
+        ],
+        [
+          0.018,
+          -7.9
+        ],
+        [
+          1.163,
+          -3.817
+        ],
+        [
+          13.577,
+          -7.291
+        ],
+        [
+          16.165,
+          0.609
+        ],
+        [
+          -4.959,
+          7.517
+        ],
+        [
+          -5.605,
+          5.545
+        ]
+      ],
+      "holes": [],
+      "area": 288.64,
+      "game": [
+        [
+          -5148.7,
+          -5902.3
+        ]
+      ],
+      "height": 5.13,
+      "kind": "house",
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "USGS 3DEP MA_Western_1_B24 18TXN699701",
+      "MassGIS Building Structures 2907478",
+      "MassGIS orthos2023 and Massachusetts_Aerial_Imagery_2025"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.02
+  },
+  {
+    "id": "na312-095",
+    "index": 18020,
+    "anchor": [
+      -5341.7,
+      -5760.3
+    ],
+    "status": "modeled",
+    "reason": "Fit to broken west pitch, center ridge and lower east gable. Tree cover limits southwest detail.",
+    "record": {
+      "id": "na312-095",
+      "town": "sunderland",
+      "origin": [
+        -5340.39,
+        -5760.937
+      ],
+      "ring": [
+        [
+          -8.827,
+          3.88
+        ],
+        [
+          -8.416,
+          6.666
+        ],
+        [
+          -14.789,
+          7.604
+        ],
+        [
+          -15.962,
+          -0.356
+        ],
+        [
+          -14.005,
+          -0.644
+        ],
+        [
+          -14.784,
+          -5.924
+        ],
+        [
+          -3.374,
+          -7.603
+        ],
+        [
+          -2.991,
+          -5.004
+        ],
+        [
+          3.814,
+          -6.006
+        ],
+        [
+          3.983,
+          -4.863
+        ],
+        [
+          14.708,
+          -6.442
+        ],
+        [
+          15.962,
+          2.065
+        ],
+        [
+          -0.788,
+          4.531
+        ],
+        [
+          -1.052,
+          2.735
+        ]
+      ],
+      "holes": [],
+      "area": 309.22,
+      "game": [
+        [
+          -5341.7,
+          -5760.3
+        ]
+      ],
+      "height": 8.96,
+      "kind": "house",
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "USGS 3DEP MA_Western_1_B24 18TXN699701",
+      "MassGIS Building Structures 3661656",
+      "MassGIS orthos2023 and Massachusetts_Aerial_Imagery_2025"
+    ],
+    "scanYear": 2024,
+    "match": 0.91,
+    "offsetM": -0.07
+  }
+]
