@@ -166,6 +166,75 @@
     "offsetM": -0.06
   },
   {
+    "id": "na312-068",
+    "index": 17369,
+    "anchor": [
+      -3645.4,
+      -6539.5
+    ],
+    "status": "modeled",
+    "reason": "One stepped roof confirmed across both tiles. The high service bay faces the cylinder yard.",
+    "record": {
+      "id": "na312-068",
+      "town": "sunderland",
+      "origin": [
+        -3645.35,
+        -6539.5
+      ],
+      "ring": [
+        [
+          2.25,
+          -11.8
+        ],
+        [
+          12.05,
+          -0.4
+        ],
+        [
+          -2.25,
+          11.8
+        ],
+        [
+          -12.05,
+          0.3
+        ]
+      ],
+      "holes": [],
+      "area": 282.81,
+      "height": 4.1,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3645.4,
+          -6539.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://www.openstreetmap.org/copyright",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27112863_911468%27&outFields=STRUCT_ID&f=json",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700702.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
+      "https://www.superiorpluspropane.com/location/sunderland-ma/"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.01
+  },
+  {
     "id": "na312-070",
     "index": 17402,
     "anchor": [
