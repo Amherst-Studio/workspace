@@ -68,24 +68,57 @@ def build(b, lod, m, pieces):
         if i in (8,12,21,24,27,3):
             for z in (3.72,6.65,9.58): light(L*.5,.56,z,z+1.45)
         if i in (1,10,22):
-            sill = {1:1.24,10:-.52,22:.085}[i]
+            sill = {1:1.22,10:-.31,22:.12}[i]
             center = 4.25 if i==22 else L/2
             light(center,2.04,sill,sill+2.14,True)
-            box(center-1.38,center+1.38,-1.34,.02,base,sill,'concrete',CAST)
+            depth = .94 if i==10 else 1.34
+            box(center-1.38,center+1.38,-depth,.02,base,sill,'concrete',CAST)
             box(0,L,-1.51,.02,sill+2.42,sill+2.65,'concrete',CAST)
             if i!=1:
-                for j in (-1.22,1.22):
-                    box(center+j-.08,center+j+.08,-1.24,-1.08,base+.02,sill+2.43,'concrete',CAST)
+                for j in ((1.22,) if i==22 else (-1.22,1.22)):
+                    box(center+j-.08,center+j+.08,-.85,-.69,base+.02,sill+2.43,'concrete',CAST)
+
+            def bar(a,b,r=.033):
+                f.tube(a,b,r,n=4 if lod else 9,caps=not lod,slot='metal',color='#d7d8d3')
+
+            def guard(x1,y1,x2,y2):
+                for x0,y0 in ((x1,y1),(x2,y2)):
+                    bar((x0,y0,sill-.045),(x0,y0,sill+.95))
+                for h0 in (.48,.95):
+                    bar((x1,y1,sill+h0),(x2,y2,sill+h0))
+                if not lod:
+                    for k in range(1,10):
+                        a = x1+(x2-x1)*k/10
+                        c = y1+(y2-y1)*k/10
+                        bar((a,c,sill-.01),(a,c,sill+.95),.015)
+
+            if i==10:
+                # Shift the flight toward the low end, off the uphill bank.
+                for j in range(2):
+                    box(center-.69,center+1.20,-1.25-.31*j,-.94-.31*j,
+                        base,sill-.13*(j+1),'concrete',CAST,skip='bd')
+                for off in (-.64,1.15):
+                    a = center+off
+                    bar((a,-.90,sill+.94),(a,-1.50,sill+.69))
+                    for y0,z0 in ((-.90,sill),(-1.50,sill-.26)):
+                        bar((a,y0,z0-.04),(a,y0,z0+.95))
+                guard(center+1.32,-.1,center+1.32,-.9)
+                guard(center-1.32,-.89,center-.72,-.89)
             if i==22:
-                # Descent west alongside landing, level exit to the east.
-                for j in range(7):
+                # Six risers to west grade. Guard the drop, leave east end open.
+                for j in range(6):
                     r = center-1.38-j*.32
-                    box(r-.32,r,-1.34,0,base,sill-.16*(j+1),'concrete',CAST,skip='rd')
-                for y0 in (-1.29,-.08):
-                    f.tube((.63,y0,-.10),(2.88,y0,1.01),.035,slot='metal',color='#dadbd6')
-                    for j in (0,3,6):
+                    box(r-.32,r,-1.34,0,base,sill-.155*(j+1),'concrete',CAST,skip='rd')
+                for y0 in (-1.28,-.08):
+                    bar((1.11,y0,.14),(2.71,y0,.915))
+                    bar((2.71,y0,.915),(2.94,y0,1.07))
+                    for j in (0,3,5):
                         x0 = 2.71-j*.32
-                        f.tube((x0,y0,sill-.17*(j+1)),(x0,y0,.93-j*.16),.034,slot='metal',color='#dadbd6')
+                        z0 = sill-.155*(j+1)
+                        bar((x0,y0,z0-.025),(x0,y0,z0+.95))
+                    if y0>-.1:
+                        bar((2.94,y0,sill-.02),(2.94,y0,1.07))
+                guard(2.94,-1.28,5.54,-1.28)
             if not lod:
                 for j in (-.78,.78):
                     f.tube((center+j,-.67,sill+2.37),(center+j,-.67,sill+2.43),.105,slot='paint',color='#f5f1e6')
