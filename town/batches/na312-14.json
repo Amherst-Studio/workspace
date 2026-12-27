@@ -469,5 +469,74 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.06
+  },
+  {
+    "id": "na312-099",
+    "index": 17517,
+    "anchor": [
+      -4102.5,
+      -6895.1
+    ],
+    "record": {
+      "id": "na312-099",
+      "town": "sunderland",
+      "origin": [
+        -4102.47182,
+        -6895.10586
+      ],
+      "ring": [
+        [
+          16.99171,
+          -7.61021
+        ],
+        [
+          -8.63771,
+          16.48023
+        ],
+        [
+          -16.99171,
+          7.61019
+        ],
+        [
+          8.63751,
+          -16.48023
+        ]
+      ],
+      "holes": [],
+      "area": 428.59,
+      "height": 7.94,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4102.5,
+          -6895.1
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "A single 8.01 m crest descends in plan toward the southeast. Tree returns along the northeast edge explain the largest residuals. The class 6 roof remains continuous.",
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.07
   }
 ]
