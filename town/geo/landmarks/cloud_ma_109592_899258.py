@@ -35,7 +35,7 @@ def build(b, lod, m, pieces):
                 siding(l, r, foot, z, colour)
                 foot = z+h
                 if lod:
-                    wall.poly([(l, .02, z), (r, .02, z), (r, .02, foot), (l, .02, foot)],
+                    wall.poly([(l, 0, z), (r, 0, z), (r, 0, foot), (l, 0, foot)],
                               'wood' if entry else 'glass', '#8c5341' if entry else '#728182')
                     continue
                 wall.box(l, r, .142, .18, z, foot, 'wood' if entry else 'glass',
@@ -84,8 +84,16 @@ def build(b, lod, m, pieces):
             (1.7, 14.14, -6.19, 4.36, -1.28, 8.94, 5.92),
             (-7.2, 1.7, -3.55, 4.33, -.09, 4.94, 2.82),
             (-16.19, -7.2, -3.58, 4.35, .02, 5.32, 3.05)]:
-        a.extrude([(south+.14, plate-.28), (north-.13, plate-.28), (centre, peak-.06)],
-                  x+.015, end-.015, 'clapboard', board)
+        # Follow both undersides into the roof thickness. The southern
+        # overhang is much deeper on the principal block than on the ell.
+        l = -5.43 if x == 1.7 else -3.115
+        r = 4.23
+        bottom = (2.73 if x < -8 else 2.74) if x < 0 else plate-.28
+        a.extrude([(l, bottom), (r, bottom),
+                   (r, plate+(north-r)*(peak-plate)/(north-centre)-.06),
+                   (centre, peak-.06),
+                   (l, plate+(l-south)*(peak-plate)/(centre-south)-.06)],
+                  x+.005, end-.005, 'clapboard', board)
         for v, e in [(south, plate), (north, plate)]:
             a.extrude([(v, e-.11), (centre, peak-.11), (centre, peak), (v, e)],
                       x-.16, end+.16, 'roof_seam', roof)
@@ -93,7 +101,6 @@ def build(b, lod, m, pieces):
                 for q in range(int((end-x)/.46)):
                     u = x+.18+.46*q
                     a.tube((u, v, e), (u, centre, peak), .019, n=5, slot='metal', color='#884832')
-    a.box(-16.15, -7.24, -3.11, 4.23, 2.75, 2.99, 'wood', board)
     a.box(14.12, 14.22, -1.72, -.91, 6.36, 7.59, 'wood', casing)
     a.box(14.21, 14.24, -1.64, -.99, 6.46, 7.51, 'glass', '#333739')
     if not lod:
@@ -107,11 +114,11 @@ def build(b, lod, m, pieces):
         a.box(x-w-.06, x+w+.06, y-w-.06, y+w+.06, top-.21, top-.08, 'brick', '#764537')
         a.box(x-w-.09, x+w+.09, y-w-.09, y+w+.09, top+.09, top+.15, 'metal', iron)
         a.box(x-w+.06, x+w-.06, y-w+.06, y+w-.06, top-.01, top+.12, 'metal', iron)
-    for x, y, t, n in [(14.14, 1.83, pi/2, 3), (7.9, -5.42, 0, 4),
+    for x, y, t, n in [(14.14, 1.83, pi/2, 2), (7.9, -5.42, 0, 4),
                        (-9.69, -3.1, 0, 3), (-16.19, -.18, -pi/2, 2)]:
         stair = Mesh()
         for j in range(n):
             stair.box(-.86, .86, -.55-.31*j, -.24-.31*j if j else .05,
-                      -.42, .3-j*(.13 if n == 2 else .145), 'stone', stone)
+                      -.42, .3-j*(.155 if x > 14 else .13 if n == 2 else .145), 'stone', stone)
         a.add(stair, (x, y, 0), t)
     m.add(a, yaw=.0649)
