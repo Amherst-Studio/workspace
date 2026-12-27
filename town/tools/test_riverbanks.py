@@ -26,7 +26,36 @@ def existing(root):
     return pages
 
 
-def check(root,bank):
+def verify_surface(coasts,triangles):
+    # Compare independently decoded mesh coverage against the runtime
+    # barycentric query, including both halves of every shore square.
+    mesh = sh.union_all(triangles)
+    sh.prepare(mesh)
+    empty = np.full((48,48),-127,dtype='i1')
+    samples = 0
+    for x,z in coasts:
+        a = np.block([[coasts.get((x+i,z+j),empty) for i in (0,1)] for j in (0,1)])[:49,:49].astype(float)
+        j,i = np.nonzero((np.minimum.reduce([a[:-1,:-1],a[:-1,1:],a[1:,:-1],a[1:,1:]])<0)&
+                         (np.maximum.reduce([a[:-1,:-1],a[:-1,1:],a[1:,:-1],a[1:,1:]])>0))
+        if not len(i):
+            continue
+        for u,v in [(.25,.25),(.75,.75),(.25,.75),(.75,.25),(.5,.5)]:
+            e,b = a[j,i+1],a[j+1,i]
+            d = (a[j,i]*(1-u-v)+e*u+b*v if u+v<=1 else
+                 a[j+1,i+1]*(u+v-1)+e*(1-v)+b*(1-u))
+            wet = sh.contains_xy(mesh,144*x+3*(i+u),144*z+3*(j+v))
+            # Omit samples exactly on the contour, where rasterization and
+            # float32 vertex rounding can choose either adjacent triangle.
+            assert not ((d!=0)&(wet!=(d>0))).any(),(x,z,u,v)
+            samples += np.count_nonzero(d)
+    assert samples>50000
+    assert coasts[-65,38][0,47]==-120  # park island at (-9219,5472)
+    print('Off-grid shoreline samples',samples)
+    return mesh
+
+
+def check(root,bank,dem=None):
+    heights = np.load(dem,mmap_mode="r") if dem else None
     base,grade = lattice(root)
     fixed = bridges(root,base,grade)
     for x,z,mm in json.loads((root/'rural.json').read_text())['adjustments']:
@@ -35,10 +64,12 @@ def check(root,bank):
     del grade
     new = old.copy()
     legacy = existing(root)
-    pages = set()
+    pages = {}
+    patches = []
     area = 0
     world = json.loads((ROOT/'src/map.json').read_text())
     channel = outline(world)
+    sh.prepare(channel)
     with gzip.open(bank) as f:
         magic,level,slope,n,m = struct.unpack('<4sffii',f.read(20))
         assert magic==b'RIV1' and -65<level<-62 and -.00012<slope<0
@@ -46,10 +77,17 @@ def check(root,bank):
         for _ in range(n):
             x,z = struct.unpack('<hh',f.read(4))
             assert -72<=x<146 and -59<=z<91 and (x,z) not in pages
-            pages.add((x,z))
             shore = np.frombuffer(f.read(2304),'i1').reshape(48,48)
             delta = np.frombuffer(f.read(4608),'<i2').reshape(48,48)
-            assert delta.min()>=-2200 and delta.max()<=750
+            pages[x,z] = shore
+            assert delta.min()>=-4400 and delta.max()<=750
+            v,u = np.nonzero(delta< -2200)
+            if len(u):
+                px,pz = x*144+3*u,z*144+3*v
+                assert sh.contains_xy(channel,px,pz).all()
+                if heights is not None:
+                    measured = heights[(pz-NORTH)//6,(px-WEST)//6]
+                    assert (abs(measured-(level+95+slope*pz))<.5).all()
             if (x,z) in legacy:
                 assert legacy[x,z] is not None
                 protected = legacy[x,z]>-127
@@ -70,9 +108,12 @@ def check(root,bank):
             winding = a[:,0]*b[:,1]-a[:,1]*b[:,0]
             assert (winding>0).all()
             area += winding.sum()/2
-            assert sh.contains_xy(channel,*tris.mean(axis=1).T).all()
+            patches.append(sh.coverage_union_all(sh.polygons(tris)))
         assert f.read(1)==b''
-    assert abs(area-channel.area)<channel.area*.0001
+    mesh = verify_surface(pages,patches)
+    assert abs(area-mesh.area)<1
+    assert channel.area*.94<area<channel.area
+    assert mesh.difference(channel.buffer(3)).area<1
     assert np.array_equal(old[fixed],new[fixed])
     j,i = np.nonzero(old!=new)
     assert len(j)>0 and j.min()>0 and i.min()>0 and j.max()<len(old)-1 and i.max()<old.shape[1]-1
@@ -100,4 +141,5 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root',type=Path)
     parser.add_argument('bank',type=Path)
+    parser.add_argument('--dem',type=Path)
     check(**vars(parser.parse_args()))

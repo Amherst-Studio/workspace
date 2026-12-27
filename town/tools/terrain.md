@@ -62,10 +62,10 @@ Run from the workspace root after the terrain comparison above. The game directo
 
 ```sh
 python3 town/tools/riverbanks.py "$stream" "$work/dem.npy" "$work/riverbanks.bin"
-python3 town/tools/test_riverbanks.py "$stream" "$work/riverbanks.bin"
+python3 town/tools/test_riverbanks.py "$stream" "$work/riverbanks.bin" --dem "$work/dem.npy"
 ```
 
-The compressed RIV1 file carries the river level and slope, signed coast distances in decimetres, bed adjustments in millimetres and surface triangles. Only the river bake can deepen open water by up to 2.2 m. Upward changes are capped at 75 cm. It leaves road triangles and bridge anchors in place. The checker reads every page and triangle, checks the original estuary mask, and compares every changed edge with the preceding terrain. Counts for the river test include the baked river relief and precede the remaining authored sites.
+The compressed RIV1 file carries the river level and slope, signed coast distances in decimetres, bed adjustments in millimetres and surface triangles. The water mesh follows the zero contour of the same triangles used for shore contact. Mapped island and farm interiors above river stage override the old blue mask. The normal cut limit is 2.2 m. In the upstream reaches the original survey often places water about 2 m above the MassGIS surface. Where the independent sample is within 50 cm of the fitted stage and inside the mapped channel, the bake can cut up to 4.4 m to accommodate that difference and the underwater bed. Upward changes are capped at 75 cm. It leaves road triangles and bridge anchors in place. The checker reads every page and triangle, tests shoreline coverage between grid points, checks the original estuary mask, and compares every changed edge with the preceding terrain. Counts for the river test include the baked river relief and precede the remaining authored sites.
 
 For game QA use a graphics-enabled test player with `-detail -shotTour` and `AMHERST_SHOTS` set to a CSV from `test_crossings.py`. Divide the list into geographically adjacent batches to bound streaming memory. The crossing mode records both walking directions without screenshots. The coast mode starts the car at 9 m/s along a supplied eye-to-aim segment. Keep coast endpoints within the mapped road and allow for the full length of the car. Check log coverage, forward progress, lateral drift, height steps, resets, obstacles, impact counts and speed losses. The survey completion message only confirms that every row ran.
 
