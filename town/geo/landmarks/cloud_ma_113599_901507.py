@@ -1,6 +1,6 @@
 """Wendy's, Hadley. Edge 6 and the glazed east corner from the local photo.
 Measured sloping membrane, east blade and kitchen equipment. Drive-through
-openings and north entry treatment inferred. See out/research/ma-113599_901507.md.
+openings and north return door checked against the walk view. See out/research/ma-113599_901507.md.
 """
 import math
 from mesh import Mesh
@@ -11,7 +11,7 @@ IDS = ['ma-113599_901507']
 
 
 def build(b, lod, m, pieces):
-    brick, charcoal, white = '#ca7213', '#110d08', '#dadbd8'
+    brick, charcoal, white = '#ca7213', '#080501', '#dadbd8'
     glass, steel, silver = '#242f30', '#36383b', '#acaeaa'
     ring = b['ring']
     # White roof drains to the drive. The west service enclosure is lower.
@@ -51,22 +51,26 @@ def build(b, lod, m, pieces):
             length=7.04
         openings=[]
         if i==6:
-            openings=[(.48,1.8,.42,2.81,False),(2.49,5.73,-.179,2.81,True)]
+            openings=[(.48,1.8,.42,2.81,False),(2.49,5.73,-.162,2.81,True)]
         if i==7:
             openings=[(.58,9.67,.27,4.46,False)]
         if i==8:
             openings=[(1.12,2.83,.79,2.98,False),(3.33,5.11,.79,2.98,False),
-                      (8.35,9.76,.042,2.82,True)]
+                      (5.58,7.31,.79,2.98,False)]
+        if i==11:
+            openings=[(.28,2.08,.025,2.88,True)]
+        if i==12:
+            openings=[(.89,2.33,.85,2.82,False)]
         if i==4:
             openings=[(3.5,5.03,1.01,2.42,False),(11.8,14.3,1,2.42,False)]
         if i==0:
             openings=[(2.1,3.58,.84,2.77,False)]
         for left,right,sill,head,door in openings:
             box(start,left,0,.32,-.47,top-.09,'brick',brick)
-            box(left,right,0,.32,-.47,sill,'brick',brick)
+            box(left,right,0,.32,-.47,sill-.045 if door else sill,'brick',brick)
             box(left,right,0,.32,head,top-.09,'brick',brick)
             start=right
-            box(left+.01,right-.01,.155,.21,sill+.009,head-.01,'glass',glass)
+            box(left+.01,right-.01,.165,.21,sill+.009,head-.01,'glass',glass)
             count = 8 if i==7 else (4 if i==6 and door else 2)
             for k in range(count+1):
                 x=left+.045+(right-left-.09)*k/count
@@ -75,8 +79,21 @@ def build(b, lod, m, pieces):
                 box(left+.013,right-.013,.04,.16,z+.007,z+.075,'paint',charcoal)
             if door:
                 mid=(left+right)/2
-                wall.extrude([(-.65,-.43),(0,-.43),(0,sill+.006),(-.65,sill-.024)],
-                             left,right,'concrete','#b4ab9b')
+                # Approaches slope across each opening and back to the door.
+                # Interpolate toe and track independently, in local wall coordinates.
+                if i==6:
+                    toe=(-.174,-.205)
+                    track=(-.166,-.195)
+                else:
+                    toe=(-.020,.007)
+                    track=(-.005,.023)
+                A,B=(left+.01,-.65,toe[0]),(right-.01,-.65,toe[1])
+                C,D=(right-.01,.155,track[1]),(left+.01,.155,track[0])
+                for face in [(A,B,C),(A,C,D),(A,(left+.01,-.65,-.37),(right-.01,-.65,-.37),B),
+                             (A,D,(left+.01,.155,-.37),(left+.01,-.65,-.37)),
+                             (B,(right-.01,-.65,-.37),(right-.01,.155,-.37),C)]:
+                    wall.poly(face,'concrete','#b4ab9b')
+                wall.poly([D,C,(right-.01,.155,sill+.02),(left+.01,.155,sill+.02)],'metal',steel)
                 if not lod:
                     for x in [mid-.11,mid+.11]:
                         box(x-.021,x+.021,-.065,.16,sill+.8,sill+1.34,'metal',silver)
@@ -97,9 +114,16 @@ def build(b, lod, m, pieces):
             if not lod:
                 for j in range(10 if i==6 else 4):
                     z=(2.9 if i==6 else 3.84)+j*.155
-                    box(.05,length-.05,-.17,-.1,z,z+.044,'paint','#0d0b09')
-            sign(wall,"Wendy's",3.26 if i==6 else 6.36,-.21,3.43 if i==6 else 3.93,
-                 .71 if i==6 else .65,color=white,lod=lod)
+                    box(.05,length-.05,-.225,-.1,z,z+.08,'paint','#060401')
+            text=Mesh()
+            h=.72 if i==6 else .65
+            width=sign(text,"Wendy's",0,0,0,h,depth=.155,color=white,lod=lod)
+            text.v=[(x+.21*z,y,z) for x,y,z in text.v]
+            cx=2.94 if i==6 else 6.06
+            cz=3.43 if i==6 else 3.93
+            wall.add(text,(cx,-.23,cz))
+            wall.tube((cx+width/2+.52,-.23,cz+.31),(cx+width/2+.52,-.39,cz+.31),
+                      .323,n=16,color='#bf2732')
         if i==6 and not lod:
             # Short guard beside the recessed entrance, clear of both leaves.
             for j in range(15):
@@ -126,14 +150,23 @@ def build(b, lod, m, pieces):
                 for x in [1.25,2.52]:
                     box(x,x+.017,-.237,-.226,2.81,3.38,'paint','#999a96')
         if i==8:
-            box(1,8.24,-.19,.06,3.04,4.83,'metal_panel',charcoal)
-            box(5.47,8.27,-.21,.09,.31,3.04,'metal_panel',white)
+            box(1,10.54,-.19,.06,3.04,4.83,'metal_panel',charcoal)
+            box(7.61,10.55,-.21,.09,.31,3.04,'metal_panel',white)
             if not lod:
                 for j in range(7):
                     z=3.62+j*.149
-                    box(1.02,8.21,-.25,-.18,z,z+.067,'metal',steel)
+                    box(1.02,10.53,-.25,-.18,z,z+.067,'metal',steel)
                 for z in [1.21,2.11]:
-                    box(5.49,8.25,-.219,-.205,z,z+.02,'paint',silver)
+                    box(7.63,10.54,-.219,-.205,z,z+.02,'paint',silver)
+            sign(wall,'QUALITY IS OUR RECIPE.',5.8,-.2,3.14,.297,color=silver,lod=lod)
+        if i in (9,10):
+            box(.22 if i==9 else 0,length,-.15,.012,.32,3.03,'metal_panel',white)
+        if i in (9,10,11):
+            box(.24 if i==9 else 0,length,-.18,.025,3.04,4.79,'metal_panel',charcoal)
+            if not lod:
+                for j in range(7):
+                    z=3.62+j*.149
+                    box(.28 if i==9 else .012,length-.012,-.238,-.167,z,z+.067,'metal',steel)
         if not lod and i in [0,3,4,6,8]:
             for x in ([1.24,7.59,16.4] if i==4 else [.28]):
                 box(x,x+.24,-.14,.015,2.78,3.07,'metal',steel)
