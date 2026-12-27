@@ -189,14 +189,14 @@ def build(b, lod, m, pieces):
         box(x - 0.35, x + 0.35, -7.08, -7.04, 7.98, 8.04, "wood", TRIM)
     box(-0.11, 0.74, -8.98, -8.69, 0.36, 2.55, "wood", TRIM)
     box(0.02, 0.61, -9, -8.93, 1.21, 2.36, "glass", PANE)
-    for j in range(3):
+    for j, tread in enumerate((-0.076, 0.070, 0.215, 0.360)):
         box(
             -0.49 + j * 0.025,
             1.12 - j * 0.025,
             -10.15 + j * 0.34,
             -8.79 - j * 0.01,
             -0.47 + j * 0.13,
-            0.026 + j * 0.167,
+            tread,
             "stone",
             "#9c9b91",
         )
@@ -238,10 +238,17 @@ def build(b, lod, m, pieces):
             (4.59, -9.04, -0.4), (4.59, -9.04, 6.06), 0.055, slot="metal", color=TRIM
         )
     # Raking verge under the exposed south plane and doubled porch trim.
+    # Follow the underside of the shed through both returns and the rear wall.
+    end = 8.42 - 1.60 * 1.93 / 1.88
+    for x, base, sign in [(-4.50, 6.72, -1), (4.60, 6.42, 1)]:
+        h.poly(
+            [(x, 5.58, base), (x, 7.18, base), (x, 7.18, end), (x, 5.58, 8.42)][::sign],
+            "clapboard",
+            BOARD,
+        )
     h.poly(
-        [(-4.48, 7.12, 6.68), (-4.48, 5.68, 6.68), (-4.48, 5.68, 8.38)][::-1],
-        "clapboard",
-        BOARD,
+        [(4.60, 7.18, 6.49), (0.8, 7.18, 6.49), (0.8, 7.18, end), (4.60, 7.18, end)],
+        "clapboard", BOARD,
     )
     h.poly(
         [
@@ -286,9 +293,6 @@ def build(b, lod, m, pieces):
     bay.box(-0.443, 0.443, -0.048, 0.48, -0.41, 6.43, "clapboard", BOARD)
     bay.box(-0.48, 0.48, -0.14, 0.49, 6.38, 6.53, "wood", TRIM)
     h.add(bay, (-3.93, -6.925, 0), -0.7854)
-    h.poly(
-        [(4.58, 5.58, 6.42), (4.58, 7.2, 6.42), (4.58, 5.58, 8.54)], "clapboard", BOARD
-    )
     h.poly(
         [
             (4.58, 1.56, 6.41),
