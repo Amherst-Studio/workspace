@@ -16,7 +16,7 @@ def build(b, lod, m, pieces):
 
     # Main cross-section in east / height, extruded toward the north.
     g = Mesh()
-    g.extrude([(3.36, 5.26), (13.45, 5.26), (13.45, 5.32),
+    g.extrude([(3.36, 5.26), (13.45, 5.236), (13.45, 5.295),
                (7.98, 9.39), (3.36, 5.94)], -5.73, 6.26, 'clapboard', wheat)
     for v, h in [(13.77, 5.14), (3.02, 5.75)]:
         g.extrude([(v,h-.135), (7.98,9.31), (7.98,9.45), (v,h)],
@@ -40,7 +40,7 @@ def build(b, lod, m, pieces):
             bottom = .55
             for j in range(2 if upper else 1):
                 door = c == entry and j == 0
-                z, h = (.76, 2.13) if door else (1.24+2.81*j, 1.14 if j else 1.39)
+                z, h = (.76, 2.13) if door else (1.24+2.81*j, (.946 if yaw == -pi/2 else 1.14) if j else 1.39)
                 boards(l, r, bottom, z)
                 bottom = z+h
                 if lod:
@@ -68,10 +68,13 @@ def build(b, lod, m, pieces):
                         w.box(t-.012, t+.012, .066, .144, z+.01, bottom-.024, 'wood', ivory)
             boards(l, r, bottom, plate)
         boards(last, width, .55, plate)
-        w.box(.004, width-.004, -.11, .13, plate-.13, plate+.009, 'wood', ivory)
+        if yaw == -pi/2:
+            w.box(.004, width-.004, -.11, .13, 5.083, 5.143, 'wood', ivory)
+        else:
+            w.box(.004, width-.004, -.11, .13, plate-.13, plate+.009, 'wood', ivory)
         a.add(w, (x, y, 0), yaw)
 
-    row(-13.46, 6.27, -pi/2, 12.01, 5.36, [1.65, 3.42, 6.3, 9.03, 10.68], 6.3)
+    row(-13.46, 6.27, -pi/2, 12.01, 5.255, [1.65, 3.42, 6.3, 9.03, 10.68], 6.3)
     row(-13.46, -5.74, 0, 10.11, 5.35, [1.69, 3.91, 7.55])
     row(-3.35, 6.27, pi, 10.11, 5.35, [2.3, 5.81, 8.13])
     row(-3.35, -5.74, pi/2, 12.01, 5.99, [10.84])
@@ -113,16 +116,20 @@ def build(b, lod, m, pieces):
         if not lod:
             for z in (.73,3.47):
                 a.box(-15.72, -15.39, y-.16, y+.16, z, z+.24, 'wood', ivory)
-    for j in range(5):
-        a.box(-16.01-.31*j, -15.7-.31*j, -1.06, 1, -.5, .585-.16*j, 'stone', '#928775')
+    run = 1.55/6
+    for j in range(6):
+        a.box(-15.7-run*(j+1), -15.7-run*j, -1.06, 1, -.63, .575-.165*j, 'stone', '#928775')
     for s in (-1,1):
         y = -.03+s*.973
-        a.tube((-15.56,y,1.66), (-17.17,y,.81), .053, n=6, slot='wood', color=ivory)
-        a.box(-17.22,-17.1,y-.06,y+.06,-.41,.92,'wood',ivory)
+        def rail(x):
+            return 1.56+(x+15.7)*.165/run
+        a.tube((-15.56,y,rail(-15.56)), (-17.17,y,rail(-17.17)), .053,
+               n=6, slot='wood', color=ivory)
+        a.box(-17.22,-17.1,y-.06,y+.06,-.59,.748,'wood',ivory)
         if not lod:
-            for j in range(10):
-                x = -15.76-j*.143
-                a.box(x-.022, x+.022, y-.022, y+.022, .55-.16*(j//2), 1.57-.075*j, 'wood', ivory)
+            for j in range(11):
+                x = -15.7-(j+.5)*run/2
+                a.box(x-.022, x+.022, y-.022, y+.022, .565-.165*(j//2), rail(x), 'wood', ivory)
     for s in (-1, 1):
         y = -.03+s*2.1
         a.box(-15.56, -13.4, y-.057, y+.057, 1.48, 1.56, 'wood', ivory)
