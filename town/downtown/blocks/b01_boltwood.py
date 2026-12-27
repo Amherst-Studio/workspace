@@ -8,13 +8,15 @@ def build(P):
     P.row(H + .75, 1526.2, H + .75, 1510.9, special={0: 'accessible', 1: 'aisle', 2: 'accessible'}, lot='walk', wear=.25, park=.85, stops={0, 2}); [p('sign_access', H + .45, y, 90) for y in (1524.6, 1519.6)]
     P.row(H, 1504.6, H, 1467.2, special={3: 'none', 9: 'ev', 10: 'ev'}, lot='walk', wear=.4, park=.8, stops=False); P.hatch([(H, 1496.8), (H + 5.2, 1496.8), (H + 5.2, 1494.2), (H, 1494.2)], 'paint_yellow', .8)
     p('ev_charger', H - .6, 1479.9, 90, front=True); p('pay_station', H - .32, 1495.5, 270); p('sign_lot', H - .55, 1506.3, 90, tight=0); p('snow_stake', H - .3, 1510.6, 0); p('snow_stake', H - .3, 1504.9, 0)
-    P.curbside(-329.1, 1520.6, -329.1, 1509.2, 2, park=.5, wear=.35); P.curbside(-329.1, 1499.6, -329.1, 1473, 4, park=.75, wear=.35)
+    P.curbside(-329.1, 1520.6, -329.1, 1509.2, 2, park=.5, wear=.35)
     # --- garage deck
     P.area('Boltwood garage deck', 'parking')
     P.row(-325.2, 1499.4, -325.2, 1473.2, l=5.1, special={0: 'accessible', 1: 'aisle', 9: 'none'}, lot='deck', wear=.35, park=.8); P.hatch([(-325.1, 1476), (-320, 1476), (-320, 1473.3), (-325.1, 1473.3)])
     p('sign_access', -326.0, 1498.1, 90); P.symbol('arrow', -317.2, 1492, 0, 1.1); P.symbol('arrow', -315.4, 1484, 180, 1.1); P.words('ONLY', -317.2, 1487.6, 0, .55)
     p('lamp_lot', -326.4, 1488.9, 90); p('lamp_lot', -326.4, 1475.4, 90); p('young_tree', -326.5, 1482.5, 40, scale=.85, tree=True); P.line('rail_timber', -314.0, 1473.4, -314.0, 1492.9)
-    P.curbside(-312.2, 1473.6, -312.2, 1493.2, 3, w=2.1, park=.9, wear=.45); p('gate_arm', -314.0, 1496.6, 0, clear=False); p('sign_stop', -326.4, 1501.0, 270) or None; P.symbol('stop_bar', -328.2, 1504.2, 270, 3.0); P.symbol('arrow', -322.5, 1504.4, 270, 1.0); P.symbol('arrow', -314.5, 1501.6, 90, 1.0)
+    # Keep the ramp clear. The paired row faces east toward the deck row.
+    P.row(-327.3, 1483.0, -327.3, 1501.2, 7, l=5.1, stops=False, lot='deck', park=.9, wear=.45)
+    p('sign_stop', -326.4, 1501.0, 270) or None; P.symbol('stop_bar', -328.2, 1504.2, 270, 3.0); P.symbol('arrow', -322.5, 1504.4, 270, 1.0); P.symbol('arrow', -314.5, 1501.6, 90, 1.0)
     p('sign_lot', -325.4, 1509.4, 0); p('pay_station', -321.4, 1509.9, 0); p('game/litter_bin', -319.8, 1510.0, 0); p('bollard_pipe', -318.0, 1507.9, 0); p('bollard_pipe', -318.0, 1510.3, 0)
     # --- the little square below the garage stair
     P.area('Garage stair square', 'plaza'); p('kiosk', -318.9, 1518.6, 8); p('game/bench', -321.4, 1514.6, 98); p('game/bench', -321.6, 1518.0, 94); p('game/bike_rack', -317.6, 1510.6 + 3.2, 90); p('bicycle', -318.5, 1513.8, 94, accent='#b23a2f', tight=0)
