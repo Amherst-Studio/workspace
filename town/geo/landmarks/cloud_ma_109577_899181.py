@@ -75,9 +75,26 @@ def build(b, lod, m, pieces):
     run(-12.53, 2.42, pi, 3.83, 3.51, [1.87], None, False, False)
     run(-16.36, 2.42, -pi/2, 6.93, 3.51, [1.9, 5.2], 5.2, False, False)
     a.box(-16.35, -.35, -4.49, -4.27, -.47, 3.4, 'clapboard', white)
-    for x in (-14.49, -10.55, -4.85):
-        a.box(x-1.57, x+1.57, -4.525, -4.485, -.035, 2.79, 'wood', '#c7c7bf')
-        a.box(x-1.58, x+1.58, -4.83, -4.47, -.31, -.034, 'concrete', '#9a9c92')
+    # Measured approach samples at the outer edge, in increasing local east.
+    for x, sill, samples in [
+            (-14.49, .039, [.015, .012, .006, 0, -.007]),
+            (-10.55, .011, [-.013, -.020, -.026, -.032, -.032]),
+            (-4.85, -.007, [-.031, -.031, -.031, -.030, -.030])]:
+        a.box(x-1.57, x+1.57, -4.525, -4.485, sill, 2.79, 'wood', '#c7c7bf')
+        apron = Mesh()
+        for j in range(4):
+            l = x-1.56+j*.78
+            r = l+.78
+            p, q = (l,-4.83,samples[j]+.006), (r,-4.83,samples[j+1]+.006)
+            t, u = (r,-4.55,sill), (l,-4.55,sill)
+            for face in ([p,q,t], [p,t,u], [(l,-4.83,-.24),(r,-4.83,-.24),q,p]):
+                apron.poly(face, 'concrete', '#a6a59c')
+            if j == 0:
+                apron.poly([(l,-4.55,-.24),(l,-4.83,-.24),p,u], 'concrete', '#96968d')
+            if j == 3:
+                apron.poly([(r,-4.83,-.24),(r,-4.55,-.24),t,q], 'concrete', '#96968d')
+        apron.box(x-1.56, x+1.56, -4.55, -4.46, -.27, sill, 'concrete', '#a6a59c', skip='f')
+        a.add(apron)
         if not lod:
             for v in (-1.61, 1.61):
                 a.box(x+v-.08, x+v+.08, -4.62, -4.47, -.13, 2.94, 'wood', trim)
@@ -122,7 +139,28 @@ def build(b, lod, m, pieces):
     for x, y in [(-1.08, .57), (-1.08, -.26), (.57, -.26)]:
         a.tube((15.47, x, 6.54), (15.47, y, 7.21 if y < 0 else 6.54), .039, n=5, slot='wood', color=dark)
     a.tube((15.47, -.26, 6.55), (15.47, -.26, 7.19), .025, n=5, slot='wood', color=dark)
-    a.tube((10.13, -4.54, 5.32), (10.13, -4.48, 5.32), .51, n=20, slot='glass', color=panes)
+    # Raise the light into the central gable, proud of the cornice return.
+    from math import cos, sin
+    a.box(9.58, 10.68, -4.767, -4.49, 5.28, 5.86, 'glass', panes)
+    for side in (-1, 1):
+        u = 10.13+.55*side
+        a.box(u-.047, u+.047, -4.817, -4.48, 5.24, 5.89, 'wood', trim)
+    n = 8 if lod else 16
+    for j in range(n):
+        def arc(k, radius, y):
+            t = pi*k/n
+            return (10.13+radius*cos(t), y, 5.86+radius*sin(t))
+        a.poly([(10.13,-4.767,5.86), arc(j,.55,-4.767), arc(j+1,.55,-4.767)], 'glass', panes)
+        a.poly([arc(j,.51,-4.815), arc(j,.6,-4.815), arc(j+1,.6,-4.815),
+                arc(j+1,.51,-4.815)], 'wood', trim)
+        a.poly([arc(j,.6,-4.815), arc(j,.6,-4.54), arc(j+1,.6,-4.54),
+                arc(j+1,.6,-4.815)], 'wood', trim)
+        a.poly([arc(j,.51,-4.815), arc(j+1,.51,-4.815), arc(j+1,.51,-4.76),
+                arc(j,.51,-4.76)], 'wood', trim)
+    a.box(9.55, 10.71, -4.83, -4.62, 5.81, 5.9, 'wood', trim)
+    if not lod:
+        for u in (9.97, 10.29):
+            a.box(u-.014,u+.014,-4.79,-4.75,5.3,5.82,'wood',trim)
     for x in (2.91, 10.13):
         a.box(x-1.26, x+1.26, -5.9, -4.47, -.42, .33, 'stone', '#918c80')
         for j in range(2):
