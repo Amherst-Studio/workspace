@@ -1,10 +1,10 @@
 """Town card identifies arched side entry, twin garage, porch and chimney. Unseen openings inferred."""
 NAME = 'Cape with paired red garage doors'
 IDS = ['toa-10457']
-WALL = '#bfac87'
-ROOF = '#62676b'
+WALL = '#c4b79a'
+ROOF = '#858988'
 SIDING = 'clapboard'
-from math import pi
+from math import pi, sin, cos
 from mesh import Mesh
 
 TRIM = '#eeeae0'
@@ -66,7 +66,7 @@ def build(b, lod, m, pieces):
                                  u-.032,u+.032,'paint',TRIM)
         house.add(roof, yaw=pi/2 if cross else 0)
 
-    # Garage gable with two flanking dormers and a lower link.
+    # Garage gable with a side dormer and a lower link.
     box(-15.03,-7.28,-4.88,3.59,-1.31,.08,'concrete',STONE)
     box(-15.03,-7.28,-4.88,3.59,.08,3.52,SIDING,WALL)
     gable(-4.88,3.59,3.48,14.62,3.33,7.89,True)
@@ -105,25 +105,34 @@ def build(b, lod, m, pieces):
     box(10.36,12.04,-2.3,4.57,-.91,3.47,SIDING,WALL)
     box(10.31,12.19,-2.45,4.72,3.44,3.73,'roof_asphalt',ROOF)
     # Each garage threshold descends independently along edge 11.
-    for x,z,slope in [(-13.15,-.41,-.48),(-9.91,-.32,-.35)]:
-        box(x-1.36,x+1.36,-4.951,-4.86,z,2.35,'wood','#95282a')
+    for x,z,toe in [(-13.15,-.39,(-.599,-.529,-.464)),
+                    (-9.91,-.28,(-.446,-.387,-.368))]:
+        box(x-1.36,x+1.36,-4.951,-4.86,z,2.35,'wood','#ce1219')
         for u in (x-1.43,x+1.43):
             box(u-.07,u+.07,-5.04,-4.85,-.69,2.49,'paint',TRIM)
         box(x-1.51,x+1.51,-5.06,-4.84,2.35,2.51,'paint',TRIM)
-        house.extrude([(-4.85,z),(-6.74,slope),(-6.74,-.79),(-4.85,-.79)],
-                      x-1.41,x+1.41,'concrete',STONE)
+        for j in (0,1):
+            u = x-1.41+j*1.41
+            a,c = (u,-6.74,toe[j]),(u+1.41,-6.74,toe[j+1])
+            d,e = (u+1.41,-4.85,z),(u,-4.85,z)
+            for face in [(a,c,d),(a,d,e),((u,-6.74,-.85),(u+1.41,-6.74,-.85),c,a)]:
+                house.poly(face,'concrete',STONE)
+        for sign in (-1,1):
+            u=x+sign*1.41
+            side=[(u,-6.74,-.85),(u,-4.85,-.85),(u,-4.85,z),(u,-6.74,toe[sign+1])]
+            house.poly(side[::sign],'concrete',STONE)
         for i in range(4):
             u=x-1.18+i*.61
             box(u,u+.53,-4.98,-4.93,1.76,2.18,'glass',GLASS)
             if not lod:
                 for v in (.11,.66,1.21):
-                    box(u,u+.51,-4.97,-4.92,v,v+.46,'wood','#a03530')
+                    box(u,u+.51,-4.97,-4.92,v,v+.46,'wood','#d51721')
     window(-9.18,-4.88,4.09,1.55,1.67,2)
     for x in (-10.89,-7.51):
         window(x,-4.88,4.09,.54,.79)
-    door(-7.46,-4.88,.07,'#6f2f29')
-    box(-8.06,-6.83,-5.84,-4.81,-.54,.07,'stone',STONE)
-    box(-8.09,-6.8,-6.18,-5.83,-.52,-.1,'stone',STONE)
+    door(-7.46,-4.88,.01,'#6f2f29')
+    box(-8.06,-6.83,-5.84,-4.81,-.54,.01,'stone',STONE)
+    box(-8.09,-6.8,-6.18,-5.83,-.52,-.17,'stone',STONE)
     # Porch and paired columns below the stepped roof.
     box(-6.85,4.32,-7.08,-4.82,-.77,.19,'stone',STONE)
     house.extrude([(-7.35,3.46),(-3.79,4.37),(-3.79,4.55),(-7.35,3.64)],
@@ -133,8 +142,7 @@ def build(b, lod, m, pieces):
         box(x-.16,x+.16,-7.18,-6.86,-.78,3.38,'paint',TRIM)
         box(x-.28,x+.28,-7.29,-6.73,-.74,1.04,'stone','#ad9376')
     door(3.01,-4.87,.19,'#754239')
-    for j in range(2):
-        box(2.13,3.76,-7.43-j*.33,-7.07-j*.33,-.85-.01*j,.043-.147*j,'stone',STONE)
+    box(2.13,3.76,-7.49,-7.07,-.85,.04,'stone',STONE)
     for x in (-5.61,-2.04,-.19):
         window(x,-4.86,.96,1.19,1.81,2)
     window(-3.62,-3.94,4.82,1.94,1.16,2)
@@ -149,6 +157,15 @@ def build(b, lod, m, pieces):
     window(12.04,.38,1.13,2.1,1.44,2,pi/2)
     window(-15.03,-.47,1.62,1.39,.79,2,-pi/2)
     if not lod:
+        def arch(a):
+            return (-7.46+.54*cos(a),-5.03,2.16+.41*sin(a))
+        for j in range(12):
+            house.tube(arch(j*pi/12),arch((j+1)*pi/12),.054,n=6,slot='paint',color=TRIM)
+        for x in (-9.18,2.08):
+            z=5.39 if x<0 else 6.29
+            box(x-.75,x+.75,-4.987,-4.921,z,z+.045,'paint',TRIM)
+        for x in (-10.89,-7.51):
+            box(x-.021,x+.021,-4.988,-4.922,4.14,4.84,'paint',TRIM)
         for j in range(41):
             x=-6.54+.18*j
             box(x-.022,x+.022,-7.09,-7.03,.18,1.09,'paint','#8f3935')
