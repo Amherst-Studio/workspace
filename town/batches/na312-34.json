@@ -375,5 +375,97 @@
     "scanYear": 2024,
     "match": 0.99,
     "offsetM": -0.05
+  },
+  {
+    "id": "na312-271",
+    "index": 14705,
+    "anchor": [
+      -7773.5,
+      -7926.7
+    ],
+    "status": "modeled",
+    "reason": "Whately, MassGIS 108759_912910. Wide pale roof with dark southeast repair area and projecting transverse gable. West part of the apron falls below the cross ridge. Facades inferred.",
+    "record": {
+      "id": "na312-271",
+      "town": "whately",
+      "origin": [
+        -7773.1,
+        -7927.04
+      ],
+      "ring": [
+        [
+          -18.65,
+          -11.696
+        ],
+        [
+          -18.15,
+          -15.896
+        ],
+        [
+          -10.05,
+          -15.096
+        ],
+        [
+          -9.65,
+          -18.396
+        ],
+        [
+          3.55,
+          -17.096
+        ],
+        [
+          2.75,
+          -9.496
+        ],
+        [
+          28.15,
+          -6.896
+        ],
+        [
+          25.55,
+          18.404
+        ],
+        [
+          -28.15,
+          12.904
+        ],
+        [
+          -25.55,
+          -12.396
+        ]
+      ],
+      "holes": [],
+      "area": 1508.9,
+      "height": 8.09,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7773.5,
+          -7926.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453&map=-72.609391,42.461357,19",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.03
   }
 ]
