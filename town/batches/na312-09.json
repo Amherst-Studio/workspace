@@ -105,9 +105,91 @@
       33.2,
       -6493.9
     ],
-    "status": "review",
-    "reason": "Pending mesh checks",
-    "record": null,
+    "status": "modeled",
+    "reason": "Cross-gabled dwelling. LOOKS UNPROVEN. Facade details inferred.",
+    "record": {
+      "id": "na312-053",
+      "town": "leverett",
+      "origin": [
+        34.53,
+        -6492.77
+      ],
+      "ring": [
+        [
+          10.63,
+          3.45
+        ],
+        [
+          8.23,
+          3.82
+        ],
+        [
+          8.34,
+          5.47
+        ],
+        [
+          -0.25,
+          5.91
+        ],
+        [
+          -0.64,
+          5.93
+        ],
+        [
+          -0.69,
+          5.2
+        ],
+        [
+          -1.26,
+          5.25
+        ],
+        [
+          -1.07,
+          8.31
+        ],
+        [
+          -9.13,
+          9.59
+        ],
+        [
+          -10.64,
+          -9.07
+        ],
+        [
+          -5.02,
+          -9.59
+        ],
+        [
+          -4.65,
+          -6.11
+        ],
+        [
+          9.64,
+          -7.32
+        ]
+      ],
+      "holes": [],
+      "area": 287.11,
+      "height": 7.98,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 8,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          33.2,
+          -6493.9
+        ]
+      ],
+      "protected": null
+    },
     "roof": null,
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27116536_911377%27&f=json",
@@ -116,8 +198,8 @@
       "https://livingatlas.arcgis.com/wayback/?active=16453"
     ],
     "scanYear": 2024,
-    "match": null,
-    "offsetM": null
+    "match": 0.99,
+    "offsetM": -0.11
   },
   {
     "id": "na312-058",
