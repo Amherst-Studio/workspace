@@ -52,30 +52,34 @@ def build(b,lod,m,pieces):
         for l in ([.1,w-.1] if w>1 else []):g.box(l-.061,l+.061,-.07,.023,.54,h,'wood',white,skip='du')
         house.add(g,(x,y,0),radians(yaw))
 
-    def pitched(center,start,stop,half,peak,k,cross=False):
+    def pitched(center,start,stop,half,peak,k,bed,cross=False,end_inset=.18):
         g=Mesh()
         z=peak-half*k
         g.extrude([(-half,z),(0,peak),(half,z),(half,z-.17),(0,peak-.17),(-half,z-.17)],
                   start,stop,'roof_asphalt',slate)
         for u in (-half,half):
             g.box(start+.01,stop-.01,u-.055,u+.055,z-.21,z-.03,'wood',navy)
-        for a in (start+.18,stop-.18):
-            g.extrude([(-half+.17,z-.21),(half-.17,z-.21),(0,peak-.1)],a,a+.046,'wall_shingle',blue)
+        # Carry the end into its supporting wall. Full-depth side cheeks
+        # close the dormers where they emerge from the main roof.
+        span=half-.17
+        shoulder=z+.17*k-.16
+        g.extrude([(-span,bed),(span,bed),(span,shoulder),(0,peak-.16),
+                   (-span,shoulder)],start+.18,stop-end_inset,'wall_shingle',blue)
         if cross:house.add(g,(0,center,0))
         else:house.add(g,(center,0,0),pi/2)
 
-    pitched(.36,-6.84,4.81,4.56,10.5,.816)
-    pitched(.23,-4.58,-1.25,2.76,9.17,.87,True)
-    pitched(2.21,2.11,5.68,2.67,8.95,.815,True)
-    pitched(-3.78,2.38,4.61,1.61,9.53,1.12,True)
+    pitched(.36,-6.84,4.81,4.56,10.5,.816,6.58,end_inset=.04)
+    pitched(.23,-4.58,-1.25,2.76,9.17,.87,6.56,True)
+    pitched(2.21,2.11,5.68,2.67,8.95,.815,6.6,True)
+    pitched(-3.78,2.38,4.61,1.61,9.53,1.12,6.85,True)
     face(-3.86,-6.54,0,8.53,6.89,[(1.14,.94,'upper'),(2.41,1,'low'),(3.14,.94,'upper'),(5.03,1.09,'door'),(6.05,1.02,'upper'),(7.24,1.03,'low')])
     face(-3.86,4.5,-90,11.04,6.91,[(1.45,.97,''),(4.62,1,''),(8.09,1.02,'')])
     face(4.67,-6.54,90,6.38,6.87,[(1.87,.97,''),(4.67,.92,'')])
     face(5.45,-.16,90,4.89,6.96,[(1.36,.9,''),(3.7,.9,'')])
     face(4.67,-.16,0,.78,6.89,[])
     face(5.45,4.73,180,9.12,6.88,[(1.65,.91,''),(4.86,.88,''),(7.66,.97,'')])
-    face(-3.67,4.73,180,.19,6.82,[])
-    face(-3.86,4.73,-90,.23,6.82,[])
+    face(-3.67,4.73,180,.19,6.91,[])
+    face(-3.86,4.73,-90,.23,6.91,[])
     # Front pediment with horizontal fishscale courses and paired attic sash.
     for i,col in enumerate([navy,'#dcb7bd','#ecd5d9','#c5d9e3','#e6bdc7','#be9098','#eec8cd','#f6d3d3',plum,plum,plum,plum]):
         z=6.89+.29*i
@@ -112,11 +116,14 @@ def build(b,lod,m,pieces):
             for side in [-1,1]:
                 house.tube((x,-8.11,3.03),(x+.43*side,-8.11,3.56),.058,n=6,color=white)
     box(-3.99,4.84,-8.36,-8,3.52,3.74,'wood',navy)
+    # Bridge the shed underside to the bearing over the porch posts.
+    house.extrude([(-8.35,3.72),(-8.01,3.72),(-8.01,3.87),(-8.35,3.77)],
+                  -3.975,4.825,'wood',navy)
     for v in (0,1):
         y=-8.77 if not v else -6.42
         box(-4,4.8,y,y+.09,3.68 if not v else 4.31,3.83 if not v else 4.46,'wood',white)
     house.extrude([(-8.79,3.79),(-6.4,4.48),(-6.4,4.32),(-8.79,3.63)],-4.05,4.86,'roof_asphalt','#646272')
-    pitched(1.17,-8.88,-6.42,1.38,4.93,.78)
+    pitched(1.17,-8.88,-6.42,1.38,4.93,.78,3.615)
     for j in range(3):
         box(.14,2.2,-8.86-j*.29,-8.57-j*.29,-.48,.481-j*.18,'wood',navy)
     for x in (.13,2.21):
@@ -141,8 +148,8 @@ def build(b,lod,m,pieces):
     face(-3.86,3.17,180,1.43,3.45,[])
     for l,r,end in [(-7.33,-5.22,2.44),(-5.22,-3.75,3.26)]:
         box(l,r,-1.68,end,3.39,3.64,'roof_membrane',slate,skip='r' if l<-6 else 'l')
-    pitched(-.22,4.53,7.21,1.72,4.92,.77)
-    box(-1.78,1.34,4.69,7,0,3.59,'clapboard',blue)
+    pitched(-.22,4.53,7.21,1.72,4.92,.77,3.415)
+    box(-1.78,1.34,4.69,7,-1.475,3.59,'clapboard',blue)
     box(-1.79,2.46,4.7,10.74,1.46,1.68,'wood','#897665')
     for x in (-1.68,2.33):
         for y in (5.06,7.88,10.61):
@@ -169,6 +176,6 @@ def build(b,lod,m,pieces):
             house.poly([(1.17-half,-8.754,z),(1.17+half,-8.754,z),(1.17+half-.27,-8.754,z+.21),(1.17-half+.27,-8.754,z+.21)],'wall_shingle',['#e4b5c0','#e6d3d5','#bdd0da','#d597b0'][j])
     box(-.86,.35,6.99,7.08,1.68,3.78,'wood',navy)
     for x,y,z in [(-3.94,-5.49,9.85),(-1.43,3.17,10.17)]:
-        box(x-.29,x+.29,y-.34,y+.34,.23,z,'brick','#864c43')
+        box(x-.29,x+.29,y-.34,y+.34,-.64 if x < -3 else .23,z,'brick','#864c43')
         box(x-.34,x+.34,y-.4,y+.4,z,z+.13,'concrete','#ab978e')
     m.add(house,yaw=radians(26))
