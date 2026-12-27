@@ -1,0 +1,677 @@
+[
+  {
+    "id": "na312-193",
+    "index": 14544,
+    "anchor": [
+      -7090.4,
+      -6559.3
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 109423_911530 / Field barn aligned to the scanned gable and eaves.",
+    "record": {
+      "id": "na312-193",
+      "town": "whately",
+      "origin": [
+        -7091.04,
+        -6557.85
+      ],
+      "ring": [
+        [
+          21.03,
+          -3.64
+        ],
+        [
+          20.18,
+          6.94
+        ],
+        [
+          -21.03,
+          3.64
+        ],
+        [
+          -20.18,
+          -6.94
+        ]
+      ],
+      "holes": [],
+      "area": 438.8,
+      "height": 8.03,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": "Agricultural",
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7090.4,
+          -6559.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.1
+  },
+  {
+    "id": "na312-213",
+    "index": 14619,
+    "anchor": [
+      -7488.8,
+      -6668.3
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 109024_911646 / Three linked roof sections. Scan resolves the shoulder offsets and west lean-to beside the taller south gable.",
+    "record": {
+      "id": "na312-213",
+      "town": "whately",
+      "origin": [
+        -7491.75,
+        -6667.65
+      ],
+      "ring": [
+        [
+          -10.98,
+          12.84
+        ],
+        [
+          -6.54,
+          0.35
+        ],
+        [
+          -4.18,
+          1.19
+        ],
+        [
+          -1.68,
+          -5.83
+        ],
+        [
+          -4.51,
+          -6.83
+        ],
+        [
+          -0.15,
+          -19.08
+        ],
+        [
+          10.82,
+          -15.17
+        ],
+        [
+          6.46,
+          -2.93
+        ],
+        [
+          6.23,
+          -3.01
+        ],
+        [
+          3.73,
+          4.01
+        ],
+        [
+          10.98,
+          6.59
+        ],
+        [
+          6.54,
+          19.07
+        ]
+      ],
+      "holes": [],
+      "area": 460.3,
+      "height": 8.67,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7488.8,
+          -6668.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.03
+  },
+  {
+    "id": "na312-219",
+    "index": 14689,
+    "anchor": [
+      -7729.7,
+      -6830.4
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 108793_911811 / Connected wings around a west recess and a scan-resolved south notch. The detached pad to the northwest is excluded.",
+    "record": {
+      "id": "na312-219",
+      "town": "whately",
+      "origin": [
+        -7729.34,
+        -6830.39
+      ],
+      "ring": [
+        [
+          8.21,
+          13.34
+        ],
+        [
+          -5.65,
+          12.7
+        ],
+        [
+          -5.11,
+          1.08
+        ],
+        [
+          -0.15,
+          1.31
+        ],
+        [
+          0.1,
+          -3.96
+        ],
+        [
+          -11.67,
+          -4.51
+        ],
+        [
+          -11.25,
+          -13.34
+        ],
+        [
+          -2.23,
+          -12.94
+        ],
+        [
+          -2.37,
+          -9.81
+        ],
+        [
+          0.96,
+          -9.67
+        ],
+        [
+          1.09,
+          -12.77
+        ],
+        [
+          11.67,
+          -12.27
+        ],
+        [
+          10.83,
+          5.64
+        ],
+        [
+          8.57,
+          5.53
+        ]
+      ],
+      "holes": [],
+      "area": 421.6,
+      "height": 5.37,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 11,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7729.7,
+          -6830.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.09
+  },
+  {
+    "id": "na312-220",
+    "index": 14702,
+    "anchor": [
+      -7786.7,
+      -6756.2
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 108730_911724 / Whately Elementary School. MassGIS resolves additional steps along the south wall.",
+    "record": {
+      "id": "na312-220",
+      "town": "whately",
+      "origin": [
+        -7786.22,
+        -6754.47
+      ],
+      "ring": [
+        [
+          -15.73,
+          30.62
+        ],
+        [
+          -28.53,
+          29.2
+        ],
+        [
+          -26.23,
+          8.52
+        ],
+        [
+          -44.68,
+          6.47
+        ],
+        [
+          -44.03,
+          0.7
+        ],
+        [
+          -46.0,
+          0.48
+        ],
+        [
+          -42.95,
+          -26.83
+        ],
+        [
+          -29.76,
+          -25.36
+        ],
+        [
+          -29.87,
+          -24.3
+        ],
+        [
+          -18.62,
+          -23.05
+        ],
+        [
+          -17.77,
+          -30.63
+        ],
+        [
+          -1.92,
+          -28.87
+        ],
+        [
+          -2.64,
+          -22.34
+        ],
+        [
+          1.81,
+          -21.84
+        ],
+        [
+          1.91,
+          -22.78
+        ],
+        [
+          11.14,
+          -21.75
+        ],
+        [
+          11.02,
+          -20.63
+        ],
+        [
+          26.42,
+          -18.91
+        ],
+        [
+          26.57,
+          -20.29
+        ],
+        [
+          33.48,
+          -19.52
+        ],
+        [
+          33.34,
+          -18.26
+        ],
+        [
+          45.15,
+          -16.95
+        ],
+        [
+          43.88,
+          -5.62
+        ],
+        [
+          46.0,
+          -5.39
+        ],
+        [
+          44.81,
+          5.34
+        ],
+        [
+          -3.37,
+          -0.02
+        ],
+        [
+          -3.69,
+          3.04
+        ],
+        [
+          -2.26,
+          3.15
+        ],
+        [
+          -2.79,
+          8.99
+        ],
+        [
+          -4.37,
+          8.83
+        ],
+        [
+          -6.61,
+          28.98
+        ],
+        [
+          -15.44,
+          28.0
+        ]
+      ],
+      "holes": [],
+      "area": 2995.4,
+      "height": 10.96,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": "School",
+      "name": "Whately Elementary School",
+      "kind": "large",
+      "front": 10,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7786.7,
+          -6756.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.frsu38.org/whately/"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.05
+  },
+  {
+    "id": "na312-222",
+    "index": 14722,
+    "anchor": [
+      -7868.7,
+      -6678.3
+    ],
+    "status": "review",
+    "reason": "No MassGIS structure or class 6 returns. Two rows of trees at parking edge in both state aerials. Keep for map review.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-228",
+    "index": 14763,
+    "anchor": [
+      -7977.3,
+      -6780.5
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 108539_911764 / Field barn aligned to the scanned gable and eaves.",
+    "record": {
+      "id": "na312-228",
+      "town": "whately",
+      "origin": [
+        -7978.67,
+        -6779.8
+      ],
+      "ring": [
+        [
+          19.02,
+          -4.79
+        ],
+        [
+          18.56,
+          6.33
+        ],
+        [
+          -19.02,
+          4.79
+        ],
+        [
+          -18.56,
+          -6.33
+        ]
+      ],
+      "holes": [],
+      "area": 418.6,
+      "height": 7.98,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": "Agricultural",
+      "name": null,
+      "kind": "house",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7977.3,
+          -6780.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.09
+  },
+  {
+    "id": "na312-241",
+    "index": 14736,
+    "anchor": [
+      -7907.0,
+      -7204.0
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 108615_912186 / Field barn aligned to the scanned gable and eaves.",
+    "record": {
+      "id": "na312-241",
+      "town": "whately",
+      "origin": [
+        -7908.52,
+        -7203.39
+      ],
+      "ring": [
+        [
+          20.48,
+          -2.8
+        ],
+        [
+          19.29,
+          7.44
+        ],
+        [
+          -20.48,
+          2.8
+        ],
+        [
+          -19.29,
+          -7.44
+        ]
+      ],
+      "holes": [],
+      "area": 412.8,
+      "height": 8.4,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": "Agricultural",
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7907.0,
+          -7204.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.07
+  },
+  {
+    "id": "na312-242",
+    "index": 14733,
+    "anchor": [
+      -7902.3,
+      -7245.5
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 108620_912228 / Field barn aligned to the scanned gable and eaves.",
+    "record": {
+      "id": "na312-242",
+      "town": "whately",
+      "origin": [
+        -7903.68,
+        -7245.04
+      ],
+      "ring": [
+        [
+          20.23,
+          -4.18
+        ],
+        [
+          19.49,
+          6.87
+        ],
+        [
+          -20.23,
+          4.18
+        ],
+        [
+          -19.49,
+          -6.87
+        ]
+      ],
+      "holes": [],
+      "area": 440.9,
+      "height": 8.4,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": "Agricultural",
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7902.3,
+          -7245.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.08
+  }
+]
