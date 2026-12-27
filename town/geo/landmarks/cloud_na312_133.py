@@ -12,6 +12,7 @@ from shapely.geometry import Polygon, box, LineString, Point
 from shapely.geometry.polygon import orient
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cloud_na312_103 import entry_steps
 from old_campus_common import W, bx, face, lamp, louvre, turned, uv, wall, downpipe
 
 NAME = 'cloud_na312_133'
@@ -71,7 +72,7 @@ def draw(m, b, lod, pieces):
                     ops.append(W(x,1.1,level,level+2.11,door=True,leaf='#544437'))
                     if not lod:
                         lamp(f,x+.81,level+1.76)
-                        bx(f,x-.8,x+.8,0,.8,-.28,level,'#aaa494','stone')
+                        entry_steps(f,x,1.6,level,2,.15 if i==1 else .19)
                         bx(f,x-1,x+1,0,.62,level+2.17,level+2.29,TRIM,'wood')
                 else:
                     z=1.56 if i in (1,2) else .96
@@ -86,9 +87,11 @@ def draw(m, b, lod, pieces):
                 ops=[W(x,1.25,.86,2.49,bars=(1,1)) for x in (1.02,2.44,3.86)]
             if i==7:
                 ops=[W(1.33,1.47,.31,2.42,door=True,leaf='#66523c')]
+                if not lod:
+                    entry_steps(f,1.33,1.76,.31,3,.155)
             if i==15 and not lod:
                 louvre(f,1.55,1.14,1.32,2.19)
-        wall(f,L,-1.2,top,WALL,ops,lod,SIDING)
+        wall(f,L,-2.45,top,WALL,ops,lod,SIDING)
         if not lod:
             bx(f,0,.113,0,.062,.08,top,TRIM,'wood')
     for i,p in enumerate(ring):
