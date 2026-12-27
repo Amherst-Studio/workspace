@@ -243,5 +243,121 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.01
+  },
+  {
+    "id": "na312-249",
+    "index": 14576,
+    "anchor": [
+      -7241.7,
+      -8187.5
+    ],
+    "status": "modeled",
+    "reason": "Long field shed beside the factory. MassGIS 109292_913161. The older game outline is a quadrilateral. The 16 state vertices describe a slightly bowed west wall and an east kink, without a court. Retained every vertex and shifted 1.31 m west and 0.45 m south to the scan. The metal roof appears brighter in 2025. No new mass evident. Ventilated boards are an interpretation from a [regional example](https://commons.wikimedia.org/?curid=51002185), not a verified use.",
+    "record": {
+      "id": "na312-249",
+      "town": "whately",
+      "origin": [
+        -7242.959000000001,
+        -8186.832
+      ],
+      "ring": [
+        [
+          9.66,
+          -28.361
+        ],
+        [
+          4.677,
+          -0.722
+        ],
+        [
+          0.901,
+          29.867
+        ],
+        [
+          -9.661,
+          28.706
+        ],
+        [
+          -9.45,
+          26.638
+        ],
+        [
+          -8.896,
+          21.474
+        ],
+        [
+          -8.302,
+          16.315
+        ],
+        [
+          -7.668,
+          11.161
+        ],
+        [
+          -6.994,
+          6.012
+        ],
+        [
+          -6.281,
+          0.868
+        ],
+        [
+          -5.529,
+          -4.27
+        ],
+        [
+          -4.736,
+          -9.403
+        ],
+        [
+          -3.904,
+          -14.529
+        ],
+        [
+          -3.033,
+          -19.648
+        ],
+        [
+          -2.122,
+          -24.761
+        ],
+        [
+          -1.172,
+          -29.866
+        ]
+      ],
+      "holes": [],
+      "area": 637.6,
+      "height": 8.5,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 15,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7241.7,
+          -8187.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.08
   }
 ]
