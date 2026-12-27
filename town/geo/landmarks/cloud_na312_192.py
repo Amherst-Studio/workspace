@@ -20,11 +20,11 @@ def build(b, lod, m, pieces):
     p = frame(b, 15)
     body = Mesh()
     cuts = [(0,1,-1.08),(1,0,11.92),(1,0,-7.95),(1,0,-10.2),(1,0,-5.7),
-            (0,1,-3.45), (1,0,10.2)]
+            (0,1,-3.45), (1,0,11.12)]
     def level(x,y):
         if x > 11.92:
             return lambda u,v: 18.1-.826*u
-        if x > 10.2:
+        if x > 11.12:
             return lambda u,v: 8.25+.81*(u-11.92)
         if -10.2 < x < -5.7 and y < -3.45:
             return lambda u,v: 8.87-.91*abs(u+7.95)

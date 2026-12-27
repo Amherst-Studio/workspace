@@ -170,7 +170,7 @@
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz"
     ],
     "scanYear": 2024,
-    "match": 0.96,
+    "match": 0.98,
     "offsetM": -0.13
   },
   {
