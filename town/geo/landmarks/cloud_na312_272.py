@@ -42,7 +42,7 @@ def build(b, lod, m, pieces):
                     shell.tube(a, d, 0.075, n=7, slot="metal", color=TRIM, caps=False)
 
     def fitting(edge, at, width, bottom, height, kind):
-        # Distances run counterclockwise along the actual wall.
+        # Stations follow the wall. Door heights start at the local game grade.
         x, y = ring[edge]
         u, v = ring[(edge + 1) % len(ring)]
         part = Mesh()
@@ -76,7 +76,7 @@ def build(b, lod, m, pieces):
                 bar(
                     -w + 0.06,
                     w - 0.06,
-                    bottom - 0.075,
+                    bottom - 0.19,
                     bottom,
                     0.26,
                     "#87827b",
@@ -190,13 +190,13 @@ def build(b, lod, m, pieces):
             "board_batten",
             WALL,
         )
-    fitting(1, 3.91, 3.54, -0.07, 2.93, "slider")
-    fitting(3, 7.1, 1.01, 0.09, 2.1, "entry")
-    fitting(3, 12.89, 2.76, 0.09, 2.32, "slider")
-    fitting(3, 25.09, 3.6, 0.02, 3.05, "slider")
+    fitting(1, 3.91, 3.54, -0.24, 2.93, "slider")
+    fitting(3, 7.1, 1.01, 0.04, 2.1, "entry")
+    fitting(3, 12.89, 2.76, 0.01, 2.32, "slider")
+    fitting(3, 25.09, 3.6, -0.01, 3.05, "slider")
     fitting(4, 4.2, 1.36, 3.39, 0.78, "vent")
-    fitting(5, 6.02, 1.07, 0.22, 2.1, "entry")
-    fitting(0, 6.4, 2.43, 0.02, 2.28, "slider")
+    fitting(5, 6.02, 1.07, 0.13, 2.1, "entry")
+    fitting(0, 6.4, 2.43, -0.03, 2.28, "slider")
     for a in (4, 10, 17, 22, 27, 32, 37):
         fitting(5, a, 1.25, 1.49, 0.63, "vent")
     for a in (2, 4, 9, 17, 19, 21, 29, 31):

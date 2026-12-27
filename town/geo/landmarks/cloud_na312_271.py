@@ -42,7 +42,7 @@ def build(b, lod, m, pieces):
                     shell.tube(a, d, 0.075, n=7, slot="metal", color=TRIM, caps=False)
 
     def fitting(edge, at, width, bottom, height, kind):
-        # Distances run counterclockwise along the actual wall.
+        # Stations follow the wall. Door heights start at the local game grade.
         x, y = ring[edge]
         u, v = ring[(edge + 1) % len(ring)]
         part = Mesh()
@@ -76,7 +76,7 @@ def build(b, lod, m, pieces):
                 bar(
                     -w + 0.06,
                     w - 0.06,
-                    bottom - 0.075,
+                    bottom - 0.19,
                     bottom,
                     0.26,
                     "#87827b",
@@ -164,16 +164,16 @@ def build(b, lod, m, pieces):
             (x, -14 if x < 0 else -9.73, top),
         ]
         shell.poly(p[::-1] if x < 0 else p, "metal_panel", WALL)
-    fitting(3, 4.78, 4.46, 0.86, 3.69, "slider")
-    fitting(3, 8.8, 1.08, 0.99, 2.1, "entry")
+    fitting(3, 4.78, 4.46, 0.22, 3.69, "slider")
+    fitting(3, 8.8, 1.08, 0.11, 2.1, "entry")
     fitting(3, 4.8, 1.35, 5.31, 0.93, "vent")
-    fitting(1, 4, 2.96, 0.75, 2.09, "slider")
-    for a in [6.3, 13.4, 20.6]:
-        fitting(5, a, 4.53, 0.01, 3.58, "slider")
-    fitting(6, 11.47, 4.69, -0.05, 3.84, "slider")
-    fitting(6, 17.34, 1.05, 0.03, 2.1, "entry")
-    fitting(8, 14.4, 4.6, 0.1, 3.82, "slider")
-    fitting(9, 3.11, 1.03, 0.25, 2.1, "entry")
+    fitting(1, 4, 2.96, 0.11, 2.09, "slider")
+    for a, sill in [(6.3, -0.52), (13.4, -0.64), (20.6, -0.63)]:
+        fitting(5, a, 4.53, sill, 3.58, "slider")
+    fitting(6, 11.47, 4.69, -0.68, 3.84, "slider")
+    fitting(6, 17.34, 1.05, -0.58, 2.1, "entry")
+    fitting(8, 14.4, 4.6, -0.5, 3.82, "slider")
+    fitting(9, 3.11, 1.03, -0.26, 2.1, "entry")
     for i in range(8):
         fitting(7, 4.03 + i * 6.5, 1.49, 1.98, 0.81, "vent")
     for edge in [6, 8]:
