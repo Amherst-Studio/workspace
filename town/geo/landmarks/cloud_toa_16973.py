@@ -128,8 +128,16 @@ def build(b,lod,m,pieces):
                    'wall_shingle' if i in (17,10,13,15) else 'clapboard','#907355' if i in (17,10,13,15) else wall)
         if not lod and i in (1,3,12,14,16):
             x=w-.115
-            g.tube((x,-.074,-.18 if i!=16 else -.95),(x,-.074,height(c)-.19),.054,n=8,color=cream)
-            g.tube((x,-.074,height(c)-.19),(x,-.23,height(c)-.1),.054,n=8,color=cream)
+            # Use the actual bend station and the lowest roof height
+            # along it. The outlet stays below and inside the fascia.
+            along=(c-a)/w
+            outward=np.array([along[1],-along[0]])
+            start=a+x*along
+            tip=start+.17*outward
+            low=min(height(start+t*(tip-start)) for t in breaks(start,tip))
+            elbow=low-.335
+            g.tube((x,-.074,-.18 if i!=16 else -.95),(x,-.074,elbow),.054,n=8,color=cream)
+            g.tube((x,-.074,elbow),(x,-.17,low-.245),.054,n=8,color=cream)
         if i==1:
             if not lod:
                 g.box(.416,1.265,-.055,.094,-.025,.689,'wood','#cbc9bf')
