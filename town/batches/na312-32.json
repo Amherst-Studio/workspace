@@ -563,5 +563,89 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.1
+  },
+  {
+    "id": "na312-260",
+    "index": 14614,
+    "anchor": [
+      -7380.7,
+      -8221.4
+    ],
+    "status": "modeled",
+    "reason": "Production hall and southwest office. MassGIS 109149_913205. The eight corners enclose a low office and two halls with shallow opposing pitches. After the initial 1.47 m west and 0.24 m south shift, moved the east end about 1.8 m inward and the west end about 0.3 m outward to the measured drip lines and recentered. The raised strip steps from 13 to 16 m. A separate high section sits on the east roof. The south apron drops 1.05 m. Narrow returns about 4.2 m above the pit appear to be trailers, excluded from the building.",
+    "record": {
+      "id": "na312-260",
+      "town": "whately",
+      "origin": [
+        -7384.833,
+        -8221.789
+      ],
+      "ring": [
+        [
+          -63.099,
+          -31.392
+        ],
+        [
+          110.421,
+          -4.353
+        ],
+        [
+          100.566,
+          56.713
+        ],
+        [
+          -110.42,
+          22.643
+        ],
+        [
+          -100.709,
+          -37.533
+        ],
+        [
+          -92.417,
+          -36.236
+        ],
+        [
+          -89.216,
+          -56.714
+        ],
+        [
+          -59.857,
+          -52.137
+        ]
+      ],
+      "holes": [],
+      "area": 13720.1,
+      "height": 13.88,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 6,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7380.7,
+          -8221.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": 0.0
   }
 ]
