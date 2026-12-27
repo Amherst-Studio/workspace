@@ -303,5 +303,124 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.09
+  },
+  {
+    "id": "na312-061",
+    "index": 14092,
+    "anchor": [
+      -1191.1,
+      -6893.1
+    ],
+    "status": "modeled",
+    "reason": "Lane shed. MassGIS 115319_911791. LOOKS UNPROVEN. Long pale green-grey roof beside a track, distinct from the small roof to the northeast. The ridge sits 1.02 m south of centre, with slopes 0.633 and 0.641.",
+    "record": {
+      "id": "na312-061",
+      "town": "leverett",
+      "origin": [
+        -1191.093,
+        -6893.02
+      ],
+      "ring": [
+        [
+          16.283,
+          -5.037
+        ],
+        [
+          -12.158,
+          11.935
+        ],
+        [
+          -16.282,
+          5.038
+        ],
+        [
+          12.158,
+          -11.934
+        ]
+      ],
+      "holes": [],
+      "area": 266.15,
+      "height": 6.68,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1191.1,
+          -6893.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 98.64,
+      "eave": 4.14,
+      "ridge": 6.73,
+      "pitch": 32.9,
+      "axis": [
+        0.8587,
+        -0.5125
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.8587,
+            -0.5125
+          ],
+          "eave": 4.14,
+          "ridge": 6.73,
+          "pitch": 32.9,
+          "ring": [
+            [
+              12.16,
+              -11.93
+            ],
+            [
+              -16.28,
+              5.04
+            ],
+            [
+              -12.16,
+              11.94
+            ],
+            [
+              16.28,
+              -5.04
+            ]
+          ],
+          "area": 266.2,
+          "err": 0.042,
+          "points": 2928
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 3707,
+      "median_error": 0.042,
+      "confidence": 0.97,
+      "shift": [
+        -1.2,
+        -0.4
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r01/MapServer/4"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.09
   }
 ]
