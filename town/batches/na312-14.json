@@ -538,5 +538,90 @@
     "scanYear": 2024,
     "match": 0.96,
     "offsetM": -0.07
+  },
+  {
+    "id": "na312-102",
+    "index": 17528,
+    "anchor": [
+      -4119.3,
+      -6947.2
+    ],
+    "record": {
+      "id": "na312-102",
+      "town": "sunderland",
+      "origin": [
+        -4118.94829,
+        -6946.7371
+      ],
+      "ring": [
+        [
+          22.44354,
+          15.49297
+        ],
+        [
+          14.09648,
+          23.28605
+        ],
+        [
+          2.20744,
+          10.57736
+        ],
+        [
+          1.2156,
+          11.50335
+        ],
+        [
+          -10.75905,
+          -1.29714
+        ],
+        [
+          -10.02958,
+          -1.97816
+        ],
+        [
+          -22.44354,
+          -15.24824
+        ],
+        [
+          -13.83412,
+          -23.28605
+        ]
+      ],
+      "holes": [],
+      "area": 636.71,
+      "height": 7.96,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4119.3,
+          -6947.2
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "The lot lies along the stepped northwest edge. The middle run rises to 8.12 m above two runs near 7.83 m. The state outline retains two extra return corners.",
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.06
   }
 ]
