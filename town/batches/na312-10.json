@@ -276,5 +276,95 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.07
+  },
+  {
+    "id": "na312-080",
+    "index": 17826,
+    "anchor": [
+      -4937.3,
+      -5875.7
+    ],
+    "status": "modeled",
+    "reason": "Fit to crossing ridges, low street edge, link and two pitches on east extension. South bays inferred.",
+    "record": {
+      "id": "na312-080",
+      "town": "sunderland",
+      "origin": [
+        -4936.727,
+        -5875.179
+      ],
+      "ring": [
+        [
+          19.222,
+          1.968
+        ],
+        [
+          -6.449,
+          6.631
+        ],
+        [
+          -5.902,
+          9.633
+        ],
+        [
+          -17.243,
+          11.692
+        ],
+        [
+          -19.221,
+          0.816
+        ],
+        [
+          -8.282,
+          -1.171
+        ],
+        [
+          -8.065,
+          0.02
+        ],
+        [
+          1.321,
+          -1.685
+        ],
+        [
+          0.051,
+          -8.662
+        ],
+        [
+          16.736,
+          -11.692
+        ]
+      ],
+      "holes": [],
+      "area": 424.42,
+      "game": [
+        [
+          -4937.3,
+          -5875.7
+        ]
+      ],
+      "height": 7.93,
+      "kind": "house",
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "USGS 3DEP MA_Western_1_B24 18TXN699701",
+      "MassGIS Building Structures 3791966",
+      "MassGIS orthos2023 and Massachusetts_Aerial_Imagery_2025"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": 0.01
   }
 ]
