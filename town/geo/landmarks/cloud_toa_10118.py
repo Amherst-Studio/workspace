@@ -12,10 +12,10 @@ from mesh import Mesh
 
 IDS = ["toa-10118"]
 NAME = "Triangle Street brick offices"
-BRICK = "#9d5941"
+BRICK = "#995434"
 WHITE = "#ebe9e2"
-SLATE = "#94928c"
-BLACK = "#292529"
+SLATE = "#c9c9be"
+BLACK = "#282218"
 GLASS = "#435461"
 
 
@@ -151,7 +151,10 @@ def build(b, lod, m, pieces):
     house.add(strip,(20.23,0,0),math.pi/2)
     ret = Mesh()
     for z in (.018,deck+.018):
-        opening(ret,-10.29,z+.1,1.81,1.93,lod,panel=True)
+        opening(ret,-10.92,z+.1,1.59,1.93,lod,panel=True,shutters=False)
+        opening(ret,-9.5,z,1.01,2.17,lod,True,shutters=False)
+    for a,c in [(-11.99,-11.74),(-10.1,-10.03),(-8.93,-8.74)]:
+        ret.box(a,c,-.083,.006,.1,2.17,"wood",BLACK)
     house.add(ret,(21.5,0,0),-math.pi/2)
     tail = Mesh()
     for x in (-27.14,-23.83):
@@ -174,6 +177,40 @@ def build(b, lod, m, pieces):
             y = 16.16-i*run
             z = -.17+(i+1)*step
             box(x-.023,x+.023,y-.022,y+.022,z-.125,z+.94,"metal",BLACK)
+    # Open end of the gallery wraps around the southeast wall.
+    side = Mesh()
+    rail(side,4.16,8.54,deck,lod)
+    house.add(side,(-1.18,0,0),math.pi/2)
+    strip = Mesh()
+    rail(strip,-1.15,0,deck,lod)
+    house.add(strip,(0,4.17,0))
+    for y in (4.19,6.25):
+        box(-1.26,-1.10,y-.07,y+.07,-.53,5.7 if y<5 else 6.06,"wood",WHITE)
+    house.extrude([(4.05,5.58),(5.74,6.08),(5.74,6.26),(4.05,5.76)],
+                  -1.44,.03,"roof_asphalt",SLATE)
+    # The sign over the court faces away from the stair, between two posts.
+    box(20.05,20.18,8.96,11.75,2.16,2.69,"wood","#28615a")
+    box(20.02,20.09,9,11.71,2.2,2.65,"paint",WHITE)
+    sign(house,"CHIROPRACTIC",20,10.36,2.3,.232,yaw=-math.pi/2,
+         depth=.024,color="#374b47",lod=lod)
+    if not lod:
+        for x in (.51,7.55,23.72,30.64):
+            box(x,x+.09,-.21,-.1,-.34,5.18,"metal",WHITE)
+            box(x-.022,x+.112,-.235,-.08,4.86,5.12,"metal","#d3d2cc")
+            for z in (.34,2.43,4.65):
+                box(x-.017,x+.107,-.24,.01,z,z+.039,"metal","#afada3")
+        for x in (14.85,16.19):
+            house.tube((x,-.055,1.76),(x,-.95,2.3),.046,n=6,slot="wood",color=WHITE)
+        for x in (1.31,7.63,11.72,19.25):
+            box(x-.1,x+.1,7.21,7.48,1.76,1.96,"metal",BLACK)
+            box(x-.074,x+.074,7.45,7.52,1.8,1.94,"lit_glass","#fce5b4")
+        for x in (6.3,24.78):
+            box(x-.21,x+.21,-.25,-.11,.38,1.15,"metal","#898679")
+            box(x-.045,x+.045,-.22,-.12,-.34,.48,"metal","#898679")
+        for y in (7.91,10.2):
+            box(28.7,28.96,y,y+.45,-.48,1.21,"metal","#8c8c82")
+        for x in (20.38,21.42):
+            box(x-.035,x+.035,16.09,16.16,-.64,.94,"metal",BLACK)
     # Pavement toes use the exterior profiles at 0.75 m, not scan elevations.
     def approach(a,c,y,dy,ground,top):
         points = [(a,y,top),(c,y,top),(c,y+dy,ground[1]),(a,y+dy,ground[0])]
@@ -181,7 +218,13 @@ def build(b, lod, m, pieces):
             points.reverse()
         for tri in ([0,1,2],[0,2,3]):
             house.poly([points[i] for i in tri],"concrete","#ada99e")
-    approach(14.73,16.31,.03,-.78,(-.115,-.118),.012)
-    for x,low,high in [(2,-.10,-.108),(8.3,-.132,-.134),(12.4,-.137,-.135),(18.52,-.155,-.152)]:
+        toe = [(a,y+dy,-.56),(c,y+dy,-.56),(c,y+dy,ground[1]),(a,y+dy,ground[0])]
+        house.poly(toe if dy<0 else toe[::-1],"concrete","#918e83")
+        for x,z in zip((a,c),ground):
+            side = [(x,y,-.56),(x,y+dy,-.56),(x,y+dy,z),(x,y,top)]
+            house.poly(side if (x==c)==(dy>0) else side[::-1],"concrete","#918e83")
+    approach(14.73,16.31,.03,-.78,(-.0821,-.0858),.012)
+    for x,low,high in [(2,-.0979,-.1044),(8.3,-.1206,-.1334),
+                       (12.4,-.1368,-.135),(18.52,-.145,-.1361)]:
         approach(x-.79,x+.79,8.7,.79,(low,high),.015)
     m.add(house,(*r[10],0),yaw)
