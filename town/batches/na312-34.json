@@ -1,0 +1,22 @@
+[
+  {
+    "id": "na312-259",
+    "index": 26742,
+    "anchor": [
+      -7855.0,
+      -7688.3
+    ],
+    "status": "review",
+    "reason": "Whately greenhouse complex. Six longitudinal roof spans reach about 5.0 m north and 5.9 m south. Two short connectors enclose a courtyard missing from both outlines. Across the middle 22 m the scan has no returns above 2 m. No class 6 roof points through the glazing. Review the courtyard and separate spans before replacement.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0 \u00b7 STRUCT_ID 108673_912652",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  }
+]
