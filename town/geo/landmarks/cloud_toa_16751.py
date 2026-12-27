@@ -25,10 +25,18 @@ def build(b, lod, m, pieces):
     # Return into the sheltered stoop and east deck.
     def wall(x,y,angle,length,openings,base=-1.43):
         w=Mesh()
-        def part(a,c,z,h,d=0,e=.18,slot='clapboard',colour=siding):
+        finish='#ebe7d9' if y==-3.15 and angle==0 else siding
+        def part(a,c,z,h,d=0,e=.18,slot='clapboard',colour=finish):
             if c>a and h>z:
-                w.box(a,c,d,e,z,h,slot,colour,skip=('l' if a==0 else '')+('r' if c==length else ''))
-        part(0,length,base,.25,.01,.21,'concrete','#99978d')
+                w.box(a,c,d,e,z,h,slot,colour,skip=('u' if slot=='concrete' else '')+('l' if a==0 else '')+('r' if c==length else ''))
+        # Leave the drive clear between jambs, including in the far mesh.
+        cursor=0
+        for u,width,sill,head,kind in openings:
+            if kind=='garage':
+                part(cursor,u-width/2,base,.25,.01,.21,'concrete','#99978d')
+                part(u-width/2,u+width/2,base,sill-.05,.01,.21,'concrete','#99978d')
+                cursor=u+width/2
+        part(cursor,length,base,.25,.01,.21,'concrete','#99978d')
         start=0
         for u,width,sill,head,kind in openings:
             l,r=u-width/2,u+width/2
@@ -36,12 +44,20 @@ def build(b, lod, m, pieces):
             part(l,r,.25,sill)
             part(l,r,head,2.97)
             start=r
-            part(l,r,sill,head,.126,.169,'glass' if kind=='sash' else 'paint',
-                 glass if kind=='sash' else '#e6e4d8')
+            part(l,r,sill,head,.126,.169,'glass' if kind in ('sash','slider') else 'paint',
+                 glass if kind in ('sash','slider') else '#e6e4d8')
             for a in (l,r):
                 part(a-.05,a+.05,sill,head,-.045,.13,'paint',trim)
             for z in (sill,head):
-                part(l-.08,r+.08,z-.045,z+.045,-.075,.14,'paint',trim)
+                if kind=='garage' and z==sill:
+                    part(l-.08,r+.08,z-.05,z,-.075,.14,'metal','#737471')
+                else:
+                    part(l-.08,r+.08,z-.045,z+.045,-.075,.14,'paint',trim)
+            if kind=='slider':
+                for a in (l+.23,r-.23):
+                    part(a-.027,a+.027,sill+.025,head-.025,.019,.13,'paint',trim)
+                for a in (l+.05,r-.23):
+                    part(a,a+.18,sill+.04,head-.04,.096,.121,'glass','#817d6e')
             if lod:
                 continue
             if kind=='garage':
@@ -56,7 +72,7 @@ def build(b, lod, m, pieces):
                 part(l,r,(head+sill)/2,(head+sill)/2+.045,.035,.13,'paint',trim)
                 if width>1.2:
                     part(u-.034,u+.034,sill,head,.015,.13,'paint',trim)
-            else:
+            elif kind=='door':
                 part(l+.14,r-.14,1.3,2.22,.095,.13,'glass',glass)
                 part(r-.18,r-.12,1.18,1.34,.02,.13,'metal','#735635')
                 part(r+.09,r+.26,1.93,2.16,-.14,.01,'metal','#464d49')
@@ -69,7 +85,7 @@ def build(b, lod, m, pieces):
         home.add(w,(x,y,0),angle*math.pi/2)
     wall(-9.11,-4.34,0,10.55,[(3.55,2.38,.94,2.37,'sash'),(7.25,1.03,.86,2.38,'sash')])
     wall(1.44,-4.34,1,1.19,[])
-    wall(1.44,-3.15,0,3.66,[(.91,1,.39,2.51,'door'),(2.56,1.04,1.58,2.45,'sash')])
+    wall(1.44,-3.15,0,3.66,[(.91,1,.39,2.51,'door'),(2.56,1.13,1.61,2.39,'slider')])
     wall(5.1,-6.58,0,4.83,[(2.47,3.48,.14,2.39,'garage')])
     wall(5.1,-3.15,3,3.43,[])
     wall(9.93,-6.58,1,7.13,[(4.91,.96,1.38,2.29,'sash')])
