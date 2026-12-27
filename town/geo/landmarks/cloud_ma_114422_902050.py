@@ -66,11 +66,26 @@ def build(b, lod, m, pieces):
             box(a,d,-7.54,-7.415,h,h+.075,FRAME,'metal')
     glazing(-4.07,-1.1,.9,3)
     glazing(-.91,1.99,.9,3)
-    glazing(3.47,5.66,-.035,2)
-    box(3.39,5.74,-7.65,-7.33,-.23,-.028,'#aaa9a4','concrete')
-    # Flush landing falls towards the curved island at the outer portico line.
-    house.extrude([(-10.13,-.32),(-7.64,-.32),(-7.64,-.028),(-10.13,-.13)],
-                  2.76,6.43,'concrete','#bcb7ad')
+    glazing(3.47,5.66,.04,2)
+    box(3.39,5.74,-7.64,-7.33,-.23,.04,'#aaa9a4','concrete')
+    # Supplied terrain stations in the storefront frame. Tie into the level sill.
+    xs = (2.76, 3.44, 4.56, 5.65, 6.43)
+    rows = [
+        (-10.13, (10, 7, -7, -22, -33)),
+        (-9.55, (16, 18, 3, -12, -23)),
+        (-8.80, (26, 27, 20, 4, -6)),
+        (-8.00, (34, 36, 39, 28, 14)),
+        (-7.64, (39, 40, 40, 40, 26)),
+    ]
+    grid = [[(x,y,h/1000) for x,h in zip(xs,heights)] for y,heights in rows]
+    for front, back in zip(grid, grid[1:]):
+        for a,b0,c,d in zip(front,front[1:],back[1:],back):
+            house.poly([a,b0,c], 'concrete', '#bcb7ad')
+            house.poly([a,c,d], 'concrete', '#bcb7ad')
+    rim = grid[0] + [row[-1] for row in grid[1:-1]] + grid[-1][::-1] + [
+        row[0] for row in grid[-2:0:-1]]
+    for a,b0 in zip(rim,rim[1:]+rim[:1]):
+        house.poly([(*a[:2],-.16),(*b0[:2],-.16),b0,a], 'concrete', '#aea99f')
     box(-5.43,-5.32,-7.75,-7.59,-.23,4.22,TRIM,'metal')
     box(3.45,5.69,-7.55,-7.41,.81,.92,FRAME,'metal')
     if not lod:
@@ -115,8 +130,9 @@ def build(b, lod, m, pieces):
     box(-5.52,-5.44,.3,2.54,1,2.57,FRAME,'metal')
     box(-5.54,-5.51,.38,2.46,1.09,2.48,'#30414a','glass')
     box(-5.71,-5.42,.2,2.66,.94,1.05,TRIM,'metal')
-    box(-2.4,-1.24,8.61,8.72,-.18,2.24,FRAME,'metal')
-    box(-2.33,-1.31,8.7,8.74,-.13,2.16,'#aca9a2','metal')
+    box(-2.48,-1.16,8.6,8.95,-.12,.04,"#bcb7ad","concrete")
+    box(-2.4,-1.24,8.61,8.72,.04,2.24,FRAME,'metal')
+    box(-2.33,-1.31,8.7,8.74,.04,2.16,'#aca9a2','metal')
     if not lod:
         box(-2.24,-2.04,8.74,8.82,.92,.97,FRAME,'metal')
         box(-2,-1.63,8.62,8.88,2.51,2.67,FRAME,'metal')
