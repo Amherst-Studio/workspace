@@ -20,11 +20,32 @@ GLASS = '#334045'
 RED = '#c6383a'
 
 
-def entrance(w, c, floor, far):
+def entrance(w, c, floor, inner, toe, far):
+    # Level door seat, then two crossfalls fitted to the seated walk.
+    # Each row runs left to right in wall coordinates on both LODs.
+    def row(y, heights):
+        return [(c+dx,y,z) for dx,z in zip((-.92,0,.92),heights)]
+
+    rows = [row(-1.14,toe), row(-.24,inner), row(0,[floor]*3), row(.21,[floor]*3)]
+    def concrete(*pts):
+        w.poly(pts,'concrete','#aaa599')
+
+    for front,back in zip(rows,rows[1:]):
+        for j in range(2):
+            a,b = front[j:j+2]
+            d,e = back[j:j+2]
+            # Use the higher diagonal so the slab stays above interpolated grade.
+            if a[2]+e[2] >= b[2]+d[2]:
+                concrete(a,b,e)
+                concrete(a,e,d)
+            else:
+                concrete(a,b,d)
+                concrete(b,e,d)
+    rim = rows[0] + [r[2] for r in rows[1:]] + rows[-1][1::-1] + [r[0] for r in rows[-2:0:-1]]
+    for a,b in zip(rim,rim[1:]+rim[:1]):
+        concrete((*a[:2],-.21),(*b[:2],-.21),b,a)
+
     # Two leaves, recessed behind a jointed stone reveal.
-    w.box(c-.92,c+.92,-.24,.21,floor-.33,floor,'concrete','#aaa599')
-    w.extrude([(-1.14,-.17),(-.24,-.17),(-.24,floor),(-1.14,floor-.067)],
-              c-.92,c+.92,'concrete','#aaa599')
     w.box(c-.87,c+.87,.12,.17,floor+.01,2.33,'glass',GLASS)
     for x in (c-.83,c,c+.83):
         w.box(x-.045,x+.045,.025,.14,floor,2.27,'metal',IRON)
@@ -91,12 +112,12 @@ def build(b,lod,m,pieces):
                 w.box(a-.012,end+.012,-.015,.145,z,z+.07,'metal',IRON)
             if not lod:
                 w.box(a-.05,end+.05,-.1,.13,low-.09,low-.006,'brick','#a86650')
-        def tower(a,end,floor):
+        def tower(a,end,floor,inner,toe):
             c=(a+end)/2
             wall(a,-.68,c-.87,6,'stone',STONE)
             wall(c+.87,-.68,end,6,'stone',STONE)
             wall(c-.87,2.34,c+.87,6,'stone',STONE)
-            entrance(w,c,floor,lod)
+            entrance(w,c,floor,inner,toe,lod)
             if not lod:
                 for row in range(28):
                     z=.04+.212*row
@@ -108,7 +129,7 @@ def build(b,lod,m,pieces):
                             w.box(p+.005,q-.005,-.025,.007,z,z+.201,'stone',col,'b')
                         p=q
         if i==0:
-            tower(L-3.1,L,.095)
+            tower(L-3.1,L,.118,(.118,.116,.106),(.082,.086,.068))
             c=L-1.55
             sign(w,"Applebee's",c,-.045,4.57,.395,style='serif',depth=.055,lod=lod)
             if not lod:
@@ -146,7 +167,7 @@ def build(b,lod,m,pieces):
             for a,end,z in [(0,4.7,5.28),(4.7,10.5,5.69),(10.5,L-3.1,5.28)]:
                 coping(a,end,z)
         elif i==1:
-            tower(0,2.54,.086)
+            tower(0,2.54,.081,(.069,.077,.081),(.023,.038,.054))
             wall(2.54,-.68,18.9,1.05)
             pane(2.54,18.9,1.05,3.26,15 if not lod else 6)
             wall(2.54,3.26,18.9,5.27)
