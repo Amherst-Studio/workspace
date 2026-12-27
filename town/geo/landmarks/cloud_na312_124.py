@@ -1,5 +1,5 @@
 """Roadside curing shed, East Whately.
-MEASURED: 2024 USGS transects, shifted peak and sloping grade.
+MEASURED: 2024 USGS transects, registered peak and sloping grade.
 FOUND: two grey metal pitches, field to west (MassGIS, see research).
 INFERRED: timber ventilation leaves and end access.
 MADE UP: board rhythm, slide hardware, timber stain and trim.
@@ -16,16 +16,16 @@ def build(b, lod, m, pieces):
     timber = '#67544a'
     steel = '#494541'
     # Section perpendicular to the ridge. The field falls away to the south.
-    barn.extrude([(-5.19,-1.4),(5.19,-1.4),(5.19,5.30),(.48,8.38),
-                  (-5.19,4.65)], -18.27,18.27,'board_batten',timber)
-    for y,z in [(-5.40,4.66),(5.51,5.22)]:
-        barn.extrude([(y,z),(.48,8.50),(.48,8.36),(y,z-.14)],
+    barn.extrude([(-5.19,-1.4),(5.19,-1.4),(5.19,5.00),(0,8.45),
+                  (-5.19,5.00)], -18.27,18.27,'board_batten',timber)
+    for y,z in [(-5.40,5.02),(5.51,4.95)]:
+        barn.extrude([(y,z),(0,8.60),(0,8.43),(y,z-.14)],
                      -18.47,18.47,'roof_seam','#aaa69f')
-    barn.box(-18.48,18.48,.36,.60,8.43,8.55,'metal','#928e88')
+    barn.box(-18.48,18.48,-.12,.12,8.52,8.65,'metal','#928e88')
     for sign in [-1,1]:
         side = Mesh()
         side.box(-18.27,18.27,-.09,.02,-1.42,.23,'stone','#817973')
-        height = 4.31 if sign == -1 else 4.87
+        height = 4.82
         side.box(-18.3,18.3,-.11,.01,height,height+.13,'wood','#584840')
         if not lod:
             for i in range(40):
@@ -37,7 +37,7 @@ def build(b, lod, m, pieces):
             for x in (-18.2,18.2):
                 side.box(x-.08,x+.08,-.12,.03,.22,height,'wood','#857566')
         barn.add(side,(0,sign*5.19,0),0 if sign<0 else pi)
-    for end,sill in [(1,.24),(-1,-.06)]:
+    for end,sill in [(1,.35),(-1,.28)]:
         door = Mesh()
         door.box(-2.1,2.1,-.34,.10,-.55,sill,'concrete','#918a7e')
         door.box(-2,2,-.05,.02,sill,4.30,'wood','#332d29')
@@ -57,4 +57,4 @@ def build(b, lod, m, pieces):
                 z = 5.55+.12*j
                 door.box(-.68,.68,-.12,-.04,z,z+.074,'wood','#817060')
         barn.add(door,(end*18.27,0,0),end*pi/2)
-    m.add(barn,yaw=radians(10.4))
+    m.add(barn,yaw=radians(9.88))
