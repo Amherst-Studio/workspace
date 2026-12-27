@@ -30,12 +30,18 @@ def build(b, lod, m, pieces):
         p.extrude([(y-span,z),(y+span,z),(y,high)],x,X,'clapboard',LAP)
         e=span+.22
         low=z-.22*(high-z)/span
-        prof=[(y-e,low),(y,high),(y+e,low),(y+e,low+.14),(y,high+.14),(y-e,low+.14)]
+        # Only the main roof runs north–south. Carry its west drip edge
+        # over the canted faces and retain the measured slope inboard.
+        west = y+e+.44 if turn else y+e
+        toe = low-.085 if turn else low
+        outer = [(y+e,low),(west,toe)] if turn else [(west,toe)]
+        prof=[(y-e,low),(y,high),*outer,
+              *((v,h+.14) for v,h in reversed(outer)),(y,high+.14),(y-e,low+.14)]
         p.extrude(prof,x-.2,X+.2,'roof_slate',material)
         for edge in (x-.235,X+.235):
             p.extrude([(v,h-.04) for v,h in prof],edge-.035,edge+.035,'paint',TRIM)
-        for v in (y-e,y+e):
-            p.box(x-.185,X+.185,v-.07,v+.07,low-.13,low-.002,'paint',EAVE)
+        for v,base in ((y-e,low),(west,toe)):
+            p.box(x-.185,X+.185,v-.07,v+.07,base-.13,base-.002,'paint',EAVE)
         a.add(p,yaw=math.pi/2 if turn else 0)
 
     def sash(x,y,z,w,h,angle,door=False):
@@ -78,7 +84,7 @@ def build(b, lod, m, pieces):
     box(6.32,6.56,-3.69,3,6.69,6.76,'paint',EAVE)
     # Twin faceted west bays with an opening on each bevel.
     for cy in (-3.99,4.26):
-        for z,H,mat,col in ((-.54,.48,'brick',BRICK),(.48,6.66,'clapboard',LAP)):
+        for z,H,mat,col in ((-.54,.48,'brick',BRICK),(.48,6.55,'clapboard',LAP)):
             pts=[(-5.02,cy+1.82),(-5.79,cy+.85),(-5.79,cy-.85),(-5.02,cy-1.82)]
             for i in range(3):
                 v,w=pts[i:i+2]
@@ -88,18 +94,12 @@ def build(b, lod, m, pieces):
             for side in (-1,1):
                 sash(-5.405,cy+side*1.335,z,.81,1.64,-90-side*38.45)
         for y in (cy-.85,cy+.85):
-            box(-5.85,-5.74,y-.048,y+.048,.5,6.65,'wood',TRIM)
+            box(-5.85,-5.74,y-.048,y+.048,.5,6.54,'wood',TRIM)
     for y in (-.61,.24,1.09):
         sash(-5.05,y,4.52,.73,1.23,-90)
     sash(-5.05,.24,.56,1.17,2.22,-90,True)
     for y in (-1.35,1.81):
         sash(-5.05,y,1.64,.79,.98,-90)
-    # Chamfered bays have shallow metal caps tucked into the main eave.
-    for cy in (-3.99,4.26):
-        p=Mesh()
-        p.extrude([(4.98,6.64),(5.91,6.64),(5.91,6.73),(4.98,7.13)],
-                  cy-1.88,cy+1.88,'roof_seam','#898475')
-        a.add(p,yaw=math.pi/2)
     # West attic dormer, paired lights and a recessed triangular vent.
     box(-4.6,-2.22,-1,1.42,7.13,8.69,'wall_shingle','#a99c8c')
     gable(-4.6,-2.23,.21,1.21,8.69,9.61)
