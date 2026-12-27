@@ -66,7 +66,7 @@ def licensed():
     if not (game / "Assets/PrivateClothes").is_dir():
         print("Missing: the hero's clothes. Run scripts/private-clothes.sh (or .ps1) in the Unity folder.")
     if not (game / "Assets/Resources/Store22").is_dir():
-        print("Missing: four free Asset Store packs for road, grass, sky and smoke. See Unity/STORE22.md.")
+        print("Missing: the road, grass, sky and smoke textures. The same script brings them; without access see Unity/STORE22.md.")
 
 
 if __name__ == "__main__":
