@@ -60,21 +60,6 @@ def restore(name, spec, folder, verify):
     print(f"{name}: {len(spec['files'])} verified, {len(missing)} restored")
 
 
-def sounds(verify):
-    """The town sounds live in this repository. Unity reads its own copy."""
-    source, dest = ROOT / "town/sound/bank", ROOT / "Unity/Assets/StreamingAssets/Sound/bank"
-    files = [p for p in sorted(source.glob("*")) if p.suffix in (".wav", ".json")]
-    if not files or not dest.parent.is_dir():
-        return
-    stale = [p for p in files if not (dest / p.name).exists() or digest(dest / p.name) != digest(p)]
-    if stale and verify:
-        raise SystemExit(f"{len(stale)} town sounds missing or out of date")
-    dest.mkdir(exist_ok=True)
-    for p in stale:
-        shutil.copyfile(p, dest / p.name)
-    print(f"Town sounds: {len(files)} verified, {len(stale)} restored")
-
-
 def licensed():
     """Files whose licence keeps them out of public repositories. The game runs without them but looks different."""
     game = ROOT / "Unity"
@@ -96,5 +81,4 @@ if __name__ == "__main__":
         if not args.web or name == "native-data.zip":
             restore(name, spec, args.from_dir, args.verify)
     if not args.web:
-        sounds(args.verify)
         licensed()
