@@ -63,7 +63,7 @@ def surfaces(body, ring, cuts, level, bays, lod, palette):
                 else:
                     faces = [([(*a,k),(*b,h),(*b,high),(*a,low)],l+r)]
                 for face,diff in faces:
-                    body.poly(face if diff>0 else face[::-1],siding,walls[0])
+                    body.poly(face,siding,walls[0])
     assert not seams
     for i,parts in enumerate(sides):
         profile = []
