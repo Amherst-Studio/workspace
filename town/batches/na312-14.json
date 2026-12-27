@@ -1,0 +1,144 @@
+[
+  {
+    "id": "na312-081",
+    "index": 17482,
+    "anchor": [
+      -4028.1,
+      -6615.7
+    ],
+    "record": {
+      "id": "na312-081",
+      "town": "sunderland",
+      "origin": [
+        -4026.97639,
+        -6616.23576
+      ],
+      "ring": [
+        [
+          -4.09786,
+          20.25927
+        ],
+        [
+          -2.22998,
+          21.00107
+        ],
+        [
+          -7.84271,
+          35.10681
+        ],
+        [
+          -17.43151,
+          31.64901
+        ],
+        [
+          -12.54193,
+          18.11567
+        ],
+        [
+          -14.44174,
+          17.43058
+        ],
+        [
+          -10.57723,
+          6.73425
+        ],
+        [
+          -8.60995,
+          7.44369
+        ],
+        [
+          -1.61245,
+          -11.92392
+        ],
+        [
+          -3.78723,
+          -12.70815
+        ],
+        [
+          -0.0166,
+          -23.14411
+        ],
+        [
+          1.86316,
+          -22.43376
+        ],
+        [
+          5.701,
+          -32.56853
+        ],
+        [
+          7.19564,
+          -32.00361
+        ],
+        [
+          8.37077,
+          -35.10681
+        ],
+        [
+          17.43151,
+          -31.68213
+        ],
+        [
+          12.4193,
+          -18.44665
+        ],
+        [
+          10.50206,
+          -19.17136
+        ],
+        [
+          6.96436,
+          -9.82939
+        ],
+        [
+          9.18311,
+          -8.9908
+        ],
+        [
+          1.35255,
+          11.68707
+        ],
+        [
+          -0.40853,
+          10.98771
+        ]
+      ],
+      "holes": [],
+      "area": 781.63,
+      "height": 7.39,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 19,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4028.1,
+          -6615.7
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "The dark roof steps twice toward the west. Five full runs and a short south pitch follow distinct class 6 profiles. The parking loop is east.",
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.thesocialamherst.com/gallery/"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.07
+  }
+]
