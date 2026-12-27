@@ -20,6 +20,72 @@
     "offsetM": null
   },
   {
+    "id": "na312-046",
+    "index": 17665,
+    "anchor": [
+      -4522.9,
+      -5169.2
+    ],
+    "status": "modeled",
+    "reason": "Fit to the two roof planes of an isolated agricultural shed. Ventilation boards and end doors inferred.",
+    "record": {
+      "id": "na312-046",
+      "town": "sunderland",
+      "origin": [
+        -4521.476,
+        -5168.607
+      ],
+      "ring": [
+        [
+          23.691,
+          -0.354
+        ],
+        [
+          -21.514,
+          9.917
+        ],
+        [
+          -23.69,
+          0.354
+        ],
+        [
+          21.514,
+          -9.918
+        ]
+      ],
+      "holes": [],
+      "area": 454.67,
+      "game": [
+        [
+          -4522.9,
+          -5169.2
+        ]
+      ],
+      "height": 8.48,
+      "kind": "outbuilding",
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": "Agricultural",
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "USGS 3DEP MA_Western_1_B24 18TXN699701",
+      "MassGIS Building Structures 4282701",
+      "MassGIS orthos2023 and Massachusetts_Aerial_Imagery_2025"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.09
+  },
+  {
     "id": "na312-048",
     "index": 17732,
     "anchor": [
