@@ -562,5 +562,89 @@
     "scanYear": 2024,
     "match": 0.9,
     "offsetM": -0.07
+  },
+  {
+    "id": "na312-169",
+    "index": 18113,
+    "anchor": [
+      -5504.7,
+      -7559.0
+    ],
+    "status": "modeled",
+    "reason": "Northwest boundary row. The center ridge is 9.34 m and shifts toward south parking between the 8.94 and 8.96 m hips. Tree crowns at both ends reduce agreement. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-169",
+      "town": "sunderland",
+      "origin": [
+        -5504.89,
+        -7558.05
+      ],
+      "ring": [
+        [
+          -40.6421,
+          3.516
+        ],
+        [
+          -24.6359,
+          -0.0564
+        ],
+        [
+          -24.9954,
+          -1.6668
+        ],
+        [
+          22.0472,
+          -12.1663
+        ],
+        [
+          22.4393,
+          -10.4095
+        ],
+        [
+          38.3479,
+          -13.9602
+        ],
+        [
+          40.646,
+          -3.6635
+        ],
+        [
+          -38.3113,
+          13.9591
+        ]
+      ],
+      "holes": [],
+      "area": 942.72,
+      "height": 9.34,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5504.7,
+          -7559.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.apartments.com/sugarloaf-estates-sunderland-ma/phep4qv/"
+    ],
+    "scanYear": 2024,
+    "match": 0.92,
+    "offsetM": -0.04
   }
 ]
