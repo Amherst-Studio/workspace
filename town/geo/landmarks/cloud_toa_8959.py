@@ -110,8 +110,32 @@ def build(b,lod,m,pieces):
         a.poly([(*u[:2],-2.13),(*v[:2],-2.13),v,u],'concrete','#726d65')
 
     # Landing and handrail outside the door clearance.
-    for j in range(4):
-        box(2.54-.015*j,4.46+.012*j,-9.94-.32*j,-8.622 if not j else -9.59-.32*j,-.93-.01*j,.396-.168*j,'#918276','stone')
+    box(2.54,4.46,-9.94,-8.622,-.93,.396,'#918276','stone')
+
+    def stone(top,base,colour):
+        # CCW perimeter from the left toe. Fan the top from the back left.
+        for i in range(len(top)-2):
+            a.poly([top[-1],top[i],top[i+1]],'stone',colour)
+        for u,v in zip(top,top[1:]+top[:1]):
+            a.poly([(*u[:2],base),(*v[:2],base),v,u],'stone',colour)
+        a.poly([(*v[:2],base) for v in reversed(top)],'stone',colour)
+
+    # Ease the crossfall to zero at the landing. Each stone runs 30 mm
+    # under the next riser, with the low side toward the south rail.
+    for j in (1,2,3):
+        l,r=2.54-.015*j,4.46+.012*j
+        y=-9.94-.32*j
+        def tread(x):
+            return .396-j*(.159+.01333*(x-2.495)/2.001)
+        stone([(l,y,tread(l)),(r,y,tread(r)),(r,y+.35,tread(r)),
+               (l,y+.35,tread(l))],-.93-.01*j,'#918276')
+
+    # A single 600 mm stone approach meets the interpolated edge 11
+    # profile at both edges, both jambs, centre and the grade break.
+    toe=[(2.495,-.3083),(2.87,-.3172),(3.034,-.3211),
+         (3.5,-.3419),(4.13,-.3698),(4.496,-.3860)]
+    stone([(x,-11.50,z) for x,z in toe]+
+          [(4.496,-10.90,-.296),(2.495,-10.90,-.240)],-.72,'#867969')
     box(2.93,4.07,-8.72,-8.63,.396,2.56,'#36352e','wood')
     box(3.04,3.96,-8.76,-8.7,1.43,2.45,'#293638','glass')
     for x in (2.87,4.13):
