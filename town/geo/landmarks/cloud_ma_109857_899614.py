@@ -37,10 +37,11 @@ def build(b, lod, m, pieces):
     box(-8.63,8.63,4.46,6.22,3.13,3.20,'wood','#804639')
     box(-8.66,8.66,6.205,6.3,3.11,3.235,'metal',CAP)
     for x in (-4.23,4.28):
-        a.extrude([(6.01,3.45),(6.17,3.45),(5.77,4.05),(5.59,4.05)],x-1.36,x+1.36,'paint','#c6c6be' if x<0 else '#626d7a')
-    # West restaurant and adjoining office have different sill and head lines.
-    bays = [(-7.68,-5.03,.76,2.69),(-4.8,-3.62,.32,2.69),(-3.4,-.98,.76,2.69),
-            (.4,3.28,1,2.49),(3.46,4.62,.36,2.49),(4.83,8.15,1,2.49)]
+        a.extrude([(6.01,3.45),(6.17,3.45),(5.77,4.05),(5.59,4.05)],x-1.36,x+1.36,'paint','#626d7a' if x<0 else '#c6c6be')
+    # Viewed from the north, west is on the right. The contextual photo
+    # places the restaurant there. Keep thresholds tied to their own grades.
+    bays = [(-8.15,-5.03,.76,2.69),(-4.8,-3.62,.32,2.69),(-3.4,-.4,.76,2.69),
+            (.98,3.28,1,2.49),(3.46,4.62,.36,2.49),(4.83,7.68,1,2.49)]
     last=-8.56
     for i,(l,r,s,h) in enumerate(bays):
         door=i in (1,4)
@@ -56,7 +57,7 @@ def build(b, lod, m, pieces):
             box(l+.08,r-.08,4.3,4.52,z,z+.08,'wood',SASH)
         mid=(l+r)/2
         if door:
-            col='#676765' if i==1 else NAVY
+            col=NAVY if i==1 else '#676765'
             box(l+.09,r-.09,4.32,4.38,s+.02,s+.55,'paint',col)
             for x in (l+.15,r-.15):
                 box(x-.08,x+.08,4.32,4.38,s+.55,s+1.85,'paint',col)
@@ -88,7 +89,7 @@ def build(b, lod, m, pieces):
                        slot='metal',color='#e2cd93')
                 box(mid-.15,mid+.15,5.05,5.37,3.073,3.13,'metal',IRON)
                 box(mid-.117,mid+.117,5.076,5.344,3.05,3.073,'lit_glass','#e4dcc9')
-                if i==4:
+                if i==1:
                     box(l+.09,l+.245,4.473,4.59,h+.05,h+.237,'metal','#9d251c')
                     box(l+.11,l+.223,4.59,4.62,h+.116,h+.184,'paint','#e64733')
                     # Sconce mounted on the transom with a flared cap and finial.
@@ -108,7 +109,7 @@ def build(b, lod, m, pieces):
                     box(x-.17,x+.17,4.38,4.398,s+.13,s+.44,'wood',col)
         elif not lod:
             box(l-.03,r+.03,4.45,4.61,s-.06,s,'metal',CAP)
-            if i>2:
+            if i<3:
                 for j in range(10):
                     z=h-.12-j*.044
                     box(l+.09,r-.09,4.312,4.326,z,z+.028,'wood','#946f49')
