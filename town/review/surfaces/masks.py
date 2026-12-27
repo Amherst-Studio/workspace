@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy.signal import find_peaks
 from scipy.ndimage import gaussian_filter, uniform_filter1d, maximum_filter
 
 HERE = Path(__file__).resolve().parent
@@ -120,6 +121,19 @@ for key, asset in {
             for axis in (0, 1)
         ])
         joint_area = maximum_filter(support, size=5, mode="wrap") > 0.57
+        if key == "brown":
+            # A wide stain actually touches a bed joint in red_brick_03.
+            # Locate its 14 courses and five head joints per course from
+            # the scan itself, then exclude spill deep into the faces.
+            beds = find_peaks((1 - face).mean(1), distance=46, height=0.38)[0]
+            assert len(beds) == 14
+            x = np.arange(face.shape[1])
+            for start, end in zip(beds, [*beds[1:], beds[0] + len(face)]):
+                rows = np.arange(start + 11, end - 10) % len(face)
+                heads = find_peaks((1 - face[rows]).mean(0), distance=115, height=0.5)[0]
+                assert len(heads) == 5
+                dx = abs(x[:, None] - heads)
+                joint_area[rows] &= np.minimum(dx, len(x) - dx).min(1) <= 15
         face = 1 - (1 - face) * gaussian_filter(joint_area.astype(float), 1, mode="wrap")
         y = rgb @ np.array([0.2126, 0.7152, 0.0722])
         # Keep fine scan detail and a fraction of the per-brick chroma variation.
