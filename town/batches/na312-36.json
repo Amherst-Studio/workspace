@@ -410,5 +410,73 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.1
+  },
+  {
+    "id": "na312-293",
+    "index": 15007,
+    "anchor": [
+      -9430.9,
+      -6148.1
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 2748710 in Whately. Light metal-looking roof running north and south. Two 1 in 3 pitches meet at 7.31 m over a 16 m span. The drive comes from the south. Small objects beyond the east eave are outside the mapped hall.",
+    "record": {
+      "id": "na312-293",
+      "town": "whately",
+      "origin": [
+        -9430.95,
+        -6148.1
+      ],
+      "ring": [
+        [
+          -8.35,
+          -22.8
+        ],
+        [
+          7.65,
+          -23.0
+        ],
+        [
+          8.35,
+          22.8
+        ],
+        [
+          -7.65,
+          23.0
+        ]
+      ],
+      "holes": [],
+      "area": 732.94,
+      "height": 7.25,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9430.9,
+          -6148.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/2748710",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Townssurvey_Polym/FeatureServer/0"
+    ],
+    "scanYear": 2024,
+    "match": 0.94,
+    "offsetM": -0.06
   }
 ]
