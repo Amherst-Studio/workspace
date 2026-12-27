@@ -1,0 +1,103 @@
+[
+  {
+    "id": "na312-299",
+    "index": 15078,
+    "anchor": [
+      -9836.0,
+      -5616.9
+    ],
+    "record": {
+      "id": "na312-299",
+      "town": "whately",
+      "origin": [
+        -9836.69,
+        -5617.056
+      ],
+      "ring": [
+        [
+          -10.793,
+          -9.117
+        ],
+        [
+          8.467,
+          -6.067
+        ],
+        [
+          7.724,
+          -1.375
+        ],
+        [
+          12.81,
+          -0.57
+        ],
+        [
+          11.551,
+          7.381
+        ],
+        [
+          9.724,
+          7.092
+        ],
+        [
+          9.403,
+          9.117
+        ],
+        [
+          6.44,
+          8.647
+        ],
+        [
+          6.761,
+          6.623
+        ],
+        [
+          6.464,
+          6.576
+        ],
+        [
+          6.449,
+          6.674
+        ],
+        [
+          -12.811,
+          3.624
+        ]
+      ],
+      "holes": [],
+      "area": 299.15,
+      "height": 12.65,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": "Whately Town Hall",
+      "kind": "large",
+      "front": 11,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9836.0,
+          -5616.9
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "The older state rectangle omits the east addition. The mapped return, aerials and scan show a 12.8 m main ridge, 9.1 m east ridge and a low north entrance. The postal building is separate.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://commons.wikimedia.org/wiki/File:Whately_Town_Hall.JPG",
+      "https://commons.wikimedia.org/wiki/File:Whately,_Massachusetts_121408_459.jpg"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": 0.01
+  }
+]
