@@ -392,5 +392,73 @@
     "scanYear": 2024,
     "match": null,
     "offsetM": null
+  },
+  {
+    "id": "na312-041",
+    "index": 17304,
+    "anchor": [
+      -3214.9,
+      -6052.3
+    ],
+    "status": "modeled",
+    "reason": "Long field barn with a skewed ridge and two-tone roof. Canopy above the south end limits the match to 0.89.",
+    "record": {
+      "id": "na312-041",
+      "town": "sunderland",
+      "origin": [
+        -3214.8539,
+        -6052.2667
+      ],
+      "ring": [
+        [
+          15.5131,
+          -22.2693
+        ],
+        [
+          -7.1016,
+          26.188
+        ],
+        [
+          -15.5131,
+          22.2693
+        ],
+        [
+          7.1015,
+          -26.188
+        ]
+      ],
+      "holes": [],
+      "area": 496.2,
+      "height": 7.26,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3214.9,
+          -6052.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+    ],
+    "scanYear": 2024,
+    "match": 0.89,
+    "offsetM": -0.09
   }
 ]
