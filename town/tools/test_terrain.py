@@ -7,7 +7,7 @@ import numpy as np
 import shapely as sh
 
 from check_terrain import WEST, NORTH, COLS, ROWS, lattice
-from rural import ROOT, dirt_ids, protected, tracks
+from rural import ROOT, ROWS_CIR, dirt_ids, project, protected, tracks
 
 
 def check(root, dem):
@@ -22,11 +22,16 @@ def check(root, dem):
     records = json.loads((ROOT/'town/geo/records/buildings.json').read_text())
     buildings = sh.STRtree([sh.Polygon(b['origin']+np.array(b['ring'])*[1,-1]) for b in records])
     assert not buildings.query(sh.buffer(lines, 1.6), predicate='intersects').size
+    bearings = np.zeros((ROWS//2,COLS//2), np.uint8)
     last = (-1,0)
     for i,j,n,angle in data['fields']:
         assert n>0 and 0<=i<i+n<=COLS//2 and 0<=j<ROWS//2 and 1<=angle<=180
         assert (j,i)>=last
         last = (j,i+n)
+        bearings[j,i:i+n] = angle
+    for i,j,u,v,angle in ROWS_CIR:
+        x,y = project(i,j,u,v)
+        assert bearings[int((y-NORTH)//6),int((x-WEST)//6)] == angle+1
 
     xy = np.array(data['adjustments'])
     assert np.issubdtype(xy.dtype,np.integer)
