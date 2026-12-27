@@ -35,6 +35,10 @@ def build(b, lod, m, pieces):
             box(l-.022,r+.022,f-.023,back+.023,.12,.26,'paint',trim)
             for x in (l,r):
                 for y in (f,back):
+                    if abs(x-1.8)<.01 or (y == -3.02 and x < 0):
+                        continue
+                    if x == -.19 and y == -4.68:
+                        continue
                     if 3.8 < y < 4.3 and -11.1 < x < 5.2:
                         continue
                     box(x-.066,x+.066,y-.056,y+.056,.14,h-.02,'paint',trim)
@@ -70,10 +74,11 @@ def build(b, lod, m, pieces):
     # Ridge line extends across the sheltered entry to the wide garage.
     body(-10.98,-4.9,-4.30,4.1,3.23)
     body(-12.77,-10.98,.09,4.08,3.34)
-    body(-6.42,1.8,-4.68,6.8,3.39)
-    body(1.8,5.07,-3.02,4.19,3.25)
-    body(5.07,12.03,-4.63,4.19,3.29)
-    body(-4.49,-.19,-6.02,-4.65,3.46)
+    body(-6.42,1.8,-3.02,6.8,3.19)
+    body(-6.42,-.19,-4.68,-3.02,3.24)
+    body(1.8,5.07,-3.02,4.19,3.22)
+    body(5.07,12.03,-4.63,4.19,3.21)
+    body(-4.49,-.19,-6.02,-4.68,3.34)
     pitch(-11.23,12.51,[(-5.15,3.25),(-.8,6.85),(4.35,3.14)])
     pitch(-13.02,-10.17,[(-.13,3.38),(1.9,5.07),(4.21,3.32)])
     pitch(-4.86,7.03,[(-1.95,3.18),(2.33,7.43),(6.62,3.16)],True)
@@ -85,7 +90,7 @@ def build(b, lod, m, pieces):
         light(x,-4.30,.83,.85,1.51)
     light(-2.34,-6.02,2.13,.89,1.38,3)
     light(-2.34,-6.16,.78,3.57,.77)
-    light(.74,-4.68,1.29,.86,1.44,2)
+    light(2.68,-3.02,1.66,.96,1.44,2)
     light(-11.9,.09,.76,.95,1.3)
     light(-12.77,2.3,1.04,angle=-pi/2)
     light(-10.98,-2.2,.86,angle=-pi/2)
@@ -95,18 +100,24 @@ def build(b, lod, m, pieces):
     light(12.03,.84,.84,1.1,1.04,angle=pi/2)
     light(-8.4,4.1,1.67,n=2,angle=pi)
 
-    # Recessed entrance and a continuous sloping concrete approach.
-    box(2.13,3.17,-3.11,-3.01,-.003,2.17,'wood','#543d34')
-    for x in (2.08,3.22):
-        box(x-.05,x+.05,-3.23,-3,-.01,2.24,'wood',trim)
-    box(2.01,3.29,-3.24,-3,2.2,2.31,'wood',trim)
-    box(1.99,3.31,-3.33,-3,-.025,.005,'metal',cement)
-    box(1.79,5.09,-5.01,-3.01,-.53,-.025,'concrete',cement)
-    box(1.79,5.09,-5,-2.97,3.03,3.2,'wood',trim)
-    approach(2.01,3.62,-5.01,3.65,[-.025]*3,[-.317,-.323,-.328])
-    # Narrow entry jamb and a line of white fascia across the recess.
+    # Door left of the pair, on the same recessed plane. The roof
+    # bridges the entire opening to the garage corner.
+    box(.34,1.32,-3.11,-3.01,.106,2.21,'wood','#795033')
+    for x in (.29,1.37):
+        box(x-.05,x+.05,-3.23,-3,.095,2.23,'wood',trim)
+    box(.22,1.44,-3.24,-3,2.21,2.32,'wood',trim)
+    box(.20,1.46,-3.33,-3,.065,.108,'metal',cement)
+    box(-.20,5.08,-5.04,-2.95,3.01,3.17,'wood',trim)
     box(4.94,5.09,-4.95,-4.79,-.54,3.12,'wood',trim)
-    box(1.68,5.17,-5.09,-4.91,2.98,3.17,'wood',trim)
+    box(-.22,5.17,-5.09,-4.91,2.98,3.19,'wood',trim)
+
+    # Landing, straight leg and crosswalk. The two legs share a full
+    # edge at the turn. Match the apron slope along the opposite edge.
+    approach(-.19,5.07,-3.01,2,[.086]*3,[.022]*3)
+    approach(.14,1.86,-5.01,1.24,[.022]*3,[-.074,-.078,-.082])
+    approach(.14,1.86,-6.25,1.38,[-.074,-.078,-.082],[-.184,-.194,-.204])
+    join = -.10 - .193*1.56/2.94
+    approach(1.86,5.87,-6.25,1.38,[-.082,-.148,join],[-.204,-.238,-.293])
     # Double door. Top strip has four separate banks of lites.
     box(5.9,11.31,-4.69,-4.62,-.1,2.51,'metal_panel',trim)
     for x in (5.84,11.37):
@@ -122,13 +133,13 @@ def build(b, lod, m, pieces):
                 box(x-.55,x+.55,-4.705,-4.68,z,z+.52,'metal_panel','#ebeaea')
     approach(5.87,11.34,-4.69,2.94,[-.1]*3,[-.293,-.31,-.30])
     if not lod:
-        for x in (2.34,2.65,2.96):
+        for x in (.53,.83,1.13):
             box(x-.13,x+.13,-3.13,-3.08,1.58,2.05,'glass','#1f3035')
-        box(3,3.06,-3.20,-3.1,.91,1.11,'metal','#ab9766')
+        box(1.17,1.23,-3.20,-3.1,.91,1.11,'metal','#ab9766')
         for x in (-4.41,-.26,11.91):
             y = -6.1 if x<0 else -4.72
             house.tube((x,y,-.33),(x,y,3.36),.059,slot='metal',color=trim)
-        for x in (3.57,5.46,11.7):
+        for x in (1.63,5.46,11.7):
             y = -3.02 if x<4 else -4.63
             box(x-.08,x+.08,y-.17,y+.01,1.8,2.11,'metal','#342e28')
             box(x-.057,x+.057,y-.19,y-.16,1.86,2.06,'glass','#e9dabc')
