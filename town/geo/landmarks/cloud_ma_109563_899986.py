@@ -70,7 +70,7 @@ def build(b, lod, m, pieces):
             for v in [.81,1.22]:
                 w.box(-.43,.43,-.141,-.084,v,v+.034,'wood',trim)
             w.box(-.57,.57,-.19,-.047,-.06,.025,'wood',trim)
-        q.add(w,(x,y,z),angle)
+        q.add(w,(x,y,z),angle,scale=(1,1,.91 if z>5 and angle else 1))
 
     for x in [-1.68,.43,4.02,6.16]:
         pair(x,-4.6,4.85,0)
@@ -78,7 +78,7 @@ def build(b, lod, m, pieces):
     for x in [-1.68,.43]:
         pair(x,-4.6,1.55,0)
     for y in [-3.26,-1.1,1.51,4.06,6.49]:
-        pair(7.33,y,4.90,pi/2)
+        pair(7.33,y,5.34,pi/2)
     pair(7.33,6.49,1.55,pi/2)
 
     # L-shaped screen wraps the southeast corner under a hipped cap
@@ -86,42 +86,56 @@ def build(b, lod, m, pieces):
     q.box(7.32,9.95,-4.58,2.94,-.89,.86,'wood',trim)
     q.box(7.33,9.95,-4.59,2.94,4.02,4.23,'wood',trim)
     q.box(5.27,9.96,-7.71,-4.56,4.03,4.29,'wood',trim)
+    # Class 6 medians descend from 5.05 at x=7.5 to 4.45 at 9.9.
+    # Keep a strip of siding below the east sill casings at 5.26.
     shed = Mesh()
-    shed.extrude([(7.24,4.19),(10.18,4.19),(10.18,4.28),(7.24,5.36)],
+    shed.extrude([(7.24,4.19),(10.18,4.19),(10.18,4.38),(7.24,5.11)],
                  -3.1,4.58,'roof_asphalt','#baa990')
     q.add(shed,yaw=-pi/2)
-    rim = [(5.1,-7.91,4.26),(10.19,-7.91,4.26),(10.19,-4.45,4.26),(5.1,-4.45,4.26)]
+    rim = [(5.1,-7.91,4.26),(10.19,-7.91,4.26),(10.19,-4.53,4.26),(5.1,-4.53,4.26)]
     for a,c in zip(rim,rim[1:]+rim[:1]):
         q.poly([a,c,(7.74,-5.43,5.46)],'roof_asphalt','#b9b19a')
-    for x,y in [(5.49,-7.48),(7.5,-7.48),(9.74,-7.48),(9.74,-3.93),(9.74,-.55),(9.74,2.72)]:
+    for x,y in [(5.49,-7.48),(7.5,-7.48),(9.74,-7.48),(9.74,-3.93),(9.74,.63),(9.74,2.72)]:
         for dx in [-.16,.16]:
-            q.tube((x+dx,y,.83),(x+dx,y,4.07),.096,.076,n=6 if lod else 10,slot='wood',color=trim)
+            cx,cy = (x+dx,y) if y < -7 else (x,y+dx)
+            q.tube((cx,cy,.83),(cx,cy,4.07),.096,.076,n=6 if lod else 10,slot='wood',color=trim)
             if not lod:
                 for z in [.9,3.78,3.96]:
-                    q.box(x+dx-.117,x+dx+.117,y-.117,y+.117,z,z+.085,'wood',trim)
-    for x0,x1,y,angle in [(5.42,9.78,-7.51,0),(-7.43,.63,-9.71,pi/2)]:
+                    q.box(cx-.117,cx+.117,cy-.117,cy+.117,z,z+.085,'wood',trim)
+    for x0,x1,y,angle in [(5.36,9.735,-7.51,0),(-7.475,.898,-9.71,pi/2),(4.555,7.52,5.49,-pi/2)]:
         screen = Mesh()
-        screen.box(x0+.01,x1-.01,y+.02,y+.06,.88,4,'glass','#303538')
+        screen.box(x0+.035,x1-.035,y+.02,y+.06,.85,4.04,'glass','#303538')
         for z in [1.05,1.81,3.86]:
             screen.box(x0+.018,x1-.018,y-.052,y+.09,z,z+.07,'wood',trim)
         for j in range(round(x1-x0)+1):
             x = x0+j*(x1-x0)/round(x1-x0)
-            screen.box(x-.031,x+.031,y-.061,y+.082,.87,4.01,'wood',wall)
-        if not lod:
-            for j in range(int((x1-x0)/.14)):
-                x = x0+.08+j*.14
+            screen.box(x-.031,x+.031,y-.061,y+.082,.815 if angle else .845,4.06 if angle else 4.05,'wood',wall)
+        for j in range(int((x1-x0)/.14)):
+            x = x0+.08+j*.14
+            if min(abs(x-(x0+jamb*(x1-x0)/round(x1-x0)))
+                   for jamb in range(round(x1-x0)+1)) < .06:
+                continue
+            if lod:
+                # Seen only from outside against the dark screen.
+                screen.poly([(x-.023,y-.095,1.08),(x+.023,y-.095,1.08),
+                             (x+.023,y-.095,1.83),(x-.023,y-.095,1.83)],'wood',trim)
+            else:
                 screen.box(x-.023,x+.023,y-.095,y-.012,1.08,1.83,'wood',trim)
         q.add(screen,yaw=angle)
 
-    # Screen-door end of the porch
-    q.box(7.29,7.46,.91,2.23,.85,3.26,'wood',trim)
-    q.box(7.45,7.51,1.04,2.1,.86,3.03,'glass','#353539')
+    # Outer screen entry between the last paired columns. The stair top
+    # and sill meet here. No second leaf on the house wall behind it.
+    q.box(9.56,10.02,.92,2.47,.84,.882,'wood',trim)
+    q.box(9.65,9.71,.87,2.478,.875,4.035,'glass','#343738')
+    for y in [.925,2.085,2.445]:
+        q.box(9.68,9.82,y-.045,y+.045,.88,4.065,'wood',trim)
+    for z,height in [(.91,.09),(1.94,.085),(3.07,.16),(3.94,.09)]:
+        q.box(9.69,9.835,.94,2.43,z,z+height,'wood',trim)
     if not lod:
-        for side in [1.035,2.105]:
-            q.box(7.49,7.6,side-.041,side+.041,.87,3.09,'wood',trim)
-        for z in [.89,3.025]:
-            q.box(7.47,7.61,.97,2.17,z,z+.072,'wood',trim)
-    q.box(7.44,7.57,1.02,2.12,1.84,1.95,'wood',wall)
+        for y in [1.01,2.0]:
+            q.box(9.708,9.846,y-.032,y+.032,.97,3.075,'wood',wall)
+        q.box(9.7,9.81,1.49,1.53,3.22,3.96,'wood',wall)
+        q.box(9.72,9.85,.99,2.02,3.01,3.085,'wood',wall)
     for j in range(4):
         q.box(9.94+j*.31,10.25+j*.31,1.12,2.59,-.45,.86-.174*j,'stone','#928e81')
     q.box(1.25,5.32,-5.81,-4.56,-.98,.851,'wood',wall)
