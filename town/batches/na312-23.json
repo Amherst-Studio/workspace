@@ -448,6 +448,90 @@
     "offsetM": -0.15
   },
   {
+    "id": "na312-188",
+    "index": 18138,
+    "anchor": [
+      -5519.9,
+      -7990.4
+    ],
+    "status": "modeled",
+    "reason": "Sunderland. Mapped vs MassGIS IoU 0.994 before registration. 18TXN697702, 22373 points. Pale main gable, shallow western shed, lower eastern cross roof. Ridge ventilator reaches about 11 m.",
+    "record": {
+      "id": "na312-188",
+      "town": "sunderland",
+      "origin": [
+        -5518.189,
+        -7990.889
+      ],
+      "ring": [
+        [
+          2.0,
+          1.05
+        ],
+        [
+          15.4,
+          -1.55
+        ],
+        [
+          16.6,
+          4.45
+        ],
+        [
+          -13.5,
+          10.45
+        ],
+        [
+          -16.6,
+          -4.85
+        ],
+        [
+          -12.3,
+          -5.65
+        ],
+        [
+          -12.8,
+          -7.95
+        ],
+        [
+          -0.3,
+          -10.45
+        ]
+      ],
+      "holes": [],
+      "area": 379.52,
+      "height": 9.97,
+      "kind": "house",
+      "game": [
+        [
+          -5519.9,
+          -7990.4
+        ]
+      ],
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "https://www.openstreetmap.org/copyright",
+      "https://commons.wikimedia.org/?curid=184997841"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.02
+  },
+  {
     "id": "na312-191",
     "index": 18116,
     "anchor": [
