@@ -31,7 +31,12 @@ def build(b, lod, m, pieces):
 
     def gable(w,a,c,d,e,peak,low,high,skin):
         slope=(high-low)/(peak-d)
-        w.extrude([(d,low-.35),(peak,high-.12),(e,low-.35)],a-.012,c+.012,skin,sage)
+        # Inset the cheeks from the wall plane. The exposed upper edge
+        # tracks each underside with 20 mm of overlap into the roof.
+        left = low + .015*slope
+        right = low + .015*(high-low)/(e-peak)
+        w.extrude([(d+.015,low-.39),(d+.015,left-.14),(peak,high-.14),
+                   (e-.015,right-.14),(e-.015,low-.39)],a-.012,c+.012,skin,sage)
         ridge=[(d-.24,low-.24*slope),(peak,high),(e+.24,low-.24*(high-low)/(e-peak))]
         w.extrude(ridge+[(y,z-.16) for y,z in ridge[::-1]],a-.25,c+.28,'roof_asphalt',asphalt)
         for y,z in [ridge[0],ridge[-1]]:
@@ -86,8 +91,23 @@ def build(b, lod, m, pieces):
                 sash(w,x,0,z,1.04,1.18 if len(levels)==1 else 1.85)
         h.add(w,at=at,yaw=yaw)
     # Two doors facing the northern drive.
-    for y in [12.17,15.45]:
-        box(-4.38,-4.24,y-1.39,y+1.39,.06,2.41,'wood','#c4bdac')
+    # Separate cross-sloped thresholds. Triangulate the two halves of each
+    # twisted apron between the measured outer edge and its door.
+    for y,grades in [(12.17,(-.217,-.213,-.150)),
+                          (15.45,(-.124,-.057,.017))]:
+        outer = [(-4.85,y+dy,z) for dy,z in zip((-1.39,0,1.39),grades)]
+        inner = [(-4.38,v,z+.042) for _,v,z in outer]
+        for j in range(2):
+            a,b0 = outer[j:j+2]
+            c,d = inner[j:j+2]
+            # Bottom seal meets each apron without a raised lip.
+            h.poly([d,c,(-4.38,c[1],.09),(-4.38,d[1],.09)],'metal','#71695f')
+            for face in [(a,c,d),(a,d,b0)]:
+                h.poly(face,'concrete','#97928b')
+        for a,c in [(outer[0],inner[0]),(inner[-1],outer[-1])]:
+            h.poly([(a[0],a[1],-.32),(c[0],c[1],-.32),c,a],
+                   'concrete','#89857e')
+        box(-4.38,-4.24,y-1.39,y+1.39,.09,2.41,'wood','#c4bdac')
         if not lod:
             for j in range(4):
                 box(-4.41,-4.36,y-1.28,y+1.28,.23+j*.53,.64+j*.53,'paint','#d3cdbf')
@@ -95,7 +115,7 @@ def build(b, lod, m, pieces):
     box(4.6,5.08,12.46,13.8,.01,.22,'stone',timber)
 
     # Welcoming left porch and opposite gallery, with high windows set back.
-    for a,c,y,z in [(-4.91,-3,-13.33,-.83),(4.05,6.06,-13.58,-.62)]:
+    for a,c,y,z in [(-4.91,-3,-13.33,-1.04),(4.05,6.06,-13.58,-.62)]:
         box(a,c,y,-9.52,z,.19,'wood',timber)
         box(a-.1,c+.1,y-.17,-9.47,3.69,3.92,'wood',ivory)
         for u in [a+.1,c-.1]:
@@ -108,7 +128,7 @@ def build(b, lod, m, pieces):
     box(-4.52,-3.38,-9.67,-9.51,.19,2.5,'wood','#49382e')
     sash(h,5.04,-9.52,1.09,1.12,1.87)
     for j in range(5):
-        box(-4.75,-3.13,-14.83+.3*j,-14.53+.3*j,-.85,-.49+.17*j,'wood',timber)
+        box(-4.75,-3.13,-14.83+.3*j,-14.53+.3*j,-1.05,-.66+.17*j,'wood',timber)
     box(-1.36,2.5,-15.25,-14.27,4.32,4.55,'wood',ivory)
     box(-1.41,2.55,-15.3,-15.18,5.05,5.15,'wood',ivory)
     for x in [-1.28,.57,2.43]:
