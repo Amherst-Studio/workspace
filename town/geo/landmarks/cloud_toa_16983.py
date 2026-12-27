@@ -39,8 +39,8 @@ def build(b, lod, m, pieces):
         a,c=(z,5.23) if l<0 else (5.14,z)
         t.extrude([(l,a),(r,c),(r,c-.18),(l,a-.18)],0,k-f,'roof_asphalt',slate)
         # Vertical closures under the sloping returns.
-        t.extrude([(l+.018,z-.035),(r-.018,z-.035),(r-.018,c-.01),
-                   (l+.018,a-.01)],.013,k-f-.013,'clapboard',wall)
+        t.extrude([(l+.018,z-.15),(r-.018,z-.15),(r-.018,c-.09),
+                   (l+.018,a-.09)],.013,k-f-.013,'clapboard',wall)
         q.add(t,(0,k,0),-pi/2)
     bead(-5.98,6.18,-6.77,-6.56,7.45,7.61)
     def light(x,y,z,w,side,shutter):
@@ -94,10 +94,15 @@ def build(b, lod, m, pieces):
     B(4.5,6.17,-8.7,-6.58,.65,.87,'wood','#a99986')
     q.extrude([(-9.86,3.94),(-6.53,5.43),(-6.53,5.24),(-9.86,3.75)],-4.78,6.23,'roof_asphalt',slate)
     bead(-4.79,6.24,-9.91,-9.8,3.69,3.91)
-    bead(-4.59,4.59,-9.57,-9.14,3.67,4.08)
-    bead(.46,3.72,-9.89,-9.48,3.85,4.075)
-    bead(4.58,6.1,-8.67,-8.28,4.24,4.47)
-    bead(4.23,4.48,-9.36,-8.48,3.62,4.32)
+    def header(l,r,f,k,base):
+        def top(y):
+            return 3.94 + (y+9.86)*1.49/3.33 - .055
+        q.extrude([(f,base),(k,base),(k,top(k)),(f,top(f))],l,r,'paint',white)
+    header(-4.59,4.59,-9.57,-9.14,3.67)
+    header(.46,3.72,-9.85,-9.48,3.81)
+    header(4.23,6.1,-8.67,-8.28,4.09)
+    header(4.24,4.48,-9.36,-8.48,3.62)
+    bead(.48,3.7,-9.81,-9.46,3.9,4.06)
     gable(2.09,-9.85,-7.26,-1.64,1.64,4.04,5.23,slate)
     B(.95,2.21,-6.64,-6.55,.88,3.24,'wood','#483733')
     for x in (.91,2.25):
