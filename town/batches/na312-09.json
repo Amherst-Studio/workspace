@@ -538,9 +538,103 @@
       -973.6,
       -7147.4
     ],
-    "status": "review",
-    "reason": "Pending mesh checks",
-    "record": null,
+    "status": "modeled",
+    "reason": "Linked farm range. LOOKS UNPROVEN. Canopy limits match to 0.803125. Inspect roof joins.",
+    "record": {
+      "id": "na312-069",
+      "town": "leverett",
+      "origin": [
+        -973.69,
+        -7148.1
+      ],
+      "ring": [
+        [
+          -25.95,
+          16.9
+        ],
+        [
+          -28.48,
+          12.84
+        ],
+        [
+          -10.38,
+          1.59
+        ],
+        [
+          -12.82,
+          -2.33
+        ],
+        [
+          -2.48,
+          -8.76
+        ],
+        [
+          2.33,
+          -1.04
+        ],
+        [
+          13.01,
+          -7.68
+        ],
+        [
+          11.29,
+          -10.45
+        ],
+        [
+          21.66,
+          -16.9
+        ],
+        [
+          28.48,
+          -5.96
+        ],
+        [
+          16.46,
+          1.52
+        ],
+        [
+          15.82,
+          0.51
+        ],
+        [
+          12.37,
+          2.65
+        ],
+        [
+          10.71,
+          -0.0
+        ],
+        [
+          2.27,
+          5.25
+        ],
+        [
+          -0.38,
+          1.0
+        ]
+      ],
+      "holes": [],
+      "area": 478.67,
+      "height": 8.57,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -973.6,
+          -7147.4
+        ]
+      ],
+      "protected": null
+    },
     "roof": null,
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27115555_912038%27&f=json",
@@ -549,8 +643,8 @@
       "https://livingatlas.arcgis.com/wayback/?active=16453"
     ],
     "scanYear": 2024,
-    "match": null,
-    "offsetM": null
+    "match": 0.8,
+    "offsetM": -0.09
   },
   {
     "id": "na312-074",
