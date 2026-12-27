@@ -1,0 +1,153 @@
+"""Leverett, detached gable south of the turning circle.
+
+MEASURED B24 planes meet 59 cm east of the outline axis, 9.52 m high.
+FOUND Grey roof and rust-coloured west margin in the MassGIS 2025 aerial.
+INFERRED Barn entrance at the uphill court. MADE UP Board colour, openings,
+loft shutters, lamps, gutters and hardware. LOOKS UNPROVEN. See research.
+"""
+import math
+
+import numpy as np
+import shapely as sh
+from mesh import Mesh
+
+
+def skin(m, outline, surfaces, plate):
+    """Clip surveyed planes at their intersections. Close upstands and rake ends."""
+    cells = []
+    for region, planes in surfaces:
+        for i, (a, b, c) in enumerate(planes):
+            face = region
+            for j, (u, v, w) in enumerate(planes):
+                if i == j:
+                    continue
+                normal = np.array([a-u, b-v])
+                length = np.linalg.norm(normal)
+                normal /= length
+                mid = normal * ((w-c)/length)
+                along = np.array([-normal[1], normal[0]]) * 500
+                back = mid - normal * 500
+                half = sh.Polygon([mid-along, mid+along, back+along, back-along])
+                face = face.intersection(half)
+            for poly in sh.get_parts(face):
+                if poly.area < .0001:
+                    continue
+                cells.append((poly, (a, b, c)))
+                for t in sh.get_parts(sh.constrained_delaunay_triangles(poly)):
+                    tri = sh.get_coordinates(sh.orient_polygons(t))[:-1]
+                    m.poly([(x, y, a*x+b*y+c) for x, y in tri], ROOF, TILE)
+
+    # Polygonise the shared edges once. A step has a wall only above its lower plane.
+    lines = sh.union_all([f.boundary for f, _ in cells], grid_size=.0001)
+    for line in sh.get_parts(lines):
+        coords = sh.get_coordinates(line)
+        for p, q in zip(coords, coords[1:]):
+            d = q-p
+            if np.linalg.norm(d) < .001:
+                continue
+            left = np.array([-d[1], d[0]]) / np.linalg.norm(d)
+            def side(sign):
+                x, y = (p+q)/2 + sign*left*.001
+                for f, (a, b, c) in cells:
+                    if sh.contains_xy(f, x, y):
+                        return np.array([a,b]) @ np.stack([p,q]).T + c
+                return np.array([plate,plate])
+            top, low = side(1), side(-1)
+            if top.mean() < low.mean():
+                p,q = q,p
+                top, low = low[::-1], top[::-1]
+            if (top-low).max() < .003:
+                continue
+            low = np.minimum(low, top)
+            m.poly([(*p,low[0]),(*q,low[1]),(*q,top[1]),(*p,top[0])], WALL, BODY)
+            r = np.array([d[1],-d[0]])*.045/np.linalg.norm(d)
+            if (q-p)@d < 0:
+                r = -r
+            m.poly([(*(p+r),top[0]-.16),(*(q+r),top[1]-.16),
+                    (*(q+r),top[1]),(*(p+r),top[0])], 'wood', TRIM)
+            m.poly([(*(p+r),top[0]),(*(q+r),top[1]),(*q,top[1]),(*p,top[0])], 'metal', TRIM)
+
+
+def elevation(m, ring, edge, plate, openings, lod):
+    """Wall in edge coordinates. Each opening is centre, width, sill, head, type."""
+    start = ring[edge]
+    dx, dy = ring[(edge+1)%len(ring)]-start
+    length = math.hypot(dx,dy)
+    f = Mesh()
+    box = f.box
+    def panel(a,b,z,h,y,slot,col):
+        if h-z > .003 and b-a > .003:
+            f.poly([(a,y,z),(b,y,z),(b,y,h),(a,y,h)],slot,col)
+    wall = sh.box(0,-1.48,length,plate)
+    for x,w,z,h,kind in openings:
+        a,b = x-w/2,x+w/2
+        assert a>0 and b<length and h<plate, (edge, x, length, h)
+        door = kind != 'window'
+        if lod:
+            panel(a,b,z,h,-.04,'wood' if door else 'glass',DOOR if door else GLASS)
+            continue
+        wall = wall.difference(sh.box(a,z,b,h))
+        for u in [a,b]:
+            box(u-.07,u+.07,-.095,.17,z,h,'wood',TRIM)
+        box(a-.1,b+.1,-.13,.17,h,h+.1,'wood',TRIM)
+        box(a-.09,b+.09,-.18,.17,z-.08,z,'stone' if door else 'wood',TRIM)
+        panel(a,b,z,h,.14,'wood' if door else 'glass',DOOR if door else GLASS)
+        if door:
+            if kind == 'gate':
+                for u in np.arange(a+.24,b-.1,.28):
+                    box(u-.015,u+.015,.09,.13,z,h,'wood',DOOR)
+                box(x-.045,x+.045,.04,.08,z,h,'metal',IRON)
+                for rail in (z+.25,h-.25):
+                    box(a+.07,b-.07,-.01,.035,rail,rail+.105,'wood',TRIM)
+                box(a-.16,b+.16,-.17,-.07,h+.11,h+.19,'metal',IRON)
+            else:
+                panel(a+.16,b-.16,z+.94,h-.2,.10,'glass',GLASS)
+                box(a+.14,b-.14,.04,.09,z+1.46,z+1.5,'wood',TRIM)
+                box(b-.18,b-.14,-.04,.12,z+.78,z+1.08,'metal',IRON)
+                box(a+.1,b-.1,-.01,.11,h-.13,h-.05,'metal',IRON)
+                box(a-.25,b+.25,-.62,-.01,z-.22,z-.08,'concrete','#948c80')
+                box(x-.14,x+.14,-.24,-.02,h+.2,h+.32,'metal',IRON)
+                box(x-.1,x+.1,-.19,-.04,h+.13,h+.2,'paint','#e6d5ad')
+        else:
+            box(x-.025,x+.025,.04,.12,z,h,'wood',TRIM)
+            box(a+.07,b-.07,.00,.035,(z+h)/2-.03,(z+h)/2+.03,'wood',TRIM)
+    for t in sh.get_parts(sh.constrained_delaunay_triangles(wall)):
+        f.poly([(x,0,z) for x,z in sh.get_coordinates(sh.orient_polygons(t))[:-1]],WALL,BODY)
+    if not lod and length>3:
+        box(.08,.19,-.135,-.015,-.55,plate,'metal',IRON)
+        box(.06,.21,-.16,-.01,.48,.55,'metal',TRIM)
+    m.add(f,(*start,0),math.atan2(dy,dx))
+
+
+NAME = 'cloud_na312_021'
+IDS = ['na312-021']
+WALL, BODY, TRIM = 'board_batten', '#884d40', '#d9cead'
+ROOF, TILE = 'roof_asphalt', '#756f68'
+GLASS, DOOR, IRON = '#354750', '#5e3832', '#383d3a'
+
+
+def build(b, lod, m, pieces):
+    yaw = math.radians(-25)
+    c,s = math.cos(yaw), math.sin(yaw)
+    ring = np.array(b['ring']) @ [[c,-s],[s,c]]
+    hall = Mesh()
+    plan = sh.Polygon(ring)
+    skin(hall, plan, [(plan, [( .536,.001,9.20),(-.538,-.001,9.83)])],4.15)
+    elevation(hall,ring,2,4.15,[(3,1.4,2.55,3.7,'window'),(8.4,3.8,1.8,4.05,'gate'),
+                               (13.7,1.1,1.8,3.9,'door')],lod)
+    elevation(hall,ring,0,4.15,[(3,1.1,.38,2.48,'door'),(9.65,4.2,.35,3.6,'gate'),
+                               (15,1.7,1.52,2.94,'window')],lod)
+    elevation(hall,ring,1,4.15,[(x,1.55,1.45,2.8,'window') for x in (3,7,11,19,23,27)]
+              + [(15,2.55,.1,3.1,'gate')],lod)
+    elevation(hall,ring,3,4.15,[(x,1.34,1.54,2.82,'window') for x in (3,7,11,15,19,23,27)],lod)
+    for y,sign in [(-15.37,-1),(15.36,1)]:
+        # Louvered loft vents over the hay doors.
+        hall.box(-.53,1.7,y-.14,y+.14,5.63,7.45,'wood',IRON)
+        if not lod:
+            for z in np.arange(5.7,7.44,.16):
+                hall.box(-.48,1.65,y+sign*.15,y+sign*.24,z,z+.065,'wood',TRIM)
+            hall.box(-.68,1.85,y-.26,y+.26,7.46,7.6,'wood',TRIM)
+    for x,y in ring:
+        hall.box(x-.126,x+.126,y-.126,y+.126,-1.12,4.29,"wood",TRIM)
+    hall.box(.49,.69,-15.32,15.32,9.45,9.57,'metal','#79746d')
+    m.add(hall,yaw=yaw)

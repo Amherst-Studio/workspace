@@ -1,0 +1,1141 @@
+[
+  {
+    "id": "na312-014",
+    "index": 13993,
+    "anchor": [
+      -637.0,
+      -4903.5
+    ],
+    "status": "review",
+    "reason": "Roof coverage 64%. West cross-gable continues at least 7 m past the mapped return, while the east elbow lacks continuous roof returns. Solar rows visible on the west extension. The surveyed and mapped wings cannot be reconciled safely.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM703699.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-017",
+    "index": 13995,
+    "anchor": [
+      -653.4,
+      -5071.2
+    ],
+    "status": "review",
+    "reason": "MassGIS joins an east annex to the main roof. The aerial shows a separate small roof, and the scan drops to about 0.6 m through the apparent link. Ground spans 7.1 m and the western roof extends past the mapped wall. Resolve the connection and grade before replacement.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-019",
+    "index": 13918,
+    "anchor": [
+      92.0,
+      -4868.2
+    ],
+    "status": "modeled",
+    "reason": "Two-tile survey of the green solar hall. Eaves clipped to the mapped perimeter. Facades inferred.",
+    "record": {
+      "id": "na312-019",
+      "town": "leverett",
+      "origin": [
+        91.95,
+        -4867.2
+      ],
+      "ring": [
+        [
+          0.15,
+          -46.6
+        ],
+        [
+          15.25,
+          3.8
+        ],
+        [
+          23.35,
+          1.4
+        ],
+        [
+          27.85,
+          16.5
+        ],
+        [
+          20.95,
+          18.6
+        ],
+        [
+          32.75,
+          54.5
+        ],
+        [
+          30.55,
+          55.2
+        ],
+        [
+          32.05,
+          60.1
+        ],
+        [
+          8.85,
+          67.5
+        ],
+        [
+          -2.05,
+          34.6
+        ],
+        [
+          -7.95,
+          36.6
+        ],
+        [
+          -20.35,
+          -0.1
+        ],
+        [
+          -23.15,
+          0.9
+        ],
+        [
+          -25.75,
+          -6.9
+        ],
+        [
+          -22.95,
+          -7.8
+        ],
+        [
+          -32.75,
+          -36.6
+        ],
+        [
+          -17.65,
+          -41.1
+        ],
+        [
+          -21.85,
+          -55.1
+        ],
+        [
+          -18.75,
+          -56.0
+        ],
+        [
+          -20.65,
+          -62.6
+        ],
+        [
+          -4.45,
+          -67.5
+        ],
+        [
+          1.65,
+          -47.1
+        ]
+      ],
+      "holes": [],
+      "area": 4032.3,
+      "height": 10.82,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 12,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          92.0,
+          -4868.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 111.42,
+      "eave": 7.01,
+      "ridge": 11.01,
+      "pitch": 14.1,
+      "axis": [
+        0.3032,
+        0.9529
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.3032,
+            0.9529
+          ],
+          "eave": 7.01,
+          "ridge": 11.01,
+          "pitch": 14.1,
+          "ring": [
+            [
+              1.65,
+              -47.1
+            ],
+            [
+              -3.06,
+              -62.84
+            ],
+            [
+              -4.53,
+              -67.48
+            ],
+            [
+              -20.65,
+              -62.6
+            ],
+            [
+              -18.75,
+              -56.0
+            ],
+            [
+              -21.85,
+              -55.1
+            ],
+            [
+              -17.65,
+              -41.1
+            ],
+            [
+              -25.2,
+              -38.85
+            ],
+            [
+              3.4,
+              51.05
+            ],
+            [
+              8.85,
+              67.5
+            ],
+            [
+              32.05,
+              60.1
+            ],
+            [
+              30.55,
+              55.2
+            ],
+            [
+              32.75,
+              54.5
+            ],
+            [
+              20.95,
+              18.6
+            ],
+            [
+              22.69,
+              18.07
+            ],
+            [
+              17.9,
+              3.02
+            ],
+            [
+              15.25,
+              3.8
+            ],
+            [
+              0.15,
+              -46.6
+            ]
+          ],
+          "area": 3368.3,
+          "err": 0.116,
+          "points": 41288
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.3032,
+            0.9529
+          ],
+          "eave": 5.01,
+          "ridge": 7.05,
+          "pitch": 15.9,
+          "ring": [
+            [
+              -20.35,
+              -0.1
+            ],
+            [
+              -7.97,
+              36.54
+            ],
+            [
+              -5.0,
+              35.6
+            ],
+            [
+              -2.05,
+              34.6
+            ],
+            [
+              -2.03,
+              34.66
+            ],
+            [
+              -1.84,
+              34.59
+            ],
+            [
+              -25.15,
+              -38.68
+            ],
+            [
+              -31.99,
+              -36.51
+            ],
+            [
+              -20.4,
+              -0.08
+            ]
+          ],
+          "area": 536.4,
+          "err": 0.063,
+          "points": 5585,
+          "high": [
+            0.9529,
+            -0.3032
+          ]
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.3032,
+            0.9529
+          ],
+          "eave": 4.95,
+          "ridge": 6.37,
+          "pitch": 14.0,
+          "ring": [
+            [
+              24.4,
+              17.55
+            ],
+            [
+              27.84,
+              16.46
+            ],
+            [
+              23.35,
+              1.4
+            ],
+            [
+              19.3,
+              2.6
+            ],
+            [
+              17.91,
+              3.04
+            ],
+            [
+              22.69,
+              18.07
+            ]
+          ],
+          "area": 87.3,
+          "err": 0.02,
+          "points": 909,
+          "high": [
+            -0.9529,
+            0.3032
+          ]
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.3032,
+            0.9529
+          ],
+          "eave": 4.27,
+          "ridge": 5.01,
+          "pitch": 13.6,
+          "ring": [
+            [
+              -25.75,
+              -6.9
+            ],
+            [
+              -23.17,
+              0.85
+            ],
+            [
+              -21.75,
+              0.4
+            ],
+            [
+              -20.4,
+              -0.08
+            ],
+            [
+              -22.86,
+              -7.82
+            ],
+            [
+              -24.35,
+              -7.35
+            ]
+          ],
+          "area": 24.3,
+          "err": 0.045,
+          "points": 166,
+          "high": [
+            0.9529,
+            -0.3032
+          ]
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 60368,
+      "median_error": 0.102,
+      "confidence": 0.81,
+      "shift": [
+        1.2,
+        -0.4
+      ]
+    },
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM703699.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": 0.02
+  },
+  {
+    "id": "na312-020",
+    "index": 13953,
+    "anchor": [
+      -246.5,
+      -5109.5
+    ],
+    "status": "modeled",
+    "reason": "Three ridge directions around the pond approach. Low terrace cover mapped as open awnings. Supports and glazing inferred.",
+    "record": {
+      "id": "na312-020",
+      "town": "leverett",
+      "origin": [
+        -246.3,
+        -5111.8
+      ],
+      "ring": [
+        [
+          4.9,
+          2.2
+        ],
+        [
+          5.0,
+          -1.9
+        ],
+        [
+          -4.4,
+          1.7
+        ],
+        [
+          -13.6,
+          9.3
+        ],
+        [
+          -17.7,
+          4.4
+        ],
+        [
+          -7.4,
+          -4.4
+        ],
+        [
+          -8.2,
+          -5.9
+        ],
+        [
+          -2.9,
+          -9.3
+        ],
+        [
+          -0.3,
+          -5.6
+        ],
+        [
+          5.8,
+          -7.5
+        ],
+        [
+          17.7,
+          -7.7
+        ],
+        [
+          17.7,
+          -2.2
+        ],
+        [
+          11.6,
+          -2.1
+        ],
+        [
+          11.5,
+          2.3
+        ]
+      ],
+      "holes": [],
+      "area": 265.4,
+      "height": 4.71,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -246.5,
+          -5109.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 88.23,
+      "eave": 3.58,
+      "ridge": 4.62,
+      "pitch": 17.7,
+      "axis": [
+        0.9001,
+        -0.4356
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.9001,
+            -0.4356
+          ],
+          "eave": 3.58,
+          "ridge": 4.62,
+          "pitch": 17.7,
+          "ring": [
+            [
+              -0.3,
+              -5.6
+            ],
+            [
+              -13.43,
+              0.76
+            ],
+            [
+              -16.48,
+              3.35
+            ],
+            [
+              -14.39,
+              7.66
+            ],
+            [
+              -7.68,
+              4.41
+            ],
+            [
+              -4.4,
+              1.7
+            ],
+            [
+              5.0,
+              -1.9
+            ],
+            [
+              2.75,
+              -6.55
+            ]
+          ],
+          "area": 114.7,
+          "err": 0.175,
+          "points": 1178
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            0.9001,
+            -0.4356
+          ],
+          "eave": 3.64,
+          "ridge": 4.49,
+          "pitch": 8.0,
+          "ring": [
+            [
+              8.49,
+              2.25
+            ],
+            [
+              11.53,
+              0.78
+            ],
+            [
+              11.6,
+              -2.1
+            ],
+            [
+              8.96,
+              -7.55
+            ],
+            [
+              6.37,
+              -7.51
+            ],
+            [
+              3.06,
+              -5.91
+            ],
+            [
+              5.0,
+              -1.9
+            ],
+            [
+              7.0,
+              2.23
+            ]
+          ],
+          "area": 55.1,
+          "err": 0.188,
+          "points": 577
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            0.9001,
+            -0.4356
+          ],
+          "eave": 3.69,
+          "ridge": 4.6,
+          "pitch": 18.0,
+          "ring": [
+            [
+              13.86,
+              -2.14
+            ],
+            [
+              17.0,
+              -3.65
+            ],
+            [
+              15.06,
+              -7.66
+            ],
+            [
+              14.93,
+              -7.65
+            ],
+            [
+              10.05,
+              -5.29
+            ],
+            [
+              11.6,
+              -2.1
+            ]
+          ],
+          "area": 23.9,
+          "err": 0.133,
+          "points": 222
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 3145,
+      "median_error": 0.154,
+      "confidence": 0.7,
+      "shift": [
+        -1.2,
+        0.4
+      ]
+    },
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.91,
+    "offsetM": -0.06
+  },
+  {
+    "id": "na312-021",
+    "index": 26558,
+    "anchor": [
+      174.6,
+      -4973.4
+    ],
+    "status": "modeled",
+    "reason": "Single roof over the mapped rectangle. State polygon undershoots the surveyed span. Wall details inferred.",
+    "record": {
+      "id": "na312-021",
+      "town": "leverett",
+      "origin": [
+        174.55,
+        -4973.45
+      ],
+      "ring": [
+        [
+          -14.65,
+          -10.15
+        ],
+        [
+          1.75,
+          -17.65
+        ],
+        [
+          14.65,
+          10.15
+        ],
+        [
+          -1.65,
+          17.65
+        ]
+      ],
+      "holes": [],
+      "area": 551.7,
+      "height": 9.41,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          174.6,
+          -4973.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 115.65,
+      "eave": 4.73,
+      "ridge": 9.55,
+      "pitch": 28.1,
+      "axis": [
+        0.4209,
+        0.9071
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.4209,
+            0.9071
+          ],
+          "eave": 4.73,
+          "ridge": 9.55,
+          "pitch": 28.1,
+          "ring": [
+            [
+              -1.65,
+              17.65
+            ],
+            [
+              14.65,
+              10.15
+            ],
+            [
+              1.75,
+              -17.65
+            ],
+            [
+              -14.65,
+              -10.15
+            ]
+          ],
+          "area": 551.7,
+          "err": 0.115,
+          "points": 5399
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 6743,
+      "median_error": 0.115,
+      "confidence": 0.91,
+      "shift": [
+        0.4,
+        0
+      ]
+    },
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.08
+  },
+  {
+    "id": "na312-023",
+    "index": 13906,
+    "anchor": [
+      209.9,
+      -5032.4
+    ],
+    "status": "modeled",
+    "reason": "Ridge and dormers verified. Cupola reaches 13.58 m above ground. Wall details inferred.",
+    "record": {
+      "id": "na312-023",
+      "town": "leverett",
+      "origin": [
+        207.9,
+        -5030.9
+      ],
+      "ring": [
+        [
+          24.8,
+          18.8
+        ],
+        [
+          20.0,
+          22.1
+        ],
+        [
+          24.1,
+          27.9
+        ],
+        [
+          19.0,
+          31.5
+        ],
+        [
+          15.1,
+          26.0
+        ],
+        [
+          10.9,
+          29.0
+        ],
+        [
+          -24.8,
+          -21.5
+        ],
+        [
+          -10.7,
+          -31.5
+        ]
+      ],
+      "holes": [],
+      "area": 1107.7,
+      "height": 8.54,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 5,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          209.9,
+          -5032.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 117.43,
+      "eave": 4.05,
+      "ridge": 8.7,
+      "pitch": 28.3,
+      "axis": [
+        0.577,
+        0.8168
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.577,
+            0.8168
+          ],
+          "eave": 4.05,
+          "ridge": 8.7,
+          "pitch": 28.3,
+          "ring": [
+            [
+              -10.7,
+              -31.5
+            ],
+            [
+              -24.8,
+              -21.5
+            ],
+            [
+              10.78,
+              28.83
+            ],
+            [
+              20.1,
+              22.25
+            ],
+            [
+              20.0,
+              22.1
+            ],
+            [
+              24.8,
+              18.8
+            ]
+          ],
+          "area": 1063.5,
+          "err": 0.066,
+          "points": 9231
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            0.577,
+            0.8168
+          ],
+          "eave": 3.63,
+          "ridge": 5.41,
+          "pitch": 28.2,
+          "ring": [
+            [
+              19.0,
+              31.5
+            ],
+            [
+              24.1,
+              27.9
+            ],
+            [
+              22.05,
+              25.0
+            ],
+            [
+              20.1,
+              22.25
+            ],
+            [
+              15.0,
+              25.85
+            ],
+            [
+              17.05,
+              28.75
+            ]
+          ],
+          "area": 43.2,
+          "err": 0.029,
+          "points": 261
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 11896,
+      "median_error": 0.064,
+      "confidence": 0.91,
+      "shift": [
+        0.4,
+        0
+      ]
+    },
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.wwlp.com/"
+    ],
+    "scanYear": 2024,
+    "match": 0.94,
+    "offsetM": -0.06
+  },
+  {
+    "id": "na312-024",
+    "index": 13909,
+    "anchor": [
+      207.2,
+      -5119.1
+    ],
+    "status": "review",
+    "reason": "WWLP exterior oblique and MassGIS show a rounded southern end and open colonnade beneath planted roofs. The squared-off mapped return does not establish the wall line or clearance. West ground drops 2.4 m below datum. Hold for courtyard and passage survey.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.wwlp.com/"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-026",
+    "index": 13894,
+    "anchor": [
+      249.9,
+      -5470.9
+    ],
+    "status": "modeled",
+    "reason": "Driveway returns establish a recessed east corner. Scan recut on the revised outline. Complex roof fitter declined, individual planes validated.",
+    "record": {
+      "id": "na312-026",
+      "town": "leverett",
+      "origin": [
+        250.85,
+        -5470.75
+      ],
+      "ring": [
+        [
+          12.85,
+          -15.35
+        ],
+        [
+          11.1,
+          -1.21
+        ],
+        [
+          5.96,
+          -2.12
+        ],
+        [
+          4.75,
+          6.45
+        ],
+        [
+          1.45,
+          6.05
+        ],
+        [
+          0.05,
+          17.45
+        ],
+        [
+          -7.95,
+          16.45
+        ],
+        [
+          -6.05,
+          1.75
+        ],
+        [
+          -12.85,
+          0.95
+        ],
+        [
+          -12.25,
+          -4.65
+        ],
+        [
+          -6.55,
+          -3.95
+        ],
+        [
+          -6.15,
+          -7.15
+        ],
+        [
+          -8.05,
+          -7.35
+        ],
+        [
+          -7.45,
+          -11.85
+        ],
+        [
+          -5.15,
+          -11.65
+        ],
+        [
+          -4.45,
+          -17.45
+        ]
+      ],
+      "holes": [],
+      "area": 484.9,
+      "height": 10.96,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          249.9,
+          -5470.9
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.arcgis.com/home/item.html?id=356472a9dc3942a28c6c0ad2294d0751",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.91,
+    "offsetM": -0.08
+  }
+]
