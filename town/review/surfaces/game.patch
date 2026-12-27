@@ -1,0 +1,4598 @@
+diff --git a/Assets/Amherst/Fabric.cs b/Assets/Amherst/Fabric.cs
+index 974ad0a..02100ad 100644
+--- a/Assets/Amherst/Fabric.cs
++++ b/Assets/Amherst/Fabric.cs
+@@ -94,9 +94,53 @@ namespace Amherst {
+             m.SetFloat("_Smoothness",smooth);m.SetFloat("_Metallic",metal);
+             return m;
+         }
+-        static float FabricSmooth(string slot)=>slot switch{"paint"=>.36f,"clapboard"=>.3f,"wall_shingle"=>.14f,"board_batten"=>.28f,
+-            "brick"=>.17f,"stone"=>.2f,"stucco"=>.14f,"concrete"=>.18f,"block"=>.15f,"metal_panel"=>.46f,
+-            "roof_asphalt"=>.11f,"roof_slate"=>.32f,"roof_seam"=>.5f,"roof_membrane"=>.24f,"metal"=>.55f,"wood"=>.22f,_=>.92f};
++        static float FabricSmooth(string slot)=>slot switch{"paint"=>.32f,"wall_shingle"=>.14f,"board_batten"=>.28f,
++            "stone"=>.2f,"stucco"=>.14f,"concrete"=>.18f,"block"=>.15f,"metal_panel"=>.46f,
++            "roof_slate"=>.32f,"roof_seam"=>.5f,"roof_membrane"=>.24f,"metal"=>.55f,"wood"=>.22f,_=>.92f};
++        // These slots already carry tiled UVs and a palette index in the packed map.
++        static bool ScannedSlot(string slot)=>slot=="brick"||slot=="clapboard"||slot=="roof_asphalt";
++        sealed class FabricFinish {
++            readonly Texture2D gain,normal,mask;
++            readonly float metres,gainScale;
++            static Texture2D Map(string name){
++                var map=Resources.Load<Texture2D>("Fabric/"+name);
++                if(!map)throw new InvalidDataException("Missing Fabric/"+name);
++                return map;
++            }
++            internal FabricFinish(string name,float metres,float gainScale=2.5f,string profile=null){
++                this.metres=metres;
++                this.gainScale=gainScale; // scans average .4, boards .8
++                gain=Map(name+"_base");
++                normal=Map((profile??name)+"_normal");
++                mask=Map((profile??name)+"_mask");
++            }
++            internal Material Make(Color32 paint,float period,bool brick){
++                var m=Valley.NewMaterial("FabricBrick");
++                // The packed UV already divides metres by the slot period.
++                var scale=Vector2.one*(period/metres);
++                m.SetTexture("_BaseMap",gain);m.SetTextureScale("_BaseMap",scale);
++                m.SetTexture("_BumpMap",normal);m.SetTextureScale("_BumpMap",scale);
++                m.SetTexture("_Finish",mask);m.SetTextureScale("_Finish",scale);
++                var c=((Color)paint).linear*gainScale;
++                float y=.2126f*c.r+.7152f*c.g+.0722f*c.b;
++                var face=new Vector4(c.r,c.g,c.b,1);
++                m.SetVector("_Clay",face);
++                m.SetVector("_Mortar",brick?new Vector4(1.08f*y,y,.78f*y,1):face);
++                m.SetFloat("_Age",1);
++                return m;
++            }
++        }
++        FabricFinish redBrick,brownBrick,buffBrick,boards,asphalt;
++        FabricFinish FinishFor(string slot,Color32 paint){
++            if(slot=="clapboard")return boards;
++            if(slot=="roof_asphalt")return asphalt;
++            // Choose the scan in recorded sRGB. The palette still supplies the exact paint.
++            var rgb=new Vector3(paint.r,paint.g,paint.b);
++            float red=(rgb-new Vector3(165,98,68)).sqrMagnitude;
++            float brown=(rgb-new Vector3(111,74,64)).sqrMagnitude;
++            float buff=(rgb-new Vector3(149,124,102)).sqrMagnitude;
++            return red<=brown&&red<=buff?redBrick:brown<=buff?brownBrick:buffBrick;
++        }
+         static float FabricMetal(string slot)=>slot=="metal"?.55f:slot=="roof_seam"?.35f:slot=="metal_panel"?.2f:0;
+         void FabricMaterials(){
+             var pixels=new Color32[256*128];
+@@ -112,22 +156,28 @@ namespace Amherst {
+             fabricDark.SetTexture("_BaseMap",fabricPanes);
+             fabricDark.SetColor("_BaseColor",new Color(.55f,.56f,.6f));
+             fabricDark.SetFloat("_Metallic",.32f);
++            redBrick=new FabricFinish("trial_red",3f);
++            brownBrick=new FabricFinish("trial_brown",1.07f);
++            buffBrick=new FabricFinish("trial_buff",1.24f);
++            boards=new FabricFinish("trial_lap",3f,WallGain,"clapboard");
++            asphalt=new FabricFinish("trial_roof",2.24f);
+             int n=fabric.slots.Length;
+             fabricMats=new Material[n];fabricShade=new Texture2D[n];fabricRelief=new Texture2D[n];
+             for(int i=0;i<n;i++){
+                 string slot=fabric.slots[i];
+                 bool glow=slot=="lit_glass",glass=glow||slot=="glass";
+-                if(fabric.periods[i]>0&&!glass){
++                bool scanned=ScannedSlot(slot);
++                if(!scanned&&fabric.periods[i]>0&&!glass){
+                     fabricShade[i]=Resources.Load<Texture2D>("Fabric/"+slot+"_base");
+                     fabricRelief[i]=Resources.Load<Texture2D>("Fabric/"+slot+"_normal");
+                 }
+-                if(!fabricShade[i]||!fabricRelief[i])fabric.periods[i]=0;
++                if(!scanned&&(!fabricShade[i]||!fabricRelief[i]))fabric.periods[i]=0;
+                 var m=Valley.NewMaterial(glass?"HomeGlass":"FabricPlain");
+                 m.name="Fabric "+slot;
+                 m.SetTexture("_BaseMap",glass?fabricPanes:fabricPalette);
+                 if(glass)m.SetTexture("_EmissionMap",fabricMask);
+                 m.SetColor("_BaseColor",glass?new Color(.55f,.56f,.6f):Color.white);
+-                m.SetFloat("_Smoothness",glass?fabricDark.GetFloat("_Smoothness"):FabricSmooth(slot));
++                m.SetFloat("_Smoothness",glass?fabricDark.GetFloat("_Smoothness"):FabricSmooth(scanned?"paint":slot));
+                 m.SetFloat("_Metallic",glass?.32f:FabricMetal(slot));
+                 fabricMats[i]=m;
+                 if(glow)fabricGlow=m;
+@@ -142,7 +192,9 @@ namespace Amherst {
+             int key=slot<<16|paint;
+             if(fabricPaints.TryGetValue(key,out var m))return m;
+             string kind=fabric.slots[slot];
+-            m=WallMaterial(fabricShade[slot],fabricRelief[slot],.9f,fabric.palette[Mathf.Min(paint,fabric.palette.Length-1)],FabricSmooth(kind),FabricMetal(kind));
++            var recorded=fabric.palette[Mathf.Min(paint,fabric.palette.Length-1)];
++            m=ScannedSlot(kind)?FinishFor(kind,recorded).Make(recorded,fabric.periods[slot],kind=="brick"):
++                WallMaterial(fabricShade[slot],fabricRelief[slot],.9f,recorded,FabricSmooth(kind),FabricMetal(kind));
+             m.name="Fabric "+kind+" "+paint;
+             return fabricPaints[key]=m;
+         }
+diff --git a/Assets/Amherst/FabricWear.cs b/Assets/Amherst/FabricWear.cs
+index e7b1980..d8b2a18 100644
+--- a/Assets/Amherst/FabricWear.cs
++++ b/Assets/Amherst/FabricWear.cs
+@@ -46,7 +46,8 @@ namespace Amherst {
+             var mats=new Material[built.slots.Length];
+             for(int k=0;k<mats.Length;k++){
+                 string slot=fabric.slots[built.slots[k]];
+-                mats[k]=slot=="glass"||slot=="lit_glass"||slot=="shopfront"||slot.StartsWith("sign_")?fabricWearNone:slot.StartsWith("roof")?fabricWearRoof:fabricWearWall;
++                // No wash over the new finishes or palette-painted trim.
++                mats[k]=ScannedSlot(slot)||slot=="paint"||slot=="glass"||slot=="lit_glass"||slot=="shopfront"||slot.StartsWith("sign_")?fabricWearNone:slot.StartsWith("roof")?fabricWearRoof:fabricWearWall;
+             }
+             FabricWearChild(near,mesh,mats);
+             if(built.sillPosition==null||built.sillPosition.Length==0)return;
+diff --git a/Assets/Resources/Fabric/clapboard_mask.png.meta b/Assets/Resources/Fabric/clapboard_mask.png.meta
+new file mode 100644
+index 0000000..331e203
+--- /dev/null
++++ b/Assets/Resources/Fabric/clapboard_mask.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: ee89c6e0e4254299b2f3bc5dd842541b
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_brown_base.png.meta b/Assets/Resources/Fabric/trial_brown_base.png.meta
+new file mode 100644
+index 0000000..7b52aac
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_brown_base.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 29408643e65c4ee48d39e5bfb8e47245
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_brown_mask.png.meta b/Assets/Resources/Fabric/trial_brown_mask.png.meta
+new file mode 100644
+index 0000000..865deb8
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_brown_mask.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: f2d9ad5dbe3042d1aa54b189473a88d7
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_brown_normal.png.meta b/Assets/Resources/Fabric/trial_brown_normal.png.meta
+new file mode 100644
+index 0000000..3cf00ee
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_brown_normal.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 399ea85bf9a648fc8b59a3f02ea600e2
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 1
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_buff_base.png.meta b/Assets/Resources/Fabric/trial_buff_base.png.meta
+new file mode 100644
+index 0000000..30dd7b6
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_buff_base.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: d0856be12fb046689f38d92ca664a181
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_buff_mask.png.meta b/Assets/Resources/Fabric/trial_buff_mask.png.meta
+new file mode 100644
+index 0000000..d86e4bc
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_buff_mask.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: e3ad4d0c0a0d42f19b7634a5f76cfa69
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_buff_normal.png.meta b/Assets/Resources/Fabric/trial_buff_normal.png.meta
+new file mode 100644
+index 0000000..d0883c8
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_buff_normal.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 9e92cc435bd04af5b330c969d69d7af6
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 1
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_lap_base.png.meta b/Assets/Resources/Fabric/trial_lap_base.png.meta
+new file mode 100644
+index 0000000..1f4f7e4
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_lap_base.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: aa34bf2a9bf2483eb1d2fd59600bc616
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_red_base.png.meta b/Assets/Resources/Fabric/trial_red_base.png.meta
+new file mode 100644
+index 0000000..47aff00
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_red_base.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 3552a251b7d54d3590f2f4637e5ed46f
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_red_mask.png.meta b/Assets/Resources/Fabric/trial_red_mask.png.meta
+new file mode 100644
+index 0000000..4dfe959
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_red_mask.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: cf55f8759f3a4bc68fa4600ad70715d6
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_red_normal.png.meta b/Assets/Resources/Fabric/trial_red_normal.png.meta
+new file mode 100644
+index 0000000..a3afc68
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_red_normal.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 8173868546e642b595aa6dca344a4797
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 1
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_roof_base.png.meta b/Assets/Resources/Fabric/trial_roof_base.png.meta
+new file mode 100644
+index 0000000..76826d9
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_roof_base.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 9680ec3698d94e7c9745b8198678557d
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_roof_mask.png.meta b/Assets/Resources/Fabric/trial_roof_mask.png.meta
+new file mode 100644
+index 0000000..d7b0e0a
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_roof_mask.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 8b42f042c639415fb2ff7a797c92693d
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_roof_normal.png.meta b/Assets/Resources/Fabric/trial_roof_normal.png.meta
+new file mode 100644
+index 0000000..05e53b0
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_roof_normal.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 2d35fa942507419288eadb4dfd973278
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 1
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fx/FabricBrick.mat b/Assets/Resources/Fx/FabricBrick.mat
+new file mode 100644
+index 0000000..487d755
+--- /dev/null
++++ b/Assets/Resources/Fx/FabricBrick.mat
+@@ -0,0 +1,44 @@
++%YAML 1.1
++%TAG !u! tag:unity3d.com,2011:
++--- !u!114 &-8081582795363580827
++MonoBehaviour:
++  m_ObjectHideFlags: 11
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 0}
++  m_Enabled: 1
++  m_EditorHideFlags: 0
++  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
++  m_Name:
++  m_EditorClassIdentifier:
++  version: 11
++--- !u!21 &2100000
++Material:
++  serializedVersion: 8
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_Name: FabricBrick
++  m_Shader: {fileID: -6465566751694194690, guid: f4eb65faff9f4fca88b78efda43f3d68, type: 3}
++  m_Parent: {fileID: 0}
++  m_ModifiedSerializedProperties: 0
++  m_ValidKeywords: []
++  m_InvalidKeywords: []
++  m_LightmapFlags: 4
++  m_EnableInstancingVariants: 1
++  m_DoubleSidedGI: 0
++  m_CustomRenderQueue: 2000
++  stringTagMap:
++    RenderType: Opaque
++  disabledShaderPasses:
++  - MOTIONVECTORS
++  m_LockedProperties:
++  m_SavedProperties:
++    serializedVersion: 3
++    m_TexEnvs: []
++    m_Ints: []
++    m_Floats: []
++    m_Colors: []
++  m_BuildTextureStacks: []
+diff --git a/Assets/Resources/Fx/FabricBrick.mat.meta b/Assets/Resources/Fx/FabricBrick.mat.meta
+new file mode 100644
+index 0000000..b131ed9
+--- /dev/null
++++ b/Assets/Resources/Fx/FabricBrick.mat.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: fee2e43c226e46978d9c129a1c0ae46f
++NativeFormatImporter:
++  externalObjects: {}
++  mainObjectFileID: 2100000
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Assets/Resources/Fx/FabricBrick.shadergraph b/Assets/Resources/Fx/FabricBrick.shadergraph
+new file mode 100644
+index 0000000..b3312dd
+--- /dev/null
++++ b/Assets/Resources/Fx/FabricBrick.shadergraph
+@@ -0,0 +1,2633 @@
++{
++    "m_SGVersion": 3,
++    "m_Type": "UnityEditor.ShaderGraph.GraphData",
++    "m_ObjectId": "e2f52e0fa2044dcaa6fb352e81753529",
++    "m_Properties": [
++        {
++            "m_Id": "24ad7c356a1f4edc95f7f9b310445c2f"
++        },
++        {
++            "m_Id": "447118bd1eba4242aec49d6ca532a1b2"
++        },
++        {
++            "m_Id": "b7c83edf37af42fc955bc8928b500988"
++        },
++        {
++            "m_Id": "e15fc01b887540cf937bd2e0aeba7946"
++        },
++        {
++            "m_Id": "250af8a6d57e4696b72eca8e77413182"
++        },
++        {
++            "m_Id": "07a878945519491fb362cf67c8a19ed8"
++        }
++    ],
++    "m_Keywords": [],
++    "m_Dropdowns": [],
++    "m_CategoryData": [
++        {
++            "m_Id": "2ceb6cd57f765e569e82022ed2a324c9"
++        }
++    ],
++    "m_Nodes": [
++        {
++            "m_Id": "a96b602f2943427f9d6e11b120004cb1"
++        },
++        {
++            "m_Id": "3d001b1a5a6648d1ab2a04289cc49aaf"
++        },
++        {
++            "m_Id": "d7aa9c24d7fb43c9848147e774056812"
++        },
++        {
++            "m_Id": "6bf7d411754349cb87cf976afff6526d"
++        },
++        {
++            "m_Id": "2d08e6ecb21544d8abcc5acbc23aff24"
++        },
++        {
++            "m_Id": "c8ffef2ba545454b92961a70d9792951"
++        },
++        {
++            "m_Id": "ac47c9f43d7d431c87db4732c052bcbe"
++        },
++        {
++            "m_Id": "e8b0326c5fbc4557851e9d135a94c5f0"
++        },
++        {
++            "m_Id": "d0a17298e1e643d0ae657ab114b97381"
++        },
++        {
++            "m_Id": "b96cb00b27704354af1d667d4e9fdcf7"
++        },
++        {
++            "m_Id": "e9be353a87714980938b563380bad7ca"
++        },
++        {
++            "m_Id": "775016d4e6a64234930828060f7142b5"
++        },
++        {
++            "m_Id": "6f62d0d8ed2a4d0dbdbb8f8cdc91dfb9"
++        },
++        {
++            "m_Id": "32d19a2446c64c34b37fe9aebb420a29"
++        },
++        {
++            "m_Id": "85b30a93eecb4f319391dc4be778b58d"
++        },
++        {
++            "m_Id": "83ba0f2b72c743ad8d5bce039c007b40"
++        },
++        {
++            "m_Id": "bfb569780010471b84ec535cebe4eb4a"
++        },
++        {
++            "m_Id": "93acc7e4994a429d83183653354ac1c8"
++        },
++        {
++            "m_Id": "9ac66ee3cbb24817b2be588ab4c2d977"
++        },
++        {
++            "m_Id": "3f4b15ad6cfa4e09adf83e2b22627c12"
++        },
++        {
++            "m_Id": "960d8bb00ad04507b25bb1ebfd9a4209"
++        },
++        {
++            "m_Id": "26e3c21dba0b4e22b4e39d9a73bea3bb"
++        }
++    ],
++    "m_GroupDatas": [],
++    "m_StickyNoteDatas": [],
++    "m_Edges": [
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "b96cb00b27704354af1d667d4e9fdcf7"
++                },
++                "m_SlotId": 0
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "e9be353a87714980938b563380bad7ca"
++                },
++                "m_SlotId": 1
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "775016d4e6a64234930828060f7142b5"
++                },
++                "m_SlotId": 0
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "6f62d0d8ed2a4d0dbdbb8f8cdc91dfb9"
++                },
++                "m_SlotId": 1
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "32d19a2446c64c34b37fe9aebb420a29"
++                },
++                "m_SlotId": 0
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "85b30a93eecb4f319391dc4be778b58d"
++                },
++                "m_SlotId": 1
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "bfb569780010471b84ec535cebe4eb4a"
++                },
++                "m_SlotId": 0
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "83ba0f2b72c743ad8d5bce039c007b40"
++                },
++                "m_SlotId": 0
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "93acc7e4994a429d83183653354ac1c8"
++                },
++                "m_SlotId": 0
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "83ba0f2b72c743ad8d5bce039c007b40"
++                },
++                "m_SlotId": 1
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "e9be353a87714980938b563380bad7ca"
++                },
++                "m_SlotId": 7
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "83ba0f2b72c743ad8d5bce039c007b40"
++                },
++                "m_SlotId": 2
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "e9be353a87714980938b563380bad7ca"
++                },
++                "m_SlotId": 0
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "9ac66ee3cbb24817b2be588ab4c2d977"
++                },
++                "m_SlotId": 0
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "83ba0f2b72c743ad8d5bce039c007b40"
++                },
++                "m_SlotId": 3
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "9ac66ee3cbb24817b2be588ab4c2d977"
++                },
++                "m_SlotId": 1
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "9ac66ee3cbb24817b2be588ab4c2d977"
++                },
++                "m_SlotId": 2
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "6bf7d411754349cb87cf976afff6526d"
++                },
++                "m_SlotId": 0
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "6f62d0d8ed2a4d0dbdbb8f8cdc91dfb9"
++                },
++                "m_SlotId": 0
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "3f4b15ad6cfa4e09adf83e2b22627c12"
++                },
++                "m_SlotId": 0
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "3f4b15ad6cfa4e09adf83e2b22627c12"
++                },
++                "m_SlotId": 2
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "2d08e6ecb21544d8abcc5acbc23aff24"
++                },
++                "m_SlotId": 0
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "85b30a93eecb4f319391dc4be778b58d"
++                },
++                "m_SlotId": 7
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "960d8bb00ad04507b25bb1ebfd9a4209"
++                },
++                "m_SlotId": 0
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "26e3c21dba0b4e22b4e39d9a73bea3bb"
++                },
++                "m_SlotId": 0
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "960d8bb00ad04507b25bb1ebfd9a4209"
++                },
++                "m_SlotId": 1
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "960d8bb00ad04507b25bb1ebfd9a4209"
++                },
++                "m_SlotId": 2
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "ac47c9f43d7d431c87db4732c052bcbe"
++                },
++                "m_SlotId": 0
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "85b30a93eecb4f319391dc4be778b58d"
++                },
++                "m_SlotId": 5
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "d0a17298e1e643d0ae657ab114b97381"
++                },
++                "m_SlotId": 0
++            }
++        },
++        {
++            "m_OutputSlot": {
++                "m_Node": {
++                    "m_Id": "85b30a93eecb4f319391dc4be778b58d"
++                },
++                "m_SlotId": 4
++            },
++            "m_InputSlot": {
++                "m_Node": {
++                    "m_Id": "c8ffef2ba545454b92961a70d9792951"
++                },
++                "m_SlotId": 0
++            }
++        }
++    ],
++    "m_VertexContext": {
++        "m_Position": {
++            "x": 300,
++            "y": -350
++        },
++        "m_Blocks": [
++            {
++                "m_Id": "a96b602f2943427f9d6e11b120004cb1"
++            },
++            {
++                "m_Id": "3d001b1a5a6648d1ab2a04289cc49aaf"
++            },
++            {
++                "m_Id": "d7aa9c24d7fb43c9848147e774056812"
++            }
++        ]
++    },
++    "m_FragmentContext": {
++        "m_Position": {
++            "x": 300,
++            "y": 0
++        },
++        "m_Blocks": [
++            {
++                "m_Id": "6bf7d411754349cb87cf976afff6526d"
++            },
++            {
++                "m_Id": "2d08e6ecb21544d8abcc5acbc23aff24"
++            },
++            {
++                "m_Id": "c8ffef2ba545454b92961a70d9792951"
++            },
++            {
++                "m_Id": "ac47c9f43d7d431c87db4732c052bcbe"
++            },
++            {
++                "m_Id": "e8b0326c5fbc4557851e9d135a94c5f0"
++            },
++            {
++                "m_Id": "d0a17298e1e643d0ae657ab114b97381"
++            }
++        ]
++    },
++    "m_PreviewData": {
++        "serializedMesh": {
++            "m_SerializedMesh": "{\"mesh\":{\"instanceID\":0}}",
++            "m_Guid": ""
++        },
++        "preventRotation": false
++    },
++    "m_Path": "Amherst/Fx",
++    "m_GraphPrecision": 0,
++    "m_PreviewMode": 2,
++    "m_OutputNode": {
++        "m_Id": ""
++    },
++    "m_ActiveTargets": [
++        {
++            "m_Id": "de9afcc2b2f1592b85aa15b09f755764"
++        }
++    ]
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.CategoryData",
++    "m_ObjectId": "2ceb6cd57f765e569e82022ed2a324c9",
++    "m_Name": "",
++    "m_ChildObjectList": [
++        {
++            "m_Id": "24ad7c356a1f4edc95f7f9b310445c2f"
++        },
++        {
++            "m_Id": "447118bd1eba4242aec49d6ca532a1b2"
++        },
++        {
++            "m_Id": "b7c83edf37af42fc955bc8928b500988"
++        },
++        {
++            "m_Id": "e15fc01b887540cf937bd2e0aeba7946"
++        },
++        {
++            "m_Id": "250af8a6d57e4696b72eca8e77413182"
++        },
++        {
++            "m_Id": "07a878945519491fb362cf67c8a19ed8"
++        }
++    ]
++}
++
++{
++    "m_SGVersion": 1,
++    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalTarget",
++    "m_ObjectId": "de9afcc2b2f1592b85aa15b09f755764",
++    "m_ActiveSubTarget": {
++        "m_Id": "6400e0fe006f47739f101095fb5f04ff"
++    },
++    "m_AllowMaterialOverride": false,
++    "m_SurfaceType": 0,
++    "m_ZTestMode": 4,
++    "m_ZWriteControl": 0,
++    "m_AlphaMode": 0,
++    "m_RenderFace": 2,
++    "m_AlphaClip": false,
++    "m_CastShadows": true,
++    "m_SupportsLODCrossFade": true,
++    "m_ReceiveShadows": true,
++    "m_CustomEditorGUI": ""
++}
++
++{
++    "m_SGVersion": 2,
++    "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalLitSubTarget",
++    "m_ObjectId": "6400e0fe006f47739f101095fb5f04ff",
++    "m_WorkflowMode": 1,
++    "m_NormalDropOffSpace": 0,
++    "m_ClearCoat": false,
++    "m_BlendModePreserveSpecular": true,
++    "m_ReceiveFog": true,
++    "m_ScreenSpaceReflections": true,
++    "m_ScreenSpaceReflectionsContributeTransparent": true
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.BlockNode",
++    "m_ObjectId": "a96b602f2943427f9d6e11b120004cb1",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "VertexDescription.Position",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": 0,
++            "y": 0,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "99aac739b5b84bf1ade91d8c3aee17ea"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_SerializedDescriptor": "VertexDescription.Position"
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.PositionMaterialSlot",
++    "m_ObjectId": "99aac739b5b84bf1ade91d8c3aee17ea",
++    "m_Id": 0,
++    "m_DisplayName": "Position",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Position",
++    "m_StageCapability": 1,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0
++    },
++    "m_Labels": [],
++    "m_Space": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.BlockNode",
++    "m_ObjectId": "3d001b1a5a6648d1ab2a04289cc49aaf",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "VertexDescription.Normal",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": 0,
++            "y": 0,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "3913df2b533e4eeebca071012ae33b1c"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_SerializedDescriptor": "VertexDescription.Normal"
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.NormalMaterialSlot",
++    "m_ObjectId": "3913df2b533e4eeebca071012ae33b1c",
++    "m_Id": 0,
++    "m_DisplayName": "Normal",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Normal",
++    "m_StageCapability": 1,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0
++    },
++    "m_Labels": [],
++    "m_Space": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.BlockNode",
++    "m_ObjectId": "d7aa9c24d7fb43c9848147e774056812",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "VertexDescription.Tangent",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": 0,
++            "y": 0,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "7f3802ad6b6f46b5bcb7257618872a8f"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_SerializedDescriptor": "VertexDescription.Tangent"
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.TangentMaterialSlot",
++    "m_ObjectId": "7f3802ad6b6f46b5bcb7257618872a8f",
++    "m_Id": 0,
++    "m_DisplayName": "Tangent",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Tangent",
++    "m_StageCapability": 1,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0
++    },
++    "m_Labels": [],
++    "m_Space": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.BlockNode",
++    "m_ObjectId": "6bf7d411754349cb87cf976afff6526d",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "SurfaceDescription.BaseColor",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": 0,
++            "y": 0,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "455a0f109cc7492bab25d67aa0ae1807"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_SerializedDescriptor": "SurfaceDescription.BaseColor"
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.ColorRGBMaterialSlot",
++    "m_ObjectId": "455a0f109cc7492bab25d67aa0ae1807",
++    "m_Id": 0,
++    "m_DisplayName": "Base Color",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "BaseColor",
++    "m_StageCapability": 2,
++    "m_Value": {
++        "x": 0.5,
++        "y": 0.5,
++        "z": 0.5
++    },
++    "m_DefaultValue": {
++        "x": 0.5,
++        "y": 0.5,
++        "z": 0.5
++    },
++    "m_Labels": [],
++    "m_ColorMode": 0,
++    "m_DefaultColor": {
++        "r": 0.0,
++        "g": 0.0,
++        "b": 0.0,
++        "a": 1.0
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.BlockNode",
++    "m_ObjectId": "2d08e6ecb21544d8abcc5acbc23aff24",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "SurfaceDescription.NormalTS",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": 0,
++            "y": 0,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "e770ab2fb320438b92ab78cf31caa72e"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_SerializedDescriptor": "SurfaceDescription.NormalTS"
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.NormalMaterialSlot",
++    "m_ObjectId": "e770ab2fb320438b92ab78cf31caa72e",
++    "m_Id": 0,
++    "m_DisplayName": "Normal (Tangent Space)",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "NormalTS",
++    "m_StageCapability": 2,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0
++    },
++    "m_Labels": [],
++    "m_Space": 3
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.BlockNode",
++    "m_ObjectId": "c8ffef2ba545454b92961a70d9792951",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "SurfaceDescription.Metallic",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": 0,
++            "y": 0,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "d3e0d626ef2346399861ba86b6301415"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_SerializedDescriptor": "SurfaceDescription.Metallic"
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "d3e0d626ef2346399861ba86b6301415",
++    "m_Id": 0,
++    "m_DisplayName": "Metallic",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Metallic",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.BlockNode",
++    "m_ObjectId": "ac47c9f43d7d431c87db4732c052bcbe",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "SurfaceDescription.Smoothness",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": 0,
++            "y": 0,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "f93f95babef14cb88b7ff1244b7335cd"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_SerializedDescriptor": "SurfaceDescription.Smoothness"
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "f93f95babef14cb88b7ff1244b7335cd",
++    "m_Id": 0,
++    "m_DisplayName": "Smoothness",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Smoothness",
++    "m_StageCapability": 2,
++    "m_Value": 0.9,
++    "m_DefaultValue": 0.9,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.BlockNode",
++    "m_ObjectId": "e8b0326c5fbc4557851e9d135a94c5f0",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "SurfaceDescription.Emission",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": 0,
++            "y": 0,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "af3f8b998afe4e85b4da31e6032f20da"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_SerializedDescriptor": "SurfaceDescription.Emission"
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.ColorRGBMaterialSlot",
++    "m_ObjectId": "af3f8b998afe4e85b4da31e6032f20da",
++    "m_Id": 0,
++    "m_DisplayName": "Emission",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Emission",
++    "m_StageCapability": 2,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0
++    },
++    "m_Labels": [],
++    "m_ColorMode": 1,
++    "m_DefaultColor": {
++        "r": 0.0,
++        "g": 0.0,
++        "b": 0.0,
++        "a": 1.0
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.BlockNode",
++    "m_ObjectId": "d0a17298e1e643d0ae657ab114b97381",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "SurfaceDescription.Occlusion",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": 0,
++            "y": 0,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "50339112ee924a7c91b8837141f3b6d8"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_SerializedDescriptor": "SurfaceDescription.Occlusion"
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "50339112ee924a7c91b8837141f3b6d8",
++    "m_Id": 0,
++    "m_DisplayName": "Ambient Occlusion",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Occlusion",
++    "m_StageCapability": 2,
++    "m_Value": 1.0,
++    "m_DefaultValue": 1.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Internal.Texture2DShaderProperty",
++    "m_ObjectId": "24ad7c356a1f4edc95f7f9b310445c2f",
++    "m_Guid": {
++        "m_GuidSerialized": "48c792c6-661d-41e3-9b53-b0de55c8511c"
++    },
++    "m_Name": "BaseMap",
++    "m_DefaultRefNameVersion": 1,
++    "m_RefNameGeneratedByDisplayName": "BaseMap",
++    "m_DefaultReferenceName": "_BaseMap",
++    "m_OverrideReferenceName": "_BaseMap",
++    "m_GeneratePropertyBlock": true,
++    "m_UseCustomSlotLabel": false,
++    "m_CustomSlotLabel": "",
++    "m_DismissedVersion": 0,
++    "m_Precision": 0,
++    "overrideHLSLDeclaration": false,
++    "hlslDeclarationOverride": 0,
++    "m_Hidden": false,
++    "m_Value": {
++        "m_SerializedTexture": "{\"texture\":{\"instanceID\":0}}",
++        "m_Guid": ""
++    },
++    "isMainTexture": true,
++    "useTilingAndOffset": true,
++    "m_Modifiable": true,
++    "m_DefaultType": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
++    "m_ObjectId": "b96cb00b27704354af1d667d4e9fdcf7",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Property",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -1300,
++            "y": -600,
++            "width": 131.00003051757812,
++            "height": 34.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "a1ae9cd1d1f64872a2a6f3510a691839"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_Property": {
++        "m_Id": "24ad7c356a1f4edc95f7f9b310445c2f"
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Texture2DMaterialSlot",
++    "m_ObjectId": "a1ae9cd1d1f64872a2a6f3510a691839",
++    "m_Id": 0,
++    "m_DisplayName": "BaseMap",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Out",
++    "m_StageCapability": 3,
++    "m_BareResource": false
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.SampleTexture2DNode",
++    "m_ObjectId": "e9be353a87714980938b563380bad7ca",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Sample Texture 2D",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -1000,
++            "y": -600,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "97c1dff72b014d61a9d05829c0cb6824"
++        },
++        {
++            "m_Id": "e719220ac7ce43e382f6a7821faf6f86"
++        },
++        {
++            "m_Id": "13d988ecbe72484c815b454bd9ca958f"
++        },
++        {
++            "m_Id": "0adbbf3d705d4f04843e2e9943763330"
++        },
++        {
++            "m_Id": "dbeedebad9994ef6ac248669f47efd1a"
++        },
++        {
++            "m_Id": "1069383f8b0149de95e455ac044f770f"
++        },
++        {
++            "m_Id": "58d195809e234a0289cb1a72c9ec8344"
++        },
++        {
++            "m_Id": "1f42dcb3ff9e4393956ad4e7fdc2f829"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_TextureType": 0,
++    "m_NormalMapSpace": 0,
++    "m_EnableGlobalMipBias": true,
++    "m_MipSamplingMode": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
++    "m_ObjectId": "97c1dff72b014d61a9d05829c0cb6824",
++    "m_Id": 0,
++    "m_DisplayName": "RGBA",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "RGBA",
++    "m_StageCapability": 2,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "e719220ac7ce43e382f6a7821faf6f86",
++    "m_Id": 4,
++    "m_DisplayName": "R",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "R",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "13d988ecbe72484c815b454bd9ca958f",
++    "m_Id": 5,
++    "m_DisplayName": "G",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "G",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "0adbbf3d705d4f04843e2e9943763330",
++    "m_Id": 6,
++    "m_DisplayName": "B",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "B",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "dbeedebad9994ef6ac248669f47efd1a",
++    "m_Id": 7,
++    "m_DisplayName": "A",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "A",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Texture2DInputMaterialSlot",
++    "m_ObjectId": "1069383f8b0149de95e455ac044f770f",
++    "m_Id": 1,
++    "m_DisplayName": "Texture",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Texture",
++    "m_StageCapability": 3,
++    "m_BareResource": false,
++    "m_Texture": {
++        "m_SerializedTexture": "",
++        "m_Guid": ""
++    },
++    "m_DefaultType": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.UVMaterialSlot",
++    "m_ObjectId": "58d195809e234a0289cb1a72c9ec8344",
++    "m_Id": 2,
++    "m_DisplayName": "UV",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "UV",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0
++    },
++    "m_Labels": [],
++    "m_Channel": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.SamplerStateMaterialSlot",
++    "m_ObjectId": "1f42dcb3ff9e4393956ad4e7fdc2f829",
++    "m_Id": 3,
++    "m_DisplayName": "Sampler",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Sampler",
++    "m_StageCapability": 3,
++    "m_BareResource": false
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Internal.Texture2DShaderProperty",
++    "m_ObjectId": "447118bd1eba4242aec49d6ca532a1b2",
++    "m_Guid": {
++        "m_GuidSerialized": "3f2b264f-16f6-48ac-a2cb-93d918128bc2"
++    },
++    "m_Name": "BumpMap",
++    "m_DefaultRefNameVersion": 1,
++    "m_RefNameGeneratedByDisplayName": "BumpMap",
++    "m_DefaultReferenceName": "_BumpMap",
++    "m_OverrideReferenceName": "_BumpMap",
++    "m_GeneratePropertyBlock": true,
++    "m_UseCustomSlotLabel": false,
++    "m_CustomSlotLabel": "",
++    "m_DismissedVersion": 0,
++    "m_Precision": 0,
++    "overrideHLSLDeclaration": false,
++    "hlslDeclarationOverride": 0,
++    "m_Hidden": false,
++    "m_Value": {
++        "m_SerializedTexture": "{\"texture\":{\"instanceID\":0}}",
++        "m_Guid": ""
++    },
++    "isMainTexture": false,
++    "useTilingAndOffset": true,
++    "m_Modifiable": true,
++    "m_DefaultType": 3
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
++    "m_ObjectId": "775016d4e6a64234930828060f7142b5",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Property",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -1300,
++            "y": 0,
++            "width": 131.00003051757812,
++            "height": 34.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "aebb23fd513c409c95427e8b0bd45665"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_Property": {
++        "m_Id": "447118bd1eba4242aec49d6ca532a1b2"
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Texture2DMaterialSlot",
++    "m_ObjectId": "aebb23fd513c409c95427e8b0bd45665",
++    "m_Id": 0,
++    "m_DisplayName": "BumpMap",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Out",
++    "m_StageCapability": 3,
++    "m_BareResource": false
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.SampleTexture2DNode",
++    "m_ObjectId": "6f62d0d8ed2a4d0dbdbb8f8cdc91dfb9",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Sample Texture 2D",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -1000,
++            "y": 0,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "a7efe492b02142deae5bfc7d1012df1c"
++        },
++        {
++            "m_Id": "03b6ff80b2d94454ae1b7a99b48cc710"
++        },
++        {
++            "m_Id": "91315553a8a548b3841665f10f85875d"
++        },
++        {
++            "m_Id": "d8f3fb095d094324bd8c889d367a04db"
++        },
++        {
++            "m_Id": "631ee8c1b580433ebd68912033284520"
++        },
++        {
++            "m_Id": "70789705502b4377ab6c0b403fa8b143"
++        },
++        {
++            "m_Id": "5113b2b1cf5d418cb063f2b48665c01f"
++        },
++        {
++            "m_Id": "2be2feedd1664884a3db9f61551dc988"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_TextureType": 1,
++    "m_NormalMapSpace": 0,
++    "m_EnableGlobalMipBias": true,
++    "m_MipSamplingMode": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
++    "m_ObjectId": "a7efe492b02142deae5bfc7d1012df1c",
++    "m_Id": 0,
++    "m_DisplayName": "RGBA",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "RGBA",
++    "m_StageCapability": 2,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "03b6ff80b2d94454ae1b7a99b48cc710",
++    "m_Id": 4,
++    "m_DisplayName": "R",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "R",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "91315553a8a548b3841665f10f85875d",
++    "m_Id": 5,
++    "m_DisplayName": "G",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "G",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "d8f3fb095d094324bd8c889d367a04db",
++    "m_Id": 6,
++    "m_DisplayName": "B",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "B",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "631ee8c1b580433ebd68912033284520",
++    "m_Id": 7,
++    "m_DisplayName": "A",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "A",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Texture2DInputMaterialSlot",
++    "m_ObjectId": "70789705502b4377ab6c0b403fa8b143",
++    "m_Id": 1,
++    "m_DisplayName": "Texture",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Texture",
++    "m_StageCapability": 3,
++    "m_BareResource": false,
++    "m_Texture": {
++        "m_SerializedTexture": "",
++        "m_Guid": ""
++    },
++    "m_DefaultType": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.UVMaterialSlot",
++    "m_ObjectId": "5113b2b1cf5d418cb063f2b48665c01f",
++    "m_Id": 2,
++    "m_DisplayName": "UV",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "UV",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0
++    },
++    "m_Labels": [],
++    "m_Channel": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.SamplerStateMaterialSlot",
++    "m_ObjectId": "2be2feedd1664884a3db9f61551dc988",
++    "m_Id": 3,
++    "m_DisplayName": "Sampler",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Sampler",
++    "m_StageCapability": 3,
++    "m_BareResource": false
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Internal.Texture2DShaderProperty",
++    "m_ObjectId": "b7c83edf37af42fc955bc8928b500988",
++    "m_Guid": {
++        "m_GuidSerialized": "e4725533-fc3f-416c-9594-fbcafd55f380"
++    },
++    "m_Name": "Finish",
++    "m_DefaultRefNameVersion": 1,
++    "m_RefNameGeneratedByDisplayName": "Finish",
++    "m_DefaultReferenceName": "_Finish",
++    "m_OverrideReferenceName": "_Finish",
++    "m_GeneratePropertyBlock": true,
++    "m_UseCustomSlotLabel": false,
++    "m_CustomSlotLabel": "",
++    "m_DismissedVersion": 0,
++    "m_Precision": 0,
++    "overrideHLSLDeclaration": false,
++    "hlslDeclarationOverride": 0,
++    "m_Hidden": false,
++    "m_Value": {
++        "m_SerializedTexture": "{\"texture\":{\"instanceID\":0}}",
++        "m_Guid": ""
++    },
++    "isMainTexture": false,
++    "useTilingAndOffset": true,
++    "m_Modifiable": true,
++    "m_DefaultType": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
++    "m_ObjectId": "32d19a2446c64c34b37fe9aebb420a29",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Property",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -1300,
++            "y": 500,
++            "width": 131.00003051757812,
++            "height": 34.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "396124ff450f465ebbdc0c2827d7c6f5"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_Property": {
++        "m_Id": "b7c83edf37af42fc955bc8928b500988"
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Texture2DMaterialSlot",
++    "m_ObjectId": "396124ff450f465ebbdc0c2827d7c6f5",
++    "m_Id": 0,
++    "m_DisplayName": "Finish",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Out",
++    "m_StageCapability": 3,
++    "m_BareResource": false
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.SampleTexture2DNode",
++    "m_ObjectId": "85b30a93eecb4f319391dc4be778b58d",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Sample Texture 2D",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -1000,
++            "y": 500,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "5eb96e367c474ecaa631105a9d3d766e"
++        },
++        {
++            "m_Id": "af07199666304e5e80cbe17019f3a877"
++        },
++        {
++            "m_Id": "7ea727e2b4ee42e1b1710a8eb993d158"
++        },
++        {
++            "m_Id": "872a0fa03bbe4000a26d3f3a2c0b7225"
++        },
++        {
++            "m_Id": "fa4bc0e2836449949c9dd11fff983303"
++        },
++        {
++            "m_Id": "daa0ee3ac7a64c909fdc03499787d224"
++        },
++        {
++            "m_Id": "669b287f241b4b2a997ae379ab43cf16"
++        },
++        {
++            "m_Id": "f27d0c4cc9784d9281212ec2e24f6bc5"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_TextureType": 0,
++    "m_NormalMapSpace": 0,
++    "m_EnableGlobalMipBias": true,
++    "m_MipSamplingMode": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
++    "m_ObjectId": "5eb96e367c474ecaa631105a9d3d766e",
++    "m_Id": 0,
++    "m_DisplayName": "RGBA",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "RGBA",
++    "m_StageCapability": 2,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "af07199666304e5e80cbe17019f3a877",
++    "m_Id": 4,
++    "m_DisplayName": "R",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "R",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "7ea727e2b4ee42e1b1710a8eb993d158",
++    "m_Id": 5,
++    "m_DisplayName": "G",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "G",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "872a0fa03bbe4000a26d3f3a2c0b7225",
++    "m_Id": 6,
++    "m_DisplayName": "B",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "B",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "fa4bc0e2836449949c9dd11fff983303",
++    "m_Id": 7,
++    "m_DisplayName": "A",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "A",
++    "m_StageCapability": 2,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Texture2DInputMaterialSlot",
++    "m_ObjectId": "daa0ee3ac7a64c909fdc03499787d224",
++    "m_Id": 1,
++    "m_DisplayName": "Texture",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Texture",
++    "m_StageCapability": 3,
++    "m_BareResource": false,
++    "m_Texture": {
++        "m_SerializedTexture": "",
++        "m_Guid": ""
++    },
++    "m_DefaultType": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.UVMaterialSlot",
++    "m_ObjectId": "669b287f241b4b2a997ae379ab43cf16",
++    "m_Id": 2,
++    "m_DisplayName": "UV",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "UV",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0
++    },
++    "m_Labels": [],
++    "m_Channel": 0
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.SamplerStateMaterialSlot",
++    "m_ObjectId": "f27d0c4cc9784d9281212ec2e24f6bc5",
++    "m_Id": 3,
++    "m_DisplayName": "Sampler",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Sampler",
++    "m_StageCapability": 3,
++    "m_BareResource": false
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.LerpNode",
++    "m_ObjectId": "83ba0f2b72c743ad8d5bce039c007b40",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Lerp",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -620,
++            "y": -400,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "ce07c8df32244b86b688cbcfba8f2a90"
++        },
++        {
++            "m_Id": "1b3effbd2d594ba199fbdb913e2a6f3b"
++        },
++        {
++            "m_Id": "c84829be1d7046b1a41e2609c1a53748"
++        },
++        {
++            "m_Id": "fdbef5f3fd8e440f8c29d72679094337"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
++    "m_ObjectId": "ce07c8df32244b86b688cbcfba8f2a90",
++    "m_Id": 0,
++    "m_DisplayName": "A",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "A",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
++    "m_ObjectId": "1b3effbd2d594ba199fbdb913e2a6f3b",
++    "m_Id": 1,
++    "m_DisplayName": "B",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "B",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "x": 1.0,
++        "y": 1.0,
++        "z": 1.0,
++        "w": 1.0
++    },
++    "m_DefaultValue": {
++        "x": 1.0,
++        "y": 1.0,
++        "z": 1.0,
++        "w": 1.0
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
++    "m_ObjectId": "c84829be1d7046b1a41e2609c1a53748",
++    "m_Id": 2,
++    "m_DisplayName": "T",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "T",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.DynamicVectorMaterialSlot",
++    "m_ObjectId": "fdbef5f3fd8e440f8c29d72679094337",
++    "m_Id": 3,
++    "m_DisplayName": "Out",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Out",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    }
++}
++
++{
++    "m_SGVersion": 1,
++    "m_Type": "UnityEditor.ShaderGraph.Internal.Vector4ShaderProperty",
++    "m_ObjectId": "e15fc01b887540cf937bd2e0aeba7946",
++    "m_Guid": {
++        "m_GuidSerialized": "77efe60d-c177-4215-877e-b6370257e31b"
++    },
++    "m_Name": "Mortar",
++    "m_DefaultRefNameVersion": 1,
++    "m_RefNameGeneratedByDisplayName": "Mortar",
++    "m_DefaultReferenceName": "_Mortar",
++    "m_OverrideReferenceName": "_Mortar",
++    "m_GeneratePropertyBlock": true,
++    "m_UseCustomSlotLabel": false,
++    "m_CustomSlotLabel": "",
++    "m_Precision": 0,
++    "overrideHLSLDeclaration": false,
++    "hlslDeclarationOverride": 0,
++    "m_Hidden": false,
++    "m_Value": {
++        "x": 0.4,
++        "y": 0.4,
++        "z": 0.4,
++        "w": 1
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
++    "m_ObjectId": "bfb569780010471b84ec535cebe4eb4a",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Property",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -1300,
++            "y": -410,
++            "width": 131.00003051757812,
++            "height": 34.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "34778c90f7d34ab2aa46410aa4b21658"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_Property": {
++        "m_Id": "e15fc01b887540cf937bd2e0aeba7946"
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
++    "m_ObjectId": "34778c90f7d34ab2aa46410aa4b21658",
++    "m_Id": 0,
++    "m_DisplayName": "Mortar",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Out",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 1,
++    "m_Type": "UnityEditor.ShaderGraph.Internal.Vector4ShaderProperty",
++    "m_ObjectId": "250af8a6d57e4696b72eca8e77413182",
++    "m_Guid": {
++        "m_GuidSerialized": "95cb315d-3b1c-46ca-a08f-b1cdb3b6e0e3"
++    },
++    "m_Name": "Clay",
++    "m_DefaultRefNameVersion": 1,
++    "m_RefNameGeneratedByDisplayName": "Clay",
++    "m_DefaultReferenceName": "_Clay",
++    "m_OverrideReferenceName": "_Clay",
++    "m_GeneratePropertyBlock": true,
++    "m_UseCustomSlotLabel": false,
++    "m_CustomSlotLabel": "",
++    "m_Precision": 0,
++    "overrideHLSLDeclaration": false,
++    "hlslDeclarationOverride": 0,
++    "m_Hidden": false,
++    "m_Value": {
++        "x": 0.4,
++        "y": 0.4,
++        "z": 0.4,
++        "w": 1
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
++    "m_ObjectId": "93acc7e4994a429d83183653354ac1c8",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Property",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -1300,
++            "y": -300,
++            "width": 131.00003051757812,
++            "height": 34.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "9de74781255c4fe69882cf217e245d39"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_Property": {
++        "m_Id": "250af8a6d57e4696b72eca8e77413182"
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
++    "m_ObjectId": "9de74781255c4fe69882cf217e245d39",
++    "m_Id": 0,
++    "m_DisplayName": "Clay",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Out",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0,
++        "w": 0.0
++    },
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
++    "m_ObjectId": "9ac66ee3cbb24817b2be588ab4c2d977",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Multiply",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -240,
++            "y": -300,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "184c022d7ce14079819a3c425fbb7389"
++        },
++        {
++            "m_Id": "44725151f5634c0dbff1f5c71871ef2f"
++        },
++        {
++            "m_Id": "e6879818a9e64632992c6aba5cb38bf0"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
++    "m_ObjectId": "184c022d7ce14079819a3c425fbb7389",
++    "m_Id": 0,
++    "m_DisplayName": "A",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "A",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "e00": 0.0,
++        "e01": 0.0,
++        "e02": 0.0,
++        "e03": 0.0,
++        "e10": 0.0,
++        "e11": 0.0,
++        "e12": 0.0,
++        "e13": 0.0,
++        "e20": 0.0,
++        "e21": 0.0,
++        "e22": 0.0,
++        "e23": 0.0,
++        "e30": 0.0,
++        "e31": 0.0,
++        "e32": 0.0,
++        "e33": 0.0
++    },
++    "m_DefaultValue": {
++        "e00": 0.0,
++        "e01": 0.0,
++        "e02": 0.0,
++        "e03": 0.0,
++        "e10": 0.0,
++        "e11": 0.0,
++        "e12": 0.0,
++        "e13": 0.0,
++        "e20": 0.0,
++        "e21": 0.0,
++        "e22": 0.0,
++        "e23": 0.0,
++        "e30": 0.0,
++        "e31": 0.0,
++        "e32": 0.0,
++        "e33": 0.0
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
++    "m_ObjectId": "44725151f5634c0dbff1f5c71871ef2f",
++    "m_Id": 1,
++    "m_DisplayName": "B",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "B",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "e00": 0.0,
++        "e01": 0.0,
++        "e02": 0.0,
++        "e03": 0.0,
++        "e10": 0.0,
++        "e11": 0.0,
++        "e12": 0.0,
++        "e13": 0.0,
++        "e20": 0.0,
++        "e21": 0.0,
++        "e22": 0.0,
++        "e23": 0.0,
++        "e30": 0.0,
++        "e31": 0.0,
++        "e32": 0.0,
++        "e33": 0.0
++    },
++    "m_DefaultValue": {
++        "e00": 0.0,
++        "e01": 0.0,
++        "e02": 0.0,
++        "e03": 0.0,
++        "e10": 0.0,
++        "e11": 0.0,
++        "e12": 0.0,
++        "e13": 0.0,
++        "e20": 0.0,
++        "e21": 0.0,
++        "e22": 0.0,
++        "e23": 0.0,
++        "e30": 0.0,
++        "e31": 0.0,
++        "e32": 0.0,
++        "e33": 0.0
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
++    "m_ObjectId": "e6879818a9e64632992c6aba5cb38bf0",
++    "m_Id": 2,
++    "m_DisplayName": "Out",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Out",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "e00": 0.0,
++        "e01": 0.0,
++        "e02": 0.0,
++        "e03": 0.0,
++        "e10": 0.0,
++        "e11": 0.0,
++        "e12": 0.0,
++        "e13": 0.0,
++        "e20": 0.0,
++        "e21": 0.0,
++        "e22": 0.0,
++        "e23": 0.0,
++        "e30": 0.0,
++        "e31": 0.0,
++        "e32": 0.0,
++        "e33": 0.0
++    },
++    "m_DefaultValue": {
++        "e00": 0.0,
++        "e01": 0.0,
++        "e02": 0.0,
++        "e03": 0.0,
++        "e10": 0.0,
++        "e11": 0.0,
++        "e12": 0.0,
++        "e13": 0.0,
++        "e20": 0.0,
++        "e21": 0.0,
++        "e22": 0.0,
++        "e23": 0.0,
++        "e30": 0.0,
++        "e31": 0.0,
++        "e32": 0.0,
++        "e33": 0.0
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.NormalStrengthNode",
++    "m_ObjectId": "3f4b15ad6cfa4e09adf83e2b22627c12",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Normal Strength",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -300,
++            "y": 100,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "1a8245d55ff0490f8fefaa9772a130b8"
++        },
++        {
++            "m_Id": "21db68b470344c61a0744504d6c5d66d"
++        },
++        {
++            "m_Id": "3df722cbb0604d5eb719972cb6dfc6dd"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector3MaterialSlot",
++    "m_ObjectId": "1a8245d55ff0490f8fefaa9772a130b8",
++    "m_Id": 0,
++    "m_DisplayName": "In",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "In",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 1.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 1.0
++    },
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "21db68b470344c61a0744504d6c5d66d",
++    "m_Id": 1,
++    "m_DisplayName": "Strength",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Strength",
++    "m_StageCapability": 3,
++    "m_Value": 0.9,
++    "m_DefaultValue": 1.0,
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector3MaterialSlot",
++    "m_ObjectId": "3df722cbb0604d5eb719972cb6dfc6dd",
++    "m_Id": 2,
++    "m_DisplayName": "Out",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Out",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0
++    },
++    "m_DefaultValue": {
++        "x": 0.0,
++        "y": 0.0,
++        "z": 0.0
++    },
++    "m_Labels": []
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.MultiplyNode",
++    "m_ObjectId": "960d8bb00ad04507b25bb1ebfd9a4209",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Multiply",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -300,
++            "y": 500,
++            "width": 0.0,
++            "height": 0.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "745b0e7e332e4122ac904b77b838c6bb"
++        },
++        {
++            "m_Id": "c536f5903b9a46df9a5b31799294ba1f"
++        },
++        {
++            "m_Id": "f0f1073ad8cb4bb995de7a01671bbe3d"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_DismissedVersion": 0,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
++    "m_ObjectId": "745b0e7e332e4122ac904b77b838c6bb",
++    "m_Id": 0,
++    "m_DisplayName": "A",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "A",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "e00": 0.0,
++        "e01": 0.0,
++        "e02": 0.0,
++        "e03": 0.0,
++        "e10": 0.0,
++        "e11": 0.0,
++        "e12": 0.0,
++        "e13": 0.0,
++        "e20": 0.0,
++        "e21": 0.0,
++        "e22": 0.0,
++        "e23": 0.0,
++        "e30": 0.0,
++        "e31": 0.0,
++        "e32": 0.0,
++        "e33": 0.0
++    },
++    "m_DefaultValue": {
++        "e00": 0.0,
++        "e01": 0.0,
++        "e02": 0.0,
++        "e03": 0.0,
++        "e10": 0.0,
++        "e11": 0.0,
++        "e12": 0.0,
++        "e13": 0.0,
++        "e20": 0.0,
++        "e21": 0.0,
++        "e22": 0.0,
++        "e23": 0.0,
++        "e30": 0.0,
++        "e31": 0.0,
++        "e32": 0.0,
++        "e33": 0.0
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
++    "m_ObjectId": "c536f5903b9a46df9a5b31799294ba1f",
++    "m_Id": 1,
++    "m_DisplayName": "B",
++    "m_SlotType": 0,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "B",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "e00": 0.0,
++        "e01": 0.0,
++        "e02": 0.0,
++        "e03": 0.0,
++        "e10": 0.0,
++        "e11": 0.0,
++        "e12": 0.0,
++        "e13": 0.0,
++        "e20": 0.0,
++        "e21": 0.0,
++        "e22": 0.0,
++        "e23": 0.0,
++        "e30": 0.0,
++        "e31": 0.0,
++        "e32": 0.0,
++        "e33": 0.0
++    },
++    "m_DefaultValue": {
++        "e00": 0.0,
++        "e01": 0.0,
++        "e02": 0.0,
++        "e03": 0.0,
++        "e10": 0.0,
++        "e11": 0.0,
++        "e12": 0.0,
++        "e13": 0.0,
++        "e20": 0.0,
++        "e21": 0.0,
++        "e22": 0.0,
++        "e23": 0.0,
++        "e30": 0.0,
++        "e31": 0.0,
++        "e32": 0.0,
++        "e33": 0.0
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.DynamicValueMaterialSlot",
++    "m_ObjectId": "f0f1073ad8cb4bb995de7a01671bbe3d",
++    "m_Id": 2,
++    "m_DisplayName": "Out",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Out",
++    "m_StageCapability": 3,
++    "m_Value": {
++        "e00": 0.0,
++        "e01": 0.0,
++        "e02": 0.0,
++        "e03": 0.0,
++        "e10": 0.0,
++        "e11": 0.0,
++        "e12": 0.0,
++        "e13": 0.0,
++        "e20": 0.0,
++        "e21": 0.0,
++        "e22": 0.0,
++        "e23": 0.0,
++        "e30": 0.0,
++        "e31": 0.0,
++        "e32": 0.0,
++        "e33": 0.0
++    },
++    "m_DefaultValue": {
++        "e00": 0.0,
++        "e01": 0.0,
++        "e02": 0.0,
++        "e03": 0.0,
++        "e10": 0.0,
++        "e11": 0.0,
++        "e12": 0.0,
++        "e13": 0.0,
++        "e20": 0.0,
++        "e21": 0.0,
++        "e22": 0.0,
++        "e23": 0.0,
++        "e30": 0.0,
++        "e31": 0.0,
++        "e32": 0.0,
++        "e33": 0.0
++    }
++}
++
++{
++    "m_SGVersion": 1,
++    "m_Type": "UnityEditor.ShaderGraph.Internal.Vector1ShaderProperty",
++    "m_ObjectId": "07a878945519491fb362cf67c8a19ed8",
++    "m_Guid": {
++        "m_GuidSerialized": "f8c69c3b-e144-4efb-8ec1-800ae24b3b6e"
++    },
++    "m_Name": "Age",
++    "m_DefaultRefNameVersion": 1,
++    "m_RefNameGeneratedByDisplayName": "Age",
++    "m_DefaultReferenceName": "_Age",
++    "m_OverrideReferenceName": "_Age",
++    "m_GeneratePropertyBlock": true,
++    "m_UseCustomSlotLabel": false,
++    "m_CustomSlotLabel": "",
++    "m_Precision": 0,
++    "overrideHLSLDeclaration": false,
++    "hlslDeclarationOverride": 0,
++    "m_Hidden": false,
++    "m_Value": 1,
++    "m_FloatType": 0,
++    "m_RangeValues": {
++        "x": 0.0,
++        "y": 1.0
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
++    "m_ObjectId": "26e3c21dba0b4e22b4e39d9a73bea3bb",
++    "m_Group": {
++        "m_Id": ""
++    },
++    "m_Name": "Property",
++    "m_DrawState": {
++        "m_Expanded": true,
++        "m_Position": {
++            "serializedVersion": "2",
++            "x": -1300,
++            "y": 720,
++            "width": 131.00003051757812,
++            "height": 34.0
++        }
++    },
++    "m_Slots": [
++        {
++            "m_Id": "a90ceaabb6f74a5c87ec29b9b8457e63"
++        }
++    ],
++    "synonyms": [],
++    "m_Precision": 0,
++    "m_PreviewExpanded": false,
++    "m_PreviewMode": 0,
++    "m_CustomColors": {
++        "m_SerializableColors": []
++    },
++    "m_Property": {
++        "m_Id": "07a878945519491fb362cf67c8a19ed8"
++    }
++}
++
++{
++    "m_SGVersion": 0,
++    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
++    "m_ObjectId": "a90ceaabb6f74a5c87ec29b9b8457e63",
++    "m_Id": 0,
++    "m_DisplayName": "Age",
++    "m_SlotType": 1,
++    "m_Hidden": false,
++    "m_ShaderOutputName": "Out",
++    "m_StageCapability": 3,
++    "m_Value": 0.0,
++    "m_DefaultValue": 0.0,
++    "m_Labels": []
++}
+diff --git a/Assets/Resources/Fx/FabricBrick.shadergraph.meta b/Assets/Resources/Fx/FabricBrick.shadergraph.meta
+new file mode 100644
+index 0000000..b256e5c
+--- /dev/null
++++ b/Assets/Resources/Fx/FabricBrick.shadergraph.meta
+@@ -0,0 +1,7 @@
++fileFormatVersion: 2
++guid: f4eb65faff9f4fca88b78efda43f3d68
++ScriptedImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 2
++  script: {fileID: 11500000, guid: 625f186215c104763be7675aa2d941aa, type: 3}
