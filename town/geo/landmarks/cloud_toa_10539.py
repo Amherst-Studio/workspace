@@ -3,7 +3,7 @@ MEASURED: 2024 USGS double falls, hatch, end canopies and stepped side walls.
 FOUND: https://commons.wikimedia.org/wiki/File:Middlesex_House.jpg
 South brick, east buff block, inset steel sash, stair, ramp and floodlights.
 INFERRED: bay pitch beyond east return and sill heights.
-MADE UP: west and north openings, rear stair and service details.
+MADE UP: west and north openings, rear landing and service details.
 """
 import math
 import numpy as np
@@ -125,17 +125,19 @@ def build(b, lod, m, pieces):
     def porch(north):
         p = Mesh()
         floor = .29 if north else .64
-        low = .06 if north else -.06
         p.box(-2,2,-1.98,.06,3.18,3.36,'concrete','#79736d')
         p.box(-2.06,2.06,-2.04,.08,3.33,3.4,'metal',ZINC)
         p.box(-1.7,1.7,-1.85,.03,-.82,floor,'concrete',CAST)
         for x in [-1.52,1.52]:
             p.box(x-.145,x+.145,-1.79,-1.5,floor-.04,3.2,'brick',RED)
-        steps = 1 if north else 4
-        for k in range(steps):
-            p.box(-1.24,1.24,-2.19-.34*k,-1.85-.34*k,-.75,
-                  floor-(floor-low)*(k+1)/(steps+1),'concrete','#b5afa4',skip='bd')
-        if not north:
+        if north:
+            # The path rises to +.218 m here. Continue the slab to its edge.
+            p.box(-1.24,1.24,-2.19,-1.85,-.75,floor,'concrete',CAST,skip='bd')
+        else:
+            # Divide the descent uniformly down to the +.05 m bottom tread.
+            for k in range(4):
+                p.box(-1.24,1.24,-2.19-.34*k,-1.85-.34*k,-.75,
+                      floor-(floor-.05)*(k+1)/4,'concrete','#b5afa4',skip='bd')
             # Rise from the east path. Cross-section extruded along the wall.
             slope = Mesh()
             slope.extrude([(1.69,-.22),(6.95,-.22),(6.95,.16),(1.69,floor)],
@@ -151,7 +153,10 @@ def build(b, lod, m, pieces):
                     a1,b1,h=np.array(a)*(1-t)+np.array(b)*t
                     p.tube((a1,b1,h-.24),(a1,b1,h+.92),.028,n=8,slot='metal',color=IRON)
             for x in [-1.14,1.14]:
-                rail((x,-1.84,floor),(x,-1.85-.34*steps,low+.105))
+                if north:
+                    rail((x,-1.23,floor),(x,-2.12,floor))
+                else:
+                    rail((x,-1.84,floor),(x,-3.17,.05))
             if not north:
                 for y in [-.25,-1.57]:
                     rail((1.7,y,floor),(6.85,y,.17))
