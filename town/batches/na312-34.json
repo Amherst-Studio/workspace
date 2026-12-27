@@ -1,0 +1,547 @@
+[
+  {
+    "id": "na312-259",
+    "index": 26742,
+    "anchor": [
+      -7855.0,
+      -7688.3
+    ],
+    "status": "review",
+    "reason": "Whately greenhouse complex. Six longitudinal roof spans reach about 5.0 m north and 5.9 m south. Two short connectors enclose a courtyard missing from both outlines. Across the middle 22 m the scan has no returns above 2 m. No class 6 roof points through the glazing. Review the courtyard and separate spans before replacement.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0 \u00b7 STRUCT_ID 108673_912652",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-269",
+    "index": 14643,
+    "anchor": [
+      -7561.9,
+      -8136.6
+    ],
+    "status": "modeled",
+    "reason": "Whately, MassGIS 108972_913114. Steep pale gable between outdoor stacks. North end crosses the lidar tile edge. Facades inferred.",
+    "record": {
+      "id": "na312-269",
+      "town": "whately",
+      "origin": [
+        -7563.81,
+        -8136.42
+      ],
+      "ring": [
+        [
+          -8.198,
+          18.154
+        ],
+        [
+          -2.498,
+          -19.746
+        ],
+        [
+          8.202,
+          -18.146
+        ],
+        [
+          2.502,
+          19.754
+        ]
+      ],
+      "holes": [],
+      "area": 414.7,
+      "height": 8.97,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7561.9,
+          -8136.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453&map=-72.60685,42.463242,19",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.12
+  },
+  {
+    "id": "na312-256",
+    "index": 14750,
+    "anchor": [
+      -7906.9,
+      -7617.9
+    ],
+    "status": "modeled",
+    "reason": "Whately, MassGIS 108620_912600. High pale ridge between two dark rectangular beds, nearly 10 m tall. Facades inferred.",
+    "record": {
+      "id": "na312-256",
+      "town": "whately",
+      "origin": [
+        -7908.35,
+        -7617.32
+      ],
+      "ring": [
+        [
+          -7.552,
+          24.403
+        ],
+        [
+          -2.852,
+          -25.397
+        ],
+        [
+          7.548,
+          -24.397
+        ],
+        [
+          2.748,
+          25.403
+        ]
+      ],
+      "holes": [],
+      "area": 520.2,
+      "height": 9.95,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7906.9,
+          -7617.9
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453&map=-72.611033,42.458569,19",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.09
+  },
+  {
+    "id": "na312-267",
+    "index": 14703,
+    "anchor": [
+      -7808.4,
+      -7843.1
+    ],
+    "status": "modeled",
+    "reason": "Whately, MassGIS 108721_912824. Red western span drops to an asymmetric lower eastern roof with a further change of pitch on the north. Facades inferred.",
+    "record": {
+      "id": "na312-267",
+      "town": "whately",
+      "origin": [
+        -7809.43,
+        -7842.55
+      ],
+      "ring": [
+        [
+          -22.65,
+          2.548
+        ],
+        [
+          -21.55,
+          -7.452
+        ],
+        [
+          22.65,
+          -2.552
+        ],
+        [
+          21.55,
+          7.448
+        ]
+      ],
+      "holes": [],
+      "area": 447.4,
+      "height": 6.27,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7808.4,
+          -7843.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453&map=-72.609832,42.460596,19",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.06
+  },
+  {
+    "id": "na312-239",
+    "index": 14728,
+    "anchor": [
+      -7837.0,
+      -7292.7
+    ],
+    "status": "modeled",
+    "reason": "Whately, MassGIS 108686_912274. Pale gable between field and tree belt, ridge close to 8 m. Facades inferred.",
+    "record": {
+      "id": "na312-239",
+      "town": "whately",
+      "origin": [
+        -7838.38,
+        -7292.44
+      ],
+      "ring": [
+        [
+          -26.201,
+          1.703
+        ],
+        [
+          -24.801,
+          -8.497
+        ],
+        [
+          26.199,
+          -1.597
+        ],
+        [
+          24.799,
+          8.503
+        ]
+      ],
+      "holes": [],
+      "area": 527.2,
+      "height": 7.97,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7837.0,
+          -7292.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453&map=-72.610184,42.455644,19",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.07
+  },
+  {
+    "id": "na312-270",
+    "index": 14668,
+    "anchor": [
+      -7651.3,
+      -8046.6
+    ],
+    "status": "modeled",
+    "reason": "Whately, MassGIS 108881_913029. Red roof, low narrow west gable with shallow extension and a substantially higher eastern section. Grade falls south. Facades inferred.",
+    "record": {
+      "id": "na312-270",
+      "town": "whately",
+      "origin": [
+        -7653.37,
+        -8047.9
+      ],
+      "ring": [
+        [
+          6.949,
+          -9.353
+        ],
+        [
+          19.649,
+          -7.653
+        ],
+        [
+          17.449,
+          9.347
+        ],
+        [
+          -19.651,
+          4.347
+        ],
+        [
+          -18.651,
+          -3.353
+        ],
+        [
+          -6.151,
+          -1.653
+        ],
+        [
+          -5.851,
+          -4.053
+        ],
+        [
+          6.049,
+          -2.453
+        ]
+      ],
+      "holes": [],
+      "area": 439.5,
+      "height": 9.16,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7651.3,
+          -8046.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453&map=-72.607937,42.462445,19",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.05
+  },
+  {
+    "id": "na312-271",
+    "index": 14705,
+    "anchor": [
+      -7773.5,
+      -7926.7
+    ],
+    "status": "modeled",
+    "reason": "Whately, MassGIS 108759_912910. Wide pale roof with dark southeast repair area and projecting transverse gable. West part of the apron falls below the cross ridge. Facades inferred.",
+    "record": {
+      "id": "na312-271",
+      "town": "whately",
+      "origin": [
+        -7773.1,
+        -7927.04
+      ],
+      "ring": [
+        [
+          -18.65,
+          -11.696
+        ],
+        [
+          -18.15,
+          -15.896
+        ],
+        [
+          -10.05,
+          -15.096
+        ],
+        [
+          -9.65,
+          -18.396
+        ],
+        [
+          3.55,
+          -17.096
+        ],
+        [
+          2.75,
+          -9.496
+        ],
+        [
+          28.15,
+          -6.896
+        ],
+        [
+          25.55,
+          18.404
+        ],
+        [
+          -28.15,
+          12.904
+        ],
+        [
+          -25.55,
+          -12.396
+        ]
+      ],
+      "holes": [],
+      "area": 1508.9,
+      "height": 8.09,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7773.5,
+          -7926.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453&map=-72.609391,42.461357,19",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.03
+  },
+  {
+    "id": "na312-272",
+    "index": 14742,
+    "anchor": [
+      -7886.6,
+      -7839.8
+    ],
+    "status": "modeled",
+    "reason": "Whately, MassGIS 108643_912826. Brown two-height roof with a lighter south-facing cross wing at its western end. Facades inferred.",
+    "record": {
+      "id": "na312-272",
+      "town": "whately",
+      "origin": [
+        -7888.02,
+        -7839.33
+      ],
+      "ring": [
+        [
+          -20.901,
+          6.299
+        ],
+        [
+          -18.801,
+          -11.101
+        ],
+        [
+          -11.001,
+          -10.201
+        ],
+        [
+          -12.001,
+          -1.601
+        ],
+        [
+          20.899,
+          2.199
+        ],
+        [
+          19.899,
+          11.099
+        ]
+      ],
+      "holes": [],
+      "area": 433.9,
+      "height": 5.26,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7886.6,
+          -7839.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453&map=-72.610787,42.460567,19",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.04
+  }
+]
