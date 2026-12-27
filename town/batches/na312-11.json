@@ -308,5 +308,125 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.08
+  },
+  {
+    "id": "na312-090",
+    "index": 18059,
+    "anchor": [
+      -5372.2,
+      -5627.7
+    ],
+    "status": "modeled",
+    "reason": "West end removed between 2023 and spring 2024. Shortened to measured 33.37 m. Old anchor retained.",
+    "record": {
+      "id": "na312-090",
+      "town": "sunderland",
+      "origin": [
+        -5362.06,
+        -5625.57
+      ],
+      "ring": [
+        [
+          17.379,
+          1.587
+        ],
+        [
+          -15.283,
+          8.418
+        ],
+        [
+          -17.373,
+          -1.589
+        ],
+        [
+          15.283,
+          -8.419
+        ]
+      ],
+      "holes": [],
+      "area": 341.1,
+      "height": 8.23,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5372.2,
+          -5627.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "kind": "gable",
+      "axis": [
+        0.9789,
+        -0.2045
+      ],
+      "eave": 5.01,
+      "ridge": 8.23,
+      "pitch": 32.2,
+      "ground": 40.56,
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.9789,
+            -0.2045
+          ],
+          "eave": 5.01,
+          "ridge": 8.23,
+          "pitch": 32.2,
+          "ring": [
+            [
+              17.379,
+              1.587
+            ],
+            [
+              -15.283,
+              8.418
+            ],
+            [
+              -17.373,
+              -1.589
+            ],
+            [
+              15.283,
+              -8.419
+            ]
+          ],
+          "area": 341.1,
+          "err": 0.046,
+          "points": 4619
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 4619,
+      "median_error": 0.046,
+      "confidence": null,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697701.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.08
   }
 ]
