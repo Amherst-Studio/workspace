@@ -27,7 +27,7 @@ def build(b,lod,m,pieces):
 
     def roof(bounds,*planes):
         """Clip a flat, gable or hip to the wing. Planes are z = h + ax + by."""
-        patch=plan.buffer(EAVE,join_style=2).intersection(s.box(*bounds))
+        patch=plan.buffer(EAVE,join_style=2).intersection(bounds if hasattr(bounds,"area") else s.box(*bounds))
         for h,a,d in planes:
             part=patch
             for H,A,D in planes:
@@ -64,7 +64,7 @@ def build(b,lod,m,pieces):
             if EAVE:
                 shell.poly([(x,y,height(x,y)-.14) for x,y in tri[::-1]],'paint',TRIM)
         for p,q in zip(poly.exterior.coords, list(poly.exterior.coords)[1:]):
-            if not plan.buffer(EAVE,join_style=2).boundary.distance(s.Point(np.mean([p,q],axis=0)))<.0001:
+            if plan.buffer(EAVE,join_style=2).boundary.distance(s.Point(np.mean([p,q],axis=0)))>.0001:
                 continue
             shell.poly([(*p,height(*p)-.14),(*q,height(*q)-.14),(*q,height(*q)),(*p,height(*p))],'paint',TRIM)
 
@@ -157,7 +157,13 @@ def build(b,lod,m,pieces):
                 B(x-.02,x+.02,1.23,1.34,.9,1.29,'metal',TRIM)
                 B(x-.49,x+.49,1.32,1.36,2.04,2.16,'metal',dark)
                 B(x-.47,x+.47,1.32,1.36,.05,.17,'metal',dark)
-            sign(wall,'HAMPSHIRE COUNTY COURTHOUSE',L/2,0,5.25,.41,color=dark,lod=lod)
+            openings.append(s.box(.24,5,L-.24,5.96))
+            for x,step in [(.24,1),(L-.24,-1)]:
+                wall.poly([(x,0,5),(x,.11,5),(x,.11,5.96),(x,0,5.96)][::step],'block',stone)
+            for z,step in [(5,1),(5.96,-1)]:
+                wall.poly([(.24,0,z),(L-.24,0,z),(L-.24,.11,z),(.24,.11,z)][::step],'block',stone)
+            wall.poly([(.24,.11,5),(L-.24,.11,5),(L-.24,.11,5.96),(.24,.11,5.96)],'block',stone)
+            sign(wall,'HAMPSHIRE COUNTY COURTHOUSE',L/2,.11,5.25,.41,color=dark,lod=lod)
         elif edge in (13,17):
             opening(L/2,L-.16,.12,10.37,'link',dark)
             if not lod:
@@ -171,7 +177,8 @@ def build(b,lod,m,pieces):
                     opening(x,1.23,z,H)
             if not lod:
                 for z in (2.55,10.73):
-                    B(0,L,-.06,.015,z,z+.18,'stone',TRIM)
+                    openings.append(s.box(0,z,L,z+.18))
+                    wall.poly([(0,0,z),(L,0,z),(L,0,z+.18),(0,0,z+.18)],'stone',TRIM)
         elif L>3 and edge not in (8,9,10,11):
             count=max(1,round(L/3.55))
             for j in range(count):
