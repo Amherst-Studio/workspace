@@ -113,7 +113,7 @@ def build(b,lod,m,pieces):
                       [-1.24,-.92,-.60,-.28],.02,.47)
         h.add(f,(x,y,0),angle)
     elevation(-6.02,0,-pi/2,[-4.86,-2.64,0,2.64,4.86],True)
-    elevation(0,-6.68,0,[-4.37,-2.19,0,2.19,4.37],False,True)
+    elevation(0,-6.68,0,[-3.9,-1.32,1.32,3.9],False,True)
     elevation(0,6.68,pi,[-4.37,-2.19,0,2.19,4.37],True,True)
     elevation(6.02,0,pi/2,[-4.6,-2.32,0,2.32,4.6])
     m.add(h,yaw=.0424)
