@@ -94,8 +94,8 @@ BETTER = {
     'toa-9729': 'Bangs Community Center: real roof pitch and core (scan .93)',
     'toa-9795': 'Real roofs and stepped entrances (scan .98 against .71)',
     'toa-9487': 'Real gables; the original is a flat box (scan .96 against .19)',
-    'toa-9808': "St Brigid's: real roof and tower, reviewed in PR 466",
-    'toa-9152': 'Mayo-Smith: real ridges, bay and stacks, reviewed in PR 466',
+    'toa-9808': 'Saint Brigid church: real roof and tower (scan .93)',
+    'toa-9152': 'Mayo-Smith: real ridges, bay and stacks (scan .90)',
     'toa-9695': 'Amity condominiums: real roofs (scan .92 against .28)',
     'toa-9080': 'College Hall: right height at last (scan .93 against .28, the original 5 m too low)',
 }
