@@ -291,5 +291,89 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.07
+  },
+  {
+    "id": "na312-270",
+    "index": 14668,
+    "anchor": [
+      -7651.3,
+      -8046.6
+    ],
+    "status": "modeled",
+    "reason": "Whately, MassGIS 108881_913029. Red roof, low narrow west gable with shallow extension and a substantially higher eastern section. Grade falls south. Facades inferred.",
+    "record": {
+      "id": "na312-270",
+      "town": "whately",
+      "origin": [
+        -7653.37,
+        -8047.9
+      ],
+      "ring": [
+        [
+          6.949,
+          -9.353
+        ],
+        [
+          19.649,
+          -7.653
+        ],
+        [
+          17.449,
+          9.347
+        ],
+        [
+          -19.651,
+          4.347
+        ],
+        [
+          -18.651,
+          -3.353
+        ],
+        [
+          -6.151,
+          -1.653
+        ],
+        [
+          -5.851,
+          -4.053
+        ],
+        [
+          6.049,
+          -2.453
+        ]
+      ],
+      "holes": [],
+      "area": 439.5,
+      "height": 9.16,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7651.3,
+          -8046.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453&map=-72.607937,42.462445,19",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.05
   }
 ]
