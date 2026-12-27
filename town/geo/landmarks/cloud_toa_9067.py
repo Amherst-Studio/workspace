@@ -25,34 +25,59 @@ def build(b, lod, m, pieces):
     box(-1,1,3.21,6.44,8.67,8.75,coal,'metal')
     box(-.67,.67,3.3,4.17,8.74,9.81,edge)
 
-    for x,col,base in [(-3.76,'#1f3956',-1.00),(0,'#bd9026',-1.24),(3.76,'#962127',-1.35)]:
-        box(x-1.68,x+1.68,-9.49,-9.14,-1.7,1.31,coal)
-        box(x-1.51,x+1.51,-9.52,-9.48,base,1.06,edge,'metal_panel')
-        box(x-.53,x+.53,-9.53,-9.51,base+.003,1.057,col,'metal_panel')
-        for u in [x-1.55,x+1.55]:
-            box(u-.045,u+.045,-9.59,-9.45,-1.72,1.15)
-        box(x-1.6,x+1.6,-9.595,-9.44,1.065,1.16)
+    # Road-side terrain triangles clipped in this frame before rotation.
+    ground = [
+        (2.33657,-10.50128,-1.33575),(2.0804,-10.85,-1.34296),
+        (2.81129,-10.85,-1.33575),(5.64,-10.85,-1.34971),
+        (5.64,-9.99578,-1.35544),(5.64,-9.49,-1.34705),
+        (3.07942,-9.49,-1.32529),(.05766,-10.85,-1.16594),
+        (-.64299,-9.49,-.92924),(-1.64201,-10.85,-1.00659),
+        (.95988,-9.49,-1.07952),(-4.36541,-9.49,-.6722),
+        (-5.36443,-10.85,-.79876),(-2.25616,-10.85,-.96344),
+        (-4.10758,-9.49,-.68586),(-5.07895,-9.49,-.48823),
+        (-5.64,-9.57585,-.36783),(-5.64,-10.85,-.72771),(-5.64,-9.49,-.34858)]
+    faces = [[0,1,2],[0,2,3,4],[0,4,5,6],[0,7,1],[8,9,7,0,10],
+             [10,0,6],[11,12,13,14],[14,13,9,8],[15,16,17,12,11],[16,15,18]]
+    paved = [(x,y,z+.009) for x,y,z in ground]
+    boundary=set()
+    for face in faces:
+        for j in range(1,len(face)-1):
+            w.poly([paved[i] for i in (face[0],face[j],face[j+1])],'concrete','#88847d')
+        for a,d in zip(face,face[1:]+face[:1]):
+            if (d,a) in boundary:
+                boundary.remove((d,a))
+            else:
+                boundary.add((a,d))
+    for a,d in sorted(boundary):
+        p,q=paved[a],paved[d]
+        w.poly([(*p[:2],-1.81),(*q[:2],-1.81),q,p],'concrete',coal)
+
+    # A compressible lower seal follows the sloping threshold. Keep the
+    # left frame on the less steep part of the rise and raise its lintel.
+    from numpy import interp
+    lip=sorted((x,z) for x,y,z in paved if y==-9.49)
+    def bottom(x):
+        return float(interp(x,*zip(*lip)))-.035
+
+    for x,col,half,head in [(-3.58,'#1f3956',1.38,1.22),(0,'#bd9026',1.51,1.06),(3.76,'#962127',1.51,1.06)]:
+        box(x-1.68,x+1.68,-9.496,-9.14,-1.7,1.31,coal)
+        def panel(a,d,y,c,top):
+            cuts=[a]+[k for k,z in lip if a<k<d]+[d]
+            for u,v in zip(cuts,cuts[1:]):
+                w.poly([(u,y,bottom(u)),(v,y,bottom(v)),(v,y,top),(u,y,top)],'metal_panel',c)
+        panel(x-half,x+half,-9.52,edge,head)
+        panel(x-.53,x+.53,-9.53,col,head-.003)
+        for u in [x-half-.04,x+half+.04]:
+            box(u-.045,u+.045,-9.59,-9.45,bottom(u)-.055,head+.09)
+        box(x-half-.09,x+half+.09,-9.595,-9.44,head-.005,head+.10)
         if not lod:
             for j in range(-12,13):
-                u=x+j*.12
-                box(u-.005,u+.005,-9.536,-9.515,base+.01,1.05,'#8e8b84','metal')
-    # Concrete apron meshes follow the crossfall at the toe.
-    stations = [-5.64,-3.76,-2.16,-1.60,0,1.60,2.16,3.76,5.64]
-    toes = [-.79,-1.00,-1.137,-1.169,-1.234,-1.332,-1.342,-1.35,-1.35]
-    sill = [-1]*3+[-1.24]*3+[-1.35]*3
-    for j,(u,v) in enumerate(zip(stations,stations[1:])):
-        a,b1=(u,-10.85,toes[j]),(v,-10.85,toes[j+1])
-        c,d=(v,-9.49,sill[j+1]),(u,-9.49,sill[j])
-        for tri in [(a,b1,c),(a,c,d)]:
-            w.poly(tri,'concrete','#88847d')
-        w.poly([(u,-10.85,-1.8),(v,-10.85,-1.8),b1,a],'concrete',coal)
-        if j in (0,7):
-            x = u if not j else v
-            side = [(x,-10.85,-1.8),a,d,(x,-9.49,-1.8)] if not j else [(x,-10.85,-1.8),(x,-9.49,-1.8),c,b1]
-            w.poly(side,'concrete',coal)
+                u=x+j*half/12.7
+                box(u-.005,u+.005,-9.536,-9.515,bottom(u),head-.01,'#8e8b84','metal')
     for x in [-1.88,1.88]:
-        box(x-.08,x+.08,-9.39,-9.13,.27,.56,coal,'metal')
-        box(x-.044,x+.044,-9.42,-9.37,.33,.5,edge,'lit_glass')
+        box(x-.24,x+.24,-9.493,-9.15,-1.74,1.3,coal,'concrete')
+        box(x-.08,x+.08,-9.57,-9.45,.27,.56,coal,'metal')
+        box(x-.044,x+.044,-9.59,-9.52,.33,.5,edge,'lit_glass')
     for x in (-4.05,4.05):
         box(x-.39,x+.39,-9.69,-9.59,1.82,4.22,edge)
         box(x-.3,x+.3,-9.7,-9.68,1.96,4.12,'#353832','glass')
