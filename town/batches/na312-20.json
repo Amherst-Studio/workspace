@@ -337,5 +337,72 @@
     "scanYear": 2024,
     "match": 0.85,
     "offsetM": -0.05
+  },
+  {
+    "id": "na312-142",
+    "index": 14562,
+    "anchor": [
+      -7179.1,
+      -4748.1
+    ],
+    "status": "modeled",
+    "reason": "Continuous film roof in unclassified returns, no class 6. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-142",
+      "town": "whately",
+      "origin": [
+        -7179.336,
+        -4747.568
+      ],
+      "ring": [
+        [
+          11.031,
+          19.784
+        ],
+        [
+          0.289,
+          22.646
+        ],
+        [
+          -11.028,
+          -19.78
+        ],
+        [
+          -0.286,
+          -22.641
+        ]
+      ],
+      "holes": [],
+      "area": 488.12,
+      "height": 4.44,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7179.1,
+          -4748.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/2775202",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM696699.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.08
   }
 ]
