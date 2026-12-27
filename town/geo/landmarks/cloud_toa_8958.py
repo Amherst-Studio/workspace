@@ -123,8 +123,13 @@ def build(b, lod, m, pieces):
                        .022,n=4,slot='wood',color=white)
             for u in [y+.1,Y-.1]:
                 B(x,X-.1,u-.056,u+.056,3.48,3.75,'wood',casing)
-        for j in [1,2]:
-            B(X+.31*(j-1),X+.31*j,door-.67,door+.67,grade-.25,top-.17*j,'concrete','#9f968a')
+        # Crossfall increases on the southern approach.
+        levels = [(.37,.37),(.19,.19)] if door>0 else [
+            (.415,.423),(.26,.277),(.105,.133)]
+        for j,(lo,hi) in enumerate(levels):
+            h.extrude([(door-.67,grade-.25),(door+.67,grade-.25),
+                       (door+.67,hi),(door-.67,lo)],X+.31*j,X+.31*(j+1),
+                      'concrete','#9f968a')
 
     veranda(6.64,8.52,.59,7.73,.55,.04,1.8)
     veranda(3.19,4.87,-3.86,-.12,.57,.02,-2.68)
