@@ -37,7 +37,7 @@ def build(b, lod, m, pieces):
             for x in (-18.2,18.2):
                 side.box(x-.08,x+.08,-.12,.03,.22,height,'wood','#857566')
         barn.add(side,(0,sign*5.19,0),0 if sign<0 else pi)
-    for end,sill in [(1,.35),(-1,.28)]:
+    for end,sill in [(1,.16),(-1,-.04)]:
         door = Mesh()
         door.box(-2.1,2.1,-.34,.10,-.55,sill,'concrete','#918a7e')
         door.box(-2,2,-.05,.02,sill,4.30,'wood','#332d29')

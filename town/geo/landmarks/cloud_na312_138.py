@@ -37,7 +37,7 @@ def build(b, lod, m, pieces):
         for x,width,h in bays:
             a,c = x-width/2,x+width/2
             w.box(a,c,-.09,.01,grade,grade+h,'metal_panel','#626e6c')
-            w.box(a-.22,c+.22,-.44,.018,min(-.15,grade-.24),grade+.02,'concrete','#969489')
+            w.box(a-.22,c+.22,-.44,.018,-.95,grade+.02,'concrete','#969489')
             for t in (a,c):
                 w.box(t-.095,t+.095,-.22,-.04,grade+.04,grade+h+.115,'metal',pale)
             w.box(a-.15,c+.15,-.31,.021,grade+h,grade+h+.18,'metal',dark)
@@ -48,11 +48,16 @@ def build(b, lod, m, pieces):
                 for dx in (-.98,0,.98):
                     w.box(x+dx-.39,x+dx+.39,-.14,-.082,grade+1.59,grade+1.91,'glass','#334650')
                 for t in (a-.25,c+.25):
-                    w.tube((t,-.36,min(-.08,grade-.17)),(t,-.36,grade+.99),.087,slot='metal',color='#ca923a')
+                    w.tube((t,-.36,-.87),(t,-.36,grade+.99),.087,slot='metal',color='#ca923a')
         if person:
+            # The apron falls toward the small west door.
             u = person
+            if person == 2.6:
+                grade = -.02
+            elif person == 10.12:
+                grade = .08
             w.box(u-.51,u+.51,-.10,.015,grade,grade+2.1,'metal_panel',dark)
-            w.box(u-.65,u+.65,-.41,.02,min(-.14,grade-.29),grade+.033,'concrete','#a29f97')
+            w.box(u-.65,u+.65,-.41,.02,-.95,grade+.033,'concrete','#a29f97')
             if not lod:
                 for x in (u-.52,u+.52):
                     w.box(x-.041,x+.041,-.18,-.06,grade+.02,grade+2.15,'metal',pale)
@@ -72,10 +77,10 @@ def build(b, lod, m, pieces):
                 w.tube((x,-.122,-.43),(x,-.122,top-.05),.07,slot='metal',color='#afb0a5')
         shed.add(w,origin,yaw)
 
-    facade((-7.9,-15.67,0),0,19.41,.62,3.86,[(8.1,4.4,3.57),(14.05,4.26,3.54)],2.6,[])
-    facade((11.51,-15.67,0),pi/2,18.7,.57,4.98,[],5.4,[2,10,13,16])
+    facade((-7.9,-15.67,0),0,19.41,.20,3.86,[(8.1,4.4,3.57),(14.05,4.26,3.54)],2.6,[])
+    facade((11.51,-15.67,0),pi/2,18.7,.24,4.98,[],5.4,[2,10,13,16])
     facade((7.60,3.03,0),pi/2,13.14,.27,4.4,[],None,[3.3,8.8])
-    facade((7.60,16.17,0),pi,17.37,.08,4.29,[(8.2,4.1,3.77)],None,[2.3,14])
-    facade((-9.77,16.17,0),-pi/2,13.6,.44,4.28,[(5.1,3.91,3.24)],10.12,[])
+    facade((7.60,16.17,0),pi,17.37,-.23,4.29,[(8.2,4.1,3.77)],None,[2.3,14])
+    facade((-9.77,16.17,0),-pi/2,13.6,.00,4.28,[(5.1,3.91,3.24)],10.12,[])
     facade((-7.90,2.57,0),-pi/2,18.24,-.37,3.87,[],None,[12.5,15.86])
     m.add(shed,yaw=radians(-16))

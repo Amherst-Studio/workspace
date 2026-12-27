@@ -32,7 +32,7 @@ def build(b, lod, m, pieces):
                     for z in (.75,3.92):
                         frame.box(u-.11,u+.11,s*5.10,s*5.14,z,z+.06,'metal',iron)
     frame.box(-18.66,18.66,-.10,.10,8.04,8.14,'metal','#959e9f')
-    for sign,step in [(-1,.32),(1,.12)]:
+    for sign,step in [(-1,.15),(1,.02)]:
         end = Mesh()
         end.box(-2,2,-.32,.12,-.42,step,'concrete','#88847c')
         for x in (-1.84,1.84):
