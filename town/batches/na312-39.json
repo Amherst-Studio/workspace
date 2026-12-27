@@ -223,5 +223,90 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.14
+  },
+  {
+    "id": "na312-311",
+    "index": 15171,
+    "anchor": [
+      -10125.2,
+      -6178.3
+    ],
+    "status": "modeled",
+    "reason": "106386_911191. Orchard farmstand. Five vent clusters reach 7.32 m over a 6.37 m gable. The lower south roof is an open canopy.",
+    "record": {
+      "id": "na312-311",
+      "origin": [
+        -10125.242,
+        -6178.454
+      ],
+      "town": "whately",
+      "ring": [
+        [
+          -3.45,
+          -7.8
+        ],
+        [
+          8.15,
+          -5.8
+        ],
+        [
+          7.65,
+          -2.6
+        ],
+        [
+          16.05,
+          -1.2
+        ],
+        [
+          14.45,
+          7.8
+        ],
+        [
+          -16.05,
+          2.6
+        ],
+        [
+          -14.55,
+          -6.3
+        ],
+        [
+          -4.05,
+          -4.5
+        ]
+      ],
+      "holes": [],
+      "area": 319.79,
+      "height": 6.26,
+      "kind": "large",
+      "front": 0,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -10125.2,
+          -6178.3
+        ]
+      ]
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN693701.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=2898875&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright",
+      "https://quonquont.com/details/fruits-farm-store/",
+      "https://quonquont.com/wp-content/uploads/Farmstand-flowers@QQ.sq_-scaled-666x666.jpg"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.1
   }
 ]
