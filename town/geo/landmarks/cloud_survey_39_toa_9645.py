@@ -7,11 +7,12 @@ intersection heights, and the large drop near the east end.
 from pathlib import Path
 import sys
 
+from shapely import constrained_delaunay_triangles
 from shapely.geometry import Polygon, box
 from shapely.geometry.polygon import orient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cloud_survey_39_common import keep_below, roof_facets, salem_facade, shell
+from cloud_survey_39_common import (keep_below, perimeter_walls, polygons, roof_facets, salem_facade, shell)
 from old_campus_common import turned, uv
 
 NAME = 'cloud_survey_39_toa_9645'
@@ -23,13 +24,13 @@ ROOF = '#827e75'
 # end descends in two roof pitches to a low extension.
 ROOF_MASSES = [
     (box(-19, -9, 8.55, 9), [(0, .72, 9.62), (0, -.78, 10.85), (.76, 0, 17.95)]),
-    (box(-7, -6.55, 1.05, 8), [(.73, 0, 12.48), (-.73, 0, 7.58),
-                                    (0, .64, 12.40), (0, -.18, 10.42),
-                                    (0, -1.22, 15.17)]),
+    (box(-7, -6.55, 1.05, 6.23), [(.73, 0, 12.48), (-.73, 0, 7.58),
+                                       (0, .64, 12.40)]),
+    (box(-1.56, 6.23, 1.05, 8), [(0, -.76, 11.75)]),
     (box(.1, -6.4, 8.20, 5.15), [(.74, 0, 7.55), (-.95, 0, 13.38),
                                        (0, .73, 11.94), (0, -.68, 11.18)]),
     (box(8.55, -5.3, 10.45, 5.6), [(0, 1.22, 10.21), (0, -1.30, 9.44)]),
-    (box(8.55, -9, 10.45, -5.3), [(0, .17, 4.57)]),
+    (box(8.55, -9, 10.45, -5.3), [(0, 0, 3.63)]),
     (box(10.45, -9, 14.2, 9), [(-.70, 0, 13.82), (0, .49, 6.80), (0, -.51, 6.58)]),
     (box(14.2, -9, 19, 9), [(-.14, 0, 5.86)]),
 ]
@@ -50,9 +51,34 @@ def visible_planes(outline):
             yield region, [(a, b, c)]
 
 
+def eaved_shell(mesh, walls, roof_outline, cells, facade, roof, siding, trim, lod):
+    """Join the roof to the walls and close the projecting roof edges."""
+    depth = .16
+
+    def fascia(m, p, q, hp, hq, level):
+        m.poly([(*p, hp-depth), (*q, hq-depth), (*q, hq), (*p, hp)],
+               'wood', trim)
+
+    facets = list(roof_facets(roof_outline, cells))
+    shell(mesh, roof_outline, cells, fascia, roof, siding, lod,
+          exact_walls=True, joint_probe=.00005)
+    wall_facets = [(part, plane) for region, plane in facets
+                   for part in polygons(region.intersection(walls))]
+    perimeter_walls(mesh, walls, wall_facets, facade, lod)
+    for region, (a, b, c) in facets:
+        for part in polygons(region.difference(walls)):
+            for triangle in polygons(constrained_delaunay_triangles(part)):
+                if triangle.area > .0001:
+                    points = list(triangle.exterior.coords[:-1])
+                    mesh.poly([(x, y, a*x+b*y+c-depth) for x, y in reversed(points)],
+                              'wood', trim)
+
+
 def draw(m, record, lod, pieces):
-    outline = orient(Polygon(uv(record['ring'], ANGLE)), sign=1)
-    shell(m, outline, list(visible_planes(outline)), FACADE, ROOF, SIDING, lod, exact_walls=True)
+    walls = orient(Polygon(uv(record['ring'], ANGLE)), sign=1)
+    roof_outline = walls.buffer(.38, join_style='mitre', mitre_limit=2).simplify(.055)
+    cells = list(visible_planes(roof_outline))
+    eaved_shell(m, walls, roof_outline, cells, FACADE, ROOF, SIDING, '#e2ddce', lod)
 
 
 draw.angle = ANGLE

@@ -7,6 +7,9 @@ V = {  # eye, target, lens angle (degrees, wider side)
  'front': ((0, 11, 1.1), (0, 0, .80), 26), 'back': ((0, -11, 1.2), (0, 0, .82), 26), 'right': ((13, 0, 1.0), (0, -.05, .80), 25), 'left': ((-13, 0, 1.0), (0, -.05, .80), 25),
  'photo': ((3.35, 4.25, .88), (.50, .75, 1.02), 62), 'rear_left': ((-4.9, -6.2, 1.55), (0, -.3, .78), 40), 'three': ((-3.6, 6.0, 1.75), (0, .1, .72), 42), 'top': ((0, 4.5, 8), (0, .2, .8), 38),
  'nose': ((1.55, 3.55, .95), (.52, 2.0, .72), 36), 'side_close': ((3.4, .9, 1.25), (.8, .25, .85), 45), 'wheel': ((2.1, 1.9, .55), (.85, 1.3575, .38), 36), 'tail_close': ((-1.6, -4.0, 1.3), (-.3, -2.2, .95), 44), 'roof': ((-2.6, -3.2, 3.6), (0, -.6, 1.4), 45),
+ 'third': ((.01, -1.265, 1.465), (0, -1.89, 1.008), 95),
+ 'rows': ((0, -.32, 1.515), (0, -1.32, 1.028), 86),
+ 'bench': ((-.43, -1.255, 1.49), (.135, -1.845, .998), 85),
  'mid_back': ((.02, -.80, 1.21), (.02, 1.0, 1.21), 80), 'ride': ((.03, -.94, 1.32), (.06, 1.0, 1.02), 84), 'driver': ((-.37, -.10, 1.27), (-.33, 1.2, .98), 80), 'passenger': ((.37, -.10, 1.27), (.25, 1.2, .98), 80), 'back_right': ((.42, -.98, 1.28), (.1, 1.0, .95), 82), 'stack': ((.05, .0, 1.18), (.0, .75, .82), 58), 'rearward': ((0, .55, 1.30), (0, -1.6, .85), 86), 'wheel_dials': ((-.37, .02, 1.24), (-.37, .8, .97), 50), 'boot': ((-.9, -4.1, 1.45), (0, -1.6, .95), 44), 'door_in': ((-.05, -.15, 1.2), (.95, .45, .85), 70),
 }
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
@@ -37,6 +40,38 @@ def mat(s):
     if opt['back'] == '1':                                              # back faces in loud green: nothing green may show
         g = nt.nodes.new('ShaderNodeNewGeometry'); e = nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (0, 1, 0, 1); e.inputs[1].default_value = 3; x = nt.nodes.new('ShaderNodeMixShader'); o = nt.nodes['Material Output']; src = o.inputs[0].links[0].from_socket; nt.links.new(g.outputs['Backfacing'], x.inputs[0]); nt.links.new(src, x.inputs[1]); nt.links.new(e.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], o.inputs[0])
     m.use_backface_culling = False; mats[s] = m; return m
+
+trim = z['trimUV'] if L=='0' and 'trimUV' in z else None
+if trim is not None:
+    cabin = bpy.data.materials.new('Highlander • Leather and trim')
+    cabin.use_nodes = True
+    nt = cabin.node_tree
+    bs = nt.nodes['Principled BSDF']
+    for i,tag in enumerate(('colour','normal','finish')):
+        tex = nt.nodes.new('ShaderNodeTexImage')
+        tex.location = (-720,360-i*320)
+        tex.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(opt['npz'])),f'cabin_{tag}.png'))
+        if i:
+            tex.image.colorspace_settings.name = 'Non-Color'
+        if tag=='colour':
+            nt.links.new(tex.outputs[0],bs.inputs['Base Color'])
+        elif tag=='normal':
+            nm = nt.nodes.new('ShaderNodeNormalMap')
+            nm.location = (-360,0)
+            nt.links.new(tex.outputs[0],nm.inputs['Color'])
+            nt.links.new(nm.outputs[0],bs.inputs['Normal'])
+        else:
+            tex.image.alpha_mode = 'CHANNEL_PACKED'
+            inv = nt.nodes.new('ShaderNodeMath')
+            inv.location = (-360,-300)
+            inv.operation = 'SUBTRACT'
+            inv.inputs[0].default_value = 1.
+            nt.links.new(tex.outputs['Alpha'],inv.inputs[1])
+            nt.links.new(inv.outputs[0],bs.inputs['Roughness'])
+            rgb = nt.nodes.new('ShaderNodeSeparateColor')
+            rgb.location = (-360,-480)
+            nt.links.new(tex.outputs[0],rgb.inputs[0])
+            nt.links.new(rgb.outputs[0],bs.inputs['Metallic'])
 CL = np.array([lin(str(c)) for c in C]); ang = {}
 for o in opt['open'].split(','):
     if o == 'doors': ang |= {k: info[k]['openAngle'] for k in info if k.startswith('door_') and 'axis' in info[k]}
@@ -55,7 +90,12 @@ for k, n in enumerate(parts):
     d = dirt[m][:, None]; col = np.ones((q, 4), 'f4'); col[:, :3] = CL[ci[m]] * (1 - d) + np.array([.30, .24, .17]) * d; me.color_attributes.new('c', 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', col.ravel())
     s = sl[m][::3]; u = np.unique(s)
     for a in u: me.materials.append(mat(slots[a]))
-    me.polygons.foreach_set('material_index', np.searchsorted(u, s).astype(np.int32)); me.update(); me.normals_split_custom_set(nn.tolist()); sc.collection.objects.link(bpy.data.objects.new(n, me))
+    indices = np.searchsorted(u,s).astype(np.int32)
+    if trim is not None and trim[m,0].any():
+        me.materials.append(cabin)
+        me.uv_layers.new(name='Cabin').data.foreach_set('uv',trim[m].astype('f4').ravel())
+        indices[trim[m[::3],0]>0] = len(u)
+    me.polygons.foreach_set('material_index', indices); me.update(); me.normals_split_custom_set(nn.tolist()); sc.collection.objects.link(bpy.data.objects.new(n, me))
 def flat(name, col, rough, verts, faces):
     me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*lin(col), 1); b.inputs['Roughness'].default_value = rough; me.materials.append(m); return m
 m = flat('ground', '#77736c', .9, [(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [(0, 1, 2, 3)]); nt = m.node_tree; t = nt.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 90; r = nt.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].color = (.10, .095, .085, 1); r.color_ramp.elements[1].color = (.24, .23, .21, 1); g = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(g.outputs['Object'], t.inputs['Vector']); nt.links.new(t.outputs[0], r.inputs[0]); nt.links.new(r.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color'])
@@ -83,5 +123,5 @@ try:
 except Exception as x: print('no GPU', x)
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.render.resolution_x, sc.render.resolution_y = map(int, opt['size'].split('x')); sc.render.image_settings.file_format = 'JPEG' if opt['samples'] != '1' else 'PNG'; sc.render.image_settings.quality = 90
 for n in names:
-    v = n.split(':')[0]; eye, tgt, fov = V[v]; e, t = mathutils.Vector(eye), mathutils.Vector(tgt); cam.location = e; cam.rotation_euler = (t - e).to_track_quat('-Z', 'Y').to_euler(); cam.data.angle = math.radians(fov); inside = v in ('mid_back', 'ride', 'driver', 'passenger', 'back_right', 'stack', 'rearward', 'wheel_dials', 'door_in'); sc.view_settings.exposure = float(opt.get('exp', 1.35 if inside else -.15))
+    v = n.split(':')[0]; eye, tgt, fov = V[v]; e, t = mathutils.Vector(eye), mathutils.Vector(tgt); cam.location = e; cam.rotation_euler = (t - e).to_track_quat('-Z', 'Y').to_euler(); cam.data.angle = math.radians(fov); inside = v in ('rows', 'third', 'bench', 'mid_back', 'ride', 'driver', 'passenger', 'back_right', 'stack', 'rearward', 'wheel_dials', 'door_in'); sc.view_settings.exposure = float(opt.get('exp', 1.35 if inside else -.15))
     sc.render.filepath = os.path.abspath(f'{out}/{v}{opt.get("tag", "")}' + ('.jpg' if opt['samples'] != '1' else '.png')); bpy.ops.render.render(write_still=True); print('saved', sc.render.filepath)
