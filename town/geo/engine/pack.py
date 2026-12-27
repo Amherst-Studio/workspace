@@ -27,6 +27,10 @@ u32 dirPacked, u32 dirRaw, raw deflate of:
                   u8 nanchor, nanchor x (f32 x, f32 south) }       game buildings it replaces
     ncell x { i16 cx, i16 csouth, u32 first building, u16 count,
               u32 nearOffset, u32 nearPacked, u32 nearRaw, u32 farOffset, u32 farPacked, u32 farRaw }
+    optional COL1 section after the last cell, only for models with separate ground outlines:
+        ASCII 'COL1', u32 building count
+        each u32 directory index, u8 part count, then each u8 low, u16 n, n x (f32 east, f32 south)
+        Coordinates are absolute map metres. The original ring still controls terrain and replacement.
 (buildings are stored in cell order; offsets count from the start of the file)
 then the blobs.
 
@@ -90,6 +94,48 @@ LANDMARKS = os.environ.get('LANDMARKS', f'{G}/out/landmarks')
 MODELS = {f[:-4] for f in os.listdir(LANDMARKS) if f.endswith('.npz')} if os.path.isdir(LANDMARKS) else set()
 MODELS -= set(os.environ.get('KEEP_OLD', '').split())   # models not ready yet: what stood there before stays
 REPLACE = set(BETTER)
+
+
+
+def arcade_solids(meta):
+    """Occupied walls in the shop frame. The survey also covers two open canopies."""
+    if meta.get('id') != 'toa-10185' or meta.get('style') != 'Triangle Street shops':
+        return []
+    ring = np.asarray(meta['ring'])
+    front = ring[4] - ring[3]
+    length = np.linalg.norm(front)
+    if len(ring) != 13 or abs(length - 27.126) > .02 or np.linalg.norm(ring[3] - [-18.74, .95]) > .02:
+        raise ValueError('Triangle Street frontage changed, check arcade solids')
+    x, y = front / length
+    axes = np.array([[x, y], [-y, x]])
+    # Keep the brick ends, piers between the three recessed fronts and the clipped rear corner.
+    occupied = [[(-4.70, 1.57), (0, 1.57), (0, 2.89)]]
+    for left, right in [(1.10, 9.05), (9.46, 17.72), (18.28, 21.80), (22.42, 26)]:
+        occupied[0].extend([(left, 2.89), (left, 3.22), (right, 3.22), (right, 2.89)])
+    occupied[0].extend([(27.12, 2.89), (27.12, 1.57), (31.79, 1.57), (31.82, 24.31),
+                        (.59, 24.31), (-4.70, 20.77)])
+    # The drive cover has two outer supports. Keep the strip between them and the wall open.
+    for y0 in (9.99, 13.46):
+        occupied.append([(36.12, y0-.19), (36.55, y0-.19), (36.55, y0+.19), (36.12, y0+.19)])
+    walls = len(occupied)
+    for a, b, shift in [(-1.4, .5, .12), (4.1, 7.3, 0), (12.4, 15.2, -.18), (19, 22.2, .06)]:
+        occupied.append([(a-.04, shift-1.52), (b+.04, shift-1.52),
+                         (b+.04, shift-.44), (a-.04, shift-.44)])
+    return [(i >= walls, (ring[3] + np.asarray(poly) @ axes) * [1, -1] + meta['origin'])
+            for i, poly in enumerate(occupied)]
+
+
+def collision_directory(solids):
+    # Optional after the last cell entry. Earlier readers stop at that entry.
+    if not solids:
+        return b''
+    data = bytearray(struct.pack('<4sI', b'COL1', len(solids)))
+    for index, polygons in solids:
+        data += struct.pack('<IB', index, len(polygons))
+        for low, poly in polygons:
+            data += struct.pack('<BH', int(low), len(poly))  # low, vertex count
+            data += np.asarray(poly, dtype='<f4').tobytes()
+    return bytes(data)
 
 
 def shell_path(i):
@@ -315,6 +361,7 @@ def main():
         ox, os_ = r['origin']
         cells.setdefault((math.floor(ox / CELL), math.floor(os_ / CELL)), []).append(r)
 
+    solids = []
     directory, table, blobs, skipped_pieces = [], [], [], {}
     tall = set()   # cells with a building over 30 m: the game keeps those in sight for kilometres
     nb, tris, verts = 0, [0, 0], [0, 0]
@@ -328,6 +375,10 @@ def main():
                 tall.add(key)
             if r['id'] in MODELS:
                 raise_to_street(r, meta, lods, seat_roads)
+                if r['id'] == 'toa-10185':
+                    polygons = arcade_solids(meta)
+                    if polygons:
+                        solids.append((nb + bi, polygons))
             ox, os_ = meta['origin']
             dx, dn = ox - cx, -(os_ - cz)
             seed = zlib.crc32(r['id'].encode()) & 0x7fffffff
@@ -374,6 +425,7 @@ def main():
     head += np.array(scheme_codes, '<u2').tobytes() + bytes((12 - len(schemes)) * 8)
     head += struct.pack('<II', nb, len(table))
     dir_fixed = b''.join(directory)
+    collision = collision_directory(solids)
     entry = struct.Struct('<hhIHIIIIII')
 
     def cell_table(base):
@@ -384,8 +436,8 @@ def main():
         return b''.join(t)
 
     # the offsets live inside the packed directory: reserve a little room, then pad (deflate ignores the tail)
-    base = len(head) + 8 + len(deflate(dir_fixed + cell_table(0))) + len(table) * 8 + 64
-    d = dir_fixed + cell_table(base)
+    base = len(head) + 8 + len(deflate(dir_fixed + cell_table(0) + collision)) + len(table) * 8 + 64
+    d = dir_fixed + cell_table(base) + collision
     z = deflate(d)
     assert len(head) + 8 + len(z) <= base
     z += bytes(base - len(head) - 8 - len(z))
