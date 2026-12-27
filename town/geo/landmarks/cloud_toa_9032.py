@@ -38,11 +38,12 @@ def sash(m,x,z,lod,w,h):
     for a in (z,z+h*.55,z+h):
         box(l,r,-.115,0,a-.045,a+.045,'paint',SASH)
     for i in (-1,0,1):
-        box(x+i*w/4-.016,x+i*w/4+.016,-.075,-.025,z+h*.55,z+h,'paint',SASH)
+        box(x+i*w/4-.021,x+i*w/4+.021,-.075,-.025,z+h*.55,z+h,'paint',SASH)
     for i in (.7,.85):
-        box(l,r,-.065,-.028,z+h*i-.016,z+h*i+.016,'paint',SASH)
+        box(l,r,-.065,-.028,z+h*i-.021,z+h*i+.021,'paint',SASH)
     box(l-.15,r+.15,-.25,.02,z-.13,z,'stone',STONE)
-    box(l-.12,r+.12,-.14,.02,z+h+.06,z+h+.28,'brick',BAND)
+    if w>.8:
+        box(l-.12,r+.12,-.14,.02,z+h+.06,z+h+.28,'brick',BAND)
 
 
 def arcade(m, lod, c):
@@ -56,6 +57,19 @@ def arcade(m, lod, c):
         box(x-1.83,x+1.83,-.135,2.9,2.54,9,'brick',BRICK)
         opening(m,x,4.16,lod,1.05,2.05,-.14)
         opening(m,x,9.55,lod,.76,2.12,-.16)
+        # The narrow upper sash finishes in a glazed semicircle.
+        def fan(j,r,y):
+            t = j*pi/12
+            return x+r*cos(t),y,11.67+r*sin(t)
+        for j in range(12):
+            m.poly([(x,-.21,11.67),fan(j,.38,-.21),fan(j+1,.38,-.21)],'glass',GLASS)
+            m.poly([fan(j,.38,-.29),fan(j,.44,-.29),fan(j+1,.44,-.29),fan(j+1,.38,-.29)],'paint',SASH)
+            m.poly([fan(j,.44,-.27),fan(j,.57,-.27),fan(j+1,.57,-.27),fan(j+1,.44,-.27)],'brick',BAND)
+        if not lod:
+            for j in (3,6,9):
+                m.tube((x,-.266,11.67),fan(j,.39,-.266),.021,n=5,color=SASH)
+            for z in (9.82,10.1,10.38):
+                box(x-.38,x+.38,-.258,-.20,z,z+.037,'paint',SASH)
         # Blind fan arches over the narrower flanking lights.
         for j in range(12):
             def arc(k,r):
@@ -119,8 +133,21 @@ def arcade(m, lod, c):
         box(x+1.78,x+2.125,-.14,2.75,6.38,8.9,'brick',BRICK)
     for a in (c-2.125,c+2.125):
         m.tube((a,-.14,8.04),(a,-.26,8.04),.42,n=16,slot='stone',color='#d3cdbf')
+    # Each transverse station divides the rise from the toe to the
+    # landing into thirds. Interpolate the new ends at ±3 m on the lawn.
+    stations = [(-3,2.879),(-2,2.929),(0,2.917),(2,2.909),(3,2.89817)]
     for i in range(3):
-        box(c-4.4,c+4.4,-.54-i*.36,-.18-i*.36,2.61,3.14-.061*i,'stone',STONE)
+        y = -1.26+.36*i
+        def tread(x,g):
+            return c+x, y, g+(3.16-g)*(i+1)/3
+        for left,right in zip(stations,stations[1:]):
+            a,b = tread(*left),tread(*right)
+            d,e = (a[0],y+.36,a[2]),(b[0],y+.36,b[2])
+            m.poly([a,b,e,d],'stone','#c6ac92')
+            m.poly([(a[0],y,2.6),(b[0],y,2.6),b,a],'stone','#b79b82')
+            for p,q in ((d,a),(b,e)):
+                if abs(p[0]-c)>2.99:
+                    m.poly([(*p[:2],2.6),(*q[:2],2.6),q,p],'stone','#b79b82')
 
 
 def build(b,lod,m,pieces):
@@ -161,13 +188,18 @@ def build(b,lod,m,pieces):
                 f.box(c-1.17,c+1.17,-.42,.04,z-.32,z,'stone',STONE)
                 f.box(c-.22,c+.22,-.3,0,z+2.6,z+2.85,'paint',SASH)
         f.box(-.11,L+.11,-.32,.3,13.35,13.73,'metal','#493b34')
+        if i==13:
+            f.box(-.22,L+.22,-.6,.14,13.51,13.69,'metal','#44332b')
+            f.box(-.18,L+.18,-.45,.06,13.25,13.36,'stone',BAND)
+            if not lod:
+                f.box(-.12,L+.12,-.37,.03,13.035,13.16,'brick','#713c30')
         if not lod:
             for z in (3.45,9.1,12.86,13.22):
                 for l,r in ([(0,c-9.45),(c+9.45,L)] if i==13 and z<4 else [(0,L)]):
                     f.box(l,r,-.26,.08,z-.13,z,'brick',BAND)
             for a in ([.4,L-.4,c-9.35,c+9.35] if i==13 else [.38,L-.38] if L>8 else []):
                 for j in range(23):
-                    f.box(a-.44,a+.44,-.19,.03,3.48+.42*j,3.83+.42*j,'brick','#90503e')
+                    f.box(a-.44,a+.44,-.19,.03,3.48+.42*j,3.83+.42*j,'brick','#90503e',skip='b')
         m.add(f,at=(x,y,0),yaw=atan2(v-y,u-x))
 
     roof = Mesh()
@@ -201,4 +233,25 @@ def build(b,lod,m,pieces):
     for y in (-18.62,14.61):
         roof.box(2.97,4.29,y-2.72,y+2.72,15.4,18.28,'metal_panel','#858484')
         roof.box(2.89,4.37,y-2.81,y+2.81,18.28,18.47,'metal','#686768')
+    # Low dark fixtures resolved in the spring aerial. Follow each
+    # roof pitch, without attributing a mechanical function to them.
+    if not lod:
+        def panel(x,y,w,d,plane):
+            p = [(u,v,plane(u,v)+.085) for u,v in
+                 [(x-w/2,y-d/2),(x+w/2,y-d/2),(x+w/2,y+d/2),(x-w/2,y+d/2)]]
+            roof.poly(p,'metal','#3f4447')
+            for a,b in zip(p,p[1:]+p[:1]):
+                roof.poly([(*a[:2],a[2]-.13),(*b[:2],b[2]-.13),b,a],'metal','#555859')
+        def north(x,y):
+            return max(13.69+(22.51-y)*3.35/8.16,13.69+(22.4-y)*3.30/7.82)
+        def east(x,y):
+            return 13.69+(4.6-x)*3.35/8
+        for y,start,count in ((19.35,-7.8,5),(16.72,-7.1,4)):
+            for i in range(count):
+                panel(start+i*1.04,y,.62,.55,north)
+        for y in (5.54,-8.43):
+            for x in (-2.8,-1.14,.53):
+                panel(x,y,.98,.75,east)
+            for x in (-1.14,.53):
+                panel(x,y+(1.2 if y>0 else -1.2),.98,.75,east)
     m.add(roof,yaw=-.012)
