@@ -47,10 +47,8 @@ No surveyed azimuth is available. Aerial checks in metres follow.
 
 Three check distances give about 0.86 m RMS, excluding the tie. These
 estimate alignment at the ramp, not underground construction tolerances.
-The surveyed terrain at the bottom is −2.51 m. At the estimated road level
-of −5.292 m, a 2.1 m test vehicle leaves 0.682 m for structure there.
-A beam or utility below that allowance fails the budget. No soffit or crest
-profile is verified. Do not cut terrain or enable traffic from these data.
+The terrain and provisional floor give only a vertical budget. Do not cut
+terrain or enable traffic from these data.
 
 ## Pedestrian connection
 
@@ -91,12 +89,28 @@ circulation route, not every parking manoeuvre, pitch or simultaneous traffic.
 
 ### Height risk
 
-The one-metre terrain grid over the whole lower envelope is more restrictive
-than the ramp tie. At (−292,1494), the surveyed surface is −2.90 m. Only
-0.292 m remains for structure and services over a 2.1 m vehicle with the
-provisional floor. Verify the underside, lower slab grades and drainage
-against sections or field evidence before using any vertical clearance.
-The approximate lower floor and ramp heights are design references only.
+[30237 page 5, A-01a General Note 19](https://www.amherstma.gov/DocumentCenter/View/30237#page=5)
+requires the contractor to verify **7 ft 0 in (2.1336 m)** to any obstruction
+throughout the garage and notify the architect of encroachment. This design
+target exceeds the 2.1 m vehicle trial by 33.6 mm. Actual `clear_height`
+remains null. Note 17 directs slab elevations to the structural drawings.
+The 0 ft slab datum and 8 ft elevation on the headhouse elevation in
+[30236 page 5](https://www.amherstma.gov/DocumentCenter/View/30236#page=5)
+are local to that separate design and do not establish garage headroom.
+
+| Height reserved | Allowance at BR | Minimum terrain allowance |
+|---|---:|---:|
+| Vehicle trial, 2.1 m | 0.682 m | 0.292 m |
+| Design target, 2.1336 m | 0.648 m | 0.258 m |
+
+Subtract the provisional floor (−5.292 m) and reserved height from terrain.
+BR retains the original centimetre-rounded terrain tie (−2.51 m). Using
+the interpolated −2.51227 m directly would give 0.646 m for the design case.
+The inclusive 693 × 373 grid spans the lower bounds at about 0.10 m spacing.
+The minimum terrain elevation of −2.90 m occurs along the north edge at
+south 1494, including x −291.94. The first minimum sampled is x −291.96.
+These allowances cover everything between the clearance envelope and
+terrain. Slab thickness, soffits, utilities and transitions remain unverified.
 
 ## Surface comparison
 

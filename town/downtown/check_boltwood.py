@@ -104,21 +104,26 @@ walk = path.buffer(.75, cap_style=2)
 assert all(walk.intersection(o).area < .0001 for o in blocks + cars)
 
 # Vertical budget only. Do not infer a beam survey from surface heights.
-required = 2.1
-budget = -2.51-b[2]
-assert budget > required
-print('Available for structure at BR', round(budget-required, 3), 'm')
+# A-01a General Note 19 requires field verification throughout the garage.
+target = plan['design_headroom']['metres']
+assert abs(target - 7 * .3048) < 1e-9
+assert ramp['clear_height'] is None, 'Review measured clearance separately'
 x0, y0, x1, y1 = floor.bounds
-xs, ys = np.meshgrid(np.arange(ceil(x0), x1), np.arange(ceil(y0), y1))
-surplus = dt.ground(xs, ys) - plan['lower_height'] - required
-tight = np.unravel_index(surplus.argmin(), surplus.shape)
-print('Minimum terrain budget', round(float(surplus[tight]), 3), 'm at',
-      int(xs[tight]), int(ys[tight]))
-assert surplus.min() > 0
-if ramp['clear_height'] is None:
-    print('UNVERIFIED overhead clearance')
-else:
-    assert ramp['clear_height'] >= required
+xs, ys = np.meshgrid(np.linspace(x0, x1, ceil((x1-x0)*10)+1),
+                     np.linspace(y0, y1, ceil((y1-y0)*10)+1))
+depth = dt.ground(xs, ys) - plan['lower_height']
+tight = np.unravel_index(depth.argmin(), depth.shape)
+assert abs(ys[tight]-1494) < .001 and abs(xs[tight]+291.94) < .1
+assert abs(dt.ground(-291.94, 1494)-plan['lower_height']-depth[tight]) < 1e-6
+# Keep the original centimetre-rounded BR terrain tie for both comparisons.
+br_depth = round(float(dt.ground(*b[:2])), 2) - b[2]
+for label, height, expected in [('vehicle trial', 2.1, (.682, .292)),
+                                ('design target', target, (.648, .258))]:
+    margins = round(br_depth-height, 3), round(float(depth[tight])-height, 3)
+    assert margins == expected, (label, margins)
+    print(label, height, 'm, BR and minimum allowances (m)', margins)
+print('First grid minimum', round(float(xs[tight]), 2), float(ys[tight]))
+print('UNVERIFIED overhead clearance')
 
 
 record = dt.REC['toa-12283']

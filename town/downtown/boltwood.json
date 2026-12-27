@@ -282,5 +282,11 @@
     -311.686,
     1518.0792
   ],
+  "design_headroom": {
+    "metres": 2.1336,
+    "source": "https://www.amherstma.gov/DocumentCenter/View/30237#page=5",
+    "reference": "A-01a General Note 19",
+    "scope": "7 ft 0 in to any obstruction throughout the garage, subject to contractor verification"
+  },
   "lower_height": -5.292
 }
