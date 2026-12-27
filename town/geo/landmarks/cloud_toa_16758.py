@@ -17,7 +17,10 @@ def build(b, lod, m, pieces):
     def pitch(x,y,length,half,h,rise,turn):
         r=Mesh()
         e=h-rise
-        r.extrude([(-half+.24,e), (half-.24,e), (0,h-.09)],.14,length-.12,'wall_shingle',ivory)
+        inset = half-.24
+        shoulder = h-rise*inset/half-.11
+        r.extrude([(-inset,e-.16),(inset,e-.16),(inset,shoulder),
+                   (0,h-.11),(-inset,shoulder)],.14,length-.12,'wall_shingle',ivory)
         for a in (-half,half):
             r.extrude([(0,h),(a,e),(a,e-.12),(0,h-.12)],0,length,'roof_asphalt','#938e86')
             r.box(.015,length-.015,a-.05,a+.05,e-.14,e-.014,'paint',white)
@@ -27,8 +30,19 @@ def build(b, lod, m, pieces):
     pitch(5.37,-5.49,10.77,4.54,7.05,3.08,1)
     pitch(7.03,-6.72,4.4,2.78,5.98,1.96,1)
     pitch(-4.46,-4.58,1.82,1.44,4.63,.98,1)
+    # A short, shallow continuation of the west rake covers the entry
+    # return. Its high end beds in the wing and its north end underlaps
+    # the main slope. The cut edge is boxed down onto the return walls.
+    corner=Mesh()
+    corner.extrude([(-.91,3.984),(-.04,3.87),(-.04,3.75),(-.91,3.864)],
+                   0,1.47,'roof_asphalt','#938e86')
+    corner.extrude([(-1.13,3.96),(-.22,3.79),(-.22,3.67),(-1.13,3.67)],
+                   .15,1.43,'wall_shingle',ivory)
+    house.add(corner,(0,-5.49,0),math.pi/2)
+    B(.015,.095,-5.47,-4.29,3.69,3.86,'paint',white)
+    B(.04,.89,-5.54,-5.48,3.72,3.86,'paint',white)
     # Broad concrete exposure west, below the shingled skirt.
-    def side(x,y,quarter,length,lights,low=-.63):
+    def side(x,y,quarter,length,lights,low=-.63,top=4.12):
         w=Mesh()
         def panel(l,r,z,h,c=ivory,d=0,slot='clapboard'):
             if r>l and h>z:
@@ -40,9 +54,9 @@ def build(b, lod, m, pieces):
             l,r=u-width/2,u+width/2
             z,h={'entry':(.675,3.03),'garage':(-1.74,.47),'cellar':(.26,.58),
                  'pair':(1.72,3.12),'single':(1.72,3.12),'bow':(1.71,3.12)}[kind]
-            panel(last,l,low,4.12)
+            panel(last,l,low,top)
             panel(l,r,low,z)
-            panel(l,r,h,4.12)
+            panel(l,r,h,top)
             last=r
             door=kind in ('entry','garage')
             panel(l,r,z,h,white if door else '#283b43',.105,'paint' if door else 'glass')
@@ -89,16 +103,16 @@ def build(b, lod, m, pieces):
             if kind=='garage' and not lod:
                 for j in range(4):
                     stick(l,r,z+.13+j*.51,z+.155+j*.51,'#abaeae',.061)
-        panel(last,length,low,4.12)
+        panel(last,length,low,top)
         # The lower panels are concrete except for the garage opening.
         if quarter!=3:
             panel(0,length,low,.19,'#97958e',-.018,'concrete')
         for a in (.08,length-.08):
-            stick(a-.055,a+.055,.2,4)
+            stick(a-.055,a+.055,.2,min(4,top-.04))
         house.add(w,(x,y,0),quarter*math.pi/2)
     side(-10.65,-3.99,0,10.97,[(2.02,1.08,'single'),(6.19,2.31,'bow'),(9.53,1.39,'entry')],-1.92)
-    side(.32,-3.99,3,1.23,[])
-    side(.32,-5.22,0,4.15,[(2.18,1.81,'pair')])
+    side(.32,-3.99,3,1.23,[],top=3.845)
+    side(.32,-5.22,0,4.15,[(2.18,1.81,'pair')],top=3.845)
     side(4.47,-5.22,3,1.23,[])
     side(4.47,-6.45,0,5.08,[(2.56,1.89,'pair')])
     side(9.55,-6.45,1,11.43,[(4.13,1.05,'single'),(8.5,1.77,'pair')],-.88)
@@ -107,8 +121,21 @@ def build(b, lod, m, pieces):
     side(-10.65,4.98,3,8.97,[(2.18,3.03,'garage'),(6.33,1.22,'single')],-2.36)
     # Drive falls more rapidly at the north jamb.
     for a,c,z,q in [(1.27,2.79,-2.134,-2.14),(2.79,4.31,-2.14,-2.14)]:
-        house.poly([(-12.35,a,z),(-10.52,a,-1.74),(-10.52,c,-1.74),(-12.35,c,q)],'concrete','#99958e')
+        house.poly([(-12.35,a,z),(-10.545,a,-1.74),(-10.545,c,-1.74),(-12.35,c,q)],'concrete','#99958e')
+    # Drop the exposed cheeks below the west grade, including the
+    # downhill jamb, and carry the slab through the recessed door plane.
+    for y,z,reverse in [(1.27,-2.134,False),(4.31,-2.14,True)]:
+        cheek=[(-12.35,y,-2.34),(-10.545,y,-2.34),(-10.545,y,-1.74),(-12.35,y,z)]
+        house.poly(cheek[::-1] if reverse else cheek,'concrete','#8c8982')
+    house.poly([(-12.35,4.31,-2.34),(-12.35,1.27,-2.34),
+                (-12.35,1.27,-2.134),(-12.35,4.31,-2.14)],'concrete','#8c8982')
     for x,y in [(-4.46,-3.99),(2.5,-5.22),(7.03,-6.45)]:
+        if lod:
+            house.poly([(x-.4,y-.054,.31),(x+.4,y-.054,.31),
+                        (x+.4,y-.054,.62),(x-.4,y-.054,.62)],"paint",white)
+            house.poly([(x-.34,y-.069,.36),(x+.34,y-.069,.36),
+                        (x+.34,y-.069,.57),(x-.34,y-.069,.57)],"glass","#273337")
+            continue
         B(x-.4,x+.4,y-.054,y+.02,.31,.62,"paint",white)
         B(x-.34,x+.34,y-.069,y-.05,.36,.57,"glass","#273337")
     B(-2.18,-.08,-4.92,-3.94,-.24,.63,'wood','#69645f')

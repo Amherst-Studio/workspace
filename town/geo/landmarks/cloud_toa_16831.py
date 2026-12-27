@@ -14,10 +14,19 @@ def build(b, lod, m, pieces):
     cream,trim,green='#efeada','#f8f7ee','#153421'
     tile='#ada998'
     # Along the road, the right ridge drops before the perpendicular garage.
-    def span(at,y,run,half,peak,eave,transverse=False):
+    def span(at,y,run,half,peak,eave,transverse=False,intersect=False):
         roof=Mesh()
-        roof.extrude([(-half+.27,eave-.15),(half-.27,eave-.15),
-                      (0,peak-.086)],.18,run-.18,'clapboard',cream)
+        # Match the two rake undersides all the way to their shoulders.
+        # Bed the upper edge 10 mm inside the 105 mm shingle assembly.
+        # On the two small intersecting gables, carry the lower corners
+        # out to the fascia and tuck the bottom into the main roof.
+        inset=.042 if intersect else .27
+        width=half-inset
+        shoulder=eave+inset*(peak-eave)/half-.095
+        base=eave-.25 if intersect else eave-.15
+        roof.extrude([(-width,base),(width,base),(width,shoulder),
+                      (0,peak-.095),(-width,shoulder)],
+                     .18,run-.18,'clapboard',cream)
         for s in (-half,half):
             roof.extrude([(0,peak),(s,eave),(s,eave-.105),(0,peak-.105)],
                          0,run,'roof_asphalt',tile)
@@ -28,8 +37,8 @@ def build(b, lod, m, pieces):
         ranch.add(roof,(at,y,0),pi/2 if transverse else 0)
     span(-11.6,-1.18,13.75,4.85,6.5,3.24)
     span(1.76,-1.21,4.22,3.81,6.02,3.37)
-    span(-6.5,-6.14,3.45,2.07,5.62,3.42,True)
-    span(-4.19,.01,3.85,2.04,5.58,3.43,True)
+    span(-6.5,-6.14,3.45,2.07,5.62,3.42,True,intersect=True)
+    span(-4.19,.01,3.85,2.04,5.58,3.43,True,intersect=True)
     span(9.31,-2.27,8.01,2.61,5.04,3.36,True)
     # Low north shed and connector.
     ranch.extrude([(1,4.98),(7.46,3.31),(7.46,3.16),(1,4.83)],1.53,7.37,'roof_asphalt',tile)
@@ -115,20 +124,20 @@ def build(b, lod, m, pieces):
         for u in (.08,L-.08):
             trimbar(u-.052,u+.052,.43,H-.06,-.031)
         ranch.add(w,(at,y,0),turn*pi/2)
-    facade(-11.41,-5.65,0,13.46,3.53,[(2.19,1.05,1),(4.91,1.21,0),(9.99,3.47,4)])
-    facade(2.05,-5.65,1,.94,3.51,[])
+    facade(-11.41,-5.65,0,13.46,3.43,[(2.19,1.05,1),(4.91,1.21,0),(9.99,3.47,4)])
+    facade(2.05,-5.65,1,.94,3.44,[])
     facade(2.05,-4.71,0,3.61,3.56,[(1.8,1.27,1)])
     facade(5.66,-4.71,1,1.8,3.49,[(.92,.73,1)])
-    facade(5.66,-2.91,0,1,3.31,[])
-    facade(6.66,-2.91,1,.9,3.36,[])
-    facade(6.66,-2.01,0,5.03,3.53,[(.77,1.04,-2),(3.02,2.92,-1)])
-    facade(11.69,-2.01,1,7.51,3.55,[(1.83,.92,1),(5.59,.92,1)])
-    facade(11.69,5.5,2,4.47,3.57,[(2,1.27,1)])
+    facade(5.66,-2.91,0,1,3.19,[])
+    facade(6.66,-2.91,1,.9,3.19,[])
+    facade(6.66,-2.01,0,5.03,3.47,[(.77,1.04,-2),(3.02,2.92,-1)])
+    facade(11.69,-2.01,1,7.51,3.465,[(1.83,.92,1),(5.59,.92,1)])
+    facade(11.69,5.5,2,4.47,3.47,[(2,1.27,1)])
     facade(7.22,5.5,1,1.62,3.44,[])
     facade(7.22,7.12,2,5.51,3.38,[(2.05,2.1,2)])
     facade(1.71,7.12,3,3.61,3.49,[(1.84,1.04,1)])
-    facade(1.71,3.51,2,13.12,3.52,[(2.1,1,1),(6.7,1.92,2),(10.72,1.4,1)])
-    facade(-11.41,3.51,3,9.16,3.55,[(2.3,1.16,1),(6.6,1.16,1)])
+    facade(1.71,3.51,2,13.12,3.305,[(2.1,1,1),(6.7,1.92,2),(10.72,1.4,1)])
+    facade(-11.41,3.51,3,9.16,3.31,[(2.3,1.16,1),(6.6,1.16,1)])
     box(-7.41,-5.59,-5.97,-5.63,2.79,3.36,"clapboard",cream)
     box(-7.48,-5.52,-6.04,-5.61,2.76,2.85,"paint",trim)
     if not lod:
