@@ -1,0 +1,69 @@
+[
+  {
+    "id": "na312-276",
+    "index": 14660,
+    "anchor": [
+      -7640.9,
+      -8198.6
+    ],
+    "status": "modeled",
+    "reason": "Service shop, MassGIS 108893_913177 registered to USGS. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-276",
+      "town": "whately",
+      "origin": [
+        -7643.06,
+        -8198.36
+      ],
+      "ring": [
+        [
+          13.82,
+          -10.97
+        ],
+        [
+          10.61,
+          14.09
+        ],
+        [
+          -13.82,
+          10.97
+        ],
+        [
+          -10.61,
+          -14.09
+        ]
+      ],
+      "holes": [],
+      "area": 622.2,
+      "height": 7.53,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7640.9,
+          -8198.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.arcgis.com/home/item.html?id=27fb7e1ab34946d4b04aed6f32f8e184",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.0
+  }
+]
