@@ -7,6 +7,7 @@ import math
 import os
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
+from cloud_na312_103 import entry_steps
 from old_campus_common import (Mesh, face, wall, W, bx, q, lamp, downpipe,
                                louvre, pitched, FRAME, DARK, METAL, uv, turned)
 
@@ -38,6 +39,8 @@ NAME = 'cliffside_forest_end'
 IDS = ['na312-110']
 angle, south, ROOF = -48.04, True, '#797b7c'
 doors = [(2,), (1, 4), (1,)]
+# Riser counts and heights by door, sampled against the terrain.
+flights = [[(8, .173)], [(10, .182), (10, .174)], [(8, .172)]]
 sections = [
     ([3,4,(-13.2167, 6.0155),2], 0.66, 8.92, 4, None),
     ([5,6,(13.1406, 5.811),(-13.2167, 6.0155)], -0.55, 9.42, 7, None),
@@ -71,7 +74,7 @@ def draw(m,b,lod,pieces):
 
         def elevation(f,L,p,t,h):
             if abs(p[0]-t[0]) < 2:
-                q(f,0,L,-1.2,h,0,BRICK)
+                q(f,0,L,-2.45,h,0,BRICK)
                 if not lod and (index==0 and t[1]<p[1] or
                                 index==len(sections)-1 and t[1]>p[1]):
                     louvre(f,L*.55,.76,4.65,5.35)
@@ -84,16 +87,21 @@ def draw(m,b,lod,pieces):
                     if front and not row and j in doors[index]:
                         windows.append(W(pos,2.02,.1,2.22,door=True,leaf=BLUE,depth=.16))
                         if not lod:
-                            bx(f,pos-1.25,pos+1.25,0,.82,-1.2,.1,'#aea698','concrete')
+                            entry_steps(f, pos, 2.5, .1, *flights[index][doors[index].index(j)])
                             lamp(f,pos+1.26,2.12)
                             bx(f,pos-1.27,pos+1.27,0,.36,2.28,2.44,FRAME,'paint')
                             pitched(f,pos-1.27,pos+1.27,-.38,0,2.45,22,axis='v',
                                     over=.045,color=ROOF,gable=FRAME)
                         continue
                     sill = .91+row*2.91
-                    windows.append(W(pos,1.88,sill,sill+1.32,bars=(1,1),
+                    # The uphill rear grade reaches 2 m above the main floor.
+                    # Use high lights there, keeping clear of the upper row.
+                    head = sill + 1.32
+                    if not front and not row and index < 2:
+                        sill, head = 2.17, 2.92
+                    windows.append(W(pos,1.88,sill,head,bars=(1,1),
                                      depth=.115,glass=('#344351','#435565')[j%2]))
-            wall(f,L,-1.2,h,BRICK,windows,lod)
+            wall(f,L,-2.45,h,BRICK,windows,lod)
             if not lod:
                 for opening in windows:
                     if opening.get('door'):

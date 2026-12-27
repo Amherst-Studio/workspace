@@ -7,6 +7,7 @@ import math
 import os
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
+from cloud_na312_103 import entry_steps
 from old_campus_common import (Mesh, face, wall, W, bx, q, lamp, downpipe,
                                louvre, pitched, FRAME, DARK, METAL, uv, turned)
 
@@ -83,7 +84,7 @@ def draw(m,b,lod,pieces):
                 if not lod:
                     lamp(f,L*.5+.85,1.82)
                     bx(f,L*.5-.84,L*.5+.84,0,.47,2.24,2.37,FRAME,'paint')
-                    bx(f,L*.5-.82,L*.5+.82,0,.78,-1.2,.08,'#908d86','concrete')
+                    entry_steps(f, L*.5, 1.64, .08, *((4, .18) if i == 5 else (7, .175)))
             elif L>3:
                 count = round(L/2.9)
                 ops = [W(L*(k+.5)/count,1.03,.8,2.13,bars=(1,1)) for k in range(count)]
