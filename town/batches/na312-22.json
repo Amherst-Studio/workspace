@@ -302,5 +302,89 @@
     "scanYear": 2024,
     "match": 0.97,
     "offsetM": -0.06
+  },
+  {
+    "id": "na312-164",
+    "index": 18137,
+    "anchor": [
+      -5569.0,
+      -7346.3
+    ],
+    "status": "modeled",
+    "reason": "Southwest apartment block by the open fields. The scan places the center ridge at 9.31 m and west hip at 8.94 m. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-164",
+      "town": "sunderland",
+      "origin": [
+        -5569.04,
+        -7344.49
+      ],
+      "ring": [
+        [
+          -40.8954,
+          2.5652
+        ],
+        [
+          38.8304,
+          -13.0986
+        ],
+        [
+          40.8894,
+          -2.619
+        ],
+        [
+          24.9442,
+          0.5138
+        ],
+        [
+          25.2526,
+          2.0838
+        ],
+        [
+          -22.4357,
+          11.4531
+        ],
+        [
+          -22.7345,
+          9.9322
+        ],
+        [
+          -38.8268,
+          13.0939
+        ]
+      ],
+      "holes": [],
+      "area": 946.33,
+      "height": 9.31,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5569.0,
+          -7346.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=48925",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.apartments.com/sugarloaf-estates-sunderland-ma/phep4qv/"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.05
   }
 ]
