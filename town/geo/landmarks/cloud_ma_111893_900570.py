@@ -16,7 +16,7 @@ def build(b, lod, m, pieces):
         1: [(3, .88), (8, 1.06)],
         2: [(3.16, 1.03)],
         4: [(1.55, 1.04), (4.05, 2.38), (9.25, 3.08)],
-        5: [(2.4, .92), (7.4, .85)],
+        5: [(2.4, .92), (8.63, 3.94)],
         6: [(2.21, 2.54), (5.79, 1.02)]
     }
     for i, (x,y) in enumerate(ring):
@@ -35,8 +35,9 @@ def build(b, lod, m, pieces):
             garage = i == 4 and u > 8
             door = i == 4 and u < 2
             a,h = u-w/2,u+w/2
-            bottom = .16 if garage else .32 if door else .91
-            top = 2.48 if garage else 2.54
+            bank = i == 5 and u > 7
+            bottom = .39 if bank else .16 if garage else .32 if door else .91
+            top = 2.63 if bank else 2.48 if garage else 2.54
             siding(start,a,.16,3.15)
             siding(a,h,top,3.15)
             if bottom > .16:
@@ -58,14 +59,17 @@ def build(b, lod, m, pieces):
                             z = .24+k*.58
                             block(left,left+.66,z,z+.44,'#afbac7',.085,.12)
                     block(u-.11,u+.11,1,1.04,'#48413c',.04,.11,'metal')
-                # Apron, outer elevations sampled at 1.5 m on profile B.
-                for l,r,z0,z1 in [(a,u,.059,.082),(u,h,.082,.044)]:
-                    p = [(l,-1.5,z0),(r,-1.5,z1),(r,0,.16),(l,0,.16)]
-                    for j in (1,2):
-                        f.poly([p[0],p[j],p[j+1]],'concrete',BASE)
-                    for j in (0,1,2):
-                        A,B = p[j:j+2]
-                        f.poly([(*A[:2],-.35),(*B[:2],-.35),B,A],'concrete',BASE)
+                # Edge 4, direct terrain samples. Start at the outside of
+                # the level sill and finish 8 mm over the measured toe.
+                toe = [(a+.77*k,-1.5,z+.008) for k,z in
+                       enumerate((.061,.070,.080,.089,.098))]
+                sill = [(x,-.1,.16) for x,_,_ in toe]
+                for k in range(4):
+                    f.poly([toe[k],toe[k+1],sill[k+1]],'concrete',BASE)
+                    f.poly([toe[k],sill[k+1],sill[k]],'concrete',BASE)
+                perimeter = [sill[0],*toe,sill[-1]]
+                for A,B in zip(perimeter,perimeter[1:]):
+                    f.poly([(*A[:2],-.35),(*B[:2],-.35),B,A],'concrete',BASE)
                 block(u-.13,u+.13,2.72,2.81,'#524c44',-.17,.01,'metal')
                 block(u-.087,u+.087,2.68,2.75,'#fff1cd',-.15,-.04,'lit_glass')
             else:
@@ -79,7 +83,17 @@ def build(b, lod, m, pieces):
                         block(h-.16,h-.09,1.23,1.5,'#806343',-.03,.09,'metal')
                         block(h+.17,h+.34,1.96,2.28,'#423b32',-.19,.03,'metal')
                         block(h+.19,h+.32,2,2.22,'#f6dfb4',-.21,-.18,'lit_glass')
-                if not lod:
+                if bank:
+                    # Fixed low-sill glazing beneath the rear cross roof.
+                    for k in range(1,4):
+                        j = a+w*k/4
+                        block(j-.042,j+.042,bottom+.01,top-.01,WHITE,-.036,.116)
+                    for k in range(1,5):
+                        z = bottom+(top-bottom)*k/5
+                        block(a+.055,h-.055,z-.022,z+.022,WHITE,.012,.11)
+                    if not lod:
+                        block(a-.11,h+.11,bottom-.11,bottom-.046,WHITE,-.07,.015)
+                elif not lod:
                     cuts = [] if door else [.26,.74] if w>2 else [.5]
                     for t in cuts:
                         j = a+w*t
@@ -93,7 +107,7 @@ def build(b, lod, m, pieces):
                 for post in (.61,3.61):
                     block(post-.067,post+.067,-.35,3.08,WHITE,-.36,-.22)
                     block(post-.104,post+.104,2.86,2.98,WHITE,-.4,-.18)
-            if (i in (2,4,5)) and not door:
+            if (i in (2,4,5)) and not door and not bank:
                 for j in (a-.265,h+.265):
                     block(j-.18,j+.18,bottom,top,RED,-.075,.01)
                     if not lod:
@@ -108,13 +122,18 @@ def build(b, lod, m, pieces):
         m.add(f,(x,y,0),atan2(Y-y,X-x))
 
     roof = Mesh()
-    def gable(start,end,south,peak,north,ridge,low,at,yaw,ends):
+    def gable(start,end,south,peak,north,ridge,low,at,yaw,ends,return_start=None):
         g = Mesh()
         for l,r,z,t in [(south,peak,low,ridge),(peak,north,ridge,low)]:
-            g.poly([(start,l,z),(end,l,z),(end,r,t),(start,r,t)],'roof_asphalt',ROOF)
-            g.poly([(start,r,t-.14),(end,r,t-.14),(end,l,z-.14),(start,l,z-.14)],'paint',WHITE)
-            for a,side in [(start,-1),(end,1)]:
-                g.poly([(a,l,z-.14),(a,r,t-.14),(a,r,t),(a,l,z)][::side],'paint',WHITE)
+            # Cut the cross-roof back to the main eave on both sides.
+            # Only the ridge runs deep into the main roof.
+            eave = start if return_start is None else return_start
+            x0 = start if l == peak else eave
+            x1 = start if r == peak else eave
+            g.poly([(x0,l,z),(end,l,z),(end,r,t),(x1,r,t)],'roof_asphalt',ROOF)
+            g.poly([(x1,r,t-.14),(end,r,t-.14),(end,l,z-.14),(x0,l,z-.14)],'paint',WHITE)
+            for a,b,side in [(x0,x1,-1),(end,end,1)]:
+                g.poly([(a,l,z-.14),(b,r,t-.14),(b,r,t),(a,l,z)][::side],'paint',WHITE)
         for a,side in ends:
             left = south+.22
             right = north-.22
@@ -126,12 +145,12 @@ def build(b, lod, m, pieces):
                     z = ridge-.83+k*.06
                     g.box(a-.04,a+.04,peak-.2,peak+.2,z,z+.045,'metal','#a3a49c')
         for y in (south,north):
-            g.box(-4.84 if north==4.95 and y==south else start+.02,2.15 if north==4.95 and y==north else end-.02,y-.04,y+.04,low-.17,low+.01,'paint',WHITE)
+            g.box(-4.84 if north==4.95 and y==south else eave+.02,2.15 if north==4.95 and y==north else end-.02,y-.04,y+.04,low-.17,low+.01,'paint',WHITE)
         g.tube((start-.025,peak,ridge),(end+.025,peak,ridge),.05,n=6,slot='roof_asphalt',color='#736e69')
         roof.add(g,at,yaw)
 
     gable(-9.58,8.98,-6.82,-1.18,4.95,5.27,3.19,(0,0,0),0,[(-9.26,-1),(8.64,1)])
-    gable(.65,7.94,-3.41,0,3.41,4.56,3.18,(5.55,0,0),1.570796,[(7.59,1)])
+    gable(.65,7.94,-3.41,0,3.41,4.56,3.18,(5.55,0,0),1.570796,[(7.59,1)],return_start=4.91)
     gable(3.1,7.38,-2.28,0,2.28,4.56,3.55,(-7.03,0,0),-1.570796,[(7.28,1)])
     # Soffits close the deep rear overhang and the recessed north porch.
     roof.box(-9.37,8.73,-6.74,4.89,3.015,3.07,'paint',WHITE)
