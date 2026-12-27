@@ -23,6 +23,11 @@ def build(b, lod, m, pieces):
     for x in (-23.29,23.32):
         box(x,x+.12,-3.12,5.97,4.39,5.27,'metal_panel',WHITE)
         box(x-.02,x+.14,-3.10,5.95,4.27,4.39,'metal',BLUE)
+    # Straight painted bands on the end faces, clear of the lower reveal.
+    for x, direction in ((23.45,1),(-23.30,-1)):
+        for color, z in ((RED,4.94),(BLUE,4.64)):
+            a.poly([(x,-3.1,z+.13),(x,3.92,z-.14),(x,3.92,z+.05),
+                    (x,-3.1,z+.32)][::direction],'paint',color)
     if not lod:
         for x in range(-22,23,2):
             box(x,x+.07,-3.1,5.94,4.55,4.64,'metal','#bbbabe')
@@ -36,6 +41,9 @@ def build(b, lod, m, pieces):
         box(x-.45,x+.45,-2.75,5.62,2.36,2.89,'metal_panel',WHITE)
         box(x-.26,x+.26,-3.1,5.95,4.13,4.32,'metal',POST)
         for side in (-1,1):
+            if not lod:
+                sign(a,'SELF',x,5.63 if side>0 else -2.76,2.51,.21,
+                     pi if side>0 else 0,.012,'paint',DARK)
             y=1.44+side*1.42
             box(x-.25,x+.25,y-.44,y+.44,-.57,4.13,'metal_panel',POST)
             box(x-.265,x+.265,y-.46,y+.46,h+.01,h+.23,'metal','#65666a')
@@ -84,19 +92,21 @@ def build(b, lod, m, pieces):
         for l,r,sill in openings:
             run(last,l,-.65,3.25)
             run(l,r,-.65,sill)
-            run(l,r,2.22,3.25)
             door=sill<.3
-            w.box(l,r,.13,.17,sill+.04,2.22,'glass','#405159')
+            head=sill+2.10 if door else 2.22
+            run(l,r,head,3.25)
+            w.box(l,r,.13,.17,sill+.04,head,'glass','#405159')
             for u in (l,r):
-                w.box(u-.05,u+.05,-.04,.18,sill-.01,2.28,'paint',DARK if door else WHITE)
-            for z in (sill,2.19):
-                w.box(l+.04,r-.04,-.055,.16,z,z+.07,'paint',WHITE)
+                w.box(u-.05,u+.05,-.04,.18,sill-.01,head+.06,'paint',DARK if door else WHITE)
+            for z in (sill,head-.03):
+                w.box(l+.04,r-.04,-.055,.16,z,z+(.012 if door and z==sill else .07),'paint',WHITE)
+            if door:
+                w.box(l+.05,r-.05,-.02,.14,sill+.012,sill+.24,'metal',DARK)
             if not lod:
                 if door:
-                    w.box(l+.06,r-.06,-.02,.11,sill+.02,sill+.24,'metal',DARK)
-                    w.box(l+.17,l+.40,-.105,.11,.93,.97,'metal',WHITE)
-                    w.box(l+.14,l+.18,-.12,.14,.85,1.24,'metal',WHITE)
-                    w.box(l+.07,r-.07,-.16,.12,2.08,2.18,'metal',DARK)
+                    w.box(l+.17,l+.40,-.105,.11,1.02,1.06,'metal',WHITE)
+                    w.box(l+.14,l+.18,-.12,.14,.94,1.33,'metal',WHITE)
+                    w.box(l+.07,r-.07,-.16,.12,2.15,2.25,'metal',DARK)
                 else:
                     for k in range(1,5):
                         u=l+(r-l)*k/5
@@ -115,14 +125,30 @@ def build(b, lod, m, pieces):
             if end<=0:
                 w.poly([(.23,inner,z),(.23,inner,t),(length-.23,inner,t),(length-.23,inner,z)],slot,color)
         a.add(w,(x,y,0),angle)
-    wall(5.6,-2.32,pi,10.24,[(.58,3.9,.83),(4.52,5.58,.1),(6,9.65,.83)])
+    wall(5.6,-2.32,pi,10.24,[(.58,3.9,.83),(4.52,5.58,.19),(6,9.65,.83)])
     wall(-4.64,-2.32,-pi/2,11.55,[(.53,2.9,.83)])
     wall(5.6,-13.87,pi/2,11.55,[])
     wall(-4.64,-13.87,0,10.24,[])
     box(-4.63,5.59,-13.86,-2.33,3.68,3.87,'roof_membrane','#717578')
-    box(-4.8,5.75,-2.32,-1.5,-.55,.08,'concrete','#bdb4a5')
-    # Flush at the threshold, feather to the centre of the drive.
-    a.extrude([(-1.5,-.47),(-.48,-.47),(-.48,0),(-1.5,.08)],-.58,1.39,'concrete','#bbb4a8')
+    # Raised skirt at the kiosk with a flush centre bay. Fan the apron
+    # down to the measured crossfall without projecting into the pump lane.
+    def strip(xs, ya, yb, start, end):
+        for i,(x,u) in enumerate(zip(xs,xs[1:])):
+            corners=[(x,ya,start[i]),(u,ya,start[i+1]),(u,yb,end[i+1]),(x,yb,end[i])]
+            a.poly(corners[:3],'concrete','#bdb4a5')
+            a.poly([corners[k] for k in (0,2,3)],'concrete','#bdb4a5')
+            for k in range(4):
+                if (k==1 and i<len(xs)-2) or (k==3 and i) or (k==0 and ya==-1.5):
+                    continue
+                if k==2 and yb==-1.5 and -.58<=x<1.39:
+                    continue
+                p,q=corners[k],corners[(k+1)%4]
+                a.poly([(*p[:2],-.55),(*q[:2],-.55),q,p],'concrete','#aba395')
+    levels=[.135,.15,.175,.19,.19,.19,.19,.15,.10]
+    strip([-4.8,-3,-1.5,-.58,.405,1.39,3,4.5,5.75],-2.32,-1.5,levels,levels)
+    strip([-.58,.405,1.39],-1.5,-.48,[.19]*3,[.111,.123,.132])
+    box(-3.72,-2.45,-14.13,-13.87,-.55,-.25,'concrete','#99928a')
+    box(-3.6,-2.55,-13.98,-13.83,-.25,1.85,'metal','#817972')
     box(-.8,1,-9.5,-7.1,3.82,5.4,'metal_panel','#bdc0b9')
     for x in (-4.57,5.39):
         box(x,x+.12,-2.36,-2.25,-.36,3.18,'paint',WHITE)
@@ -133,10 +159,8 @@ def build(b, lod, m, pieces):
         box(-.88,1.08,-9.55,-7,5.38,5.46,'metal',WHITE)
         for j in range(8):
             box(-.71,.94,-9.56,-9.5,4.19+.12*j,4.25+.12*j,'metal',DARK)
-        box(-3.6,-2.55,-13.98,-13.83,-.30,1.81,'metal','#817972')
         for x in (-4.43,5.36):
             box(x,x+.12,-14,-13.85,-.48,3.95,'metal',WHITE)
-        box(-3.72,-2.45,-14.13,-13.87,-.55,-.29,'concrete','#99928a')
         box(-2.79,-2.74,-14.06,-13.96,.64,.83,'metal',WHITE)
         box(-3.64,-2.5,-14.1,-13.88,2.03,2.17,'metal',DARK)
     m.add(a,yaw=atan2(10.66,45.5))
