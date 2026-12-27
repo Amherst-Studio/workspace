@@ -31,6 +31,17 @@ def build(b,lod,m,pieces):
         sheet([(l,f,zl),(r,f,zr),(r,h,zr),(l,h,zl)])
     def pitch(l,r,f,h,zf,zh):
         sheet([(l,f,zf),(r,f,zf),(r,h,zh),(l,h,zh)])
+    def approach(inner,outer):
+        """Two sections across the fall, with the outside row at the walk."""
+        def face(p):
+            m.poly(p,'concrete',BASE)
+        for i in (0,1):
+            a,b,c,d=inner[i],outer[i],outer[i+1],inner[i+1]
+            face([a,b,c])
+            face([a,c,d])
+        edge=[inner[0],*outer,inner[2],inner[1]]
+        for a,b in zip(edge,edge[1:]+edge[:1]):
+            face([(*a[:2],-.32),(*b[:2],-.32),b,a])
     def wall(side,line,l,r,windows=(),top=3.3,peak=None):
         # Cut openings in the siding. Positive depth points outdoors.
         sg=1 if side in 'SW' else -1
@@ -43,7 +54,8 @@ def build(b,lod,m,pieces):
         def block(a,b,z,t,d,e,col=TRIM,slot='paint'):
             x,y,_=xyz(a,z,d); X,Y,_=xyz(b,t,e)
             slab(x,X,y,Y,z,t,col,slot)
-        panel(l,r,-.45,.01,BASE,'concrete')
+        base=min([.01]+[z-.07 for _,_,z,_,n in windows if n<0])
+        panel(l,r,-.45,base,BASE,'concrete')
         if not lod:
             for s in (l+.073,r-.073):
                 block(s-.055,s+.055,.025 if side in "SN" else .01,top,.009,.047)
@@ -51,7 +63,7 @@ def build(b,lod,m,pieces):
         for s,w,z,h,n in sorted(windows):
             a=s-w/2; e=s+w/2; t=z+h
             assert a>=last and e<=r and t<=top,(side,line,s)
-            panel(last,a,.01,top);panel(a,e,.01,z);panel(a,e,t,top)
+            panel(last,a,base,top);panel(a,e,base,z);panel(a,e,t,top)
             last=e
             if lod:
                 panel(a,e,z,t,PANE if n>0 else (DOOR if n==0 else TRIM),'glass' if n>0 else 'paint')
@@ -60,7 +72,7 @@ def build(b,lod,m,pieces):
             for u in (a,e):block(u-.046,u+.046,z,t,-.17,.07)
             block(a-.055,e+.055,t,t+.096,-.17,.088)
             block(a-.076,e+.076,t+.096,t+.12,-.02,.109)
-            block(a-.06,e+.06,z-.068,z,-.17,.125,TRIM if n else BASE)
+            block(a-.06,e+.06,z-.068,z,-.17,.125,TRIM if n>0 else BASE,'paint' if n>0 else 'concrete')
             if n>0:
                 panel(a,e,z,t,PANE,'glass',-.14)
                 for j in range(n):
@@ -92,7 +104,7 @@ def build(b,lod,m,pieces):
                             for i in range(4):
                                 c=u+.1+(v-u-.2)*i/4
                                 panel(c,c+(v-u-.2)/4-.03,q+.13,q+.37,PANE,'glass',-.07)
-        panel(last,r,.01,top)
+        panel(last,r,base,top)
         if peak:
             c,z=peak
             p=[xyz(l,top,0),xyz(r,top,0),xyz(c,z,0)]
@@ -138,7 +150,7 @@ def build(b,lod,m,pieces):
     m.poly([(8,4.74,3.49),(3.16,4.74,3.49),(3.16,4.74,4.84)],'clapboard',WALL)
     wall('E',3.16,4.74,9.42,[(7,.88,1,1.42,1)],3.9)
     wall('N',9.42,-4.38,3.16,[(-1,1.88,1.05,1.47,2)],3.47,(-.42,6.69))
-    wall('W',-4.38,.72,9.42,[(5.92,4.8,.035,2.29,-4)],3.42)
+    wall('W',-4.38,.72,9.42,[(5.92,4.8,-.066,2.29,-4)],3.42)
     wall('N',.72,-7.99,-4.38,[],3.46)
     # Front walk turns toward the shared west drive.
     post(-6.18,-7.23,.066,3.41)
@@ -146,7 +158,6 @@ def build(b,lod,m,pieces):
     slab(-6.38,-1.99,-7.42,-7.18,3.01,3.29)
     slab(-6.37,-6.14,-7.2,-5,3.02,3.3)
     slab(-6.32,-2.02,-7.24,-5.08,3.09,3.14)
-    slab(-4.52,-3.12,-7.92,-7.32,-.31,.01,BASE,'concrete')
     if not lod:
         slab(-8.18,-7.98,-4.48,-4.12,.78,1.28,'#919391','metal')
         slab(-8.13,-8.04,-4.34,-4.25,-.28,.79,IRON,'metal')
@@ -169,7 +180,13 @@ def build(b,lod,m,pieces):
         # Dark line under the front fascia and a low threshold joining the walk.
         slab(-6.33,-2.12,-7.45,-7.39,2.97,3.015,'#b3ada3','metal')
         slab(-3.51,-2.27,-5.24,-5.01,.065,.092,BASE,'concrete')
-    slab(-4.49,-3.16,-8.17,-7.91,-.28,-.077,BASE,'concrete')
+    # Short west garage apron. Order stations north to south.
+    ys=(8.32,5.92,3.52)
+    approach([(-4.505,y,-.067) for y in ys],
+             [(-5.5,y,z) for y,z in zip(ys,(-.185,-.144,-.112))])
+    xs=(-4.49,-3.8,-3.16)
+    approach([(x,-7.36,.064) for x in xs],
+             [(x,-8.17,z) for x,z in zip(xs,(.011,0,-.01))])
     a=math.radians(ANGLE)
     c,s=math.cos(a),math.sin(a)
     m.v=[(c*x-s*y,s*x+c*y,z) for x,y,z in m.v]
