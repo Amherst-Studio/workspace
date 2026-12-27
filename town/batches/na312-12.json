@@ -1,0 +1,280 @@
+[
+  {
+    "id": "na312-065",
+    "index": 26103,
+    "anchor": [
+      -4046.3,
+      -6174.3
+    ],
+    "record": {
+      "id": "na312-065",
+      "town": "sunderland",
+      "origin": [
+        -4042.57,
+        -6176.03
+      ],
+      "ring": [
+        [
+          -19.33,
+          -6.29
+        ],
+        [
+          10.21,
+          -13.87
+        ],
+        [
+          10.96,
+          -10.97
+        ],
+        [
+          16.67,
+          -12.43
+        ],
+        [
+          19.33,
+          -2.07
+        ],
+        [
+          13.62,
+          -0.6
+        ],
+        [
+          13.58,
+          -0.75
+        ],
+        [
+          -2.5,
+          3.38
+        ],
+        [
+          -1.76,
+          6.24
+        ],
+        [
+          -11.45,
+          8.73
+        ],
+        [
+          -10.33,
+          13.08
+        ],
+        [
+          -13.43,
+          13.88
+        ],
+        [
+          -14.55,
+          9.52
+        ],
+        [
+          -15.23,
+          9.7
+        ]
+      ],
+      "holes": [],
+      "area": 531.8,
+      "height": 7.36,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 6,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4046.3,
+          -6174.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 43.25,
+      "eave": 4.18,
+      "ridge": 7.5,
+      "pitch": 19.3,
+      "axis": [
+        0.9686,
+        -0.2486
+      ],
+      "kind": "saltbox",
+      "parts": [
+        {
+          "kind": "saltbox",
+          "axis": [
+            0.9686,
+            -0.2486
+          ],
+          "eave": 4.18,
+          "ridge": 7.5,
+          "pitch": 19.3,
+          "ring": [
+            [
+              -15.23,
+              9.7
+            ],
+            [
+              -14.99,
+              9.64
+            ],
+            [
+              -14.55,
+              9.52
+            ],
+            [
+              -14.55,
+              9.52
+            ],
+            [
+              -3.81,
+              6.77
+            ],
+            [
+              -1.76,
+              6.24
+            ],
+            [
+              -2.5,
+              3.38
+            ],
+            [
+              13.58,
+              -0.75
+            ],
+            [
+              13.6,
+              -0.69
+            ],
+            [
+              10.6,
+              -12.35
+            ],
+            [
+              10.21,
+              -13.87
+            ],
+            [
+              -19.33,
+              -6.29
+            ]
+          ],
+          "area": 454.3,
+          "err": 0.035,
+          "points": 5139,
+          "frac": 0.38,
+          "back": [
+            0.2486,
+            0.9686
+          ]
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            0.9686,
+            -0.2486
+          ],
+          "eave": 4.05,
+          "ridge": 5.81,
+          "pitch": 18.3,
+          "ring": [
+            [
+              13.6,
+              -0.68
+            ],
+            [
+              19.31,
+              -2.14
+            ],
+            [
+              16.67,
+              -12.43
+            ],
+            [
+              13.82,
+              -11.7
+            ],
+            [
+              10.96,
+              -10.97
+            ],
+            [
+              13.6,
+              -0.69
+            ]
+          ],
+          "area": 62.6,
+          "err": 0.015,
+          "points": 658
+        },
+        {
+          "kind": "flat",
+          "axis": [
+            0.2486,
+            0.9686
+          ],
+          "eave": 3.66,
+          "ridge": 3.66,
+          "pitch": 0.0,
+          "ring": [
+            [
+              -13.43,
+              13.88
+            ],
+            [
+              -10.33,
+              13.08
+            ],
+            [
+              -10.89,
+              10.91
+            ],
+            [
+              -11.45,
+              8.73
+            ],
+            [
+              -11.45,
+              8.73
+            ],
+            [
+              -11.45,
+              8.73
+            ],
+            [
+              -14.55,
+              9.52
+            ]
+          ],
+          "area": 14.4,
+          "err": 0.051,
+          "points": 103
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 7454,
+      "median_error": 0.032,
+      "confidence": 0.97,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    "status": "modeled",
+    "reason": "Measured roofprint and lidar planes. Exterior details inferred.",
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.03,
+    "sources": [
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "18TXN699701",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0?objectIds=5090768",
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"
+    ]
+  }
+]
