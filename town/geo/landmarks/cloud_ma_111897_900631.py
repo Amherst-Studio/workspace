@@ -99,9 +99,15 @@ def build(b,lod,m,pieces):
         box(x-.095,x+.095,-5.87,-5.67,1.27,1.32,'wood',trim)
 
     # Panel door and elliptical fan lights.
-    box(-7.93,-5.07,-5.63,-5.57,-.04,2.19,'paint','#e5e5e2')
+    box(-7.93,-5.07,-5.63,-5.57,-.014,2.19,'paint','#e5e5e2')
     for x,s in ((-7.93,1),(-5.07,-1)):
         casing(x-.065,x+.065,-5.71,-.06,2.22)
+        # Opaque chamfer between header and jamb, immediately behind the rake.
+        corner=[(x,1.78),(x+.41*s,2.19),(x,2.19)][::s]
+        q.poly([(u,-5.737,z) for u,z in corner],'paint',trim)
+        q.poly([(u,-5.686,z) for u,z in reversed(corner)],'paint',trim)
+        for (u,z),(v,h) in zip(corner,corner[1:]+corner[:1]):
+            q.poly([(u,-5.737,z),(u,-5.686,z),(v,-5.686,h),(v,-5.737,h)],'paint',trim)
         q.tube((x,-5.755,1.78),(x+.41*s,-5.755,2.19),.065,n=6,slot='paint',color=trim)
     casing(-7.94,-5.06,-5.71,2.19,2.29)
     if not lod:
@@ -112,7 +118,7 @@ def build(b,lod,m,pieces):
             box(x-.45,x+.45,-5.666,-5.62,1.68,1.953,'glass',glass)
             for s in (-1,1):
                 q.tube((x,-5.68,1.68),(x+.36*s,-5.68,1.96),.023,n=6,slot='paint',color=trim)
-    cx,half,wall,sill,level,toe=-6.5,1.5,-5.95,-5.58,-.034,[-.15,-.099,-.078]
+    cx,half,wall,sill,level,toe=-6.5,1.5,-5.95,-5.58,-.014,[-.152,-.089,-.073]
     # Two strips keep the three surveyed toe elevations across the drive.
     for j in range(2):
         a = cx + (j-1)*half
@@ -197,6 +203,9 @@ def build(b,lod,m,pieces):
     box(-4.41,-3.42,-1.65,-1.08,5.25,7.42,'brick','#8b6967')
     box(-4.47,-3.36,-1.71,-1.02,7.42,7.53,'concrete','#837870')
     # Module field over the south face of the short roof.
+    for y in (-4.02,-2.96,-2.28,-1.23):
+        z=5.54+(y+.19)*2.27/4.6
+        box(3.5,9.24,y-.026,y+.026,z-.021,z+.053,'metal','#484a50')
     for i in range(1 if lod else 6):
         for j in range(1 if lod else 2):
             l=3.45+i*.977
