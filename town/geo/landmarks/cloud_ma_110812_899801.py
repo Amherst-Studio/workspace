@@ -17,7 +17,7 @@ def build(b, lod, m, pieces):
     # Local x runs north along edge 6. Negative y faces East Street.
     for l,r,f,d,h in [(-6.72,6.13,-6.52,-.96,3.02),
                       (-4.12,6.13,-.96,2.11,3.02),
-                      (-4.12,3.69,2.11,8.27,2.53)]:
+                      (-4.12,3.69,2.11,8.27,2.69)]:
         a.box(l,r,f,d,-.64,.46,*stone)
         a.box(l,r,f,d,.46,h,*wall)
         a.box(l-.025,r+.025,f-.025,d+.025,.42,.51,*trim)
@@ -49,16 +49,33 @@ def build(b, lod, m, pieces):
         for sign in (-1,1):
             plane(g,f-.16,d,sign*(w+.12),h-.09,0,peak,mat)
         a.add(g,at=(c,0,0),yaw=math.pi/2)
-    cross(-.39,.12,8.27,3.76,2.77,5.32,('roof_asphalt','#88817c'))
-    a.box(-4.1,3.35,2.1,8.255,2.5,2.64,*wall)
+    # Keep the measured west ridge off centre. Rotated profile coordinates
+    # increase southward, so the north wall has the longer run.
+    rear = Mesh()
+    ridge = -.39
+    north, south = ridge-3.69, ridge+4.12
+    rear.extrude([(north,2.69),(0,5.19),(south,2.69)],.12,8.27,*wall)
+    for run in (north,south):
+        # The underside at the wall meets the gable at 2.69.
+        edge = run + math.copysign(.22,run)
+        eave = 5.32 - 2.5*edge/run
+        plane(rear,.05,8.47,edge,eave,0,5.32,('roof_asphalt','#88817c'))
+        # Return the fascia around the projecting end of each rake.
+        rear.box(8.42,8.49,edge-.058,edge+.069,eave-.245,eave-.04,*trim)
+    rear.extrude([(-.086,5.064),(0,5.025),(.086,5.064),
+                  (.086,5.24),(0,5.306),(-.086,5.24)],8.368,8.498,*trim)
+    a.add(rear,at=(ridge,0,0),yaw=math.pi/2)
 
-    def sash(obj,x,y,z,w,h,shutter=False):
+    def sash(obj,x,y,z,w,h,shutter=False, pair=False):
         def panel(l,r,f,d,b,t,mat):
             obj.box(x+l,x+r,y-f,y-d,z+b,z+t,*mat)
-        q=w/2
+        centres = (-.425,.425) if pair else (0,)
+        q = w/2 + centres[-1]
         panel(-q-.08,q+.08,.055,-.01,-.07,h+.08,trim)
-        panel(-q,q,.067,.05,0,h,glass)
-        panel(-q,q,.097,.06,h*.49,h*.53,trim)
+        for centre in centres:
+            left,right = centre-w/2,centre+w/2
+            panel(left,right,.067,.05,0,h,glass)
+            panel(left+.006,right-.006,.084,.063,h*.49,h*.513,trim)
         panel(-q-.12,q+.12,.16,.02,-.09,-.025,trim)
         for sign in (-1,1):
             if shutter:
@@ -72,11 +89,9 @@ def build(b, lod, m, pieces):
                 panel(sign*q-.025,sign*q+.025,.118,.057,-.015,h+.019,trim)
         if not lod:
             panel(-q-.115,q+.115,.14,.03,h+.06,h+.12,trim)
-            panel(-.012,.012,.085,.065,0,h,trim)
-            for t in (.25*h,.75*h):
-                panel(-q,q,.082,.065,t,t+.018,trim)
 
-    for x in (-5.0,-1.4,4.28):
+    sash(a,-1.55,-6.52,1.23,.76,1.26,True,pair=True)
+    for x in (-5.0,4.28):
         sash(a,x,-6.52,1.23,.77,1.26,True)
     for x in (-2.02,3.15):
         cross(x,-5.24,-2.77,.71,5.63,6.11,roof)
@@ -91,8 +106,11 @@ def build(b, lod, m, pieces):
         a.box(x+j-.16,x+j+.16,-6.69,-6.65,.6,1.18,'wood','#a05f4c')
     a.box(x-.49,x+.49,-6.71,-6.66,1.26,1.32,*trim)
     a.box(x-.43,x-.38,-6.77,-6.67,1.33,1.54,'metal','#bd9855')
-    a.box(.23,.4,-6.76,-6.55,1.94,2.24,'metal','#403834')
-    a.box(.25,.38,-6.78,-6.75,1.98,2.19,'lit_glass','#eed9ac')
+    for side in (-1,1):
+        centre = x + side*.78
+        a.box(centre-.145,centre+.145,-6.626,-6.514,.48,2.59,*red)
+    a.box(-.215,-.045,-6.76,-6.508,1.94,2.24,'metal','#403834')
+    a.box(-.195,-.065,-6.78,-6.75,1.98,2.19,'lit_glass','#eed9ac')
     for j in range(4):
         y=-7.38-.3*j
         z=.45-.17*j
