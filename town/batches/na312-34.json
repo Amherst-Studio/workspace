@@ -467,5 +467,81 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.03
+  },
+  {
+    "id": "na312-272",
+    "index": 14742,
+    "anchor": [
+      -7886.6,
+      -7839.8
+    ],
+    "status": "modeled",
+    "reason": "Whately, MassGIS 108643_912826. Brown two-height roof with a lighter south-facing cross wing at its western end. Facades inferred.",
+    "record": {
+      "id": "na312-272",
+      "town": "whately",
+      "origin": [
+        -7888.02,
+        -7839.33
+      ],
+      "ring": [
+        [
+          -20.901,
+          6.299
+        ],
+        [
+          -18.801,
+          -11.101
+        ],
+        [
+          -11.001,
+          -10.201
+        ],
+        [
+          -12.001,
+          -1.601
+        ],
+        [
+          20.899,
+          2.199
+        ],
+        [
+          19.899,
+          11.099
+        ]
+      ],
+      "holes": [],
+      "area": 433.9,
+      "height": 5.26,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7886.6,
+          -7839.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453&map=-72.610787,42.460567,19",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.04
   }
 ]
