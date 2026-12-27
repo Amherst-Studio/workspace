@@ -16,21 +16,29 @@ SLATE = '#403f42'
 def build(b,lod,m,pieces):
     a = Mesh()
     # x follows the frontage northward, y points west.
-    def house(x0,x1,y,w,h,pitch,foot=-.65,cross=False):
+    def house(x0,x1,y,w,h,pitch,foot=-.65,cross=False,pediment=None):
         g = Mesh()
         e = h-pitch*w
         g.extrude([(y-w,foot),(y+w,foot),(y+w,e),(y,h),(y-w,e)],x0,x1,'clapboard',WHITE)
         for side in (-1,1):
             v = y+side*(w+.21)
             z = e-.21*pitch
-            g.extrude([(v,z),(y,h),(y,h+.13),(v,z+.13)],x0-.16,x1+.16,'roof_asphalt',SLATE)
-            g.box(x0-.18,x1+.18,v-.055,v+.055,z-.105,z+.07,'paint',TRIM)
+            # Return the east eave into the projecting pediment on both sides.
+            spans = [(x0-.16,x1+.16)]
+            if pediment and side == -1:
+                left,right = pediment
+                spans = [(x0-.16,left),(right,x1+.16)]
+                g.extrude([(y-w,e),(y,h),(y,h+.13),(y-w,e+.13)],
+                          left,right,'roof_asphalt',SLATE)
+            for l,r in spans:
+                g.extrude([(v,z),(y,h),(y,h+.13),(v,z+.13)],l,r,'roof_asphalt',SLATE)
+                g.box(l-.02,r+.02,v-.055,v+.055,z-.105,z+.07,'paint',TRIM)
             for x in [x0-.19,x1+.17]:
                 g.extrude([(v,z-.045),(y,h-.045),(y,h+.14),(v,z+.14)],x,x+.016,'paint',TRIM)
         a.add(g,yaw=pi/2 if cross else 0)
 
     house(-11.68,1.32,-.42,4.90,9.24,.52)
-    house(1.32,16.37,.79,3.79,7.13,.55,-1.47)
+    house(1.32,16.37,.79,3.79,7.13,.55,-1.47,pediment=(5.38,11.10))
     house(-3.15,6.72,-8.24,2.86,7.04,.54,-.48,True)
     a.box(-2.81,.51,4.45,5.4,-.44,3.39,'clapboard',WHITE)
     a.box(-2.96,.69,4.41,5.55,3.39,3.56,'roof_membrane',SLATE)
@@ -76,7 +84,12 @@ def build(b,lod,m,pieces):
         sash(x,-5.32,4.67,h=1.43)
         sash(x,-5.32,.74 if x==-5.19 else 1.47,door=x==-5.19)
     for x in (2.66,5.03,7.19,9.31,12.13,14.81):
-        sash(x,-3.15 if 5.38<x<11.1 else -3,3.76,h=1.12)
+        if 5.38 < x < 11.1:
+            # Card 3738: two tall sashes flanked by four shutters, with
+            # only a sliver of white siding between the inner shutters.
+            sash(8.24+(-.97 if x<8.24 else .97),-3.15,3.68,h=1.76)
+        else:
+            sash(x,-3,3.76,h=1.12)
         sash(x,-3.15 if 5.38<x<11.1 else -3,.47 if x==12.13 else 1.09,door=x==12.13,h=1.37)
     for x,y,z in [(-9,4.48,1.42),(-5.31,4.48,1.42),(-1.17,5.4,1.42),
                   (3.1,4.58,.84),(6.77,6.72,.92),(9.25,6.72,.92),(13.53,4.58,.71)]:
@@ -88,8 +101,11 @@ def build(b,lod,m,pieces):
             sash(x,y,z+2.84,yaw,shutters=False,h=1.28)
         sash(x,.36,6.71 if x<0 else 5.27,yaw,shutters=False,h=1.05)
 
-    def porch(l,r,back,front,deck,e,posts,door,steps,drop):
-        a.box(l,r,front,back,-1.14,deck,'wood','#aba9a1')
+    # A light horizontal cornice separates the tall pair from the vent.
+    a.box(5.46,11.02,-3.36,-3.12,5.54,5.63,'paint',TRIM)
+
+    def porch(l,r,back,front,deck,e,posts,door,steps,drop,north=False):
+        a.box(l,r,front,back,-1.14,deck,'wood','#aba9a1',skip='f' if north else '')
         a.extrude([(front-.15,e),(back,e+.53),(back,e+.65),(front-.15,e+.12)],
                   l-.16,r+.16,'roof_asphalt',SLATE)
         a.box(l-.19,r+.19,front-.21,front-.06,e-.18,e+.035,'paint',TRIM)
@@ -102,7 +118,18 @@ def build(b,lod,m,pieces):
                     a.tube((u,front+.1,e-.54),(u+.36*sign,front+.1,e-.09),.05,n=6,color=TRIM)
         for j in range(steps):
             y = front-.305*j
-            a.box(door-.91,door+.91,y-.305,y,-1.03,deck-(j+1)*drop,'wood','#bcb9ac')
+            z = deck-(j+1)*drop
+            a.box(door-.91,door+.91,y-.305,y,-1.03,z,'wood','#bcb9ac',
+                  skip='f' if north else '')
+            if north:
+                # The visible riser is pale paint, the tread is weathered wood.
+                a.poly([(door-.91,y-.305,-1.03),(door+.91,y-.305,-1.03),
+                        (door+.91,y-.305,z),(door-.91,y-.305,z)],'paint',WHITE)
+        if north:
+            for x,X,c in [(l,door-.91,'#aba9a1'),(door-.91,door+.91,WHITE),
+                          (door+.91,r,'#aba9a1')]:
+                a.poly([(x,front,-1.14),(X,front,-1.14),(X,front,deck),(x,front,deck)],
+                       'paint' if c==WHITE else 'wood',c)
         for u in (door-.925,door+.925):
             y = front-.305*steps
             a.box(u-.06,u+.06,y-.06,y+.06,-1.06,deck-steps*drop+.97,'paint',TRIM)
@@ -116,7 +143,26 @@ def build(b,lod,m,pieces):
                     a.box(u-.02,u+.02,front+.088,front+.135,deck,deck+.81,'wood',TRIM)
 
     porch(-11.65,-3.1,-5.27,-7.52,.73,3.78,[-11.51,-9.04,-6.12,-4.26,-3.25],-5.19,4,.168)
-    porch(9.83,15.22,-2.98,-5.13,.46,3.25,[9.98,11.2,13.06,15.1],12.13,6,.168)
+    # Walk at the stair toe is -0.602 / -0.651 / -0.687 across its width.
+    # Keep the pad above the uphill edge. Its short apron takes the crossfall.
+    pad = -.597
+    porch(9.83,15.22,-2.98,-5.13,.46,3.25,[9.98,11.2,13.06,15.1],
+          12.13,6,(.46-pad)/7,north=True)
+    concrete = '#a6a49b'
+    a.box(11.22,13.04,-7.31,-6.96,-.87,pad,'concrete',concrete,skip='f')
+    # Triangulate the transition to the three measured walk elevations.
+    walk = [(11.22,-.602),(12.13,-.651),(13.04,-.687)]
+    for (x,z),(X,Z) in zip(walk,walk[1:]):
+        l,r = (x,-8.21,z),(X,-8.21,Z)
+        u,v = (x,-7.31,pad),(X,-7.31,pad)
+        a.poly([l,r,v],'concrete',concrete)
+        a.poly([l,v,u],'concrete',concrete)
+        a.poly([(x,-8.21,-.87),(X,-8.21,-.87),r,l],'concrete',concrete)
+    for x,z in (walk[0],walk[-1]):
+        side = [(x,-8.21,-.87),(x,-7.31,-.87),(x,-7.31,pad),(x,-8.21,z)]
+        a.poly(side if x>12 else side[::-1],'concrete',concrete)
+    a.poly([(11.22,-7.31,-.87),(13.04,-7.31,-.87),(13.04,-8.21,-.87),
+            (11.22,-8.21,-.87)],'concrete',concrete)
     # South and west returns of the veranda.
     a.box(-13.89,-11.68,-5.22,6.7,-.76,.713,'wood','#aaa49a')
     a.box(-11.68,-7.34,4.48,6.7,-.79,.71,'wood','#aaa49a')
