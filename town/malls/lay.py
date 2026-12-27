@@ -35,6 +35,37 @@ P.trees[:] = [t for t in P.trees if int(kind(t[1], t[2])) not in (STREET, BUILDI
 for k, v in paving(P).items(): setattr(P, k, v)
 OUT = HERE + '/out/malls.json'; P.save(OUT); J = json.load(open(OUT)); J['trees'], J['shrubs'] = P.trees, P.shrubs
 J['about'].update(trees='[name in town/flora/out3, x, y, heading, height in metres, seed]: scale the model to that height', shrubs='the same', walks=J['about']['walks'].replace('It takes the place of the walk and asphalt cells of the map.', 'The map shows no walks and no lots here: this is a layout of ours, not a survey.'), lawn='empty here', beds='empty here', fill='all of `walks`: the map shows open ground there')
+def guard_drive_throughs(rows):
+    """Keep posts beside the order points and on the traffic side of service props.
+    Work after seeded layout so the new solid positions cannot reroll later lots.
+    Match both original positions so a changed layout needs a fresh review.
+    """
+    guards = (
+        # Original post, protected fixture, metres right and ahead of the fixture.
+        ((-2873.684, 3446.948), ('order_post', -2869.75, 3444.527), -1.9, -1.55),
+        ((-3438.167, 3821.025), ('order_post', -3434.924, 3820.025), -1.9, -1.25),
+        ((-2851.528, 3442.67), ('kegs', -2857.217, 3447.737), 0, 2.1),
+        ((-3418.239, 3814.829), ('dumpster_small', -3423.929, 3818.645), 0, 3.1),
+    )
+    placed = {tuple(row[:3]): row for row in rows}
+    for xy, fixture, right, ahead in guards:
+        post = placed.get(('bollard_pipe', *xy))
+        anchor = placed.get(fixture)
+        if post and anchor and post[7].get('front'):
+            post[1:3] = [round(v, 3) for v in turn(*anchor[1:4], right, ahead)]
+
+
+guard_drive_throughs(J['placements'])
+# These decorative posts stand wholly on the service lanes. Filter only
+# after seeded placement, preserving subsequent choices and the other guards.
+in_lane = {
+    ('back 901330', -3129.378, 3599.128),
+    ('drive-through 901460', -2860.157, 3471.574),
+    ('drive-through 901460', -2862.719, 3467.875),
+    ('drive-through 901460', -2865.281, 3464.175),
+}
+J['placements'] = [p for p in J['placements'] if p[0] != 'bollard_pipe'
+                   or (p[7].get('block'), p[1], p[2]) not in in_lane]
 import ramps; ramps.write(ramps.apply(J), OUT)
 print({k: len(v) for k, v in J.items()}, round(os.path.getsize(OUT) / 1e6, 2), 'MB')
 from collections import Counter; print(Counter((l[0].split(' ')[0], l[1], l[4].split(' ', 1)[-1] if l[4][0].isdigit() else l[4]) for l in P.lost).most_common(25))
