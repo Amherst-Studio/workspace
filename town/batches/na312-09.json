@@ -1,0 +1,170 @@
+[
+  {
+    "id": "na312-040",
+    "index": 13846,
+    "anchor": [
+      440.8,
+      -5905.7
+    ],
+    "status": "review",
+    "reason": "Pending mesh checks",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27116933_910793%27&f=json",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://livingatlas.arcgis.com/wayback/?active=16453"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-053",
+    "index": 26736,
+    "anchor": [
+      33.2,
+      -6493.9
+    ],
+    "status": "review",
+    "reason": "Pending mesh checks",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27116536_911377%27&f=json",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://livingatlas.arcgis.com/wayback/?active=16453"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-058",
+    "index": 13954,
+    "anchor": [
+      -282.2,
+      -6668.7
+    ],
+    "status": "review",
+    "reason": "Pending mesh checks",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27116225_911557%27&f=json",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://livingatlas.arcgis.com/wayback/?active=16453"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-062",
+    "index": 14011,
+    "anchor": [
+      -800.7,
+      -6954.8
+    ],
+    "status": "review",
+    "reason": "Pending mesh checks",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27115710_911847%27&f=json",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN703702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://livingatlas.arcgis.com/wayback/?active=16453"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-064",
+    "index": 14051,
+    "anchor": [
+      -1060.2,
+      -7004.3
+    ],
+    "status": "review",
+    "reason": "No class 6 returns. Dense canopy prevents a reliable roof fit.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27115449_911901%27&f=json",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN702702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://livingatlas.arcgis.com/wayback/?active=16453"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-066",
+    "index": 14063,
+    "anchor": [
+      -1141.3,
+      -7035.6
+    ],
+    "status": "review",
+    "reason": "Pending mesh checks",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27115370_911933%27&f=json",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN702702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://livingatlas.arcgis.com/wayback/?active=16453"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-069",
+    "index": 14034,
+    "anchor": [
+      -973.6,
+      -7147.4
+    ],
+    "status": "review",
+    "reason": "Pending mesh checks",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27115555_912038%27&f=json",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN702702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://livingatlas.arcgis.com/wayback/?active=16453"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-074",
+    "index": 14019,
+    "anchor": [
+      -884.9,
+      -7318.2
+    ],
+    "status": "review",
+    "reason": "Pending mesh checks",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27115615_912211%27&f=json",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN702702.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://livingatlas.arcgis.com/wayback/?active=16453"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  }
+]
