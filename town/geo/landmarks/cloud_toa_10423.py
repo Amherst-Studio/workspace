@@ -16,12 +16,17 @@ def build(b, lod, m, pieces):
     box = house.box
     # Cap the rear volume where it intersects the descending back slope.
     box(-12.84,13.13,-10.48,10.13,.38,8.29,'brick',brick)
-    box(-12.83,13.12,-3.0,10.12,8.28,11.18,'brick','#964e41')
+    box(-12.83,13.12,-3.04,10.12,8.28,11.18,'brick','#964e41')
     box(-12.91,13.19,-3.17,10.19,11.18,11.34,'roof_membrane','#434143')
-    house.extrude([(-10.48,8.27),(-5,12.6),(.51,8.27)],-12.826,13.116,'brick',brick)
+    # Follow the underside to the point where the rear deck takes over.
+    front_z = 8.15 + .35 * (12.72-8.15) / 5.83
+    join_y = -5 + (12.72-11.18) * 2.3 / (12.72-10.92)
+    house.extrude([(-10.48,8.29),(-10.48,front_z),(-5,12.72),
+                   (join_y,11.18),(join_y,8.29)],-12.84,13.13,'brick',brick)
     house.extrude([(-10.83,8.34),(-5,12.91),(-2.7,11.11),(-2.7,10.92),
                    (-5,12.72),(-10.83,8.15)],-13,13.29,'roof_asphalt',slate)
-    box(-13,13.29,-10.81,-10.43,7.95,8.32,'wood',cream)
+    house.extrude([(-10.81,7.95),(-10.43,7.95),(-10.43,front_z+.04),
+                   (-10.81,8.166)],-12.98,13.27,'wood',cream)
     box(-12.14,-6.38,10.12,11.59,-1.57,5.32,'brick','#934f40')
     box(-12.23,-6.29,10.1,11.7,5.32,5.48,'roof_membrane',slate)
     # Vary the bottom around the falling rear grade, in both resolutions.
@@ -45,15 +50,16 @@ def build(b, lod, m, pieces):
         for u in [-.18,.18]:
             w.box(x+u-.012,x+u+.012,y-.06,y-.03,z,z+height,'wood',cream)
         if shutters:
+            panel = cream if shutters == "light" else iron
             for u in [a-.33,c+.33]:
-                w.box(u-.23,u+.23,y-.1,y,z,z+height,'wood',iron)
+                w.box(u-.23,u+.23,y-.1,y,z,z+height,'wood',panel)
                 for v in [.1,.5,.9]:
-                    w.box(u-.21,u+.21,y-.13,y-.09,z+v*height,z+v*height+.035,'wood','#39353a')
+                    w.box(u-.21,u+.21,y-.13,y-.09,z+v*height,z+v*height+.035,'wood',cream if panel == cream else '#39353a')
 
     for j,x in enumerate(bays):
         if j!=3:
             opening(house,x,-10.48,2.03,1.29,1.98,True)
-        opening(house,x,-10.48,5.66,1.22,1.72,True)
+        opening(house,x,-10.48,5.66,1.22,1.72,"light" if j == 3 else True)
         r=1.19 if j==3 else .72
         box(x-r,x+r,-9.61,-7.43,9.19,10.9,'wall_shingle','#474249')
         box(x-r-.11,x+r+.11,-9.76,-7.36,10.9,11.02,'metal',cream)
@@ -109,8 +115,12 @@ def build(b, lod, m, pieces):
             house.tube((x,-14.4,1.27),(x,-12.51,2.2),.045,color=iron)
             for j in range(12):
                 house.tube((x,-14.4+j*.16,.4+.18*(j//2)),(x,-14.4+j*.16,1.27+.079*j),.021,color=iron)
-        for x in [-.26,.06,.38]:
-            for a,c in [((0,0),(0,.29)),((0,.12),(.19,.29)),((.065,.18),(.2,0))]:
+        # ΚΚΓ read from the court. Gamma has a rightward head only.
+        stem = ((0,0),(0,.29))
+        kappa = [stem, ((0,.12),(.19,.29)), ((.065,.18),(.2,0))]
+        gamma = [stem, ((0,.29),(.2,.29))]
+        for x, strokes in [(-.26,kappa),(.06,kappa),(.38,gamma)]:
+            for a,c in strokes:
                 house.tube((x+a[0],-12.54,4.83+a[1]),(x+c[0],-12.54,4.83+c[1]),.023,color=iron)
         for x in [-8.55,8.9]:
             house.tube((x,-10.57,.26),(x,-10.57,8.1),.065,slot='metal',color='#684136')
