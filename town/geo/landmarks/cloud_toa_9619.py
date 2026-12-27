@@ -109,16 +109,30 @@ def build(b, lod, target, pieces):
     for x in [-3.98,-2.32,-.6]:
         opening(x,8.97,.93,1.12,1.44,pi)
     opening(1.98,6.46,1.05,1.33,1.49,pi)
-    opening(3.32,5.64,.355,.95,2.07,pi/2,True)
-    for j in range(3):
-        box((3.3 if not j else 4.18+.3*j),4.48+.3*j,5.01,6.34,-.75,.33-.166*j,'concrete','#999790')
+    # Split the tread along its centre. Each station rises uniformly
+    # from its surveyed toe height to the same level landing.
+    opening(3.32,5.64,.411,.95,2.07,pi/2,True)
+    box(3.3,4.48,5.01,6.34,-.75,.38,'concrete','#999790')
+    side = [(5.01,-.077),(5.675,-.095),(6.34,-.110)]
+    for step in (1,2):
+        for (y,a),(Y,b) in zip(side,side[1:]):
+            m.extrude([(y,-.75),(Y,-.75),(Y,.38+(b-.38)*step/3),
+                       (y,.38+(a-.38)*step/3)],4.18+.3*step,4.48+.3*step,
+                      'concrete','#999790')
     # Entry, sidelights, entablature and stairs
     opening(-1.8,-7.65,.84,1.09,2.28,door=True)
     for x in [-2.58,-1.02]:
         opening(x,-7.65,1.14,.21,1.96)
-    for j in range(6):
-        box(-3.03,-.57,-8.78-.30*j,(-7.63 if not j else -8.48-.30*j),-.4,.81-.165*j,'wood',leaf)
-    for x in [-3.07,-.53]:
+    box(-3.03,-.57,-8.78,-7.63,-.4,.81,'wood',leaf)
+    front = [(-3.03,-.235),(-1.8,-.217),(-.57,-.177)]
+    flight = Mesh()
+    for step in range(1,6):
+        for (x,a),(X,b) in zip(front,front[1:]):
+            flight.extrude([(-X,-.4),(-x,-.4),(-x,.81+(a-.81)*step/6),
+                            (-X,.81+(b-.81)*step/6)],-8.78-.30*step,-8.48-.30*step,
+                           'wood',leaf)
+    m.add(flight,yaw=pi/2)
+    for x in [-3.01,-.59]:
         box(x-.108,x+.108,-8.76,-8.54,.75,3.6,'wood',trim)
         box(x-.15,x+.15,-8.8,-8.5,3.31,3.55,'wood',trim)
         box(x-.061,x+.061,-10.3,-10.17,-.29,1.02,'wood',trim)
@@ -126,7 +140,7 @@ def build(b, lod, target, pieces):
         if not lod:
             for j in range(9):
                 y=-10.12+j*.158
-                box(x-.025,x+.025,y,y+.05,-.07+.078*j,.94+.084*j,'wood',trim)
+                box(x-.025,x+.025,y,y+.05,-.09+.082*j,.94+.084*j,'wood',trim)
     box(-3.36,-.24,-9,-7.62,3.49,3.83,'wood',trim)
     box(-3.42,-.18,-9.08,-7.61,3.82,3.91,'metal','#a3aaa3')
     for x in [-3.17,-.43]:

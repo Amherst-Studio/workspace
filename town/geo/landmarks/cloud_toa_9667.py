@@ -103,8 +103,14 @@ def build(b, lod, target, pieces):
                 box(x-r,x+r,-7.1-r,-7.1+r,z,z+.16,'wood',trim)
             for k in [-1,1]:
                 m.tube((x,-7.11,3.48),(x+.4*k,-7.11,3.93),.052,n=7,color=trim)
-    for j in range(3):
-        box(.02,2.13,-7.57-j*.31,-7.26-j*.31,-.39,.693-.167*j,'wood',leaf)
+    # Four rises across a small crossfall at the uphill walk.
+    stairs=Mesh()
+    for j in (1,2,3):
+        left=.86+(.185-.86)*j/4
+        right=.86+(.156-.86)*j/4
+        stairs.extrude([(-2.13,-.39),(-.02,-.39),(-.02,left),(-2.13,right)],
+                       -7.26-.31*j,-6.95-.31*j,'wood',leaf)
+    m.add(stairs,yaw=pi/2)
     opening(1.02,-4.89,.91,1.03,2.35,door=True)
     opening(3.64,-4.89,1.34,1.32,1.89)
     opening(3.85,-4.89,4.44,.8,1.67)
