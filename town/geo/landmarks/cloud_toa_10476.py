@@ -2,7 +2,7 @@
 NAME = 'White cape on descending ground'
 IDS = ['toa-10476']
 WALL = '#e0e1d9'
-ROOF = '#797878'
+ROOF = '#929394'
 SIDING = 'clapboard'
 from math import pi
 from mesh import Mesh
@@ -99,7 +99,7 @@ def build(b, lod, m, pieces):
         p=[(-5.05,-9.27,3.03),(3.65,-9.27,3.03),(3.65,-5.78,3.03),(-5.05,-5.78,3.03),
            (-2.36,-6.32,3.58),(.96,-6.32,3.58),(.96,-5.79,3.58),(-2.36,-5.79,3.58)]
         house.poly([p[a],p[c],p[d],p[e]],'roof_asphalt',ROOF)
-    box(-2.52,-.86,-9.43,-9.08,-.34,.425,'concrete',STONE)
+    box(-2.52,-.86,-9.43,-9.08,-.34,.416,'concrete',STONE)
     for y in (-3.41,-1.62,1.27,3.88):
         if abs(y)>3:
             window(-4.88,y,1.06,.85,1.58,1,-pi/2)
@@ -113,6 +113,10 @@ def build(b, lod, m, pieces):
     window(-6.57,.22,1.15,1.98,1.39,3,-pi/2)
     box(1.3,1.91,-2.83,-2.1,5.24,7.12,'brick','#825848')
     if not lod:
+        for x in (-1.78,-.58,.62):
+            for dx in (-.145,.145):
+                box(x+dx-.014,x+dx+.014,-5.934,-5.872,4.69,5.38,'paint',TRIM)
+        box(-2.57,-.81,-9.46,-9.06,.384,.43,'stone','#adaba4')
         for j in range(22):
             x=-.32+.153*j
             box(x-.025,x+.025,-8.97,-8.92,.58,1.38,'paint',TRIM)
