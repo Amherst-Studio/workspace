@@ -1,0 +1,156 @@
+"""Town card identifies arched side entry, twin garage, porch and chimney. Unseen openings inferred."""
+NAME = 'Cape with paired red garage doors'
+IDS = ['toa-10457']
+WALL = '#bfac87'
+ROOF = '#62676b'
+SIDING = 'clapboard'
+from math import pi
+from mesh import Mesh
+
+TRIM = '#eeeae0'
+GLASS = '#344045'
+STONE = '#999489'
+
+
+def build(b, lod, m, pieces):
+    house = Mesh()
+    box = house.box
+
+    def window(x, y, z, width, height, panes=1, angle=0):
+        frame = Mesh()
+        block = frame.box
+        w = width / 2
+        block(-w, w, -.038, .016, 0, height, 'glass', GLASS)
+        for side in (-w, w):
+            block(side-.045, side+.045, -.11, .01, -.04, height+.04, 'paint', TRIM)
+        for h in (0, height):
+            block(-w-.06, w+.06, -.145, .018, h-.043, h+.043, 'paint', TRIM)
+        for i in range(1, panes):
+            u = -w + width*i/panes
+            block(u-.032, u+.032, -.093, -.035, .02, height-.02, 'paint', TRIM)
+        if not lod:
+            block(-w, w, -.076, -.033, height*.49, height*.49+.035, 'paint', TRIM)
+            block(-w-.085, w+.085, -.19, .025, -.09, -.038, 'wood', TRIM)
+        house.add(frame, (x, y, z), angle)
+
+    def door(x, y, floor, colour):
+        box(x-.48, x+.48, y-.05, y+.01, floor, floor+2.1, 'wood', colour)
+        for u in (x-.51, x+.51):
+            box(u-.05, u+.05, y-.14, y+.02, floor-.02, floor+2.17, 'paint', TRIM)
+        box(x-.58, x+.58, y-.15, y+.015, floor+2.09, floor+2.2, 'paint', TRIM)
+        box(x-.59, x+.59, y-.21, y+.04, floor-.05, floor+.012, 'metal', STONE)
+        if not lod:
+            box(x-.36, x+.36, y-.068, y-.04, floor+.9, floor+1.93, 'glass', GLASS)
+            for h in (.18, .83, 1.95):
+                box(x-.41, x+.41, y-.092, y-.053, floor+h, floor+h+.05, 'paint', TRIM)
+            box(x+.37, x+.415, y-.16, y-.055, floor+.85, floor+1.03, 'metal', '#ad9260')
+
+    def gable(a, c, left, right, eave, ridge, cross=False):
+        # Closed rake and two shingled slopes in ridge coordinates.
+        roof = Mesh()
+        mid = (left+right)/2
+        roof.extrude([(left,eave-.06),(right,eave-.06),(mid,ridge-.06)],
+                     a, c, SIDING, WALL)
+        drop = .28*(ridge-eave)/(mid-left)
+        for y, h, end, top in ((left-.28,eave-drop,mid,ridge),
+                               (mid,ridge,right+.28,eave-drop)):
+            roof.extrude([(y,h-.125),(end,top-.125),(end,top),(y,h)],
+                         a-.23, c+.23, 'roof_asphalt', ROOF)
+        for y in (left-.28, right+.28):
+            roof.box(a-.24,c+.24,y-.035,y+.035,eave-drop-.17,eave-drop+.012,'paint',TRIM)
+        if not lod:
+            roof.box(a-.24,c+.24,mid-.085,mid+.085,ridge-.05,ridge+.035,'roof_asphalt',ROOF)
+            for u in (a-.262,c+.262):
+                for y in (left-.28,right+.28):
+                    roof.extrude([(y,eave-drop-.19),(mid,ridge-.19),(mid,ridge+.018),(y,eave-drop+.018)],
+                                 u-.032,u+.032,'paint',TRIM)
+        house.add(roof, yaw=pi/2 if cross else 0)
+
+    # Garage gable with two flanking dormers and a lower link.
+    box(-15.03,-7.28,-4.88,3.59,-1.31,.08,'concrete',STONE)
+    box(-15.03,-7.28,-4.88,3.59,.08,3.52,SIDING,WALL)
+    gable(-4.88,3.59,3.48,14.62,3.33,7.89,True)
+    gable(-15.04,-9.21,-2.81,1.91,5.95,7.52)
+    box(-15.02,-11.18,-2.81,1.91,3.47,5.83,SIDING,WALL)
+    box(-7.3,.22,-4.86,4.9,-1.14,.14,'stone',STONE)
+    box(-7.3,.22,-4.86,4.9,.14,3.8,SIDING,WALL)
+    gable(-6.39,.32,-4.86,5.02,3.63,8.03)
+    box(-4.92,-2.32,-3.94,-1.15,4.37,6.22,SIDING,WALL)
+    house.extrude([(-4.14,6.13),(-.46,7.59),(-.46,7.74),(-4.14,6.28)],
+                  -5.02,-2.19,'roof_asphalt',ROOF)
+    box(-6.8,-.51,4.77,5.69,-.95,3.78,SIDING,WALL)
+    box(-6.95,-.42,4.69,5.85,3.74,3.97,'roof_asphalt',ROOF)
+    box(-4.83,.72,1.95,4.96,3.71,6.55,SIDING,WALL)
+    house.extrude([(.21,7.79),(5.13,6.47),(5.13,6.67),(.21,7.99)],
+                  -5.01,.82,'roof_asphalt',ROOF)
+    # Tall transverse mass, lower chimney wing and stepped back wall.
+    box(-1.41,7.13,-4.87,6.51,-1.26,.21,'stone',STONE)
+    box(-1.41,7.13,-4.87,6.51,.21,5.96,SIDING,WALL)
+    gable(-4.87,6.51,-7.13,1.41,5.91,9.75,True)
+    # Broad high rear dormer and the return under its left cheek.
+    box(-.33,2.91,3.18,5.29,5.8,8.71,SIDING,WALL)
+    house.extrude([(3.03,8.83),(5.51,8.64),(5.51,8.83),(3.03,9.02)],
+                  -.42,3.06,'roof_asphalt',ROOF)
+    box(-1.49,.92,4.76,6.48,3.26,6.54,SIDING,WALL)
+    box(4.32,10.39,-8.1,9,-1.02,.25,'stone',STONE)
+    box(4.32,10.39,-8.1,9,.25,3.53,SIDING,WALL)
+    gable(-8.1,9,-10.39,-4.32,3.52,6.36,True)
+    box(5.38,10.38,-4.29,6.27,3.4,6.51,SIDING,WALL)
+    rear = Mesh()
+    rear.extrude([(-10.51,6.36),(-5.22,8.16),(-5.22,8.33),(-10.51,6.58)],
+                 -4.39,6.39,'roof_asphalt',ROOF)
+    rear.extrude([(-10.38,6.47),(-5.38,6.47),(-5.38,8.18)],
+                 -4.29,6.27,SIDING,WALL)
+    house.add(rear,yaw=pi/2)
+    box(10.36,12.04,-2.3,4.57,-.91,3.47,SIDING,WALL)
+    box(10.31,12.19,-2.45,4.72,3.44,3.73,'roof_asphalt',ROOF)
+    # Each garage threshold descends independently along edge 11.
+    for x,z,slope in [(-13.15,-.41,-.48),(-9.91,-.32,-.35)]:
+        box(x-1.36,x+1.36,-4.951,-4.86,z,2.35,'wood','#95282a')
+        for u in (x-1.43,x+1.43):
+            box(u-.07,u+.07,-5.04,-4.85,-.69,2.49,'paint',TRIM)
+        box(x-1.51,x+1.51,-5.06,-4.84,2.35,2.51,'paint',TRIM)
+        house.extrude([(-4.85,z),(-6.74,slope),(-6.74,-.79),(-4.85,-.79)],
+                      x-1.41,x+1.41,'concrete',STONE)
+        for i in range(4):
+            u=x-1.18+i*.61
+            box(u,u+.53,-4.98,-4.93,1.76,2.18,'glass',GLASS)
+            if not lod:
+                for v in (.11,.66,1.21):
+                    box(u,u+.51,-4.97,-4.92,v,v+.46,'wood','#a03530')
+    window(-9.18,-4.88,4.09,1.55,1.67,2)
+    for x in (-10.89,-7.51):
+        window(x,-4.88,4.09,.54,.79)
+    door(-7.46,-4.88,.07,'#6f2f29')
+    box(-8.06,-6.83,-5.84,-4.81,-.54,.07,'stone',STONE)
+    box(-8.09,-6.8,-6.18,-5.83,-.52,-.1,'stone',STONE)
+    # Porch and paired columns below the stepped roof.
+    box(-6.85,4.32,-7.08,-4.82,-.77,.19,'stone',STONE)
+    house.extrude([(-7.35,3.46),(-3.79,4.37),(-3.79,4.55),(-7.35,3.64)],
+                  -7.68,4.44,'roof_asphalt',ROOF)
+    box(-7.48,4.33,-7.24,-7.03,3.25,3.58,'paint',TRIM)
+    for x in (-6.77,-3.53,1.38,4.08):
+        box(x-.16,x+.16,-7.18,-6.86,-.78,3.38,'paint',TRIM)
+        box(x-.28,x+.28,-7.29,-6.73,-.74,1.04,'stone','#ad9376')
+    door(3.01,-4.87,.19,'#754239')
+    for j in range(2):
+        box(2.13,3.76,-7.43-j*.33,-7.07-j*.33,-.85-.01*j,.043-.147*j,'stone',STONE)
+    for x in (-5.61,-2.04,-.19):
+        window(x,-4.86,.96,1.19,1.81,2)
+    window(-3.62,-3.94,4.82,1.94,1.16,2)
+    window(2.08,-4.87,5.01,2.74,1.69,3)
+    for x in (5.63,9.09):
+        window(x,-8.1,1.01,1.48,2.04,2)
+        window(x,-8.1,3.85,.63,.73)
+    box(6.78,7.94,-8.58,-7.85,-.71,6.81,'brick','#84493c')
+    box(6.69,8.03,-8.67,-7.76,6.81,6.98,'stone',STONE)
+    for x,y in [(-11,3.59),(-3.75,5.69),(1.24,6.51),(6.94,9)]:
+        window(x,y,1.12,1.92,1.38,2,pi)
+    window(12.04,.38,1.13,2.1,1.44,2,pi/2)
+    window(-15.03,-.47,1.62,1.39,.79,2,-pi/2)
+    if not lod:
+        for j in range(41):
+            x=-6.54+.18*j
+            box(x-.022,x+.022,-7.09,-7.03,.18,1.09,'paint','#8f3935')
+        box(-6.67,1.32,-7.14,-6.99,1.05,1.16,'wood','#843632')
+    m.add(house, yaw=1.73363)
