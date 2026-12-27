@@ -700,5 +700,127 @@
     "scanYear": 2024,
     "match": 0.93,
     "offsetM": -0.04
+  },
+  {
+    "id": "na312-304",
+    "index": 15120,
+    "anchor": [
+      -9918.1,
+      -5633.9
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. No verified local 2024 ortho. MassGIS 106587_910649 and 2024 lidar agree.",
+    "record": {
+      "id": "na312-304",
+      "town": "whately",
+      "origin": [
+        -9917.571,
+        -5634.233
+      ],
+      "ring": [
+        [
+          11.67,
+          11.63
+        ],
+        [
+          -3.51,
+          10.23
+        ],
+        [
+          -3.03,
+          5.09
+        ],
+        [
+          -5.33,
+          4.88
+        ],
+        [
+          -5.05,
+          1.93
+        ],
+        [
+          -7.31,
+          1.72
+        ],
+        [
+          -6.42,
+          -7.84
+        ],
+        [
+          -12.71,
+          -8.41
+        ],
+        [
+          -12.2,
+          -13.9
+        ],
+        [
+          1.22,
+          -12.66
+        ],
+        [
+          -0.03,
+          0.87
+        ],
+        [
+          3.17,
+          1.16
+        ],
+        [
+          2.96,
+          3.44
+        ],
+        [
+          12.03,
+          4.27
+        ],
+        [
+          11.92,
+          5.48
+        ],
+        [
+          14.89,
+          5.76
+        ],
+        [
+          14.42,
+          10.87
+        ],
+        [
+          11.77,
+          10.62
+        ]
+      ],
+      "holes": [],
+      "area": 284.64,
+      "height": 8.77,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 15,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9918.1,
+          -5633.9
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN693701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.9,
+    "offsetM": -0.05
   }
 ]
