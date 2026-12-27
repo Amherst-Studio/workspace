@@ -37,6 +37,23 @@ class AmherstFarms(unittest.TestCase):
         self.assertFalse(farm.amherst([a, b], {a['id']}, {})['all'])
         self.assertFalse(farm.amherst([a, dict(b, origin=a['origin'])], set(), {})['all'])
 
+    def check_tunnel(self, mesh, points):
+        # A reversed panel or trim disappears in the player's one-sided material.
+        faces = points[[face[:3] for face, *_ in mesh.f]]
+        normal = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])
+        area = np.linalg.norm(normal, axis=1)
+        self.assertTrue(np.all(area > 1e-6))
+        normal /= area[:, None]
+        self.assertTrue(np.all(normal[:, 2] >= -1e-6))
+        wall = normal[:, 2] < 1e-6
+        radial = faces[wall].mean(axis=1)[:, :2] - points[:, :2].mean(axis=0)
+        self.assertTrue(np.all((radial * normal[wall, :2]).sum(axis=1) > 0))
+        # Limit sunlit values in the shared palette while retaining contrast.
+        colours = np.array([list(bytes.fromhex(col[1:])) for _, _, col, _ in mesh.f])
+        self.assertLessEqual(colours.max(), 155)
+        self.assertGreater(np.ptp(colours.mean(axis=1)), 50)
+        self.assertLess(mesh.tris, 2600)
+
     def test_buildings(self):
         self.assertTrue(self.chosen)
         self.assertEqual(self.chosen, farm.amherst(list(reversed(self.rows.values())),
@@ -60,6 +77,8 @@ class AmherstFarms(unittest.TestCase):
                     self.assertTrue(np.array_equal(mesh.v, again.v))
                     points = np.asarray(mesh.v)
                     self.assertTrue(np.isfinite(points).all())
+                    if kind == 'greenhouse':
+                        self.check_tunnel(mesh, points)
                     # The high hayloft beam projects one metre from the gable.
                     # At ground level even trim must stay within half a metre.
                     delta = sh.distance(sh.Polygon(rec['ring']), sh.points(points[:, :2]))
