@@ -85,3 +85,31 @@ Run python check_boltwood.py with the downtown dependencies. The loop sweeps
 a 4.8 × 1.9 m body around a 5.2 m rear-axle radius, sampling each degree
 and at most 0.1 m on straights against full stall envelopes. It tests one
 circulation route, not every parking manoeuvre, pitch or simultaneous traffic.
+
+### Height risk
+
+The one-metre terrain grid over the whole lower envelope is more restrictive
+than the ramp tie. At (−292,1494), the surveyed surface is −2.90 m. Only
+0.292 m remains for structure and services over a 2.1 m vehicle with the
+provisional floor. Verify the underside, lower slab grades and drainage
+against sections or field evidence before using any vertical clearance.
+The approximate lower floor and ramp heights are design references only.
+
+## Surface comparison
+
+Three parallel bays crossed the ramp and four more ran along the west
+face of the central island. Replace those seven with an east-facing row
+at x = −327.3, south 1483.0 to 1501.2, with 2.6 m pitch and 5.1 m depth.
+Remove the gate arm. The 2025 imagery supports the orientation, not an
+exact census. Other surface rows remain approximate. The diagrams show
+the ramp reservation only. No surface cut or lower-level traffic is active.
+
+The unchanged place.py rebuild before editing matched the tracked JSON.
+Both runs of check.py, including car.lot, passed with 910 bays and 92 doors.
+The surface dropped from 5247 to 5246 placements. All changed bays and
+placements belong to b01_boltwood. Seed changes affect wheel stops, bins,
+occupancy and paint within this block. The ten changed wear shapes are
+local oil stains. Walks, doors and drive mouths are unchanged. The custom
+apron test detects the three conflicts before and zero after. Both versions
+were plotted with plot.py. The review PNGs are independent plan diagrams
+of the generated data and contain no aerial or municipal image pixels.

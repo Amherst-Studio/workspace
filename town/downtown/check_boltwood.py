@@ -1,6 +1,8 @@
 """Check the plan independently of the downtown placement score."""
 import json
-from math import atan2, cos, dist, pi, sin
+from math import atan2, ceil, cos, dist, pi, sin
+
+import numpy as np
 from pathlib import Path
 
 from shapely.affinity import rotate, translate
@@ -9,6 +11,7 @@ from shapely.ops import unary_union
 from shapely.prepared import prep
 
 import dt
+from car import bay_poly
 
 plan = json.loads(Path(__file__).with_name('boltwood.json').read_text())
 floor = box(*plan['bounds'])
@@ -105,6 +108,13 @@ required = 2.1
 budget = -2.51-b[2]
 assert budget > required
 print('Available for structure at BR', round(budget-required, 3), 'm')
+x0, y0, x1, y1 = floor.bounds
+xs, ys = np.meshgrid(np.arange(ceil(x0), x1), np.arange(ceil(y0), y1))
+surplus = dt.ground(xs, ys) - plan['lower_height'] - required
+tight = np.unravel_index(surplus.argmin(), surplus.shape)
+print('Minimum terrain budget', round(float(surplus[tight]), 3), 'm at',
+      int(xs[tight]), int(ys[tight]))
+assert surplus.min() > 0
 if ramp['clear_height'] is None:
     print('UNVERIFIED overhead clearance')
 else:
@@ -135,3 +145,14 @@ for origin in (mapped, anchor):
         assert not approach.intersects(footprint)
         assert not any(approach.intersects(s) for _, s in nearby)
         print(side, 'landing', round(x, 2), y, 'clear of modeled props')
+
+# Reserve the entire two-way opening and its straight apron, not only tyres.
+
+half = ramp['width']/2
+apron = box(a[0]-half, a[1]-5, a[0]+half, b[1])
+conflicts = [(bay['x'], bay['y']) for bay in data['bays']
+             if apron.intersects(bay_poly(bay))]
+assert not conflicts, conflicts
+fixtures = [m for m, shape in nearby if shape.intersects(apron)]
+assert not fixtures, fixtures
+print('Full ramp and 5 m apron clear of downtown solids and parking')
