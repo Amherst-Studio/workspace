@@ -29,11 +29,13 @@ def build(b, lod, m, pieces):
         for x in (-17.53,17.53):
             q.tube((x,y,z-.08),(x,.35,5.8),.112,n=6,color=TRIM)
     box(-w,w,-8.36,-8.24,2.36,2.84,'paint','#e2ded4')
-    for y,h in ((-8.48,3.1),(8.46,3.31)):
-        q.tube((-2.8,y,h),(-2.8,.35,6.03),.145,n=8,slot='brick',color=BRICK)
+    for y,h in ((-8.48,2.904),(8.46,3.121)):
+        q.extrude([(y,h-.12),(y,h+.18),(.35,6.05),(.35,5.75)],-2.93,-2.67,'brick',BRICK)
+        q.extrude([(y,h+.165),(y,h+.23),(.35,6.10),(.35,6.035)],-2.96,-2.64,'metal','#745953')
     box(-17.55,17.55,.26,.44,5.83,5.92,'metal','#625957')
 
     def pediment(x,y,h,base,rise,run):
+        box(x-h,x+h,y-.045,y+.045,base-.135,base+.018,"paint",TRIM)
         a,b,c = (x-h,y,base),(x+h,y,base),(x,y,base+rise)
         q.poly([a,b,c] if run>0 else [b,a,c],'clapboard',TRIM)
         for side in (a,b):
@@ -71,11 +73,17 @@ def build(b, lod, m, pieces):
             strip(a,c,top-.14,top-.1,.109,DARK)
     for x,width in [(-15.1,2.2),(-9.35,2.23),(-6.51,2.1),(-1.8,2.05),(1.03,1.94),(5.83,1.84),(8.83,2.28),(15.52,1.84)]:
         opening(q,x,-d,width,.42)
-    for x,z,grade in [(3.4,-.107,-.222),(12.14,-.175,-.274)]:
+    for x,z,grades in [(3.4,-.122,(-.234,-.241,-.246)),(12.14,-.19,(-.271,-.282,-.293))]:
         opening(q,x,-d,1.86,z,True)
         # Tapered thresholds. Edge zero falls towards the west.
         a,c=x-1.13,x+1.13
-        q.poly([(a,-9.62,grade+.006),(c,-9.62,grade-.006),(c,-8.34,z+.01),(a,-8.34,z+.01)],'concrete','#b6afa3')
+        toe=[(u,-9.62,h+.004) for u,h in zip((a,x,c),grades)]
+        sill=[(u,-8.34,z+.019) for u in (a,x,c)]
+        for j in (0,1):
+            q.poly([toe[j],toe[j+1],sill[j+1]],'concrete','#b6afa3')
+            q.poly([toe[j],sill[j+1],sill[j]],'concrete','#b6afa3')
+        for l,r in [(sill[0],toe[0]),(toe[0],toe[2]),(toe[2],sill[2])]:
+            q.poly([(*l[:2],-.52),(*r[:2],-.52),r,l],'concrete','#918879')
     for x in (-13.1,-7.95,-3.24,2.32,7.4,10.83,13.55):
         box(x-.124,x+.124,-8.51,-8.24,1.98,2.29,'metal','#b4b0a4')
         if not lod:
