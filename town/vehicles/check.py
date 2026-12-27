@@ -2,7 +2,7 @@
 import sys, os, glob, json
 import numpy as np
 D = os.path.dirname(os.path.abspath(__file__))
-BUDGET = dict(bicycle=(9000, 1500, 200), motorcycle=(18000, 3000, 300), scooter=(18000, 3000, 300), car=(35000, 5000, 600), bus=(45000, 7000, 900), truck=(45000, 7000, 900))
+BUDGET = dict(bicycle=(9000, 1500, 200), motorcycle=(18000, 3000, 300), scooter=(18000, 3000, 300), car=(45000, 6000, 600), bus=(45000, 7000, 900), truck=(45000, 7000, 900))
 NEED = 'kind wheels axles steering seats handholds footpoints door_side passengers lamps plate exhaust collision crumple parts slots colors ages claim'.split()
 def vehicle(path):
     z = np.load(path, allow_pickle=False); m = json.loads(str(z['meta'])); bad = []; F = bad.append; N = list(m['parts']); L = []

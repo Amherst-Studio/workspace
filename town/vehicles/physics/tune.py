@@ -23,6 +23,8 @@ def tune(n):
     for _ in range(4):
         a['power']=find(lambda x:time(F['mark'][0],M(power=x)),-F['mark'][1],.4*P,3*P,9);a['torque']=find(lambda x:time(first[0],M(torque=x)),-first[1],.1*g,(.34 if heavy else 1.1)*g,9)
         if not F.get('limited'):a['drag']=find(lambda x:-top_speed(M(drag=x)),-F['top'],.2,1.2,8)
+    # No more torque than the tyres can use: past that it gains nothing from a standstill and only throws the tail out in a bend.
+    if a['torque']>g:best=time(first[0],M());a['torque']=find(lambda x:time(first[0],M(torque=x)),best-.03,.3*g,a['torque'],12)
     return a
 if __name__=='__main__':
     p=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','specs.json');S=json.load(open(p)) if os.path.exists(p) else {'vehicles':{}};S.setdefault('vehicles',{})

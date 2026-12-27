@@ -5,6 +5,7 @@ from vehicles import CLASS
 S=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','specs.json')))['vehicles'];md='--md' in sys.argv;bad=0
 # numbers of the source list in README.md: the vehicle's main one, and the tests that have another
 SOURCE={'hatchback':(1,{'top':2,'turning':3}),'sedan':(4,{'turning':5}),'suv':(6,{'turning':7}),'pickup':(8,{'turning':9}),'van':(10,{'turning':11}),'taxi':(12,{'turning':13}),'police':(14,{}),
+ 'sedan3':(29,{'turning':30}),
  'ambulance':(16,{'turning':11}),'fireengine':(18,{'turning':19,'20-0':20,'60-0':21}),'townbus':(22,{'turning':23,'60-0':21}),'schoolbus':(17,{'turning':24,'60-0':21}),'wagon':(15,{}),'muscle':(25,{'top':26,'turning':27,'80-0':28})}
 def source(n,what,want):
     if '(~' in str(want):return 'estimate'
