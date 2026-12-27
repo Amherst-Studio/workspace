@@ -143,18 +143,29 @@ def build(b,lod,m,pieces):
     for y in [-34.63,-32.25]:
         q.box(-1.41,-1.27,y-.07,y+.07,-.38,3.04,'wood',TRIM)
     q.box(8.14,9.45,-37.18,-34.73,-.69,.021,'wood',WOOD)
-    for y,h0,h1 in [(-35.95,.302,.021),(-37.18,-.153,.021)]:
-        q.extrude([(y,h0-.14),(y+1.2,h0-.14),(y+1.2,h0),(y,h0)],-1.4,-.19,'wood',WOOD)
-        for dy,dz in [(0,0),(1.2,-.14)]:
-            v=[(-.19,y+dy,h0+dz),(8.14,y+dy,h1+dz),(8.14,y+1.2-dy,h1+dz),(-.19,y+1.2-dy,h0+dz)]
-            q.poly(v,'wood',WOOD)
-        for sy in [y,y+1.2]:
-            v=[(-.19,sy,h0-.14),(8.14,sy,h1-.14),(8.14,sy,h1),(-.19,sy,h0)]
-            q.poly(v if sy==y else v[::-1],'wood',WOOD)
+    # Each section stores elevations along the outer and inner deck edges.
+    lower=[(-1.40,-.198,-.136),(-.19,-.111,-.045),(1,-.047,-.010),
+           (2,-.026,0),(4,.007,.007),(8.14,.021,.021)]
+    upper=[(-1.40,.302,.302),(-.19,.302,.302),(8.14,.021,.021)]
+    for y,sections in [(-35.95,upper),(-37.18,lower)]:
+        for j,((x,h,g),(u,k,t)) in enumerate(zip(sections,sections[1:])):
+            deck=[(x,y,h),(u,y,k),(u,y+1.2,t),(x,y+1.2,g)]
+            # Split the entry along its diagonal to accommodate the crossfall.
+            bottom=[(a,b,z-.14) for a,b,z in deck]
+            for i in (1,2):
+                q.poly([deck[0],deck[i],deck[i+1]],'wood',WOOD)
+                q.poly([bottom[i+1],bottom[i],bottom[0]],'wood',WOOD)
+            for i in ([0,2,3] if not j else [0,2]):
+                n=(i+1)%4
+                q.poly([bottom[i],bottom[n],deck[n],deck[i]],'wood',WOOD)
+            if j:
+                q.tube((x,y,h+.94),(u,y,k+.94),.048,n=6,slot='wood',color=WOOD)
         for x in np.linspace(-.18,8.12,7):
-            h=h0+(h1-h0)*(x+.19)/8.33
+            h=np.interp(x,*np.array(sections).T[:2])
             q.box(x-.047,x+.047,y-.045,y+.045,-.68,h+.94,'wood',WOOD)
-        q.tube((-.19,y,h0+.94),(8.16,y,h1+.94),.048,n=6,slot='wood',color=WOOD)
+            q.box(x-.06,x+.06,y+1.006,y+1.132,-.61,h-.09,'wood',WOOD)
+    q.tube((-1.4,-37.18,.742),(-.19,-37.18,.829),.048,n=6,slot='wood',color=WOOD)
+    q.box(-1.43,-1.35,-37.22,-37.14,-.48,.759,'wood',WOOD)
     # Guard the turn, with no rail across the lower approach.
     for x,y in [(-1.34,-35.95),(9.38,-37.12),(9.38,-34.8)]:
         q.box(x-.053,x+.053,y-.053,y+.053,-.62,1.28 if x<0 else 1.01,'wood',WOOD)
@@ -164,8 +175,8 @@ def build(b,lod,m,pieces):
     q.box(8.11,9.39,-37.2,-37.12,.9,.97,'wood',WOOD)
     q.box(8.1,9.33,-34.84,-34.76,.89,.965,'wood',WOOD)
     if not lod:
-        for x in np.linspace(.07,7.91,39):
-            h=-.153+.174*(x+.19)/8.33
+        for x in np.linspace(-1.22,7.91,46):
+            h=np.interp(x,*np.array(lower).T[:2])
             q.box(x-.018,x+.018,-37.205,-37.15,h-.03,h+.946,'wood',WOOD)
         for x in [-1.28,-.63]:
             q.box(x-.055,x+.055,-35.88,-35.76,-.48,.28,'wood',WOOD)
@@ -174,7 +185,16 @@ def build(b,lod,m,pieces):
         for y in np.linspace(-34.51,-32.34,12):
             q.box(-1.377,-1.34,y-.021,y+.021,.27,1.18,'wood',WOOD)
     q.box(-15,-3.72,-14.4,-13.16,-.49,.085,'wood',WOOD)
-    q.box(-5.87,-3.72,-13.16,-11.94,-.53,-.056,'concrete','#aba292')
+    # Two tapered treads make three equal rises to the level court deck.
+    grade=[(-5.87,-.319),(-4.795,-.253),(-3.72,-.206)]
+    for step in (1,2):
+        y=-11.94-.61*(step-1)
+        for (l,g),(r,h) in zip(grade,grade[1:]):
+            a0=g+(.085-g)*step/3
+            a1=h+(.085-h)*step/3
+            tread=Mesh()
+            tread.extrude([(l,-.53),(r,-.53),(r,a1),(l,a0)],-y,-y+.61,'concrete','#aba292')
+            q.add(tread,yaw=-math.pi/2)
     if not lod:
         for x in np.linspace(-14.94,-5.94,8):
             q.box(x-.042,x+.042,-13.26,-13.17,.05,1.04,'wood',TRIM)
