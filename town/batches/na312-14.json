@@ -368,5 +368,106 @@
     "scanYear": 2024,
     "match": 0.98,
     "offsetM": -0.07
+  },
+  {
+    "id": "na312-097",
+    "index": 17511,
+    "anchor": [
+      -4107.6,
+      -6851.5
+    ],
+    "record": {
+      "id": "na312-097",
+      "town": "sunderland",
+      "origin": [
+        -4107.70782,
+        -6852.0028
+      ],
+      "ring": [
+        [
+          23.56833,
+          13.21246
+        ],
+        [
+          6.85844,
+          8.14352
+        ],
+        [
+          7.26929,
+          6.79171
+        ],
+        [
+          -9.39409,
+          1.73682
+        ],
+        [
+          -9.83178,
+          3.17651
+        ],
+        [
+          -26.98167,
+          -2.02591
+        ],
+        [
+          -23.58142,
+          -13.21246
+        ],
+        [
+          -6.92566,
+          -8.15983
+        ],
+        [
+          -6.59489,
+          -9.24789
+        ],
+        [
+          10.57176,
+          -4.04041
+        ],
+        [
+          10.28098,
+          -3.08387
+        ],
+        [
+          26.98167,
+          1.98234
+        ]
+      ],
+      "holes": [],
+      "area": 612.28,
+      "height": 8.11,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4107.6,
+          -6851.5
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "Three spans follow the curved drive. The centre steps south at both walls. The middle ridge shifts farther south than the outer pair and all three crest near 8.18 m.",
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.06
   }
 ]
