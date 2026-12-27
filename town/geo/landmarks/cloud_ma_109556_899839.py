@@ -20,8 +20,8 @@ def build(b, lod, m, pieces):
 
     spine = Mesh()
     # Profile ordinate is minus east after the quarter turn.
-    spine.extrude([(-5.25,2.9),(.15,5),(4.88,3.065),(4.88,2.9)],-8.4,4.11,'clapboard',cream)
-    spine.extrude([(-3.74,2.9),(-3.74,3.47),(.15,5),(4.88,3.065),(4.88,2.9)],4.11,8.94,'clapboard',cream)
+    spine.extrude([(-5.25,2.9),(-5.25,2.935),(.15,5.015),(4.88,3.065),(4.88,2.9)],-8.4,4.11,'clapboard',cream)
+    spine.extrude([(-3.74,2.9),(-3.74,3.515),(.15,5.015),(4.88,3.065),(4.88,2.9)],4.11,8.94,'clapboard',cream)
     for x,h,start,end in [(-5.62,2.88,-8.72,-4.06),(-5.62,2.88,3.43,9.25),(5.33,2.95,-8.72,9.25)]:
         spine.extrude([(x,h),(.15,5.1),(.15,4.98),(x,h-.12)],start,end,'roof_asphalt',roof)
         outer = x + (.055 if x > 0 else -.055)
@@ -30,7 +30,7 @@ def build(b, lod, m, pieces):
     house.add(spine,yaw=pi/2)
     box(5.24,5.47,-4.1,3.47,.37,2.87,'clapboard',cream)
     box(5.23,5.47,-4.1,3.47,-.43,.37,'concrete','#958e82')
-    house.extrude([(-4.1,2.87),(-4.1,3.21),(-.34,4.82),(3.47,3.21),(3.47,2.87)],.1,5.47,'clapboard',cream)
+    house.extrude([(-4.1,2.87),(-4.1,3.21),(-.34,4.885),(3.47,3.21),(3.47,2.87)],.1,5.47,'clapboard',cream)
     for y in (-4.49,3.86):
         p=[(y,3.14),(-.34,4.98),(-.34,4.85),(y,3.01)]
         house.extrude(p,.07,5.84,'roof_asphalt',roof)
@@ -85,6 +85,13 @@ def build(b, lod, m, pieces):
         rear.box(-5,-4.87,y-.66,y+.66,1.32,2.78,'paint',trim)
         rear.box(-5.01,-5,y-.57,y+.57,1.42,2.69,'glass',pane)
         rear.box(-5.05,-5.01,y-.6,y+.6,2,2.06,'paint',trim)
+        if not lod:
+            rear.box(-5.19,-4.91,y-.74,y+.74,1.255,1.32,'wood',trim)
+            rear.box(-5.13,-5,y-.7,y+.7,2.72,2.81,'wood',trim)
+            for j in (y-.65,y+.57):
+                rear.box(-5.11,-5,j,j+.08,1.32,2.72,'wood',trim)
+            for z0,z1 in ((1.42,2),(2.06,2.69)):
+                rear.box(-5.04,-5.01,y-.017,y+.017,z0,z1,'paint',trim)
     house.add(rear)
     for y in (-8.4,8.94):
         dy=.09 if y>0 else -.09
