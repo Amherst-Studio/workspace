@@ -1,0 +1,125 @@
+[
+  {
+    "id": "na312-187",
+    "index": 14474,
+    "anchor": [
+      -6848.2,
+      -6645.1
+    ],
+    "record": {
+      "id": "na312-187",
+      "town": "whately",
+      "origin": [
+        -6851.051,
+        -6644.332
+      ],
+      "ring": [
+        [
+          -25.9,
+          -2.8
+        ],
+        [
+          -22.9,
+          -12.5
+        ],
+        [
+          25.9,
+          2.8
+        ],
+        [
+          22.9,
+          12.5
+        ]
+      ],
+      "holes": [],
+      "area": 519.26,
+      "height": 8.84,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6848.2,
+          -6645.1
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "MassGIS 109665_911614. Blue-grey gable angled between cultivated strips. Opposite gables meet the loop track. Barn form is clear. Drying use is inferred.",
+    "roof": {
+      "ground": 44.18,
+      "kind": "gable",
+      "axis": [
+        0.95444,
+        0.298402
+      ],
+      "eave": 5.19,
+      "ridge": 8.835,
+      "pitch": 35.68,
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.95444,
+            0.298402
+          ],
+          "eave": 5.19,
+          "ridge": 8.835,
+          "pitch": 35.68,
+          "ring": [
+            [
+              -25.9,
+              -2.8
+            ],
+            [
+              -22.9,
+              -12.5
+            ],
+            [
+              25.9,
+              2.8
+            ],
+            [
+              22.9,
+              12.5
+            ]
+          ],
+          "area": 519.26,
+          "err": 0.032,
+          "points": 6016
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 6016,
+      "median_error": 0.032,
+      "confidence": 1.0,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=4587635&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.arcgis.com/home/item.html?id=929ed51e5c11448c8ff82ef637bf42d6",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697701.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.09
+  }
+]
