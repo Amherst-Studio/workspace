@@ -196,5 +196,73 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.09
+  },
+  {
+    "id": "na312-029",
+    "index": 17271,
+    "anchor": [
+      -3059.8,
+      -5703.2
+    ],
+    "status": "modeled",
+    "reason": "Single hoop house. Lidar penetrates the film, but the upper envelope is continuous and separated from both neighbours.",
+    "record": {
+      "id": "na312-029",
+      "town": "sunderland",
+      "origin": [
+        -3060.783,
+        -5702.969
+      ],
+      "ring": [
+        [
+          12.548,
+          -11.6709
+        ],
+        [
+          -5.1604,
+          16.3411
+        ],
+        [
+          -12.548,
+          11.6709
+        ],
+        [
+          5.1604,
+          -16.3411
+        ]
+      ],
+      "holes": [],
+      "area": 289.6,
+      "height": 4.48,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3059.8,
+          -5703.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": 0.07
   }
 ]
