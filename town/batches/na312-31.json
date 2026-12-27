@@ -106,6 +106,72 @@
     "offsetM": 0.04
   },
   {
+    "id": "na312-231",
+    "index": 14914,
+    "anchor": [
+      -8964.6,
+      -4874.8
+    ],
+    "status": "modeled",
+    "reason": "Pale continuous roof beside the bend. The laser sections follow a nearly east\u2013west ridge with a 0.49 m displacement to the south.",
+    "record": {
+      "id": "na312-231",
+      "town": "whately",
+      "origin": [
+        -8964.6,
+        -4874.75
+      ],
+      "ring": [
+        [
+          -23.5,
+          -5.65
+        ],
+        [
+          23.5,
+          -5.55
+        ],
+        [
+          23.5,
+          5.65
+        ],
+        [
+          -23.5,
+          5.55
+        ]
+      ],
+      "holes": [],
+      "area": 526.4,
+      "height": 8.4,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8964.6,
+          -4874.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM694699.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": 0.04
+  },
+  {
     "id": "na312-233",
     "index": 14895,
     "anchor": [
