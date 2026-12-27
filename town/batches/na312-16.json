@@ -270,5 +270,27 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.07
+  },
+  {
+    "id": "na312-159",
+    "index": 14536,
+    "anchor": [
+      -7118.3,
+      -5384.9
+    ],
+    "status": "review",
+    "reason": "Roof returns span 25 x 14 m across only part of the mapped 60 x 10 m shed. Replacement identity unresolved.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/2710457",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696701.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
   }
 ]
