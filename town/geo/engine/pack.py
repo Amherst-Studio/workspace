@@ -126,8 +126,33 @@ def office_solids(meta):
             for poly in parts]
 
 
+def shed_solids(meta):
+    """Two occupied volumes inside the single mapped outline of parallel_boat_sheds."""
+    ring = np.asarray(meta['ring'])
+    if (ring.shape != (22, 2) or not np.allclose(ring[[6, 7, 20, 21]],
+            [[-10.30, -2.68], [-8.12, -6.21], [7.73, 3.63], [5.72, 6.88]], rtol=0, atol=.02)):
+        raise ValueError('Boat sheds changed, review the passage')
+    # Use the two wall runs and annexes in cloud_ma-108133_899096, before its yaw.
+    north = [(-12.70, 3.19), (9.88, 3.19), (9.88, 12.31),
+             (-14.04, 12.31), (-14.04, 9.50), (-12.70, 9.50)]
+    south = [(-12.92, -11.23), (9.10, -11.23), (9.10, -10.61), (10.8, -10.61),
+             (10.8, -11.59), (13.40, -11.59), (13.40, -7.98), (15.92, -7.98),
+             (15.92, .23), (10.8, .23), (10.8, -1.02), (-12.92, -1.02)]
+    theta = math.radians(32)
+    c, s = math.cos(theta), math.sin(theta)
+    axes = np.array([[c, -s], [-s, -c]])
+    shapes = [(False, north), (False, south)]
+    # Three short protective posts beside the bay doors.
+    for x, y in [(-13.30, 3.58), (-13.52, -6.14), (-13.52, -10.94)]:
+        shapes.append((True, [(x-.095, y-.095), (x+.095, y-.095),
+                              (x+.095, y+.095), (x-.095, y+.095)]))
+    return [(low, np.asarray(points) @ axes + meta['origin']) for low, points in shapes]
+
+
 def arcade_solids(meta):
     """Occupied walls and supports for individual landmarks with open canopies."""
+    if meta.get('id') == 'ma-108133_899096' and meta.get('style') == 'parallel_boat_sheds':
+        return shed_solids(meta)
     if meta.get('id') == 'toa-10118' and meta.get('style') == 'Triangle Street brick offices':
         return office_solids(meta)
     if meta.get('id') != 'toa-10185' or meta.get('style') != 'Triangle Street shops':

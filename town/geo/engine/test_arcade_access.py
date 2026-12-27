@@ -17,9 +17,10 @@ class ArcadeAccess(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         path = Path(pack.G) / 'records/buildings.json'
-        sites = {r['id']: r for r in json.loads(path.read_text()) if r['id'] in ('toa-10185', 'toa-10118')}
+        sites = {r['id']: r for r in json.loads(path.read_text()) if r['id'] in ('toa-10185', 'toa-10118', 'ma-108133_899096')}
         row = sites['toa-10185']
         cls.office = dict(sites['toa-10118'], style='Triangle Street brick offices')
+        cls.sheds = dict(sites['ma-108133_899096'], style='parallel_boat_sheds')
         cls.meta = dict(row, style='Triangle Street shops')
         cls.origin = np.asarray(row['origin'])
         cls.ring = np.asarray(row['ring'])
@@ -36,6 +37,40 @@ class ArcadeAccess(unittest.TestCase):
             pack.arcade_solids(dict(self.meta, ring=self.ring[::-1]))
         with self.assertRaises(ValueError):
             pack.arcade_solids(dict(self.office, ring=self.office['ring'][::-1]))
+
+    def check_sheds(self, parts):
+        theta = np.radians(32)
+        c, s = np.cos(theta), np.sin(theta)
+        local = np.array([[c, -s], [-s, -c]])
+        survey = Polygon((np.asarray(self.sheds['ring'])*[1, -1]) @ local)
+        walls = [Polygon((p-self.sheds['origin']) @ local) for p in parts]
+        self.assertTrue(all(p.is_valid for p in walls))
+        # The mapped outline spans both ends of the lane. Exit around the east annex.
+        path = LineString([(-17, 1.04), (5, 1.04), (16, 2.24), (19, 2.58)])
+        self.assertTrue(survey.boundary.crosses(path))
+        occupied = unary_union(walls)
+        self.assertGreater(path.distance(occupied), 1.40)
+        self.assertLess(LineString([(-17, 1.04), (19, 1.04)]).distance(occupied), 1)
+        # Test a 4.7 x 2 m vehicle at 5 cm intervals. Ease into the bend over 4 m.
+        corners = np.array([[-2.35, -1], [2.35, -1], [2.35, 1], [-2.35, 1]])
+        for x in np.linspace(-16, 19, 701):
+            t = min(4., max(0., x-3))
+            y = 1.04 + .109 * (t*t/8 + max(0., x-7))
+            angle = np.arctan(.109*t/4)
+            c, s = np.cos(angle), np.sin(angle)
+            car = Polygon(corners @ [[c, s], [-s, c]] + [x, y])
+            self.assertGreater(car.distance(occupied), .4, x)
+        for point in [(0, 4), (0, -2), (-13.5, 11), (14.5, -4), (11.9, -10.8),
+                      (-13.30, 3.58), (-13.52, -6.14), (-13.52, -10.94)]:
+            self.assertTrue(occupied.contains(Point(point)))
+
+    def test_boat_sheds(self):
+        self.assertEqual(pack.arcade_solids(dict(self.sheds, style='shell')), [])
+        with self.assertRaises(ValueError):
+            pack.arcade_solids(dict(self.sheds, ring=self.sheds['ring'][::-1]))
+        parts = pack.arcade_solids(self.sheds)
+        self.assertEqual([low for low, _ in parts], [False]*2 + [True]*3)
+        self.check_sheds([poly for _, poly in parts])
 
     def check_gallery(self, parts):
         self.assertEqual(len(parts), 15)
@@ -131,8 +166,11 @@ class ArcadeAccess(unittest.TestCase):
                 self.assertEqual(len(zlib.decompress(data[offset:offset+size], -15)), length)
         tag, count = struct.unpack_from('<4sI', directory, pos)
         pos += 8
-        self.assertEqual((tag, count), (b'COL1', 2))
+        self.assertEqual(tag, b'COL1')
         expected = {7: (self.meta, self.check_access), 15: (self.office, self.check_gallery)}
+        if any(np.allclose(pos, self.sheds['origin'], atol=.001, rtol=0) for pos, _, _ in records):
+            expected[5] = (self.sheds, self.check_sheds)
+        self.assertEqual(count, len(expected))
         for _ in range(count):
             index, parts = struct.unpack_from('<IB', directory, pos)
             pos += 5
@@ -145,7 +183,7 @@ class ArcadeAccess(unittest.TestCase):
             for i in range(parts):
                 low, n = struct.unpack_from('<BH', directory, pos)
                 pos += 3
-                self.assertEqual(low, int(parts == 7 and i >= 3))
+                self.assertEqual(low, int((parts == 7 and i >= 3) or (parts == 5 and i >= 2)))
                 shapes.append(np.frombuffer(directory, '<f4', n*2, pos).reshape(-1, 2))
                 pos += 8*n
             check(shapes)
