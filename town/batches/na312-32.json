@@ -1,0 +1,94 @@
+[
+  {
+    "id": "na312-227",
+    "index": 14418,
+    "anchor": [
+      -6552.3,
+      -8376.4
+    ],
+    "status": "modeled",
+    "reason": "Cross-gabled house. MassGIS 109983_913342. The paired aerials place the drive at the east gable and the entrance recess just south of it. The main ridge runs diagonally into the transverse roof. A fifth, lower plane covers the recess. The first state alignment gave 87% coverage. Moving the intact ring 1.83 m west and 0.68 m south to the classified edge gives 99%. Higher ground along the west wall informed the raised sills.",
+    "record": {
+      "id": "na312-227",
+      "town": "whately",
+      "origin": [
+        -6553.95,
+        -8376.378999999999
+      ],
+      "ring": [
+        [
+          11.447,
+          10.743
+        ],
+        [
+          -0.461,
+          15.514
+        ],
+        [
+          -4.408,
+          5.366
+        ],
+        [
+          -1.791,
+          4.241
+        ],
+        [
+          -11.446,
+          -10.426
+        ],
+        [
+          -3.699,
+          -15.513
+        ],
+        [
+          4.321,
+          -4.102
+        ],
+        [
+          3.202,
+          -3.531
+        ],
+        [
+          6.248,
+          2.063
+        ],
+        [
+          7.889,
+          1.515
+        ]
+      ],
+      "holes": [],
+      "area": 307.5,
+      "height": 5.4,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 7,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6552.3,
+          -8376.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/townssurvey_shp.zip",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.06
+  }
+]
