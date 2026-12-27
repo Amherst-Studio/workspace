@@ -125,9 +125,13 @@ def build(b, lod, m, pieces):
     # Aerial shows a broad panel field along the southern pitch.
     def panel(x, y):
         return (x, y, 7.53+.33*(y+4.46-.01*x))
-    for i in range(1 if lod else 18):
-        a = -14.5 + i*1.28
-        c = a + (23 if lod else 1.24)
-        barn.poly([panel(a,-10.15), panel(c,-10.15), panel(c,-5.22), panel(a,-5.22)],
-                  'metal_panel', '#404953')
+    # Three dark banks, with two clear transverse gaps in the intensity image.
+    for left, right in [(-13, -5.2), (-4.6, 4.05), (4.7, 12.4)]:
+        count = 1 if lod else 6
+        span = (right-left)/count
+        for i in range(count):
+            a = left + i*span
+            c = a + span - .035
+            barn.poly([panel(a,-10.53), panel(c,-10.53), panel(c,-4.96), panel(a,-4.96)],
+                      'metal_panel', '#404953')
     m.add(barn, yaw=math.radians(-14.4))
