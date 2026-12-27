@@ -132,5 +132,26 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.09
+  },
+  {
+    "id": "na312-162",
+    "index": 17886,
+    "anchor": [
+      -5036.6,
+      -7741.2
+    ],
+    "status": "review",
+    "reason": "Sunderland. Mapped vs MassGIS IoU 0.995 before registration. 18TXN699702, 28228 points. The classified roof runs across the mapped north notch and spans about 15 m across both pitches including a shallow southern lean-to. The mapped main run is only 9.3 m wide. The 2025 aerial also shows the wider roof. Resolve the changed footprint before replacement.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
   }
 ]
