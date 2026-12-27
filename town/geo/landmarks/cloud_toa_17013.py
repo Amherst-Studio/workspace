@@ -12,7 +12,7 @@ IDS = ['toa-17013']
 def build(b, lod, m, pieces):
     house = Mesh()
     B = house.box
-    pale, pine, cream = '#e9e7d8', '#304932', '#eeebdf'
+    pale, pine, cream = '#e8e5cf', '#304932', '#eeebdf'
     slate, tar = '#74746e', '#343532'
     # Main ridge at y -3.60. West return intersects a shallower transverse roof.
     house.extrude([(-7.65,.49),(1.15,.49),(1.15,6.98),(-3.6,9.57),
@@ -25,13 +25,17 @@ def build(b, lod, m, pieces):
     house.extrude([(2.59,.42),(7.79,.42),(7.79,6.44),(3.29,8.54),
                    (2.59,8.16)],-10.11,-5.49,'clapboard','#ddd9c7')
     B(-10.11,-5.49,2.59,7.79,-.19,.42,'stone','#776d5b')
-    for a,x,y,z,u,v in [(-5.7,7.52,-3.6,9.61,-7.97,7.14),
-                         (-5.7,7.52,-3.6,9.61,1.47,6.81),
-                         (-10.35,-2.89,3.28,8.65,8.07,6.36),
-                         (-5.77,-2.89,3.28,8.65,-.91,6.52),
-                         (-10.35,-5.72,3.28,8.65,2.31,8.13)]:
+    # Trim the two opposing slopes at their valley (y about 0.6).
+    for a,x,y,z,u,v,fascia in [(-5.7,7.52,-3.6,9.61,-7.97,7.14,True),
+                         (-5.7,-2.92,-3.6,9.61,.65,7.263,False),
+                         (-2.92,7.52,-3.6,9.61,1.47,6.81,True),
+                         (-10.35,-5.41,3.28,8.65,8.07,6.36,True),
+                         (-5.41,-2.89,3.28,8.65,7.78,6.499,False),
+                         (-5.77,-2.89,3.28,8.65,.55,7.262,False),
+                         (-10.35,-5.72,3.28,8.65,2.31,8.13,True)]:
         house.extrude([(u,v-.14),(y,z-.14),(y,z),(u,v)],a,x,'roof_asphalt',slate)
-        B(a+.02,x-.02,u-.05,u+.05,v-.23,v-.054,'wood',cream)
+        if fascia:
+            B(a+.02,x-.02,u-.05,u+.05,v-.23,v-.054,'wood',cream)
     # Measured central run, falling toward the north and east
     joint = Mesh()
     joint.extrude([(-2.31,6.44),(2.96,8.42),(5.44,7.07),
@@ -111,8 +115,8 @@ def build(b, lod, m, pieces):
         for y in [-5.82,-1.22]:
             for z in [-.07,.09,.25]:
                 B(9.166,9.19,y-.63,y+.63,z,z+.032,'wood',pine)
-        for x,y in [(-9.98,7.84),(-5.35,-7.7)]:
-            house.tube((x,y,-.27),(x,y,6.53),.053,n=8,slot='metal',color=cream)
+        for x,y,head in [(-9.98,7.84,6.40),(-5.35,-7.7,7.22)]:
+            house.tube((x,y,-.27),(x,y,head),.053,n=8,slot='metal',color=cream)
     for j in range(4):
         B(9.22+.31*j,9.53+.31*j,-4.66,-2.6,-.56,.397-.173*j,'wood',pine)
     m.add(house,yaw=math.radians(-29.2))
