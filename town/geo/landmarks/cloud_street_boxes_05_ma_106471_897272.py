@@ -7,7 +7,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from cloud_street_boxes_05_ma_106410_897109 import (
-    Mesh, roof, slope, flat, wall, np, math, CREAM, INK, sign, width)
+    Mesh, capped_roof as roof, slope, flat, wall, np, math, CREAM, INK, sign, width)
 
 NAME = 'cloud_street_boxes_05_ma_106471_897272'
 IDS = ['ma-106471_897272']
@@ -34,13 +34,13 @@ def build(b,lod,m,pieces):
     front=[r[8],r[9],r[12],r[13],r[14],r[15],r[2],r[3],joint]
     roof(m,front,[np.array([.489,-.705,10.59]),np.array([-.509,.732,21.14]),np.array([-.69,-.46,21.78])],
          eave,TRIM,ROOF,over=.35)
-    roof(m,[r[7]+.65*(r[8]-r[7]),r[3]+[3.85,-5.72],*r[3:8]],[np.array([.707,.484,19.19]),np.array([-.729,-.496,7.68]),slope(r[4],r[5],9.46,.97),flat(13.47)],
+    roof(m,[r[7]+.65*(r[8]-r[7])+[.062,.041],r[3]+[3.85,-5.72],*r[3:8]],[np.array([.707,.484,19.19]),np.array([-.729,-.496,7.68]),slope(r[4],r[5],9.46,.97),flat(13.47)],
          eave+.02,TRIM,ROOF,over=.34)
     roof(m,[r[15],r[16],r[19],r[0],r[1],r[2],[1.64,-4.85],[5.65,-4.87]],[np.array([-.895,-.098,22.64]),np.array([.898,.122,8.64]),
          slope(r[0],r[1],9.27,.93),flat(15.63)],eave+.05,TRIM,ROOF,over=.37)
     roof(m,r[16:20],[slope(r[16],r[17],10.42,.97),slope(r[18],r[19],10.42,.97)],eave+.03,TRIM,ROOF,over=.34)
     # West-facing attic gable interrupting the north hip.
-    roof(m,[[.17,7.2],[5.4,7.77],[5.08,11.09],[-.21,10.56]],
+    roof(m,[[.21,7.2],[5.4,7.77],[5.08,11.09],[-.16,10.56]],
          [np.array([-.09,.84,6.31]),np.array([.09,-.84,20.95])],10.3,TRIM,ROOF,over=.22)
     # Gabled dormers on the two street elevations.
     for angle,x,y,w,z in [(34,-8.42,-10.49,1.5,14.51),(34,-3,-12.20,2.15,14.92),
@@ -69,17 +69,11 @@ def build(b,lod,m,pieces):
     roof(apron,[(-9.35,-1.94),(-3.44,-1.94),(-3.44,.54),(-9.35,.54)],
          [np.array([0,.023,13.44])],10.98,TRIM,ROOF)
     m.add(apron,yaw=math.radians(34))
-    # Shingled gables and narrow bargeboards on the exposed roof edges.
-    faces=m.f
-    m.f=[]
-    for indices,slot,col,smooth in faces:
+    # Keep the shingled gable infill on the wall line behind the fascia.
+    for j,(indices,slot,col,smooth) in enumerate(m.f):
         pts=np.array([m.v[k] for k in indices])
-        if slot=='paint' and col==TRIM and len(pts)==4 and np.ptp(pts[:,2])>.32 and pts[:,2].min()>8.7 and pts[0,2]==pts[1,2] and min(pts[2:,2])-pts[0,2]>.13:
-            a,c,d,e=pts
-            lip=np.array([0,0,.12])
-            m.poly([a,c,d-lip,e-lip],'wall_shingle',SIDING)
-            m.poly([e-lip,d-lip,d,e],'paint',TRIM)
-        else:
-            m.f.append((indices,slot,col,smooth))
+        if (slot=='paint' and col==TRIM and len(pts)==4 and np.ptp(pts[:,2])>.32
+                and pts[:,2].min()>8.7 and pts[0,2]==pts[1,2]):
+            m.f[j]=(indices,'wall_shingle',SIDING,smooth)
     m.box(4.14,4.98,2.26,2.84,12.9,16.74,'brick','#925945',skip='d')
     m.box(4.08,5.04,2.2,2.9,16.74,16.91,'stone','#aa9986',skip='d')
