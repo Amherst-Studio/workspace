@@ -1,0 +1,292 @@
+{
+  "CollectionBox": {
+    "LOD0": {
+      "triangles": 2678,
+      "referenceHeight_m": 1.2498,
+      "dimensionsXYZ_m": [
+        0.609,
+        1.2498,
+        0.5766
+      ]
+    },
+    "LOD1": {
+      "triangles": 468,
+      "referenceHeight_m": 1.25,
+      "dimensionsXYZ_m": [
+        0.609,
+        1.25,
+        0.5606
+      ]
+    },
+    "fbx": "CollectionBox/CollectionBox.fbx",
+    "material": "CollectionBox",
+    "textures": {
+      "Base": "CollectionBox/CollectionBox_Base.png",
+      "Normal": "CollectionBox/CollectionBox_Normal.png",
+      "Mask": "CollectionBox/CollectionBox_Mask.png"
+    },
+    "resolution": 1024,
+    "reference": "overall"
+  },
+  "Mailbox": {
+    "LOD0": {
+      "triangles": 2042,
+      "referenceHeight_m": 1.07,
+      "dimensionsXYZ_m": [
+        0.604,
+        1.3545,
+        0.2035
+      ]
+    },
+    "LOD1": {
+      "triangles": 346,
+      "referenceHeight_m": 1.07,
+      "dimensionsXYZ_m": [
+        0.604,
+        1.3545,
+        0.198
+      ]
+    },
+    "fbx": "Mailbox/Mailbox.fbx",
+    "material": "Mailbox",
+    "textures": {
+      "Base": "Mailbox/Mailbox_Base.png",
+      "Normal": "Mailbox/Mailbox_Normal.png",
+      "Mask": "Mailbox/Mailbox_Mask.png"
+    },
+    "resolution": 1024,
+    "reference": "floor"
+  },
+  "Meter": {
+    "LOD0": {
+      "triangles": 3234,
+      "referenceHeight_m": 1.4498,
+      "dimensionsXYZ_m": [
+        0.222,
+        1.4498,
+        0.2185
+      ]
+    },
+    "LOD1": {
+      "triangles": 618,
+      "referenceHeight_m": 1.45,
+      "dimensionsXYZ_m": [
+        0.222,
+        1.45,
+        0.1997
+      ]
+    },
+    "fbx": "Meter/Meter.fbx",
+    "material": "Meter",
+    "textures": {
+      "Base": "Meter/Meter_Base.png",
+      "Normal": "Meter/Meter_Normal.png",
+      "Mask": "Meter/Meter_Mask.png"
+    },
+    "resolution": 1024,
+    "reference": "overall"
+  },
+  "BinGrey": {
+    "LOD0": {
+      "triangles": 2934,
+      "referenceHeight_m": 1.1375,
+      "dimensionsXYZ_m": [
+        0.8459,
+        1.1375,
+        0.8347
+      ]
+    },
+    "LOD1": {
+      "triangles": 658,
+      "referenceHeight_m": 1.1375,
+      "dimensionsXYZ_m": [
+        0.8459,
+        1.1375,
+        0.8058
+      ]
+    },
+    "fbx": "BinGrey/BinGrey.fbx",
+    "material": "BinGrey",
+    "textures": {
+      "Base": "BinGrey/BinGrey_Base.png",
+      "Normal": "BinGrey/BinGrey_Normal.png",
+      "Mask": "BinGrey/BinGrey_Mask.png"
+    },
+    "resolution": 1024,
+    "reference": "overall"
+  },
+  "BinBlue": {
+    "LOD0": {
+      "triangles": 2934,
+      "referenceHeight_m": 1.1375,
+      "dimensionsXYZ_m": [
+        0.8459,
+        1.1375,
+        0.8347
+      ]
+    },
+    "LOD1": {
+      "triangles": 658,
+      "referenceHeight_m": 1.1375,
+      "dimensionsXYZ_m": [
+        0.8459,
+        1.1375,
+        0.8058
+      ]
+    },
+    "fbx": "BinBlue/BinBlue.fbx",
+    "material": "BinBlue",
+    "textures": {
+      "Base": "BinBlue/BinBlue_Base.png",
+      "Normal": "BinBlue/BinBlue_Normal.png",
+      "Mask": "BinBlue/BinBlue_Mask.png"
+    },
+    "resolution": 1024,
+    "reference": "overall"
+  },
+  "BikeRack": {
+    "LOD0": {
+      "triangles": 12152,
+      "referenceHeight_m": 0.8595,
+      "dimensionsXYZ_m": [
+        1.919,
+        1.0149,
+        1.8743
+      ]
+    },
+    "LOD1": {
+      "triangles": 2680,
+      "referenceHeight_m": 0.8599,
+      "dimensionsXYZ_m": [
+        1.9217,
+        1.0112,
+        1.8693
+      ]
+    },
+    "fbx": "BikeRack/BikeRack.fbx",
+    "material": "BikeRack",
+    "textures": {
+      "Base": "BikeRack/BikeRack_Base.png",
+      "Normal": "BikeRack/BikeRack_Normal.png",
+      "Mask": "BikeRack/BikeRack_Mask.png"
+    },
+    "resolution": 2048,
+    "reference": "hoop"
+  },
+  "Bollard": {
+    "LOD0": {
+      "triangles": 2676,
+      "referenceHeight_m": 0.95,
+      "dimensionsXYZ_m": [
+        0.292,
+        0.95,
+        0.292
+      ]
+    },
+    "LOD1": {
+      "triangles": 500,
+      "referenceHeight_m": 0.95,
+      "dimensionsXYZ_m": [
+        0.292,
+        0.95,
+        0.2847
+      ]
+    },
+    "fbx": "Bollard/Bollard.fbx",
+    "material": "Bollard",
+    "textures": {
+      "Base": "Bollard/Bollard_Base.png",
+      "Normal": "Bollard/Bollard_Normal.png",
+      "Mask": "Bollard/Bollard_Mask.png"
+    },
+    "resolution": 1024,
+    "reference": "overall"
+  },
+  "NewsRed": {
+    "LOD0": {
+      "triangles": 2280,
+      "referenceHeight_m": 1.2,
+      "dimensionsXYZ_m": [
+        0.5957,
+        1.2,
+        0.5902
+      ]
+    },
+    "LOD1": {
+      "triangles": 410,
+      "referenceHeight_m": 1.2,
+      "dimensionsXYZ_m": [
+        0.5957,
+        1.2,
+        0.5902
+      ]
+    },
+    "fbx": "NewsRed/NewsRed.fbx",
+    "material": "NewsRed",
+    "textures": {
+      "Base": "NewsRed/NewsRed_Base.png",
+      "Normal": "NewsRed/NewsRed_Normal.png",
+      "Mask": "NewsRed/NewsRed_Mask.png"
+    },
+    "resolution": 1024,
+    "reference": "overall"
+  },
+  "NewsYellow": {
+    "LOD0": {
+      "triangles": 2280,
+      "referenceHeight_m": 1.2,
+      "dimensionsXYZ_m": [
+        0.5957,
+        1.2,
+        0.5902
+      ]
+    },
+    "LOD1": {
+      "triangles": 410,
+      "referenceHeight_m": 1.2,
+      "dimensionsXYZ_m": [
+        0.5957,
+        1.2,
+        0.5902
+      ]
+    },
+    "fbx": "NewsYellow/NewsYellow.fbx",
+    "material": "NewsYellow",
+    "textures": {
+      "Base": "NewsYellow/NewsYellow_Base.png",
+      "Normal": "NewsYellow/NewsYellow_Normal.png",
+      "Mask": "NewsYellow/NewsYellow_Mask.png"
+    },
+    "resolution": 1024,
+    "reference": "overall"
+  },
+  "AFrame": {
+    "LOD0": {
+      "triangles": 2052,
+      "referenceHeight_m": 0.9994,
+      "dimensionsXYZ_m": [
+        0.615,
+        0.9994,
+        0.6049
+      ]
+    },
+    "LOD1": {
+      "triangles": 380,
+      "referenceHeight_m": 1.0002,
+      "dimensionsXYZ_m": [
+        0.615,
+        1.0002,
+        0.6065
+      ]
+    },
+    "fbx": "AFrame/AFrame.fbx",
+    "material": "AFrame",
+    "textures": {
+      "Base": "AFrame/AFrame_Base.png",
+      "Normal": "AFrame/AFrame_Normal.png",
+      "Mask": "AFrame/AFrame_Mask.png"
+    },
+    "resolution": 1024,
+    "reference": "overall"
+  }
+}
