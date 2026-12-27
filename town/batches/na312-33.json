@@ -1,0 +1,639 @@
+[
+  {
+    "id": "na312-235",
+    "index": 14567,
+    "anchor": [
+      -7220.5,
+      -7862.2
+    ],
+    "status": "modeled",
+    "reason": "Silver gable on the south margin of the field. Fit 0.654 slope with ridge running slightly north of east. State centre shifted about 2.6 m along the ridge. Crop drying use inferred from form. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-235",
+      "town": "whately",
+      "origin": [
+        -7223.0,
+        -7861.23
+      ],
+      "ring": [
+        [
+          -21.75,
+          -7.35
+        ],
+        [
+          22.76,
+          -3.02
+        ],
+        [
+          21.75,
+          7.35
+        ],
+        [
+          -22.76,
+          3.02
+        ]
+      ],
+      "holes": [],
+      "area": 465.9,
+      "height": 8.76,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7220.5,
+          -7862.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27109309_912835%27&f=geojson",
+      "https://www.openstreetmap.org/way/214086306",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.1
+  },
+  {
+    "id": "na312-236",
+    "index": 14552,
+    "anchor": [
+      -7126.0,
+      -7970.5
+    ],
+    "status": "modeled",
+    "reason": "Long silver gable beside a farm track. Lidar resolves one straight 0.655 pitch roof. The historic bowed sides and apparent map kink are unsupported by the 2024 ridge and 2025 aerial. Used straight measured eaves. Crop use inferred. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-236",
+      "town": "whately",
+      "origin": [
+        -7127.6,
+        -7969.83
+      ],
+      "ring": [
+        [
+          -8.01,
+          21.55
+        ],
+        [
+          -2.51,
+          -22.86
+        ],
+        [
+          8.01,
+          -21.55
+        ],
+        [
+          2.51,
+          22.86
+        ]
+      ],
+      "holes": [],
+      "area": 474.4,
+      "height": 8.73,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7126.0,
+          -7970.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27109404_912942%27&f=geojson",
+      "https://www.openstreetmap.org/way/214086290",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.1
+  },
+  {
+    "id": "na312-250",
+    "index": 25964,
+    "anchor": [
+      -7473.5,
+      -7956.5
+    ],
+    "status": "modeled",
+    "reason": "Crossing gables rise to 9.32 and 8.9 m. A smaller front gable steps down ahead of the central roof. The [public hospital tour](https://animaleyecareofne.com/hospital-tour/) confirms the yellow clapboard, white fascia and brown roof in front, side, approach and aerial photographs. Rear elevation inferred.",
+    "record": {
+      "id": "na312-250",
+      "town": "whately",
+      "origin": [
+        -7471.62,
+        -7956.99
+      ],
+      "ring": [
+        [
+          -10.2,
+          9.06
+        ],
+        [
+          -8.48,
+          8.31
+        ],
+        [
+          -15.38,
+          -7.55
+        ],
+        [
+          -12.0,
+          -9.02
+        ],
+        [
+          -12.84,
+          -10.95
+        ],
+        [
+          -12.31,
+          -11.18
+        ],
+        [
+          -13.28,
+          -13.42
+        ],
+        [
+          -10.54,
+          -14.62
+        ],
+        [
+          -9.55,
+          -12.32
+        ],
+        [
+          -3.72,
+          -14.85
+        ],
+        [
+          0.48,
+          -5.18
+        ],
+        [
+          1.02,
+          -5.41
+        ],
+        [
+          1.78,
+          -3.65
+        ],
+        [
+          11.17,
+          -7.73
+        ],
+        [
+          15.38,
+          1.94
+        ],
+        [
+          6.11,
+          5.97
+        ],
+        [
+          7.17,
+          8.4
+        ],
+        [
+          -7.68,
+          14.85
+        ],
+        [
+          -9.7,
+          10.2
+        ]
+      ],
+      "holes": [],
+      "area": 478.0,
+      "height": 9.32,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 6,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7473.5,
+          -7956.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27109056_912935%27&f=geojson",
+      "https://www.openstreetmap.org/way/731779110",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://animaleyecareofne.com/hospital-tour/"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.15
+  },
+  {
+    "id": "na312-253",
+    "index": 14629,
+    "anchor": [
+      -7551.7,
+      -7961.9
+    ],
+    "status": "modeled",
+    "reason": "Pale roof falls east at 0.021 m per metre. Three plant groups and a narrow return up to 9.87 m are visible in lidar. The stack explains the landmark height advisory. South projection follows the loading edge. Excluded a trailer-sized patch that extends beyond it. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-253",
+      "town": "whately",
+      "origin": [
+        -7551.59,
+        -7959.72
+      ],
+      "ring": [
+        [
+          13.45,
+          -27.93
+        ],
+        [
+          5.15,
+          30.86
+        ],
+        [
+          -13.45,
+          28.24
+        ],
+        [
+          -5.15,
+          -30.56
+        ],
+        [
+          -2.05,
+          -30.12
+        ],
+        [
+          -1.94,
+          -30.86
+        ],
+        [
+          5.09,
+          -29.87
+        ],
+        [
+          4.98,
+          -29.13
+        ]
+      ],
+      "holes": [],
+      "area": 1120.7,
+      "height": 6.84,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7551.7,
+          -7961.9
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27108981_912938%27&f=geojson",
+      "https://www.openstreetmap.org/way/214086375",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": -0.01
+  },
+  {
+    "id": "na312-257",
+    "index": 14659,
+    "anchor": [
+      -7632.9,
+      -7942.6
+    ],
+    "status": "modeled",
+    "reason": "Green roof, five light ridge vents, stepped south-west wing and light entrance walk in aerials. The long pale strip in front has ground returns, so the approach is open. A shorter shelter at the opposite end registers around 3.4 m. Main pitch 0.254, lower wing about 0.17. Civic use from OSM. The [town site](https://www.whately.org/) did not yield a matching elevation. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-257",
+      "town": "whately",
+      "origin": [
+        -7632.76,
+        -7943.31
+      ],
+      "ring": [
+        [
+          -30.5,
+          5.19
+        ],
+        [
+          2.87,
+          -20.81
+        ],
+        [
+          7.02,
+          -15.48
+        ],
+        [
+          17.86,
+          -23.94
+        ],
+        [
+          30.5,
+          -7.73
+        ],
+        [
+          -10.13,
+          23.94
+        ],
+        [
+          -22.43,
+          8.16
+        ],
+        [
+          -26.01,
+          10.95
+        ]
+      ],
+      "holes": [],
+      "area": 1346.9,
+      "height": 8.84,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7632.9,
+          -7942.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27108901_912921%27&f=geojson",
+      "https://www.openstreetmap.org/way/214086417",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.02
+  },
+  {
+    "id": "na312-263",
+    "index": 14663,
+    "anchor": [
+      -7619.1,
+      -8032.2
+    ],
+    "status": "modeled",
+    "reason": "A continuous grey plane descends north at 0.141 m per metre. Only 36% of cells have class 6 returns. Class 1 continues the measured plane across the low edge. The full scan comparison includes both. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-263",
+      "town": "whately",
+      "origin": [
+        -7620.01,
+        -8031.59
+      ],
+      "ring": [
+        [
+          -15.19,
+          -5.07
+        ],
+        [
+          15.96,
+          -1.25
+        ],
+        [
+          15.19,
+          5.07
+        ],
+        [
+          -15.96,
+          1.25
+        ]
+      ],
+      "holes": [],
+      "area": 199.8,
+      "height": 2.79,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7619.1,
+          -8032.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27108913_913011%27&f=geojson",
+      "https://www.openstreetmap.org/way/214086423",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.0
+  },
+  {
+    "id": "na312-264",
+    "index": 14642,
+    "anchor": [
+      -7598.7,
+      -8060.9
+    ],
+    "status": "modeled",
+    "reason": "Dark uninterrupted ridge, 0.634 pitch, clear south apron. The scan puts the west end about 2.4 m farther west along the axis than the historical outline. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-264",
+      "town": "whately",
+      "origin": [
+        -7601.14,
+        -8060.54
+      ],
+      "ring": [
+        [
+          -28.9,
+          -8.58
+        ],
+        [
+          30.09,
+          -1.81
+        ],
+        [
+          28.9,
+          8.58
+        ],
+        [
+          -30.09,
+          1.81
+        ]
+      ],
+      "holes": [],
+      "area": 621.0,
+      "height": 8.8,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7598.7,
+          -8060.9
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27108934_913039%27&f=geojson",
+      "https://www.openstreetmap.org/way/214086396",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.07
+  },
+  {
+    "id": "na312-268",
+    "index": 14646,
+    "anchor": [
+      -7595.5,
+      -8088.0
+    ],
+    "status": "modeled",
+    "reason": "Narrow grey gable behind the tall barn. Roof pitch 0.408. Registered about 1.5 m west along its axis to match both scan ends. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-268",
+      "town": "whately",
+      "origin": [
+        -7597.05,
+        -8087.43
+      ],
+      "ring": [
+        [
+          -18.32,
+          -5.38
+        ],
+        [
+          19.06,
+          -1.09
+        ],
+        [
+          18.32,
+          5.38
+        ],
+        [
+          -19.06,
+          1.09
+        ]
+      ],
+      "holes": [],
+      "area": 245.0,
+      "height": 5.06,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7595.5,
+          -8088.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27108937_913066%27&f=geojson",
+      "https://www.openstreetmap.org/way/214086400",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.05
+  }
+]
