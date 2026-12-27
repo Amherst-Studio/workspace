@@ -25,7 +25,7 @@ def build(b, lod, m, pieces):
         hall.extrude(section, -length-.18, length+.18, "roof_seam", metal)
         if not lod:
             for k in range(-int(length), int(length)+1):
-                hall.extrude([(edge,height+.03),(crown,peak+.03),(crown,peak-.01),(edge,height-.01)],
+                hall.extrude([(edge*.997,height+.042),(crown+.01*(edge-crown),peak-.005),(crown+.01*(edge-crown),peak-.085),(edge*.997,height-.055)],
                              k-.016, k+.016, "metal", "#858782")
     hall.box(-length-.2,length+.2,crown-.11,crown+.11,peak-.09,peak+.045,"metal","#777975")
     for x in [-13, -7]:
@@ -73,4 +73,30 @@ def build(b, lod, m, pieces):
                 z=peak-2.25+j*.14
                 end.box(-.59,.59,-.14,-.06,z,z+.07,"wood",trim)
         hall.add(end,(sign*length,0,0),sign*pi/2)
-    m.add(hall,yaw=0.11886)
+
+    # Set all four wall corners on the survey. The lidar ridge is slightly
+    # oblique to the field boundary, so interpolate the two slopes separately.
+    nw, sw, se, ne = b["ring"]
+
+    def along(a, b, t):
+        return tuple(u+(v-u)*t for u,v in zip(a,b))
+
+    def survey(x, y, z):
+        t = (x+length)/(2*length)
+        low = along(sw,se,t)
+        high = along(nw,ne,t)
+        mid = (width+crown+(0.008)*x)/(2*width)
+        ridge = along(low, high, mid)
+        if y < crown:
+            q = along(low,ridge,(y+width)/(crown+width))
+        else:
+            q = along(ridge,high,(y-crown)/(width-crown))
+        # Keep each sheet planar across the skew eaves. Ribs follow the
+        # measured ridge rather than interpolating across a twisted quad.
+        if z >= min(south, north) - .45:
+            across = (q[1]-ridge[1])*.99294 - (q[0]-ridge[0])*.11858
+            z += pitch*(abs(y-crown)-abs(across))
+        return (*q,z)
+
+    hall.v = [survey(*point) for point in hall.v]
+    m.add(hall)
