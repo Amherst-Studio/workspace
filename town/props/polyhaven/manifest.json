@@ -1,0 +1,365 @@
+[
+  {
+    "name": "Hydrant",
+    "id": "fire_hydrant",
+    "url": "https://polyhaven.com/a/fire_hydrant",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.257635,
+      "y": 0.75,
+      "z": 0.298087
+    },
+    "triangles": [
+      6000,
+      1200,
+      298
+    ],
+    "texture_size": 2048
+  },
+  {
+    "name": "LitterBin",
+    "id": "metal_trash_can",
+    "url": "https://polyhaven.com/a/metal_trash_can",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.81565,
+      "y": 0.95,
+      "z": 0.583203
+    },
+    "triangles": [
+      6000,
+      1199,
+      290
+    ],
+    "texture_size": 2048
+  },
+  {
+    "name": "Bench",
+    "id": "painted_wooden_bench",
+    "url": "https://polyhaven.com/a/painted_wooden_bench",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 1.5,
+      "y": 0.889291,
+      "z": 0.496543
+    },
+    "triangles": [
+      630,
+      630,
+      250
+    ],
+    "texture_size": 2048
+  },
+  {
+    "name": "CafeSet",
+    "id": "outdoor_table_chair_set_01",
+    "url": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 1.750624,
+      "y": 0.875232,
+      "z": 0.756048
+    },
+    "triangles": [
+      5999,
+      1200,
+      290
+    ],
+    "texture_size": 2048
+  },
+  {
+    "name": "PlanterBox01",
+    "id": "planter_box_01",
+    "url": "https://polyhaven.com/a/planter_box_01",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.912611,
+      "y": 0.840606,
+      "z": 0.559596
+    },
+    "triangles": [
+      6000,
+      1200,
+      284
+    ],
+    "texture_size": 1024,
+    "plant_id": "potted_plant_02",
+    "plant_url": "https://polyhaven.com/a/potted_plant_02"
+  },
+  {
+    "name": "PlanterBox02",
+    "id": "planter_box_02",
+    "url": "https://polyhaven.com/a/planter_box_02",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 1.251576,
+      "y": 0.874324,
+      "z": 0.585484
+    },
+    "triangles": [
+      6000,
+      1200,
+      290
+    ],
+    "texture_size": 1024,
+    "plant_id": "potted_plant_02",
+    "plant_url": "https://polyhaven.com/a/potted_plant_02"
+  },
+  {
+    "name": "PlanterPotClay",
+    "id": "planter_pot_clay",
+    "url": "https://polyhaven.com/a/planter_pot_clay",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.265997,
+      "y": 0.375313,
+      "z": 0.268471
+    },
+    "triangles": [
+      6000,
+      1200,
+      250
+    ],
+    "texture_size": 1024,
+    "plant_id": "potted_plant_04",
+    "plant_url": "https://polyhaven.com/a/potted_plant_04"
+  },
+  {
+    "name": "Cabinet01",
+    "id": "utility_box_01",
+    "url": "https://polyhaven.com/a/utility_box_01",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.52,
+      "y": 1.120333,
+      "z": 0.432
+    },
+    "triangles": [
+      4404,
+      1199,
+      250
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "Cabinet02",
+    "id": "utility_box_02",
+    "url": "https://polyhaven.com/a/utility_box_02",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.92,
+      "y": 1.120333,
+      "z": 0.432
+    },
+    "triangles": [
+      6000,
+      1199,
+      250
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "PowerBox01",
+    "id": "power_box_01",
+    "url": "https://polyhaven.com/a/power_box_01",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.461324,
+      "y": 0.503143,
+      "z": 0.398985
+    },
+    "triangles": [
+      6000,
+      1196,
+      249
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "PlasticCrate",
+    "id": "plastic_crate_01",
+    "url": "https://polyhaven.com/a/plastic_crate_01",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.408004,
+      "y": 0.264169,
+      "z": 0.298001
+    },
+    "triangles": [
+      6000,
+      1200,
+      250
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "WoodenCrate",
+    "id": "wooden_crate_01",
+    "url": "https://polyhaven.com/a/wooden_crate_01",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.825273,
+      "y": 0.349618,
+      "z": 0.408954
+    },
+    "triangles": [
+      6000,
+      1200,
+      250
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "LawnChair",
+    "id": "plastic_monobloc_chair_01",
+    "url": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.641861,
+      "y": 0.879841,
+      "z": 0.627592
+    },
+    "triangles": [
+      3356,
+      1200,
+      292
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "PicnicTable",
+    "id": "wooden_picnic_table",
+    "url": "https://polyhaven.com/a/wooden_picnic_table",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 3.02233,
+      "y": 0.745987,
+      "z": 2.240976
+    },
+    "triangles": [
+      5999,
+      1199,
+      250
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "TrashBag",
+    "id": "trashbag",
+    "url": "https://polyhaven.com/a/trashbag",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.52807,
+      "y": 0.574999,
+      "z": 0.462893
+    },
+    "triangles": [
+      4482,
+      1200,
+      250
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "Manhole",
+    "id": "water_manhole_cover",
+    "url": "https://polyhaven.com/a/water_manhole_cover",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.69076,
+      "y": 0.067618,
+      "z": 0.69076
+    },
+    "triangles": [
+      5999,
+      1199,
+      288
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "Barrier",
+    "id": "concrete_road_barrier",
+    "url": "https://polyhaven.com/a/concrete_road_barrier",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 1.545357,
+      "y": 0.831049,
+      "z": 0.638741
+    },
+    "triangles": [
+      6000,
+      1200,
+      250
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "Shrub01",
+    "id": "shrub_01",
+    "url": "https://polyhaven.com/a/shrub_01",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.231161,
+      "y": 0.372064,
+      "z": 0.20609
+    },
+    "triangles": [
+      8780,
+      1200,
+      250
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "Shrub02",
+    "id": "shrub_02",
+    "url": "https://polyhaven.com/a/shrub_02",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 1.641007,
+      "y": 1.688977,
+      "z": 1.312005
+    },
+    "triangles": [
+      7590,
+      1200,
+      250
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "Shrub03",
+    "id": "shrub_03",
+    "url": "https://polyhaven.com/a/shrub_03",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.200624,
+      "y": 0.402784,
+      "z": 0.151203
+    },
+    "triangles": [
+      2385,
+      1200,
+      250
+    ],
+    "texture_size": 1024
+  },
+  {
+    "name": "Shrub04",
+    "id": "shrub_04",
+    "url": "https://polyhaven.com/a/shrub_04",
+    "licence": "CC0-1.0",
+    "size_m": {
+      "x": 0.130075,
+      "y": 0.162341,
+      "z": 0.111611
+    },
+    "triangles": [
+      6589,
+      1200,
+      285
+    ],
+    "texture_size": 1024
+  }
+]
