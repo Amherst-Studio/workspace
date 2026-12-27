@@ -15,7 +15,8 @@
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM700699.laz",
       "https://livingatlas.arcgis.com/wayback/#active=16453",
-      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery"
     ],
     "scanYear": 2024,
     "match": 0.74,
@@ -117,13 +118,243 @@
       ],
       "protected": null
     },
-    "roof": null,
+    "roof": {
+      "ground": 61.73,
+      "eave": 2.72,
+      "ridge": 6.28,
+      "pitch": 31.5,
+      "axis": [
+        0.9537,
+        0.3007
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.9537,
+            0.3007
+          ],
+          "eave": 2.72,
+          "ridge": 6.28,
+          "pitch": 31.5,
+          "ring": [
+            [
+              -7.14,
+              -7.59
+            ],
+            [
+              -9.93,
+              1.25
+            ],
+            [
+              -9.21,
+              1.48
+            ],
+            [
+              -9.72,
+              3.1
+            ],
+            [
+              -5.07,
+              4.57
+            ],
+            [
+              -0.41,
+              6.04
+            ],
+            [
+              -0.41,
+              6.04
+            ],
+            [
+              -0.3,
+              6.07
+            ],
+            [
+              3.0,
+              -4.39
+            ]
+          ],
+          "area": 115.3,
+          "err": 0.065,
+          "points": 886
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            0.9537,
+            0.3007
+          ],
+          "eave": 2.8,
+          "ridge": 5.83,
+          "pitch": 31.6,
+          "ring": [
+            [
+              -13.9,
+              -9.72
+            ],
+            [
+              -16.69,
+              -0.88
+            ],
+            [
+              -12.95,
+              0.3
+            ],
+            [
+              -9.93,
+              1.25
+            ],
+            [
+              -7.14,
+              -7.59
+            ]
+          ],
+          "area": 65.7,
+          "err": 0.081,
+          "points": 527
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            0.9537,
+            0.3007
+          ],
+          "eave": 2.43,
+          "ridge": 5.08,
+          "pitch": 31.6,
+          "ring": [
+            [
+              1.73,
+              -0.0
+            ],
+            [
+              1.73,
+              -0.0
+            ],
+            [
+              1.63,
+              -0.04
+            ],
+            [
+              -0.68,
+              7.28
+            ],
+            [
+              6.77,
+              9.63
+            ],
+            [
+              9.08,
+              2.31
+            ],
+            [
+              5.33,
+              1.13
+            ]
+          ],
+          "area": 60.0,
+          "err": 0.027,
+          "points": 416
+        },
+        {
+          "kind": "saltbox",
+          "axis": [
+            0.9537,
+            0.3007
+          ],
+          "eave": 2.63,
+          "ridge": 4.85,
+          "pitch": 32.7,
+          "ring": [
+            [
+              14.42,
+              9.72
+            ],
+            [
+              16.06,
+              4.52
+            ],
+            [
+              8.85,
+              2.24
+            ],
+            [
+              7.2,
+              7.44
+            ],
+            [
+              10.98,
+              8.63
+            ]
+          ],
+          "area": 41.3,
+          "err": 0.03,
+          "points": 287,
+          "frac": 0.32,
+          "back": [
+            -0.3007,
+            0.9537
+          ]
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.9537,
+            0.3007
+          ],
+          "eave": 2.46,
+          "ridge": 3.77,
+          "pitch": 32.1,
+          "ring": [
+            [
+              16.69,
+              2.53
+            ],
+            [
+              13.13,
+              1.4
+            ],
+            [
+              9.71,
+              0.32
+            ],
+            [
+              9.08,
+              2.31
+            ],
+            [
+              16.06,
+              4.52
+            ]
+          ],
+          "area": 15.3,
+          "err": 0.016,
+          "points": 92,
+          "high": [
+            -0.3007,
+            0.9537
+          ]
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 2823,
+      "median_error": 0.051,
+      "confidence": 0.94,
+      "shift": [
+        -0.8,
+        -0.4
+      ]
+    },
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM700699.laz",
       "https://livingatlas.arcgis.com/wayback/#active=16453",
-      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery"
     ],
     "scanYear": 2024,
     "match": 0.97,
@@ -185,13 +416,66 @@
       ],
       "protected": null
     },
-    "roof": null,
+    "roof": {
+      "ground": 58.52,
+      "eave": 4.84,
+      "ridge": 8.36,
+      "pitch": 33.5,
+      "axis": [
+        0.8379,
+        0.5458
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.8379,
+            0.5458
+          ],
+          "eave": 4.84,
+          "ridge": 8.36,
+          "pitch": 33.5,
+          "ring": [
+            [
+              -14.0,
+              -15.46
+            ],
+            [
+              -19.81,
+              -6.56
+            ],
+            [
+              14.0,
+              15.46
+            ],
+            [
+              19.81,
+              6.56
+            ]
+          ],
+          "area": 428.7,
+          "err": 0.104,
+          "points": 4882
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 6101,
+      "median_error": 0.104,
+      "confidence": 0.92,
+      "shift": [
+        -0.8,
+        -1.2
+      ]
+    },
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
       "https://livingatlas.arcgis.com/wayback/#active=16453",
-      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery"
     ],
     "scanYear": 2024,
     "match": 1.0,
@@ -259,7 +543,8 @@
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
       "https://livingatlas.arcgis.com/wayback/#active=16453",
-      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery"
     ],
     "scanYear": 2024,
     "match": 1.0,
@@ -337,13 +622,125 @@
       ],
       "protected": null
     },
-    "roof": null,
+    "roof": {
+      "ground": 65.48,
+      "eave": 3.74,
+      "ridge": 6.69,
+      "pitch": 26.3,
+      "axis": [
+        0.8222,
+        0.5692
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.8222,
+            0.5692
+          ],
+          "eave": 3.74,
+          "ridge": 6.69,
+          "pitch": 26.3,
+          "ring": [
+            [
+              3.74,
+              1.32
+            ],
+            [
+              4.55,
+              1.89
+            ],
+            [
+              11.29,
+              -7.84
+            ],
+            [
+              -1.02,
+              -16.35
+            ],
+            [
+              -7.82,
+              -6.53
+            ],
+            [
+              3.66,
+              1.43
+            ]
+          ],
+          "area": 178.8,
+          "err": 0.025,
+          "points": 1901
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            -0.5692,
+            0.8222
+          ],
+          "eave": 2.73,
+          "ridge": 3.92,
+          "pitch": 12.0,
+          "ring": [
+            [
+              -3.2,
+              11.34
+            ],
+            [
+              3.66,
+              1.43
+            ],
+            [
+              -0.95,
+              -1.77
+            ],
+            [
+              -1.02,
+              -1.67
+            ],
+            [
+              -1.02,
+              -1.66
+            ],
+            [
+              -6.16,
+              5.75
+            ],
+            [
+              -11.29,
+              13.16
+            ],
+            [
+              -6.67,
+              16.35
+            ]
+          ],
+          "area": 101.9,
+          "err": 0.036,
+          "points": 57,
+          "high": [
+            0.8222,
+            0.5692
+          ]
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 2497,
+      "median_error": 0.026,
+      "confidence": 0.92,
+      "shift": [
+        -0.4,
+        -0.4
+      ]
+    },
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
       "https://livingatlas.arcgis.com/wayback/#active=16453",
-      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery"
     ],
     "scanYear": 2024,
     "match": 0.97,
@@ -365,7 +762,8 @@
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
       "https://livingatlas.arcgis.com/wayback/#active=16453",
-      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery"
     ],
     "scanYear": 2024,
     "match": null,
@@ -387,7 +785,8 @@
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
       "https://livingatlas.arcgis.com/wayback/#active=16453",
-      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery"
     ],
     "scanYear": 2024,
     "match": null,
@@ -449,13 +848,66 @@
       ],
       "protected": null
     },
-    "roof": null,
+    "roof": {
+      "ground": 61.9,
+      "eave": 4.39,
+      "ridge": 7.31,
+      "pitch": 32.1,
+      "axis": [
+        -0.4229,
+        0.9062
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            -0.4229,
+            0.9062
+          ],
+          "eave": 4.39,
+          "ridge": 7.31,
+          "pitch": 32.1,
+          "ring": [
+            [
+              7.1,
+              -26.19
+            ],
+            [
+              -15.51,
+              22.27
+            ],
+            [
+              -7.1,
+              26.19
+            ],
+            [
+              15.51,
+              -22.27
+            ]
+          ],
+          "area": 496.2,
+          "err": 0.091,
+          "points": 5278
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 6558,
+      "median_error": 0.091,
+      "confidence": 0.92,
+      "shift": [
+        0,
+        -0.8
+      ]
+    },
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
       "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
       "https://livingatlas.arcgis.com/wayback/#active=16453",
-      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery"
     ],
     "scanYear": 2024,
     "match": 0.89,
