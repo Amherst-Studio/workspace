@@ -544,7 +544,7 @@
       -5790.8
     ],
     "status": "modeled",
-    "reason": "Scan confirms MassGIS 110746_910746. Wall details inferred.",
+    "reason": "Scan confirms MassGIS 110746_910746. Building height includes cupola. Main ridge is 7.30 m. Wall details inferred.",
     "record": {
       "id": "na312-112",
       "town": "sunderland",
@@ -572,7 +572,7 @@
       ],
       "holes": [],
       "area": 721.7,
-      "height": 7.3,
+      "height": 10.38,
       "stories": null,
       "style": null,
       "year": null,
