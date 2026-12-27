@@ -156,5 +156,72 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.04
+  },
+  {
+    "id": "na312-287",
+    "index": 14792,
+    "anchor": [
+      -8248.5,
+      -7808.8
+    ],
+    "status": "modeled",
+    "reason": "108282_912795. Long field barn. Crest near 8.28 m at the ends with a roughly 0.44 m dip in the central span.",
+    "record": {
+      "id": "na312-287",
+      "origin": [
+        -8249.642,
+        -7808.268
+      ],
+      "town": "whately",
+      "ring": [
+        [
+          -28.35,
+          1.75
+        ],
+        [
+          -27.25,
+          -8.25
+        ],
+        [
+          28.35,
+          -1.75
+        ],
+        [
+          27.15,
+          8.25
+        ]
+      ],
+      "holes": [],
+      "area": 562.97,
+      "height": 8.28,
+      "kind": "large",
+      "front": 1,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8248.5,
+          -7808.8
+        ]
+      ]
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=2709891&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.14
   }
 ]
