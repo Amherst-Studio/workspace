@@ -10,8 +10,8 @@ from check_terrain import WEST, NORTH, COLS, ROWS, lattice
 from rural import ROOT, ROWS_CIR, dirt_ids, project, protected, tracks
 
 
-def check(root, dem):
-    data = json.loads((root/'rural.json').read_text())
+def check(root, dem, rural=None):
+    data = json.loads((rural or root/'rural.json').read_text())
     world = json.loads((ROOT/'src/map.json').read_text())
     roads = json.loads((root/'routes.bin').read_text())['roads']
     survey = json.loads((ROOT/'src/road-survey.json').read_text())
@@ -61,5 +61,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root',type=Path)
     parser.add_argument('dem',type=Path)
+    parser.add_argument('--rural',type=Path)
     opts = parser.parse_args()
-    check(opts.root, np.load(opts.dem))
+    check(opts.root, np.load(opts.dem), opts.rural)

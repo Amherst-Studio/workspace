@@ -87,6 +87,7 @@ def tile_max(a):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('root', type=Path, help='Assets/StreamingAssets/Amherst')
+    p.add_argument('--rural', type=Path, help='use a separate rural.json without changing the release pin')
     p.add_argument('--csv', type=Path, required=True)
     p.add_argument('--dem', type=Path, help='aligned MassGIS 6 m .npy in metres')
     p.add_argument('--download-dem', type=Path, metavar='CACHE',
@@ -99,7 +100,7 @@ def main():
     base, grade = lattice(args.root)
     before = base + grade.astype(np.float32)*.001
     after = before.copy()
-    data = json.loads((args.root/'rural.json').read_text())
+    data = json.loads((args.rural or args.root/'rural.json').read_text())
     for x,y,mm in data['adjustments']:
         after[(y-NORTH)//3, (x-WEST)//3] += mm*.001
     old, new = steps(before), steps(after)

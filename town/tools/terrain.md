@@ -4,15 +4,16 @@ The Unity player reads `Assets/StreamingAssets/Amherst/rural.json` alongside the
 
 ## Reproduce the terrain check
 
-Use the matching restored Unity project, Python 3.11 or newer, NumPy, Shapely 2.1 or newer and Rasterio. Run from the workspace root. Keep the cache outside the repository.
+Use the matching restored Unity project, Python 3.11 or newer, NumPy, Shapely 2.1 or newer and Rasterio. Run from the workspace root. Keep the cache outside the repository. These commands read the exact [terrain input](https://github.com/Amherst-Studio/game/commit/950c6fb01428ee9adfe644e1037ecaed3dcb159d) into scratch space so the check works with a Sprint 29 checkout as well. Fetch game main first if a shallow checkout lacks that commit.
 
 ```sh
 stream=Unity/Assets/StreamingAssets/Amherst
 work=$(mktemp -d)
-python3 town/tools/check_terrain.py "$stream" --download-dem "$work/cache" --dem "$work/dem.npy" --csv "$work/tiles.csv"
+git -C Unity show 950c6fb01428ee9adfe644e1037ecaed3dcb159d:Assets/StreamingAssets/Amherst/rural.json > "$work/expected.json"
+python3 town/tools/check_terrain.py "$stream" --rural "$work/expected.json" --download-dem "$work/cache" --dem "$work/dem.npy" --csv "$work/tiles.csv"
 python3 town/tools/rural.py "$stream" "$work/dem.npy" "$work/rural.json"
-cmp "$work/rural.json" "$stream/rural.json"
-python3 town/tools/test_terrain.py "$stream" "$work/dem.npy"
+cmp "$work/rural.json" "$work/expected.json"
+python3 town/tools/test_terrain.py "$stream" "$work/dem.npy" --rural "$work/expected.json"
 ```
 
 The first command caches 24 GeoTIFFs and checks dimensions, orientation, bounds, coordinate system and sample validity. Reuse the cache for comparisons. A new edition of a public service or a different geometry library can change a bake. Inspect any differences before updating the game. A route reorder, road-width edit or change to footprints or grading calls for a fresh bake.
