@@ -184,7 +184,7 @@ def build(b, lod, m, pieces):
         for j in range(4 if tall else 2):
             z=5.28+j*3.95
             rows.append((z,z+2.35,bays(L,14 if tall else 6,1.37)))
-        
+
         facade(p,r,20.81 if tall else 14.32,rows,BODY if tall else '#89432f',panel=club if tall else lower,cap=TRIM)
 
     for j,(p,r) in enumerate(zip(ring,ring[1:]+ring[:1])):
