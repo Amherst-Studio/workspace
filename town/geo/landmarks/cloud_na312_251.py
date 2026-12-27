@@ -21,7 +21,7 @@ def build(b,lod,m,pieces):
     # Access from the gap between the two field roofs.
     w,L,yaw=frame(east,north)
     boards(w,lod,0,3.05,'#814d3b',5,())
-    gate(w,lod,5.15,4.2,.16,4.22,'#693e30')
+    gate(w,lod,5.15,4.2,.04,4.22,'#693e30')
     boards(w,lod,7.25,L,'#714333',6,())
     if not lod:
         w.box(4.31,6.12,-.05,.02,5.55,6.51,'wood','#342d25')
@@ -41,7 +41,7 @@ def build(b,lod,m,pieces):
 
     w,L,yaw=frame(south,east)
     boards(w,lod,0,17.9,'#804b37',32,(1,))
-    gate(w,lod,18.45,1.1,.14,2.24,'#583d32')
+    gate(w,lod,18.45,1.1,.07,2.17,'#583d32')
     boards(w,lod,19,34.4,'#744231',28,(2,))
     boards(w,lod,34.4,L,'#794939',17,())
     if not lod:

@@ -18,7 +18,7 @@ def elevation(m, lod, a, b, top, openings, base, paint, band):
         w.poly([(l,depth,lo),(r,depth,lo),(r,depth,hi),(l,depth,hi)],material,colour)
 
     def panel(l, r):
-        face(l,r,-1.2,base,'concrete','#88867e')
+        face(l,r,-1.9,base,'concrete','#88867e')
         face(l,r,base,top,'metal_panel',paint)
         if not lod and r-l>2:
             w.box(l,r,-.045,.015,base,base+.09,'metal',band,skip='blr')
@@ -33,7 +33,7 @@ def elevation(m, lod, a, b, top, openings, base, paint, band):
         panel(last,l)
         h = z+dict(dock=3.15,roll=4.08,entry=2.1,light=1.46,vent=1.1)[kind]
         assert h<top
-        face(l,r,-1.2,z,'concrete' if z<=base else 'metal_panel',paint if z>base else '#88867e')
+        face(l,r,-1.9,z,'concrete' if z<=base else 'metal_panel',paint if z>base else '#88867e')
         face(l,r,h,top,'metal_panel',paint)
         last = r
         door = kind in ('dock','roll')
@@ -67,7 +67,7 @@ def elevation(m, lod, a, b, top, openings, base, paint, band):
                     w.tube((j,-.078,z+.78),(j,-.078,z+1.28),.022,slot='metal',color='#d0ccc1')
                     for dz in [.78,1.28]:
                         w.tube((j,-.078,z+dz),(j,.15,z+dz),.019,slot='metal',color='#c5c1b5')
-                w.box(l-.38,r+.38,-1.16,-.01,z-.26,z-.08,'concrete','#ada99f')
+                w.box(l-.38,r+.38,-1.16,-.01,z-.48,z-.08,'concrete','#ada99f')
                 w.box(l-.34,l-.14,-.18,.02,h-.36,h+.01,'metal',band)
                 w.box(l-.31,l-.17,-.2,-.16,h-.29,h-.06,'lit_glass','#e3dabb')
     panel(last,length)
@@ -125,12 +125,13 @@ def build(b,lod,m,pieces):
     m.poly([(*u,5.0),(*v,5.0),(*v,7.85),(*u,7.85)],'metal_panel','#aaa99f')
     bays = {
         0:[(4,2,1.22,'light'),(8,2,1.22,'light'),(22,2.6,2.2,'vent')],
-        1:[(3.6,2.4,1,'light'),(7.4,2.4,1,'light'),(12,2,.24,'entry'),
+        1:[(3.6,2.4,1,'light'),(7.4,2.4,1,'light'),(12,2,.12,'entry'),
            (16,2.4,1,'light'),(20,2.4,1,'light')],
-        3:[(5,3.4,.15,'roll'),(10,1.85,.18,'entry'),(21,2.6,4.6,'vent'),(30,3.7,.16,'roll')],
+        3:[(5,3.4,.035,'roll'),(10,1.85,.18,'entry'),(21,2.6,4.6,'vent'),(30,3.7,.025,'roll')],
         4:[(9,2.1,3.3,'vent'),(27,2.1,3.3,'vent')],
-        5:[(6,3.7,.03,'roll'),(13,3.7,.03,'roll'),(25,2,.08,'entry'),(31,2.4,1.4,'light')],
-        7:[(4.3,3.8,.13,'roll'),(12,2,.18,'entry'),(18.5,2.4,1.15,'light')]}
+        # The two bays over the depressed yard remain raised.
+        5:[(6,3.7,.03,'roll'),(13,3.7,.03,'roll'),(25,2,.015,'entry'),(31,2.4,1.4,'light')],
+        7:[(4.3,3.8,.07,'roll'),(12,2,.18,'entry'),(18.5,2.4,1.15,'light')]}
     for i,(a,d) in enumerate(zip(ring,ring[1:]+ring[:1])):
         low = i in (0,1,2,7)
         elevation(m,lod,a,d,4.89 if low else 7.85,bays.get(i,[]),.55,

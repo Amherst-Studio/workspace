@@ -23,11 +23,11 @@ def build(b, lod, m, pieces):
     # The truck lane is cut below the parking apron. Dock floor meets
     # the upper slab while the buffers hang over the lowered approach.
     openings = [
-        [(2.1,3.1,.98,'dock'),(11.8,3.6,1.06,'roll'),
+        [(2.1,3.1,.54,'dock'),(11.8,3.6,.48,'roll'),
          (23.6,2.7,2.15,'light'),(29.1,2.7,2.15,'light'),
-         (34.6,2.7,2.15,'light'),(40.9,2.1,1.02,'entry')],
+         (34.6,2.7,2.15,'light'),(40.9,2.1,.75,'entry')],
         [(5.4,1.8,2.05,'light'),(9,1.8,2.05,'light'),(20.5,2.1,4.15,'vent')],
-        [(9,2.4,4.5,'vent'),(24,2.4,4.5,'vent'),(39,1.9,-.24,'entry')],
+        [(9,2.4,4.5,'vent'),(24,2.4,4.5,'vent'),(39,1.9,-1.08,'entry')],
         [(6.4,2,3.8,'vent'),(18.3,2,3.8,'vent')]]
     for i,(a,d) in enumerate(zip(ring,ring[1:]+ring[:1])):
         elevation(m,lod,a,d,8.46,openings[i],1.27,'#99a4a5','#394c58')
@@ -39,7 +39,7 @@ def build(b, lod, m, pieces):
     if lod:
         return
     east = Mesh()
-    east.box(12.59,13.76,16.55,19.3,-.58,.77,'concrete','#8d8a82',skip='u')
+    east.box(12.59,13.76,16.55,19.3,-.58,.56,'concrete','#8d8a82',skip='u')
     for y in [-16.7,-6,-2.5]:
         east.box(12.56,12.86,y-.5,y+.5,1.76,2.88,'metal','#687579')
         east.box(12.86,12.91,y-.39,y+.39,2.46,2.72,'glass','#2c3d44')

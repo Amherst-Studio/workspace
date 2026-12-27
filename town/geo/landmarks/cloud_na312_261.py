@@ -27,23 +27,23 @@ def build(b,lod,m,pieces):
 
     w,L,yaw=frame(ne,nw)
     boards(w,lod,0,3.46,'#705e4b',6,())
-    gate(w,lod,5.44,3.96,.05,4.13,'#51463b')
+    gate(w,lod,5.44,3.96,-.22,4.13,'#51463b')
     boards(w,lod,7.42,L,'#6a5748',6,())
     m.add(w,(*ne,0),yaw)
 
     w,L,yaw=frame(nw,sw)
     boards(w,lod,0,6.7,'#725e4f',12,())
-    gate(w,lod,7.26,1.12,.31,2.41,'#54514a')
+    gate(w,lod,7.26,1.12,.14,2.24,'#54514a')
     boards(w,lod,7.82,10.4,'#6e5947',4,())
-    gate(w,lod,12.8,4.8,.32,4.2,'#5d4b3b')
+    gate(w,lod,12.8,4.8,.19,4.2,'#5d4b3b')
     boards(w,lod,15.2,30.15,'#675447',26,(1,))
-    gate(w,lod,32.55,4.8,.32,4.2,'#675746')
+    gate(w,lod,32.55,4.8,.10,4.2,'#675746')
     boards(w,lod,34.95,L,'#705e50',17,())
     if not lod:
         for j in [9.93,15.66,29.68,35.43]:
             w.tube((j,-.41,-.19),(j,-.41,1.13),.098,n=8,slot='wood',color='#90826e')
         w.box(6.51,8.04,-.29,.02,2.65,2.76,'metal','#8b908e')
-        w.box(6.54,7.98,-.32,.01,-.1,.22,'concrete','#807b70')
+        w.box(6.54,7.98,-.32,.01,-.28,.06,'concrete','#807b70')
     m.add(w,(*nw,0),yaw)
 
     w,L,yaw=frame(sw,se)

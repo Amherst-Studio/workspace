@@ -51,9 +51,9 @@ def build(b,lod,m,pieces):
     w,L,yaw=frame(ne,nw)
     boards(w,lod,0,11.8,'#786959',21,(1,))
     boards(w,lod,11.8,32.2,'#837464',36,())
-    gate(w,lod,34.25,4.1,.19,4.16,'#635445')
+    gate(w,lod,34.25,4.1,.07,4.16,'#635445')
     boards(w,lod,36.3,38,'#807264',3,())
-    gate(w,lod,38.51,1.02,.19,2.29,'#54524a')
+    gate(w,lod,38.51,1.02,.09,2.19,'#54524a')
     boards(w,lod,39.02,L,'#796d60',11,())
     if not lod:
         w.box(37.66,39.32,-.21,.02,2.51,2.64,'metal','#8e918c')
@@ -63,7 +63,7 @@ def build(b,lod,m,pieces):
 
     w,L,yaw=frame(nw,sw)
     boards(w,lod,0,3.2,'#736553',6,())
-    gate(w,lod,5.1,3.8,.1,4.2,'#706253')
+    gate(w,lod,5.1,3.8,-.04,4.2,'#706253')
     boards(w,lod,7,L,'#736553',5,())
     m.add(w,(*nw,0),yaw)
 

@@ -75,7 +75,7 @@ def gate(w,lod,x,width,z,h,finish):
     for j in [l,r]:
         w.box(j-.095,j+.095,-.105,.1,z,h,'wood','#493a30')
     w.box(l-.21,r+.21,-.15,.08,h,h+.14,'metal','#484743')
-    w.box(l-.1,r+.1,-.35,.06,z-.085,z,'concrete','#918779')
+    w.box(l-.1,r+.1,-.35,.06,z-.21,z,'concrete','#918779')
     if width>2:
         for j in [l+.12,x-.06,x+.06,r-.12]:
             w.box(j-.045,j+.045,-.035,.08,z+.04,h-.04,'wood','#51402f')
@@ -102,9 +102,9 @@ def build(b,lod,m,pieces):
         w,L,yaw=frame(a,d)
         if i==15:
             boards(w,lod,0,2.7,'#786452',5,())
-            gate(w,lod,4.92,4.44,.085,4.15,'#695242')
+            gate(w,lod,4.92,4.44,-.21,4.15,'#695242')
             boards(w,lod,7.14,8.35,'#816958',2,())
-            gate(w,lod,8.89,1.08,.09,2.19,'#554435')
+            gate(w,lod,8.89,1.08,-.24,1.86,'#554435')
             boards(w,lod,9.43,L,'#715a47',3,())
         elif i==2:
             boards(w,lod,0,L,'#6b5140',18,(0,1))
@@ -112,7 +112,7 @@ def build(b,lod,m,pieces):
             boards(w,lod,0,L,'#7b604a',48 if i==0 else 53,(1,))
         elif i==9:
             boards(w,lod,0,1.9,'#6c5645',3,())
-            gate(w,lod,2.5,1.2,.25,2.35,'#594334')
+            gate(w,lod,2.5,1.2,.08,2.18,'#594334')
             boards(w,lod,3.1,L,'#6c5645',4,())
         else:
             boards(w,lod,0,L,('#715944','#745d49','#7a604b')[i%3],
