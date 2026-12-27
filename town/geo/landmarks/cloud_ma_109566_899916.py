@@ -68,6 +68,19 @@ def build(b, lod, m, pieces):
         light(x,side,3.89,0)
         if x != 8.52:
             light(x,side,1.08,0)
+    # The walk terminates beneath this hood. Guide p17 shows a narrow
+    # glazed strip beside the evergreen, with most of the entry occluded.
+    h.box(7.84,9.22,-6.29,-6.18,.145,2.38,'wood',white)
+    h.box(7.95,9.11,-6.315,-6.26,.148,2.273,'wood','#737877')
+    h.box(7.98,8.23,-6.33,-6.30,.68,2.24,'glass','#687070')
+    for x in [7.88,9.18]:
+        h.box(x-.072,x+.072,-6.47,-6.25,.143,2.35,'wood',casing)
+    h.box(7.78,9.28,-6.49,-6.24,2.32,2.42,'wood',casing)
+    h.box(7.87,9.19,-6.51,-6.22,.14,.162,'stone','#a29c94')
+    # Bearing shelf and solid flush tympanum back the raking moulds
+    h.box(13.875,14.18,-2.28,-.10,8.35,8.438,'wood',casing)
+    h.extrude([(-2.23,8.412),(-.15,8.412),(-1.19,8.74)],
+              13.915,14.105,'wood',white)
     # Shallow pediment mould over the paired attic lights
     for side in [-1,1]:
         h.tube((14.11,-1.19,8.74),(14.11,-1.19+side*1.04,8.41),
