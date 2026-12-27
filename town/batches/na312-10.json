@@ -456,5 +456,111 @@
     "scanYear": 2024,
     "match": 0.97,
     "offsetM": -0.02
+  },
+  {
+    "id": "na312-095",
+    "index": 18020,
+    "anchor": [
+      -5341.7,
+      -5760.3
+    ],
+    "status": "modeled",
+    "reason": "Fit to broken west pitch, center ridge and lower east gable. Tree cover limits southwest detail.",
+    "record": {
+      "id": "na312-095",
+      "town": "sunderland",
+      "origin": [
+        -5340.39,
+        -5760.937
+      ],
+      "ring": [
+        [
+          -8.827,
+          3.88
+        ],
+        [
+          -8.416,
+          6.666
+        ],
+        [
+          -14.789,
+          7.604
+        ],
+        [
+          -15.962,
+          -0.356
+        ],
+        [
+          -14.005,
+          -0.644
+        ],
+        [
+          -14.784,
+          -5.924
+        ],
+        [
+          -3.374,
+          -7.603
+        ],
+        [
+          -2.991,
+          -5.004
+        ],
+        [
+          3.814,
+          -6.006
+        ],
+        [
+          3.983,
+          -4.863
+        ],
+        [
+          14.708,
+          -6.442
+        ],
+        [
+          15.962,
+          2.065
+        ],
+        [
+          -0.788,
+          4.531
+        ],
+        [
+          -1.052,
+          2.735
+        ]
+      ],
+      "holes": [],
+      "area": 309.22,
+      "game": [
+        [
+          -5341.7,
+          -5760.3
+        ]
+      ],
+      "height": 8.96,
+      "kind": "house",
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "USGS 3DEP MA_Western_1_B24 18TXN699701",
+      "MassGIS Building Structures 3661656",
+      "MassGIS orthos2023 and Massachusetts_Aerial_Imagery_2025"
+    ],
+    "scanYear": 2024,
+    "match": 0.91,
+    "offsetM": -0.07
   }
 ]
