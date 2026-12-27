@@ -18,7 +18,7 @@ def build(b,lod,m,pieces):
 
     volume(4.5,11.25,-5.27,7.44,5.55)
     volume(.08,4.5,-5.24,7.43,2.87)
-    volume(-11.58,.08,-5.01,2.7,2.84)
+    volume(-11.58,.08,-5.01,2.7,2.76)
     volume(-14.5,-11.58,-5.02,2.71,2.71)
     volume(.24,2.51,-6.84,-5.24,2.75)
 
@@ -43,14 +43,42 @@ def build(b,lod,m,pieces):
             a.tube((13.86,y,-.32),(13.86,y,3.03),.055,n=8,slot='metal',color=white)
     B(4.5,11.25,-5.27,7.44,5.55,5.69,'clapboard',chalk)
     B(11.24,11.64,-5.42,7.61,5.34,5.52,'paint',white)
-    gable(a,-11.58,4.67,-5.01,-1.8,2.7,3.04,5.76,'#737678')
-    B(-11.58,4.56,-5.01,2.7,2.84,3,'clapboard',chalk)
-    gable(a,-14.5,-11.59,-5.02,-1.7,2.71,2.89,4.28,'#84817e')
-    B(-14.5,-11.59,-5.02,2.71,2.71,2.86,'clapboard',chalk)
+    # Fold the last part of the ell ridge down under the transverse eave.
+    # Clip both pitches at exactly the same points as the triangular end cap.
+    south,ridge,north = (-5.44,2.885),(-1.8,5.895),(3.23,2.815)
+    def cut(edge):
+        t = (5.895-5.04)/(5.895-edge[1])
+        return (4.55,-1.8+t*(edge[0]+1.8),5.04)
+    left,right = cut(south),cut(north)
+    peak = (3.02,*ridge)
+    west = -11.58
+    faces = [[(west,*south),(4.55,*south),left,peak,(west,*ridge)],
+             [(west,*ridge),peak,right,(4.55,*north),(west,*north)],
+             [peak,left,right]]
+    # Close the gable and hip down to the wall cap. The end of the
+    # lower west gable shares the same station as this taller gable.
+    for face in faces:
+        a.poly(face,'roof_seam','#737678')
+    rim = [(west,*south),(4.55,*south),left,right,(4.55,*north),
+           (west,*north),(west,*ridge)]
+    for j,q in enumerate(rim):
+        p = rim[j-1]
+        if p[:2] != q[:2]:
+            a.poly([(*p[:2],2.76),(*q[:2],2.76),q,p],'clapboard',chalk)
+    a.poly([(west,-5.44,2.76),(west,3.23,2.76),(4.55,3.23,2.76),
+            (4.55,-5.44,2.76)],'wood',white)
+    a.extrude([south,ridge,north,(3.23,2.655),(-1.8,5.735),(-5.44,2.725)],
+              -11.87,west,'roof_seam','#737678')
+    gable(a,-14.5,-11.58,-5.02,-1.7,2.71,2.89,4.28,'#84817e')
+    B(-14.5,-11.58,-5.02,2.71,2.71,2.86,'clapboard',chalk)
     # Northern return rises into the main slope with a clipped north corner.
-    a.poly([(-.12,2.48,3.04),(4.96,-1.64,6.12),(4.96,4.15,6.12),(-.12,7.64,3.04)],'roof_seam','#87847e')
-    a.poly([(-.12,7.64,3.04),(4.96,4.15,6.12),(4.96,7.64,3.04)],'roof_seam','#87847e')
-    a.poly([(-.12,2.48,3.04),(4.96,-1.64,5.74),(4.96,-1.64,6.12)],'clapboard',chalk)
+    a.poly([(-.12,2.48,3.04),(4.59,-1.64,5.21),(4.59,4.15,5.21),(-.12,7.64,3.04)],'roof_seam','#87847e')
+    a.poly([(-.12,7.64,3.04),(4.59,4.15,5.21),(4.59,7.64,3.04)],'roof_seam','#87847e')
+    a.poly([(-.12,2.48,3.04),(4.59,-1.64,3.04),(4.59,-1.64,5.21)],'clapboard',chalk)
+    a.poly([(4.59,-1.64,3.04),(4.59,7.64,3.04),(4.59,4.15,5.21),
+            (4.59,-1.64,5.21)],'clapboard',chalk)
+    a.poly([(-.12,2.48,3.04),(-.12,7.64,3.04),(4.59,7.64,3.04),
+            (4.59,-1.64,3.04)],'wood',white)
     B(-.12,4.97,2.35,7.64,2.83,3.04,'wood',white)
     gable(a,.24,2.51,-6.84,-5.61,-4.41,2.89,3.73,'#767679')
     B(.247,2.503,-6.84,-5.24,2.75,2.86,'clapboard',chalk)
@@ -92,8 +120,9 @@ def build(b,lod,m,pieces):
     B(-14.62,-14.49,-3.94,-2.81,.19,2.45,'paint',white)
     B(-14.65,-14.61,-3.86,-2.89,.22,2.33,'wood','#79796c')
     B(-14.68,-14.64,-3.74,-3.01,1.18,2.26,'glass','#384746')
-    for j in range(2):
-        B(-15.26+j*.38,-14.88+j*.38,-4.11,-2.62,-.33,.06+.15*j,'stone','#908779')
+    # Retain the sampled outer edge and fit three rises to the sill.
+    for j,z in enumerate((-.062,.074,.21)):
+        B(-15.26+j*.254,-15.006+j*.254,-4.11,-2.62,-.33,z,'stone','#908779')
     # Very shallow porch hip. White skirt breaks at the middle stair.
     B(11.24,13.69,-2.94,5.16,-.32,.32,'wood','#a69a87')
     B(11.19,14,-3.23,5.43,2.95,3.09,'paint',white)
