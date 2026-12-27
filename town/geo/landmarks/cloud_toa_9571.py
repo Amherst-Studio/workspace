@@ -17,6 +17,7 @@ def build(b,lod,m,pieces):
         box(l,r,s,n,-1.79,.33,'concrete','#918876')
         box(l,r,s,n,.33,e,'clapboard',blue)
 
+    returns=[(-10.1,-7.22,7.16),(-4.95,-5.26,5.58),(.21,-5.26,5.58),(5.47,-5.26,5.58),(10.62,-3.34,6.04)]
     def run(l,r,s,n,y,z):
         a=z-.75*(y-s)
         c=z-.75*(n-y)
@@ -26,7 +27,12 @@ def build(b,lod,m,pieces):
         for edge in (s-.19,n+.19):
             t=z-abs(edge-y)*.75
             h.extrude([(edge,t),(edge,t-.14),(y,z-.14),(y,z)],l-.15,r+.15,'roof_asphalt',roof)
-            box(l-.16,r+.16,edge-.04,edge+.04,t-.24,t-.1,'paint',white)
+            start=l-.16
+            for x,wall,_ in returns:
+                if edge<s and wall==s:
+                    box(start,x-1.61,edge-.04,edge+.04,t-.24,t-.1,'paint',white)
+                    start=x+1.61
+            box(start,r+.16,edge-.04,edge+.04,t-.24,t-.1,'paint',white)
     run(-12.9,-7.72,-7.22,3.39,-2.03,11.05)
     run(-7.72,7.8,-5.26,5.17,-.07,9.63)
     run(7.8,13.47,-3.34,7.14,1.77,9.88)
@@ -89,23 +95,24 @@ def build(b,lod,m,pieces):
             box(x-.075,x+.075,y,y+.13,z+2.54,z+2.74,'metal','#555555')
             box(x-.052,x+.052,y+.13,y+.15,z+2.58,z+2.69,'lit_glass','#f3ebdb')
 
-    for x,y,t in [(-10.1,-7.22,7.16),(-4.95,-5.26,5.58),(.21,-5.26,5.58),(5.47,-5.26,5.58),(10.62,-3.34,6.04)]:
-        volume(x-1.51,x+1.51,y-1,y,t-.94)
+    for x,y,t in returns:
+        volume(x-1.51,x+1.51,y-1,y,t-.97)
+        h.extrude([(y-1,t-.97),(y,t-.97),(y,t-.19),(y-1,t-.94)],x-1.51,x+1.51,'clapboard',blue)
         h.extrude([(y,t-.06),(y-1.19,t-.95),(y-1.19,t-1.09),(y,t-.2)],x-1.61,x+1.61,'roof_asphalt',roof)
         for u in (-.58,.58):
             window(x+u,y-1,.43,1.01,2.1)
             if x<-8:window(x+u,y-1,3.57,.86,1.32)
         if -6<x<6:
             for k in (1.12,3.23):
-                box(x+2.12,x+2.21,y-k-.05,y-k+.05,-.45,1.94,'wood','#574d46')
-            for z in (.19,1.87):
+                box(x+2.12,x+2.21,y-k-.05,y-k+.05,-.62,1.54,'wood','#574d46')
+            for z in (-.21,1.47):
                 box(x+2.11,x+2.22,y-3.29,y-1.06,z,z+.08,'wood','#574d46')
             if not lod:
                 for j in range(23):
                     a=j*.16-1.56
                     for d in (-1,1):
                         def slat(q):
-                            return (x+2.16,y-1.12-a-q,.24+q if d>0 else 1.9-q)
+                            return (x+2.16,y-1.12-a-q,-.16+q if d>0 else 1.5-q)
                         h.tube(slat(max(0,-a)),slat(min(1.66,2.11-a)),.023,n=4,slot='wood',color='#685b52')
     for z in (1.12,3.06):
         window(-14.6,-1.79,z,1.51,1.34,-pi/2)

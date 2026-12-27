@@ -33,7 +33,7 @@ def build(b,lod,m,pieces):
     def window(x,y,z,w,t,angle=0):
         f=Mesh()
         a=w/2
-        f.box(-a-.05,a+.05,-.085,.018,z-.045,z+t+.05,'paint',white)
+        f.box(-a-.05,a+.05,-.085,.018,z-.045,z+t+.05,'paint',white,skip='lrudb' if lod else '')
         f.box(-a,a,-.095,-.076,z,z+t,'glass',dark,skip='lrudb' if lod else '')
         if not lod:
             for u in (-a,a):
@@ -70,7 +70,7 @@ def build(b,lod,m,pieces):
                 block(a-.064,a+.064,y-.065,y+.052,1.17,top-abs(y-mid)*.75-.18,white,'paint')
         window(x,4.54,.79 if x>0 else 1.47,1.16,.87,pi)
     for x,d in ((-10.8,-pi/2),(12.29,pi/2)):
-        for y in (-1.32,2.4):
+        for y in ((-1.98,2.4) if x<0 else (-1.32,2.4)):
             window(x,y,5.64,.94,1.38,d)
     def cap(x,a,c,e,z):
         g=Mesh()
@@ -85,20 +85,32 @@ def build(b,lod,m,pieces):
                 t=z-.74+j*.077
                 block(x-.18,x+.18,a-.131,a-.09,t,t+.04,dark,'metal')
     # Patio enclosure, including the sloping barrier alongside each flight.
-    def screen(x,end,y,z,t):
+    def screen(x,end,y,z,t,joined=False,foot=None):
         for a,bottom in ((x,z),(end,t)):
-            block(a-.05,a+.05,y-.051,y+.051,bottom-.14,bottom+1.11,white,'paint')
+            if joined and a==x:continue
+            low=bottom if foot is None else foot
+            block(a-.05,a+.05,y-.051,y+.051,low-.19,bottom+1.11,white,'paint')
         for dz in (.05,1.04):
-            h.tube((x,y,z+dz),(end,y,t+dz),.054,n=4 if lod else 6,slot='paint',color=white)
+            flat=foot is not None and dz<1
+            h.tube((x,y,foot+dz if flat else z+dz),(end,y,foot+dz if flat else t+dz),.054,n=4 if lod else 6,slot='paint',color=white)
         if lod:return
         length=end-x
-        for j in range(-6,int(length/.15)+1):
-            a=.15*j
-            for sign in (-1,1):
-                def node(s):
-                    u=a+s
-                    return x+u,y,z+(t-z)*u/length+.06+(s if sign>0 else .97-s)
-                h.tube(node(max(0,-a)),node(min(.97,length-a)),.023,n=4,slot='wood',color='#c3bca4')
+        # Clip diagonal battens between a level kick rail and a falling handrail.
+        base=z if foot is None else foot
+        low_slope=(t-z)/length if foot is None else 0
+        high_slope=(t-z)/length
+        for sign in (-1,1):
+            for j in range(-20,45):
+                intercept=base+.14*j
+                left,right=0,length
+                for slope,height,side in ((low_slope,base+.06,1),(high_slope,z+1.03,-1)):
+                    rate=side*(sign-slope)
+                    crossing=side*(height-intercept)/rate
+                    if rate>0:left=max(left,crossing)
+                    else:right=min(right,crossing)
+                if right-left>.015:
+                    h.tube((x+left,y,intercept+sign*left),(x+right,y,intercept+sign*right),
+                           .023,n=4,slot='wood',color='#c3bca4')
     for x,floor,toe in ((-8.76,1.48,-.074),(2.4,1.29,-.28)):
         block(x-2.08,x+2.08,-5.28,-2.89,-.96,floor,stone,'concrete')
         block(x-2.08,x+2.08,-5.35,-2.89,floor,7.58)
@@ -135,10 +147,21 @@ def build(b,lod,m,pieces):
         start=x+2.06
         finish=start+2.63
         rise=(floor-toe)/10
-        for j in range(9):
-            block(start+2.63*j/9,start+2.63*(j+1)/9,-6.7,-5.28,-.74,floor-(j+1)*rise,stone,'concrete')
-        screen(start,finish,-6.68,floor,toe+rise)
-        if not lod:screen(start,finish,-5.31,floor,toe+rise)
+        # Keep both toes on the surveyed line. Four rises to a level break,
+        # then six rises to grade. The top step of each run is the landing.
+        upper=start+.72
+        lower=upper+.71
+        landing=floor-4*rise
+        for j in range(3):
+            block(start+.24*j,start+.24*(j+1),-6.7,-5.28,-.74,floor-(j+1)*rise,stone,'concrete')
+        block(upper,lower,-6.7,-5.28,-.74,landing,stone,'concrete')
+        for j in range(5):
+            block(lower+.24*j,lower+.24*(j+1),-6.7,-5.28,-.74,landing-(j+1)*rise,stone,'concrete')
+        for side in (-6.78,-5.31):
+            foot=toe if side<-6 else None
+            screen(start,upper,side,floor,landing,foot=foot)
+            screen(upper,lower,side,landing,landing,joined=True,foot=foot)
+            screen(lower,finish,side,landing,toe+rise,joined=True,foot=foot)
         block(start,start+6.82,-5.28,-2.89,-.81,.87,stone,'concrete')
         screen(finish+.06,start+6.8,-5.22,.87,.87)
         for j in range(4):

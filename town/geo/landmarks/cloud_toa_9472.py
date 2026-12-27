@@ -17,12 +17,23 @@ def build(b,lod,m,pieces):
         box(a,c,f,r,-1.83,.46,'concrete','#908d84')
         box(a,c,f,r,.46,top,'clapboard',blue)
 
+    returns=[(-10.15,6.8,6.53,1.55),(-4.95,5.1,5.16,1.54),(.2,5.1,5.16,1.51),(5.65,5.1,5.16,1.85),(10.55,4.45,5.62,1.55)]
     def pitch(a,c,f,r,y,z,e,n):
         span(a,c,f,r,min(e,n)-.15)
         h.extrude([(f,min(e,n)-.15),(r,min(e,n)-.15),(r,n-.13),(y,z-.13),(f,e-.13)],a,c,'clapboard',blue)
         for edge,t in ((f-.21,e-.15),(r+.21,n-.15)):
             h.extrude([(y,z),(edge,t),(edge,t-.14),(y,z-.14)],a-.12,c+.12,'roof_asphalt',shingle)
-            box(a-.13,c+.13,edge-.04,edge+.04,t-.21,t-.08,'paint',white)
+            # Stop the fascia where the angled entry roof ties into the eaves.
+            start,end=a-.13,c+.13
+            if edge<f and a==-7.89:end=6.24
+            if edge<f and a==7.5:start=10.2
+            for x,wall,_,width in returns:
+                if edge>r and wall==r:
+                    stop=x-width-.05
+                    if stop>start:
+                        box(start,stop,edge-.04,edge+.04,t-.21,t-.08,'paint',white)
+                    start=x+width+.05
+            box(start,end,edge-.04,edge+.04,t-.21,t-.08,'paint',white)
     pitch(-13,-7.89,-3.8,6.8,1.45,10.56,6.6,6.53)
     pitch(-7.89,7.5,-5.45,5.1,-.33,9.37,5.39,5.16)
     pitch(7.5,13.4,-5.44,4.45,-.9,9.64,6.23,5.62)
@@ -69,12 +80,14 @@ def build(b,lod,m,pieces):
     peak(-6,-6.4,-5.45,5.34,6.77)
     peak(-.8,-6.4,-5.45,5.35,6.78)
     peak(4.4,-6.4,-5.45,5.38,6.81)
-    peak(11.45,-7.15,-6.1,5.77,7.2)
+    peak(11.45,-7.15,-5.44,5.77,7.2)
 
     # The southeast wall turns slightly between the two forward bays.
     bridge=Mesh()
-    bridge.box(-1.65,1.65,0,.84,-.63,5.56,'clapboard',blue)
-    bridge.extrude([(-.22,5.56),(.93,6.39),(.93,6.51),(-.22,5.68)],-1.68,1.68,"roof_asphalt",shingle)
+    bridge.box(-1.69,1.78,0,.84,-.63,5.56,'clapboard',blue)
+    # Closed rake cheeks beneath the angled shingle cap.
+    bridge.extrude([(0,5.56),(.84,5.56),(.84,6.34),(0,5.73)],-1.69,1.78,'clapboard',blue)
+    bridge.extrude([(-.22,5.56),(.93,6.39),(.93,6.51),(-.22,5.68)],-1.73,1.82,"roof_asphalt",shingle)
     h.add(bridge,(7.9,-5.8,0),-.185)
     def entry(x,y,z,turn=0):
         f=Mesh()
@@ -111,8 +124,9 @@ def build(b,lod,m,pieces):
     window(-13,1,6.47,1.27,1.57,-pi/2)
     window(13.4,-1.39,6.26,1.21,1.43,pi/2)
     # Five shallow garden returns sit beneath extensions of the main slopes.
-    for x,y,t,w in [(-10.15,6.8,6.53,1.55),(-4.95,5.1,5.16,1.54),(.2,5.1,5.16,1.51),(5.65,5.1,5.16,1.85),(10.55,4.45,5.62,1.55)]:
-        span(x-w,x+w,y,y+1,t-.94)
+    for x,y,t,w in returns:
+        span(x-w,x+w,y,y+1,t-.96)
+        h.extrude([(y,t-.96),(y+1,t-.96),(y+1,t-.93),(y,t-.18)],x-w,x+w,'clapboard',blue)
         h.extrude([(y,t-.06),(y+1.16,t-.93),(y+1.16,t-1.06),(y,t-.19)],x-w-.05,x+w+.05,'roof_asphalt',shingle)
         for u in (-.57,.57):
             window(x+u,y+1,.61,.93,1.8,pi)
