@@ -19,9 +19,14 @@ def build(b, lod, m, pieces):
         for x in (l,r):
             a=x+(-.23 if x==l else .23)
             z=eave-.23*(peak-eave)/abs(x-ridge)
-            h.extrude([(y-.21,z),(end+.21,z),(end+.21,z+.12),(y-.21,z+.12)],a-.04,a+.04,'paint',trim)
+            h.extrude([(y-.23,z),(end+.23,z),(end+.23,z+.12),(y-.23,z+.12)],a-.04,a+.04,'paint',trim)
             q=[(a,y-.21,z+.12),(ridge,y-.21,peak+.12),(ridge,end+.21,peak+.12),(a,end+.21,z+.12)]
-            h.poly(q if x==l else q[::-1],'roof_asphalt',material)
+            top = q if x==l else q[::-1]
+            soffit = [(u,v,w-.135) for u,v,w in top]
+            h.poly(top,'roof_asphalt',material)
+            h.poly(soffit[::-1],'wood',trim)
+            for i in range(4):
+                h.poly([soffit[i-1],soffit[i],top[i],top[i-1]],'paint',trim)
             for v in (y-.21,end+.21):
                 h.tube((a,v,z+.05),(ridge,v,peak+.05),.095,n=6,color=trim)
             if not lod:
@@ -80,7 +85,8 @@ def build(b, lod, m, pieces):
         sash(-7.91,y,-90,.92,1.04,1.29)
     sash(5.7,.9,90,1,.9,1.22)
     for y in (-3.34,-5.65,-8.27,-11.35,-14.73):
-        for x,ang in [(-1.83,-90),(4.34,90)]:
+        walls = (-1.805,4.315) if y < -9.66 else (-1.83,4.34)
+        for x,ang in zip(walls,(-90,90)):
             sash(x,y,ang,.85,.78,1.27)
     for x in (-.3,2.8):
         sash(x,-16.28,0,.8,.88,1.3)
