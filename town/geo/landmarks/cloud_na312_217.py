@@ -66,17 +66,17 @@ def build(b,lod,m,pieces):
         for x in lights:
             opening(p,lod,x,1.02,1.32 if i in (5,6,8,9,10) else .94,1.32,'light',trim,'#405968')
         if i==2:
-            opening(p,lod,4.4,3.35,.05,2.57,'overhead',trim,'#b4a793')
+            opening(p,lod,4.4,3.35,-.79,2.57,'overhead',trim,'#b4a793')
             opening(p,lod,4.4,1.27,5.25,1.5,'light',trim,'#405968')
         if i==4:
-            opening(p,lod,3.64,1.02,.58,2.1,'entry',trim,'#52665c')
+            opening(p,lod,3.64,1.02,.23,2.1,'entry',trim,'#52665c')
             if not lod:
                 for k in range(3):
-                    p.box(2.76,4.51,-1.38+k*.31,-1.08+k*.31,-.15,.14+k*.14,'stone','#a69986')
+                    p.box(2.76,4.51,-1.38+k*.31,-1.08+k*.31,-.78,-.29+k*.15,'stone','#a69986')
                 p.box(2.5,4.77,-1.32,.05,3.1,3.26,'metal','#616260')
                 for u in (2.65,4.62):
-                    p.box(u-.07,u+.07,-1.24,-1.1,-.2,3.1,'wood',trim)
+                    p.box(u-.07,u+.07,-1.24,-1.1,-.85,3.1,'wood',trim)
         if i==10:
-            opening(p,lod,3,1,1.09,2.1,'entry',trim,'#5c685a')
+            opening(p,lod,3,1,.35,2.1,'entry',trim,'#5c685a')
         edge(q,land,i,p)
     m.add(q,yaw=t)

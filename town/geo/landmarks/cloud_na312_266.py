@@ -32,17 +32,17 @@ def build(b,lod,m,pieces):
     planes(q,apron,lambda x,y:1.82,('metal','#adaea3'),('wood','#827362'),'#7c7567')
     doors = Mesh()
     for x in (5,23.5):
-        opening(doors,lod,x,3.6,.2,3.4,'slide',ecru,'#655240')
-    opening(doors,lod,12,1,.16,2.1,'entry',ecru,'#545140')
+        opening(doors,lod,x,3.6,.06,3.4,'slide',ecru,'#655240')
+    opening(doors,lod,12,1,.11,2.1,'entry',ecru,'#545140')
     for x in (16,18.5,32,35):
         opening(doors,lod,x,1.3,2.25,1.05,'vent','#977d62','#3a3028')
     edge(q,land,9,doors)
     loader = Mesh()
-    opening(loader,lod,2.95,4,.1,3.85,'slide',ecru,'#59463e')
+    opening(loader,lod,2.95,4,-.16,3.85,'slide',ecru,'#59463e')
     edge(q,land,5,loader)
     for i,c,h in [(6,4.7,4.2),(8,8,3.6)]:
         p = Mesh()
-        opening(p,lod,c,3.7,.18,h,'slide',ecru,'#604738')
+        opening(p,lod,c,3.7,-.7 if i==6 else .07,h,'slide',ecru,'#604738')
         if i==6:
             opening(p,lod,c,1.6,5.55,1.3,'vent',ecru,'#403934')
         edge(q,land,i,p)
@@ -53,6 +53,6 @@ def build(b,lod,m,pieces):
         opening(north,lod,x,1.15,1.22,1.05,'light',ecru,'#41545b')
     if not lod:
         for x in (27,40,54):
-            north.tube((x,-.08,.16),(x,-.08,2.88),.06,slot='metal',color=ecru)
+            north.tube((x,-.08,-.88),(x,-.08,2.88),.06,slot='metal',color=ecru)
     edge(q,land,7,north)
     m.add(q,yaw=t)

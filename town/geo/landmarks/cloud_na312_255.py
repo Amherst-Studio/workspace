@@ -33,13 +33,13 @@ def build(b,lod,m,pieces):
     q.tube((-3,.48,5.65),(-3,.48,6.98),.14,slot='metal',color='#443d38')
     front = Mesh()
     for x in (2.65,7.2,11.75,16.3,20.85):
-        opening(front,lod,x,3.88,.12,3.32,'overhead',trim,'#c5bdad')
+        opening(front,lod,x,3.88,-.64,3.32,'overhead',trim,'#c5bdad')
         if not lod:
             for a in (x-2.06,x+2.06):
-                front.tube((a,-.42,-.1),(a,-.42,.88),.085,slot='metal',color='#dbab43')
-    opening(front,lod,26.6,1.12,.18,2.1,'entry',trim,'#544c3c')
+                front.tube((a,-.42,-.88),(a,-.42,.27),.085,slot='metal',color='#dbab43')
+    opening(front,lod,26.6,1.12,-.49,2.1,'entry',trim,'#544c3c')
     for x in (24.5,28.8):
-        opening(front,lod,x,1.66,1.05,1.24,'light',trim,'#455861')
+        opening(front,lod,x,1.66,.44,1.24,'light',trim,'#455861')
     if not lod:
         front.box(25.4,27.8,-1.1,.04,2.81,2.96,'metal',trim)
         for x in (25.6,27.6):
@@ -48,10 +48,10 @@ def build(b,lod,m,pieces):
     rear = Mesh()
     for x in (4,10,15,20,25):
         opening(rear,lod,x,2.4,2.14,1.0,'light',trim,'#43575d')
-    opening(rear,lod,28.6,1.05,.13,2.1,'entry',trim,'#856c51')
+    opening(rear,lod,28.6,1.05,-.63,2.1,'entry',trim,'#856c51')
     if not lod:
         for x in (.28,15.5,30.55):
-            rear.tube((x,-.09,0),(x,-.09,3.55),.065,slot='metal',color=trim)
+            rear.tube((x,-.09,-.98),(x,-.09,3.55),.065,slot='metal',color=trim)
     edge(q,land,2,rear)
     for i,x,z in [(3,5.9,3.6),(5,3,2.45),(7,1.9,2.1)]:
         end = Mesh()

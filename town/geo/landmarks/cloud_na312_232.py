@@ -35,22 +35,22 @@ def build(b,lod,m,pieces):
         planes(q,main & sh.box(l,-15,r,-4.1),lambda x,y:8.77+.651*(y+4.1),
                ('roof_seam',c),wall,trim)
     street = Mesh()
-    opening(street,lod,7.6,1.05,.39,2.1,'entry',trim,'#5f4036')
+    opening(street,lod,7.6,1.05,-.145,2.1,'entry',trim,'#5f4036')
     for x in (4,13,18,23,28,33,38,43,48,53,58):
         opening(street,lod,x,1.42,2.65,1.57,'vent','#ae7562','#412f29')
     if not lod:
         for x in (.22,19.5,39.2,59.9):
-            street.tube((x,-.09,.23),(x,-.09,5.31),.065,slot='metal',color=trim)
+            street.tube((x,-.09,-.79),(x,-.09,5.31),.065,slot='metal',color=trim)
         street.box(6.62,8.58,-.58,.02,2.99,3.1,'metal','#594b44')
-        street.box(6.78,8.42,-.98,-.7,.02,.19,'wood','#8f806e')
+        street.box(6.78,8.42,-.98,-.7,-.74,-.31,'wood','#8f806e')
     edge(q,land,1,street)
     rear = Mesh()
-    for x in (4.3,19.3,34.3,49.3):
-        opening(rear,lod,x,4.55,.38 if x<30 else .14,4.0,'slide',trim,'#793e36')
+    for x,sill in [(4.3,.22),(19.3,.28),(34.3,-.03),(49.3,-.19)]:
+        opening(rear,lod,x,4.55,sill,4.0,'slide',trim,'#793e36')
     for x in (9,14,24,29,39,44):
         opening(rear,lod,x,1.6,2.3,1.25,'vent','#b36e56','#392d29')
     edge(q,land,5,rear)
-    for i,x,z in [(0,5.85,.08),(2,4.8,.43),(3,4.6,.15)]:
+    for i,x,z in [(0,5.85,-.4),(2,4.8,.04),(3,4.6,-.14)]:
         end = Mesh()
         opening(end,lod,x,4.5,z,4.05,'slide',trim,'#76352c')
         opening(end,lod,x,1.5,5 if i==3 else 6.15,.9,'vent',trim,'#4b342e')

@@ -32,31 +32,31 @@ def build(b,lod,m,pieces):
     gable(q,land & sh.box(-20,-45,20,-28.14),0,-2.61,6.07,.414,.422,
           ('roof_seam','#864440'),('block','#a79b85'),red)
     yard = Mesh()
-    for x in (4.25,13.25,22.25):
-        opening(yard,lod,x,4.05,.11,3.25,'overhead',red,'#afa898')
+    for x,sill in [(4.25,-.22),(13.25,-.13),(22.25,-.25)]:
+        opening(yard,lod,x,4.05,sill,3.25,'overhead',red,'#afa898')
     for x in (29,33,37,43):
         opening(yard,lod,x,2.32,1.17,1.28,'light',red,'#485a64')
-    opening(yard,lod,40,1.18,.17,2.1,'entry',red,'#713631')
+    opening(yard,lod,40,1.18,-.09,2.1,'entry',red,'#713631')
     if not lod:
         yard.box(38.5,41.5,-1.37,.03,2.83,3.01,'metal',red)
         for x in (38.68,41.32):
-            yard.box(x-.06,x+.06,-1.24,-1.12,-.1,2.83,'metal',cream)
+            yard.box(x-.06,x+.06,-1.24,-1.12,-.68,2.83,'metal',cream)
         for x in (.2,17.75,35.65,45.7):
-            yard.tube((x,-.09,.12),(x,-.09,3.49),.065,slot='metal',color=red)
+            yard.tube((x,-.09,-.66),(x,-.09,3.49),.065,slot='metal',color=red)
     edge(q,land,4,yard)
     rail = Mesh()
     for x in (6,16,26,36,46):
         opening(rail,lod,x,2.4,2.48,.88,'vent','#876959','#524741')
     if not lod:
         for x in (13,25,33):
-            rail.box(x-1,x+1,-1.6,.04,-.23,.23,'concrete','#84827a')
+            rail.box(x-1,x+1,-1.6,.04,-.93,.23,'concrete','#84827a')
             rail.box(x-.8,x+.8,-1.4,-.07,.23,1.55,'metal','#a4a59d')
             for z in (.52,.72,.92,1.12,1.32):
                 rail.box(x-.7,x+.7,-1.45,-1.4,z,z+.07,'metal','#505659')
     edge(q,land,0,rail)
     for i,c in [(3,3),(2,5),(1,4.4)]:
         dock = Mesh()
-        opening(dock,lod,c,3.4,.15,3.32,'overhead',red,'#b1a895')
+        opening(dock,lod,c,3.4,.15 if i!=1 else -.04,3.32,'overhead',red,'#b1a895')
         if i!=1:
             for x in (c-1.88,c+1.88):
                 dock.box(x-.13,x+.13,-.26,.03,-.86,.02,'metal','#313435')
@@ -65,7 +65,7 @@ def build(b,lod,m,pieces):
         side = Mesh()
         for x in (3,7,11,15):
             opening(side,lod,x,1.8,1.14,1.04,'light',red,'#455c65')
-        opening(side,lod,17.55,1,.36,2.1,'entry',red,'#803b32')
+        opening(side,lod,17.55,1,-.015 if i==6 else .16,2.1,'entry',red,'#803b32')
         edge(q,land,i,side)
     for i,c in [(7,7.8),(5,7.25),(9,4)]:
         end = Mesh()

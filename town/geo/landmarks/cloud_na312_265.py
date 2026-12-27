@@ -29,7 +29,7 @@ def planes(m, land, height, roof, wall, trim, fascia=.16):
         m.poly([(x,y,height(x,y)) for x,y in p[:-1]], *roof)
         for a,b in zip(p,p[1:]):
             h,k = height(*a),height(*b)
-            m.poly([(*a,-1.2),(*b,-1.2),(*b,k-fascia),(*a,h-fascia)], *wall)
+            m.poly([(*a,-1.82),(*b,-1.82),(*b,k-fascia),(*a,h-fascia)], *wall)
             m.poly([(*a,h-fascia),(*b,k-fascia),(*b,k),(*a,h)], 'metal',trim)
 
 
@@ -66,7 +66,7 @@ def opening(p, lod, center, width, z, h, kind, frame, fill):
         face(a+.16,b-.16,-.04,z+1.15,top-.17,'glass',glass)
         p.box(b-.19,b-.14,-.14,-.015,z+.88,z+1.14,'metal','#ccbf98')
         p.box(a+.09,b-.09,-.042,-.018,z+.06,z+.22,'metal','#777975')
-        p.box(a-.15,b+.15,-.72,.02,z-.18,z-.09,'concrete','#aaa699')
+        p.box(a-.15,b+.15,-.72,.02,z-.39,z-.09,'concrete','#aaa699')
         p.box(center-.15,center+.15,-.25,0,top+.2,top+.33,'metal','#404645')
     elif kind=='slide':
         p.box(center-.04,center+.04,-.092,-.02,z,top,'wood',frame)
@@ -93,13 +93,13 @@ def build(b,lod,m,pieces):
     for i in (0,2):
         end = Mesh()
         c = 6.6 if i==0 else 5.5
-        opening(end,lod,c,4.4,.20 if i==0 else .02,4.05,'slide',cream,'#65483e')
+        opening(end,lod,c,4.4,.09 if i==0 else -.13,4.05,'slide',cream,'#65483e')
         opening(end,lod,c,1.45,5.5,1.36,'vent',boards,'#302f29')
         edge(q,barn,i,end)
     for i in (1,3):
         side = Mesh()
-        for x in ([5,31,57] if i==1 else [14,47]):
-            opening(side,lod,x,3.65,.18,3.68,'slide','#a18b74','#60463a')
+        for x,sill in ([(5,.1),(31,-.01),(57,0)] if i==1 else [(14,-.10),(47,-.06)]):
+            opening(side,lod,x,3.65,sill,3.68,'slide','#a18b74','#60463a')
         if i==1:
             opening(side,lod,9,1.05,.22,2.1,'entry',cream,'#54483f')
         if not lod:

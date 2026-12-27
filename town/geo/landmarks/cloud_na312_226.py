@@ -54,31 +54,38 @@ def build(b,lod,m,pieces):
 
     office = Mesh()
     for x in [3,6,9,12,16,19,22,25,36,39,42,45,49,52,55,58]:
-        opening(office,lod,x,2.54,1.12,1.91,'light',blue,'#425e68')
+        opening(office,lod,x,2.54,1.88,1.91,'light',blue,'#425e68')
     for x in (29.9,31.34):
-        opening(office,lod,x,1.08,.34,2.1,'entry',blue,'#425966')
+        opening(office,lod,x,1.08,1.32,2.1,'entry',blue,'#425966')
     for x in (28.1,33.14):
-        opening(office,lod,x,1.86,.41,2.11,'light',blue,'#425e68')
-    office.box(26.8,34.48,-2.95,.05,3.46,3.83,'metal',blue)
+        opening(office,lod,x,1.86,1.39,2.11,'light',blue,'#425e68')
+    office.box(26.8,34.48,-2.95,.05,4.32,4.62,'metal',blue)
     for x in (27.1,34.15):
-        office.box(x-.12,x+.12,-2.78,-2.54,-.22,3.46,'metal',blue)
+        office.box(x-.12,x+.12,-2.78,-2.54,-.22,4.32,'metal',blue)
     if not lod:
-        office.box(26.6,34.7,-3.05,.03,-.05,.15,'concrete','#aba69c')
+        # The west walk climbs almost a metre from the canopy to the lobby.
+        office.box(26.6,34.7,-.77,.03,.41,1.15,'concrete','#aba69c')
+        for k in range(6):
+            depth = .78 + k*.37
+            office.box(29.01,32.27,-depth-.36,-depth,-.12,1.055-.142*k,'concrete','#aaa699')
         for x in (1,14,23.5,37.5,47,60.5):
             office.box(x-.12,x+.12,-.25,.02,.06,4.7,'block','#998870')
         for x in (27.7,33.6):
-            office.box(x-.32,x+.32,-2.25,-1.9,3.36,3.46,'lit_glass','#ecd8b1')
+            office.box(x-.32,x+.32,-2.25,-1.9,4.22,4.32,'lit_glass','#ecd8b1')
     edge(q,land,14,office)
 
     # The other west walk enters the full-height production building.
+    # Individual service walks lie above and below the loading yard.
+    thresholds = {12:[.24,.33,.36], 17:[.20,.22,.22], 7:[.08,.17],
+                  5:[.05], 20:[-.47,-.91], 23:[-1.03,-.97], 0:[-1.06], 19:[-.24]}
     for i,doors,vents in [(12,[18,72,74],[6,29,38,47,56,65,81]),
                           (17,[9,56,103],[20,34,48,63,78,92]),
                           (7,[11,47],[5,20,32,54]),(5,[7],[15,21]),
                           (20,[9,30],[16,22]),(23,[6,20],[12,24]),
                           (0,[7],[3,12]),(19,[5],[])]:
         side = Mesh()
-        for x in doors:
-            opening(side,lod,x,1.25,.25 if i!=23 else .04,2.1,'entry',blue,'#566461')
+        for x,sill in zip(doors,thresholds[i]):
+            opening(side,lod,x,1.25,sill,2.1,'entry',blue,'#566461')
         if i==12:
             side.box(70,76,-2.8,.05,3.33,3.62,'metal',blue)
         if not lod:
@@ -86,7 +93,7 @@ def build(b,lod,m,pieces):
                 opening(side,lod,x,2.6,3 if i in (5,23) else 5.2,1.27,'vent',trim,'#494e50')
             for x in range(2,int(sh.LineString(p[i:i+2]).length),12):
                 h = 5 if i in (5,23) else 7.35 if i==0 else 8.1
-                side.box(x,x+.19,-.16,.01,-.16,h,'metal','#9d9990')
+                side.box(x,x+.19,-.16,.01,-1.63,h,'metal','#9d9990')
         edge(q,land,i,side)
 
     # The large air handlers have raised fan housings above dark kerbs.
