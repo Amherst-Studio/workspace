@@ -21,11 +21,12 @@ def build(b,lod,m,pieces):
     # Local coordinates parallel to the eaves. Wall stations are absolute.
     def slab(x0,x1,y0,y1,z0,z1,colour=TRIM,slot='paint'):
         m.box(x0,x1,y0,y1,z0,z1,slot,colour)
-    def sheet(corners):
+    def sheet(corners,shared=None):
         bottom=[(x,y,z-.16) for x,y,z in corners]
         m.poly(corners,'roof_asphalt',ROOF)
         m.poly(bottom[::-1],'paint','#d6d1c6')
         for i in range(len(corners)):
+            if i==shared: continue  # adjoining roof shares top and soffit edges
             m.poly([bottom[i-1],bottom[i],corners[i],corners[i-1]],'paint',TRIM)
     def plane(l,r,f,h,zl,zr):
         sheet([(l,f,zl),(r,f,zr),(r,h,zr),(l,h,zl)])
@@ -123,10 +124,23 @@ def build(b,lod,m,pieces):
             m.tube((x,y,z+.38),(x,y,z+.45),.107,n=10,slot='metal',color=IRON)
     # Transverse roof with the forward gable shifted east of the rear ridge.
     pitch(-6.7,8.58,-7.66,-3.37,3.27,6.81)
-    pitch(-6.7,8.58,-3.37,1.03,6.81,3.19)
     plane(-4.76,-.42,-3.45,9.77,3.22,6.81)
     plane(-.42,3.97,-3.36,9.77,6.79,3.2)
-    plane(1.95,9.08,-1.86,5.06,5.18,3.33)
+    # Keep the measured pitch through the intersection with the rear gable.
+    def shed(x):
+        return 5.18 - (x-1.95)*1.85/7.13
+    def main_east(x):
+        return 6.79 - (x+.42)*3.59/4.39
+    # Run the head inside the main roof. The front follows the transverse
+    # valley. Mitre both soffits too so neither eave projects through the other.
+    def valley(x):
+        return -3.37 + (6.81-shed(x))*4.4/3.62
+    head=(1.25,valley(1.25),shed(1.25))
+    foot=(8.58,valley(8.58),shed(8.58))
+    sheet([(-6.7,-3.37,6.81),(8.58,-3.37,6.81),foot,head,
+           (1.25,1.03,3.19),(-6.7,1.03,3.19)],shared=3)
+    sheet([head,foot,(9.08,.99,shed(9.08)),(9.08,5.06,shed(9.08)),
+           (1.25,5.06,shed(1.25))],shared=1)
     plane(-2.3,.77,-8.51,-4.04,3.27,6.25)
     plane(.77,3.84,-8.51,-4.04,6.25,3.27)
     pitch(-8.33,-5.2,-5.39,-2.19,3.27,5.94)
@@ -144,11 +158,18 @@ def build(b,lod,m,pieces):
         slab(.21,1.33,-8.13,-7.97,3.61,3.7)
     wall('E',3.52,-7.98,-7.22,[],3.48)
     wall('S',-7.22,3.52,8,[(5.77,.94,.95,1.55,1)],3.5)
-    wall('E',8,-7.22,.72,[(-5.93,.78,1.53,.87,1),(-3.82,.78,1.53,.87,1)],3.43,(-3.37,6.71))
-    wall('E',8,.72,4.74,[(2.58,1.77,.9,1.55,2)],3.49)
+    wall('E',8,-7.22,4.74,[(-5.93,.78,1.53,.87,1),(-3.82,.78,1.53,.87,1),
+                           (2.58,1.77,.9,1.55,2)],3.5)
+    m.poly([(8,-7.22,3.5),(8,valley(8),3.5),(8,-3.37,6.71)],'clapboard',WALL)
     wall('N',4.74,3.16,8,[(5.15,1,.09,2.1,0)],3.49)
-    m.poly([(8,4.74,3.49),(3.16,4.74,3.49),(3.16,4.74,4.84)],'clapboard',WALL)
-    wall('E',3.16,4.74,9.42,[(7,.88,1,1.42,1)],3.9)
+    # North cheek spans the service wall and continues inboard over the
+    # main slope. Both seams land inside the 160 mm roof thickness.
+    def cheek(l,r,zl,zr):
+        m.poly([(r,4.74,zr),(l,4.74,zl),(l,4.74,shed(l)-.08),
+                (r,4.74,shed(r)-.08)],'clapboard',WALL)
+    cheek(1.36,3.16,main_east(1.36)-.12,main_east(3.16)-.12)
+    cheek(3.16,8,3.49,3.49)
+    wall('E',3.16,4.74,9.42,[(7,.88,1,1.42,1)],main_east(3.16)-.08)
     wall('N',9.42,-4.38,3.16,[(-1,1.88,1.05,1.47,2)],3.47,(-.42,6.69))
     wall('W',-4.38,.72,9.42,[(5.92,4.8,-.066,2.29,-4)],3.42)
     wall('N',.72,-7.99,-4.38,[],3.46)
@@ -168,10 +189,9 @@ def build(b,lod,m,pieces):
     pipe(3.22,9.29,3.88)
     flue(-2.72,-2.73,6.3)
     flue(-2.23,-2.73,6.3)
-    # Rake over the recessed corner and return behind the service door
+    # Rake over the recessed corner
     m.poly([(-6.28,.72,3.29),(-6.28,-7.31,3.29),(-6.28,-3.37,6.7)],'clapboard',WALL)
     m.poly([(-6.19,-7.31,3.29),(-6.19,.72,3.29),(-6.19,-3.37,6.7)],'paint',TRIM)
-    m.poly([(8.38,-1.8,3.36),(8.38,1.01,3.36),(8.38,-1.8,5.4)],'clapboard',WALL)
     if not lod:
         slab(-7.96,-6.36,-5.11,-5.04,.08,.22)
         slab(-6.6,-2.3,-7.74,-7.65,3.12,3.24,TRIM,'metal')
