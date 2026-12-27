@@ -29,7 +29,14 @@ def wall(w, length, edge, lod):
             slab(0,length,3.73,lower)
             slab(0,length,upper,8.16)
         else:
-            slab(0,length,-1.2,.26,'concrete','#9e9182')
+            # Break the foundation at both thresholds and return the
+            # horizontal courses to the actual jamb, even in the far mesh.
+            if edge in (2,6):
+                centre = length/2 if edge==2 else 5.5*pitch
+                slab(0,centre-.915,-1.2,.26,'concrete','#9e9182')
+                slab(centre+.915,length,-1.2,.26,'concrete','#9e9182')
+            else:
+                slab(0,length,-1.2,.26,'concrete','#9e9182')
             slab(0,length,upper,3.73)
         bays=2 if inset and edge in (1,3) else count
         spacing=(stop-start)/bays
@@ -40,9 +47,15 @@ def wall(w, length, edge, lod):
                 width=1.22
             entry = not row and edge==2 and j==1
             service = not row and edge==6 and j==5
+            if entry or service:
+                width=1.83
             a,b=centre-width/2,centre+width/2
-            if entry: width=1.83
-            z=.2 if entry else .15 if service else lower
+            z=-.086 if entry else -.058 if service else lower
+            if service:
+                w.extrude([(-1.15,-1.18),(.2,-1.18),(.2,-.061),(-1.15,-.08)],
+                          a-.16,b+.16,'concrete','#aaa393')
+            if entry or service:
+                w.box(a-.04,b+.04,inset-.16,inset+.17,z-.022,z+.008,'metal','#aea48e','d')
             if not row and not (entry or service):
                 slab(start+j*spacing,start+(j+1)*spacing,.26,lower)
             elif entry or service:
@@ -56,7 +69,7 @@ def wall(w, length, edge, lod):
             w.box(a,b,inset+.155,inset+.2,z,upper,'glass',GLASS,'lrudb')
             for x in (a,b):
                 w.box(x-.047,x+.047,inset-.028,inset+.17,z,upper,'metal',SASH,'bdu')
-            for h in (z,upper):
+            for h in ((upper,) if entry or service else (z,upper)):
                 w.box(a,b,inset-.042,inset+.175,h-.045,h+.045,'metal',SASH,'b')
             w.box(centre-.036,centre+.036,inset+.017,inset+.16,z,upper,'metal',SASH,'bdu')
             h=z+2.13 if entry or service else upper-.57
@@ -76,20 +89,19 @@ def wall(w, length, edge, lod):
     for z in (.75,3.03,4.42,6.47):
         d=1.23 if arcade and z<3.2 else 0
         if edge in (2,6) and z<1:
-            k=1 if edge==2 else 5
-            spans=((0,k*pitch),((k+1)*pitch,length))
+            c=length/2 if edge==2 else 5.5*pitch
+            spans=((0,c-.962),(c+.962,length))
         else:
             spans=((0,length),)
         if d:
             lo,hi=(1.23 if edge in (2,3) else 0),(length-1.23 if edge in (1,2) else length)
-            spans=((lo,(length-1.88)/2),((length+1.88)/2,hi)) if edge==2 and z<1 else ((lo,hi),)
+            spans=((lo,(length-1.924)/2),((length+1.924)/2,hi)) if edge==2 and z<1 else ((lo,hi),)
         for a,b in spans:
             w.box(a,b,d-.055,d+.013,z,z+.11,'stone',BAND,'blr')
     w.box(0,length,-.06,.18,8.12,8.25,'metal',CAP,'lr')
     if arcade:
         if edge==2 and not lod:
-            w.box(length/2-.95,length/2+.95,.87,1.32,.18,.215,"metal","#aea48e","d")
-            w.box(length/2+1.13,length/2+1.24,1.11,1.18,1.31,1.49,"paint",BAND,"b")
+            w.box(length/2+1.13,length/2+1.24,1.11,1.18,1.02,1.20,"paint",BAND,"b")
         w.box(0,length,-.018,1.39,3.45,3.74,'concrete',BAND,'lr')
         for k in range(1,count+1):
             x=k*pitch-.22
@@ -118,7 +130,21 @@ def build(b,lod,m,pieces):
     m.poly([(*p,8.07) for p in ring],'roof_membrane','#eeeae1')
     roof=Mesh()
     roof.box(-4.05,4.19,-18.45,-18.28,.16,3.73,'brick',BRICK,'du')
-    roof.box(-4.02,4.13,-26.18,-18.25,-1.12,.19,'concrete','#bab4a9','d')
+    # Local game grade across the outer arcade edge. A short sloped
+    # apron meets a level sill inside the colonnade. No pavement extension.
+    xs=(-4.02,-4,-1,0,1,4,4.13)
+    def line(y,levels):
+        return [(x,y,z) for x,z in zip(xs,levels)]
+    toe=line(-26.18,(-.199,-.199,-.136,-.123,-.110,-.075,-.073))
+    landing=line(-24.94,(-.143,-.143,-.09,-.09,-.09,-.068,-.066))
+    rear=line(-18.25,[.12]*7)
+    for row,other in ((toe,landing),(landing,rear)):
+        for a,b,c,d in zip(row,row[1:],other[1:],other):
+            for t in ((a,b,c),(a,c,d)):
+                roof.poly(t,'concrete','#bab4a9')
+    for row in (toe,[toe[-1],landing[-1],rear[-1]],[rear[0],landing[0],toe[0]]):
+        for a,b in zip(row,row[1:]):
+            roof.poly([(*a[:2],-1.12),(*b[:2],-1.12),b,a],'concrete','#a19d93')
     # Rows stop around the central service court and at the skylight.
     for j in range(14):
         y=-14.45+j*2.27
