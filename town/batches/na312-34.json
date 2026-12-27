@@ -223,5 +223,73 @@
     "scanYear": 2024,
     "match": 0.98,
     "offsetM": -0.06
+  },
+  {
+    "id": "na312-239",
+    "index": 14728,
+    "anchor": [
+      -7837.0,
+      -7292.7
+    ],
+    "status": "modeled",
+    "reason": "Whately, MassGIS 108686_912274. Pale gable between field and tree belt, ridge close to 8 m. Facades inferred.",
+    "record": {
+      "id": "na312-239",
+      "town": "whately",
+      "origin": [
+        -7838.38,
+        -7292.44
+      ],
+      "ring": [
+        [
+          -26.201,
+          1.703
+        ],
+        [
+          -24.801,
+          -8.497
+        ],
+        [
+          26.199,
+          -1.597
+        ],
+        [
+          24.799,
+          8.503
+        ]
+      ],
+      "holes": [],
+      "area": 527.2,
+      "height": 7.97,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7837.0,
+          -7292.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453&map=-72.610184,42.455644,19",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.07
   }
 ]
