@@ -3,7 +3,7 @@
 Measured in the edge 3 frame: clipped shell, lower street and drive covers,
 roof plant clusters. Town card: market, pizza and divided pale shop bays.
 Inferred storefront widths, pavement behind the drip line and fan housings.
-Invented service fittings on unseen walls. No placement adjustment.
+Parking view establishes four rear doors. Hardware and pipes inferred. No placement adjustment.
 """
 import math
 import numpy as np
@@ -130,14 +130,19 @@ def build(b, lod, m, pieces):
     for a,c,shift in [(-1.4,.5,.12),(4.1,7.3,0),(12.4,15.2,-.18),(19,22.2,.06)]:
         box(a,c,-1.48+shift,-.48+shift,-.68,.24,"block","#837763")
         box(a-.04,c+.04,-1.52+shift,-.44+shift,.24,.31,"stone","#c4af95")
-        box(a+.09,c-.09,-1.38+shift,-.58+shift,.31,.35,"stone","#564638")
+        box(a+.28,c-.28,-1.23+shift,-.73+shift,.31,.335,"stone","#564638")
         if not lod:
             for x in np.arange(a+.17,c-.13,.36):
                 box(x,x+.018,-1.5+shift,-1.47+shift,-.2,.23,"concrete","#ada18b")
-            for j,x in enumerate(np.arange(a+.28,c-.19,.37)):
+            for x in np.arange(a+.37,c-.08,.43):
+                box(x,x+.011,-1.524+shift,-.437+shift,.248,.317,"stone","#746b61")
+            for j,x in enumerate(np.arange(a+.38,c-.31,.37)):
                 y = -.97+shift+.13*math.sin(j*2)
-                h = .50+.08*math.cos(j*1.5)
-                wall.tube((x,y,.33),(x,y,h),.21,.13,7,"paint","#495934")
+                h = .55+.13*math.cos(j*1.5)
+                wall.tube((x,y,.33),(x,y,h),.18,.14,7,"paint",("#345245","#455a29","#44333f")[j%3])
+                if j%3==1:
+                    for k in range(-2,3):
+                        wall.tube((x,y,h-.09),(x+.072*k,y+.06*k,h+.35-.045*abs(k)),.033,.005,5,"paint","#667437")
                 for dx in (-.08,.07):
                     wall.tube((x+dx,y,h-.04),(x+dx,y,h+.07),.09,.06,6,
                               "paint",("#ece0cd","#ad5770","#e6b3ba")[j%3])
@@ -155,6 +160,14 @@ def build(b, lod, m, pieces):
     box(31.76,37.16,9.75,13.76,2.71,2.96,"metal_panel",ROOF)
     for y in (10,13.38):
         box(31.72,36.95,y,y+.12,2.56,2.73,"metal",DARK)
+    # Two outer supports flank the vehicle path in the town oblique.
+    for y in (9.99,13.46):
+        box(36.19,36.48,y-.13,y+.13,-.83,2.78,"concrete","#bba582")
+        box(36.12,36.55,y-.19,y+.19,-.75,-.09,"concrete","#aba08b")
+    for y,w,h in [(7.92,1.28,.66),(15.29,2.05,1.17)]:
+        box(31.74,31.91,y-w/2,y+w/2,1.56,1.56+h,"metal",PALE)
+        box(31.89,31.94,y-w/2+.07,y+w/2-.07,1.63,1.49+h,"glass","#49575a")
+        box(31.93,31.97,y-.03,y+.03,1.6,1.52+h,"metal",PALE)
     # Roof equipment clustered at the high returns, with a separate curb.
     for x,y,w,d,h in [(-2.6,13.7,2.2,2.8,6.17),(1.8,20.9,1.2,1.2,5.61),
                       (7.8,14.7,1.7,1.8,5.77),(11.9,14.1,2.1,3,6.24),
@@ -166,20 +179,53 @@ def build(b, lod, m, pieces):
             wall.lathe([(w*.3,h),(w*.3,h+.07),(0,h+.07)],12,(x,y),"metal","#49494a")
             for z in np.arange(4.89,h-.08,.11):
                 box(x-w*.39,x+w*.39,y+d/2-.01,y+d/2+.05,z,z+.045,"metal",DARK)
+    # Looking from the lot, increasing local x runs to the viewer's left.
+    # Edge 11 is almost exactly parallel to this elevation.
+    grades = np.array([[-28,-13,-9,-8,-7,-4,-2,-3,-2,0,3,0,-1,-2,-1,-1,0],
+                       [-28,-17,-13,-13,-11,-8,-6,-7,-6,-4,0,-2,-4,-5,-4,-5,-5]])
+    e = r[12]-r[11]
+    length = np.linalg.norm(e)
+    def grade(x,y):
+        delta = r[3]+np.array([x*math.cos(yaw)-y*math.sin(yaw),
+                               x*math.sin(yaw)+y*math.cos(yaw)])-r[11]
+        s = delta @ e / length
+        d = delta @ [e[1],-e[0]] / length
+        return np.interp(s,np.linspace(0,length,17),grades[0]+
+                         (grades[1]-grades[0])*d/1.5)/100
+    for x,w,color in [(26,1.1,PALE),(10.3,1.63,DARK),(7.45,1.02,"#964939"),
+                      (1.98,1.01,"#984435")]:
+        a,c = x-w/2,x+w/2
+        z = grade(x,24.31)+.044
+        box(a-.06,c+.06,24.26,24.39,z-.12,z+2.21,"metal",DARK)
+        box(a,c,24.36,24.43,z,z+2.15,"metal",color)
+        if x>9:
+            box(a+.08,c-.08,24.41,24.46,z+.28,z+2.04,"glass","#384345")
+            box(a,c,24.45,24.48,z+.96,z+1.04,"metal",color)
+        if not lod:
+            box(a+.11,a+.15,24.42,24.55,z+.83,z+1.13,"metal",PALE)
+            box(x-.13,x+.13,24.28,24.58,2.72,2.91,"metal","#554c41")
+            box(x-.11,x+.11,24.4,24.56,2.68,2.73,"lit_glass",PALE)
+        a,c = a-.15,c+.15
+        toe_a,toe_c = grade(a,25.36),grade(c,25.36)
+        p = [(a,24.31,z+.005),(c,24.31,z+.005),(c,25.36,toe_c),(a,25.36,toe_a)]
+        for ids in [(0,1,2),(0,2,3)]:
+            wall.poly([p[i] for i in ids],"concrete","#beb4a6")
+        wall.poly([(c,25.36,-.42),(a,25.36,-.42),(a,25.36,toe_a),
+                   (c,25.36,toe_c)],"concrete","#aaa08e")
+        for t,h in [(a,toe_a),(c,toe_c)]:
+            side = [(t,24.31,-.42),(t,25.36,-.42),(t,25.36,h),(t,24.31,z+.005)]
+            wall.poly(side if t==c else side[::-1],"concrete","#aaa08e")
+    box(9.37,11.23,24.28,24.47,2.32,2.68,"metal","#344d35")
+    sign(wall,"PRIMO TOO",10.3,24.49,2.41,.182,yaw=math.pi,depth=.027,color=PALE,lod=lod)
+    box(24.29,27.71,24.3,24.42,2.8,3.54,"metal","#294363")
     if not lod:
-        for x in (1.6,15.4,30.72):
-            box(x-.11,x+.23,24.27,24.58,4.12,4.57,"metal",DARK)
-            for z in (.32,2.18,3.97):
-                box(x-.04,x+.16,24.3,24.55,z,z+.05,"metal",DARK)
-            box(x,x+.12,24.29,24.5,-.34,4.6,"metal","#6e6059")
-        for x in (3.4,20.7):
-            box(x,x+1.15,24.28,24.45,1.75,2.57,"metal",DARK)
-            for z in np.arange(1.8,2.56,.08):
-                box(x,x+1.15,24.44,24.51,z,z+.03,"metal","#978779")
-        for x in (5.4,6.3,7.2):
-            box(x,x+.54,24.26,24.54,.69,1.42,"metal","#8d8b84")
-            box(x+.19,x+.35,24.52,24.62,1.06,1.24,"glass",DARK)
-            box(x+.12,x+.18,24.36,24.46,-.48,.74,"metal","#878481")
+        for x in (23.4,24.1):
+            box(x,x+.37,24.26,24.54,.87,1.52,"metal","#875144")
+            box(x+.09,x+.28,24.52,24.62,1.06,1.24,"glass",DARK)
+            box(x+.12,x+.18,24.36,24.46,-.48,.89,"metal","#878481")
+        for x in (15.8,17.4):
+            wall.tube((x,24.84,-.37),(x,24.84,.81),.031,slot="metal",color=DARK)
+        wall.tube((15.8,24.84,.81),(17.4,24.84,.81),.033,slot="metal",color=DARK)
         for y in (5.6,18.7):
             box(-4.87,-4.68,y,y+.15,-.48,4.59,"metal","#756255")
     m.add(wall, (*r[3],0), yaw)
