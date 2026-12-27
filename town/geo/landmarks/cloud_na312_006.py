@@ -180,4 +180,3 @@ def build(b, lod, m, pieces):
     elevation(18,[(1.7,'pair'),(5.6,'pair')],.4)
     elevation(19,[(3,'service')],.45)
     elevation(21,[(2,'pair'),(5,'pair'),(8,'entry'),(11,'pair'),(15,'pair'),(18,'window')],.31)
-

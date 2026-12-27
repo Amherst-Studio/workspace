@@ -162,4 +162,3 @@ def build(b, lod, m, pieces):
         light.box(-.018,.018,-1.21,1.21,5.12,6.22,'wood',TRIM)
         light.box(.022,.046,-1.12,1.12,5.21,6.13,'glass','#344749')
         m.add(light,xyz((-.75,-2.9+2.62*i),0),angle)
-

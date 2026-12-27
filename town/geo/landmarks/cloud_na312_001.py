@@ -173,4 +173,3 @@ def build(b, lod, m, pieces):
     elevation(25,[(1.8,'window')],.17)
     elevation(29,[(2.4,'pair')],.18)
     elevation(30,[(1.8,'pair'),(4.8,'entry'),(7.5,'window')],.15)
-

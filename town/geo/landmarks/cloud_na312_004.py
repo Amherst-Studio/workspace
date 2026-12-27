@@ -157,4 +157,3 @@ def build(b, lod, m, pieces):
             for i in range(7):
                 vent.box(-.06,.06,-.87,.27,4.55+i*.135,4.64+i*.135,'metal',ACCENT)
             m.add(vent,xyz((u,0),0),angle)
-
