@@ -1,6 +1,6 @@
 # Surface review for [#438](https://github.com/Amherst-Studio/workspace/issues/438)
 
-Second review of the same two buildings. **Blender 4.3 Cycles previews. No Unity run or frame-rate measurement.** The two records are generated, unprotected shells. No hand-made model, production pack, scene, lighting setting or shared texture changed.
+Third review of the same two buildings. **Blender 4.3 Cycles previews. No Unity run or frame-rate measurement.** The two records are generated, unprotected shells. No hand-made model, production pack, scene, lighting setting or shared texture changed.
 
 ## Matched views
 
@@ -21,27 +21,50 @@ Standard view transform, None look, zero exposure compensation, 32 samples. Each
 
 ![Gray mortar and red-brown faces](shop-1m-sun-after.png)
 
+## Color checks
+
+[measure.py](measure.py) compares all five recorded brick colors. Each entry gives CIE L* / sRGB hue angle. The calculation averages linear RGB over the whole 1024² tile before converting to L* (D65) and hue. The before column uses the original gray gain and paint. The after column includes neutral mortar. The face column samples only pixels with more than 95% clay coverage. These are material values before lighting, compression and wear.
+
+| Area and recorded sRGB | Record | Before | After | After, faces |
+|---|---:|---:|---:|---:|
+| House foundation `#80584a` | 41.3 / 15.6° | 43.8 / 15.6° | 43.8 / 14.2° | 41.3 / 15.5° |
+| Chimney `#94503f` | 41.8 / 12.0° | 44.3 / 12.0° | 44.4 / 9.9° | 41.8 / 12.0° |
+| Shop red walls `#8a5344` | 41.2 / 12.9° | 43.7 / 12.9° | 43.7 / 11.2° | 41.2 / 12.8° |
+| Gray columns `#918b7f` | 58.1 / 40.0° | 61.2 / 40.0° | 61.3 / 39.5° | 58.1 / 40.0° |
+| Shop front `#96705a` | 50.5 / 22.0° | 53.3 / 22.0° | 53.4 / 20.8° | 50.5 / 22.0° |
+
+The following checks use the same rectangular crops in the before and after PNGs, including relief, light and wear. Crop coordinates are in the script. Hue wraps at 360° and is unstable near gray, especially on the overcast columns.
+
+| Render crop | Low sun before → after | Overcast before → after |
+|---|---|---|
+| Chimney, 15 m | 40.3 / 11.2° → 39.2 / 9.0° | 30.7 / 9.2° → 30.0 / 4.9° |
+| Foundation, 3 m | 36.4 / 16.2° → 35.3 / 15.1° | 30.2 / 14.0° → 28.7 / 10.5° |
+| Red wall, 3 m | 47.3 / 11.9° → 43.8 / 9.3° | 31.7 / 8.0° → 32.2 / 358.1° |
+| Gray pier, 3 m | 63.4 / 42.2° → 61.5 / 41.8° | 43.0 / 115.3° → 42.2 / 192.5° |
+| Shop front, 15 m | 44.4 / 21.0° → 44.0 / 19.0° | 36.9 / 19.5° → 36.3 / 15.2° |
+
 ## Visual checks
 
-I inspected every pair, the 1 m view and an enlargement of the sunlit step. The before files are unchanged from round one. The after views use their original cameras.
+I checked the eight pairs and 1 m brick view. All eight before files and the camera setups are unchanged.
 
-- At 3 m, the house door has sharp panel reveals again. Only the outer casing receives the new bevel. The original sill profile stays intact and the thin overlapping dust strip is gone. I see no black end specks. The two runs are longer and stronger. Board paint gain varies by up to 10.6% along the existing laps.
-- At 15 m, a runoff strip at the top of the rectangular wall had crossed the gable. It now stops on the eave sides. The dark step stripes came from using XY texture coordinates on a vertical riser during beveling. The step retains its original mesh and UVs. The tabs now have distinct mineral colors.
-- At 3 m, damp and splash break up the lowest 0.4–0.6 m of the shop wall. I strengthened the first faint pass and checked it again. At 15 m, the buff courses above the canopy are visible. The 1 m view shows gray mortar independent of the reddish brick.
-- Remaining issues include a repeated chipped face along the long brick return, a fairly straight lower damp edge, flat storefront glass and a roof that looks patchier in sun than under cloud. The fixed 15 m camera sees mainly the shop front.
+- The shop return reads red again, with varied faces, neutral joints and warm gray piers. The house chimney and foundation retain distinct recorded colors. I removed overlapping damp strips where the siding meets the foundation.
+- The clapboard gain varies by at most 5.3% per board. Removing the neighboring average prevents broad bands. Shingle brightness variation is down from ±31% to ±15.5%, with channel variation down from ±7% to ±3.5%.
+- The two sill runs use separate patterns, widths and lengths (57 and 39 cm). The ends fade nonlinearly. The door panels, sill profile, front step and gable fixes remain.
+- A 512² alpha texture holds both sill runs and the splash pattern. The shop uses six quads for splash instead of individual flecks. The fade reaches about 60 cm above grade.
+- The side wall still shifts cooler under overcast light. Chipped faces repeat along the return, the lower damp edge is straight at the foundation and the storefront glass looks flat. The 15 m shop frame mainly shows the front.
 
 Blender approximates the old noise wash, indirect occlusion and glass. It does not reproduce Unity's sill overlay or lighting. Both passes use level ground and assumed clear frontage because the cloud checkout lacks terrain and pavement data. Placement and clearance remain unverified.
 
 ## Cost
 
-| Record | Original near | First review | Second review |
-|---|---:|---:|---:|
-| Cape Cod house, toa-64 | 2,204 | 4,732 | 3,048 |
-| Brick shop, ma-114259_902069 | 4,470 | 5,082 | 8,472 |
+| Record | Original near | Round 1 | Round 2 | Round 3 |
+|---|---:|---:|---:|---:|
+| Cape Cod house, toa-64 | 2,204 | 4,732 | 3,048 | 3,048 |
+| Brick shop, ma-114259_902069 | 4,470 | 5,082 | 8,472 | 4,980 |
 
-Counts sum near shells and every placed near kit instance including the new strips and splash flecks. They exclude extra rendering passes and runtime-generated geometry such as old sill overlays. Both far shells are unchanged. Eligible trim below 4 m uses an 8 mm target bevel, one segment, overlap clamping and area-weighted normals.
+Counts sum near shells and all placed near kit instances including wear strips. They exclude extra rendering passes and runtime-generated geometry such as the original sill overlays. The far shells are unchanged. Eligible trim below 4 m uses an 8 mm target bevel, one segment, overlap clamping and area-weighted normals.
 
-Estimated **8.00 → 26.67 MiB** for the original six brick, roof and siding maps plus 14 new 1024² maps, assuming 8 bits per pixel with full mip chains. That is +18.67 MiB, plus the 8-byte contact ramp. The new files are twelve scan derivatives, a clapboard gain and its mask. A trial-only working set of 15 maps including the reused clapboard normal would be 20 MiB. The larger estimate counts all six originals because other buildings still use them. At RGBA32 throughout the same conservative comparison is 32 → 106.67 MiB. Existing shared wear remains allocated. GPU formats and residency are unmeasured.
+Estimated **8.00 → 27.00 MiB** for the original six 1024² maps plus fourteen new 1024² maps and one 512² atlas at 8 bits per pixel with full mips. The added 19 MiB includes 0.33 MiB for this round's atlas. The 8-byte contact ramp and existing shared wear remain. The trial alone uses about 20.33 MiB including the reused clapboard normal. This estimate counts the originals separately because untouched buildings still need them. At RGBA32 throughout the conservative comparison is 32 → 108 MiB. GPU formats and residency are unmeasured.
 
 ## Materials and credits
 
@@ -56,7 +79,7 @@ All external material inputs are [Poly Haven CC0](https://polyhaven.com/license)
 
 I found no finished asphalt-shingle scan in the Poly Haven catalog. The roof uses the four aligned Clean Asphalt channels with the [town's shingle profile](../../geo/tex/make.py) for cuts and overlaps, plus per-tab mineral variation. The clapboard uses the project's original gain, normal and procedural lap pattern.
 
-The sample builder selects the closest representative fired-face RGB swatch per brick paint. It keeps the scan untinted, including the joints. URP Lit suffices without Shader Graph. The linear mask supplies metallic in red (zero), occlusion in green and smoothness in alpha. The same texture binds to both map slots. Only tagged trial surfaces and windows skip their old overlay. Keep the trial tags out of a full rollout.
+The sample builder selects the nearest scanned brick pattern. Scan chroma and cavities supply the clay coverage in base alpha. The RGB channels retain normalized face variation and neutral mortar. Multiplying the whole scan by the paint would tint the mortar. One URP Lit Shader Graph, `FabricBrick`, blends neutral luminance and recorded linear face color by coverage, then multiplies by the scan gain. The same graph handles the gray columns. The finish texture supplies metallic in red (zero), occlusion in green and smoothness in alpha. Only tagged trial surfaces and windows skip the former wash. Leave these tags out of a full rollout.
 
 ## Hand-made model check
 
@@ -66,7 +89,7 @@ The game patch avoids the replacement, building directory and collision changes 
 
 ## Reproduce in an isolated checkout
 
-Use game revision [9aec4dc](https://github.com/Amherst-Studio/game/commit/9aec4dcc54dbbad55f35fd1b7103bb4ec40870a6) beside workspace. From workspace root apply the patch to a clean game checkout and copy the 14 texture PNGs beside their patched import metadata.
+Use game revision [9aec4dc](https://github.com/Amherst-Studio/game/commit/9aec4dcc54dbbad55f35fd1b7103bb4ec40870a6) beside workspace. From workspace root apply the patch to a clean game checkout and copy the 15 texture PNGs beside their patched import metadata.
 
 ```sh
 git -C ../game apply --check "$PWD/town/review/surfaces/game.patch"
@@ -79,6 +102,7 @@ review=../review/surfaces
 ./run.sh py "$review/build.py"
 ./run.sh blender "$review/build.py"
 ./run.sh blender "$review/render.py"
+./run.sh py "$review/measure.py"
 ```
 
 The scratch meshes live in `/tmp/surface438-review`. To pack them, use a separate review project with its routes.bin under Assets/StreamingAssets/Amherst. Set AMHERST_GAME to its absolute project path before running the following command. **The packer writes a two-record sample. Never point it at the production Assets directory.**
@@ -87,4 +111,4 @@ The scratch meshes live in `/tmp/surface438-review`. To pack them, use a separat
 ./run.sh py "$review/build.py" pack "$AMHERST_GAME/Assets"
 ```
 
-The format check used an empty roads fixture in scratch storage. It produced two cells, two buildings and eleven kit entries with no missing pieces. The patch passed git apply --check. No Unity compilation or gameplay checks were possible here. Keep this out of Sprint 33.
+The format check used an empty roads fixture in scratch storage. It produced two cells, two buildings and eleven kit entries with no missing pieces. The patch passed git apply --check. The graph references and edge slots were checked statically. No Unity compilation or gameplay checks were possible here. Keep this out of Sprint 33.

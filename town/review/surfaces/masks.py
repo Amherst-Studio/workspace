@@ -46,7 +46,11 @@ base = (
     / 255
 )
 row = np.floor((tile.V + 0.043) / 0.1).astype(int) % 30
-gain = np.random.default_rng(438).uniform(0.894, 1.106, 30)
+# Remove neighbouring low-frequency bias without changing the phase of the laps.
+rng = np.random.default_rng(438)
+g = rng.uniform(-1, 1, 30)
+g -= 0.5 * (np.roll(g, 1) + np.roll(g, -1))
+gain = 1 + 0.053 * g / np.max(np.abs(g))
 save("trial_lap_base", base * gain[row])
 
 cache = Path("/tmp/ph438")
@@ -87,15 +91,58 @@ for key, asset in {
         col = np.floor((t.U - 0.053 - (row % 2) * 0.16) / 0.32).astype(int) % 7
         rng = np.random.default_rng(483)
         rgb *= (
-            rng.uniform(0.69, 1.31, (16, 7, 1))[row, col]
-            * rng.uniform(0.93, 1.07, (16, 7, 3))[row, col]
+            rng.uniform(0.845, 1.155, (16, 7, 1))[row, col]
+            * rng.uniform(0.965, 1.035, (16, 7, 3))[row, col]
         )
         dv, du = np.gradient(h)
         normal[:, :, 0] -= du / t.px
         normal[:, :, 1] += dv / t.px
         ao *= cavities(h)
+    else:
+        # Derive face coverage from clay chroma and recessed joints in each scan.
+        chroma = (rgb[:, :, 0] ** (1 / 2.4) - rgb[:, :, 1] ** (1 / 2.4)) * 255
+        if key == "brown":
+            field = (chroma - 7) / 10
+        elif key == "red":
+            field = (chroma - 32) / 16 + 0.3 * (ao - 0.8)
+        else:
+            field = (ao - 0.55) / 0.24
+        face = gaussian_filter(np.clip(field, 0, 1), 0.85, mode="wrap")
+        face = face * face * (3 - 2 * face)
+        y = rgb @ np.array([0.2126, 0.7152, 0.0722])
+        # Keep fine scan detail and a fraction of the per-brick chroma variation.
+        detail = rgb / rgb[face > 0.95].mean(0)
+        gray = y / y[face > 0.95].mean()
+        clay = 0.4 * (0.5 * detail + 0.5 * gray[:, :, None])
+        joint = (0.735 if key == "buff" else 0.65) * (y / y[face < 0.05].mean()) ** 0.55
+        gains = clay * face[:, :, None] + joint[:, :, None] * (1 - face[:, :, None])
+        rgb = np.dstack((gains, face))
     normal /= np.maximum(1e-6, np.linalg.norm(normal, axis=2, keepdims=True))
     save("trial_" + key + "_base", rgb)
     save("trial_" + key + "_normal", normal * 0.5 + 0.5)
     mask("trial_" + key, ao, 1 - rough)
     print(key, asset)
+
+# Upper half repeats horizontally over 2.4 m. Lower quadrants map to separate sill ends.
+rng = np.random.default_rng(438)
+x, y = np.meshgrid((np.arange(512) + 0.5) / 512, (np.arange(256) + 0.5) / 256)
+
+
+def noise(sigma):
+    a = gaussian_filter(rng.standard_normal(x.shape), sigma, mode="wrap")
+    return a / a.std()
+
+
+h = 0.77 + 0.064 * noise((25, 16)) + 0.032 * noise((4, 3))
+splash = 0.61 * np.clip(1 - y / h, 0, 1) * (1 + 0.09 * noise((9, 4)))
+flecks = gaussian_filter(
+    (rng.random(x.shape) < 0.0018).astype(float), (2, 1), mode="wrap"
+)
+splash += 3.5 * flecks * np.sin(np.pi * y) ** 2
+u = x * 2 % 1
+drift = np.where(x < 0.5, 0.05 * np.sin(6 * y), -0.11 * y)
+r = (u - 0.5 - drift - 0.01 * noise((30, 4))) / (0.22 - 0.09 * y)
+flow = np.exp(-r * r) * np.clip(1 - y, 0, 1) ** 1.65
+flow *= np.where(x < 0.5, 0.32, 0.24) * (1 + 0.14 * noise((25, 6)))
+flow *= np.clip((0.5 - abs(u - 0.5)) * 12, 0, 1)
+save("trial_marks", np.dstack((np.ones((512, 512, 3)), np.vstack((splash, flow)))))

@@ -23,7 +23,7 @@ BRICKS = {
     "trial_buff": (149, 124, 102),
 }
 SCANS = {**dict(zip(BRICKS, (3.0, 1.07, 1.24))), "trial_roof": 2.24}
-EXTRA = ["runoff", "dust", *SCANS]
+EXTRA = ["runoff", "dust", *SCANS, "trial_marks"]
 
 
 def assign(d):
@@ -67,15 +67,16 @@ def pack_sample(out):
     (D / "tex").mkdir(exist_ok=True)
     pack.MODELS = set()
     pack.without_record = lambda known: []
-    pack.SLOTS = [*mesh.SLOTS, "runoff", "dust"]
+    pack.SLOTS = [*mesh.SLOTS, "runoff", "dust", "trial_marks"]
     scales.update(SCANS)
-    pack.DETAIL += ("runoff", "dust")
+    pack.DETAIL += ("runoff", "dust", "trial_marks")
     # Slot names carry stable finish age through the existing per-cell batching.
     for key in IDS.values():
         path = D / "after" / f"{key}.npz"
         meta, lods = mesh.load(path)
         slots = lods[0]["slot"]
         source = slots.copy()
+        slots[source == 24] = 20
         for s in (0, 1, *range(20, 24)):
             if not np.any(source == s):
                 continue
@@ -221,41 +222,20 @@ def marks(d, m):
             base = a + n * 0.009 - up * a[2]
             # Lower edge strongest, reverse both axes to preserve winding.
             if m["style"] == "retail":
-                # Piecewise varying splash height with a continuous faded edge.
-                length = np.linalg.norm(b - a)
-                count = int(np.ceil(length / 0.19))
-                rng = np.random.default_rng(i)
-                heights = (
-                    0.5
-                    + 0.05 * np.sin(np.arange(count + 1) * 0.43)
-                    + rng.uniform(-0.045, 0.045, count + 1)
-                )
-                for k in range(count):
-                    start = base + (b - a) * (1 - k / count) + up * 0.15
-                    strip(
-                        start,
-                        (a - b) / count,
-                        up * (heights[k] - 0.15),
-                        strength=rng.uniform(0.75, 1.0),
-                    )
-                    d["pos"][-6:][[2, 4], 2] = heights[k + 1]
-                    # A few isolated splash flecks above the continuous damp.
-                    for _ in range(2):
-                        at = (
-                            start
-                            + (a - b) / count * rng.random()
-                            + n * 0.007
-                            + up * rng.uniform(0.11, 0.40)
-                        )
-                        strip(
-                            at,
-                            (a - b) / length * rng.uniform(0.009, 0.027),
-                            up * rng.uniform(0.012, 0.038),
-                            taper=0.22,
-                            strength=0.56,
-                        )
+                strip(b + n * 0.009, a - b, up * 0.45, 24)
+                d["uv"][-6:, 0] *= np.linalg.norm(a - b) / 2.4
+                d["uv"][-6:, 1] = 0.52 + 0.46 * d["uv"][-6:, 1]
             else:
-                strip(base + (b - a), a - b, up * min(0.48, c[2]))
+                # Never project clapboard damp down onto the foundation underneath.
+                lo = max(0.0, float(a[2]))
+                height = min(0.48, float(c[2])) - lo
+                if height > 0.01:
+                    strip(
+                        base + (b - a) + up * lo,
+                        a - b,
+                        up * height,
+                        strength=0.13 if lo == 0 else 0.06,
+                    )
         if (
             abs(n[:2] @ m["front_n"]) < 0.95
             and c[2] > 2.8
@@ -267,14 +247,17 @@ def marks(d, m):
         n = np.cross(r, up)
         p = np.array([x, y, z])
         if name.startswith("win_"):
-            for side in (-1, 1):
+            for side, length, width, u in [
+                (-1, 0.57, 0.18, 0.01),
+                (1, 0.39, 0.14, 0.51),
+            ]:
                 strip(
-                    p + r * (side * 0.44 - 0.057) + n * 0.014 - up * 0.04,
-                    r * 0.114,
-                    -up * 0.53,
-                    18,
-                    0.15,
+                    p + r * (side * 0.44 - width / 2) + n * 0.014 - up * 0.04,
+                    r * width,
+                    -up * length,
+                    24,
                 )
+                d["uv"][-6:] = d["uv"][-6:] * 0.48 + [u, 0.01]
 
         if name.startswith("downspout"):
             strip(p + n * 0.014 - r * 0.1 + up * 0.78, r * 0.2, -up * 0.74, 18, 0.35)

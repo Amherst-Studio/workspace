@@ -11,7 +11,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from build import EXTRA, IDS, SCANS, D, G, mesh
+from build import BRICKS, EXTRA, IDS, SCANS, D, G, mesh
 
 T = G.parents[2] / "game/Assets/Resources/Fabric"
 scales = json.loads(Path("tex/scale.json").read_text())
@@ -38,6 +38,10 @@ def material(s):
         t.image.alpha_mode = "CHANNEL_PACKED"
         return t.outputs
 
+    if s == "trial_marks":
+        b.inputs["Base Color"].default_value = (0.018, 0.012, 0.007, 1)
+        link(tex(ROOT / "trial_marks.png")[1], b.inputs["Alpha"])
+        return m
     if s in ("dust", "runoff"):
         b.inputs["Base Color"].default_value = (
             (0.52, 0.42, 0.29, 1) if s == "dust" else (0.018, 0.012, 0.007, 1)
@@ -61,7 +65,18 @@ def material(s):
         base = (ROOT if s in SCANS else T) / (s + "_base.png")
         if after and s == "clapboard":
             base = ROOT / "trial_lap_base.png"
-        link(tex(base)[0], mult.inputs[2])
+        tile = tex(base)
+        if s in BRICKS:
+            mix = new("ShaderNodeMixRGB")
+            link(tile[1], mix.inputs[0])
+            link(src, mix.inputs[2])
+            lum = new("ShaderNodeVectorMath")
+            lum.operation = "DOT_PRODUCT"
+            lum.inputs[1].default_value = (0.2126, 0.7152, 0.0722)
+            link(src, lum.inputs[0])
+            link(lum.outputs["Value"], mix.inputs[1])
+            link(mix.outputs[0], mult.inputs[1])
+        link(tile[0], mult.inputs[2])
         src = mult.outputs[0]
         normal = new("ShaderNodeNormalMap")
         normal.inputs[0].default_value = 0.9
@@ -130,7 +145,9 @@ def obj(d, at=(0, 0, 0), yaw=0, sx=1, sz=1):
         me.materials.append(material(s))
         if s in scales and s != "glass":
             uv[d["slot"] == slot] /= scales[s]
-            if s in SCANS:
+            if s in BRICKS:
+                col[d["slot"] == slot, :3] *= 2.5
+            elif s in SCANS:
                 col[d["slot"] == slot, :3] = 1
             else:
                 col[d["slot"] == slot, :3] *= 1.25
@@ -153,6 +170,8 @@ def obj(d, at=(0, 0, 0), yaw=0, sx=1, sz=1):
 
 draft = "draft" in sys.argv
 for label, key in IDS.items():
+    if "house-only" in sys.argv and label != "house":
+        continue
     for stage in ["after"] if draft or "after" in sys.argv else ["before", "after"]:
         after = stage == "after"
         age = 0.9 + 0.1 * (zlib.crc32(key.encode()) % 997) / 997
