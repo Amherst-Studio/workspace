@@ -65,6 +65,7 @@ def build(b,lod,m,pieces):
         for k in range(count):
             l=k*L/count
             t=(k+1)*L/count
+            # Bevel the oblique street corners at the back of each pier.
             mid=(l+t)/2
             w=t-l
             gate=j==7 and k in (0,2)
@@ -101,6 +102,13 @@ def build(b,lod,m,pieces):
                 B(mid-1.85,mid-1.21,1.6,2.3,0,1.71,'metal',IRON)
                 B(mid-1.79,mid-1.27,1.58,1.62,1.1,1.52,'glass','#7698a5')
                 B(mid-1.23,mid+1.8,1.82,1.91,.94,1.05,'paint','#ede9dc')
+        prev=ring[j-1]
+        nxt=ring[(j+2)%len(ring)]
+        def bevel(o,a,b):
+            u,v=(a[0]-o[0],a[1]-o[1]),(b[0]-o[0],b[1]-o[1])
+            return max(0,(u[0]*v[0]+u[1]*v[1])/abs(u[0]*v[1]-u[1]*v[0]))
+        left,right=bevel(p,prev,r),bevel(r,p,nxt)
+        wall.v=[(max(left*y,min(x,L-right*y)),y,z) for x,y,z in wall.v]
         q.add(wall,(*p,0),math.atan2(r[1]-p[1],r[0]-p[0]))
 
     for x,X,y,Y in [(-46,-39.7,-19,-12.9),(2,8.3,12.4,21),(33,39,13.4,22)]:
