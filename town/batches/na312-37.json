@@ -1,0 +1,68 @@
+[
+  {
+    "id": "na312-288",
+    "index": 15050,
+    "anchor": [
+      -9705.2,
+      -5178.0
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. No verified local 2024 ortho. MassGIS 106792_910184 and 2024 lidar agree.",
+    "record": {
+      "id": "na312-288",
+      "town": "whately",
+      "origin": [
+        -9705.236,
+        -5178.045
+      ],
+      "ring": [
+        [
+          16.2,
+          5.49
+        ],
+        [
+          -16.58,
+          4.21
+        ],
+        [
+          -16.2,
+          -5.49
+        ],
+        [
+          16.58,
+          -4.21
+        ]
+      ],
+      "holes": [],
+      "area": 318.45,
+      "height": 8.3,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "outbuilding",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9705.2,
+          -5178.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM694699.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.01
+  }
+]
