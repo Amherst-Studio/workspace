@@ -43,7 +43,9 @@ def build(b, lod, m, pieces):
             z = .042+.01*np.interp((x+span/2)/L,np.linspace(0,1,len(terrain[i])),terrain[i])
             x += span
             h = 2.42 if span>2 else 2.34
-            w.box(left-.154,right+.154,-.105,.18,z-.3,z,'concrete','#968777',skip='lrdu')
+            # One continuous tread under both jambs and the recessed leaf.
+            # Keep both returns so a step to a lower bay exposes concrete.
+            w.box(left-.154,right+.154,-.105,.18,z-.3,z,'concrete','#968777',skip='d')
             w.box(left-.154,left,0,.14,z,2.96,'metal_panel',stone,skip='ldu')
             w.box(right,right+.154,0,.14,z,2.96,'metal_panel',stone,skip='rdu')
             w.poly([(left,.077,z),(right,.077,z),(right,.077,h),(left,.077,h)],'metal',paints[k])
@@ -59,9 +61,8 @@ def build(b, lod, m, pieces):
             w.box(right-.093,right-.043,-.07,-.041,z+.61,z+.688,'metal','#443e39')
             mid = (left+right)/2
             w.box(mid-.046,mid+.046,-.026,.01,h+.09,h+.155,'paint','#d8d4c5')
-        w.box(-.07,L+.07,-.11,.08,2.944,3.065,'metal','#70665f')
+        w.box(-.07,L+.07,-.11,.08,2.944,3.012 if i==2 else 3.065,'metal','#70665f')
         if i%2:
-            w.poly([(0,0,3.05),(L,0,3.05),(L/2,0,3.158)],'metal',stone)
             for a in (-.18,L+.18):
                 w.tube((a,-.19,-.3),(a,-.19,1.4),.074,n=6,color='#e13c22')
         if i==3 and not lod:
@@ -77,7 +78,16 @@ def build(b, lod, m, pieces):
     deck = Mesh()
     for x0,x1,z0,z1 in [(-5,-.83,3.065,3.15),(-.83,5,3.15,3.015)]:
         deck.poly([(x0,-30.94,z0),(x1,-30.94,z1),(x1,30.94,z1),(x0,30.94,z0)],'roof_seam','#dad8d2')
+        # Fold both end trims and the outside eave down past the fascia top.
+        base = 2.987
+        x,z = (x0,z0) if x0 < -1 else (x1,z1)
+        edge = [(x,-30.94,base),(x,30.94,base),(x,30.94,z),(x,-30.94,z)]
+        deck.poly(edge if x>0 else edge[::-1],'metal','#70665f')
+        deck.poly([(x0,-30.94,base),(x0,30.94,base),(x1,30.94,base),
+                   (x1,-30.94,base)],'metal',dark)
         for y in (-30.94,30.94):
+            end = [(x0,y,base),(x1,y,base),(x1,y,z1),(x0,y,z0)]
+            deck.poly(end if y<0 else end[::-1],'metal',stone)
             deck.tube((x0,y,z0-.041),(x1,y,z1-.041),.063,n=4,color=dark)
         if not lod:
             for y in np.arange(-30.4,30.85,.76):
