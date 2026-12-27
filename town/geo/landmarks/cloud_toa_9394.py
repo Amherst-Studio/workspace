@@ -62,11 +62,18 @@ def build(b,lod,m,pieces):
                         o.box(p-.08,p+.08,-.195,.025,z+1.37,z+1.69,'metal','#443b36')
                         o.box(p-.067,p+.067,-.222,-.17,z+1.42,z+1.64,'lit_glass','#e2ce99')
         h.add(o,(x,y,0),a)
-    elevation(-6.17,-5.32,0,11.32,.81,4.03,[(1.9,1.44,2.59,1.72,3),(5.26,.83,1.16,2.11,0),(8.86,1.42,2.48,1.74,3)])
-    elevation(5.15,5.12,pi,11.32,.81,4.04,[(1.3,1.37,1.29,1.7,2),(4.69,1.37,1.07,1.7,1),(8,1.42,1,1.67,1)])
+    # Follow each roof fold to its bearing line, 40 mm into the roof skin.
+    profile=[(-5.67,3.98),(-4.16,7.72),(.14,10.91),(4.28,7.62),(5.62,3.96)]
+    def bearing(p,y):
+        for (a,z),(b,t) in zip(p,p[1:]):
+            if a<=y<=b:return z+(t-z)*(y-a)/(b-a)-.11
+        raise ValueError(y)
+    west,east=bearing(profile,-5.32),bearing(profile,5.12)
+    elevation(-6.17,-5.32,0,11.32,.81,west,[(1.9,1.44,2.59,1.72,3),(5.26,.83,1.16,2.11,0),(8.86,1.42,2.48,1.74,3)])
+    elevation(5.15,5.12,pi,11.32,.81,east,[(1.3,1.37,1.29,1.7,2),(4.69,1.37,1.07,1.7,1),(8,1.42,1,1.67,1)])
     for x,k in [(-6.17,1),(5.15,-1)]:
         elevation(x,5.12*k if k==1 else -5.32,-k*pi/2,10.44,.81,4.04,[(u,1.42,1,1.68,1) for u in (2.38,4.04,7.35)])
-        g=[(-5.32,4.04),(5.12,4.04),(4.19,7.68),(.14,10.85),(-4.03,7.68)]
+        g=[(-5.32,4.04),(5.12,4.04),(5.12,east),(4.28,7.51),(.14,10.80),(-4.16,7.61),(-5.32,west)]
         h.poly([(x,y,z)for y,z in g][::-k],'wall_shingle',cedar)
         o=Mesh()
         for u in (-2.6,.15,2.44):
@@ -80,30 +87,33 @@ def build(b,lod,m,pieces):
     # Main roof and intersecting western gambrels.
     def fold(o,x,X,p,color):
         o.extrude(p+[(u,v-.15) for u,v in reversed(p)],x,X,'roof_slate',color)
-    profile=[(-5.67,3.98),(-4.16,7.72),(.14,10.91),(4.28,7.62),(5.62,3.96)]
     fold(h,-6.95,5.39,profile,roof)
     for x in (-6.96,5.4):
         for (y,z),(Y,Z) in zip(profile,profile[1:]):h.tube((x,y,z-.11),(x,Y,Z-.11),.123,n=5,slot='wood',color=edge,caps=False)
     for c in (-4.44,2.56):
         q=Mesh()
-        fold(q,-5.87,-1.62,[(-2.11,6.87),(-1.59,8.18),(0,9.49),(1.59,8.18),(2.11,6.87)],roof)
+        hood=[(-2.11,6.87),(-1.59,8.18),(0,9.49),(1.59,8.18),(2.11,6.87)]
+        fold(q,-5.87,-1.62,hood,roof)
         h.add(q,(c,0,0),pi/2)
         elevation(c-1.94,-5.56,0,3.88,3.97,6.98,[(1.07,4.59,1.01,1.74,1),(2.8,4.59,1.01,1.74,1)])
-        p=[(-1.94,6.98),(1.94,6.98),(1.53,8.02),(0,9.39),(-1.53,8.02)]
+        shoulder=bearing(hood,1.94)
+        p=[(-1.94,6.98),(1.94,6.98),(1.94,shoulder),(1.59,8.07),(0,9.38),(-1.59,8.07),(-1.94,shoulder)]
         h.poly([(c+u,-5.56,z)for u,z in p],'wall_shingle',cedar)
-        for (u,z),(v,t) in zip(p[1:],p[2:]+p[:1]):h.tube((c+u,-5.89,z),(c+v,-5.89,t),.115,n=6,slot='wood',color=edge,caps=False)
+        for (u,z),(v,t) in zip(p[2:-1],p[3:]):h.tube((c+u,-5.89,z),(c+v,-5.89,t),.115,n=6,slot='wood',color=edge,caps=False)
         h.box(c-.36,c+.36,-5.61,-5.54,7.14,7.91,'glass','#343844')
         for u in (-.4,.4):h.box(c+u-.045,c+u+.045,-5.68,-5.53,7.11,7.95,'wood',edge)
         for z in (7.04,7.95):h.box(c-.49,c+.49,-5.7,-5.53,z,z+.084,'wood',edge)
         for x in (c-1.94,c+1.94):
-            h.poly([(x,-5.56,3.97),(x,-4.12,7.1),(x,-5.56,7.1)][::1 if x>c else -1],'wall_shingle',cedar)
-    elevation(-2.5,-5.51,0,3.12,3.99,6.91,[(1.56,4.73,2.37,1.59,3)])
+            h.poly([(x,-5.56,3.97),(x,-5.32,3.97),(x,-4.21,shoulder),(x,-5.56,shoulder)][::1 if x>c else -1],'wall_shingle',cedar)
+        h.box(c-1.97,c+1.97,-5.61,-5.27,3.91,4.01,'wood',edge)
+    elevation(-2.5,-5.51,0,3.12,3.99,7.05,[(1.56,4.73,2.37,1.59,3)])
+    h.box(-2.50,.62,-5.55,-5.29,3.93,4.02,'wood',edge)
     fold(h,-2.54,.67,[(-5.81,6.98),(-2.9,8.64)],roof)
     # Three separate east returns rise above the rear service room.
     for c,w,Y,Z in [(-4.65,1.42,5.94,8.17),(-.92,1.83,5.4,9.24),(3.04,1.22,5.72,8.1)]:
         q=Mesh()
         fold(q,1.78,Y,[(-w,7.11),(0,Z),(w,7.11)],roof)
-        q.extrude([(-w,4.05),(w,4.05),(w,7),(0,Z-.13),(-w,7)],4.23,Y-.15,'wall_shingle',cedar)
+        q.extrude([(-w,3.98),(w,3.98),(w,7),(0,Z-.13),(-w,7)],4.23,Y-.15,'wall_shingle',cedar)
         h.add(q,(c,0,0),pi/2)
         for u in (c-.46,c+.46):
             h.box(u-.36,u+.36,Y-.17,Y-.09,4.81,6.51,'glass','#39434e')
@@ -124,7 +134,7 @@ def build(b,lod,m,pieces):
             h.box(7.84,7.89,y,y+.044,.87,1.65,'wood',edge,skip='du')
     elevation(-1.47,7.24,pi,6,.78,3.89,[(2.21,1.36,1.68,1.55,2),(4.99,.78,1,2.12,0)])
     elevation(-7.47,7.24,-pi/2,11.25,.78,3.89,[(1.14,1.41,.91,1.55,1),(4.91,1.43,1.8,1.59,2),(8.21,1.41,1,1.55,1)])
-    h.box(-7.47,-6.17,-4.01,-3.92,-.6,3.85,'wall_shingle',cedar,skip='l')
+    h.box(-7.47,-6.17,-4.01,-3.92,-.6,3.89,'wall_shingle',cedar,skip='l')
     h.box(-1.58,-1.47,5.1,7.23,-.51,3.87,'wall_shingle',cedar)
     h.box(-7.58,-1.39,4.89,7.41,3.87,4.14,'roof_membrane',roof)
     h.box(-7.57,-6.11,-4.1,4.89,3.86,4.12,'roof_membrane',roof)
@@ -137,10 +147,12 @@ def build(b,lod,m,pieces):
         for u in (-.21,.21):
             h.tube((x+u,-7.82,1.72),(x+u,-7.82,3.84),.096,.084,n=8,slot='wood',color=edge)
     q=Mesh()
-    q.extrude([(-2.56,3.74),(2.56,3.74),(0,4.76)],-8.29,-5.27,'wall_shingle',cedar)
+    q.extrude([(-2.56,3.74),(2.56,3.74),(2.56,3.89),(0,4.86),(-2.56,3.89)],-8.29,-5.27,'wall_shingle',cedar)
     fold(q,-8.49,-5.26,[(-2.79,3.91),(0,4.96),(2.79,3.91)],edge)
     h.add(q,(-.9,0,0),pi/2)
-    h.box(-3.46,1.66,-8.36,-8.2,3.67,3.85,'wood',edge)
+    for u in (-2.8,.99):
+        h.box(u-.43,u+.43,-8.28,-5.3,3.61,3.79,'wood',edge)
+    h.box(-3.49,1.69,-8.36,-8.2,3.67,3.85,'wood',edge)
     if not lod:
         # Narrow sidelights and projecting casings either side of the leaf.
         for x in (-1.686,-.134):

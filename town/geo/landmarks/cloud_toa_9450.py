@@ -95,7 +95,16 @@ def build(b,lod,m,pieces):
     cap([A,P,B])
     cap([(-5.42,-5.93,7.05),(2.35,-5.93,7.05),D,P,A])
     cap([B,P,D,(2.35,5.34,7.1),(-5.42,5.34,7.1)])
-    h.poly([(-5.09,4.9,7.42),(-5.09,-5.31,7.42),(-5.09,-2.86,10.01),(-5.09,2.27,10.01)],'clapboard',yellow)
+    # Project the three hip planes to the inset west wall. Seat tops
+    # 35 mm inside the 135 mm roof skin, including both shoulder breaks.
+    hip_z=A[2]+(P[2]-A[2])*.33/(P[0]-A[0])
+    south_slope=(P[2]-7.05)/5.66
+    north_slope=(P[2]-7.1)/5.61
+    west=[(4.89,7.42),(-3.75,7.42),(-3.75,7.05+2.18*south_slope-.10),
+          (P[1]-(P[2]-hip_z)/south_slope,hip_z-.10),
+          (P[1]+(P[2]-hip_z)/north_slope,hip_z-.10),
+          (4.89,7.1+.45*north_slope-.10)]
+    h.poly([(-5.09,y,z) for y,z in west],'clapboard',yellow)
     for y in (-1.03,-.24,.55):
         h.box(-5.135,-5.07,y-.318,y+.318,8.06,9.36,'glass','#3a3935')
         for j in (-.342,.342):h.box(-5.21,-5.085,y+j-.039,y+j+.039,8.04,9.38,'wood',sash)
@@ -110,8 +119,14 @@ def build(b,lod,m,pieces):
     plane(5.64,7.86,-5.65,3.84,8.31,6.16)
     plane(5.64,6.74,3.84,5.96,8.31,7.24)
     plane(7.86,9.24,-.83,3.84,6.16,4.82)
-    h.poly([(-.35,-6.58,8.42),(5.35,-6.58,8.42),(2.42,-6.58,11.31)],'clapboard',yellow)
-    h.poly([(6.49,5.66,6.97),(-2.07,5.66,6.97),(2.42,5.66,11.35)],'clapboard',yellow)
+    # Carry both sides of each rake down to the rectangular wall head.
+    def rake(y,left,right,base,pitch):
+        peak=11.44-.10
+        profile=[(left,base),(right,base),(right,peak-(right-2.42)*3.13/3.22),
+                 (2.42,peak),(left,peak-(2.42-left)*pitch)]
+        h.poly([(x,y,z) for x,z in profile][::-1 if y>0 else 1],'clapboard',yellow)
+    rake(-6.58,-.35,5.35,8.42,2.95/3.02)
+    rake(5.66,-1.92,6.49,6.97,4.41/4.52)
     h.box(-3.95,-1.81,4.81,5.86,6.95,7.28,'roof_membrane',slate)
     for y,k in [(5.66,1),(-6.58,-1)]:
         for x in (1.79,2.51,3.23):
@@ -124,13 +139,28 @@ def build(b,lod,m,pieces):
         h.poly([(x,y,H),(X,y,H),(X,y,Z),(x,y,z)][::-1 if y>0 else 1],'clapboard',yellow)
     h.box(4.27,4.95,-1.18,-.15,9.41,12.06,'brick','#825446')
     h.box(4.21,5.01,-1.24,-.09,12.06,12.22,'stone',stone)
-    h.box(6.45,6.52,3.61,5.66,7.23,7.34,'wood',plum)
+    h.box(6.45,6.52,3.61,5.69,7.23,7.39,'wood',plum)
+    h.box(5.29,5.36,-6.57,-5.37,8.31,8.50,'wood',plum)
+    h.box(7.55,7.62,-5.36,-.6,6.11,6.30,'wood',plum)
+    h.box(8.92,8.99,-.61,3.59,4.77,4.96,'wood',plum)
     h.box(-.35,-.29,-6.55,-5.48,7.05,8.38,'clapboard',yellow,skip='l')
     h.poly([(2.35,-1.58,11.23),(2.35,1.02,11.23),D],'clapboard',yellow)
     h.box(-.94,.14,-5.16,-4.26,8.39,12.12,'brick','#905441')
     h.box(-1,.2,-5.23,-4.19,12.12,12.28,'stone',stone)
     def hip(points,tip):
-        for p,q in zip(points,points[1:]+points[:1]):cap([p,q,tip])
+        # Continuous soffit bears on the gallery beams or bay wall plates.
+        seat=points[0][2]-.15
+        h.poly([(x,y,seat) for x,y,_ in reversed(points)],'wood',sash)
+        for p,q in zip(points,points[1:]+points[:1]):
+            cap([p,q,tip])
+            h.poly([(p[0],p[1],seat+.015),(p[0],p[1],seat),(q[0],q[1],seat),(q[0],q[1],seat+.015)],'wood',plum)
+    # Stepped lintels follow the two short returns of the diagonal bay.
+    for a,b,z in [((-5.09,-3.75),(-6.65,-3.75),7.54),
+                  ((-6.65,-3.75),(-3.82,-6.64),7.61),
+                  ((-3.82,-6.64),(-2.47,-5.5),7.42)]:
+        beam=Mesh()
+        beam.box(0,hypot(b[0]-a[0],b[1]-a[1]),-.08,.08,z-.045,7.67,'wood',plum)
+        h.add(beam,(*a,0),atan2(b[1]-a[1],b[0]-a[0]))
     hip([(-6.99,-3.81,7.78),(-3.87,-6.95,7.78),(-1.83,-5.23,7.78),(-5.22,-2.26,7.78)],(-3.96,-4.09,9.77))
     # West gallery and higher pyramidal corner over north landing.
     plane(-8.21,-4.99,-3.98,1.94,3.58,5.04)
@@ -146,7 +176,7 @@ def build(b,lod,m,pieces):
     for x in (-8.72,-5.27):
         h.box(x-.114,x+.114,1.37,5.58,3.41,3.63,'wood',plum)
     h.box(-8.89,-5.13,5.37,5.65,3.36,3.62,'wood',plum)
-    h.box(-7.91,-7.61,-3.61,1.38,3.48,3.67,'wood',plum)
+    h.box(-7.91,-7.61,-3.61,1.38,3.48,3.76,'wood',plum)
     for x in (-8.72,-5.28):
         for j in (-1,1):
             h.tube((x,5.48,2.91),(x+j*.51,5.48,3.52),.052,n=6,slot='wood',color=plum)

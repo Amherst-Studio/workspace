@@ -80,19 +80,24 @@ def build(b,lod,m,pieces):
     for j in range(3):h.box(-.46,.46,9.26,9.31,6.62+j*.117,6.66+j*.117,'wood',white)
     # Crossfall eases out over the first steps to meet level thresholds.
     def flight(l,r,toe,end,n,z0,z1,dz,mat,col):
+        # Stone bears on a continuous footing below grade. Only the timber
+        # stair has a fixed thickness relative to its sloping tread surface.
+        masonry=mat=='stone'
+        footing=-.24
         for j in range(1,n):
             y=toe+(end-toe)*(j-1)/(n-1)
             Y=toe+(end-toe)*j/(n-1)
             a=z0+(dz-z0)*j/n;d=z1+(dz-z1)*j/n
             h.poly([(l,Y,a),(r,Y,d),(r,y,d),(l,y,a)],mat,col)
-            h.poly([(l,y,a-.21 if n>5 else -.16),(l,y,a),(r,y,d),(r,y,d-.21 if n>5 else -.16)],mat,col)
+            left,right=(footing,footing) if masonry else (a-.21,d-.21)
+            h.poly([(l,y,left),(l,y,a),(r,y,d),(r,y,right)],mat,col)
             for x,z,k in [(l,a,1),(r,d,-1)]:
-                bottom=z-.21 if n>5 else -.16
+                bottom=footing if masonry else z-.21
                 points=[(x,Y,bottom),(x,Y,z),(x,y,z),(x,y,bottom)]
                 h.poly(points[::k],mat,col)
-            if n>5:h.poly([(l,y,a-.21),(r,y,d-.21),(r,Y,d-.21),(l,Y,a-.21)],mat,col)
+            h.poly([(l,y,left),(r,y,right),(r,Y,right),(l,Y,left)],mat,col)
     flight(-2.28,-.82,10.75,10.09,3,.016,.142,.57,'stone','#968d82')
-    h.box(-2.28,-.82,9.17,10.09,-.16,.57,'stone','#968d82')
+    h.box(-2.28,-.82,9.17,10.09,-.24,.57,'stone','#968d82')
     flight(-5,-3.9,7.5,2.47,22,-.398,-.258,3.56,'wood',oak)
     h.box(-5.04,-3.86,.05,2.47,3.35,3.56,'wood',oak)
     for x in (-4.96,-3.95):
