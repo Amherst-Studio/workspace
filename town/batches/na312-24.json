@@ -1,0 +1,70 @@
+[
+  {
+    "id": "na312-170",
+    "index": 14509,
+    "anchor": [
+      -6955.8,
+      -6024.5
+    ],
+    "status": "modeled",
+    "reason": "109550_910995 · East field barn. The image and lidar intensity show four dark banks with unequal breaks on the south pitch, a gray north rake and a track turning around the west end. The fitted rise is 0.675 m/m to 8.55 m. Shift from the state outline is 2.78 m west and 0.91 m south.\n\nWest access and agricultural drying use are inferred. Invented west and east sliding doors and high vents, south service door and meter, north shutter run, plank colours and hardware. The east threshold is lower toward the field.",
+    "record": {
+      "id": "na312-170",
+      "town": "whately",
+      "origin": [
+        -6958.524,
+        -6023.598
+      ],
+      "ring": [
+        [
+          28.331,
+          -2.163
+        ],
+        [
+          27.338,
+          7.738
+        ],
+        [
+          -28.331,
+          2.162
+        ],
+        [
+          -27.337,
+          -7.738
+        ]
+      ],
+      "holes": [],
+      "area": 556.69,
+      "height": 8.43,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6955.8,
+          -6024.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696701.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.08
+  }
+]
