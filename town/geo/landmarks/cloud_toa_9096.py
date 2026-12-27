@@ -56,9 +56,30 @@ def build(b,lod,m,pieces):
     block(-4.09,2.52,6.96,13.39,-.57,2.38)
     a.extrude([(6.96,2.38),(13.39,2.38),(10.14,4.63)],-4.09,2.52,'clapboard',wall)
     a.extrude([(6.74,2.23),(10.14,4.63),(13.61,2.23),(13.61,2.38),(10.14,4.78),(6.74,2.38)],-4.29,2.73,'roof_asphalt',grey)
-    for l,r,z,Z in [(7.74,10.14,-.34,-.41),(10.14,12.55,-.41,-.62)]:
-        a.poly([(2.52,l,-.55),(4.04,l,z),(4.04,r,Z)],'concrete','#99958b')
-        a.poly([(2.52,l,-.55),(4.04,r,Z),(2.52,r,-.55)],'concrete','#99958b')
+    # Post-yaw terrain samples, ordered south to north. Feather to the drive.
+    stations = [7.74, 8.94, 10.14, 10.74, 11.345, 11.95, 12.55]
+    profiles = [
+        (2.52, .018, [-.617, -.615, -.579, -.526, -.478, -.520, -.587]),
+        (3.30, .015, [-.521, -.538, -.562, -.508, -.491, -.533, -.579]),
+        (4.04, .003, [-.421, -.466, -.511, -.492, -.504, -.546, -.587]),
+    ]
+    grid = [[(x,y,h+lift) for y,h in zip(stations,heights)] for x,lift,heights in profiles]
+    def slab(face):
+        a.poly(face, 'concrete', '#99958b')
+    def foot(p):
+        return (*p[:2], -1.02)
+    for left,right in zip(grid,grid[1:]):
+        for j in range(len(stations)-1):
+            u,v,w,t = left[j],right[j],right[j+1],left[j+1]
+            # Choose the higher diagonal to avoid sinking across a grade break.
+            if u[2]+w[2] < v[2]+t[2]:
+                u,v,w,t = v,w,t,u
+            slab([u,v,w])
+            slab([u,w,t])
+            slab([foot(t),foot(w),foot(v),foot(u)])
+    rim = [row[0] for row in grid] + grid[-1][1:] + [grid[1][-1]] + grid[0][:0:-1]
+    for u,v in zip(rim,rim[1:]+rim[:1]):
+        slab([foot(u),foot(v),v,u])
     def sash(x,y,w,z,h):
         l,r=y-w/2,y+w/2
         box(x,x+.04,l,r,z,z+h,'#303539','glass')
