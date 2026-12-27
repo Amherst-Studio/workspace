@@ -100,22 +100,24 @@ def build(b, lod, m, pieces):
     wall((1.8,-6.52),(5.22,-6.52),4.43,[(1.69,.94,1.06,2.1,"door")],.82,"stucco")
     wall((1.8,-5.36),(1.8,-6.52),4.38,[],.28,"stucco")
     wall((5.22,-6.52),(5.22,-5.46),4.38,[],.28,"stucco")
-    wall((-4.91,-5.2),(4.91,-5.2),6.44,[(x,4.71,.8,1.36,"sash") for x in (.78,1.78,5,6)],4.33,"stucco")
+    wall((-4.91,-5.2),(4.91,-5.2),6.505,[(x,4.71,.8,1.36,"sash") for x in (.78,1.78,5,6)],4.33,"stucco")
     wall((4.42,3.94),(-4.22,3.94),6.51,[(x,4.7,.83,1.3) for x in (1.6,2.67,5.61,6.68)],4.02,"stucco")
     for s in (-1,1):
         x=4.91*s
         h.poly([(x,-5.2,4.48),(x,-1.81,7.85),(x,-5.2,6.48)][::s],"stucco",WALL)
-        h.poly([(x,-1.81,7.81),(x,1.84,4.12),(x,-.53,8.99)][::s],"stucco",WALL)
+        h.poly([(x,-1.81,7.81),(x,.61,5.35),(x,.61,7.84),(x,-.53,8.99)][::s],"stucco",WALL)
         u=-4.22 if s<0 else 4.42
-        h.poly([(u,.61,7.8),(u,1.95,4.1),(u,3.94,4.02),(u,3.94,6.5)][::s],"stucco",WALL)
+        h.poly([(u,.61,5.35),(u,1.95,4.1),(u,3.94,4.02),(u,3.94,6.51),(u,.61,7.84)][::s],"stucco",WALL)
+        left,right=sorted((u,x))
+        h.poly([(right,.61,5.35),(left,.61,5.35),(left,.61,7.84),(right,.61,7.84)],"stucco",WALL)
         x=8.67 if s>0 else -7.65
         l,r=(-5.46,1.62) if s>0 else (-5.36,1.49)
         wall((x,l if s>0 else r),(x,r if s>0 else l),4.25,[(3.65,1.45,1.4,1.42)],.17,"stucco")
-        h.poly([(x,l,4.25),(x,r,4.25),(x,r,4.46),(x,-1.81,7.88)][::s],"stucco",WALL)
+        h.poly([(x,l,4.25),(x,r,4.25),(x,r,4.53),(x,-1.81,7.88)][::s],"stucco",WALL)
         box(x-.09,x+.09,-2.56,-1.08,5.24,6.82,"wood",TRIM)
         for y in (-2.14,-1.49):
             box(x-.11,x+.11,y-.279,y+.279,5.36,6.71,"glass",GLASS)
-    wall((8.67,1.62),(6.96,1.62),4.21,[],.31,"stucco")
+    wall((8.67,1.62),(6.96,1.62),4.48,[],.31,"stucco")
     wall((6.96,1.62),(6.96,3.95),4.16,[(1.28,.71,1,2.1,"door")],.38,"stucco")
     wall((6.96,3.95),(-5.06,3.95),4.11,[(x,1.51,.87,1.38) for x in (1.55,4.54,7.98,9.1)]+[(6.13,.77,1,2.1,"door")],.3,"stucco")
     wall((-5.06,3.95),(-5.06,1.49),4.15,[],.29,"stucco")
@@ -123,9 +125,10 @@ def build(b, lod, m, pieces):
     # Screen porch, deck and recessed service landing
     for x in (-7.52,-5.14,-1.37):
         for y in (4.04,7.17):
-            box(x-.085,x+.085,y-.085,y+.085,FOOT,3.54 if y>5 else 4.06,"wood",TRIM)
+            box(x-.085,x+.085,y-.085,y+.085,FOOT,3.54 if y>5 else 4.008,"wood",TRIM)
+    box(-7.65,-1.22,4.08,4.17,3.8,4.035,"wood",TRIM)
     for u in (-7.52,-5.14,-1.37):
-        box(u-.09,u+.09,4,7.25,3.39,3.57,"wood",TRIM)
+        box(u-.09,u+.09,4,7.25,3.39,3.525,"wood",TRIM)
     box(-7.64,4.43,3.96,7.34,.49,.74,"wood",TRIM)
     box(-7.64,-5.06,1.5,3.96,.49,.74,"wood",TRIM)
     box(6.97,8.66,1.63,3.94,FOOT,.7,"wood",STONE)
@@ -144,6 +147,28 @@ def build(b, lod, m, pieces):
     box(1.72,5.3,-6.64,-6.5,4.28,4.45,"wood",TRIM)
     for x,t in ((2.57,5.19),(3.51,6.04),(4.45,5.19)):
         h.tube((3.51,-6.59,4.4),(x,-6.59,t),.095,n=5,slot="wood",color=TRIM)
+    # Long fieldstone cheek under the left-hand group
+    box(-.68,1.81,-7.335,-6.45,FOOT,.91,"stone",STONE)
+    box(-.76,1.7,-7.414,-6.41,.91,1,"stone","#a79e8d")
+    for x in (-4.11,-1.75):
+        box(x-.41,x+.41,-5.441,-5.35,.15,.79,"wood",TRIM)
+        box(x-.34,x+.34,-5.468,-5.43,.21,.71,"glass",GLASS)
+        box(x-.026,x+.026,-5.49,-5.44,.19,.733,"wood",TRIM)
+    if not lod:
+        courses=((-0.63,-.19,.09,.62,1.06,1.49,1.83,2.22,2.55),
+                 (-.63,-.32,.23,.54,.93,1.32,1.67,2.19,2.55),
+                 (-.63,-.11,.34,.78,1.21,1.59,1.98,2.55),
+                 (-.63,-.35,.05,.49,.86,1.28,1.81,2.07,2.55))
+        for j,row in enumerate(courses):
+            for k,(l,r) in enumerate(zip(row,row[1:])):
+                z=.015+j*.218
+                v=-7.349-.012*((j+2*k)%3)
+                q=[(l+.052,z),(r-.064,z+.015),(r-.012,z+.091),
+                   (r-.046,z+.191),(l+.085,z+.204),(l+.009,z+.139)]
+                face=[(x,v,t) for x,t in q]
+                h.poly(face,"stone",("#827966","#938970","#786f60","#8f826e")[(k+3*j)%4])
+                for a,c in zip(face,face[1:]+face[:1]):
+                    h.poly([a,(a[0],-7.32,a[2]),(c[0],-7.32,c[2]),c],"stone",STONE)
     box(1.81,5.19,-7.34,-6.53,FOOT,.92,"stone",STONE)
     for j in range(5):
         box(2.64,4.34,-7.64-.3*j,-7.34-.3*j,FOOT,.742-j*.178,"concrete","#a59e91")
@@ -165,7 +190,7 @@ def build(b, lod, m, pieces):
         box(l,r,-7.42,-6.55,.92,1,"stone","#aca493")
     # Stairs down from the deck and covered side exit
     for j in range(4):
-        box(4.43+j*.33,4.76+j*.33,4.74,5.94,FOOT,.56-j*.18,"wood",STONE)
+        box(4.43+j*.33,4.76+j*.33,4.74,5.94,FOOT,.553-j*.183,"wood",STONE)
         box(7.18,8.45,3.94+j*.31,4.25+j*.31,FOOT,.53-j*.17,"concrete",STONE)
     for x in (-.97,1.36,4.32):
         for y in (4.12,7.21):
