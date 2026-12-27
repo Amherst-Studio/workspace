@@ -15,8 +15,8 @@ GLASS, OLIVE = '#354b50', '#48594d'
 def build(b, lod, m, pieces):
     hall = Mesh()
     length, width = 14.85, 9.56
-    peak, crest = .9, 8.0
-    for sign, height in ((-1, 4.47), (1, 5.1)):
+    peak, crest = .06, 7.91
+    for sign, height in ((-1, 4.69), (1, 4.74)):
         edge = sign * (width + .28)
         lip = height - .095
         hall.extrude([(peak, crest), (edge, lip), (edge, lip-.17),
@@ -113,17 +113,17 @@ def build(b, lod, m, pieces):
             panel(j,.15,.18,h,.045,FASCIA)
         hall.add(wall,at,yaw)
 
-    elevation((0,-width,0),0,length,4.47,4.47,None,
+    elevation((0,-width,0),0,length,4.69,4.69,None,
               [(-12,2.1,2.65,3.58,'sash'),(-8,3.6,.16,3.94,'dock'),
                (-2.9,3.6,.16,3.94,'dock'),(1.6,1.08,.16,2.31,'staff'),
                (5.8,2.7,2.53,3.46,'sash'),(11,3.9,.16,3.94,'dock')])
-    elevation((length,0,0),pi/2,width,4.47,5.1,peak,
-              [(-6.6,2.3,1.23,2.56,'sash'),(-3,1.1,.16,2.31,'staff'),
+    elevation((length,0,0),pi/2,width,4.69,4.74,peak,
+              [(-6.6,2.3,1.23,2.56,'sash'),(-3,1.7,1.23,2.56,'sash'),
                (.35,2.3,1.23,2.56,'sash'),(5.75,2,2.73,3.63,'grille')])
-    elevation((0,width,0),pi,length,5.1,5.1,None,
+    elevation((0,width,0),pi,length,4.74,4.74,None,
               [(x,2.36,2.82,3.75,'sash') for x in (-11.7,-7.2,-2.7,5.8,10.3)])
-    elevation((-length,0,0),-pi/2,width,5.1,4.47,-peak,
-              [(-6,2.5,2.51,3.41,'grille'),(-1.3,1.05,.16,2.31,'staff'),
+    elevation((-length,0,0),-pi/2,width,4.74,4.69,-peak,
+              [(-6,2.5,2.51,3.41,'grille'),(.55,1.05,.16,2.31,'staff'),
                (4.4,3.3,.16,3.78,'dock')])
     if not lod:
         for x,y in ((-10,-4.6),(4,-4.6),(11,-4.6),(-5,6.2)):
