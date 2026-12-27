@@ -72,14 +72,14 @@ def west(lod):
     trim(0,span,8.89,9.22,.106)
     trim(0,span,3.55,3.78,.093)
     for x in (.26,6.99,20.02,span-.26):
-        trim(x-.26,x+.26,-.1,9.19,.145)
+        trim(x-.26,x+.26,-.94,9.19,.145)
     trim(1.8,5.36,4.97,6.13,.16,'#433e41')
     for text,z,h in [('CENTRAL',5.62,.38),('ROCK GYM',5.09,.36)]:
         sign(w,text,entrance,-.16,z,h,depth=.03,lod=lod)
     for x in (1.5,5.66):
-        w.box(x-.084,x+.084,-1.1,-.93,-.2,3.41,'paint',WHITE)
+        w.box(x-.084,x+.084,-1.1,-.93,-.56,3.41,'paint',WHITE)
+        w.box(x-.13,x+.13,-1.15,-.88,-.66,.16,'concrete','#a19d96')
         if not lod:
-            w.box(x-.13,x+.13,-1.15,-.88,-.1,.16,'concrete','#a19d96')
             w.box(x-.14,x+.14,-1.16,-.87,3.22,3.4,'paint',WHITE)
     trim(1.15,6,3.39,3.59,1.33)
     w.extrude([(-1.37,3.57),(0,3.89),(0,3.98),(-1.37,3.66)],1.1,6.05,'roof_seam',DARK)
@@ -87,7 +87,19 @@ def west(lod):
         trim(.91,1.5,1.18,1.65,.19,DARK)
         trim(.98,1.43,1.32,1.5,.21,'#b4b3af',-.18)
         trim(1.69,1.8,1.23,1.38,.11,DARK)
-        w.box(1.85,5.32,-.42,.22,-.09,.035,'concrete','#b6b1a5')
+    # Review terrain samples in building coordinates. The west wall is raised 11 cm.
+    lip = [(x,-.42,z+.004-.11) for x,z in ((1.85,-.032),(3.58,-.002),(5.32,.039))]
+    rim = lip + [(5.32,.22,.015),(1.85,.22,.015)]
+    base = [(x,y,-.62) for x,y,z in rim]
+    def concrete(vertices):
+        w.poly(vertices,'concrete','#b6b1a5')
+    # Triangulate the warped approach and close the foundation down into grade.
+    for j in (0,1):
+        concrete([lip[j],lip[j+1],rim[4-j]])
+    concrete([rim[1],rim[3],rim[4]])
+    for j in range(5):
+        concrete([base[j-1],base[j],rim[j],rim[j-1]])
+    concrete(base[::-1])
     return w
 
 
@@ -109,13 +121,13 @@ def build(b, lod, m, pieces):
             side.box(x0,x1,-d,.015,z0,z1,'paint',c,skip='blr' if x0 == 0 and x1 == length else 'b')
         band(0,length,3.55,3.78)
         band(0,length,8.55,8.83,.075)
-        band(0,.38,-.12,8.85,.13)
+        band(0,.38,-.92,8.85,.13)
         if length > 3:
-            band(length-.38,length,-.14,8.87,.13)
+            band(length-.38,length,-.96,8.87,.13)
         if k in (1,3,7,9,11,5):
             if k in (11,5):
                 for x in (length/3,2*length/3):
-                    band(x-.18,x+.18,0,8.88,.12)
+                    band(x-.18,x+.18,-.95,8.88,.12)
             if not lod:
                 x = length-.58
                 side.tube((x,-.1,.25),(x,-.1,8.77),.066,slot='metal',color=WHITE)
@@ -140,7 +152,7 @@ def build(b, lod, m, pieces):
                     side.tube((x,-.12,0),(x,-.12,1.2),.04,slot='metal',color=DARK)
                 band(6.5,6.62,3.81,3.98,.17,'#98382f')
         if k == 8:
-            band(3,4.25,0,2.32,.1)
+            band(3,4.25,-.89,2.32,.1)
             side.box(3.1,4.15,-.115,-.06,.03,2.2,'metal','#757978')
             if not lod:
                 band(3.88,4.07,.94,1,.19,DARK)
