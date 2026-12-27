@@ -396,6 +396,121 @@
     "offsetM": -0.09
   },
   {
+    "id": "na312-049",
+    "index": 14116,
+    "anchor": [
+      -1296.6,
+      -6637.4
+    ],
+    "status": "modeled",
+    "reason": "House with angled ell. MassGIS 115211_911539. LOOKS UNPROVEN. Brown roof and light south fascia, with a separate outbuilding to the southwest. The lower northwest ell changes bearing by about 33 degrees. Three crossing ridges converge over the centre. Small eave projections are less certain.",
+    "record": {
+      "id": "na312-049",
+      "town": "leverett",
+      "origin": [
+        -1297.156,
+        -6638.675
+      ],
+      "ring": [
+        [
+          15.886,
+          3.416
+        ],
+        [
+          10.369,
+          11.049
+        ],
+        [
+          -3.795,
+          1.006
+        ],
+        [
+          -3.964,
+          5.188
+        ],
+        [
+          -10.285,
+          4.933
+        ],
+        [
+          -10.354,
+          6.633
+        ],
+        [
+          -13.263,
+          6.515
+        ],
+        [
+          -13.197,
+          4.881
+        ],
+        [
+          -15.887,
+          4.773
+        ],
+        [
+          -15.622,
+          -1.754
+        ],
+        [
+          -6.372,
+          -1.381
+        ],
+        [
+          -4.094,
+          -4.532
+        ],
+        [
+          -1.955,
+          -2.989
+        ],
+        [
+          3.871,
+          -11.049
+        ],
+        [
+          11.517,
+          -5.533
+        ],
+        [
+          8.763,
+          -1.723
+        ]
+      ],
+      "holes": [],
+      "area": 307.06,
+      "height": 7.2,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 13,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1296.6,
+          -6637.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://livingatlas.arcgis.com/wayback/#active=22252",
+      "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r01/MapServer/4"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.07
+  },
+  {
     "id": "na312-061",
     "index": 14092,
     "anchor": [
