@@ -89,6 +89,15 @@ palette, pindex = [], {}
 BETTER = {
     'toa-9413': 'Grace Church: original is a flat box; the new one has the real pitched roofs and tower (scan .40 against .20)',
     'toa-9313': 'Inn on Boltwood: original is a flat box; the new one has the real roofs and wings (scan .27 against .16)',
+    # Downtown, approved by the owner on Dec 27, 2026 (issue 59): better models without a way back to the old ones.
+    'toa-9058': 'Converse Hall: real hip roof, portico and wings (scan .91)',
+    'toa-9729': 'Bangs Community Center: real roof pitch and core (scan .93)',
+    'toa-9795': 'Real roofs and stepped entrances (scan .98 against .71)',
+    'toa-9487': 'Real gables; the original is a flat box (scan .96 against .19)',
+    'toa-9808': "St Brigid's: real roof and tower, reviewed in PR 466",
+    'toa-9152': 'Mayo-Smith: real ridges, bay and stacks, reviewed in PR 466',
+    'toa-9695': 'Amity condominiums: real roofs (scan .92 against .28)',
+    'toa-9080': 'College Hall: right height at last (scan .93 against .28, the original 5 m too low)',
 }
 SHELLS = os.environ.get('SHELLS', f'{G}/out/shells7')   # another folder of compiled shells can be packed for a trial
 LANDMARKS = os.environ.get('LANDMARKS', f'{G}/out/landmarks')
