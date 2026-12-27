@@ -77,13 +77,32 @@ def build(b, lod, m, pieces):
         if not lod:
             house.box(x-1.33,x+1.33,-6.91,-6.84,3.69,3.76,'metal',IRON,'b')
             house.extrude([(-7.57,4.59),(-7.57,4.68),(-6.8,5.25),(-6.8,5.16)],x-1.47,x+1.47,'roof_seam',ZINC)
-    for x in (-6,6,12):
-        house.box(x-.6,x+.6,6.19,6.31,-.08,2.43,'metal',IRON)
-        house.box(x-.53,x+.53,6.3,6.34,.04,2.36,'metal_panel','#877e6f')
-        if not lod:
-            for j in range(7):
-                house.box(x-.37,x+.37,6.33,6.4,1.5+j*.08,1.54+j*.08,'metal',IRON)
-            house.box(x+.34,x+.48,6.34,6.44,1,1.07,'metal',IVORY)
+    # One inferred lower service access. Follow the sampled north walk
+    # instead of extending the high south dining floor through the slope.
+    house.box(-6.58,-5.42,6.225,6.35,-.751,1.47,'metal',IRON,'f')
+    house.box(-6.51,-5.49,6.34,6.372,-.731,1.39,'metal_panel','#897d6b','f')
+    house.box(-6.56,-5.44,6.31,6.47,-.757,-.724,'metal','#b0a898','f')
+    # Triangles follow the surveyed crossfall, with a level door sill.
+    rows = [[(x,y,z) for x,z in zip((-6.75,-6,-5.25),levels)] for y,levels in (
+        (6.29,(-.735,-.735,-.735)),(6.46,(-.742,-.742,-.742)),
+        (6.80,(-.799,-.782,-.768)),(7.20,(-.840,-.822,-.807)))]
+    for low,high in zip(rows,rows[1:]):
+        for a,b,c,d in zip(low,low[1:],high[1:],high):
+            for t in ((a,b,c),(c,d,a)):
+                house.poly(t,'concrete','#afa89c')
+    for line in (rows[-1][::-1],[r[-1] for r in rows],[r[0] for r in rows[::-1]]):
+        for a,b in zip(line,line[1:]):
+            house.poly([(*a[:2],-1.15),(*b[:2],-1.15),b,a],'concrete','#948c7c')
+    if not lod:
+        house.box(-6.48,-5.52,6.37,6.39,-.70,-.48,'metal',ZINC,'f')
+        house.box(-5.70,-5.54,6.36,6.46,.25,.31,'metal',IVORY)
+        house.box(-6.22,-5.78,6.20,6.51,1.75,1.92,'metal',IRON)
+        house.box(-6.15,-5.85,6.27,6.47,1.69,1.76,'lit_glass',IVORY)
+        house.box(4.95,6.14,6.2,6.32,1.54,2.41,'metal',IRON)
+        for k in range(8):
+            z=1.61+.098*k
+            house.box(5,6.09,6.31,6.42,z,z+.044,'metal','#908474')
+        house.box(12.51,12.63,6.21,6.4,-.55,4.38,'metal',ZINC)
     # South double door and pediment, parking side
     porch=Mesh()
     # Game grade is +.116 to +.121 at the walk. Keep the approach
