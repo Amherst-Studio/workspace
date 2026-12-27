@@ -109,6 +109,7 @@ Status is one of `Todo`, `In progress`, `Blocked`, `Review` or `Done`. List exac
 | #419 arcade-access | Codex | `town/geo/engine/pack.py`, `town/geo/engine/test_arcade_access.py` | In progress |
 | #415 mall-bollards | Codex | `town/malls/lay.py`, `town/malls/out/malls.json` | In progress |
 | #59 pleasant-east-entry | Codex | `town/interiors/rooms/antonios.py`, `town/interiors/out/antonios.json`, `town/interiors/out/antonios.npz`, `town/people/places.py`, `town/people/out/places-downtown.json`, `town/people/out/ways-downtown.json`, `town/people/out/people-downtown.bin` | In progress |
+| Valley foot and vehicle crossings (#227) | Codex | `town/tools/rural.py`, `town/tools/terrain.md`, `town/tools/test_terrain.py`, `town/tools/terrain_crossings.py`, `town/tools/test_crossings.py` | In progress |
 
 ## Grok-Build
 
