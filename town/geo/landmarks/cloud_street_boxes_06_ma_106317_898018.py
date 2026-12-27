@@ -30,14 +30,14 @@ def build(b,lod,m,pieces):
         for h,a,d in planes:
             part=patch
             for H,A,D in planes:
-                # Keep the lower side of each pairwise intersection line.
+                # Keep the upper side of each pairwise intersection line.
                 v=np.array([a-A,d-D])
                 if not v.any():
                     continue
                 p=v*(H-h)/(v@v)
                 normal=v*150/np.linalg.norm(v)
                 along=np.array([-normal[1],normal[0]])
-                part=part.intersection(s.Polygon([p-along,p+along,p+along-normal,p-along-normal]))
+                part=part.intersection(s.Polygon([p-along,p+along,p+along+normal,p-along+normal]))
             for poly in s.get_parts(part):
                 if poly.area>1e-6:
                     faces.append((s.orient_polygons(poly),lambda x,y,h=h,a=a,d=d:h+a*x+d*y))
@@ -46,7 +46,7 @@ def build(b,lod,m,pieces):
         a,d=(slope,0) if axis=='x' else (0,slope)
         roof(bounds,(z-center*slope,a,d),(z+center*slope,-a,-d))
 
-    roof((-20,-20,20,20),(10.68,0,.115))
+    roof((-20,-20,20,20),(10.60,0,.096),(9.22,.154,0),(8.32,-.204,0))
 
     def triangles(poly):
         for tri in s.get_parts(s.constrained_delaunay_triangles(poly)):
@@ -58,7 +58,7 @@ def build(b,lod,m,pieces):
             if EAVE:
                 shell.poly([(x,y,height(x,y)-.14) for x,y in tri[::-1]],'paint',TRIM)
         for p,q in zip(poly.exterior.coords, list(poly.exterior.coords)[1:]):
-            if not plan.buffer(EAVE,join_style=2).boundary.distance(s.Point(np.mean([p,q],axis=0)))<.0001:
+            if plan.buffer(EAVE,join_style=2).boundary.distance(s.Point(np.mean([p,q],axis=0)))>.0001:
                 continue
             shell.poly([(*p,height(*p)-.14),(*q,height(*q)-.14),(*q,height(*q)),(*p,height(*p))],'paint',TRIM)
 
@@ -165,7 +165,7 @@ def build(b,lod,m,pieces):
             wall.poly([(x,0,z) for x,z in tri],material,colour)
         shell.add(wall,(*start,0),math.atan2(vec[1],vec[0]))
     for x,y in [(-9,2),(-4,2),(4,-2),(9,3)]:
-        z=10.68+.115*y
+        z=max(10.60+.096*y,9.22+.154*x,8.32-.204*x)
         shell.box(x-.71,x+.71,y-.24,y+.24,z-.09,z+.26,'metal','#89857c')
         shell.box(x-.65,x+.65,y-.21,y+.21,z+.26,z+.32,'glass','#58656b')
     m.add(shell,yaw=angle)
