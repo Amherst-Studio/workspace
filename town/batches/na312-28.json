@@ -273,6 +273,186 @@
     "offsetM": -0.09
   },
   {
+    "id": "na312-220",
+    "index": 14702,
+    "anchor": [
+      -7786.7,
+      -6756.2
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 108730_911724 / Whately Elementary School. MassGIS resolves additional steps along the south wall.",
+    "record": {
+      "id": "na312-220",
+      "town": "whately",
+      "origin": [
+        -7786.22,
+        -6754.47
+      ],
+      "ring": [
+        [
+          -15.73,
+          30.62
+        ],
+        [
+          -28.53,
+          29.2
+        ],
+        [
+          -26.23,
+          8.52
+        ],
+        [
+          -44.68,
+          6.47
+        ],
+        [
+          -44.03,
+          0.7
+        ],
+        [
+          -46.0,
+          0.48
+        ],
+        [
+          -42.95,
+          -26.83
+        ],
+        [
+          -29.76,
+          -25.36
+        ],
+        [
+          -29.87,
+          -24.3
+        ],
+        [
+          -18.62,
+          -23.05
+        ],
+        [
+          -17.77,
+          -30.63
+        ],
+        [
+          -1.92,
+          -28.87
+        ],
+        [
+          -2.64,
+          -22.34
+        ],
+        [
+          1.81,
+          -21.84
+        ],
+        [
+          1.91,
+          -22.78
+        ],
+        [
+          11.14,
+          -21.75
+        ],
+        [
+          11.02,
+          -20.63
+        ],
+        [
+          26.42,
+          -18.91
+        ],
+        [
+          26.57,
+          -20.29
+        ],
+        [
+          33.48,
+          -19.52
+        ],
+        [
+          33.34,
+          -18.26
+        ],
+        [
+          45.15,
+          -16.95
+        ],
+        [
+          43.88,
+          -5.62
+        ],
+        [
+          46.0,
+          -5.39
+        ],
+        [
+          44.81,
+          5.34
+        ],
+        [
+          -3.37,
+          -0.02
+        ],
+        [
+          -3.69,
+          3.04
+        ],
+        [
+          -2.26,
+          3.15
+        ],
+        [
+          -2.79,
+          8.99
+        ],
+        [
+          -4.37,
+          8.83
+        ],
+        [
+          -6.61,
+          28.98
+        ],
+        [
+          -15.44,
+          28.0
+        ]
+      ],
+      "holes": [],
+      "area": 2995.4,
+      "height": 10.96,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": "School",
+      "name": "Whately Elementary School",
+      "kind": "large",
+      "front": 10,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7786.7,
+          -6756.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://www.frsu38.org/whately/"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.05
+  },
+  {
     "id": "na312-222",
     "index": 14722,
     "anchor": [
