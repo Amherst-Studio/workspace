@@ -446,5 +446,88 @@
     "scanYear": 2024,
     "match": 0.96,
     "offsetM": -0.15
+  },
+  {
+    "id": "na312-191",
+    "index": 18116,
+    "anchor": [
+      -5473.1,
+      -8134.7
+    ],
+    "status": "modeled",
+    "reason": "Sunderland. Mapped vs MassGIS IoU 0.960 before registration. 18TXN697704, 24685 points. Road-end high gable with lower connecting roof, long western ell and short terminal shed. The state outline has an additional slight southern kink.",
+    "record": {
+      "id": "na312-191",
+      "town": "sunderland",
+      "origin": [
+        -5473.45,
+        -8133.6
+      ],
+      "ring": [
+        [
+          18.75,
+          -2.1
+        ],
+        [
+          13.45,
+          -0.4
+        ],
+        [
+          14.05,
+          1.5
+        ],
+        [
+          4.15,
+          4.7
+        ],
+        [
+          3.65,
+          3.4
+        ],
+        [
+          -16.35,
+          9.9
+        ],
+        [
+          -18.75,
+          2.6
+        ],
+        [
+          16.25,
+          -9.9
+        ]
+      ],
+      "holes": [],
+      "area": 316.51,
+      "height": 8.36,
+      "kind": "house",
+      "game": [
+        [
+          -5473.1,
+          -8134.7
+        ]
+      ],
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "https://www.openstreetmap.org/copyright"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.05
   }
 ]
