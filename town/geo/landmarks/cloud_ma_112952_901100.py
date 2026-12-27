@@ -2,7 +2,7 @@
 shingle front and west return. Service fittings and approach levels inferred.
 See out/research/ma-112952_901100.md for sources and blind sides.
 """
-from math import pi
+from math import pi, sin, cos
 from mesh import Mesh
 
 NAME = 'cloud_ma_112952_901100'
@@ -89,7 +89,16 @@ def build(b, lod, m, pieces):
     window(4.97,-6.91,2.44)
     window(8.96,-6.91,2.09,n=7)
     window(.17,-7.13,.85,1.02,1.29,3,False,-pi/2)
-    window(3.18,-7.62,.65,.98,1.34,3,False,pi/2)
+    # C078 shows a second door across the head of the paved strip.
+    box(3.17,3.26,-8.17,-7.04,.29,2.52,'paint',WHITE)
+    box(3.26,3.29,-8.09,-7.12,.32,2.44,'wood','#ded8cf')
+    box(3.29,3.31,-8,-7.21,1.25,2.35,'glass',GLASS)
+    if not lod:
+        for y in (-7.74,-7.47):
+            post(3.32,y,1.24,2.36,.03)
+        for z in (1.6,1.98):
+            box(3.3,3.34,-7.99,-7.22,z,z+.03,'paint',WHITE)
+        box(3.3,3.39,-8.05,-7.98,1.05,1.15,'metal',IRON)
     window(-9.15,-2.64,1.52,1.4,.96,5,False,-pi/2)
     for x,y in [(-9.14,-5.85),(-3.42,-5.86),(.18,-8.32),(3.16,-8.32),
                 (6.8,-6.91),(10.98,-6.91),(11,-2.78),(0,9.85),(5.82,9.85)]:
@@ -106,23 +115,42 @@ def build(b, lod, m, pieces):
         for x in (1.42,1.94):
             box(x-.18,x+.18,-8.48,-8.44,.46,1.12,'paint',WHITE)
     # Landing with a straight east run and a separate stair down to parking.
-    box(.21,3.21,-9.68,-8.29,-.56,.32,'concrete',BASE)
+    box(.21,3.2,-9.68,-8.29,-.56,.32,'concrete',BASE)
     for j in range(3):
         box(.53,2.83,-10.01-.33*j,-9.67-.33*j,-.57,.165-.155*j,'concrete',BASE)
-    ramp=Mesh()
-    ramp.extrude([(3.2,-.58),(10.96,-.58),(10.96,-.29),(3.2,.32)],
-                 8.22,9.63,'concrete',BASE)
-    a.add(ramp,yaw=-pi/2)
+    # West return: the outer tread divides the measured 26 cm rise.
+    box(-9.79,-9.15,-1.34,.06,-.53,-.055,'concrete',BASE)
+    box(-10.14,-9.79,-1.34,.06,-.55,-.185,'concrete',BASE)
 
     def rail(p,q,r=.028):
         a.tube(p,q,r,n=6,slot='metal',color=IRON)
-    for y in (-9.59,-8.31):
+
+    # Crossfall develops from the level landing to the surveyed toe.
+    # Split the surface into short triangles so the rails track its twist.
+    def deck(x,y):
+        toe=-.342+(y+9.63)*.025/1.41
+        return .32+(toe-.32)*(x-3.2)/7.76
+
+    def paving(x0,x1,y0,y1,height):
+        top=[(x,y,height(x,y)) for x,y in
+             [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]]
+        a.poly(top[:3],'concrete',BASE)
+        a.poly([top[0],*top[2:]],'concrete',BASE)
+        for p,q in zip(top,top[1:]+top[:1]):
+            a.poly([(*p[:2],-.58),(*q[:2],-.58),q,p],'concrete',BASE)
+
+    for j in range(5):
+        paving(3.2+j*1.552,3.2+(j+1)*1.552,-9.63,-8.22,deck)
+    # C331 shows hardscape beneath the windows. Its exact fall is inferred.
+    paving(3.18,4.58,-8.22,-6.91,lambda x,y:.32)
+    paving(4.58,10.96,-8.22,-6.91,lambda x,y:.32-.637*(x-4.58)/6.38)
+    for y in (-9.59,-8.30):
         for j in range(6):
             x=3.22+j*1.54
-            z=.316-.121*j
+            z=deck(x,y)
             rail((x,y,z-.09),(x,y,z+.91))
         for h in ([.91] if lod else [.46,.91]):
-            rail((3.22,y,.316+h),(10.92,y,-.289+h))
+            rail((3.22,y,deck(3.22,y)+h),(10.92,y,deck(10.92,y)+h))
     for x in (.6,2.75):
         rail((x,-9.66,.23),(x,-9.66,1.23))
         rail((x,-10.61,-.32),(x,-10.61,.70))
@@ -151,7 +179,6 @@ def build(b, lod, m, pieces):
         box(-9.27,-9.14,-1.21,-.08,-.11,2.3,'paint',WHITE)
         box(-9.29,-9.26,-1.12,-.17,-.08,2.22,'wood','#ded6cb')
         box(-9.34,-9.28,-1.02,-.94,.89,.98,'metal',IRON)
-        box(-9.79,-9.15,-1.34,.06,-.53,-.055,'concrete',BASE)
         for x in (6.14,6.47):
             a.tube((x,-7,2.66),(x,-7.2,2.51),.084,.124,slot='metal',color=WHITE)
             a.tube((x,-7.2,2.51),(x,-7.22,2.495),.1,slot='lit_glass',color='#fff5d8')
@@ -177,26 +204,74 @@ def build(b, lod, m, pieces):
                 for p,q in zip(pts,pts[1:]):
                     a.tube(p,q,.009,n=5,slot='paint',color='#f4dca5')
 
-        # The painted cow on the grass is visible in both winter and summer views.
+        # C331: nearly level spine, tapered neck and drooping face.
+        # Cross sections run from tail to nose. Paint the hide directly.
+        black='#25252a'
+        pink='#db9d98'
         def form(x,y,z,l,w,h,c):
             t=Mesh()
-            t.lathe([(0,-1),(.72,-.72),(1,0),(.72,.72),(0,1)],
-                    n=10,slot='paint',color=c)
+            t.lathe([(sin(i*pi/10),-cos(i*pi/10)) for i in range(11)],
+                    n=16,slot='paint',color=c)
             a.add(t,(x,y,z),scale=(l,w,h))
 
-        black='#29272b'
-        form(-3.33,-6.98,.83,1.05,.39,.54,WHITE)
-        form(-3.91,-7.06,.89,.42,.36,.46,black)
-        form(-3.21,-7.24,.9,.32,.17,.37,black)
-        form(-2.54,-7,.98,.47,.38,.45,black)
-        form(-2.17,-7.17,1.09,.34,.31,.38,black)
-        form(-1.99,-7.36,.87,.23,.22,.17,'#484046')
+        body=[(-4.38,.99,.04,.13),(-4.32,.96,.217,.36),
+              (-4.22,.92,.296,.46),(-4.06,.92,.331,.48),
+              (-3.81,.92,.32,.44),(-3.59,.87,.36,.47),
+              (-3.35,.85,.383,.48),(-3.07,.85,.373,.47),
+              (-2.85,.86,.35,.46),(-2.63,.88,.325,.45),
+              (-2.47,.92,.28,.39),(-2.30,.98,.235,.31),
+              (-2.13,1.04,.19,.23),(-2.01,1.07,.15,.175)]
+        rings=[]
+        for index,(x,z,w,h) in enumerate(body):
+            ring=[]
+            for j in range(32):
+                t=2*pi*j/32
+                # Curve the boundaries of the two black flank patches.
+                dx=.056*sin(2*t+.8*x)+.024*cos(5*t)
+                if index in (0, len(body)-1):
+                    dx=0
+                if index in (5,8):
+                    dx+=(1 if index==5 else -1)*.095*sin(t)**2
+                # Lift the lower corners without stepping between sections.
+                arc=max(0,-sin(t))*cos(t)
+                if 5<=index<=8:
+                    t+=(.36 if index in (5,8) else -.10)*arc
+                ring.append((x+dx,-7+w*cos(t),z+h*sin(t)))
+            rings.append(ring)
+        for i,(left,right) in enumerate(zip(rings,rings[1:])):
+            for j in range(32):
+                k=(j+1)%32
+                v=sin((j+.5)*pi/16)
+                dark=(i>=10 or (2<=i<=3 and -.22<v<.91)
+                      or (5<=i<=7 and v>-.55))
+                a.poly([left[j],left[k],right[k],right[j]],'paint',
+                       black if dark else WHITE,True)
+        a.poly(rings[0][::-1],'paint',WHITE)
+        a.poly(rings[-1],'paint',black)
+
+        form(-2.04,-7.04,1.08,.216,.211,.218,black)
+        a.tube((-2,-7.06,1.08),(-1.74,-7.15,.825),.182,.105,
+               n=16,slot='paint',color=black)
+        form(-1.735,-7.15,.81,.121,.14,.082,'#d1b1aa')
+        form(-3.93,-7,.40,.29,.237,.182,pink)
         for side in (-1,1):
-            for x in (-4.01,-2.64):
-                y=-7+side*.22
-                a.tube((x,y,-.45),(x,y,.81),.068,.13,n=8,slot='paint',color=WHITE)
-                a.tube((x,y,-.38),(x,y,-.15),.086,n=8,slot='paint',color=black)
-            form(-2.22,-7.14+side*.31,1.29,.12,.19,.061,black)
-            form(-2.04,-7.18+side*.25,1.14,.042,.042,.042,'#151516')
-        a.tube((-4.29,-6.97,.99),(-4.44,-6.95,.06),.039,n=7,slot='paint',color=black)
+            for x in (-4.03,-3.84):
+                a.tube((x,-7+side*.088,.29),(x,-7+side*.09,.173),
+                       .031,.019,slot='paint',color=pink)
+            for x,knee in [(-4.19,-4.26),(-2.68,-2.66)]:
+                y=-7+side*.19
+                x+=.046*side
+                knee+=.046*side
+                form(x,y,.712,.147,.136,.349,WHITE)
+                a.tube((x,y,.68),(knee,y,.271),.129,.062,slot='paint',color=WHITE)
+                form(knee,y,.27,.074,.072,.087,WHITE)
+                a.tube((knee,y,.28),(x,y,-.018),.063,.046,slot='paint',color=WHITE)
+                a.tube((x,y,-.012),(x+.015,y,-.205),.052,.083,slot='paint',color=black)
+                form(x+.04,y,-.092,.082,.067,.059,black)
+            form(-2.096,-7.04+side*.236,1.214,.089,.145,.055,black)
+            form(-2.10,-7.04+side*.327,1.157,.041,.023,.052,'#ce952f')
+            form(-1.936,-7.05+side*.173,1.106,.033,.023,.028,'#121115')
+            form(-1.645,-7.15+side*.066,.84,.02,.017,.014,black)
+        a.tube((-4.31,-7,1.23),(-4.435,-7,.244),.035,.021,slot='paint',color=black)
+        form(-4.43,-7,.194,.044,.042,.122,black)
     m.add(a,yaw=.373)
