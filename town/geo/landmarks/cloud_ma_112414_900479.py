@@ -28,10 +28,10 @@ def window(m, x, w, foot, spring, rise, lod, entry=False):
                 face=[arc(i,e,0),arc(i,e,-.12),arc(i+1,e,-.12),arc(i+1,e,0)]
                 m.poly(face if not e else face[::-1],'paint',trim)
     for a in (x-r-.075,x+r):
-        m.box(a,a+.075,-.12,0,foot,spring,'paint',trim,'bu')
+        m.box(a,a+.075,-.12,0,foot,spring,'paint',trim,'bud' if entry else 'bu')
     m.box(x-r,x+r,-.095,0,spring-.05,spring,'wood',trim,'b')
     if entry:
-        m.box(x-.52,x+.52,-.1,-.03,.045,spring-.05,'wood','#622d20','b')
+        m.box(x-.52,x+.52,-.1,-.03,foot,spring-.05,'wood','#622d20','bd')
     if lod:
         return
     for i in (3,6,9):
@@ -39,7 +39,7 @@ def window(m, x, w, foot, spring, rise, lod, entry=False):
     if entry:
         for s in (-1,1):
             a=x+s*.55
-            m.box(a-.035,a+.035,-.13,0,foot,spring-.06,'wood',GREEN,'b')
+            m.box(a-.035,a+.035,-.13,0,foot,spring-.06,'wood',GREEN,'bd')
             m.box(x+s*.42,x+s*.06,-.126,-.1,.2,.72,'wood','#733e29','b')
         m.poly([(x+.28*cos(i*pi/12),-.112,1.45+.55*sin(i*pi/12))
                 for i in range(24)],'glass','#253637')
@@ -49,7 +49,6 @@ def window(m, x, w, foot, spring, rise, lod, entry=False):
         for i in range(12):
             m.poly([arc(i,.09,-.62),arc(i,.09,-.06),arc(i+1,.09,-.06),
                     arc(i+1,.09,-.62)][::-1],'metal',GREEN)
-        m.box(x-1,x+1,-.45,0,-.18,.045,'concrete','#b4aea1','bd')
     else:
         m.box(x-r-.1,x+r+.1,-.18,0,foot-.08,foot,'paint',WHITE,'b')
         for j in range(1,6):
@@ -81,9 +80,20 @@ def build(b,lod,m,pieces):
             h.box(lo,hi,y,end,-.32,3.64,'stone',STONE,'du')
             h.box(lo,hi,y,end,3.64,eave,'wall_shingle',CEDAR,'du')
             front=Mesh()
+            # Both LODs meet the door flush. Grade samples are in the
+            # unrotated office frame, with pavement at -0.154 m at the toe.
+            threshold=-.055
+            # Leave the back open where concrete meets the foundation.
+            profile=[(0,threshold),(-.26,threshold),(-2.38,-.154),(-2.38,-.26),(0,-.26)]
+            for start,stop in zip(profile,profile[1:]):
+                front.poly([(-1.1,*start),(-1.1,*stop),(1.1,*stop),(1.1,*start)],
+                           'concrete','#b4aea1')
+            for side in (-1,1):
+                front.poly([(side*1.1,*pt) for pt in profile[::side]],
+                           'concrete','#b4aea1')
             for dx in (-3.47,0,3.47):
                 window(front,dx,1.62,3.72,5.27,.31,lod)
-                window(front,dx,2.04 if dx else 1.78,.61 if dx else .045,
+                window(front,dx,2.04 if dx else 1.78,.61 if dx else threshold,
                        2.4,.41,lod,dx==0)
             for side in (-1,1):
                 x=side*6.51

@@ -2,7 +2,7 @@
 photo for the open southwest unit, corner guard and ribbed south wall.
 The east aisle is inferred. Survey-based folded roof with a short south fall.
 """
-from math import atan2, pi
+from math import atan2, pi, sin, cos
 from mesh import Mesh
 
 NAME = 'cloud_ma_112433_900488'
@@ -87,8 +87,9 @@ def build(b,lod,m,pieces):
             D=(a,t,q if a==0 else 3.2)
             body.poly([A,B,C],'roof_seam','#c3c5c1')
             body.poly([A,C,D],'roof_seam','#c3c5c1')
-    body.tube((-6.4,-45.19,-.18),(-6.4,-45.19,1.12),.103,n=12,
-              slot='metal',color='#ffbe00')
-    body.tube((6.4,-45.19,-.18),(6.4,-45.19,1.12),.103,n=12,
-              slot="metal",color="#ffbe00")
+    for x in (-6.4,6.4):
+        octagon=[(x+.105*cos(i*pi/4),-45.19+.105*sin(i*pi/4)) for i in range(8)]
+        for a,b1 in zip(octagon,octagon[1:]+octagon[:1]):
+            body.poly([(*a,-.18),(*b1,-.18),(*b1,1.12),(*a,1.12)],'paint','#ffaf00')
+        body.poly([(*a,1.12) for a in octagon],'paint','#ffaf00')
     m.add(body,yaw=atan2(1.13,12.45))

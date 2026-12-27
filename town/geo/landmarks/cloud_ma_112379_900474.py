@@ -1,7 +1,7 @@
 """Third row from west. South equipment and 28 east doors from the two
 operator aerial photographs. West rhythm and north cladding inferred.
 """
-from math import atan2, dist
+from math import atan2, dist, pi, sin, cos
 from mesh import Mesh
 
 NAME='cloud_ma_112379_900474'
@@ -24,7 +24,10 @@ def endcap(q,w,south,lod):
         x=w/2
         q.box(x-.14,x+.14,-.205,-.015,2.83,3.04,'metal','#414545','b')
         for u in (-.13,w+.13):
-            q.tube((u,-.11,-.15),(u,-.11,1.14),.08,n=10,slot='metal',color='#ffbe00')
+            octagon=[(u+.105*cos(j*pi/4),-.11+.105*sin(j*pi/4)) for j in range(8)]
+            for a,b1 in zip(octagon,octagon[1:]+octagon[:1]):
+                q.poly([(*a,-.18),(*b1,-.18),(*b1,1.12),(*a,1.12)],'paint','#ffaf00')
+            q.poly([(*a,1.12) for a in octagon],'paint','#ffaf00')
         if not lod:
             q.box(x-.13,x+.13,-.18,-.03,2.795,2.83,'lit_glass','#f8ebcf','u')
             q.box(x-.16,x+.16,-.195,-.02,.72,1.37,'metal','#8e9495','b')

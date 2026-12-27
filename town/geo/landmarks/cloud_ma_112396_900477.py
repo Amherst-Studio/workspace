@@ -1,7 +1,7 @@
 """Fourth row, west of office. East aisle seen in the operator frontal view.
 The survey resolves the shallow crown. Module count and west face inferred.
 """
-from math import atan2, pi
+from math import atan2, pi, sin, cos
 from mesh import Mesh
 
 NAME = 'cloud_ma_112396_900477'
@@ -61,7 +61,10 @@ def build(b,lod,m,pieces):
             end.box(-4.79,4.79,-.056,0,.03,.13,'metal','#939490','b')
         if s>0:
             for x in (-4.94,4.94):
-                end.tube((x,-.1,-.18),(x,-.1,1.12),.09,n=10,slot="metal",color="#ffbe00")
+                octagon=[(x+.105*cos(j*pi/4),-.1+.105*sin(j*pi/4)) for j in range(8)]
+                for a,b1 in zip(octagon,octagon[1:]+octagon[:1]):
+                    end.poly([(*a,-.18),(*b1,-.18),(*b1,1.12),(*a,1.12)],'paint','#ffaf00')
+                end.poly([(*a,1.12) for a in octagon],'paint','#ffaf00')
             end.box(-.13,.13,-.18,-.05,2.78,2.97,"metal","#464744","b")
             end.box(-.11,.11,-.17,-.055,2.74,2.78,"lit_glass","#efead1","u")
         g.add(end,(0,-s*45.325,0),0 if s==1 else pi)
