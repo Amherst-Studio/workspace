@@ -1,7 +1,7 @@
 """Amherst College police building. West entrance between three-bay groups.
 MEASURED 2024 3DEP, membrane falls east, three high parapets and screened plant.
 FOUND https://amherststudent.com/content/images/2022/04/Campo-Building001.jpg
-INFERRED bay dimensions and grade. Invented east service elevation and fittings.
+INFERRED bay dimensions and grade. East openings unresolved. Carry masonry and perimeter trim only.
 """
 import os,sys
 sys.path.insert(0,os.path.dirname(__file__))
@@ -18,13 +18,13 @@ def entrance(f,x,lod):
     for side in [-1,1]:
         a=x+side*1.13
         bx(f,a-.21,a+.21,0,.24,.41,3.31,sand)
-        bx(f,a-.25,a+.25,0,.27,.16,.41,'#a59077')
+        bx(f,a-.25,a+.25,0,.27,.19,.41,'#a59077')
         if not lod:
             a=x+side*1.55
             bx(f,a-.085,a+.085,0,.2,1.88,2.29,bronze,'metal')
             bx(f,a-.066,a+.066,.2,.236,1.96,2.21,'#f6dfb7','glass')
     if not lod:
-        bx(f,x-.042,x+.042,-.273,-.239,.17,2.48,bronze,'metal',skip='')
+        bx(f,x-.042,x+.042,-.273,-.239,.19,2.48,bronze,'metal',skip='')
         bx(f,x-.82,x-.45,-.288,-.205,2.33,2.405,'#847561','metal',skip='')
     bx(f,x-1.34,x+1.34,0,.24,3.31,3.85,sand)
     bx(f,x-1.51,x+1.51,0,.38,3.85,3.98,bronze,'metal')
@@ -35,23 +35,19 @@ def entrance(f,x,lod):
         f.poly([A,D,C],'concrete',sand);f.poly([A,C,B],'concrete',sand)
         for p,q in [(A,D),(D,C),(C,B)]:
             f.poly([p,p[:2]+(-.22,),q[:2]+(-.22,),q],'concrete',sand)
-    slab(0,1.58,(.16,.16),(.054,.097))
+    slab(0,1.58,(.19,.19),(.091,.136))
 
 def elevation(f,L,lod,side):
     long=side in 'WE'
-    bays=[1.77,4.06,6.35,9.55,13.05,16.55,19.75,22.04,24.33] if long else [1.95,5,8.2,11.25]
+    bays={'W':[1.77,4.06,6.35,9.55,13.05,16.55,19.75,22.04,24.33],
+          'E':[]}.get(side,[1.95,5,8.2,11.25])
     ops=[]
     for j,x in enumerate(bays):
-        if long and j==4:
-            z=.16 if side=='W' else -1.19
-            ops.append(W(x,1.84,z,3.31 if side=='W' else 1.42,door=True,leaf=bronze,frame=bronze,depth=.32))
-            if side=='W':
-                entrance(f,x,lod)
-                for dx,w in [(-1.05,.36),(0,1.11),(1.05,.36)]:
-                    ops.append(W(x+dx,w,4.65,7.11,bars=(2 if not dx else 0,3),head=None,frame=trim))
-            else:
-                ops.append(W(x,1.54,4.65,7.11,bars=(3,3),head=None))
-                bx(f,x-1.15,x+1.15,0,.29,-1.46,-1.19,'#a7a096','concrete',skip='')
+        if side=='W' and j==4:
+            ops.append(W(x,1.84,.19,3.31,door=True,leaf=bronze,frame=bronze,depth=.32))
+            entrance(f,x,lod)
+            for dx,w in [(-1.05,.36),(0,1.11),(1.05,.36)]:
+                ops.append(W(x+dx,w,4.65,7.11,bars=(2 if not dx else 0,3),head=None,frame=trim))
             continue
         w=1.58 if long else 1.8
         for bot,top in [(1.09,3.47),(4.68,7.12)]:
@@ -64,13 +60,13 @@ def elevation(f,L,lod,side):
         if not lod:
             for a in (x-w/2,x+w/2):
                 bx(f,a-.04,a+.04,0,.065,1.09,7.14,trim,'wood')
-            if side=='E' or (side=='W' and j<3):
-                ops.append(W(x,w,-.85 if side=='E' else .1,.64,bars=(3,1),head=None,sill=False))
+            if side=='W' and j<3:
+                ops.append(W(x,w,.1,.64,bars=(3,1),head=None,sill=False))
     wall(f,L,-1.49,7.44,brick,ops,lod)
-    for j in ([.58,7.95,18.15,L-.58] if long else [.58,L-.58]):
+    for j in ([.58,7.95,18.15,L-.58] if side=='W' else [.58,L-.58]):
         bx(f,j-.43,j+.43,0,.12,.72,7.34,brick,'brick')
         bx(f,j-.46,j+.46,0,.145,7.34,7.5,sand)
-    for a,b in ([(0,12.1),(14,L)] if long else [(0,L)]):
+    for a,b in ([(0,12.1),(14,L)] if side=='W' else [(0,L)]):
         bx(f,a,b,0,.045,.64,.79,sand)
     for z,t,d,col in [(7.44,7.64,.19,trim),(7.64,8.23,.13,trim),(8.23,8.39,.33,trim),(8.39,8.56,.43,trim),(8.56,8.64,.45,bronze)]:
         outline=[(-d,-d),(L+d,-d),(L-.46,.46),(.46,.46)]
