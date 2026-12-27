@@ -20,5 +20,113 @@
     "scanYear": 2024,
     "match": 0.74,
     "offsetM": -0.11
+  },
+  {
+    "id": "na312-018",
+    "index": 17225,
+    "anchor": [
+      -2593.2,
+      -4921.2
+    ],
+    "status": "modeled",
+    "reason": "Four offset gables step down toward the drive. The central chimney is visible in the point cloud.",
+    "record": {
+      "id": "na312-018",
+      "town": "sunderland",
+      "origin": [
+        -2593.1658,
+        -4920.1684
+      ],
+      "ring": [
+        [
+          6.8694,
+          9.6627
+        ],
+        [
+          -0.7918,
+          7.2478
+        ],
+        [
+          -0.4092,
+          6.0359
+        ],
+        [
+          -9.7227,
+          3.1001
+        ],
+        [
+          -9.2111,
+          1.4799
+        ],
+        [
+          -16.6919,
+          -0.8783
+        ],
+        [
+          -13.9019,
+          -9.7163
+        ],
+        [
+          3.1079,
+          -4.3543
+        ],
+        [
+          1.7342,
+          -0.0029
+        ],
+        [
+          8.9346,
+          2.2669
+        ],
+        [
+          9.5625,
+          0.2775
+        ],
+        [
+          16.6919,
+          2.5249
+        ],
+        [
+          14.4218,
+          9.7163
+        ],
+        [
+          7.5377,
+          7.5462
+        ]
+      ],
+      "holes": [],
+      "area": 297.4,
+      "height": 6.09,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -2593.2,
+          -4921.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM700699.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.05
   }
 ]
