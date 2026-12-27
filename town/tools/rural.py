@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import shapely as sh
 
+from terrain_review import refine
 from check_terrain import WEST, NORTH, COLS, ROWS, lattice, bridges
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -270,7 +271,9 @@ def adjust(root, roads, world, dem):
             use = (rise>1.5)&(abs(candidate)>=25)&(abs(candidate-mm[k])>=2)
             mm[k[use]] = candidate[use]
             h[a,b] = original[k]+mm[k]*.001
-    return [[int(WEST+i*3),int(NORTH+j*3),int(d)] for i,j,d in zip(x,y,mm) if d]
+    edits = [[int(WEST+i*3),int(NORTH+j*3),int(d)] for i,j,d in zip(x,y,mm) if d]
+    return refine(base,grade,h,anchors,edits,
+                  lambda points: protected(points,roads,root,world,profiles))
 
 
 def main():

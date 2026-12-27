@@ -4,14 +4,15 @@ The Unity player reads `Assets/StreamingAssets/Amherst/rural.json` alongside the
 
 ## Reproduce the terrain check
 
-Use the matching restored Unity project, Python 3.11 or newer, NumPy, Shapely 2.1 or newer and Rasterio. Run from the workspace root. Keep the cache outside the repository. These commands read the exact [terrain input](https://github.com/Amherst-Studio/game/commit/8769c30e9e7d34fb9037601eaf745ddd49994d0f) into scratch space for comparison with the Sprint 32 stream. Fetch game main first if a shallow checkout lacks that commit.
+Use the matching restored Unity project, Python 3.11 or newer, NumPy, Shapely 2.1 or newer and Rasterio. Run from the workspace root. Keep the cache outside the repository. These commands read the exact [terrain input](https://github.com/Amherst-Studio/game/commit/b4d7b4d8252e3cf870d375d35144443e91530712) into scratch space for comparison with the preceding 7,988-edit stream. Fetch game main first if a shallow checkout lacks that commit.
 
 ```sh
 stream=Unity/Assets/StreamingAssets/Amherst
 work=$(mktemp -d)
-git -C Unity show 8769c30e9e7d34fb9037601eaf745ddd49994d0f:Assets/StreamingAssets/Amherst/rural.json > "$work/expected.json"
-git -C Unity show 950c6fb01428ee9adfe644e1037ecaed3dcb159d:Assets/StreamingAssets/Amherst/rural.json > "$work/previous.json"
+git -C Unity show b4d7b4d8252e3cf870d375d35144443e91530712:Assets/StreamingAssets/Amherst/rural.json > "$work/expected.json"
+git -C Unity show 8769c30e9e7d34fb9037601eaf745ddd49994d0f:Assets/StreamingAssets/Amherst/rural.json > "$work/previous.json"
 python3 town/tools/check_terrain.py "$stream" --rural "$work/expected.json" --download-dem "$work/cache" --dem "$work/dem.npy" --csv "$work/tiles.csv"
+python3 town/tools/terrain_review.py "$work/fine"
 python3 town/tools/rural.py "$stream" "$work/dem.npy" "$work/rural.json"
 cmp "$work/rural.json" "$work/expected.json"
 python3 town/tools/test_terrain.py "$stream" "$work/dem.npy" --rural "$work/expected.json" --previous "$work/previous.json"
@@ -30,10 +31,35 @@ The broad pass keeps a 4.4 m buffer beyond the widest pavement on a route. The r
 | Common grid including bridge grading | Cells rising ≥2 m over 3 m | Of those, on gentler ground |
 | --- | ---: | ---: |
 | No rural corrections | 277,358 | 1,370 |
-| Previous bake | 276,998 | 1,264 |
-| Current bake | 276,625 | 1,227 |
+| Before verge refinement | 276,998 | 1,264 |
+| Verge refinement | 276,625 | 1,227 |
+| 1 m survey review | 276,475 | 1,080 |
 
-The 7,988 edits cover 844 tiles and create no new cells at the 2 m threshold. The regression check inspects every changed edge in either bake, including diagonals and tile borders. It compares slopes against the preceding bake using 1.5 m per 3 m, scaling that limit by the diagonal length. The totals precede local landscaping, water, bridge decks and runtime colliders. They include real hills and deliberate road cuts. Use the per-tile counts to select places for on-foot and vehicle tests.
+The 8,235 edits cover 858 tiles and create no new cells at the 2 m threshold. The regression check inspects every changed edge in either bake, including diagonals and tile borders. It compares slopes against the preceding bake using 1.5 m per 3 m, scaling that limit by the diagonal length. The totals precede local landscaping, water, bridge decks and runtime colliders. They include real hills and deliberate road cuts. Use the per-tile counts to select places for on-foot and vehicle tests.
+
+## Review of the 1,227 flagged cells
+
+[The review table](terrain_review.csv) records the strongest east or south edge in each flagged cell of the preceding bake. Heights and rises are in millimetres. Each endpoint carries its own constraint. B marks a bridge grade, P pavement, S a structure or water buffer, C custom terrain, D a disagreement at the older 6 m comparison point and R a location open to review. Preserve both constraints when they differ.
+
+The review command checks 130 additional MassGIS windows against all 2,454 endpoints. Cache these separately from the broad survey. Each 1 m sample sits at a lattice point. The CSV also records the median of its 5 × 5 neighbourhood. Only D and R points qualify for another look. The point and median must both agree with the ungraded height within 0.8 m. The rise between endpoints must be under 0.9 m in both comparisons. The bake checks live exclusions again and bounds each movement against all six mesh neighbours. If the source survey, grading or roads change, review the flagged set again.
+
+Of the original cells, 147 fell below the threshold, 48 improved but still reach it and 1,032 stayed unchanged. The remaining count includes deliberate grade changes. A cell count alone cannot establish walkability.
+
+## Build handoff
+
+Use a game revision containing [game #129](https://github.com/Amherst-Studio/game/pull/129). A cached shell directory from before [workspace #409](https://github.com/Amherst-Studio/workspace/pull/409) can still give both reviewed barns house geometry. Before packing, rebuild these two shells into the staging directory used by the packer. Set SHELLS to the absolute path of that staging directory.
+
+```sh
+town/geo/run.sh py town/geo/engine/compile.py --out "${SHELLS:?set the staging shell directory}" ma-111099_904418 ma-112340_906565
+```
+
+Repack the town and regenerate its ground edges together. After staging the game stream and restoring assets, set `player_stream` to the player's `StreamingAssets/Amherst` directory and run the check below. Use the expected file from the reproduction steps or export it from the newer game revision selected for release.
+
+```sh
+python3 town/tools/check_terrain_pack.py "$player_stream" "$work/expected.json"
+```
+
+The check reads the actual near and far triangle counts at both record origins in `fabric.bin` and compares `rural.json` byte for byte. A later redesign or landmark replacement needs fresh visual review and updated reference counts. This check does not validate the rest of the archive or change the release pin.
 
 ## Land cover and sources
 
