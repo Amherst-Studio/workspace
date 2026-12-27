@@ -111,9 +111,55 @@
       -1141.3,
       -7035.6
     ],
-    "status": "review",
-    "reason": "Pending mesh checks",
-    "record": null,
+    "status": "modeled",
+    "reason": "Field barn. LOOKS UNPROVEN. Facade details inferred.",
+    "record": {
+      "id": "na312-066",
+      "town": "leverett",
+      "origin": [
+        -1142.89,
+        -7034.58
+      ],
+      "ring": [
+        [
+          14.17,
+          -13.21
+        ],
+        [
+          -5.49,
+          18.56
+        ],
+        [
+          -14.17,
+          13.2
+        ],
+        [
+          5.49,
+          -18.57
+        ]
+      ],
+      "holes": [],
+      "area": 381.14,
+      "height": 7.82,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1141.3,
+          -7035.6
+        ]
+      ],
+      "protected": null
+    },
     "roof": null,
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27115370_911933%27&f=json",
@@ -122,8 +168,8 @@
       "https://livingatlas.arcgis.com/wayback/?active=16453"
     ],
     "scanYear": 2024,
-    "match": null,
-    "offsetM": null
+    "match": 1.0,
+    "offsetM": -0.08
   },
   {
     "id": "na312-069",
