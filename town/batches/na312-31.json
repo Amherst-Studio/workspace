@@ -76,5 +76,71 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": 0.0
+  },
+  {
+    "id": "na312-237",
+    "index": 14944,
+    "anchor": [
+      -8983.3,
+      -4987.1
+    ],
+    "status": "modeled",
+    "reason": "Long dark roof west of the road. The 46.5 m barn has its ridge 0.84 m south of centre and a deeper overhang to the south.",
+    "record": {
+      "id": "na312-237",
+      "town": "whately",
+      "origin": [
+        -8983.3,
+        -4987.05
+      ],
+      "ring": [
+        [
+          -23.1,
+          -5.75
+        ],
+        [
+          23.4,
+          -3.95
+        ],
+        [
+          23.0,
+          5.75
+        ],
+        [
+          -23.4,
+          3.85
+        ]
+      ],
+      "holes": [],
+      "area": 448.89,
+      "height": 8.17,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8983.3,
+          -4987.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM694699.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": 0.09
   }
 ]
