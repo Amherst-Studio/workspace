@@ -1,8 +1,8 @@
 """Town photograph shows the brick east elevation. Roof arrays from aerial. Rear bays inferred."""
 NAME = 'Brick ranch with a solar hip'
 IDS = ['toa-10076']
-WALL = '#bd8775'
-ROOF = '#aaa99e'
+WALL = '#cdb998'
+ROOF = '#dad6c6'
 SIDING = 'brick'
 from math import pi
 from mesh import Mesh
@@ -83,18 +83,20 @@ def build(b, lod, m, pieces):
             return (u,v,4.96-abs(v+.61)*1.88/4.66)
         house.poly([corner(x,y),corner(x+width,y),corner(x+width,y+depth),
                     corner(x,y+depth)],'glass','#2f3640')
-    for row,count in enumerate((10,9,8,7)):
+    for row,count in enumerate((10,8,6)):
         for i in range(count):
-            panel(-5.15+row*.48+i*1.04,-4.87+row*.87,1.01,.84)
-    for i in range(5):
-        panel(-1.35+i*.75,.17,.72,.95)
-    for i in range(5):
-        y = 2+i*.98
-        house.poly([(-6.91,y,3.21),(-5.61,y,3.76),(-5.61,y+.94,3.76),
-                    (-6.91,y+.94,3.21)],'glass','#323a44')
-    box(-4.29,-3.73,-3.38,-2.8,2.8,4.57,'brick','#955f50')
-    box(-4.35,-3.67,-3.44,-2.74,4.57,4.67,'stone',STONE)
-    window(-4.16,-4.94,.98,3.48,1.54,4)
+            panel(-4.38+row*.99+i*.99,-4.43+row*1.02,.96,.99)
+    for i in range(4):
+        panel(-1.35+i*.97,.35,.94,.89)
+    # The rear strip stops above the valley. Its corners follow the west pitch.
+    for i in range(4):
+        y = 2.87+i*.91
+        house.poly([(-6.91,y,3.22),(-6.05,y,3.57),(-6.05,y+.88,3.57),
+                    (-6.91,y+.88,3.22)],'glass','#323a44')
+    # High returns at the south hip end, well outside the stepped bank.
+    box(-7.32,-6.66,-2.87,-1.59,2.65,5.32,'brick','#955f50')
+    box(-7.38,-6.60,-2.93,-1.53,5.32,5.43,'stone',STONE)
+    window(-4.16,-4.94,.98,3.48,1.54,2)
     door(-.47,-4.94,.23,'#f0e9cf')
     for x in (2.75,6.52):
         window(x,-4.94,1.02,1.2,1.51)
@@ -115,6 +117,8 @@ def build(b, lod, m, pieces):
     window(-7.2,-.32,1.41,1.64,.94,2,-pi/2)
     window(-5.16,7.35,1.04,1.99,1.42,2,pi)
     if not lod:
+        for x in (-5.07,-3.25):
+            box(x-.022,x+.022,-5.058,-4.974,1.01,2.5,'paint',TRIM)
         for x in (-7.08,8.23):
             box(x-.05,x+.05,-5.09,-4.93,-.38,2.9,'metal',TRIM)
         box(.29,.46,-5.19,-4.92,1.85,2.13,'metal','#594934')
