@@ -61,16 +61,46 @@ def build(b, lod, m, pieces):
         if not lod:
             for j in range(4):
                 box(a+.02,a+2.8,.563,.59,-.06+j*.48,-.04+j*.48,'#8b929a')
-    stations=[(-11.07,-.33,-.39),(-9.58,-.44,-.51),(-8.1,-.52,-.59),
-              (-7.86,-.54,-.61),(-6.43,-.60,-.66),(-4.94,-.61,-.68)]
-    for x,z,h in (stations[0], stations[-1]):
-        side=[(x,-.45,-1.4),(x,.61,-1.4),(x,.61,z),(x,-.45,h)]
-        s.poly(side[::1 if x>-6 else -1],'concrete','#78797a')
-    for (x,z,h),(X,Z,H) in zip(stations,stations[1:]):
-        a,b,c,d=(x,-.45,h),(X,-.45,H),(X,.61,Z),(x,.61,z)
-        s.poly([(x,-.45,-1.4),(X,-.45,-1.4),b,a],'concrete','#737477')
-        s.poly([a,b,c],'concrete','#77777a')
-        s.poly([a,c,d],'concrete','#77777a')
+    # Game survey and grading clipped to this apron in local coordinates.
+    ground = [
+        (-11.00934, -0.45, -0.37736),
+        (-11.07, -0.33813, -0.36611),
+        (-11.07, -0.45, -0.37323),
+        (-10.5855, -0.45, -0.40839),
+        (-10.27092, 0.61, -0.36693),
+        (-11.07, 0.61, -0.30842),
+        (-8.59618, -0.45, -0.54609),
+        (-9.171, 0.61, -0.44306),
+        (-7.45617, -0.45, -0.63091),
+        (-7.14159, 0.61, -0.59405),
+        (-6.18302, -0.45, -0.62901),
+        (-6.75784, 0.61, -0.59348),
+        (-4.94, 0.45426, -0.61407),
+        (-5.46478, 0.61, -0.60494),
+        (-4.94, -0.45, -0.64003),
+        (-4.94, 0.61, -0.60835),
+    ]
+    apron = [(x,y,z+.009) for x,y,z in ground]
+    boundary = set()
+    for face in [
+        [0, 1, 2],
+        [1, 0, 3, 4, 5],
+        [4, 3, 6, 7],
+        [7, 6, 8, 9],
+        [9, 8, 10, 11],
+        [12, 13, 11, 10, 14],
+        [13, 12, 15],
+    ]:
+        for j in range(1,len(face)-1):
+            s.poly([apron[k] for k in (face[0],face[j],face[j+1])], 'concrete', '#80807d')
+        for u,v in zip(face,face[1:]+face[:1]):
+            if (v,u) in boundary:
+                boundary.remove((v,u))
+            else:
+                boundary.add((u,v))
+    for u,v in sorted(boundary):
+        a,b1 = apron[u],apron[v]
+        s.poly([(*a[:2],a[2]-.18),(*b1[:2],b1[2]-.18),b1,a], 'concrete', '#757472')
 
     # Centered storm door, sidelights and paired lamps.
     box(.57,2.61,-6.88,-6.77,-.571,2.1)

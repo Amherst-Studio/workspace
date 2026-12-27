@@ -57,16 +57,48 @@ def build(b, lod, m, pieces):
     block(-8.72,-5.94,-4.96,-4.89,-.37,2.18,'#b7b8ad')
     block(-5.71,-4.62,-4.97,-4.89,-.23,2.19,pane,'glass')
     for x in [-8.77,-5.88,-4.56]:
-        block(x-.07,x+.07,-5,-4.89,-.35,2.18)
+        block(x-.07,x+.07,-5,-4.89,-.55,2.18)
     block(-8.84,-4.49,-5,-4.89,2.18,2.31)
     if not lod:
         for j in range(4):
             block(-8.69,-5.97,-4.98,-4.95,.23+j*.49,.25+j*.49,'#98998f')
-    # Edge 5, interpolate the apron from the sill out over the crossfall.
-    for j in range(2):
-        a=-8.72+j*1.39
-        h,k=(-.30,-.25,-.20)[j:j+2]
-        s.poly([(a,-5.79,h-.04),(a+1.39,-5.79,k-.04),(a+1.39,-4.95,k),(a,-4.95,h)],'concrete','#84817c')
+    # Game survey and grading clipped to this apron in local coordinates.
+    ground = [
+        (-8.53096, -5.79, -0.33338),
+        (-8.72, -5.43635, -0.32157),
+        (-8.72, -5.79, -0.3396),
+        (-6.46474, -5.15551, -0.20809),
+        (-7.14229, -4.95, -0.22579),
+        (-8.72, -4.95, -0.29407),
+        (-6.6572, -5.79, -0.2523),
+        (-6.12558, -5.79, -0.23353),
+        (-5.94, -5.79, -0.22505),
+        (-5.94, -5.31467, -0.19439),
+        (-6.5746, -4.95, -0.20672),
+        (-6.40241, -4.95, -0.20183),
+        (-5.94, -4.95, -0.18685),
+    ]
+    apron = [(x,y,z+.009) for x,y,z in ground]
+    boundary = set()
+    for face in [
+        [0, 1, 2],
+        [3, 4, 5, 1, 0, 6],
+        [3, 6, 7],
+        [3, 7, 8, 9],
+        [3, 10, 4],
+        [3, 11, 10],
+        [11, 3, 9, 12],
+    ]:
+        for j in range(1,len(face)-1):
+            s.poly([apron[k] for k in (face[0],face[j],face[j+1])], 'concrete', '#80807d')
+        for u,v in zip(face,face[1:]+face[:1]):
+            if (v,u) in boundary:
+                boundary.remove((v,u))
+            else:
+                boundary.add((u,v))
+    for u,v in sorted(boundary):
+        a,b1 = apron[u],apron[v]
+        s.poly([(*a[:2],a[2]-.18),(*b1[:2],b1[2]-.18),b1,a], 'concrete', '#757472')
 
     for x in (-4.35,6.06):
         block(x-.08,x+.08,-7.86,-7.75,.05,5.15)
@@ -100,8 +132,10 @@ def build(b, lod, m, pieces):
         h,k=2.58+.44*sin(c),2.58+.44*sin(a)
         s.poly([(u,-8.24,h),(v,-8.24,k),(v,-7.78,k),(u,-7.78,h)],'metal','#82948e')
         s.poly([(.88,-8.24,2.58),(v,-8.24,k),(u,-8.24,h)],'paint',white)
-    for i in range(3):
-        block(-.15,1.91,-9.32+i*.29,-7.78,-1.2 if i==0 else -.127+(i-1)*.177,-.127+i*.177,'#71655c','stone')
+    rise = (.227+.36)/4
+    for i in range(4):
+        block(-.15,1.91,-9.32+i*.26,-7.78,
+              -1.2 if i==0 else -.36+i*rise,-.36+(i+1)*rise,'#71655c','stone')
     if not lod:
         for j in range(41):
             z=.157+j*.12
