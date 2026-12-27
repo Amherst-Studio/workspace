@@ -42,7 +42,7 @@ def build(b,lod,m,pieces):
             trim(u-.11,u+.055,z-.04,h+.105)
             trim(v-.055,v+.11,z-.04,h+.105)
             trim(u+.055,v-.055,h-.06,h+.105)
-            trim(u-.14,v+.14,z-.055,z+.035,.11)
+            trim(u-.14,v+.14,z-.055,.142 if skirt and z<.3 else z+.035,.11)
             if n:
                 for j in range(1,n):
                     t=u+width*j/n
@@ -128,17 +128,33 @@ def build(b,lod,m,pieces):
     a.extrude([(-22.42,2.79),(-14.8,4.32),(-14.8,4.46),(-22.42,2.93)],-.45,15.4,'roof_seam',ROOF)
     pitched(-23.25,-16.7,-2.88,2,3.08,4.09,True)
     for x in (.82,4.95,8.15,11.35,14.55):
-        a.box(x-.11,x+.11,-21.82,-21.6,-.14,3.01,'paint',IVORY)
+        a.box(x-.11,x+.11,-21.82,-21.6,-.21,3.01,'paint',IVORY)
     # Fill the east attic return where the lower roof dies into the hall.
     a.poly([(12.1,-6.42,3.48),(-12.35,-6.42,3.48),(-12.35,-6.42,5.54),(12.1,-6.42,5.54)],'clapboard',HONEY)
     a.poly([(-12.1,-6.42,-1.1),(-12.35,-6.42,-1.1),(-12.35,-6.42,3.48),(-12.1,-6.42,3.48)],'clapboard',HONEY)
     a.poly([(.97,-23.13,2.9),(4.79,-23.13,2.9),(2.88,-23.13,3.95)],"paint",IVORY)
     a.box(-.42,15.39,-22.47,-22.39,2.71,2.92,'paint',IVORY)
     a.box(-.38,15.31,-21.84,-21.52,2.61,2.84,'paint',IVORY)
-    a.box(-.45,15.18,-22.21,-14.95,-.24,.125,'concrete','#d7caba')
+    # West lip follows the game survey. Carry the same crossfall up the
+    # approach, then hold the last 1.70 m level in the direction of travel.
+    grade = [(-.45,-.114),(4.2,-.114),(8,-.117),(12,-.129),(15.18,-.163)]
+    rows = [(-22.21,0),(-16.65,.264),(-14.95,.264)]
+    def concrete(*vertices):
+        a.poly(vertices,'concrete','#d7caba')
+
+    for (u,h),(v,k) in zip(grade,grade[1:]):
+        for (y,z),(Y,Z) in zip(rows,rows[1:]):
+            concrete((u,y,h+z),(v,y,k+z),(v,Y,k+Z),(u,Y,h+Z))
+        concrete((u,-22.21,-.32),(v,-22.21,-.32),(v,-22.21,k),(u,-22.21,h))
+        concrete((v,-14.95,-.32),(u,-14.95,-.32),(u,-14.95,h+.264),(v,-14.95,k+.264))
+        concrete((u,-14.95,-.32),(v,-14.95,-.32),(v,-22.21,-.32),(u,-22.21,-.32))
+    for x,h in (grade[0],grade[-1]):
+        for (y,z),(Y,Z) in zip(rows,rows[1:]):
+            side = [(x,y,-.32),(x,Y,-.32),(x,Y,h+Z),(x,y,h+z)]
+            concrete(*(side if x>0 else side[::-1]))
     if not lod:
         for x in (.82,4.95,8.15,11.35,14.55):
-            a.box(x-.145,x+.145,-21.85,-21.57,.14,.32,'paint',IVORY)
+            a.box(x-.145,x+.145,-21.85,-21.57,-.18,.085,'paint',IVORY)
             for s in (-1,1):
                 if (x==.82 and s<0) or (x==14.55 and s>0):continue
                 a.tube((x,-21.73,1.97),(x+s*.66,-21.73,2.66),.085,n=4,slot='wood',color=IVORY)
@@ -164,7 +180,7 @@ def build(b,lod,m,pieces):
             for s in (-1,1):
                 t=x+.74*s
                 for y in (-15.82,-15.43):
-                    a.box(t-.032,t+.032,y-.036,y+.036,.11,.84,'metal',DARK)
+                    a.box(t-.032,t+.032,y-.036,y+.036,.075,.84,'metal',DARK)
                 a.box(t-.04,t+.04,-15.93,-15.34,.8,.85,'metal',DARK)
         for u,v,n in [(-1.8,3.5,3),(4.92,11.02,5)]:
             for k in range(n):
@@ -196,7 +212,7 @@ def build(b,lod,m,pieces):
             a.tube((x,-23.1,5.37),(x,-23.59,5.54),.031,n=7,slot='metal',color=DARK)
             a.tube((x,-23.59,5.35),(x,-23.59,5.55),.15,.039,n=10,slot='metal',color=DARK)
         for x in (-.35,-11.68):
-            a.box(x-.05,x+.05,-22.93,-22.8,.18,3.66,'metal',IVORY)
+            a.box(x-.05,x+.05,-22.93,-22.8,-.21,3.66,'metal',IVORY)
         for x in (12.23,-12.23):
             for y in (1,20.54):
                 a.box(x-.061,x+.061,y-.064,y+.064,.12,3.56,'metal',IVORY)
@@ -209,7 +225,7 @@ def build(b,lod,m,pieces):
             a.box(12.12,12.32,2.71,2.98,z,z+.19,'metal','#8c8882')
         for x in (1.52,2.16,2.88,3.6,4.16):
             a.box(x-.039,x+.039,-15.09,-14.97,.21,2.23,'paint',IVORY)
-        a.box(1.49,4.15,-15.1,-15.025,.19,.31,'metal',IVORY)
+        a.box(1.49,4.15,-15.1,-15.025,.15,.31,'metal',IVORY)
         for x in (.94,4.85):
-            a.box(x-.11,x+.11,-15.19,-15.02,.17,.79,'stone',STONE)
+            a.box(x-.11,x+.11,-15.19,-15.02,.11,.79,'stone',STONE)
     m.add(a,yaw=-pi/2)
