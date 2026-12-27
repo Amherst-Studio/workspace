@@ -36,7 +36,7 @@ def build(b, lod, m, pieces):
     def sash(at, yaw, width=.92, height=1.68, door=False):
         s = Mesh()
         w = width/2
-        s.box(-w+.02,w-.02,-.044,.025,0,height,'glass','#38434a')
+        s.box(-w+.02,w-.02,-.044,.025,0,height,'glass','#939396' if door else '#38434a')
         if lod:
             s.box(-w-.05,w+.05,-.03,.04,-.04,height+.05,'wood',trim)
             hall.add(s,at,yaw)
@@ -48,9 +48,12 @@ def build(b, lod, m, pieces):
         if not lod:
             s.box(-w+.02,w-.02,-.094,-.05,height*.49,height*.51,'wood',trim)
             if door:
-                s.box(-w+.02,w-.02,-.09,-.045,.02,.84,'wood','#624045')
+                for side in [-w+.04,w-.04]:
+                    s.box(side-.034,side+.034,-.132,-.069,.015,height-.015,'metal',iron)
+                s.box(-w+.035,w-.035,-.124,-.075,.825,.915,'metal',iron)
+                s.box(-w+.02,w-.02,-.09,-.045,.02,.84,'wood','#302932')
                 for a in [-.24,.24]:
-                    s.box(a-.17,a+.17,-.107,-.085,.09,.75,'wood','#493b40')
+                    s.box(a-.17,a+.17,-.107,-.085,.09,.75,'wood','#69636a')
             else:
                 for x in [-w/3,w/3]:
                     s.box(x-.013,x+.013,-.074,-.045,.02,height-.02,'wood','#b5b3a9')
@@ -83,24 +86,27 @@ def build(b, lod, m, pieces):
         sash((x,-4.78,.67),0,.72,1.49)
     # South catwalk and stair descending west along low wing
     deck = '#533339'
-    hall.box(10,15.85,-6.33,-4.76,2.68,2.93,'wood',deck)
-    for x in [10.07,12.8,15.76]:
+    hall.box(11.2,15.85,-6.33,-4.76,2.68,2.93,'wood',deck)
+    for x in [11.33,13.27,15.76]:
         hall.box(x-.08,x+.08,-6.32,-6.16,-.89,3.95,'wood',iron)
     for z in [3.21,3.58,3.92]:
-        hall.box(10.01,15.85,-6.35,-6.27,z,z+.09,'wood',deck)
+        hall.box(11.21,15.85,-6.35,-6.27,z,z+.09,'wood',deck)
         hall.box(15.72,15.8,-6.265,-4.77,z,z+.09,'wood',deck)
     for j in range(20):
-        x = 9.75-.25*j
+        x = 10.95-.25*j
         z = 2.766-.164*j
-        hall.box(x,x+.25,-6.26,-4.89,-.69 if j==19 else z-.164,z,'wood',deck,skip='' if j==19 else 'l')
+        hall.box(x,x+.25,-6.26,-4.89,-.69 if j==19 else z-.164,z,'wood',deck)
         if j%4 == 0 or j==19:
             for y in [-6.25,-4.95]:
                 hall.box(x-.035,x+.035,y-.04,y+.04,-.74 if j==19 else z-.2,z+1.06,'metal',iron)
     for y in [-6.25,-4.95]:
         for z in [-.16,.99]:
-            hall.tube((10,y,2.79+z),(5,y,-.47+z),.063,n=6,slot='metal',color=iron)
+            hall.tube((11.2,y,2.87+z),(6.2,y,-.41+z),.063,n=6,slot='metal',color=iron)
     # Skylight pair on the south pitch at photo pixels (135,90), (155,86)
     for x in [9.1,13.1]:
+        # Full-depth flashing straddles the underlying 3.07 / 4.66 pitch
+        hall.extrude([(-3.95,6.25),(-2.42,7.258),(-2.42,7.376),(-3.95,6.368)],
+                     x-.045,x+1.045,'metal','#706e68')
         hall.extrude([(-3.9,6.37),(-2.47,7.31),(-2.47,7.39),(-3.9,6.45)],
                      x,x+1,'glass','#505658')
     m.add(hall,yaw=.0423)
