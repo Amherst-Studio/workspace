@@ -14,6 +14,7 @@ Status is one of `Todo`, `In progress`, `Blocked`, `Review` or `Done`. List exac
 
 | Task | Assigned Agent | Locked Files | Status |
 | --- | --- | --- | --- |
+| #438 first delivery | Codex | town/review/surfaces/README.md, town/review/surfaces/game.patch, town/review/surfaces/masks.py, town/review/surfaces/build.py, town/review/surfaces/render.py, town/review/surfaces/brick_mask.png, town/review/surfaces/clapboard_mask.png, town/review/surfaces/roof_asphalt_mask.png, town/review/surfaces/house-3m-sun-before.png, town/review/surfaces/house-3m-sun-after.png, town/review/surfaces/house-3m-overcast-before.png, town/review/surfaces/house-3m-overcast-after.png, town/review/surfaces/house-15m-sun-before.png, town/review/surfaces/house-15m-sun-after.png, town/review/surfaces/house-15m-overcast-before.png, town/review/surfaces/house-15m-overcast-after.png, town/review/surfaces/shop-3m-sun-before.png, town/review/surfaces/shop-3m-sun-after.png, town/review/surfaces/shop-3m-overcast-before.png, town/review/surfaces/shop-3m-overcast-after.png, town/review/surfaces/shop-15m-sun-before.png, town/review/surfaces/shop-15m-sun-after.png, town/review/surfaces/shop-15m-overcast-before.png, town/review/surfaces/shop-15m-overcast-after.png | In progress |
 
 ## Grok-Build
 
