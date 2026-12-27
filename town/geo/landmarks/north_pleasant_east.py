@@ -8,6 +8,7 @@ Moge 3), storeys.
 INFERRED from the ring: the south-to-north order in toa-9647 is brown 9.1 m, then cream 4.9 m, then the Oyster Bar
 (the job note had cream first; the ring jogs and the game anchors agree with this order). The canted projection in
 the ring south of the Oyster Bar front is modelled as a two-storey bay with the entrance.
+Except for the surveyed Antonio’s roof and photographed frontage (see out/research/toa-9591.md),
 INVENTED: cornices, hoods, shopfront joinery, awnings, window contents, weathering, all rears, roof plant,
 the split of rear heights. Door thresholds and back steps follow engine/seat.py (ground heights typed in as numbers).
 """
@@ -16,6 +17,8 @@ from mesh import Mesh
 from letters import sign, signband, blade
 
 NAME = 'north_pleasant_east'
+# Fabric datum 0.565 m, paved approach 1.216 m at the lip. Keep the sill clear.
+SEAT = {'toa-9591': .68}
 IDS = ['toa-9591', 'toa-9647', 'toa-9659', 'toa-9689']
 
 GLASS, STONE, DARK, METAL, GALV = '#2b3944', '#b9ae9a', '#2a2a2c', '#565b5f', '#8f969a'
@@ -141,7 +144,7 @@ def bays(L, n, w, margin=.35):
 def _shop(t, u0, u1, ztop, door_at, frame, lod, door_w=1.05, pane=1.25, bulk=None, door_col=None, kind='goods'):
     """Glazed front in the hole u0..u1, 0..ztop. door_at = left edge of the door (in wall units)."""
     bulk = bulk or shade(frame, 1.15)
-    if lod:
+    if lod and kind != 'pizza':
         quad(t, u0, u1, .6, ztop, -.03, 'glass', GLASS)
         quad(t, u0, u1, Z0, .6, -.02, 'paint', frame)
         return
@@ -153,6 +156,9 @@ def _shop(t, u0, u1, ztop, door_at, frame, lod, door_w=1.05, pane=1.25, bulk=Non
     for a, b in (((u0, D0), (D1, u1)) if door_w else ((u0, u1),)):
         if b - a < .3:                                        # too narrow to glaze: a solid post
             quad(t, a, b, 0, head, d, 'wood', frame)
+            continue
+        if kind == 'pizza':
+            slice_window(t, a, b, d, head, frame, lod)
             continue
         # stall riser with raised panels
         quad(t, a, b, 0, .55, d, 'wood', bulk)
@@ -232,18 +238,7 @@ def dress(t, kind, a, b, head, d, i):
             L = math.dist((x0, z0), (x1, z1))
             nx, nz = -(z1 - z0) / L * .016, (x1 - x0) / L * .016
             t.poly([(x0 - nx, y, z0 - nz), (x1 - nx, y, z1 - nz), (x1 + nx, y, z1 + nz), (x0 + nx, y, z0 + nz)], 'lit_glass', col)
-    if kind == 'pizza':                                       # lit menu boards, counter, stacked boxes
-        q(a, b, 1.72, 2.1, '#d8a45a', .006, 'lit_glass')
-        for j in range(3):
-            q(a + w * (.07 + .31 * j), a + w * (.29 + .31 * j), 1.78, 2.04, '#3a2a22', .009)
-        q(a, b, .64, 1.02, '#6a3a26', .012)
-        q(a, b, 1.02, 1.07, '#c9bfa8', .016)
-        if i % 2:
-            for j in range(4):
-                q(c - .2 + .015 * (j % 2), c + .2 + .015 * (j % 2), 1.075 + j * .075, 1.14 + j * .075, '#cdbd96', .019)
-        else:
-            person(c, 1.07, '#242a30', .9 + .08 * (i % 3))
-    elif kind == 'oyster':
+    if kind == 'oyster':
         if i % 3 == 1:                                        # a table by the window
             q(a, b, .64, .9, '#33241a', .006, 'wood')
             person(c - .24, .7, '#161b20', 1.05)
@@ -547,12 +542,12 @@ def win(t, a, b, zb, zt, col, lod, frame='#cfc8b8', bars=False):
             box(t, u - .012, u + .012, .09, .115, zb, zt, 'metal', DARK, '')
 
 
-def steps(t, u, drop, L):
+def steps(t, u, drop, L, run=.27):
     """Concrete landing at a back door with a flight down to the ground, along the wall."""
     if drop < .25:
         return
     n = max(1, math.ceil(drop / .19))
-    rise, run = drop / n, .27
+    rise = drop / n
     sgn = 1 if u + .75 + run * n <= L + .2 else -1
     box(t, u - .75, u + .75, 0, 1.0, -drop - .3, 0, 'concrete', '#85827b')
     for i in range(n - 1):
@@ -565,7 +560,7 @@ def steps(t, u, drop, L):
     t.tube((u + sgn * .72, -.925, .97), (e, -.925, -drop + rise + .97), .028, n=5, slot='metal', color=DARK)
 
 
-def rear(m, lod, p0, p1, H, col, door=True, ducted=True, upper=True, drop=0.0):
+def rear(m, lod, p0, p1, H, col, door=True, ducted=True, upper=True, drop=0.0, run=.27):
     """Service elevation laid over the plain wall from p0 to p1."""
     w = Wall(p0, p1)
     t, L = w.t, w.L
@@ -581,7 +576,7 @@ def rear(m, lod, p0, p1, H, col, door=True, ducted=True, upper=True, drop=0.0):
         quad(t, 0, L, -drop - .3, .22, -.012, 'brick', shade(col, .72))    # base course
         if door and L > 2.2:
             service_door(t, L * .28)
-            steps(t, L * .28, drop, L)
+            steps(t, L * .28, drop, L, run)
         if L > 4:
             meters(t, L * .56)
             louvre(t, L * .82, 2.45)
@@ -603,55 +598,89 @@ def dumpster(m, x, y, lod):
 
 
 # ------------------------------------------------------------------ toa-9591 Antonio's
+def slice_window(t, a, b, d, head, frame, lod):
+    """Low masonry sill and an open display recess with a glazed backdrop."""
+    box(t, a, b, -.22, .01, 0, .31, 'brick', '#99472f')
+    back = 1.18
+    box(t, a, b, -back, .045, .31, .36, 'stone', '#ada390', '')
+    lining = Mesh()
+    reveal(lining, a, b, .36, head, back - d, 'brick', '#82412e', floor=False)
+    t.add(lining, (0, d, 0))
+    for x in (a, b - .055):
+        box(t, x, x + .055, -d, .015, .36, head, 'metal', frame)
+    quad(t, a, b, .36, head, back, 'glass', '#60534a')
+    # Keep the counter behind the window lettering and clear of the door return.
+    box(t, a + .06, b - .06, -1.14, -.73, .36, .97, 'wood', '#b47d4e')
+    box(t, a + .04, b - .04, -1.15, -.67, .97, 1.035, 'metal', '#dad2bf', '')
+    box(t, a + .07, b - .07, -.75, -.71, .88, .96, 'lit_glass', '#ffe1a1')
+    for x in (a + .1, b - .13):
+        box(t, x, x + .03, -.78, -.75, 1.035, 1.32, 'metal', GALV)
+    box(t, a + .08, b - .08, -1.05, -.73, 1.32, 1.35, 'metal', GALV, '')
+    for j in range(3):
+        x = a + .32 + j * .71
+        box(t, x, x + .45, -1.16, -.58, 2.24, 2.3, 'lit_glass', '#fff2c9', '')
+    if lod:
+        return
+    sign(t, "ANTONIO'S", (a + b) / 2, -d, 1.76, .15, depth=.008, color='#efe9d8')
+    sign(t, 'PIZZA', (a + b) / 2, -d, 1.59, .12, depth=.008, color='#efe9d8')
+
+
 def antonios(b, lod, m):
     P = [tuple(p) for p in b['ring']]
-    H = 5.98
-    red, frame = '#a03a2d', '#2c2522'
-    shell(m, lod, [(P, H)], [('brick', red)], {(0, 3)})
+    red, frame = '#a64d32', '#201f20'
+    H = 4.58
+    # The deck falls east behind a nearly level parapet. Keep the shell on the record.
+    def deck(p):
+        return 4.02 - .071 * p[0]
+
+    I = inset(P, -.18)
+    for i in range(4):
+        j = (i + 1) % 4
+        if i != 3:
+            m.poly([(*P[i], Z0), (*P[j], Z0), (*P[j], H), (*P[i], H)], 'brick', red)
+        m.poly([(*I[j], deck(I[j])), (*I[i], deck(I[i])), (*I[i], H), (*I[j], H)], 'brick', red)
+        m.poly([(*P[i], H), (*P[j], H), (*I[j], H), (*I[i], H)], 'stone', STONE)
+    m.poly([(*p, deck(p)) for p in I], 'roof_membrane', '#85817a')
+
     w = Wall(P[3], P[0])
     t, L = w.t, w.L
     a, c = .3, L - .3
-    holes = [(a, c, 0, 2.92)]
+    pierced(t, 0, L, Z0, H, [(a, c, Z0, 2.92)], 'brick', red)
+    # Looking east, wall station increases to the right (south).
+    jamb = c - .08 - 1.05
+    shopfront(t, a, c, 2.92, jamb, frame, lod, door_col=frame, kind='pizza')
+    box(t, 0, L, 0, .05, H - .09, H, 'stone', STONE)
+    signband(t, 'PIZZA BY THE SLICE', .46, L - .46, 0, 3.24, 3.61,
+             color='#fff6d9', band='#154733', lod=0, proud=.1, margin=.11)
+    sign(t, "ANTONIO'S", L / 2, -.035, 3.69, .43, color='#ed332e')
+    fabric = '#1d211f'
+    awning(t, a, c, 3.18, .85, .42, fabric, lod)
+    # Both levels keep the scalloped hem and the full-width dark canopy.
+    pitch = (c - a) / 11
+    segments = 4 if lod else 8
+    for i in range(11):
+        x = a + pitch * i
+        pts = [(x + pitch * j / segments, 2.54 - .09 * math.sin(math.pi * j / segments))
+               for j in range(segments + 1)]
+        prism(t, pts, .845, .857, 'paint', fabric)
     if not lod:
-        pierced(t, 0, L, 0, H, holes + [(.62, L - .62, 4.22, 5.02)], 'brick', red)
-        quad(t, 0, a, Z0, 0, 0, 'brick', red)
-        quad(t, c, L, Z0, 0, 0, 'brick', red)
-        # recessed brick panel above the sign
-        reveal(t, .62, L - .62, 4.22, 5.02, .08, 'brick', shade(red, .75))
-        quad(t, .62, L - .62, 4.22, 5.02, .08, 'brick', shade(red, .88))
-        box(t, .54, L - .54, -.02, .09, 4.1, 4.216, 'stone', STONE, '')
-        for u in (.02, L - .26):
-            box(t, u, u + .24, 0, .09, .0, 3.05, 'brick', shade(red, .86))
-            box(t, u - .015, u + .255, 0, .12, 0, .35, 'stone', '#77716a')
-            box(t, u - .015, u + .255, 0, .14, 3.05, 3.17, 'stone', STONE)
-    else:
-        quad(t, 0, L, 2.92, H, 0, 'brick', red)
-        quad(t, 0, a, Z0, 2.92, 0, 'brick', red)
-        quad(t, c, L, Z0, 2.92, 0, 'brick', red)
-    shopfront(t, a, c, 2.92, a + .08, frame, lod, door_col='#8e2a22', pane=.85, kind='pizza')
-    signband(t, "Antonio's Pizza", .28, L - .28, 0, 3.22, 3.98, color='#f7e9c4', band='#7d1f18', lod=lod, proud=.09, margin=.12)
-    awning(t, a, c, 3.19, .85, .42, '#a5261d', lod, stripe='#e8dcc0')
-    cornice(t, .02, L - .02, 5.32, 'corbel', red, STONE, lod)
-    if not lod:
-        for u in (.7, L / 2, L - .7):                        # gooseneck lamps over the sign
-            box(t, u - .02, u + .02, 0, .34, 4.06, 4.09, 'metal', DARK)
-            box(t, u - .09, u + .09, .24, .42, 3.99, 4.075, 'metal', DARK, '')
-        blade(t, 'PIZZA', .14, 0, 3.55 + .9, .2, color='#f7e9c4', band='#7d1f18')
+        for z in (3.23, 3.61):
+            box(t, .4, L - .4, .07, .13, z, z + .035, 'metal', '#e8dfa6')
+        # Shallow contrasting brick courses above the canopy.
+        for j in range(9):
+            z = 3.2 + j * .145
+            box(t, .02, L - .02, 0, .005, z, z + .009, 'brick', '#be8764')
+            for i in range(10):
+                u = .1 + .41 * i + .205 * (j % 2)
+                box(t, u, u + .009, 0, .005, z + .009, z + .145, 'brick', '#be8764')
     w.done(m)
-    rear(m, lod, P[1], P[2], H, red, ducted=False, upper=False, drop=1.68)
+    rear(m, lod, P[1], P[2], H, red, ducted=False, upper=False, drop=2.14, run=.21)
+    # Raised clusters from the scan. Equipment functions are uncertain.
+    rtu(m, -2.1, -.28, 4.09, 1.98, 1.62, 1.37, lod)
+    rtu(m, 4.68, 1.25, 3.65, .82, .76, 1.26, lod)
     if not lod:
-        for i, (p0, p1) in enumerate(((P[0], P[1]), (P[2], P[3]))):
-            w = Wall(p0, p1)
-            weather(w.t, w.L, H, red, 3 + i, drop=(.0, 1.3)[i])
-            w.done(m)
-    zr = H - .6
-    rtu(m, 1.8, 0, zr, 1.8, 1.4, .8, lod)
-    m.box(4.4, 5.1, -.35, .35, zr - .02, H + .55, 'metal_panel', GALV)        # oven exhaust
-    m.box(4.25, 5.25, -.5, .5, H + .55, H + .8, 'metal', METAL, '')
-    if not lod:
-        vent(m, -1.5, .7, zr)
-        vent(m, -3.6, -.6, zr, .12, .4)
-        m.box(-5.4, -4.5, -.45, .45, zr - .02, zr + .22, 'metal', METAL)      # hatch
+        vent(m, -4.7, -1.10, 4.33, .2, 1.05)
+        vent(m, 4.85, -.56, 3.64, .18, .45)
 
 
 # ------------------------------------------------------------------ toa-9647 Oyster Bar block
