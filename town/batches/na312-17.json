@@ -595,5 +595,73 @@
     "scanYear": 2024,
     "match": 0.97,
     "offsetM": -0.11
+  },
+  {
+    "id": "na312-130",
+    "index": 18070,
+    "anchor": [
+      -5424.0,
+      -6746.5
+    ],
+    "status": "modeled",
+    "reason": "White yard barn. MassGIS 111089_911697. The short bright barn stands apart from the larger connected roof to its northeast. Both roof planes are well sampled. The eastern approach leads to the working court. Neither aerial shows a break in the ridge.",
+    "record": {
+      "id": "na312-130",
+      "town": "sunderland",
+      "origin": [
+        -5422.26,
+        -6745.95
+      ],
+      "ring": [
+        [
+          19.06,
+          3.03
+        ],
+        [
+          -17.88,
+          7.24
+        ],
+        [
+          -19.06,
+          -3.03
+        ],
+        [
+          17.88,
+          -7.24
+        ]
+      ],
+      "holes": [],
+      "area": 384.3,
+      "height": 8.08,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "outbuilding",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5424.0,
+          -6746.5
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities/FeatureServer/1",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.11
   }
 ]
