@@ -166,6 +166,113 @@
     "offsetM": -0.03
   },
   {
+    "id": "na312-219",
+    "index": 14689,
+    "anchor": [
+      -7729.7,
+      -6830.4
+    ],
+    "status": "modeled",
+    "reason": "MassGIS 108793_911811 / Connected wings around a west recess and a scan-resolved south notch. The detached pad to the northwest is excluded.",
+    "record": {
+      "id": "na312-219",
+      "town": "whately",
+      "origin": [
+        -7729.34,
+        -6830.39
+      ],
+      "ring": [
+        [
+          8.21,
+          13.34
+        ],
+        [
+          -5.65,
+          12.7
+        ],
+        [
+          -5.11,
+          1.08
+        ],
+        [
+          -0.15,
+          1.31
+        ],
+        [
+          0.1,
+          -3.96
+        ],
+        [
+          -11.67,
+          -4.51
+        ],
+        [
+          -11.25,
+          -13.34
+        ],
+        [
+          -2.23,
+          -12.94
+        ],
+        [
+          -2.37,
+          -9.81
+        ],
+        [
+          0.96,
+          -9.67
+        ],
+        [
+          1.09,
+          -12.77
+        ],
+        [
+          11.67,
+          -12.27
+        ],
+        [
+          10.83,
+          5.64
+        ],
+        [
+          8.57,
+          5.53
+        ]
+      ],
+      "holes": [],
+      "area": 421.6,
+      "height": 5.37,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 11,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7729.7,
+          -6830.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.09
+  },
+  {
     "id": "na312-222",
     "index": 14722,
     "anchor": [
