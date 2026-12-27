@@ -59,7 +59,7 @@ def build(b,lod,m,pieces):
         for x in (-2.32,0,2.32):
             if x or z>3:sash(7,x,z,1.09,1.53)
     sash(7,0,6.21,.81,.95)
-    panel(7,0,1.46,-.1,2.54,.055,'#444d47','wood')
+    panel(7,0,1.46,.13,2.54,.055,'#444d47','wood')
     sash(7,0,1.19,.92,.94)
     panel(7,0,2.47,2.58,2.77,1.36,TRIM)
     if not lod:
@@ -74,14 +74,14 @@ def build(b,lod,m,pieces):
         for z in (.91,3.88):sash(6,x,z,1.22,1.48)
     for x in (-3.5,.23,5.4):sash(6,x,.96)
     for x in (-10.8,-7.33):
-        panel(6,x,3.12,-.12,2.74,.06,'#9a9a90','wood')
+        panel(6,x,3.12,.06,2.74,.06,'#9a9a90','wood')
         if not lod:
             for h in (.3,1.28,2.46):panel(6,x,3.04,h,h+.105,.111,TRIM)
-    panel(6,2.66,1.25,-.15,2.31,.08,'#625047','wood')
-    panel(6,2.66,2.15,2.39,2.58,.84,'#4c514f','metal')
+    panel(6,2.66,1.25,.27,2.39,.08,'#625047','wood')
+    panel(6,2.66,2.15,2.49,2.68,.84,'#4c514f','metal')
     if not lod:
         for e in (0,2,4,6,7):
             w=np.linalg.norm(corners[(e+1)%8]-corners[e])
-            panel(e,0,w-.1,-.6,.26,.065,'#88817a','stone')
+            panel(e,0,w-.1,-.6,.26,.042,'#88817a','stone')
     for i,(x,y,z) in enumerate(m.v):
         m.v[i]=(c*x-d*y,d*x+c*y,z)

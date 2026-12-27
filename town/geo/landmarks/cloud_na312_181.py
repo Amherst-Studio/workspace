@@ -63,12 +63,13 @@ def build(b,lod,m,pieces):
             sash(e,x,4.12,1.64,1.72)
             if abs(x)>3:sash(e,x,.84,1.74,1.84)
         sash(e,0,7.04,1.24,1.36)
-        panel(e,0,2.27,0,2.56,.045,'#643c32')
-        sash(e,0,.52,1.94,1.79)
-        panel(e,0,3.66,2.8,2.99,1.46,'#67544a','wood')
+        level = .22 if e == 5 else -.39
+        panel(e,0,2.27,level,level+2.56,.045,'#643c32')
+        sash(e,0,level+.52,1.94,1.79)
+        panel(e,0,3.66,level+2.8,level+2.99,1.46,'#67544a','wood')
         if not lod:
-            for x in (-1.58,1.58):panel(e,x,.16,-.3,2.8,1.34,TRIM,start=1.18)
-            panel(e,0,3.62,-.5,.14,1.62,'#99867c','concrete')
+            for x in (-1.58,1.58):panel(e,x,.16,-1.05,level+2.8,1.34,TRIM,start=1.18)
+            panel(e,0,3.62,-1.07,level-.014,1.62,'#99867c','concrete')
             panel(e,0,12,3.4,3.51,.085,TRIM)
     for i,(x,y,z) in enumerate(m.v):
         m.v[i]=(c*x-d*y,d*x+c*y,z)
