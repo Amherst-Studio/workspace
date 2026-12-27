@@ -222,13 +222,9 @@
       "Unity/Assets/Resources/Afterhours/Cars/Parked.bytes": "48552f56dc9d8bf57480093bc739855e4d149b922e9212b7bbb8f3fc272423e7",
       "Unity/Assets/Resources/Shoulders.bytes": "8cf5b46cfe3a94d454f99e760e26988dbb6debb283b49e5e5140de941602a462",
       "Unity/Assets/StreamingAssets/Amherst/grading.bin": "40cb2d864aa810c5dc2274647333805190c72979d5feb79357605e2e6240f88c",
-      "Unity/Assets/StreamingAssets/Amherst/ground.bin": "f122b4b76ba315055eed7bc414b22fc6f1f7288870f05e648fad1146e6dbb01a",
-      "Unity/Assets/StreamingAssets/Amherst/index.bin": "2f3d0cdb471c404abf28cda30b71e79f881f406c1cbe5f9c6e58a0f834763530",
-      "Unity/Assets/StreamingAssets/Amherst/paint.bin": "7eaa8e8771c0d879f257c7cfc641bdc9d980271f00567e26697bf8ebcf47dfbe",
       "Unity/Assets/StreamingAssets/Amherst/routes.bin": "7a112801774e36c102310b0963e37bbae7832ebe46d85ebad388b2f6472133d0",
       "Unity/Assets/StreamingAssets/Amherst/surface.bin": "81cd9e4586463fa81be5988c86d0857358b25ec48ac4a0fff313c1c49320a516",
-      "Unity/Assets/StreamingAssets/Amherst/walks.bin": "46071b3a095fa92e80955796adf69b3ed6d272c1fb5de433a9635e6d66e214f0",
-      "Unity/Assets/StreamingAssets/Amherst/world.bin": "b23e586da0f33c21eb32a464b08b29bbb64d518a41f7ee481f89a9c8832af28e"
+      "Unity/Assets/StreamingAssets/Amherst/walks.bin": "46071b3a095fa92e80955796adf69b3ed6d272c1fb5de433a9635e6d66e214f0"
     },
     "replaces": {
       "Unity/Assets/Resources/Afterhours/Cars/Coupe.bytes": [
@@ -243,16 +239,6 @@
       "Unity/Assets/StreamingAssets/Amherst/grading.bin": [
         "45b14d165c68990ca4917d1276a27d925cb018afe57dbfbc77cc948ddad462ea"
       ],
-      "Unity/Assets/StreamingAssets/Amherst/ground.bin": [
-        "5995a3210c73edd2e2aba6b3490bf1ed55775ba2dd4aa6c3b34b26beba03d8e1"
-      ],
-      "Unity/Assets/StreamingAssets/Amherst/index.bin": [
-        "20c928fb08049871625e82fd9693fdb5a7eab55ca1d47fd653fc3027cc8094d7",
-        "66d4d902da055ca10ed2239557939ac093cd0f0779ad0415af17db6ee11adddb"
-      ],
-      "Unity/Assets/StreamingAssets/Amherst/paint.bin": [
-        "a3dc94a1bc42a3ef2004acf2ad6ffcc0388df33a0dfb31ad6161cc0b5914ad82"
-      ],
       "Unity/Assets/StreamingAssets/Amherst/routes.bin": [
         "36cff454286846640e2201806bde2fb07b122c92d0150a68442910a30e5ce12d"
       ],
@@ -262,31 +248,230 @@
       "Unity/Assets/StreamingAssets/Amherst/walks.bin": [
         "8e5e55d5093f28509f388291cba1c9de3774444c475027f223781785c1daf85e",
         "f007d170f0d4d226fd82e965f44b08c30ac542736018a2bd1d1fd17a2a4e010e"
-      ],
-      "Unity/Assets/StreamingAssets/Amherst/world.bin": [
-        "5feaea5dd85ae2a93b871aff20911721bbcf250d80eea63c1a5cccccdf881878",
-        "fe3050731271cc2bc291727be4fdb162d1986f967ab74a6ded6dc6583beabdd2"
       ]
     }
   },
-  "unity-sprint-33-map.zip": {
-    "tag": "assets-sprint-33",
-    "sha256": "78031ec019211fa00b59fce4093dae0f31c607791e93ab45b5b915570c176309",
+  "unity-master-map.zip": {
+    "tag": "assets-master-map",
+    "sha256": "dac1231f821e5c955bb1e1b2d89a44ad9ffcfc6340f977d06fbabc1fea99039b",
     "files": {
-      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": "fccd5ce996121b592bca5ab607aed8cf7e7ff1a10f2d199bda05dd3a991a18cb",
-      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": "e89134126a61488d2cd3c9ca534ef8588517121ef164959f5ddce8c3af64ec46"
+      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": "bd907a0ad7231eb12124f021b41eadebc5f6482c280dfa204132a93173028db9",
+      "Unity/Assets/StreamingAssets/Amherst/ground.bin": "10ec9b94d478e0dc2e8ccc3ba0e3750810dcf3a1241f08784f2dc1277bb00cd4",
+      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": "b84a72fa6938a7cb207d3766f7c80efb03d18ea68527b4ecf92e836fe26ddb5b",
+      "Unity/Assets/StreamingAssets/Amherst/index.bin": "128a45f2721c2cd45d658566eb6b3bd9211b46ed42727538b6df37c2abaac50e",
+      "Unity/Assets/StreamingAssets/Amherst/paint.bin": "3e8b9f46d9e6bccb802983fe260b79a03f7b37f69e7ed0b0be0a72a001428c36",
+      "Unity/Assets/StreamingAssets/Amherst/world.bin": "b7efd95b88ac9cadbeeed5f13d3da4af0b0ab6524af02f0c5293ad665f541ec2"
     },
     "replaces": {
       "Unity/Assets/StreamingAssets/Amherst/fabric.bin": [
         "4dc4aa4ed239be50b4f5e7bca2c957738a8e7601b3555714c2099c650980cc32",
         "914f3244741e0a43f0dbf2f54d636faa00185350c2be8c6dc1283233f1b44f0c",
         "d835b40cd51dc2f90881c610499e4e148cfd5ba9fe5f4829df256a740d0dd6f9",
-        "f67e159ccb8386aa70593ac1f230e6b63f4b26769354423d5114bdf9d999e6da"
+        "f67e159ccb8386aa70593ac1f230e6b63f4b26769354423d5114bdf9d999e6da",
+        "fccd5ce996121b592bca5ab607aed8cf7e7ff1a10f2d199bda05dd3a991a18cb"
+      ],
+      "Unity/Assets/StreamingAssets/Amherst/ground.bin": [
+        "5995a3210c73edd2e2aba6b3490bf1ed55775ba2dd4aa6c3b34b26beba03d8e1",
+        "f122b4b76ba315055eed7bc414b22fc6f1f7288870f05e648fad1146e6dbb01a"
       ],
       "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": [
         "32200ac28cd3f405bcb354450776b991a9a44d33314f2507596187e7bfc516ad",
         "49ec1f2276d320b3d18ac5218dc197b155245c6baf2fbb3c273d6d326f53cee1",
-        "a9bbdae1f237fe0f6332c36d55deee290c564c15266f3b8e3bacbe1557b1b9f5"
+        "a9bbdae1f237fe0f6332c36d55deee290c564c15266f3b8e3bacbe1557b1b9f5",
+        "e89134126a61488d2cd3c9ca534ef8588517121ef164959f5ddce8c3af64ec46"
+      ],
+      "Unity/Assets/StreamingAssets/Amherst/index.bin": [
+        "20c928fb08049871625e82fd9693fdb5a7eab55ca1d47fd653fc3027cc8094d7",
+        "2f3d0cdb471c404abf28cda30b71e79f881f406c1cbe5f9c6e58a0f834763530",
+        "66d4d902da055ca10ed2239557939ac093cd0f0779ad0415af17db6ee11adddb"
+      ],
+      "Unity/Assets/StreamingAssets/Amherst/paint.bin": [
+        "7eaa8e8771c0d879f257c7cfc641bdc9d980271f00567e26697bf8ebcf47dfbe",
+        "a3dc94a1bc42a3ef2004acf2ad6ffcc0388df33a0dfb31ad6161cc0b5914ad82"
+      ],
+      "Unity/Assets/StreamingAssets/Amherst/world.bin": [
+        "5feaea5dd85ae2a93b871aff20911721bbcf250d80eea63c1a5cccccdf881878",
+        "b23e586da0f33c21eb32a464b08b29bbb64d518a41f7ee481f89a9c8832af28e",
+        "fe3050731271cc2bc291727be4fdb162d1986f967ab74a6ded6dc6583beabdd2"
+      ]
+    }
+  },
+  "unity-town-sounds.zip": {
+    "tag": "assets-master-map",
+    "sha256": "ff36dce0ede39d7c2fe6d3c9a2d2ddcafed7ac1f4e0a8e298ef064e24fdc1b1c",
+    "files": {
+      "Unity/Assets/StreamingAssets/Sound/bank/bank.json": "7d834c7cd679e8400d57767f12047341e6993752a002370aa2440315d4088970",
+      "Unity/Assets/StreamingAssets/Sound/bank/bell_chapel.wav": "f1c3b5f4fb0d1d9a7040d34c685d6784c0a6fd05f7cb044e359bfc412dc76899",
+      "Unity/Assets/StreamingAssets/Sound/bank/bell_college.wav": "3cd457f1f055a2f36535b6367973a0790371fafa376c30dedad69158b7616f0c",
+      "Unity/Assets/StreamingAssets/Sound/bank/bell_grace.wav": "ea6702d837dae6acd93e0ef21e60be9c79b04a95c1326ef35d6b60e9c3f5f605",
+      "Unity/Assets/StreamingAssets/Sound/bank/bell_main_street.wav": "148be20a103a096e68962470df89cd9302653ef7b060ec9e3701a70d4b1095c1",
+      "Unity/Assets/StreamingAssets/Sound/bank/bike_freewheel.wav": "dc9f797b7ae1ce6d7257aa3b6ccbb59ab2035f3a7dc59fec4366cecc258865ab",
+      "Unity/Assets/StreamingAssets/Sound/bank/bird_crow.wav": "7683e4e535e9cf68bf67af6fd1831288eca56da55432990c993ed0679d40ceed",
+      "Unity/Assets/StreamingAssets/Sound/bank/bird_goose.wav": "8275925bbb5845f0443a77426462607dca68d43c6be932e6b8e86f9b6df0bcee",
+      "Unity/Assets/StreamingAssets/Sound/bank/bird_jay.wav": "515faf36c82820ba6f564597a84db93fb2f220c1817fbb3d516daec8d94b1fea",
+      "Unity/Assets/StreamingAssets/Sound/bank/bird_nuthatch.wav": "075cbac456358e13a51241c8287893f05540157704458f21cdcef21f8418e319",
+      "Unity/Assets/StreamingAssets/Sound/bank/bird_wings.wav": "4679831dae42c75ed88433ec4de74d66990b78ce2f0659686d0931fbbd055e73",
+      "Unity/Assets/StreamingAssets/Sound/bank/bus_air.wav": "9c96fc44b07f94fdf4c7b98a17805c149238d7cdf7ce3361635108456fad8d39",
+      "Unity/Assets/StreamingAssets/Sound/bank/bus_door.wav": "d6a3c7bcee50c69f3f774dc86456c48d13dc036dcc6f1a3c0745f230228f64c5",
+      "Unity/Assets/StreamingAssets/Sound/bank/cafe_chair.wav": "49dbae1f50e5a5811a0e2b80659b0920dac0c8d96dc5511d09429512493e38e7",
+      "Unity/Assets/StreamingAssets/Sound/bank/cafe_cup.wav": "b7b531b9ba7c446d58df45739b5ec4994c502104bf00fe3b4f05ff98d1a7c892",
+      "Unity/Assets/StreamingAssets/Sound/bank/cafe_grinder.wav": "ee7f82d137129ec2d72bacfc4e5c33f41245053bde312abbf68caab5c4fe4d58",
+      "Unity/Assets/StreamingAssets/Sound/bank/cafe_room.wav": "21819c6d4e86064e8e1b824596cfb4f9bbb11cbe4982ed24a7225cadc02a6feb",
+      "Unity/Assets/StreamingAssets/Sound/bank/cafe_steam.wav": "c456e2373dc5b1e26565d19e0d6f38f8e5f0e062e1113c59bce20cee0802725a",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_bump_hard.wav": "a1b267731d2ad8c9104f1e92ce508d6ed3e72df9dad59f0881779bf9646cacdf",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_bump_mid.wav": "e16aa5ae656790ac365a5b1f86c5ce2976f34fa8b3898c18012a4f8f42db1aa4",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_bump_soft.wav": "4a6e40da838a2d1c13a0e908916e59574cf315c280b1a23612a3876b0434f5fc",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_cooling.wav": "1ee48789b5e9e01651708d90ff19b978ae91c6cc46821291a50c03a8f12d799f",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_open_car.wav": "dfdfa3125be59ba4565222a15fe4be804d5be7e6a460d7fc0e296ae181ce147a",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_open_old.wav": "975825165a43e2fc0d4e87cbdd4dc3e8219b76632dcfdadd775bdbe459b46d04",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_open_truck.wav": "d2aeb9b19a9e24e24434e913e942ce041bc6373b0bb87d3b0ddd82c6c6f4da02",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_scrape_hedge.wav": "513d2e1ee1d3364d84a28a2ca9d8d1de4045d8cd089a8a826c58b9277557fa13",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_scrape_metal.wav": "181526b72262764f436865293ccd2b10f5749262e925a4d5b9ade0c465f77055",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_shut_car.wav": "3f235413bb2d936f4ea31d525bb91da04086b15fee65c53b91830f81532aef83",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_shut_old.wav": "f9402a4d8e0a07ab4233017eed22c0c0db1f5960011fcc635d381c2c5dcc631a",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_shut_truck.wav": "6ba6ac1d70a9d9fcba9e5cc60f195e8a7c0e48377f25be65ffbf16ce81c9abcf",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_starter.wav": "cd9cb61aae5bfe4e7ff6d7d68fabb1a4ac79bd27c5e667d7ed6443d7741897d7",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_tick.wav": "77c36cb183080cdf494f4382a070318dcd5c9e7ac1eb5a0d39b91ef519752bdf",
+      "Unity/Assets/StreamingAssets/Sound/bank/car_wiper.wav": "5e082e73eb6ab84ad16c4d626f8835f90b323d7c0b8c060f25adb014568c5a24",
+      "Unity/Assets/StreamingAssets/Sound/bank/door_glass.wav": "0ede0ebf3dfb7f919dcac600730b00fa96c5235e235fec20bec55c6ca351a44a",
+      "Unity/Assets/StreamingAssets/Sound/bank/door_shop_bell.wav": "a18c91ec64804e23040a5e04a98647b2d7db5ceb14f4b164e7f0c4f406b877b8",
+      "Unity/Assets/StreamingAssets/Sound/bank/door_wood.wav": "abee25026941541140e46592ccd886873706cebb448e3cc64199e0a831624698",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_diesel_1000_off.wav": "eabedcb29b1b54dacb2ef1eb14708881962e03ceb7c57cb63af3b62b237d1255",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_diesel_1000_on.wav": "74ded8d657096f223d7034c61368bb92c480d1644b81abe4a4f3ed02fae50ab5",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_diesel_1500_off.wav": "8b27c59fce2ac7e77a5ea16917538b0f3673b2d7221c12c863b18c1691489adf",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_diesel_1500_on.wav": "9cefe77df9dc3438cdc5d4415d7024bde327e618c6da6a2720b29a962908a2ec",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_diesel_2100_off.wav": "c4844730cae1afe748f679c396d332e4b18ce8d793784406f9e6c0b6aa2cd7ef",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_diesel_2100_on.wav": "328a0c0812a5051ad6c10d90ddf0286a1a560b30e59b1a043ec590dcb1ee5122",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_diesel_600_off.wav": "b1f6ca5bc4136078426a6e203745e9cf8e686459212413efc69056da8e876660",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_diesel_600_on.wav": "a859629555bba821f10e2811099d29b57b70aa9f9361b57802a9f400f599fb88",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_eight_1250_off.wav": "3aec3eeed90d35281b4f2e7dbbf197e2c70ae309eea8132dbc529605e9c2d9e4",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_eight_1250_on.wav": "c5d1b2f7db6102f649a635da5ccf090021fb0b226435cf71c96b83e43a78e509",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_eight_2300_off.wav": "70761824cf580e61700642986e9620ceec669eac7a4d403f81c2a52806b744b8",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_eight_2300_on.wav": "30c4b1a65af195ae4eb32f68c92bf72f7c8980f8caae177d93e42e9cd6a6788d",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_eight_4000_off.wav": "521cf8d9b0f0bb7bbcfa3cac0b3bdecae389b8e70d12c01856b1453bf5185ae3",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_eight_4000_on.wav": "46286fc036f01460e76091446d377f13fe197dd0b6215e0667be7147850971aa",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_eight_650_off.wav": "f907177da06a20f122a680c4b276e7cf81a5194685bcb9484cab96c8eb0df172",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_eight_650_on.wav": "965962a55caa690bf087e97708b62e4c992c2885e3bf6d8e30a3a15357c1586e",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_four_1500_off.wav": "8407b7ae7c538f8c5a1f7ba92685b8e3f1b72c39dd8d6f60fb52596935a06131",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_four_1500_on.wav": "8a9160068cd950d3532adca3ba5307ec7fc41340a85d619b6fe349adf265dc4d",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_four_2600_off.wav": "d2fbfd1b264b3cd57431054ead104fb58626bce40e72b664472cc17369602520",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_four_2600_on.wav": "a75ff0f207d9552b4d0ba46f555e200886a4f7def008b6d3b4209f92cd30b415",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_four_4400_off.wav": "e1d4fe9f400193d3f3a9f2c465c627e9e9f98560d18b2155d490bc73745c4d0f",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_four_4400_on.wav": "bc7948beeb5b171fb5ba951c194c653dbc6292dcfec1c877ff869a9e05c64d4a",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_four_800_off.wav": "ed953cfdbbb213f2da39f2159b0f9a2fa8f54cfcc8f1bcb92e192263d33e96b4",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_four_800_on.wav": "fa54e9050699337753599a82a56305bc701962d492e72e0e5e7e87e8ee5849fa",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_single_1700_off.wav": "4b67f1de89a727e019c2fac4240392040d9d3e9dc75f4fb707aeec0a120b5707",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_single_1700_on.wav": "312248bb7918afd2081a407c09eda3b7b5b6dcc7b65b43e9eddaf9a55fd21c38",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_single_3300_off.wav": "a8498aec4e23cbc41019ff4380e4fe3ea204b0e3cce2cca33e62dff24f55ae59",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_single_3300_on.wav": "2f6c882deeb2cfb2da40d44aea72542cd68ef85e11b82c60afdce759018f1b60",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_single_5400_off.wav": "a8447711bbf537e6bc07ca5038a4a725aaf6f6b86adcb2e67194c1458f2dd629",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_single_5400_on.wav": "e024ead71afe83c069e8b4298f0067ca22964e1bed1256255002561aa6730282",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_single_7800_off.wav": "2a246062ca4faa8dc9b52d73f5109f80c44ff60ff8cfafc861fcc79d84c5bde8",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_single_7800_on.wav": "52a15e991692282dad0a9daf4443af2861c5e184132ff6bb9c2cb9e7d098b44a",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_six_1400_off.wav": "15959289d29cc54f41fb6e1c17da3b50dab0c2da29ae31b70d17ef57d8f87355",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_six_1400_on.wav": "2e5d0bf44f282fe8744d413697824e8f2029d54841c7a97399749d12e7a90c10",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_six_2500_off.wav": "65e811d6fe9360234d9b4b73451afb157458b24eea8b1ca16bda03f63ef8d6ab",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_six_2500_on.wav": "5308a1eb9a325e01d11685e5636b9c82b08e378656cd32b8bd69b0f9edef98fa",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_six_4200_off.wav": "d808a72c35dec70027723d95298bf7d24f1125f6ccb0b4fea276edd784031e5f",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_six_4200_on.wav": "6123a5bdcea7eb13358dfe711774d1c7b14c474715249eaab9bdd463b45d5a8d",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_six_750_off.wav": "50b2ce09430384f1690c04142b63e647722d2cbd13ab28ed19569277fd7ba51d",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_six_750_on.wav": "ea9bd99473675ab7aa81a9f051cb00486b8619e1dedc4435d3ae2f8ea73ea08f",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_twin_1200_off.wav": "73a40d832692a398bd5d50504c2c8cc95bc401c02220565a4c893a2371161fc5",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_twin_1200_on.wav": "e342d80a947df2f5c86fe3915e5cf49fa494313d58609280c735859f67972d30",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_twin_2400_off.wav": "bf51c3261ac7b4528b11328b1ebb2ae402fa288ccf92aab3cbd97ad98650d28d",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_twin_2400_on.wav": "7c123eb35bc441dbba227c91bc962fdaa1061cb84d8323387ceae4733b5a4a01",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_twin_4300_off.wav": "6ef711b062a362944e3dc62d1b12cf2045988acd61eed06a689ebe4cefdb9dfd",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_twin_4300_on.wav": "2229bddd7076f679464b37cebec153670d84847d34ff53f5fae922e64d9f0dae",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_twin_7200_off.wav": "b18857d4daec7316c2867b718479b6a008c1815256748f45f9386c92f3d6846c",
+      "Unity/Assets/StreamingAssets/Sound/bank/engine_twin_7200_on.wav": "14eff68dd606375d3358e63c4db3630c0cb771d37b5f3051ca071e2c3ad8205a",
+      "Unity/Assets/StreamingAssets/Sound/bank/horn_air.wav": "d387f27418373714a8160231ef1f28dce61e06f12c141dcc7667575f905547ad",
+      "Unity/Assets/StreamingAssets/Sound/bank/horn_big.wav": "a3dbcba52408a3f3b84668a8350565d7f5ed9711abdfdc2768eeb302350fe624",
+      "Unity/Assets/StreamingAssets/Sound/bank/horn_bus.wav": "3e12c46492e5f72860ffb92fcc8038f013eaa3cc2f318769a2f074a5ca55b587",
+      "Unity/Assets/StreamingAssets/Sound/bank/horn_car.wav": "7a92d5e72cada7871cc05bdb421eae8c5017be33550bdc29ac98a481a044db7b",
+      "Unity/Assets/StreamingAssets/Sound/bank/horn_motorcycle.wav": "cb655936877c4282de932a369f6ab60501e86ad36b6f1c54c6286ea2a23e1e17",
+      "Unity/Assets/StreamingAssets/Sound/bank/horn_scooter.wav": "6387c87c17db6959fd9a680de5b5563ab11d1b953ad7514f4d23338636c0f002",
+      "Unity/Assets/StreamingAssets/Sound/bank/horn_small.wav": "cd88a1f49796e6d38672c67a992ab7f712c1de95b93f32bc2cbd35b19adfdd7c",
+      "Unity/Assets/StreamingAssets/Sound/bank/insects_field.wav": "f8634905e7038cd7b2e237e8b8af70c8a377dac168ccb53ac72c259e8cb60c96",
+      "Unity/Assets/StreamingAssets/Sound/bank/leaves_curb.wav": "106d77d7e0b1a7936ca5f8485e5787afa679d8f010c3edb5ebe8ba9a652cc505",
+      "Unity/Assets/StreamingAssets/Sound/bank/machine_condenser.wav": "e8e9ed750132c388a91f3a917eb6d875566d4c7bf68e8fbd8caafc4f7ea95e0a",
+      "Unity/Assets/StreamingAssets/Sound/bank/machine_cooler.wav": "825a05768878a4b80bc3ead720b171c491a0ff9f16588be251475c5686a75b43",
+      "Unity/Assets/StreamingAssets/Sound/bank/machine_kitchen.wav": "b3d04a119a8063b9e73809344d29da27b6d6a1319f17b6c09c2dcab7fc945e42",
+      "Unity/Assets/StreamingAssets/Sound/bank/machine_leaf_blower.wav": "2cc9d1be645943671d0c2ff21e6f870f83847c5d7a4ef03c285083beb436b05b",
+      "Unity/Assets/StreamingAssets/Sound/bank/machine_transformer.wav": "076d12aba40370fda0e7ac3206873e3deb742633af91c878888a69b76c8399db",
+      "Unity/Assets/StreamingAssets/Sound/bank/pass_asphalt.wav": "f54598a73d57ead9b7543808f6397e9c873486f31c90e97a4f88c281556f177a",
+      "Unity/Assets/StreamingAssets/Sound/bank/pass_gravel.wav": "83b76786223f5dc4066cc86df70cb8507d6428b282e15cd75ac9a7a54bfbb77f",
+      "Unity/Assets/StreamingAssets/Sound/bank/pass_wet.wav": "66be1411cb622d42a3a28534e6f0c678758bde79b630c8950bf0ef794b957b60",
+      "Unity/Assets/StreamingAssets/Sound/bank/people_campus.wav": "3fe84efe8ba99e5701c4632258b339bb38bcb768b39b22b4567a5a834f8652df",
+      "Unity/Assets/StreamingAssets/Sound/bank/rain_car.wav": "ee8d53f3b45e3c0f2f355e115445c96a68a39e7c75af09c4edcb20b95162b6c5",
+      "Unity/Assets/StreamingAssets/Sound/bank/rain_ground.wav": "fb98f6e2d4dafc4e6c6b08a67b5dd01bc0509c161f72fa931459e723f0baff3f",
+      "Unity/Assets/StreamingAssets/Sound/bank/rain_leaves.wav": "b72ea38f9f024ade6981e5829e19f7646f09265897bf9b6f2bcc69917f58bb13",
+      "Unity/Assets/StreamingAssets/Sound/bank/rain_roof.wav": "bbd197ce985df49122b3108e1f0f481ac7637c04d2df15e5937caf2dcadbd705",
+      "Unity/Assets/StreamingAssets/Sound/bank/road_far.wav": "ed684535f54e582c4ed9070c0521e22c7db84e0dffcc43025b4bc80a17e17143",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_asphalt_jump.wav": "45fde82c327442b874f96ea9fdcdb64d117532463f33de4b9d72e5b5f606f911",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_asphalt_land.wav": "60b3ee6887df78f031050e9716c4c043091e9542b945af5d810c9f3a768f8f1e",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_asphalt_run.wav": "a234397d60a3878afbf906e027646c500ca7e0a6ded7910e9a3e78bfb8663028",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_asphalt_walk.wav": "68a2e9d8e8f202ffd7aa212316d56523289328d4180b1187fa5571470e356b64",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_brick_jump.wav": "599e50f69a0db20cfcea207a2d1fcba09d01864f4426deb43974ba9971700f32",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_brick_land.wav": "a6d0e6dcd65ea38ccc0d29af1a2c11277a8f8a8f51b5e28a26f57b81d490e126",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_brick_run.wav": "ca29dd50fd1f770391a9efd31371736df6a9419b61cdfd655b15de508f1c26e6",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_brick_walk.wav": "9a80c0eb23c8cb26991e241d784f64737948925fc790b8ea5728c66156995478",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_cloth.wav": "b9e6d1a739a1aae92c86a211829bf4503ce02dcc25af01ba7eb318b14df4a082",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_concrete_jump.wav": "669fa64df62fcc940f5a5f46e98bf3de69eab614daee53f603f505e80916458d",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_concrete_land.wav": "fdd21895adef707af218ae655445da02616cfc885635d2058360d81b49b08125",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_concrete_run.wav": "6b5c3090ed8921bf729e46625e799b40f73278a635309f1bcbce6988bd3b058e",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_concrete_walk.wav": "efc4bab3069cb010c98a356781ceb0367ca44c07b468a7b23b3042c7f3df31cd",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_grass_jump.wav": "40b431c886c007a3bcd6b7c5ca42520f13f1a57df85cf5202e4c8e261c507a08",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_grass_land.wav": "a042fc7b5c21fa4e89df068a85048eccd30eb6487e984685b39a9d34461fdfc8",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_grass_run.wav": "b1151b6a6915e68f1cfb2bc0ea337a418b7be750cb82e55df4e92f737831d67d",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_grass_walk.wav": "f37ad4a47030215c033fd43ebd3727ff5f46cf7e9215cb3721f153e6078b0b1a",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_gravel_jump.wav": "707f1455233779df9bd281e4420ab06eaa6033986e8fa3d922a72d7d81c6d8a1",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_gravel_land.wav": "bd3c6035c5e209f7f9c547bcca07bcbd6363911c8046f530f2aea333e8592cb4",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_gravel_run.wav": "f7d57ab5105f3f8e24e4e7fde4abbcad8b1835ae652ae539642b8481616d0c47",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_gravel_walk.wav": "3b89a5382c5441a5dd318c357807c7e53e7ddee33f424dc4284a25f18ddc9755",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_leaves_dry_jump.wav": "5f04318bc5c6f36a92d138195020119fb2817ee7b45be6cf77bcc4c18cc33195",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_leaves_dry_land.wav": "57ac858a32bfe1acbd29dd77366e9af54f57bc4c3191a70637de08435b3a38c6",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_leaves_dry_run.wav": "3cbd5bb302f38b2ca11f49c6286d781771dc2cad171885ca7044bbd60d9164f5",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_leaves_dry_walk.wav": "818895043f6b7ab5f4803f1d081c8daa0b9f8cd6320d2bb0fa033d7cc7be80c8",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_leaves_wet_jump.wav": "80da95191ee7d2dd1b6fbdad9a75b9c5f5f866c7f3c9cd2f3c8a04df392250eb",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_leaves_wet_land.wav": "be9c5bdc07c5561e51571783247f63445b89a614d3ed4d71f067fc49805c6322",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_leaves_wet_run.wav": "986fb2c985d4a3eada764f17db0ed284a44b145515e1cd0295ae0c48d3c1da67",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_leaves_wet_walk.wav": "578ae5317cd7dd27152abcd70b4a6ce93f53af93f40cbfce249dca40523e3f94",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_stairs_jump.wav": "adb639f60163a47e7965c075c141fe5b5f336a4977197f2a73209567647c0f9a",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_stairs_land.wav": "099b658a97cbe51fd882a9d0475ba01452416c37d91566b9218ed96da5221df1",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_stairs_run.wav": "4d36da3629500cfe5657ab7bb262f2fed3c92a665a5b18d202ceab5831ad01fc",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_stairs_walk.wav": "d5a79ba39977f2c982eaebc96e228935b515107c786047382d1f72f0e0994b5d",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_stairs_wood_jump.wav": "746da6a11864523635c61ec3d1ba378a4b7ed2067a9816765965015fd9c9bef2",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_stairs_wood_land.wav": "50b6a4e0af4846470a2fd72f0a25b44ec0c54ae0ec278842ccede62139bca789",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_stairs_wood_run.wav": "052b36f6e4989883164494fb529ef10e337434d16dc5ae40dca91935fa3d3880",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_stairs_wood_walk.wav": "4730c10fa73c9fdb4c0805a99f6c610a3fdbb44c99373293c0a38bf2ef621089",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_tile_jump.wav": "37429683f5d9f3ef74df315b70ff5feb25b468bbf2062fdc3a3184ccc6cdfced",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_tile_land.wav": "45f6289e2b397aafb7ab088a4ca294d4e9c7fd7050265718d717b2a480bccd44",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_tile_run.wav": "2fd601e823ff0ade03527823889fa5e15d4c5c252d9af17e2660f3e81e4bb9cf",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_tile_walk.wav": "05eeb0556ce824db453396e169e1b6f039de4310c0bf174654fed743d299ae08",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_wet.wav": "7a1625af3fe7f8e36935ddf90752836dcc94249b02ce33ddc4e9df150e21b275",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_wood_jump.wav": "6a9d1ef705fe52bde7c21f46f7d8dabb475fdd297ba29d3580862c23947d6884",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_wood_land.wav": "d37d5a65fa28e7325dcfe49e6e3b8ca698dd66dfe287ececa98c3a1d0f3e4e49",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_wood_run.wav": "569df655cb8f2bfb85adfb2063242ba0df5d5e336effbebeafb9bcaac53ee8f4",
+      "Unity/Assets/StreamingAssets/Sound/bank/step_wood_walk.wav": "e1b774608346ab7f5a6843d713567007f52c0d5fa51df962f1abaffe735934a8",
+      "Unity/Assets/StreamingAssets/Sound/bank/train_horn.wav": "9830c32264ca00b95cb34f2867e805825bf50995846d9aabcc3700cd503caef2",
+      "Unity/Assets/StreamingAssets/Sound/bank/train_roll.wav": "8ae22d2ed9c2b45556249c4aff448de5c7fc91db617cafe2cb27b0a85fa107da",
+      "Unity/Assets/StreamingAssets/Sound/bank/water_falls.wav": "6e0626a8f1e76b416a535a0e1d6940460840a17b28f10db584888a1b519a8f3f",
+      "Unity/Assets/StreamingAssets/Sound/bank/water_shore.wav": "8e4d810018238e9779ee30e139452102c59609c33b5fc5ec417a1364cb7baee0",
+      "Unity/Assets/StreamingAssets/Sound/bank/water_stream.wav": "379eaec38a4e0e2cb5032d9f1c0c56495b48eb0427e8e23345863d42e2017d1f",
+      "Unity/Assets/StreamingAssets/Sound/bank/weather_drip.wav": "5ffd5bb723a3bba3cea80ed86dbd06f3976a328bde7b5ac611fd8db581e1b55c",
+      "Unity/Assets/StreamingAssets/Sound/bank/weather_thunder_far.wav": "7363850b91fd1eda577464b63116ad2c4a56e0b2fc395cc4893c5afca3aca4fc",
+      "Unity/Assets/StreamingAssets/Sound/bank/weather_thunder_mid.wav": "7f6b6e1c78b88612af0615e52ef498608e92709ae81e7335fed6d465d950c1fb",
+      "Unity/Assets/StreamingAssets/Sound/bank/weather_thunder_near.wav": "6b51df03154926bef38ada8ef92fd776e1bc01ab29ce3904c5949a5ace31257c",
+      "Unity/Assets/StreamingAssets/Sound/bank/wind_bare.wav": "30f52fcac31617dcd29118bd18811605b1b42cb0b934c332bdc154cb75dda5ab",
+      "Unity/Assets/StreamingAssets/Sound/bank/wind_leaves_calm.wav": "dd38d7a55f23b6ab4714f784b64bb6a7d94e97a5996af191a4161eefc96969a8",
+      "Unity/Assets/StreamingAssets/Sound/bank/wind_leaves_gust.wav": "6cd41107916a42b0b4b2e33b5967600d25d030cc35e80095d4d8c6b9031e22cc",
+      "Unity/Assets/StreamingAssets/Sound/bank/wind_open.wav": "4e700afa6032d7b106f8284232d40f8e290a02f32e9577b38adfd193c7f086f1",
+      "Unity/Assets/StreamingAssets/Sound/bank/wind_pine.wav": "29a414bfb84649abf93d5751241d4e4cd1b39643f7e6470156ad9e3969026c83"
+    },
+    "replaces": {
+      "Unity/Assets/StreamingAssets/Sound/bank/bank.json": [
+        "a751465b01601acc767b6d441ebc5299c7e16a5c91caf8056fe10534b15031e3",
+        "a83396026307ef434ce19bde66a4d65f60b2dc83c776d7565dac8c8c827650c1"
       ]
     }
   }
