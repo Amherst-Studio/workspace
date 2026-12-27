@@ -1826,5 +1826,196 @@
       "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
       "https://www.thesocialamherst.com/gallery/"
     ]
+  },
+  {
+    "id": "na312-091",
+    "index": 17493,
+    "anchor": [
+      -4044.3,
+      -6783.0
+    ],
+    "record": {
+      "id": "na312-091",
+      "town": "sunderland",
+      "origin": [
+        -4043.83,
+        -6782.46
+      ],
+      "ring": [
+        [
+          15.05,
+          -22.45
+        ],
+        [
+          5.96,
+          2.48
+        ],
+        [
+          8.05,
+          3.24
+        ],
+        [
+          -0.88,
+          27.76
+        ],
+        [
+          -15.05,
+          22.61
+        ],
+        [
+          -6.11,
+          -1.95
+        ],
+        [
+          -8.63,
+          -2.86
+        ],
+        [
+          0.44,
+          -27.76
+        ]
+      ],
+      "holes": [],
+      "area": 805.8,
+      "height": 8.29,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 4,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -4044.3,
+          -6783.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 49.18,
+      "eave": 5.03,
+      "ridge": 8.42,
+      "pitch": 22.4,
+      "axis": [
+        -0.3422,
+        0.9396
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            -0.3422,
+            0.9396
+          ],
+          "eave": 5.03,
+          "ridge": 8.42,
+          "pitch": 22.4,
+          "ring": [
+            [
+              0.44,
+              -27.76
+            ],
+            [
+              -8.63,
+              -2.86
+            ],
+            [
+              -6.11,
+              -1.95
+            ],
+            [
+              -6.12,
+              -1.93
+            ],
+            [
+              5.97,
+              2.47
+            ],
+            [
+              12.02,
+              -14.14
+            ],
+            [
+              15.05,
+              -22.45
+            ]
+          ],
+          "area": 412.0,
+          "err": 0.07,
+          "points": 4504
+        },
+        {
+          "kind": "gable",
+          "axis": [
+            -0.3422,
+            0.9396
+          ],
+          "eave": 5.0,
+          "ridge": 8.12,
+          "pitch": 22.5,
+          "ring": [
+            [
+              -15.05,
+              22.61
+            ],
+            [
+              -0.88,
+              27.76
+            ],
+            [
+              8.05,
+              3.24
+            ],
+            [
+              5.96,
+              2.48
+            ],
+            [
+              6.03,
+              2.28
+            ],
+            [
+              -6.05,
+              -2.12
+            ],
+            [
+              -10.58,
+              10.33
+            ]
+          ],
+          "area": 396.3,
+          "err": 0.024,
+          "points": 4417
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 11242,
+      "median_error": 0.045,
+      "confidence": 0.94,
+      "shift": [
+        0,
+        -0.4
+      ]
+    },
+    "status": "modeled",
+    "reason": "MassGIS outline registered to lidar. Gallery establishes complex materials only.",
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.05,
+    "sources": [
+      "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/MA_Western_1_B24.vpc",
+      "18TXN699702",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/4825754",
+      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "https://www.thesocialamherst.com/gallery/"
+    ]
   }
 ]
