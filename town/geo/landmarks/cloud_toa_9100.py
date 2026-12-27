@@ -111,7 +111,14 @@ def build(b, lod, m, pieces):
         for j in range(2):
             box(x-.62,x+.62,8.8 if not j else 9.46,9.46+j*.32,-.28,.4-.165*j,"concrete",STONE)
     for j in range(5):
-        box(-1.03,1.03,-9.45-j*.31,-8.8 if j==0 else -9.14-j*.31,-.62,.54-.165*j,"concrete",STONE)
+        y=-9.45-j*.31
+        back=-8.8 if j==0 else -9.14-j*.31
+        l=.54-.17*j
+        r=.54-.18*j
+        tread=[(-1.03,y,l),(1.03,y,r),(1.03,back,r),(-1.03,back,l)]
+        h.poly(tread,"concrete",STONE)
+        for a,c in zip(tread,tread[1:]+tread[:1]):
+            h.poly([(*a[:2],-.62),(*c[:2],-.62),c,a],"concrete",STONE)
     for s in (-1,1):
         x=s*1.1
         h.extrude([(-8.8,-.6),(-10.75,-.6),(-10.75,.59),(-9.4,1.35),(-8.8,1.35)],x-.1,x+.1,"clapboard",WALL)

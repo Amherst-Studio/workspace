@@ -155,11 +155,19 @@ def build(b, lod, m, pieces):
                 box(x-.215,x+.215,-9.59,-9.15,z,z+.19,"wood",TRIM)
             box(x-.175,x+.175,-9.55,-9.19,.93,1.29,"wood",TRIM)
     for j in range(5):
-        box(-.45,1.75,-9.88-j*.33,-9.55-j*.33,-.59,.575-j*.165,"concrete",STONE)
+        y=-9.88-j*.33
+        l=.74-.172*(j+1)
+        r=.74-.157*(j+1)
+        tread=[(-.45,y,l),(1.75,y,r),(1.75,y+.33,r),(-.45,y+.33,l)]
+        h.poly(tread,"concrete",STONE)
+        for a,c in zip(tread,tread[1:]+tread[:1]):
+            h.poly([(*a[:2],-.59),(*c[:2],-.59),c,a],"concrete",STONE)
+        if not lod:
+            h.tube(tread[0],tread[1],.018,n=6,slot="wood",color=TRIM,caps=False)
     # Six transverse treads feather into the northward crossfall
     for j in range(6):
         x=5.47+j*.34
-        z=.64-(j+1)*.14
+        z=.64-(j+1)*.136
         t=.64-(j+1)*.17
         tread=[(x,6.55,z),(x+.34,6.55,z),(x+.34,7.65,t),(x,7.65,t)]
         h.poly(tread,"wood",STONE)
@@ -174,10 +182,6 @@ def build(b, lod, m, pieces):
         for x,z in ((5.43,1.55),(7.48,foot)):
             h.tube((x,y,-.63),(x,y,z),.028,n=7,slot="metal",color=GLASS)
     if not lod:
-        for j in range(5):
-            y=-9.88-j*.33
-            z=.575-.165*j
-            box(-.46,1.76,y-.031,y+.026,z-.04,z+.012,"wood",TRIM)
         for x in (-.399,1.699):
             h.tube((x,-11.17,.84),(x,-9.53,1.64),.027,n=8,slot="metal",color=GLASS)
             for j in range(6):

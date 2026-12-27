@@ -190,7 +190,13 @@ def build(b, lod, m, pieces):
         box(l,r,-7.42,-6.55,.92,1,"stone","#aca493")
     # Stairs down from the deck and covered side exit
     for j in range(4):
-        box(4.43+j*.33,4.76+j*.33,4.74,5.94,FOOT,.553-j*.183,"wood",STONE)
+        x=4.43+j*.33
+        l=.74-(j+1)*.175
+        r=.74-(j+1)*.187
+        tread=[(x,4.74,l),(x+.33,4.74,l),(x+.33,5.94,r),(x,5.94,r)]
+        h.poly(tread,"wood",STONE)
+        for a,c in zip(tread,tread[1:]+tread[:1]):
+            h.poly([(*a[:2],FOOT),(*c[:2],FOOT),c,a],"wood",STONE)
         box(7.18,8.45,3.94+j*.31,4.25+j*.31,FOOT,.53-j*.17,"concrete",STONE)
     for x in (-.97,1.36,4.32):
         for y in (4.12,7.21):
