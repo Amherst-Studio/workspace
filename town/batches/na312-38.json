@@ -1,0 +1,584 @@
+[
+  {
+    "id": "na312-276",
+    "index": 14660,
+    "anchor": [
+      -7640.9,
+      -8198.6
+    ],
+    "status": "modeled",
+    "reason": "Service shop, MassGIS 108893_913177 registered to USGS. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-276",
+      "town": "whately",
+      "origin": [
+        -7643.06,
+        -8198.36
+      ],
+      "ring": [
+        [
+          13.82,
+          -10.97
+        ],
+        [
+          10.61,
+          14.09
+        ],
+        [
+          -13.82,
+          10.97
+        ],
+        [
+          -10.61,
+          -14.09
+        ]
+      ],
+      "holes": [],
+      "area": 622.2,
+      "height": 7.53,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7640.9,
+          -8198.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.arcgis.com/home/item.html?id=27fb7e1ab34946d4b04aed6f32f8e184",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.0
+  },
+  {
+    "id": "na312-277",
+    "index": 14686,
+    "anchor": [
+      -7692.6,
+      -8184.8
+    ],
+    "status": "modeled",
+    "reason": "Growers’ loading hall, MassGIS 108841_913159 registered to USGS. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-277",
+      "town": "whately",
+      "origin": [
+        -7699.36,
+        -8183.04
+      ],
+      "ring": [
+        [
+          2.48,
+          30.08
+        ],
+        [
+          3.53,
+          30.37
+        ],
+        [
+          -0.19,
+          43.85
+        ],
+        [
+          -11.8,
+          40.66
+        ],
+        [
+          -7.9,
+          27.46
+        ],
+        [
+          -13.1,
+          25.94
+        ],
+        [
+          -8.35,
+          9.91
+        ],
+        [
+          -6.15,
+          10.56
+        ],
+        [
+          0.1,
+          -10.56
+        ],
+        [
+          -1.59,
+          -11.06
+        ],
+        [
+          2.61,
+          -25.19
+        ],
+        [
+          -1.77,
+          -25.83
+        ],
+        [
+          -1.53,
+          -27.52
+        ],
+        [
+          -25.88,
+          -30.96
+        ],
+        [
+          -24.06,
+          -43.85
+        ],
+        [
+          0.3,
+          -40.4
+        ],
+        [
+          0.48,
+          -41.73
+        ],
+        [
+          25.88,
+          -38.05
+        ],
+        [
+          23.41,
+          -21.74
+        ],
+        [
+          8.63,
+          -24.11
+        ],
+        [
+          7.38,
+          -19.86
+        ],
+        [
+          9.87,
+          -19.13
+        ],
+        [
+          10.28,
+          -20.53
+        ],
+        [
+          14.17,
+          -19.38
+        ],
+        [
+          13.75,
+          -17.95
+        ],
+        [
+          16.46,
+          -17.15
+        ]
+      ],
+      "holes": [],
+      "area": 1674.8,
+      "height": 7.86,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 5,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7692.6,
+          -8184.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.arcgis.com/home/item.html?id=27fb7e1ab34946d4b04aed6f32f8e184",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.0
+  },
+  {
+    "id": "na312-278",
+    "index": 7053,
+    "anchor": [
+      -7599.3,
+      -8302.4
+    ],
+    "status": "modeled",
+    "reason": "Truck service hall, MassGIS 108943_913285 registered to USGS. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-278",
+      "town": "whately",
+      "origin": [
+        -7599.4,
+        -8303.15
+      ],
+      "ring": [
+        [
+          10.34,
+          54.05
+        ],
+        [
+          12.15,
+          54.28
+        ],
+        [
+          9.71,
+          73.17
+        ],
+        [
+          -13.58,
+          70.17
+        ],
+        [
+          -10.31,
+          44.83
+        ],
+        [
+          -26.26,
+          43.12
+        ],
+        [
+          -25.05,
+          30.22
+        ],
+        [
+          -8.13,
+          31.8
+        ],
+        [
+          5.7,
+          -73.17
+        ],
+        [
+          26.26,
+          -70.47
+        ]
+      ],
+      "holes": [],
+      "area": 3303.0,
+      "height": 5.85,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 7,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7599.3,
+          -8302.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.arcgis.com/home/item.html?id=27fb7e1ab34946d4b04aed6f32f8e184",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": 0.02
+  },
+  {
+    "id": "na312-280",
+    "index": 7055,
+    "anchor": [
+      -7690.7,
+      -8316.4
+    ],
+    "status": "review",
+    "reason": "Route 1533 terminates 1.42 m from the measured west wall of the solar hall, inside the 1.50 m service road clearance check. The stock outline leaves 3.28 m. Wall returns support the fitted edge, so keep the original until the driveway end can be reconciled. Candidate geometry remains at 8d38e407.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.arcgis.com/home/item.html?id=27fb7e1ab34946d4b04aed6f32f8e184",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-283",
+    "index": 26188,
+    "anchor": [
+      -7932.5,
+      -8134.5
+    ],
+    "status": "review",
+    "reason": "Paired cylindrical units with piping in a containment area. No MassGIS structure here. Building identity unproven, retain original pending review.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.arcgis.com/home/item.html?id=27fb7e1ab34946d4b04aed6f32f8e184",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696702.laz"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-286",
+    "index": 7057,
+    "anchor": [
+      -7779.9,
+      -8347.3
+    ],
+    "status": "modeled",
+    "reason": "Storage barn, MassGIS 108757_913328 registered to USGS. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-286",
+      "town": "whately",
+      "origin": [
+        -7780.88,
+        -8346.61
+      ],
+      "ring": [
+        [
+          9.2,
+          -19.9
+        ],
+        [
+          1.34,
+          21.88
+        ],
+        [
+          -9.2,
+          19.9
+        ],
+        [
+          -1.34,
+          -21.88
+        ]
+      ],
+      "holes": [],
+      "area": 456.0,
+      "height": 8.92,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "outbuilding",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7779.9,
+          -8347.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "ground": 58.33,
+      "eave": 5.59,
+      "ridge": 8.98,
+      "pitch": 32.3,
+      "axis": [
+        -0.1849,
+        0.9828
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            -0.1849,
+            0.9828
+          ],
+          "eave": 5.59,
+          "ridge": 8.98,
+          "pitch": 32.3,
+          "ring": [
+            [
+              -1.34,
+              -21.88
+            ],
+            [
+              -9.2,
+              19.9
+            ],
+            [
+              1.34,
+              21.88
+            ],
+            [
+              9.2,
+              -19.9
+            ]
+          ],
+          "area": 455.9,
+          "err": 0.047,
+          "points": 3587
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 4466,
+      "median_error": 0.047,
+      "confidence": 0.96,
+      "shift": [
+        0,
+        -0.4
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.arcgis.com/home/item.html?id=27fb7e1ab34946d4b04aed6f32f8e184",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.08
+  },
+  {
+    "id": "na312-290",
+    "index": 7054,
+    "anchor": [
+      -7716.8,
+      -8466.2
+    ],
+    "status": "modeled",
+    "reason": "Paired warehouse halls, MassGIS 108779_913414 registered to USGS. LOOKS UNPROVEN.",
+    "record": {
+      "id": "na312-290",
+      "town": "whately",
+      "origin": [
+        -7716.54,
+        -8465.46
+      ],
+      "ring": [
+        [
+          63.24,
+          74.29
+        ],
+        [
+          -13.5,
+          61.38
+        ],
+        [
+          -2.58,
+          -5.18
+        ],
+        [
+          -10.08,
+          -6.55
+        ],
+        [
+          -13.59,
+          9.97
+        ],
+        [
+          -88.45,
+          -1.81
+        ],
+        [
+          -76.58,
+          -74.29
+        ],
+        [
+          17.13,
+          -59.61
+        ],
+        [
+          11.38,
+          -23.53
+        ],
+        [
+          -7.12,
+          -26.42
+        ],
+        [
+          -9.49,
+          -11.96
+        ],
+        [
+          88.45,
+          2.2
+        ],
+        [
+          77.66,
+          69.82
+        ],
+        [
+          64.22,
+          67.84
+        ]
+      ],
+      "holes": [],
+      "area": 13006.5,
+      "height": 8.77,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 10,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -7716.8,
+          -8466.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://www.arcgis.com/home/item.html?id=27fb7e1ab34946d4b04aed6f32f8e184",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": 0.0
+  }
+]
