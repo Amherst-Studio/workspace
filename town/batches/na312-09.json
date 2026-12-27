@@ -229,9 +229,123 @@
       -800.7,
       -6954.8
     ],
-    "status": "review",
-    "reason": "Pending mesh checks",
-    "record": null,
+    "status": "modeled",
+    "reason": "Angled garden wings. LOOKS UNPROVEN. Facade details inferred.",
+    "record": {
+      "id": "na312-062",
+      "town": "leverett",
+      "origin": [
+        -802.38,
+        -6953.38
+      ],
+      "ring": [
+        [
+          1.13,
+          8.93
+        ],
+        [
+          1.18,
+          10.14
+        ],
+        [
+          -5.3,
+          10.44
+        ],
+        [
+          -5.47,
+          2.91
+        ],
+        [
+          -7.45,
+          1.86
+        ],
+        [
+          -9.07,
+          3.81
+        ],
+        [
+          -17.26,
+          -1.54
+        ],
+        [
+          -15.75,
+          -3.3
+        ],
+        [
+          -18.78,
+          -5.08
+        ],
+        [
+          -15.63,
+          -10.44
+        ],
+        [
+          -12.46,
+          -8.58
+        ],
+        [
+          -11.57,
+          -10.11
+        ],
+        [
+          -4.46,
+          -5.94
+        ],
+        [
+          12.07,
+          -8.4
+        ],
+        [
+          15.37,
+          -6.35
+        ],
+        [
+          14.48,
+          -4.74
+        ],
+        [
+          16.81,
+          -3.25
+        ],
+        [
+          14.96,
+          0.33
+        ],
+        [
+          18.77,
+          3.52
+        ],
+        [
+          14.86,
+          8.04
+        ],
+        [
+          13.2,
+          7.16
+        ]
+      ],
+      "holes": [],
+      "area": 466.39,
+      "height": 8.8,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 5,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -800.7,
+          -6954.8
+        ]
+      ],
+      "protected": null
+    },
     "roof": null,
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?where=STRUCT_ID%3D%27115710_911847%27&f=json",
@@ -240,8 +354,8 @@
       "https://livingatlas.arcgis.com/wayback/?active=16453"
     ],
     "scanYear": 2024,
-    "match": null,
-    "offsetM": null
+    "match": 0.94,
+    "offsetM": -0.1
   },
   {
     "id": "na312-064",
