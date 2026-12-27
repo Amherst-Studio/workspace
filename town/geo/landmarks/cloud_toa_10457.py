@@ -134,15 +134,25 @@ def build(b, lod, m, pieces):
     box(-8.06,-6.83,-5.84,-4.81,-.54,.01,'stone',STONE)
     box(-8.09,-6.8,-6.18,-5.83,-.52,-.17,'stone',STONE)
     # Porch and paired columns below the stepped roof.
-    box(-6.85,4.32,-7.08,-4.82,-.77,.19,'stone',STONE)
+    box(-6.85,4.32,-7.08,-4.82,-.77,.201,'stone',STONE)
     house.extrude([(-7.35,3.46),(-3.79,4.37),(-3.79,4.55),(-7.35,3.64)],
                   -7.68,4.44,'roof_asphalt',ROOF)
     box(-7.48,4.33,-7.24,-7.03,3.25,3.58,'paint',TRIM)
     for x in (-6.77,-3.53,1.38,4.08):
-        box(x-.16,x+.16,-7.18,-6.86,-.78,3.38,'paint',TRIM)
+        # The masonry plinth carries a tapered painted shaft.
+        def course(half, z):
+            return [(x+u*half,-7.02+v*half,z) for u,v in
+                    ((-1,-1),(1,-1),(1,1),(-1,1))]
+        foot, head = course(.234,1.02), course(.142,3.29)
+        for j in range(4):
+            house.poly([foot[j-1],foot[j],head[j],head[j-1]],'paint',TRIM)
+        house.poly(head,'paint',TRIM)
+        if not lod:
+            box(x-.29,x+.29,-7.31,-6.71,1.018,1.106,'paint',TRIM)
+            box(x-.184,x+.184,-7.204,-6.836,3.165,3.31,'wood',TRIM)
         box(x-.28,x+.28,-7.29,-6.73,-.74,1.04,'stone','#ad9376')
-    door(3.01,-4.87,.19,'#754239')
-    box(2.13,3.76,-7.49,-7.07,-.85,.04,'stone',STONE)
+    door(3.01,-4.87,.201,'#754239')
+    box(2.13,3.76,-7.49,-7.07,-.85,.051,'stone',STONE)
     for x in (-5.61,-2.04,-.19):
         window(x,-4.86,.96,1.19,1.81,2)
     window(-3.62,-3.94,4.82,1.94,1.16,2)
@@ -166,6 +176,15 @@ def build(b, lod, m, pieces):
             box(x-.75,x+.75,-4.987,-4.921,z,z+.045,'paint',TRIM)
         for x in (-10.89,-7.51):
             box(x-.021,x+.021,-4.988,-4.922,4.14,4.84,'paint',TRIM)
+        # Narrow sidelights and transom visible under the porch roof.
+        for x in (2.309,3.711):
+            box(x-.105,x+.105,-4.939,-4.859,.44,2.26,'glass',GLASS)
+            for z in (.55,1.92,2.18):
+                box(x-.112,x+.112,-4.963,-4.927,z,z+.034,'wood','#754239')
+        box(2.19,3.83,-4.934,-4.865,2.389,2.689,'glass',GLASS)
+        for x in (2.19,2.47,3.01,3.55,3.83):
+            box(x-.023,x+.023,-4.98,-4.922,2.39,2.71,'wood','#754239')
+        box(2.15,3.87,-5.01,-4.855,2.68,2.74,'wood',TRIM)
         for j in range(41):
             x=-6.54+.18*j
             box(x-.022,x+.022,-7.09,-7.03,.18,1.09,'paint','#8f3935')
