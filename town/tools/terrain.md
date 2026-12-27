@@ -54,6 +54,21 @@ The next pass looks at the remaining 1,080 cells on 203 tiles. The local point a
 
 The bake adds 158 offsets. Of the 1,080 cells, 117 now fall below 2 m and 32 more have a smaller maximum rise. The other 931 retain their previous maximum. The comparison script checks both directions of the grid from each original cell. Its CSV includes all 1,303 steep edges, including both edges of 223 cells. A row name such as `c907S` identifies the south edge starting at review location 907.
 
+## Connecticut River crossings
+
+The older blue land-cover pixels could block a car or a pedestrian without a rendered river surface. The riverbank bake uses nine connected reaches from the source map, removes the mapped island park and farm overlaps, and preserves the existing estuary. It fits a plane through the median MassGIS heights in 43 strips along the river. The 95th percentile error across those strip medians is 9 cm. The plane describes a representative stage. Seasonal water levels and underwater depths are not surveyed here.
+
+Run from the workspace root after the terrain comparison above. The game directory must contain the selected `rural.json` and restored map assets. The river grades depend on that stream, the survey, route widths, grading, footprints and bridge locks. Rebuild and retest when any of those inputs change.
+
+```sh
+python3 town/tools/riverbanks.py "$stream" "$work/dem.npy" "$work/riverbanks.bin"
+python3 town/tools/test_riverbanks.py "$stream" "$work/riverbanks.bin"
+```
+
+The compressed RIV1 file carries the river level and slope, signed coast distances in decimetres, bed adjustments in millimetres and surface triangles. Only the river bake can deepen open water by up to 2.2 m. Upward changes are capped at 75 cm. It leaves road triangles and bridge anchors in place. The checker reads every page and triangle, checks the original estuary mask, and compares every changed edge with the preceding terrain. Counts for the river test include the baked river relief and precede the remaining authored sites.
+
+For game QA use a graphics-enabled test player with `-detail -shotTour` and `AMHERST_SHOTS` set to a CSV from `test_crossings.py`. Divide the list into geographically adjacent batches to bound streaming memory. The crossing mode records both walking directions without screenshots. The coast mode starts the car at 9 m/s along a supplied eye-to-aim segment. Keep coast endpoints within the mapped road and allow for the full length of the car. Check log coverage, forward progress, lateral drift, height steps, resets, obstacles, impact counts and speed losses. The survey completion message only confirms that every row ran.
+
 ## Build handoff
 
 Use a game revision containing [game #131](https://github.com/Amherst-Studio/game/pull/131). A cached shell directory from before [workspace #409](https://github.com/Amherst-Studio/workspace/pull/409) can still give both reviewed barns house geometry. Before packing, rebuild these two shells into the staging directory used by the packer. Set SHELLS to the absolute path of that staging directory.
