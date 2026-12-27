@@ -83,6 +83,7 @@ def build(b, lod, m, pieces):
                 continue
         m.poly([(*a[:2], low), (*c[:2], high), c, a], siding, wall)
 
+    # Entry sills follow the rendered ground at the outer edge of each opening.
     def elevation(edge, base, bays, panels=0):
         a, b = ring[edge], ring[(edge + 1) % len(ring)]
         length = np.linalg.norm(b - a)
@@ -191,11 +192,11 @@ def build(b, lod, m, pieces):
         0.085,
         [
             (4.0, 3.8, 0.08, 3.9, "slide"),
-            (11.0, 3.8, 0.08, 3.9, "slide"),
+            (11.0, 3.8, -0.09, 3.9, "slide"),
             (17.0, 0.68, 2.86, 0.54, "sash"),
             (21.0, 0.68, 2.86, 0.54, "sash"),
-            (26.0, 3.8, 0.08, 3.9, "slide"),
-            (31.0, 1.06, 0.12, 2.12, "entry"),
+            (26.0, 3.8, -0.29, 3.9, "slide"),
+            (31.0, 1.06, -0.33, 2.12, "entry"),
             (34.0, 0.95, 0.92, 1.31, "sash"),
             (37.0, 0.95, 0.92, 1.31, "sash"),
         ],
@@ -204,22 +205,22 @@ def build(b, lod, m, pieces):
     elevation(
         1,
         0.085,
-        [(5.25, 3.8, 0.08, 3.9, "slide"), (5.25, 1.7, 5.2, 1.18, "sash")],
+        [(5.25, 3.8, -0.68, 3.9, "slide"), (5.25, 1.7, 5.2, 1.18, "sash")],
         int(np.linalg.norm(ring[1] - ring[2]) / 0.52),
     )
     elevation(
         2,
         0.085,
         [
-            (3.0, 1.06, 0.12, 2.12, "entry"),
+            (3.0, 1.06, -0.7, 2.12, "entry"),
             (6.0, 0.95, 0.92, 1.31, "sash"),
             (11.0, 0.68, 2.86, 0.54, "sash"),
             (18.0, 0.68, 2.86, 0.54, "sash"),
-            (24.0, 3.8, 0.08, 3.9, "slide"),
-            (31.0, 3.8, 0.08, 3.9, "slide"),
+            (24.0, 3.8, -0.44, 3.9, "slide"),
+            (31.0, 3.8, -0.38, 3.9, "slide"),
             (37.0, 0.95, 0.92, 1.31, "sash"),
-            (43.0, 4.7, 0.1, 4.0, "slide"),
-            (50.0, 4.7, 0.1, 4.0, "slide"),
+            (43.0, 4.7, -0.21, 4.0, "slide"),
+            (50.0, 4.7, -0.13, 4.0, "slide"),
         ],
         int(np.linalg.norm(ring[2] - ring[3]) / 0.52),
     )
@@ -229,7 +230,7 @@ def build(b, lod, m, pieces):
         [
             (5.4, 4.8, 0.1, 4.2, "slide"),
             (5.4, 1.3, 5.0, 0.97, "sash"),
-            (11.3, 1.06, 0.12, 2.12, "entry"),
+            (11.3, 1.06, 0.23, 2.12, "entry"),
         ],
         int(np.linalg.norm(ring[3] - ring[4]) / 0.52),
     )

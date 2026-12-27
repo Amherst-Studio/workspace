@@ -64,6 +64,7 @@ def build(b, lod, m, pieces):
             continue
         m.poly([(*a[:2], low), (*c[:2], high), c, a], siding, wall)
 
+    # Entry sills follow the rendered ground at the outer edge of each opening.
     def elevation(edge, base, bays, panels=0):
         a, b = ring[edge], ring[(edge + 1) % len(ring)]
         length = np.linalg.norm(b - a)
@@ -172,7 +173,7 @@ def build(b, lod, m, pieces):
         0.085,
         [
             (1.3, 0.95, 0.92, 1.31, "sash"),
-            (5.2, 3.8, 0.08, 3.9, "slide"),
+            (5.2, 3.8, -0.05, 3.9, "slide"),
             (8.7, 1.06, 0.12, 2.12, "entry"),
             (5.2, 0.95, 5.1, 1.12, "sash"),
         ],
@@ -193,20 +194,20 @@ def build(b, lod, m, pieces):
     elevation(
         2,
         0.085,
-        [(5.6, 3.8, 0.08, 3.9, "slide"), (5.6, 1.22, 5.0, 1.18, "sash")],
+        [(5.6, 3.8, -0.02, 3.9, "slide"), (5.6, 1.22, 5.0, 1.18, "sash")],
         int(np.linalg.norm(ring[2] - ring[3]) / 0.52),
     )
     elevation(
         3,
         0.085,
         [
-            (4.5, 3.8, 0.08, 3.9, "slide"),
+            (4.5, 3.8, -0.13, 3.9, "slide"),
             (9.0, 0.95, 0.92, 1.31, "sash"),
             (12.0, 0.95, 0.92, 1.31, "sash"),
-            (15.0, 1.06, 0.12, 2.12, "entry"),
+            (15.0, 1.06, -0.18, 2.12, "entry"),
             (18.0, 0.95, 0.92, 1.31, "sash"),
-            (23.0, 3.8, 0.08, 3.9, "slide"),
-            (30.0, 3.8, 0.08, 3.9, "slide"),
+            (23.0, 3.8, -0.13, 3.9, "slide"),
+            (30.0, 3.8, -0.09, 3.9, "slide"),
             (35.0, 0.95, 0.92, 1.31, "sash"),
         ],
         int(np.linalg.norm(ring[3] - ring[0]) / 0.52),

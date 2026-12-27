@@ -87,6 +87,7 @@ def build(b, lod, m, pieces):
                 continue
         m.poly([(*a[:2], low), (*c[:2], high), c, a], siding, wall)
 
+    # Entry sills follow the rendered ground at the outer edge of each opening.
     def elevation(edge, base, bays):
         a, b = ring[edge], ring[(edge + 1) % len(ring)]
         length = np.linalg.norm(b - a)
@@ -185,7 +186,7 @@ def build(b, lod, m, pieces):
         5,
         0.085,
         [
-            (1.3, 1.06, 0.12, 2.12, "entry"),
+            (1.3, 1.06, -0.19, 2.12, "entry"),
             (4.0, 0.95, 0.92, 1.31, "sash"),
             (7.0, 0.95, 0.92, 1.31, "sash"),
             (8.7, 0.95, 0.92, 1.31, "sash"),
