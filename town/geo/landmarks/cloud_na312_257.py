@@ -1,7 +1,7 @@
 """Whately civic building, Whately.
 MEASURED  2024 USGS 18TXN696702. Main pitch 0.254. Lower south-west wing and five ridge vents.
-FOUND  Green seam roof and white walk canopy on parking side. https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery
-INFERRED  Public lobby at covered walk.
+FOUND  Green seam roof and light walk on parking side. https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery
+INFERRED  Public lobby at parking walk.
 MADE UP  Unseen elevations, opening rhythm, hardware and finish tones. See research.
 """
 from mesh import Mesh
@@ -25,19 +25,16 @@ def build(b, lod, m, pieces):
     for x in (-15.12, -10.3, -.54, 15.74, 20.58):
         part.tube((x, .84, 8.48), (x, .84, 9.61), .76, n=16, color=trim)
         part.tube((x, .84, 9.58), (x, .84, 9.98), 1, .52, n=16, color='#eeeadd')
-    # Transverse lobby gable, then the lower open pedestrian shelter.
+    # Raised lobby with clipped slopes. The light strip in front is at grade.
     tower = Mesh()
-    tower.extrude([(-2.21, -.88), (2.21, -.88), (2.21, 5.9), (0, 7.09), (-2.21, 5.9)],
-                  -17.25, -7, 'clapboard', '#d6d0b8')
-    tower.extrude([(-2.41, 5.75), (0, 7.06), (2.41, 5.75), (2.41, 5.9),
-                   (0, 7.21), (-2.41, 5.9)], -17.4, -7, 'roof_seam', '#728e82')
+    tower.extrude([(-3.3, -.88), (3.3, -.88), (3.3, 5.34), (1.86, 7.05),
+                   (-1.86, 7.05), (-3.3, 5.34)], -16.33, -7, 'clapboard', '#d6d0b8')
+    tower.extrude([(-3.48, 5.06), (-1.9, 7.02), (1.9, 7.02), (3.48, 5.06),
+                   (3.48, 5.25), (1.9, 7.18), (-1.9, 7.18), (-3.48, 5.25)],
+                  -16.56, -7, 'roof_seam', '#728e82')
     part.add(tower, (-15.95, 0, 0), 1.570796)
-    part.box(-18.05, -13.85, -22.34, -17.2, 3.23, 3.47, 'metal', trim)
-    for x in (-17.81, -14.09):
-        for y in (-21.95, -18.1):
-            part.box(x-.11, x+.11, y-.11, y+.11, -.46, 3.24, 'metal', trim)
-            part.box(x-.21, x+.21, y-.21, y+.21, -.51, .55, 'concrete', '#9b978b')
-
+    part.box(-17.54, -14.36, -17.22, -16.29, 6.93, 7.13, 'metal', trim)
+    part.box(14.1, 16.69, -10.94, -9.33, 3.25, 3.42, 'metal', trim)
     def light(x, y, z, width, height, yaw=0, entry=False):
         frame = Mesh()
         w = width/2
@@ -55,11 +52,12 @@ def build(b, lod, m, pieces):
                 frame.box(-w-.08, w+.08, -.2, 0, -.1, -.045, 'paint', trim)
         part.add(frame, (x, y, z), yaw=yaw)
 
-    light(-15.95, -17.25, .28, 2.05, 2.1, entry=True)
-    light(-15.95, -17.25, 3.83, 2.25, 1.54)
+    light(-15.95, -16.33, .28, 2.05, 2.1, entry=True)
+    light(-15.95, -16.33, 3.83, 2.25, 1.54)
     for x in (-25.9, -23.5, -21.1, -11, -8.55, -6.1, -1.6, .85, 3.3, 8.7, 11.15):
         light(x, -16.1, 1.04, 1.46, 1.68)
-    for x in (16.7, 19.3, 21.9, 24.5):
+    light(15.4, -9.35, -.05, 1.42, 2.1, entry=True)
+    for x in (18.35, 20.95, 23.55, 26.15):
         light(x, -9.35, .94, 1.53, 1.64)
     for x in (-19, -15, -11, -3, 1, 5, 13, 17, 21):
         light(x, 11.2, 2.98, 1.82, 1.03, 3.14159)
@@ -73,7 +71,7 @@ def build(b, lod, m, pieces):
         for x in (-20, -1, 23):
             part.box(x-.45, x+.45, 11.19, 11.59, .36, 1.68, 'metal', '#77796e')
         for x in (-17.55, -14.35):
-            part.box(x-.11, x+.11, -17.49, -17.24, 2.14, 2.52, 'lit_glass', '#efdaab')
+            part.box(x-.11, x+.11, -16.57, -16.32, 2.14, 2.52, 'lit_glass', '#efdaab')
 
     # Survey axes are centred on the ridge grid, not the map anchor.
     aligned = Mesh()

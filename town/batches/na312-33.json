@@ -356,7 +356,7 @@
       -7942.6
     ],
     "status": "modeled",
-    "reason": "Green roof, five light ridge vents, stepped south-west wing and white walk canopy in aerials. Main pitch 0.254, lower wing about 0.17. Civic use from OSM. The [town site](https://www.whately.org/) did not yield a matching elevation. LOOKS UNPROVEN.",
+    "reason": "Green roof, five light ridge vents, stepped south-west wing and light entrance walk in aerials. The long pale strip in front has ground returns, so the approach is open. A shorter shelter at the opposite end registers around 3.4 m. Main pitch 0.254, lower wing about 0.17. Civic use from OSM. The [town site](https://www.whately.org/) did not yield a matching elevation. LOOKS UNPROVEN.",
     "record": {
       "id": "na312-257",
       "town": "whately",
@@ -429,7 +429,7 @@
       "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
     ],
     "scanYear": 2024,
-    "match": 0.97,
+    "match": 0.98,
     "offsetM": -0.02
   },
   {
