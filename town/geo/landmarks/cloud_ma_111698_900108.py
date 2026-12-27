@@ -33,7 +33,7 @@ def build(b, lod, m, pieces):
                 slot, col = ('brick', BRICK) if lower or masonry else ('clapboard', color)
                 door = lower and i in exits
                 wide = lower and i in lobby
-                z = (.075 if door else .65) if lower else base + .52
+                z = (.125 if door else .65) if lower else base + .52
                 t = (2.95 if wide else 2.18 if door else 2.8) if lower else z + 2.16
                 half = (1.42 if wide else .55 if door else .94 if masonry else 1.09)
                 l, r = c-half, c+half
@@ -57,7 +57,7 @@ def build(b, lod, m, pieces):
                 bar = c if lower else c+(.32 if i%2 else -.32)
                 w.box(bar-.032,bar+.032,.025,.136,z+(.56 if row else .08),t-.08,'metal',FRAME)
                 if door:
-                    w.box(l-.06,r+.06,-.27,0,z-.14,z,'concrete','#aaa49b')
+                    w.box(l-.06,r+.06,-.27,0,-.65,z,'concrete','#aaa49b')
                     for a in ([c-.11,c+.11] if wide else [r-.16]):
                         w.tube((a,-.045,.9),(a,-.045,1.4),.022,slot='metal',color=WHITE)
                         for j in (.92,1.38):
@@ -135,29 +135,29 @@ def build(b, lod, m, pieces):
     h.box(10.82,10.98,-1.97,-1.62,-1.1,3.62,'brick',BRICK)
     h.box(10.82,10.87,-1.62,.29,2.86,3.63,"brick",BRICK)
     h.box(10.57,10.8,.29,2.64,2.86,3.63,'brick',BRICK)
-    h.box(10.5,10.64,-1.62,2.65,.06,2.86,'glass','#977c57')
-    h.box(10.6,11.2,-1.62,2.65,-.16,.06,'concrete','#acaaa4')
+    h.box(10.5,10.64,-1.62,2.65,.13,2.86,'glass','#977c57')
+    h.box(10.6,11.2,-1.62,2.65,-.45,.13,'concrete','#acaaa4')
     for j in (-1.62,-.58,.46,1.5,2.55):
-        h.box(10.66,10.81,j,j+.09,.06,2.85,'metal',FRAME)
-    for j in (.08,1.01,2.18,2.75):
+        h.box(10.66,10.81,j,j+.09,.13,2.85,'metal',FRAME)
+    for j in (.155,1.01,2.18,2.75):
         h.box(10.65,10.83,-1.53,2.55,j,j+.085,'metal',FRAME)
     if not lod:
         for j in range(29):
             x = 20.4+j*.48
             h.box(x,x+.055,-.96,2.58,3.26,3.43,'metal',WHITE)
         for x in (13.7,17.6):
-            h.box(x-.07,x+.07,-.91,-.77,-.26,3.86,'metal',WHITE)
-            h.box(x-.22,x+.22,-1.06,-.62,-.28,.16,'concrete',WHITE)
+            h.box(x-.07,x+.07,-.91,-.77,-.72,3.86,'metal',WHITE)
+            h.box(x-.22,x+.22,-1.06,-.62,-.68,.16,'concrete',WHITE)
         for y in (-6.98,-3.8,-.8):
             h.box(11.55,20.15,y,y+.14,3.7,3.85,'metal',WHITE)
             h.box(11.7,20,y+.02,y+.12,3.674,3.7,'paint','#ffedcf')
         h.box(12.34,14.44,1.88,2.31,.44,.52,'wood','#604e40')
         for x in (12.47,14.23):
-            h.box(x,x+.08,1.92,2.27,-.19,.44,'metal',FRAME)
+            h.box(x,x+.08,1.92,2.27,-.65,.44,'metal',FRAME)
     for x in (11.66,20.04):
-        h.box(x-.13,x+.13,-7.18,-6.92,-.45,3.86,'metal',WHITE)
+        h.box(x-.13,x+.13,-7.18,-6.92,-.72,3.86,'metal',WHITE)
     for x in (21,25.2,29.4,33.6):
-        h.box(x-.065,x+.065,-.91,-.78,-.4,3.44,'metal',WHITE)
+        h.box(x-.065,x+.065,-.91,-.78,-.68,3.44,'metal',WHITE)
     if not lod:
         # Vestibule rails, automatic door track and canopy fascia.
         h.box(10.8,10.98,-1.58,2.55,2.88,3.02,'metal',FRAME)
@@ -165,7 +165,7 @@ def build(b, lod, m, pieces):
         for y in (.32,.64):
             h.box(10.81,10.93,y,y+.04,.95,1.48,'metal',WHITE)
         for x in (11.66,20.04):
-            h.box(x-.2,x+.2,-7.24,-6.86,-.35,.18,'concrete','#bab9ad')
+            h.box(x-.2,x+.2,-7.24,-6.86,-.68,.18,'concrete','#bab9ad')
             h.box(x-.18,x+.18,-7.22,-6.88,3.46,3.78,'metal',WHITE)
         # Utility bank in the rear return and rainwater leaders.
         for x in (16.6,30.4,44.9):
