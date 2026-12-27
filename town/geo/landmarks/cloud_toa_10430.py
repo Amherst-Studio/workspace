@@ -29,7 +29,9 @@ def build(b, lod, m, pieces):
     yaw = math.atan2(dy, dx)
     h = Mesh()
 
-    def plane(points, slot='roof_slate', color=ROOF, thickness=.11):
+    roof_depth = .11
+
+    def plane(points, slot='roof_slate', color=ROOF, thickness=roof_depth):
         # Order each roof from above, then return along the exposed edge.
         if sum(a[0]*d[1]-d[0]*a[1] for a,d in zip(points,points[1:]+points[:1])) < 0:
             points = points[::-1]
@@ -132,12 +134,20 @@ def build(b, lod, m, pieces):
          'clapboard','#c8c5b8',-2.39)
     wall((-2.62,-4.6),(-2.62,4.65),5.85,[(7.01,1.34,upper)],'clapboard',SIDING,-.96)
     # Solar modules on the southwest slope, aligned to the eave.
+    rise = 2.03/4.8
     for i in range(8):
         x=-15.38+i*1.38
         for j in range(2):
             y=-4.25+j*1.5
-            z=5.79+(y+4.94)*2.03/4.8+.104
-            plane([(x,y,z),(x+1.33,y,z),(x+1.33,y+1.45,z+.61323),(x,y+1.45,z+.61323)],
+            z=5.79+(y+4.94)*rise+.104
+            # Two rails per module. Embed 12 mm into the roof and 8 mm into the frame.
+            for inset in (.29,1.09):
+                v=y+inset
+                bottom=z-.116+inset*rise
+                top=bottom+.072
+                plane([(x+.06,v,top),(x+1.27,v,top),(x+1.27,v+.075,top+.075*rise),
+                       (x+.06,v+.075,top+.075*rise)],'metal','#53545a',.072)
+            plane([(x,y,z),(x+1.33,y,z),(x+1.33,y+1.45,z+1.45*rise),(x,y+1.45,z+1.45*rise)],
                   'glass','#444a52',.052)
     # Low link across the narrow waist.
     pitch(-2.65,2.17,[(-4.79,3.24),(-.03,4.32),(.82,3.95)],'roof_asphalt',ROOF)
@@ -145,18 +155,35 @@ def build(b, lod, m, pieces):
     wall((-2.62,-4.6),(2.01,-4.6),3.25,[(2.2,1.49,[(.87,2.61,'sash')])],foot=-.86)
 
     # Steep central ridge, flared eaves and the projecting parking-side gable.
-    pitch(1.83,14.04,[(-4.82,4.45),(-3.62,5.74),(.72,10.76),(4.16,6.36),(5.92,4.42)])
-    pitch(.44,1.83,[(.58,7.92),(3.05,7.73),(5.92,4.42)])
-    h.poly([(1.84,.58,7.81),(1.84,3.05,7.62),(1.84,.72,10.69)],'brick',BOND)
+    ridge = [(-4.82,4.45),(-3.62,5.74),(.72,10.76),(4.16,6.36),(5.92,4.42)]
+    shoulder = [(.58,7.92),(3.05,7.73),(5.92,4.42)]
+    pitch(1.83,14.04,ridge)
+    pitch(.44,1.83,shoulder)
+
+    def soffit(y, profile=ridge):
+        return float(np.interp(y,*zip(*profile)))-roof_depth
+
+    # The lower roof fascia already closes its thickness. Stop the west
+    # brick cheek where the top of that roof meets the main soffit.
+    def clearance(y):
+        return soffit(y)-float(np.interp(y,*zip(*shoulder)))
+
+    meet = .72+(3.05-.72)*clearance(.72)/(clearance(.72)-clearance(3.05))
+    h.poly([(1.83,.58,7.92),(1.83,.58,soffit(.58)),
+            (1.83,.72,soffit(.72)),(1.83,meet,soffit(meet))],'brick',BOND)
+    h.poly([(1.83,.65,7.85),(2.01,.65,7.85),(2.01,.65,soffit(.65)),
+            (1.83,.65,soffit(.65))],'brick',BOND)
     wall((.63,5.56),(.63,.65),4.72,foot=-.87)
     h.poly([(.63,5.56,4.72),(.63,.65,4.72),(.63,.65,7.86),(.63,3.05,7.66)],'brick',BOND)
     wall((.63,.65),(2.01,.65),7.85,foot=-.89)
-    wall((2.01,.65),(2.01,-4.6),4.65,foot=-.86)
-    h.poly([(2.01,.65,4.65),(2.01,-4.6,4.65),(2.01,.65,10.59)],'brick',BOND)
+    wall((2.01,.65),(2.01,-4.6),4.55,foot=-.86)
+    h.poly([(2.01,.65,4.55),(2.01,-4.6,4.55),
+            *[(2.01,y,soffit(y)) for y in (-4.6,-3.62,.65)]],'brick',BOND)
     main=[(1.04,2.94,'sash')]
     stacked=main+[(3.83,5.61,'sash')]
-    wall((13.83,-4.4),(13.83,5.74),4.58,[(7.89,1.11,main)],col=BOND)
-    h.poly([(13.83,-4.4,4.58),(13.83,5.74,4.58),(13.83,.72,10.7)],'brick',BOND)
+    wall((13.83,-4.4),(13.83,5.74),4.50,[(7.89,1.11,main)],col=BOND)
+    h.poly([(13.83,-4.4,4.50),(13.83,5.74,4.50),
+            *[(13.83,y,soffit(y)) for y in (5.74,4.16,.72,-3.62,-4.4)]],'brick',BOND)
     pitch(11.17,15.72,[(-4.61,3.24),(-1.56,7.61),(1.43,3.18)])
     wall((10.3,-4.4),(15.51,-4.4),3.46,[(3.03,1.12,main)])
     wall((15.51,-4.4),(15.51,1.22),3.46,[(1.14,1,main),(2.83,1.18,[(.42,2.54,'service')])])
