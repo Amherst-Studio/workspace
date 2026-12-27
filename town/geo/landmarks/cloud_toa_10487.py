@@ -1,6 +1,6 @@
 """Melville House, UMass. Measured flat deck and two stair towers.
-Found courtyard rhythm in UMass Southwest directory. Other elevations,
-lower entrances and roof fittings inferred as noted in the research file.
+Found courtyard rhythm in UMass Southwest directory. See
+north opening per UMass 1429. Other doors and roof fittings inferred.
 """
 from mesh import Mesh
 from math import atan2, hypot
@@ -75,21 +75,37 @@ def build(b, lod, m, pieces):
             for z in (3.53,6.37,9.21): sash(L*.5,.41,z,1.32)
             for j in range(13):
                 panel(L*.47,L*.53,11.79+j*.104,11.86+j*.104,.042,'metal',METAL)
-        # Wide pair / single / slot groups, read left to right into the court.
-        rhythms = {17:3,20:5,11:3,26:5,2:1,7:1}
-        if i in rhythms:
-            n = rhythms[i]
-            step = L/n
+        # Exterior runs on UMass 1431. The two court faces share a
+        # wider elbow bay, reversed as the ring turns north to east.
+        pitch = 3.7084
+        if i in (11,17,20,26):
+            n = {11:6,17:5,20:8,26:9}[i]
+            elbow = i in (17,20)
+            start = (L-(n+.5*elbow)*pitch)/2
             for j in range(n):
-                for z in (3.32,6.16,9.00):
-                    sash((j+.22)*step,1.76,z)
-                    sash((j+.59)*step,1.31,z)
-                    sash((j+.86)*step,.43,z)
-                if i in (11,2,7,26):
-                    for q in (.24,.72):
-                        sash((j+q)*step,1.61,.43)
-                        if i!=26 or j>=3:
-                            sash((j+q)*step,1.42,-1.92,1.26)
+                # Place the normal bays from the stair end toward the elbow.
+                u = start + (.5+j)*pitch
+                if elbow:
+                    if j==n-1: u += pitch*.25
+                if i==20: u=L-u
+                for row,z in enumerate((3.32,6.16,9.00)):
+                    # In the photograph the top row starts with adjacent
+                    # wider lights. The next row starts wide, slit, wide.
+                    hand = 1 if (j+row)%2 else -1
+                    if i==20: hand = -hand
+                    sash(u-.29*hand,1.54,z)
+                    if row==1 or j%2 or (elbow and j==n-1):
+                        sash(u+1.29*hand,.45,z)
+                if not elbow:
+                    sash(u,1.61,.43)
+                    if i==11 or j>=5: sash(u,1.42,-1.92,1.26)
+        if i in (2,7):
+            for z in (3.32,6.16,9.00):
+                sash(.26*L,1.52,z)
+                sash(.72*L,1.52,z)
+            for u in (.24*L,.72*L):
+                sash(u,1.61,.43)
+                sash(u,1.42,-1.92,1.26)
         if i in (12,16,21,25,4):
             for z in (3.32,6.16,9): sash(L*.5,.52,z)
         if i in (17,20):
@@ -103,8 +119,24 @@ def build(b, lod, m, pieces):
                 box(a+.02,a+.27,.22-depth,.41-depth,-.54,2.59,'concrete',STONE)
                 if not lod:
                     wall.tube(((a+c)/2,-.54,2.53),((a+c)/2,-.54,2.58),.095,slot='paint',color='#fff9ed')
-        if i in (17,23,9):
-            center,sill = {17:(L*.75,-.09),23:(L*.5,.055),9:(L*.5,-2.49)}[i]
+        if i==0:
+            # Single opening in the north return (UMass 1429). Keep
+            # 0.28 m clear on each side of the inset stair and landing.
+            mid = L/2
+            sill = -2.32
+            box(mid-.98,mid+.98,-.99,0,-2.82,sill,'concrete',STONE)
+            box(mid-.90,mid+.90,-1.32,-.99,-2.81,-2.47,'concrete',STONE,skip='b')
+            box(mid-.56,mid+.56,-.051,-.009,sill+.01,sill+2.13,'metal_panel','#524943')
+            panel(mid-.39,mid+.39,sill+.86,sill+1.94,.065,'glass','#35444b')
+            for u in (mid-.56,mid+.56):
+                box(u-.048,u+.048,-.145,0,sill+.02,sill+2.14,'metal',METAL)
+            box(mid-.61,mid+.61,-.15,0,sill+2.14,sill+2.24,'metal',METAL)
+            if not lod:
+                box(mid-.49,mid-.46,-.17,-.046,sill+.92,sill+1.17,'metal','#b5aca1')
+                box(mid-.51,mid+.51,-.069,-.05,sill+.01,sill+.23,'metal','#998e81')
+                box(mid+.73,mid+.93,-.20,0,sill+1.85,sill+2.14,'paint','#ece8d9')
+        if i in (17,23):
+            center,sill = {17:(L*.75,-.09),23:(L*.5,.055)}[i]
             a,c = center-1.08,center+1.08
             box(a-.14,c+.14,-.88,0,sill-.38,sill,'concrete',STONE)
             panel(a,c,sill,2.39+sill,.044,'glass','#263744')
