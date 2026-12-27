@@ -1,0 +1,69 @@
+[
+  {
+    "id": "na312-012",
+    "index": 14135,
+    "anchor": [
+      -1346.7,
+      -4852.8
+    ],
+    "status": "modeled",
+    "reason": "Field barn with a west solar bank and a 0.665 pitch. State outline IoU 0.995.",
+    "record": {
+      "id": "na312-012",
+      "town": "leverett",
+      "origin": [
+        -1346.75,
+        -4852.75
+      ],
+      "ring": [
+        [
+          15.35,
+          -9.75
+        ],
+        [
+          18.15,
+          -0.25
+        ],
+        [
+          -15.25,
+          9.75
+        ],
+        [
+          -18.15,
+          0.25
+        ]
+      ],
+      "holes": [],
+      "area": 346.28,
+      "height": 7.94,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -1346.7,
+          -4852.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM702699.laz",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.11
+  }
+]
