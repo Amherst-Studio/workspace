@@ -1,0 +1,80 @@
+[
+  {
+    "id": "na312-233",
+    "index": 14895,
+    "anchor": [
+      -8917.7,
+      -5032.7
+    ],
+    "status": "modeled",
+    "reason": "The state outline and roof returns add the north cross wing omitted by the old rectangular outline. The two pale roofs meet above a single yard building.",
+    "record": {
+      "id": "na312-233",
+      "town": "whately",
+      "origin": [
+        -8917.567,
+        -5038.827
+      ],
+      "ring": [
+        [
+          16.068,
+          12.805
+        ],
+        [
+          0.971,
+          11.3
+        ],
+        [
+          2.158,
+          -0.834
+        ],
+        [
+          -18.944,
+          -3.112
+        ],
+        [
+          -18.024,
+          -12.856
+        ],
+        [
+          18.944,
+          -9.236
+        ],
+        [
+          16.815,
+          12.856
+        ]
+      ],
+      "holes": [],
+      "area": 563.24,
+      "height": 8.26,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8917.7,
+          -5032.7
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM694699.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": 0.0
+  }
+]
