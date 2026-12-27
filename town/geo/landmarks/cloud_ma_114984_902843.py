@@ -32,7 +32,10 @@ def facade(w, edge, length, lod):
         bays = [length/2]
     else:
         bays = []
-    panel(w,0,length,-1.28,.16,'#999288',slot='concrete')
+    # Opening through the plinth at the low western walk.
+    foundation = [(0,4.345),(5.655,length)] if front else [(0,length)]
+    for a,b in foundation:
+        panel(w,a,b,-1.46,.16,'#999288',slot='concrete')
     for story,(base,top) in enumerate(((.16,3.62),(3.62,6.62),(6.62,9.8))):
         colour = RED if story and (front or rear or edge in (17,9,5)) else BROWN
         u = 0
@@ -42,8 +45,8 @@ def facade(w, edge, length, lod):
             n = 3 if end or ((front or rear) and k in (0,2,6,7,9,11)) else 2
             width = 2.06 if end else 1.96 if n==3 else 1.31
             l,r=c-width/2,c+width/2
-            sill = (.19 if k==1 else .91) if door else base+(.93 if not story else .61)
-            head = sill+(2.47 if door else 1.91 if end else 1.68)
+            sill = (-.638 if k==1 else .239) if door else base+(.93 if not story else .61)
+            head = 2.91 if door else sill+(1.91 if end else 1.68)
             panel(w,u,l,base,top,colour)
             panel(w,l,r,base,sill,colour)
             panel(w,l,r,head,top,colour)
@@ -66,41 +69,53 @@ def facade(w, edge, length, lod):
                         if not lod:
                             w.tube((c+s*.045,-.93,11.015),(c+1.42*s,-.93,9.63),.119,n=6,color=WHITE)
                     w.add(roof,(c,0,0),math.pi/2)
+            if door:
+                # Crossfall at the walk follows the three supplied grade
+                # samples. Blend to a level threshold within the landing.
+                low, high = (-.701,-.649) if k==1 else (.188,.219)
+                A,B=(l-.15,-1.19,low),(r+.15,-1.19,high)
+                C,D=(r+.15,.13,sill),(l-.15,.13,sill)
+                for tri in ((A,B,C),(C,D,A)):
+                    w.poly(tri,'concrete','#afaca7')
+                for p,q in ((A,B),(B,C),(D,A)):
+                    w.poly([(*p[:2],-1.4),(*q[:2],-1.4),q,p],'concrete','#999288')
+                w.box(l-.24,r+.24,-1.15,.07,3.02,3.24,'metal',WHITE)
             if lod:
                 panel(w,l,r,sill,head,DARK,d)
                 continue
             panel(w,l,r,sill,head,DARK,d+.12,'glass')
             for x in (l,r):
                 w.box(x-.052,x+.052,d-.044,d+.13,sill-.05,head+.05,'paint',WHITE,'b')
-            for z in (sill,head):
+            for z in ((head,) if door else (sill,head)):
                 w.box(l,r,d-.068,d+.135,z-.048,z+.048,'paint',WHITE,'b')
             for j in range(1,n):
                 x=l+width*j/n
                 w.box(x-.033,x+.033,d+.025,d+.126,sill,head,'paint',WHITE,'bdu')
-            z=head-(.39 if door else .79)
+            z=sill+2.1 if door else head-.79
             w.box(l,r,d+.009,d+.115,z-.026,z+.026,'paint',WHITE,'b')
             if door:
-                w.box(l-.24,r+.24,-1.15,.07,3.4,3.61,'metal',WHITE)
-                w.box(c-.18,c+.18,-.9,-.62,3.35,3.42,'lit_glass','#f9ecc7')
-                w.box(l-.15,r+.15,-1.19,.09,-1.17,sill,'concrete','#afaca7','d')
-                w.box(l-.02,r+.02,-.12,.08,sill+.006,sill+.043,'metal','#979697')
+                w.box(c-.18,c+.18,-.9,-.62,2.96,3.05,'lit_glass','#f9ecc7')
+                w.box(l-.02,r+.02,-.12,.08,sill-.018,sill+.009,'metal','#979697')
                 for x in (c-.11,c+.11):
                     w.tube((x,-.09,sill+.75),(x,-.09,sill+1.32),.024,n=8,color=WHITE)
                     for z in (.76,1.31):
                         w.tube((x,-.09,sill+z),(x,.13,sill+z),.02,n=6,color=WHITE)
                 for x in (l-.26,r+.26):
-                    w.box(x-.075,x+.075,-.16,.02,2.43,2.79,'metal',DARK)
-                    w.box(x-.056,x+.056,-.18,-.15,2.47,2.75,'lit_glass','#ffeece')
+                    w.box(x-.075,x+.075,-.16,.02,sill+1.86,sill+2.22,'metal',DARK)
+                    w.box(x-.056,x+.056,-.18,-.15,sill+1.90,sill+2.18,'lit_glass','#ffeece')
                 w.box(r+.28,r+.41,-.1,.01,sill+1.05,sill+1.31,'metal',DARK)
         panel(w,u,length,base,top,colour)
     for z in (.14,3.57,9.62):
-        w.box(0,length,-.055,.01,z,z+.13,'paint',WHITE,'b'+ 'lr')
+        runs=[(0,4.30),(5.70,33.30),(34.70,length)] if front and z<1 else [(0,length)]
+        for a,b in runs:
+            w.box(a,b,-.055,.01,z,z+.13,'paint',WHITE,'blr')
     if not lod:
         for x in (.06,length-.06):
             w.box(x-.053,x+.053,-.078,.011,.12,9.76,'paint',WHITE,'bdu')
         if front:
-            for x in (4.49,5.51,33.49,34.51):
-                w.box(x-.047,x+.047,-.17,.015,2.35,2.5,'metal',DARK)
+            for x,h in ((5,-.638),(34,.239)):
+                for u in (x-.51,x+.51):
+                    w.box(u-.047,u+.047,-.17,.015,h+1.92,h+2.07,'metal',DARK)
         if rear:
             for x in (2.8,16,25.4,37.9):
                 w.box(x-.2,x+.2,-.08,.01,2.73,3.12,'metal',DARK)
