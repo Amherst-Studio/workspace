@@ -38,3 +38,20 @@ Not seen: back seats, boot, dials from close, driver's door card.
 - Rear lamps wrap round the corner, high up at the window line, red with a clear part; body-coloured bumper with a dark step on top; red paint lighter and redder in full sun than in the first picture
 - Left side: dark door frames, dark tinted rear side window, roof rails with cross bars, moulding along the doors
 - Wheels: silver, five wide spokes with rounded openings between them
+
+## Seven-seat option with the third row upright
+
+[Toyota US 2005 Highlander brochure](https://www.auto-brochures.com/makes/Toyota/Highlander/Toyota_US%20Highlander_2005.pdf)
+lists five seats or seven with the optional four-position reclining, fold-flat-into-floor third row.
+[Toyota Canada 2007 specifications](https://media.toyota.ca/en/specifications/2007/2007-highlander-specifications.html)
+list front captain seats, a sliding 60/40 second bench and a folding third bench with adjustable headrests.
+Together these support 2+3+2. The actual vehicle's option package is unknown.
+
+The model assumes matching grey leather, one shared folding frame shown upright at 15 degrees,
+rear-door access via row two and a shallow removable clothes bin behind it. Hip points, belt routing,
+seams and well depth are estimates fitted between the existing bench, wheel houses and sill.
+
+The [2007 US brochure](https://www.auto-brochures.com/makes/Toyota/Highlander/Toyota_US%20Highlander_2007.pdf#page=8)
+lists the second-row armrest, two third-row cup holders and rear fan control.
+The armrest is stowed to keep the middle seat clear. The third row is fixed upright in game.
+The front headrests are raised to suit the seated driver in the pickup car.
