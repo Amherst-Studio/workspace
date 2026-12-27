@@ -63,7 +63,7 @@ def build(b, lod, m, pieces):
     B(-.26,.26,-6.37,-6.34,1.33,2.68,'glass','#253139')
     B(-.32,.32,-6.41,-6.36,1.9,1.94,'paint',ivory)
     B(-.45,-.39,-6.47,-6.35,1.59,1.83,'metal','#594a37')
-    B(-.88,.88,-8.75,-6.19,.68,.74,'wood','#afa390')
+    B(-5.19,5.19,-8.75,-6.17,.67,.74,'wood','#afa390')
     if not lod:
         B(-.84,-.71,-6.35,-6.17,1.93,2.22,'metal','#46382e')
         B(-.83,-.72,-6.39,-6.34,1.98,2.16,'lit_glass','#dbc895')
@@ -84,12 +84,25 @@ def build(b, lod, m, pieces):
             for j in range(4):
                 a.poly([bot[j-1],bot[j],top[j],top[j-1]],'paint',ivory)
             B(x-.29,x+.29,-8.8,-8.2,3.25,3.38,'paint',ivory)
-    B(-5.21,5.21,-8.73,-8.28,3.28,3.47,'wood',ivory)
-    for i in range(6):
-        B(-.85,.85,-10.55+i*.3,-10.25+i*.3,-.72,-.21+.16*i,'concrete','#918779')
+    a.extrude([(-8.73,3.28),(-8.28,3.28),(-8.28,3.91),(-8.73,3.72)],
+              -5.21,5.21,'wood',ivory)
+    for i in range(7):
+        B(-.85,.85,-10.85+i*.3,-10.55+i*.3,-.72,-.373+.159*i,'concrete','#918779')
     B(-.92,.27,8.97,9.1,.68,2.88,'paint',ivory)
     B(-.82,.17,9.09,9.14,.7,2.79,'wood','#67797a')
     B(-.73,.08,9.13,9.18,1.81,2.66,'glass','#424c50')
-    for i in range(5):
-        B(-1.16,.5,8.98+i*.32,9.3+i*.32,-.62,.69-.16*i,'stone','#908879')
+    # Four equal rises at each sampled station, tapering to a level sill.
+    grade = [.192,.216,.185,.149,.113]
+    for i in range(4):
+        y = 10.26-.32*i
+        heights = [g+(.69-g)*(i+1)/4 for g in grade]
+        for j in range(4):
+            x = -1.16+.415*j
+            X = x+.415
+            z,Z = heights[j:j+2]
+            a.poly([(x,y-.32,z),(X,y-.32,Z),(X,y,Z),(x,y,z)],'stone','#908879')
+            a.poly([(X,y,-.42),(x,y,-.42),(x,y,z),(X,y,Z)],'stone','#847c71')
+        for x,z,sign in [(-1.16,heights[0],-1),(.5,heights[-1],1)]:
+            face = [(x,y-.32,-.42),(x,y,-.42),(x,y,z),(x,y-.32,z)]
+            a.poly(face[::sign],'stone','#8a8178')
     m.add(a,yaw=pi/2+.031)
