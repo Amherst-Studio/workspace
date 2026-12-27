@@ -37,7 +37,7 @@ def build(b, lod, m, pieces):
         def face(u,v,z,t,d,f,mat,color):
             a.box(end*(length+d),end*(length+f),u,v,z,t,mat,color)
         face(left,right,floor+.012,top,-.02,.06,'wood','#372b24')
-        face(left-.15,right+.15,floor-.17,floor,-.01,.42,'concrete','#89857d')
+        face(left-.15,right+.15,floor-.36,floor,-.01,.42,'concrete','#89857d')
         face(left-.65,right+.65,top+.08,top+.2,.02,.22,'metal','#363532')
         if lod:
             return
@@ -55,8 +55,9 @@ def build(b, lod, m, pieces):
             face(-.57,.57,h-2.14+j*.15,h-2.06+j*.15,.07,.16,'wood',timber)
 
     # Field access along the east wall, paired track doors at each end.
-    portal(-1, 0, 3.8, .16, 3.65)
-    portal(1, 0, 3.8, .09, 3.65)
+    # Thresholds follow the game terrain at each end.
+    portal(-1, 0, 3.8, 0.05, 3.76)
+    portal(1, 0, 3.8, -0.02, 3.76)
     for side in (-1, 1):
         for i in range(13):
             x = (i-6)*2.89

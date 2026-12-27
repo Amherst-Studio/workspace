@@ -37,7 +37,7 @@ def build(b, lod, m, pieces):
         def face(u,v,z,t,d,f,mat,color):
             a.box(end*(length+d),end*(length+f),u,v,z,t,mat,color)
         face(left,right,floor+.012,top,-.02,.06,'wood','#372b24')
-        face(left-.15,right+.15,floor-.17,floor,-.01,.42,'concrete','#89857d')
+        face(left-.15,right+.15,floor-.36,floor,-.01,.42,'concrete','#89857d')
         face(left-.65,right+.65,top+.08,top+.2,.02,.22,'metal','#363532')
         if lod:
             return
@@ -54,8 +54,9 @@ def build(b, lod, m, pieces):
         for j in range(6):
             face(-.57,.57,h-2.14+j*.15,h-2.06+j*.15,.07,.16,'wood',timber)
 
-    portal(1, 0, 4.65, .28, 4.01)
-    portal(-1, .65, 3.5, -.2, 3.34)
+    # Thresholds follow the game terrain at each end.
+    portal(1, 0, 4.65, 0.07, 4.22)
+    portal(-1, .65, 3.5, -0.30, 3.44)
     for side in (-1, 1):
         for x in (-17.5,-14,-10.5,-7,-3.5,0,3.5,7,10.5,14,17.5):
             vent(x,side,2.12,.5+.014*x,4.26)

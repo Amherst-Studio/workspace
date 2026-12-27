@@ -37,7 +37,7 @@ def build(b, lod, m, pieces):
         def face(u,v,z,t,d,f,mat,color):
             a.box(end*(length+d),end*(length+f),u,v,z,t,mat,color)
         face(left,right,floor+.012,top,-.02,.06,'wood','#372b24')
-        face(left-.15,right+.15,floor-.17,floor,-.01,.42,'concrete','#89857d')
+        face(left-.15,right+.15,floor-.36,floor,-.01,.42,'concrete','#89857d')
         face(left-.65,right+.65,top+.08,top+.2,.02,.22,'metal','#363532')
         if lod:
             return
@@ -55,8 +55,9 @@ def build(b, lod, m, pieces):
             face(-.57,.57,h-2.14+j*.15,h-2.06+j*.15,.07,.16,'wood',timber)
 
     # South apron connects to the road. Narrower leaf at the field end.
-    portal(-1, -.35, 4.45, .17, 3.92)
-    portal(1, 0, 3.25, .04, 3.44)
+    # Thresholds follow the game terrain at each end.
+    portal(-1, -.35, 4.45, 0.07, 4.02)
+    portal(1, 0, 3.25, 0.01, 3.47)
     for side in (-1, 1):
         for bay in range(10):
             center = -16.65+3.7*bay
