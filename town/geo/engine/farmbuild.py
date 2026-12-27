@@ -50,8 +50,9 @@ _skins = {}
 def skin(rec, kind, walls, roofs, reach=260):
     """Wall and roof of one building, drawn by its seed, but never both the wall and never the roof of a near neighbour of
     its kind while there is a choice. Worked out in the order of the ids, so it comes out the same every time."""
-    if kind not in _skins:
-        D = farm.data()
+    key = (rec['town'], kind)
+    if key not in _skins:
+        D = farm.district(rec)
         rows = sorted(i for i, k in D['all'].items() if k == kind)
         done = {}
         for i in rows:
@@ -67,13 +68,13 @@ def skin(rec, kind, walls, roofs, reach=260):
                 if not bad:
                     break
             done[i] = best[1]
-        _skins[kind] = done
-    return _skins[kind][rec['id']]
+        _skins[key] = done
+    return _skins[key][rec['id']]
 
 
 def leader(rec, kind, reach):
     """One id for a whole facility (rows of storage rooms, a nursery): they were bought together and look alike."""
-    D = farm.data()
+    D = farm.district(rec)
     todo, seen = [rec['id']], {rec['id']}
     while todo:
         p = D['at'][todo.pop()]
@@ -412,6 +413,8 @@ def ridge_cap(J, m, M, R, fin, lod, wide=.55, high=.3):
 # ---------------------------------------------------------------- a lean-to
 def lean_place(J, S, chance, purpose='lean'):
     """Where a small lean-to fits: on a long wall away from the street, clear of walks, roads and other buildings."""
+    if J.rec['town'] == 'amherst':
+        return None  # retain only the surveyed structure and its eaves
     r = J.rnd(purpose)
     if r.random() > chance:
         return None
@@ -480,6 +483,8 @@ def tobacco(J):
     door_col = wood if r.random() < .6 else mix(wood, r.choice(['#6a3a33', '#5f564d', '#a59b8b']), .6)
     frame, brace = mix(wood, '#cfc6b6', .3 if old else .5) if r.random() < .5 else mix(wood, GAP, .25), r.choice([1, -1, 2, 1])
     ajar = (r.choice([0, 1]), math.radians(r.uniform(75, 150))) if r.random() < .22 else None
+    if rec['town'] == 'amherst':
+        ajar = None  # keep the exterior's collision boundary legible
     lean = lean_place(J, S, .13)
     found = ('wood', '#4a443d')                                          # boards end over concrete piers: a dark gap
     z0 = .16
@@ -873,7 +878,7 @@ def greenhouse(J):
     L, W = max(_sides(ring)), min(_sides(ring))
     farmland = any(w in (rec.get('use') or '').lower() for w in farm.FARM)
     white = farmland and (f.get('kind') == 'gable' and (eave or 0) > 2.5 and W > 7.5)       # an arched store under white sheet
-    glazed = not white and lead.random() < .22
+    glazed = rec['town'] != 'amherst' and not white and lead.random() < .22
     n = 1 if W <= 12.5 else max(2, round(W / 7.3))
     r = J.rnd('glass')
     film = '#e3e3dd' if white else lead.choice(['#cfd6d3', '#c5cecb', '#d6dad5'])
