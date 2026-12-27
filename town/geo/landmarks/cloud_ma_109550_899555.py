@@ -38,10 +38,11 @@ def build(b, lod, m, pieces):
     # North storefront. Each opening has its own set-back plane.
     def face(l,r,z,t):
         box(l,r,9.48,10.38,z,t,'stucco',CREAM,'lrf')
-    face(-6.33,3.1,-.57,.48)
+    landing=.414
+    face(-6.33,3.1,-.57,landing)
     face(-6.33,3.1,2.86,6.29)
     for l,r in [(-6.33,-5.66),(-2.95,-2.28),(-.94,-.24),(2.45,3.1)]:
-        face(l,r,.48,2.86)
+        face(l,r,landing,2.86)
     for x in (-6.33,3.1):
         a.poly([(x,9.48,-.57),(x,10.38,-.57),(x,10.38,6.29),(x,9.48,6.29)][::1 if x>0 else -1],'stucco',CREAM)
     box(-6.4,3.17,9.37,10.46,6.29,6.4,'metal',TRIM)
@@ -60,16 +61,16 @@ def build(b, lod, m, pieces):
         a.lathe([(.16,5.72),(.04,5.84),(0,5.86)],12,(3.87,9.85),'metal',IRON)
     for l,r in [(-5.66,-2.95),(-2.28,-.94),(-.24,2.45)]:
         door=l==-2.28
-        z=.48 if door else .81
+        z=landing if door else .81
         if not door:
-            face(l,r,.48,z)
+            face(l,r,landing,z)
         box(l,r,10.12,10.18,z,2.86,'glass',GLASS,'lrud')
         for u in [l,r] if door else [l,(l+r)/2,r]:
             box(u-.055,u+.055,10.1,10.42,z-.02,2.9,'wood',TRIM)
         for h in [z,2.79,2.58 if door else 2.42]:
-            box(l+.055,r-.055,10.09,10.44,h,h+.07,'wood',TRIM)
+            box(l+.055,r-.055,10.09,10.44,h,h+(.012 if door and h==z else .07),'wood',TRIM)
         if door:
-            box(l+.06,r-.06,10.18,10.28,z+.07,.89,'wood','#77543c')
+            box(l+.06,r-.06,10.18,10.28,z+.012,.89,'wood','#77543c')
             for u in (l+.13,r-.13):
                 box(u-.06,u+.06,10.18,10.29,.88,2.58,'wood','#855c40')
             if not lod:
@@ -84,7 +85,7 @@ def build(b, lod, m, pieces):
         # The interior row of downlights sits under the soffit.
         for x in (-5.35,-3.52,-1.61,.3,2.13):
             a.tube((x,10.81,3.29),(x,10.81,3.33),.086,n=10,slot='lit_glass',color='#fff4df')
-        box(-2.26,-.96,10.41,10.57,.48,.494,'metal','#9c9482')
+        box(-2.26,-.96,10.41,10.57,landing,landing+.012,'metal','#9c9482')
         box(-1.87,-1.3,10.2,10.26,2.32,2.41,'wood','#79523b')
     # Five framed panels and their individual projecting goosenecks.
     for j in range(5):
@@ -113,31 +114,50 @@ def build(b, lod, m, pieces):
         sign(a,'esselon cafe',-1.61,12.06,3.315,.225,pi,.016,'paint','#f6e4c0','serif')
         for x in (-5.35,-3.52,-1.61,.3,2.13):
             box(x-.095,x+.095,11.25,11.44,3.3,3.32,'lit_glass','#f3e4be')
-    # Ramp runs east across the shopfront. The intermediate rail stops at the landing.
-    box(-2.44,-.78,10.38,11.96,-.42,.48,'concrete',SILL)
+    # Four rises to the centre of the surveyed stair foot. Front is +Y.
+    rise=(landing+.172)/4
+    box(-2.44,-.78,10.38,11.96,-.42,landing,'concrete',SILL)
     for j in range(3):
-        box(-2.44,-.78,11.96+j*.32,12.28+j*.32,-.4,.35-j*.13,'concrete',SILL,'b')
-    ramp=Mesh()
-    ramp.extrude([(0,-.43),(6.64,-.43),(6.64,-.04),(0,.48)],-11.96,-10.48,'concrete',SILL)
-    a.add(ramp,(-.78,0,0),-pi/2)
-    if not lod:
-        for y in (10.59,11.88):
-            for j in range(6):
-                x=-.73+1.29*j
-                rod((x,y,.45-.101*j),(x,y,1.43-.101*j))
-            for z in (.63,1.01,1.43):
-                rod((-.77,y,z),(5.77,y,z-.51))
-        for x in (-2.4,-.82):
-            if x < -2:
-                rod((x,10.36,1.4),(x,11.94,1.4))
-            rod((x,11.94,1.4),(x,12.86,1.01))
-            rod((x,12.86,.06),(x,12.86,1.01))
-            rod((x,11.93,.45),(x,11.93,1.4))
-    if lod:
-        rod((-.77,11.88,1.43),(5.77,11.88,.92),.044)
-        for j in range(4):
-            x=-.73+2.15*j
-            rod((x,11.88,.44-.168*j),(x,11.88,1.43-.168*j),.043)
+        top=landing-(j+1)*rise
+        y=11.96+j*.32
+        box(-2.44,-.78,y,y+.32,-.4,top,'concrete',SILL,'f')
+        if not lod:
+            box(-2.46,-.76,y+.28,y+.325,top-.03,top+.005,'stone','#bfbbb2')
+
+    # Blend from a level landing to the measured transverse fall, then
+    # follow the pavement for another 390 mm. Each twisted bay is triangulated.
+    stations=[(-.78,landing,landing),(5.86,-.050,-.134),(6.25,-.058,-.141)]
+    def section(x,lo,hi):
+        return [(x,10.48,lo),(x,11.96,hi)]
+    for left,right in zip(stations,stations[1:]):
+        p,q=section(*left)
+        r,t=section(*right)
+        a.poly([p,r,t],'concrete',SILL)
+        a.poly([p,t,q],'concrete',SILL)
+        for u,v in [(p,r),(t,q)]+([(r,t)] if right==stations[-1] else []):
+            a.poly([(*u[:2],-.43),(*v[:2],-.43),v,u],'concrete',SILL)
+    def deck(x,y):
+        # Same diagonal as the walking surface.
+        u=(x+.78)/6.64
+        v=(y-10.48)/1.48
+        return landing-(landing+.050)*u-.084*min(u,v)
+    for y in (10.59,11.88):
+        count=4 if lod else 6
+        for j in range(count):
+            x=-.73+6.54*j/(count-1)
+            z=deck(x,y)
+            rod((x,y,z-.04),(x,y,z+.95))
+        bend=-.78+6.64*(y-10.48)/1.48
+        for h in ((.95,) if lod else (.15,.53,.95)):
+            for l,r in ((-.77,bend),(bend,5.84)):
+                rod((l,y,deck(l,y)+h),(r,y,deck(r,y)+h))
+    bottom=landing-3*rise
+    for x in (-2.4,-.82):
+        if x < -2:
+            rod((x,10.36,landing+.92),(x,11.94,landing+.92))
+        rod((x,11.94,landing+.92),(x,12.86,bottom+.92))
+        rod((x,12.86,bottom-.04),(x,12.86,bottom+.92))
+        rod((x,11.93,landing-.04),(x,11.93,landing+.92))
     # East dining enclosure with roll-down curtains on a low masonry plinth.
     roof=Mesh()
     roof.extrude([(4,4.22),(7.38,2.82),(7.38,2.71),(4,4.11)],-8.16,4.02,'paint','#6a5043')
@@ -170,11 +190,8 @@ def build(b, lod, m, pieces):
         for j in range(1,5):
             y=-1.56+j*1.932
             box(7.2,7.235,y-.025,y+.025,.38,2.61,'paint',HEM)
-        for j in range(3):
-            y=11.96+j*.32
-            box(-2.46,-.76,y+.28,y+.34,.32-j*.13,.357-j*.13,'stone','#bfbbb2')
         for x in (-2.38,-.84):
-            box(x-.07,x+.07,11.8,11.96,.48,.55,'metal',IRON)
+            box(x-.07,x+.07,11.8,11.96,landing,landing+.07,'metal',IRON)
         # Seam binding and end brackets on the entrance canvas.
         for x in [-6.2,-4.35,-2.53,-.70,1.13,2.97]:
             rod((x,10.38,4.53),(x,12.05,3.58),.009)
