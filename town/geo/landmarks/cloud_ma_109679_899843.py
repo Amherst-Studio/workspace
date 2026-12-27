@@ -11,10 +11,14 @@ def build(b, lod, m, pieces):
     box = a.box
     white, trim, slate = '#eae8dd', '#f5f3eb', '#cbc2a9'
     box(-10.67,-3.47,-6.52,5.9,-.58,.33,'stone','#817c70')
-    box(-10.67,-3.47,-6.52,5.9,.33,5.48,'clapboard',white)
-    # Turn the gable profile across the long street elevation.
+    # The two eaves are at different heights. Terminate the full wall
+    # profile inside the roof skin so neither rake admits daylight.
     g = Mesh()
-    g.extrude([(-10.66,5.45),(-6.24,8.14),(-3.48,5.45)],-5.91,6.53,'clapboard',white)
+    west = 5.53 + .20 * (8.26-5.53)/4.63
+    east = 5.73 + .18 * (8.26-5.73)/2.95
+    g.extrude([(-10.67,.33),(-3.47,.33),(-3.47,east-.09),
+               (-6.24,8.17),(-10.67,west-.09)],-5.9,6.52,'clapboard',white)
+    box(-3.48,-3.275,-6.685,6.065,5.52,5.64,'paint',trim)
     for l,r,h,k in [(-10.87,-6.24,5.53,8.26),(-6.24,-3.29,8.26,5.73)]:
         g.extrude([(l,h-.14),(r,k-.14),(r,k),(l,h)],-6.08,6.7,'roof_slate',slate)
     a.add(g,yaw=-pi/2)
@@ -30,8 +34,9 @@ def build(b, lod, m, pieces):
         a.extrude([(s,-.52),(n,-.52),(n,hn-.14),(peak,h-.14),(s,hs-.14)],l,r,'clapboard',white)
         for u,v,z,w in [(s,peak,hs,h),(peak,n,h,hn)]:
             a.extrude([(u,z-.14),(v,w-.14),(v,w),(u,z)],l,r,'roof_asphalt','#756f69')
-    box(-3.47,3.56,-6.515,-4.85,-.54,2.58,'clapboard',white)
-    a.extrude([(-6.64,2.5),(-4.85,2.92),(-4.85,3.05),(-6.64,2.63)],-3.47,3.56,'roof_seam','#898882')
+    a.extrude([(-6.515,-.54),(-4.85,-.54),(-4.85,2.98),(-6.515,2.59)],
+              -3.47,3.56,'clapboard',white)
+    a.extrude([(-6.64,2.5),(-4.83,2.925),(-4.83,3.055),(-6.64,2.63)],-3.48,3.69,'roof_seam','#898882')
     box(4.98,6.56,1.9,7.44,-.52,3.02,'clapboard',white)
     box(4.97,6.61,1.85,7.5,3.02,3.18,'roof_asphalt','#747370')
 
