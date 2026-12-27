@@ -37,7 +37,12 @@ def build(b, lod, m, pieces):
     # Photovoltaic field parallel to the southern slope, in two strings.
     for l,r in [(-12.85,-1.55),(-1.26,9.8)]:
         def panel(x,X,y,Y,c,h):
-            a.poly([(u,v,12.39+v+h) for u,v in [(x,y),(X,y),(X,Y),(x,Y)]],'metal_panel',c)
+            # Roof plane z = 12.31 + y. The tray embeds 1 cm in the roof,
+            # and the module edges return into the tray.
+            bottom = 12.30 if h == 0 else 12.385
+            top = 12.39+h
+            a.extrude([(y,y+bottom),(Y,Y+bottom),(Y,Y+top),(y,y+top)],
+                      x,X,'metal_panel',c)
         panel(l,r,-5.56,-.68,'#b2b7b6',0)
         n = 1 if lod else 11
         for j in range(n):
@@ -90,11 +95,17 @@ def build(b, lod, m, pieces):
             door = y==.11 and z<1
             light(15.62,y,pi/2,-.09 if door else z,1.23,2.24 if door else 1.57,door)
     if not lod:
-        for x,y in [(-15.96,-5.72),(10.47,-5.92),(-8.27,5.21),(10.48,5.21)]:
+        for x,y in [(-15.96,-5.665),(10.47,-5.735),(-8.27,5.155),(10.48,5.155)]:
             a.box(x-.063,x+.063,y-.07,y+.07,-.39,6.5,'metal','#684d44')
         for x,y,z in [(-13.06,-.21,10.24),(15.62,.5,9.47)]:
             for j in range(10):
                 a.box(x-.061,x+.061,y-.21,y+.21,z+j*.069,z+j*.069+.046,'metal',FRAME)
-    for j in range(5):
-        a.box(-16.32-.35*(j+1),-16.32-.35*j,-3.61,-.81,-.42,.016-j*.071,'concrete','#aaa59b')
+    # West walk at -0.337. Two rises of about 17 cm and a 30 mm sill.
+    a.box(-17.72,-16.32,-3.61,-.81,-.46,.01,'concrete','#aaa59b',skip='d')
+    a.box(-18.07,-17.72,-3.61,-.81,-.44,-.163,'concrete','#a29f96')
+    # The east walk falls away slightly from the service threshold.
+    apron = Mesh()
+    apron.extrude([(-16.62,-.32),(-15.62,-.32),(-15.62,-.114),(-16.62,-.155)],
+                  -.81,1.03,'concrete','#a8a499')
+    a.add(apron,yaw=pi/2)
     m.add(a,yaw=.109)
