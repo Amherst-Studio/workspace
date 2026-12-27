@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import shapely as sh
 
-from check_terrain import WEST, NORTH, COLS, ROWS, lattice
+from check_terrain import WEST, NORTH, COLS, ROWS, lattice, bridges
 
 ROOT = Path(__file__).resolve().parents[2]
 LOOSE = {'gravel', 'fine_gravel', 'unpaved', 'dirt', 'ground', 'compacted'}
@@ -58,6 +58,19 @@ LANES_CIR = [
     (39091,48485,[(0,206),(100,191),(180,185),(233,180)]),
     (39143,48466,[(0,132),(54,123),(94,122),(120,118)]),
     (39143,48466,[(124,146),(122,177),(128,207),(154,255)]),
+    (39121,48462,[(0,128),(38,126),(71,124)]),
+    (39121,48462,[(82,123),(130,120),(177,117),(223,115)]),
+    (39124,48459,[(0,84),(42,79),(76,75)]),
+    (39123,48464,[(177,108),(186,100),(201,95),(225,93),(244,90),(255,87)]),
+    (39107,48442,[(0,36),(15,40),(29,46),(36,51)]),
+    (39114,48449,[(0,85),(43,80),(96,74),(153,65),(205,57),(207,40),(207,18),(208,0)]),
+    (39114,48449,[(43,80),(23,87),(13,96),(8,110),(8,135),(13,166),(18,197),(24,225)]),
+    (39114,48448,[(0,242),(53,234),(106,225),(164,216),(195,213),(210,213),(212,223),(208,239),(208,256)]),
+    (39100,48432,[(0,132),(20,130),(38,130),(48,127),(56,125)]),
+    (39111,48487,[(77,148),(80,168),(86,187),(94,210),(100,232),(108,255)]),
+    (39100,48495,[(41,0),(31,20),(20,40),(11,59),(0,74)]),
+    (39100,48495,[(0,146),(19,160),(41,180),(64,200),(87,220),(109,240),(126,255)]),
+    (39102,48510,[(0,148),(13,140),(35,125),(55,110),(66,102)]),
 ]
 
 
@@ -105,14 +118,35 @@ def fields(areas):
     return runs
 
 
-def protected(points, roads, root, world):
+def pavement(points, roads, profiles):
+    # Moving a vertex changes the six triangles touching it. Test this
+    # hexagon against each nearby segment, including its two round caps.
+    # The wider endpoint bounds every interpolated road width. Keep a
+    # further 10 cm clear for survey and road-edge sampling differences.
+    offsets = [(3,0),(0,3),(-3,3),(-3,0),(0,-3),(3,-3)]
+    fans = sh.polygons(sh.get_coordinates(points)[:,None,:]+offsets)
+    segments, widths = [], []
+    for (_,kind,line),profile in zip(roads,profiles,strict=True):
+        xy = np.reshape(line,(-1,2))
+        segments.append(np.stack((xy[:-1],xy[1:]),axis=1))
+        if len(profile)>3 and profile[3]:
+            w = np.asarray(profile[3])
+            if len(w)!=len(xy):
+                raise ValueError("Pavement profile length mismatch")
+            widths.append(np.maximum(w[1:],w[:-1])*.5)
+        else:
+            widths.append(np.full(len(xy)-1,HALF[kind]))
+    blocked = np.zeros(len(points),bool)
+    _,hits = sh.STRtree(fans).query(sh.linestrings(np.concatenate(segments)),
+                                   predicate='dwithin',distance=np.concatenate(widths)+.10)
+    blocked[hits] = True
+    return blocked
+
+
+def protected(points, roads, root, world, profiles):
     # Protect the complete road triangle, bridge abutments, shorelines,
     # and both the streamed and measured building footprints.
-    profiles = json.loads((root.parents[1]/'Resources/RoadRules.json').read_text())['profile']
     zones = []
-    for (_,kind,line),profile in zip(roads,profiles,strict=True):
-        width = max(profile[3])/2 if len(profile)>3 and profile[3] else HALF[kind]
-        zones.append(sh.LineString(np.reshape(line,(-1,2))).buffer(width+4.4))
     for b in json.loads((root/'overpasses.bin').read_text())['bridges']:
         zones.append(sh.Point(b['x'],b['z']).buffer(b['end']+b['half']+18))
     for kind,ring in world['areas']:
@@ -123,9 +157,25 @@ def protected(points, roads, root, world):
     for b in json.loads((ROOT/'town/geo/records/buildings.json').read_text()):
         radius = max(math.hypot(*v) for v in b['ring'])
         zones.append(sh.Point(*b['origin']).buffer(radius+6))
-    blocked = np.zeros(len(points),bool)
+    blocked = pavement(points, roads, profiles)
     blocked[sh.STRtree(zones).query(points,predicate='intersects')[0]] = True
     return blocked
+
+
+def reject_steep(h,base,grade,y,x,original,mm):
+    # Quantise before checking the neighbourhood, including both diagonals
+    # used by the ground triangles. Reject newly steep or worsened edges.
+    while True:
+        h[y,x] = original+mm*.001
+        reject = np.zeros(len(x),bool)
+        for dx,dy in ((1,0),(-1,0),(0,1),(0,-1),(1,-1),(-1,1)):
+            a,b = y+dy,x+dx
+            old = abs(original-(base[a,b]+grade[a,b]*.001))
+            reject |= abs(h[y,x]-h[a,b]) > np.maximum(1.49,old+.0001)
+        reject &= mm!=0
+        if not reject.any():
+            break
+        mm[reject] = 0
 
 
 def adjust(root, roads, world, dem):
@@ -160,11 +210,19 @@ def adjust(root, roads, world, dem):
     good = abs(base[2*j,2*i]-dem[j,i]) < .8
     y,x = y[good],x[good]
     east,south = WEST+x*3,NORTH+y*3
-    keep = ~protected(sh.points(east,south),roads,root,world)
+    profiles = json.loads((root.parents[1]/'Resources/RoadRules.json').read_text())['profile']
+    keep = ~protected(sh.points(east,south),roads,root,world,profiles)
     # Omit custom campus, mill and dam landscaping.
     keep &= ~(((east>-2200)&(east<800)&(south>-3400)&(south<2000)) |
               ((east>12800)&(south>9000)))
     y,x = y[keep],x[keep]
+    # Keep the original broad pass stable. Only the bounded refinement
+    # below may approach the verge between this envelope and the pavement.
+    envelopes = []
+    for (_,kind,line),profile in zip(roads,profiles,strict=True):
+        width = max(profile[3])/2 if len(profile)>3 and profile[3] else HALF[kind]
+        envelopes.append(sh.LineString(np.reshape(line,(-1,2))).buffer(width+4.4))
+    pinned = sh.STRtree(envelopes).query(sh.points(east[keep],south[keep]),predicate='intersects')[0]
     original = h[y,x].copy()
     for _ in range(6):
         # Ease sharp edges across both lips, limiting edits to 75 cm. Do not
@@ -175,21 +233,43 @@ def adjust(root, roads, world, dem):
         target = np.where((hi-lo>1.4)|(incident>1.5),(lo+hi)*.5,original)
         target = np.clip(target,original-.75,original+.75)
         h[y,x] += (target-h[y,x])*.5
+        h[y[pinned],x[pinned]] = original[pinned]
     mm = np.rint((h[y,x]-original)*1000).astype(int)
     mm[abs(mm)<25]=0
-    # Quantise before checking the neighbourhood, including both diagonals
-    # used by the ground triangles. Reject newly steep or worsened edges.
-    while True:
-        h[y,x] = original+mm*.001
-        reject = np.zeros(len(x),bool)
-        for dx,dy in ((1,0),(-1,0),(0,1),(0,-1),(1,-1),(-1,1)):
-            a,b = y+dy,x+dx
-            old = abs(original-(base[a,b]+grade[a,b]*.001))
-            reject |= abs(h[y,x]-h[a,b]) > np.maximum(1.49,old+.0001)
-        reject &= mm!=0
-        if not reject.any():
-            break
-        mm[reject] = 0
+    reject_steep(h,base,grade,y,x,original,mm)
+    # Bridge beds replace grades after the broad pass. Drop edits on
+    # replaced vertices and recheck their neighbours against the final bed.
+    anchors = bridges(root,base,grade)
+    h[anchors] = base[anchors]+grade[anchors].astype(np.float32)*.001
+    mask.fill(True)
+    mask[anchors] = False
+    keep = mask[y,x]
+    y,x,mm,original = y[keep],x[keep],mm[keep],original[keep]
+    reject_steep(h,base,grade,y,x,original,mm)
+    # Recover safe partial moves near an immovable edge. Dropping an
+    # entire move because it would worsen one edge leaves the opposite
+    # lip needlessly steep. Clip to the intersection of the six bounds.
+    # The three colours separate every edge, including NE-SW. Neighbours
+    # of the same colour never depend on each other's unfinished updates.
+    dy, dx = np.array([(0,-1),(0,1),(-1,0),(1,0),(-1,1),(1,-1)]).T
+    for _ in range(6):
+        for colour in range(3):
+            k = np.flatnonzero((x-y)%3 == colour)
+            a, b = y[k], x[k]
+            near = h[a[:,None]+dy,b[:,None]+dx]
+            lo, hi = near.min(axis=1), near.max(axis=1)
+            rise = np.maximum(h[a,b]-lo, hi-h[a,b])
+            # Shrink the largest incident rise, without worsening any
+            # existing steep edge or moving beyond the original survey cap.
+            limit = np.maximum(1.49, abs(near-h[a,b,None]))
+            low = (near-limit).max(axis=1)
+            high = (near+limit).min(axis=1)
+            want = np.clip((lo+hi)*.5, low, high)
+            move = np.trunc((want-h[a,b])*1000).astype(int)
+            candidate = np.clip(mm[k]+move, -750, 750)
+            use = (rise>1.5)&(abs(candidate)>=25)&(abs(candidate-mm[k])>=2)
+            mm[k[use]] = candidate[use]
+            h[a,b] = original[k]+mm[k]*.001
     return [[int(WEST+i*3),int(NORTH+j*3),int(d)] for i,j,d in zip(x,y,mm) if d]
 
 
