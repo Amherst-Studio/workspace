@@ -10,6 +10,12 @@ Build: `../../../_worktrees/geo/run.sh py highlander.py` (about 90 s). Check: `â
 
 Scripts: `shape.py` the body surface, `outside.py` panels and glass, `trim.py` lamps, grille, trim, wheels, `cabin.py` inside, `parts.py` shared small parts (text, wheel, seat, plate), `carkit.py` mesh tools and the writer, `slim.py` removes triangles nobody misses, `highlander.py` builds and writes.
 
+The cabin has two front seats, three places on the split middle bench and two on the rear bench.
+`third_left` and `third_right` follow the five original seat records. The ride still uses the
+existing front and second-row entry points. The `rows`, `third` and `bench` cameras in
+`view.py` show the rear seating. Run `check.py` on the regenerated files to test the cushion,
+seatback and head restraint surfaces at both interior detail levels.
+
 ## Bytes of the .bin
 
 Little-endian, no compression, no padding.
@@ -26,6 +32,29 @@ Then for each level its points and after them its indices, at `lods[i].vertexOff
 One point is 12 float32: position x y z, normal x y z, uv, colour r g b (**linear**, not sRGB), dirt 0 to 1 (road dust to mix over the colour). Indices are uint32, three per triangle, and count from the first point **of the level**.
 
 `lods[i].submeshes` lists the pieces: `part`, `slot`, `vertexStart`, `vertexCount`, `indexStart`, `indexCount` (in points and indices, from the start of the level). A piece uses only its own points, so subtract `vertexStart` to make a mesh of it.
+
+## Cabin textures
+
+Running `highlander.py` bakes the cabin after simplification. To change only the materials,
+run `cabin_finish.py` against the generated seven-seat files. The bake replaces its previous
+output. `upholstery.py` creates the leather panels. The cut lines and wear are estimates
+based on the grey upholstery in the driver's photo.
+
+For files with `trimOffset`, read one pair of little-endian uint16 values per near-level
+index starting at that byte. Divide by 65535 for UVs. The origin is at the lower left.
+All three corners of an untextured triangle have zero UVs. Keep each pair with its
+corner when reversing winding. Other levels retain their palette colours.
+
+Three PNG files follow in order, each prefixed by its uint32 byte length.
+
+| Map | Data |
+|---|---|
+| `cabin_colour.png` | sRGB base colour |
+| `cabin_normal.png` | Linear tangent normal, green along increasing V |
+| `cabin_finish.png` | Linear metallic in red, occlusion in green, smoothness in alpha |
+
+Unity reads these from the binary. The Blender viewer uses the same three files beside
+the NPZ and its `trimUV` coordinates. Keep the PNGs with the NPZ when moving the model.
 
 ## Space
 
