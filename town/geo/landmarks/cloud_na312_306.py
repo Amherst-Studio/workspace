@@ -45,6 +45,8 @@ def pitch(m, a, b, profile, plate, colour, cross=False, slot='roof_asphalt'):
 
 
 NAME = "cloud_na312_306"
+# Align the survey datum with the game terrain around this footprint.
+SEAT = {"na312-306": 0.09}
 IDS = ["na312-306"]
 ANGLE = 4.6
 SHIFT = (0.167, 0.248, 0)
@@ -62,13 +64,14 @@ def draw(m,lod):
     def side(f,L):
         windows=[W(x,w,z,z+1.24,bars=(1,1),head=None) for x,w,z in lights]
         if entry:
-            windows.append(W(entry,1.08,.16,2.26,door=True,leaf='#4b524b',depth=.17))
-            bx(f,entry-.76,entry+.76,0,.55,-.24,.16,'#97958c','stone')
+            z = {6.06:.29, 4.13:.17, 8.07:-.30}[entry]
+            windows.append(W(entry,1.08,z,z+2.10,door=True,leaf='#4b524b',depth=.17))
+            bx(f,entry-.76,entry+.76,0,.55,z-.40,z,'#97958c','stone')
         wall(f,L,-1.24,h,shade(WALL,1-.02*(i%3)),windows,lod,SIDING)
         bx(f,.03,L-.03,0,.11,h-.11,h+.03,TRIM,'paint')
         if not lod:
             if entry:
-                lamp(f,entry+.8,1.96)
+                lamp(f,entry+.8,z+1.80)
             if i in (1,3,5,9):
                 downpipe(f,.22,h-.25)
             if i==6:

@@ -45,6 +45,8 @@ def pitch(m, a, b, profile, plate, colour, cross=False, slot='roof_asphalt'):
 
 
 NAME = "cloud_na312_307"
+# Align the survey datum with the game terrain around this footprint.
+SEAT = {"na312-307": -0.05}
 IDS = ["na312-307"]
 ANGLE = 5.8
 SHIFT = (0.037, 1.839, 0)
@@ -61,7 +63,7 @@ def draw(m,lod):
     for y,left,right in [(11.22,5.63,11.31),(-18.09,3.72,14.68)]:
         for x in (left,right) if y>0 else (left,9.19,right):
             m.box(x-.11,x+.11,y-.11,y+.11,0,2.78,'wood','#97755b')
-            m.box(x-.16,x+.16,y-.16,y+.16,-.28,.29,'stone','#92897c')
+            m.box(x-.16,x+.16,y-.16,y+.16,-.92,.29,'stone','#92897c')
             if not lod:
                 direction=1 if x==left else -1
                 m.tube((x,y,2.07),(x+direction*.72,y,2.77),.095,n=4,slot='wood',color='#745642')
@@ -82,10 +84,11 @@ def draw(m,lod):
         for x,w in lights:
             openings.append(W(x,w,.81,2.34,bars=(2,2),frame='#918475',head=None))
         for x,w in doors:
-            openings.append(W(x,w,.2,2.38,door=True,leaf='#593f30',depth=.22))
+            z = {6.68:.2, 24:.13, 6.75:.28, 5.78:.18, 13.77:.2, 5.14:.12, 6.15:.18, 7.24:-.18, 6.71:.04}[x]
+            openings.append(W(x,w,z,z+2.18,door=True,leaf='#593f30',depth=.22))
             if not lod:
-                lamp(f,x-w/2-.26,2.15)
-                bx(f,x-w/2-.07,x+w/2+.07,0,.22,.11,.21,'#9d9280','stone')
+                lamp(f,x-w/2-.26,z+1.95)
+                bx(f,x-w/2-.07,x+w/2+.07,0,.22,z-.31,z+.01,'#9d9280','stone')
         wall(f,L,-1.22,h,shade(WALL,1-.022*i),openings,lod,SIDING)
         bx(f,.05,L-.05,0,.11,h-.16,h+.05,TRIM,'wood')
         if not lod:

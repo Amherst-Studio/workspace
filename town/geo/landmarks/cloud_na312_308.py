@@ -45,6 +45,8 @@ def pitch(m, a, b, profile, plate, colour, cross=False, slot='roof_asphalt'):
 
 
 NAME = "cloud_na312_308"
+# Align the survey datum with the game terrain around this footprint.
+SEAT = {"na312-308": 0.14}
 IDS = ["na312-308"]
 ANGLE = 10.35
 SHIFT = (-0.489, 1.176, 0)
@@ -89,7 +91,9 @@ def draw(m,lod):
     def end(f,L):
         wall(f,L,-1.4,4.09,WALL,[],lod,SIDING)
         if west:
-            slider(f,6.4,4.83,.02,3.89)
+            # Level foundation at the downhill jamb of the west hay entrance.
+            bx(f,3.93,8.87,0,.32,-.31,.5,'#958c7f','stone')
+            slider(f,6.4,4.83,.50,3.89)
             slider(f,6.4,3.78,5.27,7.95)
             if not lod:
                 lamp(f,9.31,2.77)
@@ -98,19 +102,20 @@ def draw(m,lod):
     for west,a,b in [(True,(-22.65,5.33),(-22.65,-7.45)),(False,(19.1,-7.45),(19.1,5.33))]:
         face(m,a,b,end)
     def flank(f,L):
-        ops=[W(x,1.1,.08,2.18,door=True,leaf='#843828') for x in personnel]
+        sills = {5.91:-.46, 34.13:-1.23, 11.02:1.02, 36.21:1.10}
+        ops=[W(x,1.1,sills[x],sills[x]+2.1,door=True,leaf='#843828') for x in personnel]
         for x in lights:
-            ops.append(W(x,1.06,1.47,2.36,bars=(2,1),head=None,frame='#af8165'))
-        wall(f,L,-1.42,4.09,shade(WALL,1 if south else .94),ops,lod,SIDING)
+            ops.append(W(x,1.06,1.47 if south else 1.94,2.36 if south else 2.83,bars=(2,1),head=None,frame='#af8165'))
+        wall(f,L,-2.05,4.09,shade(WALL,1 if south else .94),ops,lod,SIDING)
         for x,w in doors:
-            slider(f,x,w,.06,3.46)
+            slider(f,x,w,{11.13:-.63, 23.84:-1.14, 21.3:1.06}[x],3.46)
         for a,b in base:
             bx(f,a,b,.001,.072,-1.43,1.03,'#b5a78d','concrete')
         bx(f,.07,L-.07,0,.15,3.92,4.1,TRIM,'wood')
         if not lod:
             for x in personnel:
-                lamp(f,x+.81,2.42)
-                bx(f,x-.71,x+.71,0,.45,-.34,.08,'#958c7f','stone')
+                lamp(f,x+.81,sills[x]+2.34)
+                bx(f,x-.71,x+.71,0,.45,sills[x]-.42,sills[x],'#958c7f','stone')
             for j in range(1,34):
                 x=j*1.21
                 bx(f,x-.036,x+.036,.1,.31,3.81,3.95,'#5e3a2b','wood','')

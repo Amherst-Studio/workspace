@@ -45,6 +45,8 @@ def pitch(m, a, b, profile, plate, colour, cross=False, slot='roof_asphalt'):
 
 
 NAME = "cloud_na312_301"
+# Align the survey datum with the game terrain around this footprint.
+SEAT = {"na312-301": -0.06}
 IDS = ["na312-301"]
 ANGLE = 7
 SHIFT = (-0.01, 0.693, 0)
@@ -74,7 +76,9 @@ def draw(m,lod):
     def frontage(f,L):
         wall(f,L,-1.2,5.78,WALL,[W(L/2,1.65,.94,4.17,door=True,leaf='#d4d0c4'),
              W(1.43,.98,1.69,3.92),W(L-1.43,.98,1.69,3.92)],lod)
-        steps(f,.35,L-.35,.94,3.42)
+        flight = Mesh()
+        steps(flight,.35,L-.35,.52,3.42)
+        f.add(flight,at=(0,0,.42))
         for x in (L/2-1.14,L/2+1.14):
             bx(f,x-.14,x+.14,0,.16,.94,4.3,TRIM,'wood')
         bx(f,L/2-1.42,L/2+1.42,0,.21,4.26,4.49,TRIM,'wood')
@@ -96,7 +100,7 @@ def draw(m,lod):
             xs=[1.24,L/2,L-1.24] if L>7 else [1.55,L-1.52]
             ops=[W(x,.97,1.43,3.52,bars=(2,3),head='flat') for x in xs]
             if idx==2 and sign>0:
-                ops[0]=W(xs[0],1.05,.1,2.2,door=True)
+                ops[0]=W(xs[0],1.05,.23,2.33,door=True)
             wall(f,L,-1.2,4.18,shade(WALL,1-.025*idx),ops,lod)
             bx(f,.02,L-.02,0,.105,3.91,4.19,TRIM,'wood')
             if not lod:
