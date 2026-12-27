@@ -7,7 +7,7 @@ Unseen southeast windows and gutters are invented. No placement change.
 """
 import math
 import numpy as np
-from letters import sign
+from letters import sign, width
 from mesh import Mesh
 
 IDS = ["toa-10118"]
@@ -64,6 +64,29 @@ def opening(m, x, z, w, h, lod, door=False, panel=False, shutters=True):
             m.box(i,i+w*.5-.2,-.119,-.088,z+.07,z+.428,"wood","#cecbc4")
 
 
+def board(m, span, height, lod, court=False):
+    """Local origin at board centre. The two signs have different line breaks."""
+    teal = "#167578"
+    w, h = span/2, height/2
+    m.box(-w,w,-.04,.034,-h,h,"metal",teal)
+    margin = height*.034
+    m.box(-w+margin,w-margin,-.052,-.038,-h+margin,h-margin,"paint",WHITE)
+    if court:
+        lines = [("AMHERST FAMILY CHIROPRACTIC",.92,.26,.123),
+                 ("Center for Natural Health",.69,.218,-.155)]
+    else:
+        lines = [("AMHERST",.32,.218,.187),
+                 ("FAMILY CHIROPRACTIC",.87,.285,-.137),
+                 ("Center for Natural Health",.58,.139,-.396)]
+    # Keep the narrow letterforms without copying the symbol or provider line.
+    for text, fraction, cap, base in lines:
+        label = Mesh()
+        sign(label,text,0,0,0,cap*height,style="serif",depth=.009,color="#342e31",lod=lod)
+        m.add(label,(0,-.052,base*height),scale=(span*fraction/width(text,cap*height,"serif"),1,1))
+    level = height*(-.225 if court else -.205)
+    m.box(-w*.94,w*.94,-.066,-.05,level,level+height*.018,"paint",teal)
+
+
 def build(b, lod, m, pieces):
     r = np.array(b["ring"])
     u = r[11]-r[10]
@@ -109,10 +132,9 @@ def build(b, lod, m, pieces):
     for x in (1.88,5.23):
         for z in (.78,3.66):
             opening(end,x,z,.95,1.42,lod)
-    end.box(1.13,6,-.16,.015,2.46,3.34,"metal","#235553")
-    end.box(1.19,5.94,-.19,-.15,2.52,3.28,"paint",WHITE)
-    sign(end,"FAMILY",3.56,-.2,2.97,.232,color="#385c55",depth=.025,lod=lod)
-    sign(end,"CHIROPRACTIC",3.56,-.2,2.58,.31,color="#314549",depth=.025,lod=lod)
+    panel = Mesh()
+    board(panel,5.32,1.14,lod)
+    end.add(panel,(3.56,-.03,2.95))
     end.tube((3.61,-.04,6.38),(3.61,-.13,6.38),.21,n=12,slot="metal",color=BLACK)
     house.add(end,(31.12,0,0),math.pi/2)
     other = Mesh()
@@ -146,6 +168,10 @@ def build(b, lod, m, pieces):
         house.add(strip,(0,8.57,0))
     for y in (9.11,11.68):
         box(20.16,20.31,y-.08,y+.08,-.61,5.33,"wood",WHITE)
+        # Square plinth and cap centred on the surveyed post.
+        box(20.095,20.375,y-.14,y+.14,-.17,.148,"wood",WHITE)
+        box(20.09,20.38,y-.145,y+.145,.137,.174,"wood",WHITE)
+        box(20.12,20.35,y-.113,y+.113,2.05,2.15,"wood",WHITE)
     strip = Mesh()
     rail(strip,8.63,11.72,deck,lod)
     house.add(strip,(20.23,0,0),math.pi/2)
@@ -153,30 +179,53 @@ def build(b, lod, m, pieces):
     for z in (.018,deck+.018):
         opening(ret,-10.92,z+.1,1.59,1.93,lod,panel=True,shutters=False)
         opening(ret,-9.5,z,1.01,2.17,lod,True,shutters=False)
-    for a,c in [(-11.99,-11.74),(-10.1,-10.03),(-8.93,-8.74)]:
-        ret.box(a,c,-.083,.006,.1,2.17,"wood",BLACK)
+    # Outer shutters flank the pair of sashes and storm door as one group.
+    for a,c in [(-12.17,-11.75),(-8.97,-8.63)]:
+        ret.box(a,c,-.095,.006,.105,2.18,"wood",BLACK)
+        if not lod:
+            for z in np.linspace(.15,2.13,36):
+                ret.box(a+.025,c-.025,-.112,-.093,z,z+.018,"wood","#423934")
+            ret.box(a,c,-.12,-.089,1.09,1.16,"wood",BLACK)
+    if lod:
+        ret.box(-10.955,-10.885,-.141,-.108,.63,2.05,"wood",WHITE)
+        ret.box(-11.69,-10.15,-.141,-.108,1.25,1.31,"wood",WHITE)
+    else:
+        for x in (-11.3175,-10.5225):
+            ret.box(x-.277,x+.277,-.134,-.11,.236,.487,"wood",WHITE)
+        for x in (-9.75,-9.25):
+            ret.box(x-.19,x+.19,-.13,-.11,.21,.88,"wood","#354654")
+            ret.box(x-.146,x+.146,-.14,-.127,.26,.83,"wood",GLASS)
+        ret.box(-10.04,-8.96,-.72,-.14,.007,.023,"metal",BLACK)
     house.add(ret,(21.5,0,0),-math.pi/2)
     tail = Mesh()
     for x in (-27.14,-23.83):
         for z in (.63,3.41):
             opening(tail,x,z,.95,1.42,lod)
     house.add(tail,(0,14.7,0),math.pi)
-    # The stair footprint ends beyond the wing. At 1.5 m off edge 2
-    # the corner ground is -0.17, giving 17 equal rises to the gallery.
-    step = (deck+.17)/17
+    # At y=16.20 grade is -.210 / -.191 / -.174. Ease a 2% crossfall
+    # out over four treads, keeping the landing and run fixed.
+    foot = -.191
+    step = (deck-foot)/17
     run = (16.2-11.84)/16
     for i in range(16):
         y = 16.2-i*run
-        z = -.17+(i+1)*step
-        box(20.34,21.46,y-run,y,z-.088,z,"wood","#755039")
+        z = foot+(i+1)*step
+        tread = Mesh()
+        tread.box(20.34,21.46,y-run,y,z-.088,z,"wood","#755039")
+        if i == 0:
+            tread.box(20.344,21.456,y-.044,y-.002,-.36,z-.087,"wood","#614432")
+        slope = .02*max(0,1-i/4)
+        tread.v = [(a,b,c+(a-20.9)*slope) for a,b,c in tread.v]
+        house.add(tread)
     for x in (20.38,21.42):
         for h in (-.17,.92):
-            house.tube((x,16.16,-.01+h),(x,11.8,deck+h),.052 if h>0 else .105,
+            house.tube((x,16.16,foot+step+h),(x,11.8,deck+h),.052 if h>0 else .105,
                        n=6,slot="metal",color=BLACK)
         for i in range(0,17,4 if lod else 1):
             y = 16.16-i*run
-            z = -.17+(i+1)*step
+            z = foot+(i+1)*step
             box(x-.023,x+.023,y-.022,y+.022,z-.125,z+.94,"metal",BLACK)
+        box(x-.035,x+.035,16.09,16.16,-.64,.94,"metal",BLACK)
     # Open end of the gallery wraps around the southeast wall.
     side = Mesh()
     rail(side,4.16,8.54,deck,lod)
@@ -189,10 +238,9 @@ def build(b, lod, m, pieces):
     house.extrude([(4.05,5.58),(5.74,6.08),(5.74,6.26),(4.05,5.76)],
                   -1.44,.03,"roof_asphalt",SLATE)
     # The sign over the court faces away from the stair, between two posts.
-    box(20.05,20.18,8.96,11.75,2.16,2.69,"wood","#28615a")
-    box(20.02,20.09,9,11.71,2.2,2.65,"paint",WHITE)
-    sign(house,"CHIROPRACTIC",20,10.36,2.3,.232,yaw=-math.pi/2,
-         depth=.024,color="#374b47",lod=lod)
+    panel = Mesh()
+    board(panel,2.79,.61,lod,court=True)
+    house.add(panel,(20.13,10.36,2.45),-math.pi/2)
     if not lod:
         for x in (.51,7.55,23.72,30.64):
             box(x,x+.09,-.21,-.1,-.34,5.18,"metal",WHITE)
@@ -209,8 +257,6 @@ def build(b, lod, m, pieces):
             box(x-.045,x+.045,-.22,-.12,-.34,.48,"metal","#898679")
         for y in (7.91,10.2):
             box(28.7,28.96,y,y+.45,-.48,1.21,"metal","#8c8c82")
-        for x in (20.38,21.42):
-            box(x-.035,x+.035,16.09,16.16,-.64,.94,"metal",BLACK)
     # Pavement toes use the exterior profiles at 0.75 m, not scan elevations.
     def approach(a,c,y,dy,ground,top):
         points = [(a,y,top),(c,y,top),(c,y+dy,ground[1]),(a,y+dy,ground[0])]
