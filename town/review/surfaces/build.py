@@ -16,6 +16,28 @@ IDS = {"house": "toa-64", "shop": "ma-114259_902069"}
 sys.path.insert(0, str(G / "engine"))
 
 
+# Representative fired faces (sRGB), ignoring mortar. No tint on the scans.
+BRICKS = {
+    "trial_red": (165, 98, 68),
+    "trial_brown": (111, 74, 64),
+    "trial_buff": (149, 124, 102),
+}
+SCANS = {**dict(zip(BRICKS, (3.0, 1.07, 1.24))), "trial_roof": 2.24}
+EXTRA = ["runoff", "dust", *SCANS]
+
+
+def assign(d):
+    for i, c in enumerate(d["colors"]):
+        mask = (d["slot"] == 4) & (d["color"] == i)
+        if not mask.any():
+            continue
+        rgb = np.array(list(bytes.fromhex(c[1:])))
+        closest = min(BRICKS, key=lambda k: np.linalg.norm(rgb - BRICKS[k]))
+        d["slot"][mask] = len(mesh.SLOTS) + EXTRA.index(closest)
+        print("saved swatch", c, closest)
+    d["slot"][d["slot"] == 10] = len(mesh.SLOTS) + EXTRA.index("trial_roof")
+
+
 def shells():
     import compile as compiler
     import pavement
@@ -45,19 +67,21 @@ def pack_sample(out):
     (D / "tex").mkdir(exist_ok=True)
     pack.MODELS = set()
     pack.without_record = lambda known: []
-    pack.SLOTS.extend(["runoff", "dust"])
+    pack.SLOTS = [*mesh.SLOTS, "runoff", "dust"]
+    scales.update(SCANS)
     pack.DETAIL += ("runoff", "dust")
     # Slot names carry stable finish age through the existing per-cell batching.
     for key in IDS.values():
         path = D / "after" / f"{key}.npz"
         meta, lods = mesh.load(path)
         slots = lods[0]["slot"]
-        for s in (0, 1, 4, 10):
-            if not np.any(slots == s):
+        source = slots.copy()
+        for s in (0, 1, *range(20, 24)):
+            if not np.any(source == s):
                 continue
-            kind = mesh.SLOTS[s]
+            kind = (mesh.SLOTS + EXTRA)[s]
             name = kind + "@" + str(zlib.crc32(key.encode()) % 997)
-            slots[slots == s] = len(pack.SLOTS)
+            slots[source == s] = len(pack.SLOTS)
             pack.SLOTS.append(name)
             if kind in scales:
                 scales[name] = scales[kind]
@@ -86,8 +110,12 @@ def bevel(d, limit, kit):
 
     # Weld only matching trim, never wall faces or glass. Leave open backs open.
     pos = d["pos"]
-    mask = np.isin(d["slot"], [0] if kit else [0, 14, 5])
+    mask = np.isin(d["slot"], [0] if kit else [0, 14])
     mask &= np.repeat(pos[:, 2].reshape(-1, 3).max(1) <= limit, 3)
+    if kit:
+        # Keep the original door fields, panel reveals, sash and sloping sill profile.
+        mask &= d["colors"][d["color"]] == "trim"
+        mask &= np.repeat(pos[:, 2].reshape(-1, 3).max(1) > 0, 3)
     if not kit:
         mask &= np.repeat(pos[:, 2].reshape(-1, 3).min(1) >= -0.3, 3)
     parts = [{k: v[~mask] for k, v in d.items() if k != "colors"}]
@@ -149,7 +177,7 @@ def bevel(d, limit, kit):
 
 def marks(d, m):
     # UV v controls opacity on a shared linear ramp. Taper runs to the bottom.
-    def strip(start, along, down, slot=18, taper=1):
+    def strip(start, along, down, slot=18, taper=1, strength=0.34):
         a = np.array(start)
         b = a + along
         c = (a + b) / 2 + down
@@ -160,7 +188,9 @@ def marks(d, m):
         for k, v in {
             "pos": p[idx],
             "nrm": [n] * 6,
-            "uv": np.array([[0, 1], [1, 1], [1, 0], [0, 0]])[idx],
+            "uv": np.array([[0, strength], [1, strength], [1, 0], [0, 0]])[idx]
+            if slot == 18
+            else np.array([[0, 1], [1, 1], [1, 0], [0, 0]])[idx],
             "slot": [slot] * 6,
             "color": [0] * 6,
         }.items():
@@ -190,8 +220,47 @@ def marks(d, m):
         if a[2] < 0.5 and c[2] > 0.1:
             base = a + n * 0.009 - up * a[2]
             # Lower edge strongest, reverse both axes to preserve winding.
-            strip(base + (b - a), a - b, up * min(0.48, c[2]))
-        if c[2] > 2.8 and abs(c[2] - d["pos"][i + 5, 2]) < 0.01:
+            if m["style"] == "retail":
+                # Piecewise varying splash height with a continuous faded edge.
+                length = np.linalg.norm(b - a)
+                count = int(np.ceil(length / 0.19))
+                rng = np.random.default_rng(i)
+                heights = (
+                    0.5
+                    + 0.05 * np.sin(np.arange(count + 1) * 0.43)
+                    + rng.uniform(-0.045, 0.045, count + 1)
+                )
+                for k in range(count):
+                    start = base + (b - a) * (1 - k / count) + up * 0.15
+                    strip(
+                        start,
+                        (a - b) / count,
+                        up * (heights[k] - 0.15),
+                        strength=rng.uniform(0.75, 1.0),
+                    )
+                    d["pos"][-6:][[2, 4], 2] = heights[k + 1]
+                    # A few isolated splash flecks above the continuous damp.
+                    for _ in range(2):
+                        at = (
+                            start
+                            + (a - b) / count * rng.random()
+                            + n * 0.007
+                            + up * rng.uniform(0.11, 0.40)
+                        )
+                        strip(
+                            at,
+                            (a - b) / length * rng.uniform(0.009, 0.027),
+                            up * rng.uniform(0.012, 0.038),
+                            taper=0.22,
+                            strength=0.56,
+                        )
+            else:
+                strip(base + (b - a), a - b, up * min(0.48, c[2]))
+        if (
+            abs(n[:2] @ m["front_n"]) < 0.95
+            and c[2] > 2.8
+            and abs(c[2] - d["pos"][i + 5, 2]) < 0.01
+        ):
             strip(a + n * 0.009 + up * (c[2] - a[2]), b - a, -up * 0.24)
     for name, x, y, z, yaw, sx, sz in m["pieces"]:
         r = np.array([math.cos(yaw), math.sin(yaw), 0])
@@ -200,13 +269,13 @@ def marks(d, m):
         if name.startswith("win_"):
             for side in (-1, 1):
                 strip(
-                    p + r * (side * 0.44 - 0.045) + n * 0.014 - up * 0.04,
-                    r * 0.09,
-                    -up * 0.42,
+                    p + r * (side * 0.44 - 0.057) + n * 0.014 - up * 0.04,
+                    r * 0.114,
+                    -up * 0.53,
                     18,
                     0.15,
                 )
-            strip(p - r * 0.5 + n * 0.045 - up * 0.013, r, -up * 0.021, 19)
+
         if name.startswith("downspout"):
             strip(p + n * 0.014 - r * 0.1 + up * 0.78, r * 0.2, -up * 0.74, 18, 0.35)
         if name == "door_panel":
@@ -233,13 +302,13 @@ def marks(d, m):
 
 
 def bands(d, seed):
-    """Change tile phase at real horizontal joints, by whole bricks or tabs."""
+    """Change tile phase at real horizontal joints, by whole shingle tabs."""
     rng = np.random.default_rng(seed)
     keep = np.ones(len(d["pos"]), bool)
     extra = []
     for i in range(0, len(keep) - 5, 3):
         s = d["slot"][i]
-        if not keep[i] or s not in (1, 4, 10):
+        if not keep[i] or s != 10:
             continue
         j = slice(i, i + 6)
         uv = d["uv"][j]
@@ -253,11 +322,7 @@ def bands(d, seed):
             and len(np.unique(d["pos"][j], axis=0)) == 4
         ):
             continue
-        step, origin, width, num = {
-            1: (0.7, 0.043, 0.11, 22),
-            4: (0.6, 0.031, 0.225, 12),
-            10: (0.56, 0.0518, 0.32, 7),
-        }[s]
+        step, origin, width, num = 0.56, 0.0518, 0.32, 7
         cuts = np.arange(-32, 33) * step - origin
         edges = [a[1], *cuts[(cuts > a[1] + 0.02) & (cuts < c[1] - 0.02)], c[1]]
         keep[j] = False
@@ -283,7 +348,8 @@ def prepare():
         marks(L[0], m)
         seed = zlib.crc32(key.encode())
         bands(L[0], seed)
-        for s, period in [(1, 3), (4, 2.7), (10, 2.24)]:
+        assign(L[0])
+        for s, period in [(1, 3), *enumerate(SCANS.values(), 20)]:
             L[0]["uv"][L[0]["slot"] == s, 0] += period * (seed % 997) / 997
         total.append(len(L[0]["pos"]) // 3)
         for piece in m["pieces"]:

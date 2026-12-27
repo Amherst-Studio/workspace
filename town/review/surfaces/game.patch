@@ -1,5 +1,5 @@
 diff --git a/Assets/Amherst/Fabric.cs b/Assets/Amherst/Fabric.cs
-index fa366ed..4d13915 100644
+index fa366ed..17462a9 100644
 --- a/Assets/Amherst/Fabric.cs
 +++ b/Assets/Amherst/Fabric.cs
 @@ -85,8 +85,13 @@ namespace Amherst {
@@ -27,7 +27,7 @@ index fa366ed..4d13915 100644
          void FabricMaterials(){
              var pixels=new Color32[256*128];
              for(int i=0;i<fabric.palette.Length&&i<pixels.Length;i++)pixels[i]=fabric.palette[i];
-@@ -112,9 +119,22 @@ namespace Amherst {
+@@ -112,12 +119,26 @@ namespace Amherst {
              fabricDark.SetColor("_BaseColor",new Color(.55f,.56f,.6f));
              fabricDark.SetFloat("_Metallic",.32f);
              int n=fabric.slots.Length;
@@ -50,8 +50,13 @@ index fa366ed..4d13915 100644
 +                }
                  bool glow=slot=="lit_glass",glass=glow||slot=="glass";
                  if(fabric.periods[i]>0&&!glass){
-                     fabricShade[i]=Resources.Load<Texture2D>("Fabric/"+slot+"_base");
-@@ -126,7 +146,7 @@ namespace Amherst {
+-                    fabricShade[i]=Resources.Load<Texture2D>("Fabric/"+slot+"_base");
++                    string gain=parts.Length==2&&slot=="clapboard"?"trial_lap":slot;
++                    fabricShade[i]=Resources.Load<Texture2D>("Fabric/"+gain+"_base");
+                     fabricRelief[i]=Resources.Load<Texture2D>("Fabric/"+slot+"_normal");
+                 }
+                 if(!fabricShade[i]||!fabricRelief[i])fabric.periods[i]=0;
+@@ -126,7 +147,7 @@ namespace Amherst {
                  m.SetTexture("_BaseMap",glass?fabricPanes:fabricPalette);
                  if(glass)m.SetTexture("_EmissionMap",fabricMask);
                  m.SetColor("_BaseColor",glass?new Color(.55f,.56f,.6f):Color.white);
@@ -60,7 +65,7 @@ index fa366ed..4d13915 100644
                  m.SetFloat("_Metallic",glass?.32f:FabricMetal(slot));
                  fabricMats[i]=m;
                  if(glow)fabricGlow=m;
-@@ -137,11 +157,12 @@ namespace Amherst {
+@@ -137,11 +158,14 @@ namespace Amherst {
          }
          // The material of one sub-mesh; paint -1: the colours are in the palette.
          Material FabricMaterial(int slot,int paint){
@@ -72,11 +77,13 @@ index fa366ed..4d13915 100644
 -            m=WallMaterial(fabricShade[slot],fabricRelief[slot],.9f,fabric.palette[Mathf.Min(paint,fabric.palette.Length-1)],FabricSmooth(kind),FabricMetal(kind));
 +            m=WallMaterial(fabricShade[slot],fabricRelief[slot],.9f,fabric.palette[Mathf.Min(paint,fabric.palette.Length-1)],
 +                fabricFinish[slot]?fabricAge[slot]:FabricSmooth(kind),FabricMetal(kind),fabricFinish[slot]);
++            // Scanned RGB already contains mortar and clay. Only gray gains use WallGain and paint.
++            if(kind.StartsWith("trial_",StringComparison.Ordinal))m.SetColor("_BaseColor",Color.white);
              m.name="Fabric "+kind+" "+paint;
              return fabricPaints[key]=m;
          }
 diff --git a/Assets/Amherst/FabricWear.cs b/Assets/Amherst/FabricWear.cs
-index e7b1980..0bc591f 100644
+index e7b1980..4467616 100644
 --- a/Assets/Amherst/FabricWear.cs
 +++ b/Assets/Amherst/FabricWear.cs
 @@ -35,7 +35,26 @@ namespace Amherst {
@@ -97,7 +104,7 @@ index e7b1980..0bc591f 100644
 +            m.SetTexture("_BaseMap",fabricWearRamp);
 +            m.SetTextureScale("_BaseMap",new Vector2(1,.5f));
 +            m.SetTextureOffset("_BaseMap",new Vector2(0,.25f));
-+            m.SetColor("_BaseColor",(dust?new Color(.52f,.42f,.29f,.15f):new Color(.09f,.075f,.055f,.11f)).gamma);
++            m.SetColor("_BaseColor",(dust?new Color(.52f,.42f,.29f,.15f):new Color(.018f,.012f,.007f,.68f)).gamma);
 +            m.SetShaderPassEnabled("ShadowCaster",false);
 +            return m;
 +        }
@@ -124,132 +131,6 @@ index e7b1980..0bc591f 100644
                  Vector3 lo=Vector3.positiveInfinity,hi=Vector3.negativeInfinity;
                  foreach(var p in kit.lods[0].position){lo=Vector3.Min(lo,p);hi=Vector3.Max(hi,p);}
                  foreach(var pose in group.poses){
-diff --git a/Assets/Resources/Fabric/brick_mask.png.meta b/Assets/Resources/Fabric/brick_mask.png.meta
-new file mode 100644
-index 0000000..4dfe959
---- /dev/null
-+++ b/Assets/Resources/Fabric/brick_mask.png.meta
-@@ -0,0 +1,120 @@
-+fileFormatVersion: 2
-+guid: cf55f8759f3a4bc68fa4600ad70715d6
-+TextureImporter:
-+  internalIDToNameTable: []
-+  externalObjects: {}
-+  serializedVersion: 13
-+  mipmaps:
-+    mipMapMode: 0
-+    enableMipMap: 1
-+    sRGBTexture: 0
-+    linearTexture: 0
-+    fadeOut: 0
-+    borderMipMap: 0
-+    mipMapsPreserveCoverage: 0
-+    alphaTestReferenceValue: 0.5
-+    mipMapFadeDistanceStart: 1
-+    mipMapFadeDistanceEnd: 3
-+  bumpmap:
-+    convertToNormalMap: 0
-+    externalNormalMap: 0
-+    heightScale: 0.25
-+    normalMapFilter: 0
-+    flipGreenChannel: 0
-+  isReadable: 0
-+  streamingMipmaps: 0
-+  streamingMipmapsPriority: 0
-+  vTOnly: 0
-+  ignoreMipmapLimit: 0
-+  grayScaleToAlpha: 0
-+  generateCubemap: 6
-+  cubemapConvolution: 0
-+  seamlessCubemap: 0
-+  textureFormat: 1
-+  maxTextureSize: 2048
-+  textureSettings:
-+    serializedVersion: 2
-+    filterMode: 2
-+    aniso: 8
-+    mipBias: 0
-+    wrapU: 0
-+    wrapV: 0
-+    wrapW: 0
-+  nPOTScale: 1
-+  lightmap: 0
-+  compressionQuality: 50
-+  spriteMode: 0
-+  spriteExtrude: 1
-+  spriteMeshType: 1
-+  alignment: 0
-+  spritePivot: {x: 0.5, y: 0.5}
-+  spritePixelsToUnits: 100
-+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
-+  spriteGenerateFallbackPhysicsShape: 1
-+  alphaUsage: 1
-+  alphaIsTransparency: 0
-+  spriteTessellationMethod: 0
-+  spriteTessellationDetail: -1
-+  spriteGeometrySubdivision: -1
-+  textureType: 0
-+  textureShape: 1
-+  singleChannelComponent: 0
-+  flipbookRows: 1
-+  flipbookColumns: 1
-+  maxTextureSizeSet: 0
-+  compressionQualitySet: 0
-+  textureFormatSet: 0
-+  ignorePngGamma: 0
-+  applyGammaDecoding: 0
-+  swizzle: 50462976
-+  cookieLightType: 0
-+  platformSettings:
-+  - serializedVersion: 4
-+    buildTarget: DefaultTexturePlatform
-+    maxTextureSize: 1024
-+    resizeAlgorithm: 0
-+    textureFormat: -1
-+    textureCompression: 2
-+    compressionQuality: 50
-+    crunchedCompression: 0
-+    allowsAlphaSplitting: 0
-+    overridden: 0
-+    ignorePlatformSupport: 0
-+    androidETC2FallbackOverride: 0
-+    forceMaximumCompressionQuality_BC6H_BC7: 0
-+  - serializedVersion: 4
-+    buildTarget: Standalone
-+    maxTextureSize: 2048
-+    resizeAlgorithm: 0
-+    textureFormat: -1
-+    textureCompression: 1
-+    compressionQuality: 50
-+    crunchedCompression: 0
-+    allowsAlphaSplitting: 0
-+    overridden: 0
-+    ignorePlatformSupport: 0
-+    androidETC2FallbackOverride: 0
-+    forceMaximumCompressionQuality_BC6H_BC7: 0
-+  spriteSheet:
-+    serializedVersion: 2
-+    sprites: []
-+    outline: []
-+    customData:
-+    physicsShape: []
-+    bones: []
-+    spriteID:
-+    internalID: 0
-+    vertices: []
-+    indices:
-+    edges: []
-+    weights: []
-+    secondaryTextures: []
-+    spriteCustomMetadata:
-+      entries: []
-+    nameFileIdTable: {}
-+  mipmapLimitGroupName:
-+  pSDRemoveMatte: 0
-+  userData:
-+  assetBundleName:
-+  assetBundleVariant:
-+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
 diff --git a/Assets/Resources/Fabric/clapboard_mask.png.meta b/Assets/Resources/Fabric/clapboard_mask.png.meta
 new file mode 100644
 index 0000000..331e203
@@ -376,14 +257,1526 @@ index 0000000..331e203
 +  assetBundleName:
 +  assetBundleVariant:
 +  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
-diff --git a/Assets/Resources/Fabric/roof_asphalt_mask.png.meta b/Assets/Resources/Fabric/roof_asphalt_mask.png.meta
+diff --git a/Assets/Resources/Fabric/trial_brown_base.png.meta b/Assets/Resources/Fabric/trial_brown_base.png.meta
+new file mode 100644
+index 0000000..7b52aac
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_brown_base.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 29408643e65c4ee48d39e5bfb8e47245
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_brown_mask.png.meta b/Assets/Resources/Fabric/trial_brown_mask.png.meta
+new file mode 100644
+index 0000000..865deb8
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_brown_mask.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: f2d9ad5dbe3042d1aa54b189473a88d7
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_brown_normal.png.meta b/Assets/Resources/Fabric/trial_brown_normal.png.meta
+new file mode 100644
+index 0000000..de24751
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_brown_normal.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 399ea85bf9a648fc8b59a3f02ea600e2
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_buff_base.png.meta b/Assets/Resources/Fabric/trial_buff_base.png.meta
+new file mode 100644
+index 0000000..30dd7b6
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_buff_base.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: d0856be12fb046689f38d92ca664a181
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_buff_mask.png.meta b/Assets/Resources/Fabric/trial_buff_mask.png.meta
+new file mode 100644
+index 0000000..d86e4bc
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_buff_mask.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: e3ad4d0c0a0d42f19b7634a5f76cfa69
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_buff_normal.png.meta b/Assets/Resources/Fabric/trial_buff_normal.png.meta
+new file mode 100644
+index 0000000..570ed5a
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_buff_normal.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 9e92cc435bd04af5b330c969d69d7af6
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_lap_base.png.meta b/Assets/Resources/Fabric/trial_lap_base.png.meta
+new file mode 100644
+index 0000000..1f4f7e4
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_lap_base.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: aa34bf2a9bf2483eb1d2fd59600bc616
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_red_base.png.meta b/Assets/Resources/Fabric/trial_red_base.png.meta
+new file mode 100644
+index 0000000..47aff00
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_red_base.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 3552a251b7d54d3590f2f4637e5ed46f
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_red_mask.png.meta b/Assets/Resources/Fabric/trial_red_mask.png.meta
+new file mode 100644
+index 0000000..4dfe959
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_red_mask.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: cf55f8759f3a4bc68fa4600ad70715d6
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_red_normal.png.meta b/Assets/Resources/Fabric/trial_red_normal.png.meta
+new file mode 100644
+index 0000000..3b1d977
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_red_normal.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 8173868546e642b595aa6dca344a4797
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_roof_base.png.meta b/Assets/Resources/Fabric/trial_roof_base.png.meta
+new file mode 100644
+index 0000000..76826d9
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_roof_base.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 9680ec3698d94e7c9745b8198678557d
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_roof_mask.png.meta b/Assets/Resources/Fabric/trial_roof_mask.png.meta
 new file mode 100644
 index 0000000..d7b0e0a
 --- /dev/null
-+++ b/Assets/Resources/Fabric/roof_asphalt_mask.png.meta
++++ b/Assets/Resources/Fabric/trial_roof_mask.png.meta
 @@ -0,0 +1,120 @@
 +fileFormatVersion: 2
 +guid: 8b42f042c639415fb2ff7a797c92693d
++TextureImporter:
++  internalIDToNameTable: []
++  externalObjects: {}
++  serializedVersion: 13
++  mipmaps:
++    mipMapMode: 0
++    enableMipMap: 1
++    sRGBTexture: 0
++    linearTexture: 0
++    fadeOut: 0
++    borderMipMap: 0
++    mipMapsPreserveCoverage: 0
++    alphaTestReferenceValue: 0.5
++    mipMapFadeDistanceStart: 1
++    mipMapFadeDistanceEnd: 3
++  bumpmap:
++    convertToNormalMap: 0
++    externalNormalMap: 0
++    heightScale: 0.25
++    normalMapFilter: 0
++    flipGreenChannel: 0
++  isReadable: 0
++  streamingMipmaps: 0
++  streamingMipmapsPriority: 0
++  vTOnly: 0
++  ignoreMipmapLimit: 0
++  grayScaleToAlpha: 0
++  generateCubemap: 6
++  cubemapConvolution: 0
++  seamlessCubemap: 0
++  textureFormat: 1
++  maxTextureSize: 2048
++  textureSettings:
++    serializedVersion: 2
++    filterMode: 2
++    aniso: 8
++    mipBias: 0
++    wrapU: 0
++    wrapV: 0
++    wrapW: 0
++  nPOTScale: 1
++  lightmap: 0
++  compressionQuality: 50
++  spriteMode: 0
++  spriteExtrude: 1
++  spriteMeshType: 1
++  alignment: 0
++  spritePivot: {x: 0.5, y: 0.5}
++  spritePixelsToUnits: 100
++  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
++  spriteGenerateFallbackPhysicsShape: 1
++  alphaUsage: 1
++  alphaIsTransparency: 0
++  spriteTessellationMethod: 0
++  spriteTessellationDetail: -1
++  spriteGeometrySubdivision: -1
++  textureType: 0
++  textureShape: 1
++  singleChannelComponent: 0
++  flipbookRows: 1
++  flipbookColumns: 1
++  maxTextureSizeSet: 0
++  compressionQualitySet: 0
++  textureFormatSet: 0
++  ignorePngGamma: 0
++  applyGammaDecoding: 0
++  swizzle: 50462976
++  cookieLightType: 0
++  platformSettings:
++  - serializedVersion: 4
++    buildTarget: DefaultTexturePlatform
++    maxTextureSize: 1024
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 2
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  - serializedVersion: 4
++    buildTarget: Standalone
++    maxTextureSize: 2048
++    resizeAlgorithm: 0
++    textureFormat: -1
++    textureCompression: 1
++    compressionQuality: 50
++    crunchedCompression: 0
++    allowsAlphaSplitting: 0
++    overridden: 0
++    ignorePlatformSupport: 0
++    androidETC2FallbackOverride: 0
++    forceMaximumCompressionQuality_BC6H_BC7: 0
++  spriteSheet:
++    serializedVersion: 2
++    sprites: []
++    outline: []
++    customData:
++    physicsShape: []
++    bones: []
++    spriteID:
++    internalID: 0
++    vertices: []
++    indices:
++    edges: []
++    weights: []
++    secondaryTextures: []
++    spriteCustomMetadata:
++      entries: []
++    nameFileIdTable: {}
++  mipmapLimitGroupName:
++  pSDRemoveMatte: 0
++  userData:
++  assetBundleName:
++  assetBundleVariant:
++  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+diff --git a/Assets/Resources/Fabric/trial_roof_normal.png.meta b/Assets/Resources/Fabric/trial_roof_normal.png.meta
+new file mode 100644
+index 0000000..1b066ef
+--- /dev/null
++++ b/Assets/Resources/Fabric/trial_roof_normal.png.meta
+@@ -0,0 +1,120 @@
++fileFormatVersion: 2
++guid: 2d35fa942507419288eadb4dfd973278
 +TextureImporter:
 +  internalIDToNameTable: []
 +  externalObjects: {}

@@ -11,12 +11,13 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from build import IDS, D, G, mesh
+from build import EXTRA, IDS, SCANS, D, G, mesh
 
 T = G.parents[2] / "game/Assets/Resources/Fabric"
 scales = json.loads(Path("tex/scale.json").read_text())
 schemes = json.loads(Path("lib/schemes.json").read_text())
-names = mesh.SLOTS + ["runoff", "dust"]
+names = mesh.SLOTS + EXTRA
+scales.update(SCANS)
 smooth = dict(mesh.SMOOTH, paint=0.36, brick=0.17, roof_asphalt=0.11)
 
 
@@ -39,31 +40,36 @@ def material(s):
 
     if s in ("dust", "runoff"):
         b.inputs["Base Color"].default_value = (
-            (0.52, 0.42, 0.29, 1) if s == "dust" else (0.09, 0.075, 0.055, 1)
+            (0.52, 0.42, 0.29, 1) if s == "dust" else (0.018, 0.012, 0.007, 1)
         )
         v = new("ShaderNodeSeparateXYZ")
         link(new("ShaderNodeTexCoord").outputs["UV"], v.inputs[0])
         scale = new("ShaderNodeMath")
         scale.operation = "MULTIPLY"
-        scale.inputs[1].default_value = 0.15 if s == "dust" else 0.11
+        scale.inputs[1].default_value = 0.15 if s == "dust" else 0.68
         link(v.outputs[1], scale.inputs[0])
         link(scale.outputs[0], b.inputs["Alpha"])
         return m
     src = new("ShaderNodeVertexColor").outputs[0]
-    b.inputs["Roughness"].default_value = 1 - smooth[s]
+    b.inputs["Roughness"].default_value = 1 - smooth.get(s, 0)
     b.inputs["Metallic"].default_value = 0.55 if s == "metal" else 0
     if s in scales and s != "glass":
         mult = new("ShaderNodeMixRGB")
         mult.blend_type = "MULTIPLY"
         mult.inputs[0].default_value = 1
         link(src, mult.inputs[1])
-        link(tex(T / (s + "_base.png"))[0], mult.inputs[2])
+        base = (ROOT if s in SCANS else T) / (s + "_base.png")
+        if after and s == "clapboard":
+            base = ROOT / "trial_lap_base.png"
+        link(tex(base)[0], mult.inputs[2])
         src = mult.outputs[0]
         normal = new("ShaderNodeNormalMap")
         normal.inputs[0].default_value = 0.9
-        link(tex(T / (s + "_normal.png"))[0], normal.inputs[1])
+        link(
+            tex((ROOT if s in SCANS else T) / (s + "_normal.png"))[0], normal.inputs[1]
+        )
         link(normal.outputs[0], b.inputs["Normal"])
-        if after and s in ("brick", "clapboard", "roof_asphalt"):
+        if after and (s in SCANS or s == "clapboard"):
             mask = tex(ROOT / (s + "_mask.png"))
             inv = new("ShaderNodeMath")
             inv.operation = "MULTIPLY_ADD"
@@ -124,7 +130,10 @@ def obj(d, at=(0, 0, 0), yaw=0, sx=1, sz=1):
         me.materials.append(material(s))
         if s in scales and s != "glass":
             uv[d["slot"] == slot] /= scales[s]
-            col[d["slot"] == slot, :3] *= 1.25
+            if s in SCANS:
+                col[d["slot"] == slot, :3] = 1
+            else:
+                col[d["slot"] == slot, :3] *= 1.25
     me.uv_layers.new().data.foreach_set("uv", uv.ravel())
     me.color_attributes.new("paint", "FLOAT_COLOR", "CORNER").data.foreach_set(
         "color", col.ravel()
@@ -144,7 +153,7 @@ def obj(d, at=(0, 0, 0), yaw=0, sx=1, sz=1):
 
 draft = "draft" in sys.argv
 for label, key in IDS.items():
-    for stage in ["after"] if draft else ["before", "after"]:
+    for stage in ["after"] if draft or "after" in sys.argv else ["before", "after"]:
         after = stage == "after"
         age = 0.9 + 0.1 * (zlib.crc32(key.encode()) % 997) / 997
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -189,7 +198,7 @@ for label, key in IDS.items():
         sun.rotation_euler = (
             (-n * 0.46 + r - up * 0.31).to_track_quat("-Z", "Y").to_euler()
         )
-        for dist in [3, 15]:
+        for dist in [3, 15, 1] if after and label == "shop" else [3, 15]:
             house = label == "house"
             target = n * (7.22 if house else 19.48) + r * (
                 (1.38 if house else -10.95) if dist == 3 else (0 if house else -2)
@@ -201,13 +210,16 @@ for label, key in IDS.items():
             if not house and dist == 3:
                 cam.location = target + n * dist - r * 3.66 + up * 2.18
                 target -= r * 1.25 + n * 0.9
+            if dist == 1:
+                target = n * 16.7 - r * 11.61 - up * 1.6
+                cam.location = target + up * 3.1 - r + n * 0.21
             cam.rotation_euler = (
                 (target + up * (1.5 if dist == 3 else 3.1) - cam.location)
                 .to_track_quat("-Z", "Y")
                 .to_euler()
             )
-            cam.data.lens = 32 if dist == 3 else (32 if house else 23)
-            for light in ["sun"] if draft else ["sun", "overcast"]:
+            cam.data.lens = 32 if dist <= 3 else (32 if house else 23)
+            for light in ["sun"] if draft or dist == 1 else ["sun", "overcast"]:
                 bg.inputs[1].default_value = 0.46 if light == "sun" else 0.95
                 sun.data.energy = 3.1 if light == "sun" else 0
                 sc.render.filepath = str(
