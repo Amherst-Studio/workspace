@@ -1,11 +1,25 @@
-"""Light waterfront roof with a southern return and small drive-side step."""
+"""Light waterfront roof with a southern return and small drive-side step.
+Measured: footprint, roof planes, wall positions and chimneys. No facade photo exists, so every window,
+door, step, porch and garage door is designed, not measured. The front is taken to be the east side, toward the drive.
+"""
 import math
+import openings
 from mesh import Mesh
 from shapely.geometry import Polygon, box
 from shapely.affinity import rotate
 
 NAME = 'waterfront_south_valley'
 IDS = ['ma-107891_899527']
+
+# Openings are designed, not measured: (wall, centre from its left end, width, sill, head, kind).
+WALL = '#93a6b0'
+OPENINGS = [
+    (1, 3.5, 1.0, 0.3, 2.38, 'h'), (1, 1.35, 0.9, 1.2, 2.45, 'w'), (1, 5.3, 0.9, 1.2, 2.45, 'w'),
+    (2, 1.5, 0.95, 1.15, 2.35, 'w'), (2, 3.6, 0.95, 1.15, 2.35, 'w'), (4, 1.35, 0.9, 1.25, 2.35, 'w'),
+    (16, 1.5, 1.15, 1.05, 2.5, 'w'), (16, 3.3, 1.15, 1.05, 2.5, 'w'), (16, 5.1, 1.15, 1.05, 2.5, 'w'),
+    (15, 1.7, 1.0, 1.15, 2.4, 'w'), (15, 4.6, 1.0, 1.15, 2.4, 'w'), (13, 1.6, 1.0, 1.15, 2.4, 'w'),
+    (13, 4.1, 1.0, 1.15, 2.4, 'w'), (13, 6.6, 1.0, 1.15, 2.4, 'w'), (7, 1.6, 1.0, 1.2, 2.4, 'w'),
+    (7, 4.4, 1.0, 1.2, 2.4, 'w'), (8, 1.7, 1.0, 1.2, 2.4, 'w'), (12, 2.1, 0.9, 1.2, 2.4, 'w')]
 
 
 def build(b,lod,m,pieces):
@@ -28,7 +42,8 @@ def build(b,lod,m,pieces):
         rest = rest.difference(patch)
         facets.append((patch,lambda x,y,f=cross:f(x)))
     facets.append((rest,lambda x,y: 4.895+.026*x+.337*y))
-    skin(local,lod,plan,facets,'#b9b9b2',('roof_asphalt','#c1c0bc'),'#d2d2c9',-1.46)
+    skin(local,lod,plan,facets,WALL,('roof_asphalt','#c1c0bc'),'#d2d2c9',-1.46)
+    openings.apply(local, {WALL: 'clapboard', '#88857d': 'concrete'}, OPENINGS, lod, door='#2f4a5e')
     m.add(local,yaw=math.radians(yaw))
 
 

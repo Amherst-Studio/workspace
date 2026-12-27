@@ -1,11 +1,31 @@
-"""Two north cross gables above the long low eave. See the site note for evidence."""
+"""Two north cross gables above the long low eave. See the site note for evidence.
+Measured: footprint, roof planes, wall positions and chimneys. No facade photo exists, so every window,
+door, step, porch and garage door is designed, not measured. The front is taken to be the north side, under the two gables.
+"""
 import math
+import openings
 from mesh import Mesh
 from shapely.geometry import Polygon, box
 from shapely.affinity import rotate
 
 NAME = 'river_twin_peaks'
 IDS = ['ma-108472_898811']
+
+# Openings are designed, not measured: (wall, centre from its left end, width, sill, head, kind).
+WALL = '#c6b998'
+OPENINGS = [
+    (14, 7.6, 1.05, 0.3, 2.38, 'p'), (14, 1.6, 1.0, 1.15, 2.55, 's'), (14, 3.9, 1.0, 1.15, 2.55, 's'),
+    (14, 10.6, 1.0, 1.15, 2.55, 's'), (14, 12.7, 1.0, 1.15, 2.55, 's'), (13, 1.92, 2.8, 0.02, 2.3, 'g'),
+    (12, 1.85, 1.0, 4.45, 5.85, 's'), (12, 3.85, 1.0, 4.45, 5.85, 's'), (10, 2.48, 0.9, 6.85, 7.9, 'a'),
+    (8, 2.62, 0.9, 5.05, 6.2, 'w'), (7, 1.6, 1.0, 1.15, 2.5, 'w'),
+    (7, 4.4, 1.0, 1.15, 2.5, 'w'), (7, 8.4, 1.0, 1.15, 2.5, 'w'), (7, 11.4, 1.0, 1.15, 2.5, 'w'),
+    (7, 2.6, 1.0, 4.0, 5.35, 'w'), (7, 5.3, 1.0, 4.0, 5.35, 'w'), (7, 8.2, 1.0, 4.0, 5.35, 'w'),
+    (7, 10.8, 1.0, 4.0, 5.35, 'w'), (7, 4.2, 0.7, 6.9, 7.8, 'a'), (1, 1.5, 1.0, 1.15, 2.5, 'w'),
+    (1, 4.2, 1.0, 1.15, 2.5, 'w'), (1, 1.5, 1.0, 4.0, 5.35, 'w'), (1, 4.2, 1.0, 4.0, 5.35, 'w'),
+    (24, 1.6, 1.0, 1.15, 2.5, 'w'), (24, 4.9, 1.0, 1.15, 2.5, 'w'), (24, 1.6, 1.0, 4.0, 5.35, 'w'),
+    (24, 4.9, 1.0, 4.0, 5.35, 'w'), (2, 1.57, 1.6, 0.9, 2.5, 'w'), (2, 1.57, 1.0, 4.0, 5.35, 'w'),
+    (19, 1.75, 1.0, 1.15, 2.5, 'w'), (19, 1.75, 1.0, 4.0, 5.35, 'w'), (22, 2.6, 1.0, 1.15, 2.5, 'w'),
+    (22, 5.4, 1.0, 1.15, 2.5, 'w'), (22, 4.6, 0.9, 3.6, 4.8, 'w'), (0, 2.6, 0.95, 0.3, 2.38, 'h')]
 
 
 def build(b, lod, m, pieces):
@@ -33,7 +53,8 @@ def build(b, lod, m, pieces):
             facets.append((patch, slope))
             facets = [(p.difference(patch),z) for p,z in facets[:-1]] + facets[-1:]
     facets.append((north,lambda x,y: 10.7-.574*(y-ridge)))
-    skin(local,lod,plan,facets,'#bab6ab',('roof_asphalt','#8a7364'),'#d0c9bc',-.54)
+    skin(local,lod,plan,facets,WALL,('roof_asphalt','#8a7364'),'#d0c9bc',-.54)
+    openings.apply(local, {WALL: 'clapboard', '#88857d': 'concrete'}, OPENINGS, lod, door='#5e2b27', shutter='#33443a')
     m.add(local,yaw=math.radians(yaw))
 
 

@@ -1,11 +1,25 @@
-"""Two shallow gables on different bearings with a lower connecting roof."""
+"""Two shallow gables on different bearings with a lower connecting roof.
+Measured: footprint, roof planes, wall positions and chimneys. No facade photo exists, so every window,
+door, step, porch and garage door is designed, not measured. The front is taken to be the north side and the angled east end, toward the drive.
+"""
 import math
+import openings
 from mesh import Mesh
 from shapely.geometry import Polygon
 from shapely.affinity import rotate
 
 NAME = 'field_edge_link'
 IDS = ['ma-109083_899882']
+
+# Openings are designed, not measured: (wall, centre from its left end, width, sill, head, kind).
+WALL = '#b0a894'
+OPENINGS = [
+    (0, 3.57, 4.8, 0.02, 2.25, 'g'), (6, 5.2, 1.0, 0.3, 2.38, 'h'), (6, 2.0, 1.6, 1.05, 2.3, 's'),
+    (6, 8.0, 0.95, 1.15, 2.3, 's'), (6, 10.8, 0.95, 1.15, 2.3, 's'), (6, 13.0, 0.95, 1.15, 2.3, 's'),
+    (13, 2.0, 1.0, 1.15, 2.35, 'w'), (13, 5.0, 1.0, 1.15, 2.35, 'w'), (13, 8.6, 1.8, 0.4, 2.35, 'w'),
+    (13, 12.6, 1.0, 1.15, 2.35, 'w'), (10, 2.6, 1.0, 1.15, 2.3, 'w'), (10, 6.0, 1.0, 1.15, 2.3, 'w'),
+    (11, 1.8, 1.0, 1.15, 2.35, 'w'), (11, 5.0, 1.0, 1.15, 2.35, 'w'), (5, 2.0, 0.9, 1.2, 2.3, 'w'),
+    (5, 5.0, 0.9, 1.2, 2.3, 'w'), (1, 2.0, 0.9, 0.3, 2.38, 'd')]
 
 
 def build(b,lod,m,pieces):
@@ -28,11 +42,12 @@ def build(b,lod,m,pieces):
     pair(house,(-.030,.332,4.478),(.030,-.332,4.951))
     pair(link,(.001,.334,4.11),(-.12,-.266,3.86))
     pair(end,(.131,.297,3.911),(-.135,-.296,4.655))
-    skin(local,lod,plan,facets,'#bcb6aa',('roof_asphalt','#9b816d'),'#c9c4b7',-.31)
+    skin(local,lod,plan,facets,WALL,('roof_asphalt','#9b816d'),'#c9c4b7',-.31)
     # Rectangular anomaly visible on the brown south slope and in unclassified returns.
     local.box(-2.61,-2.01,-1.06,-.3,3.93,5.44,'brick','#735a4e',skip='d')
     if not lod:
         local.box(-2.66,-1.96,-1.11,-.25,5.43,5.47,'concrete','#85786e')
+    openings.apply(local, {WALL: 'clapboard', '#88857d': 'concrete'}, OPENINGS, lod, door='#75302a', shutter='#3a404b')
     m.add(local,yaw=math.radians(yaw))
 
 

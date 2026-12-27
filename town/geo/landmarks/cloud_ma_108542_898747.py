@@ -1,11 +1,29 @@
-"""Waterfront bungalow with a north cross roof and a deep south apron."""
+"""Waterfront bungalow with a north cross roof and a deep south apron.
+Measured: footprint, roof planes, wall positions and chimneys. No facade photo exists, so every window,
+door, step, porch and garage door is designed, not measured. The front is taken to be the north side, where the drive arrives.
+"""
 import math
+import openings
 from mesh import Mesh
 from shapely.geometry import Polygon, box
 from shapely.affinity import rotate
 
 NAME = 'waterfront_broken_pitch'
 IDS = ['ma-108542_898747']
+
+# Openings are designed, not measured: (wall, centre from its left end, width, sill, head, kind).
+WALL = '#8d5348'
+OPENINGS = [
+    (6, 2.3, 1.0, 0.3, 2.38, 'h'), (6, 4.8, 1.05, 1.15, 2.45, 'w'), (6, 7.5, 1.05, 1.15, 2.45, 'w'),
+    (8, 2.9, 1.0, 1.15, 2.45, 'w'), (8, 5.6, 1.0, 1.15, 2.45, 'w'), (7, 1.45, 0.85, 4.0, 5.2, 'w'),
+    (7, 3.4, 0.85, 4.0, 5.2, 'w'), (14, 1.7, 1.1, 1.15, 2.55, 'w'), (14, 4.4, 1.1, 1.15, 2.55, 'w'),
+    (14, 8.5, 1.1, 1.15, 2.55, 'w'), (14, 6.5, 1.8, 0.45, 2.5, 'w'), (0, 1.8, 1.0, 5.65, 6.95, 'w'),
+    (0, 5.4, 1.0, 5.65, 6.95, 'w'), (0, 8.9, 1.0, 5.65, 6.95, 'w'), (4, 1.7, 1.0, 1.15, 2.5, 'w'),
+    (4, 4.4, 1.0, 1.15, 2.5, 'w'), (4, 7.8, 1.0, 1.15, 2.5, 'w'), (4, 10.6, 1.0, 1.15, 2.5, 'w'),
+    (4, 4.6, 1.0, 4.6, 5.9, 'w'), (4, 7.6, 1.0, 4.6, 5.9, 'w'), (12, 1.7, 0.95, 1.15, 2.4, 'w'),
+    (12, 4.6, 0.95, 1.15, 2.4, 'w'), (12, 8.4, 0.95, 1.15, 2.4, 'w'), (12, 5.0, 0.9, 3.5, 4.6, 'w'),
+    (9, 1.8, 0.95, 1.15, 2.45, 'w'), (9, 5.0, 0.95, 1.15, 2.45, 'w'), (13, 2.0, 0.95, 1.15, 2.45, 'w'),
+    (13, 4.7, 0.95, 1.15, 2.45, 'w'), (13, 3.4, 0.9, 3.3, 4.45, 'w'), (3, 1.4, 0.8, 1.2, 2.4, 'w')]
 
 
 def build(b, lod, m, pieces):
@@ -32,12 +50,13 @@ def build(b, lod, m, pieces):
         wing = wing.difference(panel)
         facets.append((panel,lambda x,y,k=side: 6.5984-k*.47*(x+6.25)))
     facets.append((wing,lambda x,y: 6.8-.504*(y-2.04)))
-    skin(local,lod,plan,facets,'#b5b5b0',('roof_asphalt','#706e6a'),'#bbbcb9',-.82)
+    skin(local,lod,plan,facets,WALL,('roof_asphalt','#706e6a'),'#bbbcb9',-.82)
     # Parallel bands on the aerial. Their function is unresolved.
     for y in (-8.19,-7.29,-6.39):
         local.poly([(u,v,6.48+.187*v+.014*u+.012)
                     for u,v in [(-1.8,y),(5.6,y),(5.6,y+.11),(-1.8,y+.11)]],
                    'paint','#545659')
+    openings.apply(local, {WALL: 'clapboard', '#88857d': 'concrete'}, OPENINGS, lod, door='#2e3d34')
     m.add(local,yaw=math.radians(yaw))
 
 

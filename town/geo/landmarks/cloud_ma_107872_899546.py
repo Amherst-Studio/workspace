@@ -1,11 +1,25 @@
-"""Three distinct roof sections under canopy northwest of the light waterfront roof."""
+"""Three distinct roof sections under canopy northwest of the light waterfront roof.
+Measured: footprint, roof planes, wall positions and chimneys. No facade photo exists, so every window,
+door, step, porch and garage door is designed, not measured. The front is taken to be the east side, toward the drive.
+"""
 import math
+import openings
 from mesh import Mesh
 from shapely.geometry import Polygon, box
 from shapely.affinity import rotate
 
 NAME = 'canopy_three_ridges'
 IDS = ['ma-107872_899546']
+
+# Openings are designed, not measured: (wall, centre from its left end, width, sill, head, kind).
+WALL = '#868c7c'
+OPENINGS = [
+    (2, 6.6, 1.0, 0.3, 2.38, 'h'), (2, 1.6, 1.05, 1.2, 2.45, 'w'), (2, 4.0, 1.05, 1.2, 2.45, 'w'),
+    (2, 9.5, 1.6, 1.2, 2.45, 'w'), (3, 1.7, 0.95, 1.2, 2.45, 'w'), (3, 4.6, 0.95, 1.2, 2.45, 'w'),
+    (7, 2.1, 1.0, 1.15, 2.3, 'w'), (7, 5.2, 1.0, 1.15, 2.3, 'w'), (7, 8.4, 1.0, 1.15, 2.3, 'w'),
+    (7, 11.9, 0.8, 1.3, 2.3, 'w'), (9, 1.6, 0.9, 1.15, 2.35, 'w'), (9, 4.3, 1.0, 1.15, 2.45, 'w'),
+    (9, 6.6, 1.0, 1.15, 2.45, 'w'), (5, 2.9, 1.1, 1.2, 2.45, 'w'), (6, 2.0, 0.9, 0.3, 2.38, 'h'),
+    (4, 2.0, 1.2, 1.2, 2.45, 'w'), (8, 0.58, 0.6, 1.4, 2.4, 'w')]
 
 
 def build(b,lod,m,pieces):
@@ -22,7 +36,8 @@ def build(b,lod,m,pieces):
                (box(-1.54,-1.92,9,5.03),lambda x,y: 4.98-.292*(x+1.54)+.022*y),
                (box(-9,5.03,-1.84,12),lambda x,y: 5.51+.399*(x+1.84)),
                (box(-1.84,5.03,9,12),lambda x,y: 5.51-.326*(x+1.84))]
-    skin(local,lod,plan,facets,'#a5a49e',('roof_asphalt','#696a66'),'#b5b3ae',-1.07)
+    skin(local,lod,plan,facets,WALL,('roof_asphalt','#696a66'),'#b5b3ae',-1.07)
+    openings.apply(local, {WALL: 'wall_shingle', '#88857d': 'concrete'}, OPENINGS, lod, door='#8c3b2e')
     m.add(local,yaw=math.radians(yaw))
 
 
