@@ -70,14 +70,14 @@ def build(b,lod,m,pieces):
                 z=r-.8+i*.075
                 block(x-.17,x+.17,front-.092,front-.07,z,z+.04,pane,'metal')
 
-    for x,steps,toe in [(-2.46,12,-.539),(8.48,8,.095)]:
+    for x,steps,toe in [(-2.46,12,-.539),(8.48,8,.125)]:
         # Upper gable runs through to the lower north eave.
         block(x-2.09,x+2.09,-5.25,-2.89,-.86,1.37,cement,'concrete')
         block(x-2.09,x+2.09,-5.25,-2.89,1.37,7.71)
         block(x-2.09,x+2.09,-2.87,4.66,6.40,7.71)
         cross(x,-5.25,4.66,2.09,7.71,9.22)
         for j in (-1,0,1):
-            glazing(x+j*1.03,-5.25,5.83,.85,1.83 if not j else 1.35)
+            glazing(x+j*1.03,-5.25,6.42,.85,1.66 if not j else 1.11)
             glazing(x+j*.99,4.66,4.47,.83,1.36,pi)
             glazing(x+j*.99,4.66,1.39,.83,1.53,pi)
         # Open porch with half wall and offset opening.
@@ -85,10 +85,10 @@ def build(b,lod,m,pieces):
         block(x-2.08,x+2.08,-6.66,-6.5,1.37,3.09)
         block(x+.58,x+2.08,-6.66,-6.5,3.09,4.36)
         block(x+1.92,x+2.08,-6.5,-5.25,1.37,4.35)
-        block(x-2.08,x+2.08,-6.68,-5.23,4.36,4.56,chalk,'paint')
+        block(x-2.14,x+2.14,-6.69,-5.23,4.36,4.56,chalk,'paint')
         cross(x,-6.66,-5.25,2.08,4.58,6.09)
         for a in (-2.01,.56,2.01):
-            block(x+a-.083,x+a+.083,-6.75,-6.48,3.06 if a==.56 else 1.4,4.35,chalk,'paint')
+            block(x+a-.083,x+a+.083,-6.75,-6.48,3.06 if a==.56 else 1.4,4.39,chalk,'paint')
         block(x-2.1,x+.62,-6.79,-6.45,3.045,3.14,chalk,'paint')
         if not lod:
             for s in (-1,1):
@@ -125,10 +125,15 @@ def build(b,lod,m,pieces):
             for i in range(4):
                 a=start-1.6*i
                 block(a-.05,a+.05,-5.06,-4.95,1.33,2.45,chalk,'paint')
-            for i in range(23):
-                a=start-4.0+i*.14
+            for i in range(39):
                 for d in (-1,1):
-                    h.tube((a,-5,1.45),(a+d*.78,-5,2.31),.021,n=4,slot='paint',color=chalk)
+                    a=-.76+i*.145
+                    lo=max(0,-a/.78)
+                    hi=min(1,(4.8-a)/.78)
+                    if hi<=lo: continue
+                    def node(t):
+                        return (start-4.8+a+.78*t,-5.015,1.42+.91*(t if d==1 else 1-t))
+                    h.tube(node(lo),node(hi),.021,n=4,slot="paint",color=chalk)
         block(x+.71,x+1.56,.12,.87,8.65,10.72,'#d2cdc1','stucco')
         block(x+.65,x+1.62,.06,.93,10.72,10.86,pane,'metal')
     m.add(h,yaw=.059)
