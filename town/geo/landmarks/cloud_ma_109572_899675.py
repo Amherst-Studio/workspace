@@ -214,7 +214,7 @@ def build(b, lod, m, pieces):
         box(-5.69, -5.65, y - 0.35, y + 0.35, 7.91, 7.98, "wood", TRIM)
     box(-5.52, -3.92, -6.92, -1.84, 6.33, 6.69, "wood", BOARD)
     box(-5.48, -3.91, -1.98, 1.63, 6.41, 6.58, "wood", BOARD)
-    box(-4.49, 4.58, 5.61, 5.75, 6.16, 8.51, "clapboard", BOARD)
+    box(-4.49, 4.56, 5.61, 5.75, 6.16, 8.51, "clapboard", BOARD)
     box(-4.46, 0.81, 5.72, 7.25, 6.49, 6.81, "wood", TRIM)
     # Porch fascia and corner piers.
     for x in (-1.87, -0.58, 0.68, 1.98, 3.26, 4.55):
