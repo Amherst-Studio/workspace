@@ -33,4 +33,73 @@ for n, out in (('door_fl', 0), ('door_fr', 0), ('door_rl', 0), ('door_rr', 0), (
     p = parts[n]; q = A(np.isin(pn, list(with_children(n)))); o = (q - p['pivot']) @ R(p['axis'], p['openAngle']).T + p['pivot']; grow = abs(o[:, 0]).max() - abs(q[:, 0]).max() if out == 0 else o[:, 2].max() - q[:, 2].max() if n == 'hood' else max(q[:, 1].min() - o[:, 1].min(), o[:, 2].max() - q[:, 2].max()); near = np.linalg.norm((q - p['pivot'])[:, :2] if out == 0 else (q - p['pivot'])[:, 1:], axis=1).min(); say(grow > .3, f'{n} opens outward by {grow:.2f} m; hinge {near * 1000:.0f} mm from its nearest point')
 sw = A(pn == 'steering'); c = parts['steering']; d = sw - c['pivot']; ax = np.array(c['axis']); r = np.linalg.norm(d - np.outer(d @ ax, ax), axis=1); far = r > r.max() * .97; say(np.linalg.norm(d[far].mean(0) - (d[far].mean(0) @ ax) * ax) < .008, f'steering wheel turns about its middle, radius {r.max():.3f}')
 print('-- metadata'); say(len(J['collisionBoxes']) <= 6, f'{len(J["collisionBoxes"])} collision boxes'); lo, hi = np.min([x['min'] for x in J['collisionBoxes']], 0), np.max([x['max'] for x in J['collisionBoxes']], 0); say((lo >= b.min(0) - .01).all() and (hi <= q0 + .02).all() if (q0 := A(~mir).max(0)) is not None else False, 'collision boxes lie within the car'); say(all(x['part'] in parts for x in J['lamps'] + J['handholds']), f'{len(J["lamps"])} lamp points and {len(J["handholds"])} handholds belong to existing parts'); say({x['kind'] for x in J['lamps']} >= {'low', 'turn', 'tail', 'brake', 'reverse'}, 'lamp kinds: ' + ', '.join(sorted({x['kind'] for x in J['lamps']}))); say(all(lo[k] < s['point'][k] < hi[k] for s in J['seats'] for k in range(3)), f'{len(J["seats"])} seats inside the car')
+seats = J['seats']
+names = 'driver front_right rear_left rear_middle rear_right third_left third_right'.split()
+say(J['seatCount'] == len(seats) == 7 and J['passengers'] == 6 and
+    [s['name'] for s in seats] == names and len({tuple(s['point']) for s in seats}) == 7,
+    'seven distinct places including driver')
+say(J['playerCamera']['seat'] == 'rear_middle' and all(s['door'] in parts for s in seats),
+    'camera and access doors')
+cargo = A(pn == 'cargo_box')
+say(cargo[:,1].min() > -2.255 and cargo[:,1].max() < -2.02 and
+    abs(cargo[:,2].min() - .705) < .001, 'bin on deck behind row three')
+
+def hit(mesh, origin, direction, reach):
+    # Backface-culled ray against a local patch of upholstery or carpet.
+    a,b,c = mesh.transpose(1,0,2)
+    e,f = b-a,c-a
+    p = np.cross(direction,f)
+    det = (p*e).sum(1)
+    t = origin-a
+    q = np.cross(t,e)
+    u,v,r = (p*t).sum(1), q @ direction, (q*f).sum(1)
+    return np.any((det>0) & (u>=0) & (v>=0) & (u+v<=det) & (r>=0) & (r<=reach*det))
+
+for i, (_,_,_,mesh,slots) in enumerate(level[:2]):
+    owners = np.array([sub['part'] for sub in J['lods'][i]['submeshes']])[level[i][2]]
+    hide = mesh[(slots == 'leather') & (owners == 'interior')]
+    _, ids = np.unique(np.round(hide.reshape(-1,3)/2e-5), axis=0, return_inverse=True)
+    ids = ids.reshape(-1,3)
+    edges = np.stack([ids,np.roll(ids,1,1)],2).reshape(-1,2)
+    _, counts = np.unique(np.sort(edges), axis=0, return_counts=True)
+    say(np.all(counts == 2), f'LOD {i} closed seat upholstery')
+    for seat in seats:
+        x,y,z = seat['point']
+        back,head = (-.30,1.26) if y > -.5 else (-1.24,1.14) if y > -1.5 else (-1.92,1.19)
+        say(hit(hide,[x,y+.055,z+.13],[0,0,-1],.23) and
+            all(hit(hide,[x,back+s*.30,h],[0,-s,0],.5)
+                for s in (-1,1) for h in (.92,head)), f"LOD {i} cushion, back and restraint {seat['name']}")
+    for seat in seats[5:]:
+        say(all(hit(mesh[slots=='fabric'],[x,y,z+.04],[0,0,-1],.045)
+                for x,y,z in seat['footPoints']), f"LOD {i} footwell {seat['name']}")
+
+if 'trimOffset' in J:
+    from io import BytesIO
+    from PIL import Image
+    at = J['trimOffset']
+    last = J['lods'][-1]
+    say(at==last['indexOffset']+4*last['indexCount'], 'cabin starts after final LOD')
+    count = J['lods'][0]['indexCount']
+    uv = np.frombuffer(raw,'<u2',count*2,at).reshape(-1,3,2)
+    at += 4*count
+    say(np.allclose(uv.reshape(-1,2)/65535,Z['trimUV']), 'render and game UVs match')
+    mapped = uv[:,0,0]>0
+    say(np.all(uv[~mapped]==0) and np.all(uv[mapped]>0), 'each triangle uses a single material')
+    say(set(pn[mapped]) <= {'interior','tailgate_in','door_fl_in','door_fr_in','door_rl_in','door_rr_in'},
+        'texture stays off steering, exterior, lights and glass')
+    tiles = uv[mapped].astype('i4')*4//65536
+    tile_id = tiles[:,:,0]+4*tiles[:,:,1]
+    say((tile_id==tile_id[:,0:1]).all() and len(np.unique(tile_id))==16,
+        f'{mapped.sum()} faces on 16 tiles without crossing tile edges')
+    say(set(tile_id[:,0][sl[mapped]=='leather']) >= set(range(8)), 'all eight upholstery patterns used')
+    for tag,mode in [('colour','RGB'),('normal','RGB'),('finish','RGBA')]:
+        size, = struct.unpack_from('<I',raw,at)
+        at += 4
+        img = raw[at:at+size]
+        at += size
+        with Image.open(BytesIO(img)) as t:
+            t.load()
+            say(t.mode==mode and t.width==t.height and t.width>=1024 and
+                img==open(f'{D}/cabin_{tag}.png','rb').read(), f'{tag} PNG matches game ({t.width}px)')
+    say(at==len(raw),'complete cabin texture block')
 print('all checks passed' if not bad else f'{bad} checks FAILED'); sys.exit(bad > 0)
