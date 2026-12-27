@@ -128,5 +128,73 @@
     "scanYear": 2024,
     "match": 0.97,
     "offsetM": -0.05
+  },
+  {
+    "id": "na312-028",
+    "index": 17278,
+    "anchor": [
+      -3053.2,
+      -5673.9
+    ],
+    "status": "modeled",
+    "reason": "Long agricultural shed with a high pale gable. Yard access and ventilated timber siding are inferred.",
+    "record": {
+      "id": "na312-028",
+      "town": "sunderland",
+      "origin": [
+        -3053.165,
+        -5673.9369
+      ],
+      "ring": [
+        [
+          19.8092,
+          6.5627
+        ],
+        [
+          14.0044,
+          15.4606
+        ],
+        [
+          -19.8092,
+          -6.5628
+        ],
+        [
+          -14.0044,
+          -15.4606
+        ]
+      ],
+      "holes": [],
+      "area": 428.7,
+      "height": 8.31,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3053.2,
+          -5673.9
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Municipalities_Hosted/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYN700701.laz",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.09
   }
 ]
