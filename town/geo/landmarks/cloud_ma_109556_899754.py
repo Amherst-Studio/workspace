@@ -31,7 +31,7 @@ def build(b, lod, m, pieces):
         def rect(l, u, z, t, col=paint, d=0, slot="clapboard"):
             w.poly([(l, d, z), (u, d, z), (u, d, t), (l, d, t)], slot, col)
 
-        base = -0.04 if i == 10 else 0.22
+        base = -0.13 if i == 10 else 0.22
         rect(0, L, -0.61, base, "#8c8a82", 0, "concrete")
         start = 0
         for p, width, kind in lights:
@@ -42,9 +42,12 @@ def build(b, lod, m, pieces):
                 if kind in ("entry", "bay")
                 else (1.19, min(head - 0.24, 2.46))
             )
+            if kind == "bay":
+                z = 0.036 if p < 3 else -0.048
+                t = z + 2.16
             rect(start, l, base, head)
             if z > base:
-                rect(l, u, base, z)
+                rect(l, u, base, z - 0.065 if kind == "bay" else z)
             rect(l, u, t, head)
             glass = kind in ("pair", "triple", "single")
             rect(
@@ -81,6 +84,18 @@ def build(b, lod, m, pieces):
                 "b",
             )
             if kind == "bay":
+                # Threshold front and apron share an edge. Sampled drive falls north.
+                mm = (14, -5, -23, -41, -60) if p < 3 else (-72, -89, -108, -130, -152)
+                outer = [(p + (k - 2) * 0.735, -0.594, (v + 6) / 1000)
+                         for k, v in enumerate(mm)]
+                inner = [(q, -0.125, z) for q, _, _ in outer]
+                for k in range(4):
+                    w.poly([outer[k], outer[k+1], inner[k+1]], "concrete", "#a09e97")
+                    w.poly([outer[k], inner[k+1], inner[k]], "concrete", "#a09e97")
+                for a1, a2 in [(inner[0], outer[0]), *zip(outer, outer[1:]),
+                               (outer[-1], inner[-1])]:
+                    w.poly([(*a1[:2], -0.34), (*a2[:2], -0.34), a2, a1],
+                           "concrete", "#a09e97")
                 for j in range(5):
                     q = l + 0.18 + j * 0.51
                     rect(q, q + 0.39, 1.25, 1.59, "#192326", 0.09, "glass")
@@ -185,6 +200,12 @@ def build(b, lod, m, pieces):
     roof(-12.03, 4.53, -7.02, 3.12, -1.94, 4.83)
     roof(-12.03, -4.99, -1.94, 4.83, 3.58, 3.12)
     roof(-4.99, 4.48, -1.94, 4.83, 6.89, 2.96)
+    # West pitch break, facing the steeper roof. Meet both lower skins.
+    h.poly(
+        [(-4.99, -1.94, 4.68), (-4.99, 3.58, 4.68 - 5.52 * 1.87 / 8.83),
+         (-4.99, 3.58, 2.97)],
+        "clapboard", SIDING,
+    )
     roof(4.12, 11.84, -4.61, 2.99, -0.28, 4.52)
     roof(4.12, 11.84, -0.28, 4.52, 4.98, 2.98)
     roof(3.87, 9.28, 4.57, 3.21, 7.89, 2.45)
@@ -272,14 +293,6 @@ def build(b, lod, m, pieces):
         for x in (-3.17, -0.79):
             h.tube((x, -7.39, -0.35), (x, -7.39, 1.01), 0.026, slot="metal", color=DARK)
             h.tube((x, -7.39, 1.01), (x, -6.53, 1.15), 0.029, slot="metal", color=DARK)
-    for centre in (6.15, 9.59):
-        h.extrude(
-            [(-4.75, -0.34), (-4.07, -0.34), (-4.07, -0.052), (-4.75, -0.18)],
-            centre - 1.47,
-            centre + 1.47,
-            "concrete",
-            "#a09e97",
-        )
     for x in (-11.62, 4.19):
         h.tube((x, -6.63, -0.42), (x, -6.63, 3.07), 0.043, slot="metal", color=SIDING)
     # Close the two shed returns under their pitched outriggers.
