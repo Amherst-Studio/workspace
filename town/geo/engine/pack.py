@@ -97,8 +97,38 @@ REPLACE = set(BETTER)
 
 
 
+def office_solids(meta):
+    """Ground level of the brick offices in the edge 10 frame of cloud_toa_10118."""
+    ring = np.asarray(meta['ring'])
+    if (ring.shape != (12, 2) or np.linalg.norm(ring[10] - [15.67, -7.39]) > .02
+            or np.linalg.norm(ring[11] - [-6.89, 14.05]) > .02):
+        raise ValueError('Triangle Street office changed, check gallery solids')
+    front = ring[11] - ring[10]
+    x, y = front / np.linalg.norm(front)
+    axes = np.array([[x, y], [-y, x]])
+    # The roof wraps around a walk. Keep the L-shaped brick wall, not the roof edge.
+    parts = [[(0, 0), (31.12, 0), (31.12, 7.23), (28.75, 7.23),
+              (28.75, 14.70), (21.50, 14.70), (21.50, 7.23), (0, 7.23)]]
+
+    def rect(a, b, c, d):
+        parts.append([(a, c), (b, c), (b, d), (a, d)])
+
+    for u in (-1.19, .84, 3.07, 6.94, 9.3, 11.5, 14.85, 17.46, 20.19):
+        rect(u-.112, u+.112, 8.45, 8.69)
+    for v in (4.19, 6.25):
+        rect(-1.26, -1.10, v-.07, v+.07)
+    for v in (9.11, 11.68):
+        rect(20.16, 20.31, v-.08, v+.08)
+    # Solid stair and rails. No upper-storey walk surface in this pack.
+    rect(20.27, 21.50, 11.80, 16.24)
+    return [(False, (ring[10] + np.asarray(poly) @ axes) * [1, -1] + meta['origin'])
+            for poly in parts]
+
+
 def arcade_solids(meta):
-    """Occupied walls in the shop frame. The survey also covers two open canopies."""
+    """Occupied walls and supports for individual landmarks with open canopies."""
+    if meta.get('id') == 'toa-10118' and meta.get('style') == 'Triangle Street brick offices':
+        return office_solids(meta)
     if meta.get('id') != 'toa-10185' or meta.get('style') != 'Triangle Street shops':
         return []
     ring = np.asarray(meta['ring'])
@@ -375,10 +405,9 @@ def main():
                 tall.add(key)
             if r['id'] in MODELS:
                 raise_to_street(r, meta, lods, seat_roads)
-                if r['id'] == 'toa-10185':
-                    polygons = arcade_solids(meta)
-                    if polygons:
-                        solids.append((nb + bi, polygons))
+                polygons = arcade_solids(meta)
+                if polygons:
+                    solids.append((nb + bi, polygons))
             ox, os_ = meta['origin']
             dx, dn = ox - cx, -(os_ - cz)
             seed = zlib.crc32(r['id'].encode()) & 0x7fffffff

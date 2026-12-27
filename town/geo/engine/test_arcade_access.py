@@ -17,7 +17,9 @@ class ArcadeAccess(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         path = Path(pack.G) / 'records/buildings.json'
-        row = next(r for r in json.loads(path.read_text()) if r['id'] == 'toa-10185')
+        sites = {r['id']: r for r in json.loads(path.read_text()) if r['id'] in ('toa-10185', 'toa-10118')}
+        row = sites['toa-10185']
+        cls.office = dict(sites['toa-10118'], style='Triangle Street brick offices')
         cls.meta = dict(row, style='Triangle Street shops')
         cls.origin = np.asarray(row['origin'])
         cls.ring = np.asarray(row['ring'])
@@ -28,9 +30,39 @@ class ArcadeAccess(unittest.TestCase):
     def test_unrelated_and_generated_models(self):
         self.assertEqual(pack.arcade_solids(dict(self.meta, id='other')), [])
         self.assertEqual(pack.arcade_solids(dict(self.meta, style='shell')), [])
+        self.assertEqual(pack.arcade_solids(dict(self.office, style='shell')), [])
         self.assertEqual(pack.collision_directory([]), b'')
         with self.assertRaises(ValueError):
             pack.arcade_solids(dict(self.meta, ring=self.ring[::-1]))
+        with self.assertRaises(ValueError):
+            pack.arcade_solids(dict(self.office, ring=self.office['ring'][::-1]))
+
+    def check_gallery(self, parts):
+        self.assertEqual(len(parts), 15)
+        ring = np.asarray(self.office['ring'])
+        axis = ring[11] - ring[10]
+        x, y = axis / np.linalg.norm(axis)
+        axes = np.array([[x, y], [-y, x]])
+        survey = Polygon((ring-ring[10]) @ axes.T)
+        polys = [Polygon(((p-self.office['origin'])*[1, -1]-ring[10]) @ axes.T) for p in parts]
+        self.assertTrue(all(p.is_valid and p.within(survey.buffer(3)) for p in polys))
+        occupied = unary_union(polys)
+        # Sweep a pedestrian from the car park to all four rear doors and around the return.
+        for u in (2, 8.3, 12.4, 18.52):
+            path = LineString([(u, 10), (u, 7.68)])
+            self.assertTrue(path.intersects(survey))
+            self.assertGreater(path.distance(occupied), .35)
+            self.assertTrue(occupied.contains(Point(u, 7.1)))
+        path = LineString([(-.55, 4.5), (-.55, 7.82), (20.9, 7.82), (20.9, 9.5)])
+        self.assertGreater(path.distance(occupied), .35)
+        for u, v in ((21.7, 9.5), (20.9, 14), (20.9, 16.1), (20.23, 9.11),
+                     (-1.18, 4.19), (6.94, 8.57), (17.46, 8.57)):
+            self.assertTrue(occupied.contains(Point(u, v)))
+
+    def test_ground_gallery(self):
+        parts = pack.arcade_solids(self.office)
+        self.assertFalse(any(low for low, _ in parts))
+        self.check_gallery([poly for _, poly in parts])
 
     def check_access(self, parts):
         self.assertEqual(len(parts), 7)
@@ -67,7 +99,7 @@ class ArcadeAccess(unittest.TestCase):
             cursor += 5 + data[cursor]
         cursor += 96
         nb, nc, size, raw = struct.unpack_from('<IIII', data, cursor)
-        self.assertGreater(nb, 1)
+        self.assertGreater(nb, 2)
         cursor += 16
         directory = zlib.decompress(data[cursor:cursor+size], -15)
         self.assertEqual(len(directory), raw)
@@ -90,22 +122,27 @@ class ArcadeAccess(unittest.TestCase):
             for i in (4, 7):
                 offset, size, length = fields[i:i+3]
                 self.assertEqual(len(zlib.decompress(data[offset:offset+size], -15)), length)
-        tag, count, index, parts = struct.unpack_from('<4sIIB', directory, pos)
-        pos += 13
-        self.assertEqual((tag, count, parts), (b'COL1', 1, 7))
-        origin, ring, anchors = records[index]
-        np.testing.assert_allclose(origin, self.origin, atol=.001)
-        np.testing.assert_allclose(ring, self.ring * [1, -1], atol=.001)
-        np.testing.assert_allclose(anchors, self.meta['game'], atol=.001)
-        shapes = []
-        for i in range(parts):
-            low, n = struct.unpack_from('<BH', directory, pos)
-            pos += 3
-            self.assertEqual(low, int(i >= 3))
-            shapes.append(np.frombuffer(directory, '<f4', n*2, pos).reshape(-1, 2))
-            pos += 8*n
+        tag, count = struct.unpack_from('<4sI', directory, pos)
+        pos += 8
+        self.assertEqual((tag, count), (b'COL1', 2))
+        expected = {7: (self.meta, self.check_access), 15: (self.office, self.check_gallery)}
+        for _ in range(count):
+            index, parts = struct.unpack_from('<IB', directory, pos)
+            pos += 5
+            meta, check = expected.pop(parts)
+            origin, ring, anchors = records[index]
+            np.testing.assert_allclose(origin, meta['origin'], atol=.001)
+            np.testing.assert_allclose(ring, np.asarray(meta['ring']) * [1, -1], atol=.001)
+            np.testing.assert_allclose(anchors, meta['game'], atol=.001)
+            shapes = []
+            for i in range(parts):
+                low, n = struct.unpack_from('<BH', directory, pos)
+                pos += 3
+                self.assertEqual(low, int(parts == 7 and i >= 3))
+                shapes.append(np.frombuffer(directory, '<f4', n*2, pos).reshape(-1, 2))
+                pos += 8*n
+            check(shapes)
         self.assertEqual(pos, len(directory))
-        self.check_access(shapes)
 
 
 if __name__ == '__main__':
