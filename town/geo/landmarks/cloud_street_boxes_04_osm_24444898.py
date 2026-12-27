@@ -71,17 +71,17 @@ def build(b,lod,m,pieces):
             gate=j==7 and k in (0,2)
             B(l,l+min(.84,w*.32),.03,.68,-1.2,14.55,'concrete',STONE,skip="d")
             for h in (4.7,7.66,10.62,13.58):
-                B(l+.02,t-.02,.10,.42,h-.45,h+.91,'concrete',GRIT if h in (4.7,10.62) else STONE)
+                B(l+.115,t-.02,.10,.42,h-.45,h+.91,'concrete',GRIT if h in (4.7,10.62) else STONE)
             if lod:continue
             if not gate:
-                B(l+.03,t-.03,.14,.44,-1.2,1.09,'concrete',GRIT,skip="d")
+                B(l+.125,t-.03,.14,.44,-1.2,1.09,'concrete',GRIT,skip="d")
             if w<4 or (j==8 and k==1):continue
             B(mid,mid+.47,.04,.53,7.48,14.52,'concrete',TRIM)
             B(l+.16,l+.67,.025,.09,8.58,14.01,'stone',TRIM)
             B(l+.23,l+.59,.015,.023,7.32,7.68,'stone','#874f47')
             for h in (5.55,11.47):
                 B(l+.07,t-.07,.065,.19,h-.08,h+.03,'concrete',TRIM)
-                B(l+.02,t-.02,.31,.36,h+.21,h+.27,'metal',IRON)
+                B(l+.103,t-.02,.31,.36,h+.21,h+.27,'metal',IRON)
             # Shallow segmental arches under the belt course.
             def soffit(u):
                 return 6.14+.91*(1-(2*u-1)**2)
