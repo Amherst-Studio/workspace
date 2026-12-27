@@ -206,6 +206,158 @@
     "offsetM": -0.07
   },
   {
+    "id": "na312-226",
+    "index": 14807,
+    "anchor": [
+      -8446.7,
+      -5894.4
+    ],
+    "record": {
+      "id": "na312-226",
+      "town": "whately",
+      "origin": [
+        -8442.95,
+        -5899.15
+      ],
+      "ring": [
+        [
+          71.55,
+          12.25
+        ],
+        [
+          70.05,
+          28.65
+        ],
+        [
+          49.55,
+          26.75
+        ],
+        [
+          44.35,
+          83.45
+        ],
+        [
+          37.75,
+          82.85
+        ],
+        [
+          36.75,
+          93.05
+        ],
+        [
+          9.55,
+          90.65
+        ],
+        [
+          10.45,
+          80.85
+        ],
+        [
+          -49.55,
+          75.45
+        ],
+        [
+          -50.25,
+          83.35
+        ],
+        [
+          -62.75,
+          82.25
+        ],
+        [
+          -62.35,
+          78.15
+        ],
+        [
+          -72.85,
+          77.15
+        ],
+        [
+          -64.75,
+          -11.85
+        ],
+        [
+          -79.75,
+          -13.25
+        ],
+        [
+          -74.25,
+          -74.65
+        ],
+        [
+          -59.05,
+          -73.25
+        ],
+        [
+          -57.85,
+          -85.95
+        ],
+        [
+          58.05,
+          -75.45
+        ],
+        [
+          71.35,
+          -93.05
+        ],
+        [
+          79.75,
+          -87.15
+        ],
+        [
+          57.15,
+          -56.45
+        ],
+        [
+          53.65,
+          -17.65
+        ],
+        [
+          72.25,
+          -16.05
+        ],
+        [
+          69.75,
+          12.05
+        ]
+      ],
+      "holes": [],
+      "area": 21279.01,
+      "height": 10.88,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": "Yankee Candle Factory",
+      "kind": "large",
+      "front": 14,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8446.7,
+          -5894.4
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "MassGIS 3508289, spring lidar and bracketing aerials agree. LOOKS UNPROVEN. Production hall, lower office, dock banks and angled spur. Plant layout simplified.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN696701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.91,
+    "offsetM": -0.02
+  },
+  {
     "id": "na312-232",
     "index": 14806,
     "anchor": [
