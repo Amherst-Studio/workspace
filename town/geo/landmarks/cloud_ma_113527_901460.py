@@ -26,9 +26,9 @@ def build(b, lod, m, pieces):
             strip=[(x+dx*a,y,z),(x+dx*c,y,t),(x+dx*c,26.05,t),(x+dx*a,26.05,z)]
             cafe.poly(strip if dx>0 else strip[::-1],"roof_membrane","#bcb8ac")
     # Inside edges of the tall front returns, distinct from the low outside bays.
-    for x in [1.72,13.10]:
-        box(x,x+.48,1.29,9.09,4.51,6.43,'metal_panel','#a4a29c')
-        box(x-.035,x+.52,1.27,9.13,6.43,6.52,'metal',silver)
+    x=1.72
+    box(x,x+.48,1.29,9.09,4.51,6.43,'metal_panel','#a4a29c')
+    box(x-.035,x+.52,1.27,9.13,6.43,6.52,'metal',silver)
     box(1.67,13.69,.89,1.29,4.48,6.44,'metal_panel','#908e87')
     box(1.64,13.72,.84,1.27,6.44,6.51,'metal',silver)
     # The measured high point of the street-facing bow is east of centre.
@@ -62,7 +62,7 @@ def build(b, lod, m, pieces):
             parts=[(0,14.06,4.87)]
         elif side==1:
             lights=[(1,3.86,.52,2.98),(5.45,8.06,.05,3.02),(9.85,12.38,.52,2.98)]
-            parts=[(0,4.61,4.9),(4.61,9.24,6.45),(9.24,L,5.81)]
+            parts=[(0,4.61,4.9),(4.61,9.24,5.03),(9.24,L,5.81)]
         elif side==2:
             lights=[]
             parts=[(0,L,5.86)]
@@ -80,7 +80,7 @@ def build(b, lod, m, pieces):
                     continue
                 pier(start,l)
                 start=r
-                slab(l,r,0,.28,-.49,z,slot,col,skip='d')
+                slab(l,r,0,.28,-.49,-.04 if door else z,slot,col,skip='d')
                 slab(l,r,0,.28,t,h-.13,slot,col,skip='u')
                 slab(l+.012,r-.012,.141,.22,z+.01,t-.01,'glass',glass)
                 pickup=side==3 and l<15
@@ -91,13 +91,23 @@ def build(b, lod, m, pieces):
                 if door:
                     slab(l,r,-1.21,.13,3.05,3.31,'metal_panel',yellow)
                     # The parking approach falls toward the street corner.
-                    A,B=(l+.015,-.68,-.029),(r-.015,-.68,.003)
-                    C,D=(r-.015,.17,.05),(l+.015,.17,.019)
-                    E,F=(A[0],-.68,-.29),(B[0],-.68,-.29)
-                    for face in [(A,B,C),(A,C,D),(A,E,F,B),(A,D,(A[0],.17,-.29),E),
-                                 (B,F,(B[0],.17,-.29),C)]:
-                        w.poly(face,'concrete','#bdb7a9')
-                    w.poly([D,C,(C[0],.17,.071),(D[0],.17,.071)],'metal',silver)
+                    toe=(-.010,-.001,.008,.015,.023)
+                    track=(.018,.031,.037,.043,.050)
+                    for j in range(4):
+                        x=l+.015+j*(r-l-.03)/4
+                        u=x+(r-l-.03)/4
+                        A,B=(x,-.68,toe[j]),(u,-.68,toe[j+1])
+                        C,D=(u,.17,track[j+1]),(x,.17,track[j])
+                        E,F=(x,-.68,-.29),(u,-.68,-.29)
+                        for face in [(A,B,C),(A,C,D),(A,E,F,B)]:
+                            w.poly(face,'concrete','#bdb7a9')
+                        if j==0:
+                            w.poly([A,D,(x,.17,-.29),E],'concrete','#bdb7a9')
+                        if j==3:
+                            w.poly([B,F,(u,.17,-.29),C],'concrete','#bdb7a9')
+                        # Extend the sill to the graded slab below the door rail.
+                        w.poly([(x,.014,track[j]-.01),(u,.014,track[j+1]-.01),
+                                (u,.014,.061),(x,.014,.061)],'metal',silver)
                     slab(l+.04,7.01,.034,.143,1.02,1.067,'metal',silver)
                     sign(w,'M',8.79,-.046,3.16,.74,color=yellow,lod=lod)
                     sign(w,'Welcome',(l+r)/2,-.035,3.56,.29,color=frame,lod=lod)
@@ -135,12 +145,46 @@ def build(b, lod, m, pieces):
         if side==1:
             for x in [1,9.79]:
                 slab(x,x+2.8,-.87,.04,3.16,3.35,'metal_panel',yellow)
+            # Edge 2 has its own projecting arch, open below the yellow lip.
+            # The scan catches the high strip slightly inboard of the stone.
+            def crown(u):
+                return 6.52-.009*(u-5.29)**2
+            count=10 if lod else 24
+            for j in range(count):
+                a=.97+8.11*j/count
+                c=.97+8.11*(j+1)/count
+                p,q=crown(a),crown(c)
+                w.poly([(a,-.19,p-.23),(c,-.19,q-.23),(c,-.19,q),(a,-.19,p)],'paint',yellow)
+                w.poly([(a,-.19,p),(c,-.19,q),(c,.96,q),(a,.96,p)],'metal_panel',yellow)
+                w.poly([(a,.96,p-.23),(c,.96,q-.23),(c,-.19,q-.23),(a,-.19,p-.23)],'metal',umber)
+                w.poly([(c,.96,q-.23),(a,.96,p-.23),(a,.96,p),(c,.96,q)],'metal',silver)
+            for u in [.97,9.08]:
+                z=crown(u)
+                end=[(u,-.19,z-.23),(u,.96,z-.23),(u,.96,z),(u,-.19,z)]
+                w.poly(end if u>5 else end[::-1],'paint',yellow)
+            for x in [1.24,3.7,5.23,7.03,8.68]:
+                slab(x,x+.13,.05,.25,4.73,crown(x)-.18,'metal',silver)
+                slab(x-.025,x+.155,-.12,.74,crown(x)-.34,crown(x)-.22,'metal',silver)
+            for z in [5.13,5.39,5.65]:
+                slab(.98,9.17,-.115,.061,z,z+.105,'metal',silver)
             if not lod:
-                for z in [4.78,4.92,5.06,5.2,5.34,5.48,5.62]:
-                    slab(4.62,9.23,-.086,.03,z,z+.059,'metal',silver)
+                for x in [2.03,4.37,5.95,7.88]:
+                    slab(x,x+.045,-.075,.09,4.85,5.73,'metal',frame)
+                    slab(x-.066,x+.11,-.135,.12,5.04,5.092,'metal',silver)
                 for x in [14.32,20.51,24.73]:
                     slab(x,x+.3,-.15,.03,3.18,3.4,'metal',frame)
         if side==3:
+            # Corner guard stays against the return. Boards face arriving cars.
+            guard='#f4bc16'
+            w.tube((.12,-.145,-.4),(.12,-.145,1.64),.083,n=10,color=guard)
+            for x,num in [(4.66,'1'),(12.07,'2')]:
+                for y in [-.85,-.26]:
+                    slab(x,x+.035,y,y+.033,3.09,3.32,'metal',frame)
+                slab(x-.019,x+.056,-.92,-.14,2.73,3.11,'metal_panel',guard)
+                slab(x-.045,x-.01,-.909,-.605,2.744,3.095,'paint',frame)
+                sign(w,num,x-.046,-.757,2.785,.259,-math.pi/2,depth=.018,color=guard,lod=lod)
+                if not lod:
+                    sign(w,'Drive',x-.02,-.37,2.88,.105,-math.pi/2,depth=.014,color=frame,lod=lod)
             slab(3.32,17.26,-.96,.025,3.3,3.58,'metal_panel',umber)
             slab(3.31,17.27,-.99,-.87,3.52,3.63,'metal',silver)
             if not lod:
