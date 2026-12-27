@@ -250,6 +250,104 @@
     "offsetM": 0.0
   },
   {
+    "id": "na312-234",
+    "index": 14929,
+    "anchor": [
+      -8964.4,
+      -4948.0
+    ],
+    "status": "modeled",
+    "reason": "Stepped roadside building with high gables at each end and lower connecting roofs. Aerial imagery shows a dark array on the western south pitch and a pale roof by the road.",
+    "record": {
+      "id": "na312-234",
+      "town": "whately",
+      "origin": [
+        -8964.4,
+        -4948.0
+      ],
+      "ring": [
+        [
+          0.7,
+          4.2
+        ],
+        [
+          -9.5,
+          3.3
+        ],
+        [
+          -9.7,
+          5.1
+        ],
+        [
+          -17.5,
+          4.5
+        ],
+        [
+          -16.7,
+          -4.5
+        ],
+        [
+          2.1,
+          -2.9
+        ],
+        [
+          2.2,
+          -4.3
+        ],
+        [
+          8.3,
+          -3.7
+        ],
+        [
+          8.4,
+          -5.1
+        ],
+        [
+          17.5,
+          -4.3
+        ],
+        [
+          16.7,
+          4.6
+        ],
+        [
+          0.8,
+          3.2
+        ]
+      ],
+      "holes": [],
+      "area": 276.56,
+      "height": 7.13,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": null,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8964.4,
+          -4948.0
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://livingatlas.arcgis.com/wayback/#active=16453",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXM694699.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.95,
+    "offsetM": -0.07
+  },
+  {
     "id": "na312-237",
     "index": 14944,
     "anchor": [
