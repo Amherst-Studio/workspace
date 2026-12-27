@@ -1,5 +1,161 @@
 [
   {
+    "id": "na312-216",
+    "index": 14369,
+    "anchor": [
+      -6531.1,
+      -8089.6
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Whately industrial complex. Aerials show a dark shallow northern hall, three east loading positions, two bright southern gables, narrow links and open recesses. Retained the setbacks and excluded a separate north structure across a ground gap. Lidar fixes the two southern pitches near 0.40, the northern fall near 0.02 and fifteen roof equipment clusters. East dock hardware, west service openings, south windows and north personnel doors inferred. No verified signage.",
+    "record": {
+      "id": "na312-216",
+      "town": "whately",
+      "origin": [
+        -6533.468,
+        -8089.883
+      ],
+      "ring": [
+        [
+          27.727,
+          1.067
+        ],
+        [
+          22.219,
+          0.854
+        ],
+        [
+          20.282,
+          50.873
+        ],
+        [
+          -29.123,
+          48.964
+        ],
+        [
+          -27.141,
+          -2.185
+        ],
+        [
+          7.144,
+          -0.074
+        ],
+        [
+          7.843,
+          -18.107
+        ],
+        [
+          5.479,
+          -18.198
+        ],
+        [
+          5.608,
+          -21.527
+        ],
+        [
+          0.811,
+          -21.713
+        ],
+        [
+          0.345,
+          -9.669
+        ],
+        [
+          -24.28,
+          -10.621
+        ],
+        [
+          -23.962,
+          -18.818
+        ],
+        [
+          -33.716,
+          -19.195
+        ],
+        [
+          -33.376,
+          -27.985
+        ],
+        [
+          -23.922,
+          -27.619
+        ],
+        [
+          -23.48,
+          -39.018
+        ],
+        [
+          -0.258,
+          -38.121
+        ],
+        [
+          0.236,
+          -50.873
+        ],
+        [
+          15.436,
+          -50.286
+        ],
+        [
+          15.389,
+          -49.076
+        ],
+        [
+          33.716,
+          -48.368
+        ],
+        [
+          32.643,
+          -20.643
+        ],
+        [
+          10.874,
+          -21.484
+        ],
+        [
+          10.725,
+          -17.626
+        ],
+        [
+          28.425,
+          -16.942
+        ]
+      ],
+      "holes": [],
+      "area": 4603.0,
+      "height": 9.39,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6531.1,
+          -8089.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/3003796",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": 0.03
+  },
+  {
     "id": "na312-223",
     "index": 14462,
     "anchor": [
