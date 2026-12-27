@@ -1,0 +1,121 @@
+[
+  {
+    "id": "na312-025",
+    "index": 17390,
+    "anchor": [
+      -3704.2,
+      -4727.4
+    ],
+    "status": "modeled",
+    "reason": null,
+    "record": {
+      "id": "na312-025",
+      "town": "sunderland",
+      "origin": [
+        -3703.8,
+        -4727.21
+      ],
+      "ring": [
+        [
+          15.691,
+          6.994
+        ],
+        [
+          -15.076,
+          8.234
+        ],
+        [
+          -15.691,
+          -6.993
+        ],
+        [
+          15.077,
+          -8.232
+        ]
+      ],
+      "holes": [],
+      "area": 469.3,
+      "height": 5.54,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -3704.2,
+          -4727.4
+        ]
+      ],
+      "protected": null
+    },
+    "roof": {
+      "kind": "gable",
+      "axis": [
+        0.99816,
+        -0.06056
+      ],
+      "eave": 3.64,
+      "ridge": 5.55,
+      "pitch": 14.02,
+      "ground": 47.77,
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.99816,
+            -0.06056
+          ],
+          "eave": 3.64,
+          "ridge": 5.55,
+          "pitch": 14.02,
+          "ring": [
+            [
+              15.691,
+              6.994
+            ],
+            [
+              -15.076,
+              8.234
+            ],
+            [
+              -15.691,
+              -6.993
+            ],
+            [
+              15.077,
+              -8.232
+            ]
+          ],
+          "area": 469.3,
+          "err": 0.017,
+          "points": 5253
+        }
+      ],
+      "points": 5253,
+      "median_error": 0.017,
+      "dormers": [],
+      "chimney": null,
+      "confidence": null,
+      "shift": [
+        0,
+        0
+      ]
+    },
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TYM700699.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.03
+  }
+]
