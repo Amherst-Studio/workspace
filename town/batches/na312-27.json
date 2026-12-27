@@ -1,0 +1,690 @@
+[
+  {
+    "id": "na312-189",
+    "index": 18065,
+    "anchor": [
+      -5387.2,
+      -8141.6
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 111143_913093 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details.",
+    "record": {
+      "id": "na312-189",
+      "town": "sunderland",
+      "origin": [
+        -5387.17,
+        -8141.59
+      ],
+      "ring": [
+        [
+          16.21,
+          0.86
+        ],
+        [
+          -14.24,
+          7.96
+        ],
+        [
+          -16.21,
+          -0.47
+        ],
+        [
+          -6.86,
+          -2.66
+        ],
+        [
+          -6.37,
+          -0.57
+        ],
+        [
+          5.31,
+          -3.3
+        ],
+        [
+          5.66,
+          -1.81
+        ],
+        [
+          9.34,
+          -2.67
+        ],
+        [
+          8.41,
+          -6.63
+        ],
+        [
+          14.14,
+          -7.96
+        ]
+      ],
+      "holes": [],
+      "area": 233.6,
+      "height": 8.61,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5387.2,
+          -8141.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.09
+  },
+  {
+    "id": "na312-192",
+    "index": 18026,
+    "anchor": [
+      -5361.4,
+      -8223.1
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 111169_913174 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details.",
+    "record": {
+      "id": "na312-192",
+      "town": "sunderland",
+      "origin": [
+        -5361.04,
+        -8224.87
+      ],
+      "ring": [
+        [
+          17.09,
+          -0.66
+        ],
+        [
+          -14.89,
+          7.96
+        ],
+        [
+          -17.09,
+          -0.2
+        ],
+        [
+          -12.9,
+          -1.33
+        ],
+        [
+          -13.6,
+          -3.95
+        ],
+        [
+          1.29,
+          -7.96
+        ],
+        [
+          2.52,
+          -3.42
+        ],
+        [
+          15.41,
+          -6.89
+        ]
+      ],
+      "holes": [],
+      "area": 295.1,
+      "height": 9.5,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5361.4,
+          -8223.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.13
+  },
+  {
+    "id": "na312-194",
+    "index": 18109,
+    "anchor": [
+      -5459.2,
+      -8167.6
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 111072_913125 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details.",
+    "record": {
+      "id": "na312-194",
+      "town": "sunderland",
+      "origin": [
+        -5459.450000000001,
+        -8169.35
+      ],
+      "ring": [
+        [
+          11.25,
+          6.15
+        ],
+        [
+          11.55,
+          7.55
+        ],
+        [
+          6.85,
+          8.85
+        ],
+        [
+          6.45,
+          7.55
+        ],
+        [
+          3.85,
+          8.35
+        ],
+        [
+          4.25,
+          9.75
+        ],
+        [
+          -4.65,
+          12.25
+        ],
+        [
+          -8.75,
+          -2.55
+        ],
+        [
+          -13.85,
+          -1.15
+        ],
+        [
+          -16.35,
+          -9.75
+        ],
+        [
+          -7.25,
+          -12.25
+        ],
+        [
+          -3.25,
+          2.05
+        ],
+        [
+          14.25,
+          -2.75
+        ],
+        [
+          16.35,
+          4.75
+        ]
+      ],
+      "holes": [],
+      "area": 303.9,
+      "height": 8.87,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 12,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5459.2,
+          -8167.6
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.92,
+    "offsetM": -0.15
+  },
+  {
+    "id": "na312-195",
+    "index": 17980,
+    "anchor": [
+      -5277.5,
+      -8294.0
+    ],
+    "status": "review",
+    "reason": "MassGIS 111255_913242 is a rectangle, but 2024 returns show a deformed west pitch and large gaps. The 2025 aerial shows an open western end and a hole on the north slope. Eastern ridge near 7.9 m above 41.93 m NAVD88. No continuous roof or safe wall layout can be established. Keep the original anchor for review.",
+    "record": null,
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699704.laz"
+    ],
+    "scanYear": 2024,
+    "match": null,
+    "offsetM": null
+  },
+  {
+    "id": "na312-196",
+    "index": 18022,
+    "anchor": [
+      -5355.2,
+      -8254.2
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 111168_913205 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details.",
+    "record": {
+      "id": "na312-196",
+      "town": "sunderland",
+      "origin": [
+        -5355.19,
+        -8255.88
+      ],
+      "ring": [
+        [
+          -13.83,
+          6.53
+        ],
+        [
+          -16.64,
+          -2.58
+        ],
+        [
+          -5.1,
+          -6.12
+        ],
+        [
+          -4.24,
+          -3.32
+        ],
+        [
+          4.58,
+          -6.03
+        ],
+        [
+          5.32,
+          -3.61
+        ],
+        [
+          14.82,
+          -6.53
+        ],
+        [
+          16.63,
+          -0.64
+        ],
+        [
+          7.61,
+          2.13
+        ],
+        [
+          6.99,
+          0.14
+        ]
+      ],
+      "holes": [],
+      "area": 236.1,
+      "height": 9.21,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5355.2,
+          -8254.2
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.91,
+    "offsetM": -0.1
+  },
+  {
+    "id": "na312-198",
+    "index": 18035,
+    "anchor": [
+      -5339.4,
+      -8277.1
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 111205_913225 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details.",
+    "record": {
+      "id": "na312-198",
+      "town": "sunderland",
+      "origin": [
+        -5339.6,
+        -8276.4
+      ],
+      "ring": [
+        [
+          -20.39,
+          9.87
+        ],
+        [
+          -24.44,
+          -1.98
+        ],
+        [
+          -15.39,
+          -5.07
+        ],
+        [
+          -14.05,
+          -1.13
+        ],
+        [
+          -4.65,
+          -4.34
+        ],
+        [
+          -4.24,
+          -3.14
+        ],
+        [
+          2.11,
+          -5.3
+        ],
+        [
+          2.65,
+          -3.71
+        ],
+        [
+          20.73,
+          -9.88
+        ],
+        [
+          24.44,
+          0.96
+        ],
+        [
+          3.38,
+          8.14
+        ],
+        [
+          1.43,
+          2.43
+        ]
+      ],
+      "holes": [],
+      "area": 488.2,
+      "height": 9.63,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5339.4,
+          -8277.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.96,
+    "offsetM": -0.05
+  },
+  {
+    "id": "na312-199",
+    "index": 18088,
+    "anchor": [
+      -5443.5,
+      -8226.1
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 111090_913179 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details.",
+    "record": {
+      "id": "na312-199",
+      "town": "sunderland",
+      "origin": [
+        -5442.11,
+        -8225.69
+      ],
+      "ring": [
+        [
+          15.12,
+          2.7
+        ],
+        [
+          -1.86,
+          8.16
+        ],
+        [
+          -14.21,
+          9.92
+        ],
+        [
+          -15.12,
+          3.18
+        ],
+        [
+          -6.15,
+          1.71
+        ],
+        [
+          -6.56,
+          0.07
+        ],
+        [
+          0.6,
+          -1.71
+        ],
+        [
+          0.12,
+          -3.18
+        ],
+        [
+          3.62,
+          -4.31
+        ],
+        [
+          2.35,
+          -8.27
+        ],
+        [
+          7.5,
+          -9.92
+        ],
+        [
+          9.21,
+          -4.59
+        ],
+        [
+          12.44,
+          -5.63
+        ]
+      ],
+      "holes": [],
+      "area": 277.7,
+      "height": 7.06,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 12,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5443.5,
+          -8226.1
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.97,
+    "offsetM": -0.14
+  },
+  {
+    "id": "na312-202",
+    "index": 17989,
+    "anchor": [
+      -5316.7,
+      -8363.3
+    ],
+    "status": "modeled",
+    "reason": "LOOKS UNPROVEN. Matched MassGIS 111217_913315 and spring lidar. No verified elevation photos or 2024 ortho. See research for inferred details.",
+    "record": {
+      "id": "na312-202",
+      "town": "sunderland",
+      "origin": [
+        -5316.71,
+        -8365.0
+      ],
+      "ring": [
+        [
+          -8.51,
+          7.63
+        ],
+        [
+          -9.11,
+          5.55
+        ],
+        [
+          -15.04,
+          7.25
+        ],
+        [
+          -18.36,
+          -4.32
+        ],
+        [
+          -8.33,
+          -7.2
+        ],
+        [
+          -6.61,
+          -1.2
+        ],
+        [
+          15.82,
+          -7.63
+        ],
+        [
+          18.36,
+          1.21
+        ],
+        [
+          12.17,
+          2.98
+        ],
+        [
+          11.83,
+          1.8
+        ]
+      ],
+      "holes": [],
+      "area": 328.6,
+      "height": 9.04,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 2,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -5316.7,
+          -8363.3
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697704.laz",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN699704.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.94,
+    "offsetM": -0.1
+  }
+]
