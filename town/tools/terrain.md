@@ -69,6 +69,18 @@ The compressed RIV1 file carries the river level and slope, signed coast distanc
 
 For game QA use a graphics-enabled test player with `-detail -shotTour` and `AMHERST_SHOTS` set to a CSV from `test_crossings.py`. Divide the list into geographically adjacent batches to bound streaming memory. The crossing mode records both walking directions without screenshots. The coast mode starts the car at 9 m/s along a supplied eye-to-aim segment. Keep coast endpoints within the mapped road and allow for the full length of the car. Check log coverage, forward progress, lateral drift, height steps, resets, obstacles, impact counts and speed losses. The survey completion message only confirms that every row ran.
 
+## Driving the approaches
+
+The [approach list](terrain_drives.csv) links each of the 1,080 review cells to a nearby road segment. Test the off-road edge separately on foot. The car follows a short, straight course between two points on the road. Its path can be up to 27 m from the flagged grid corner. Road IDs refer to the matching routes.bin. Spot IDs refer to terrain_review.csv.
+
+After generating crossings.csv, export both directions for each approach to a fresh directory.
+
+```sh
+python3 town/tools/terrain_drives.py "$stream" "$work/crossings.csv" "$work/drives" --pairs 15
+```
+
+The exporter validates coverage, road alignment and the automatic return margin before writing 626 runs in paired batches. Use each CSV as the ShotTour list. Keep the full player log. An impact, map-rule response, loss of wheel support, abrupt speed change, unexpected starting position or incomplete run warrants a closer look. Inspect the actual deck at overpasses. The grade of the ground under the deck can be very different. On the Power Plant Road approach the garage footprint is closed. The mapped service road ends at the building.
+
 ## Build handoff
 
 Use a game revision containing [game #131](https://github.com/Amherst-Studio/game/pull/131). A cached shell directory from before [workspace #409](https://github.com/Amherst-Studio/workspace/pull/409) can still give both reviewed barns house geometry. Before packing, rebuild these two shells into the staging directory used by the packer. Set SHELLS to the absolute path of that staging directory.
