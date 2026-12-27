@@ -189,7 +189,7 @@ def build(b, lod, m, pieces):
                         r + 0.18,
                         -0.67,
                         -0.15,
-                        -0.35,
+                        -0.98,
                         bottom + 0.025,
                         "concrete",
                         "#948f81",
@@ -257,9 +257,9 @@ def build(b, lod, m, pieces):
 
     # South doors face the short outbuilding. The side entry is on the field track.
     doors = {
-        0: [(5.28, 4.46, 0.11, 4.39, "slide")],
-        1: [(7, 1.03, 0.07, 2.17, "entry"), (27, 3.2, 0.08, 3.88, "slide")],
-        2: [(5.32, 4, 0.1, 4.34, "slide")],
+        0: [(5.28, 4.46, -0.03, 4.39, "slide")],
+        1: [(7, 1.03, -0.15, 1.95, "entry"), (27, 3.2, -0.03, 3.88, "slide")],
+        2: [(5.32, 4, 0.17, 4.34, "slide")],
         3: [(13, 1.42, 2.9, 4.03, "light"), (25, 1.42, 2.9, 4.03, "light")],
     }
     air = {

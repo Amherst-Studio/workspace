@@ -167,7 +167,7 @@ def build(b, lod, m, pieces):
                         r + 0.18,
                         -0.67,
                         -0.15,
-                        -0.35,
+                        -0.98,
                         bottom + 0.025,
                         "concrete",
                         "#948f81",
@@ -235,13 +235,13 @@ def build(b, lod, m, pieces):
 
     # South loading points line up with the track. Leave the field face for drying vents.
     doors = {
-        0: [(4.95, 4.1, 0.1, 4.28, "slide")],
+        0: [(4.95, 4.1, -0.4, 4.28, "slide")],
         1: [
-            (3.5, 1.05, 0.15, 2.25, "entry"),
-            (13, 4.2, 0.14, 3.87, "slide"),
-            (43, 3.85, 0.12, 3.84, "slide"),
+            (3.5, 1.05, -0.47, 1.63, "entry"),
+            (13, 4.2, -0.41, 3.87, "slide"),
+            (43, 3.85, -0.1, 3.84, "slide"),
         ],
-        2: [(5.2, 4.58, 0.09, 4.18, "slide")],
+        2: [(5.2, 4.58, 0.24, 4.18, "slide")],
     }
     air = {
         0: [(5, 1.4, 5.22, 1.26)],

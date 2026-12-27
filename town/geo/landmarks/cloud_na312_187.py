@@ -189,7 +189,7 @@ def build(b, lod, m, pieces):
                         r + 0.18,
                         -0.67,
                         -0.15,
-                        -0.35,
+                        -0.98,
                         bottom + 0.025,
                         "concrete",
                         "#948f81",
@@ -257,9 +257,9 @@ def build(b, lod, m, pieces):
 
     # Wide leaf pairs under the two high gables, pedestrian access on the lane.
     doors = {
-        0: [(5.05, 4.2, 0.16, 4.42, "slide")],
-        1: [(8, 1.08, 0.14, 2.24, "entry"), (39, 3.7, 0.12, 3.8, "slide")],
-        2: [(5.1, 4.75, 0.08, 4.59, "slide")],
+        0: [(5.05, 4.2, -0.05, 4.42, "slide")],
+        1: [(8, 1.08, -0.04, 2.06, "entry"), (39, 3.7, 0.21, 3.8, "slide")],
+        2: [(5.1, 4.75, -0.08, 4.59, "slide")],
     }
     air = {
         0: [(5, 1.22, 5.86, 1.14)],
