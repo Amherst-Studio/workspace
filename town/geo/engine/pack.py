@@ -118,7 +118,8 @@ def office_solids(meta):
     for v in (4.19, 6.25):
         rect(-1.26, -1.10, v-.07, v+.07)
     for v in (9.11, 11.68):
-        rect(20.16, 20.31, v-.08, v+.08)
+        # The stepped bases are wider than the shafts at the return entrance.
+        rect(20.09, 20.38, v-.145, v+.145)
     # Solid stair and rails. No upper-storey walk surface in this pack.
     rect(20.27, 21.50, 11.80, 16.24)
     return [(False, (ring[10] + np.asarray(poly) @ axes) * [1, -1] + meta['origin'])

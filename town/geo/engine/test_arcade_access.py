@@ -55,6 +55,13 @@ class ArcadeAccess(unittest.TestCase):
             self.assertTrue(occupied.contains(Point(u, 7.1)))
         path = LineString([(-.55, 4.5), (-.55, 7.82), (20.9, 7.82), (20.9, 9.5)])
         self.assertGreater(path.distance(occupied), .35)
+        for v in (9.11, 11.68):
+            self.assertTrue(occupied.contains(Point(20.37, v-.13)))
+            self.assertTrue(occupied.contains(Point(20.10, v+.13)))
+        # A straight approach hits the first plinth. Enter between the two,
+        # then turn toward the return door.
+        turn = LineString([(19, 10), (20.9, 10), (20.9, 9.5)])
+        self.assertGreater(turn.distance(occupied), .35)
         for u, v in ((21.7, 9.5), (20.9, 14), (20.9, 16.1), (20.23, 9.11),
                      (-1.18, 4.19), (6.94, 8.57), (17.46, 8.57)):
             self.assertTrue(occupied.contains(Point(u, v)))
