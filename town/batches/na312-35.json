@@ -42,7 +42,7 @@
       "use": null,
       "name": null,
       "kind": "large",
-      "front": 3,
+      "front": 0,
       "street": null,
       "decks": [],
       "porches": [],
@@ -66,6 +66,74 @@
     "scanYear": 2024,
     "match": 1.0,
     "offsetM": -0.09
+  },
+  {
+    "id": "na312-248",
+    "index": 14906,
+    "anchor": [
+      -8956.6,
+      -5642.8
+    ],
+    "status": "modeled",
+    "reason": "Northern field shed. The pale south face contrasts with a dark north slope and two bright ridge patches. Ridge 9.13 m, slope 0.634, south of centre by 0.32 m.",
+    "record": {
+      "id": "na312-248",
+      "town": "whately",
+      "origin": [
+        -8956.55,
+        -5642.75
+      ],
+      "ring": [
+        [
+          -27.55,
+          2.75
+        ],
+        [
+          -26.35,
+          -8.75
+        ],
+        [
+          27.55,
+          -2.75
+        ],
+        [
+          26.25,
+          8.75
+        ]
+      ],
+      "holes": [],
+      "area": 626.78,
+      "height": 9.13,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -8956.6,
+          -5642.8
+        ]
+      ],
+      "protected": null
+    },
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=3889571&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery",
+      "https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.07
   },
   {
     "id": "na312-295",
