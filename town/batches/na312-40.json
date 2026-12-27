@@ -1,0 +1,1224 @@
+[
+  {
+    "id": "na312-299",
+    "index": 15078,
+    "anchor": [
+      -9836.0,
+      -5616.9
+    ],
+    "record": {
+      "id": "na312-299",
+      "town": "whately",
+      "origin": [
+        -9836.69,
+        -5617.056
+      ],
+      "ring": [
+        [
+          -10.793,
+          -9.117
+        ],
+        [
+          8.467,
+          -6.067
+        ],
+        [
+          7.724,
+          -1.375
+        ],
+        [
+          12.81,
+          -0.57
+        ],
+        [
+          11.551,
+          7.381
+        ],
+        [
+          9.724,
+          7.092
+        ],
+        [
+          9.403,
+          9.117
+        ],
+        [
+          6.44,
+          8.647
+        ],
+        [
+          6.761,
+          6.623
+        ],
+        [
+          6.464,
+          6.576
+        ],
+        [
+          6.449,
+          6.674
+        ],
+        [
+          -12.811,
+          3.624
+        ]
+      ],
+      "holes": [],
+      "area": 299.15,
+      "height": 12.65,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": "Whately Town Hall",
+      "kind": "large",
+      "front": 11,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9836.0,
+          -5616.9
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "The older state rectangle omits the east addition. The mapped return, aerials and scan show a 12.8 m main ridge, 9.1 m east ridge and a low north entrance. The postal building is separate.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://commons.wikimedia.org/wiki/File:Whately_Town_Hall.JPG",
+      "https://commons.wikimedia.org/wiki/File:Whately,_Massachusetts_121408_459.jpg"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": 0.01
+  },
+  {
+    "id": "na312-300",
+    "index": 15085,
+    "anchor": [
+      -9846.1,
+      -5630.9
+    ],
+    "record": {
+      "id": "na312-300",
+      "town": "whately",
+      "origin": [
+        -9847.164,
+        -5630.057
+      ],
+      "ring": [
+        [
+          -3.597,
+          -3.845
+        ],
+        [
+          2.867,
+          -3.166
+        ],
+        [
+          2.742,
+          -1.972
+        ],
+        [
+          4.333,
+          -1.805
+        ],
+        [
+          3.837,
+          2.919
+        ],
+        [
+          2.245,
+          2.752
+        ],
+        [
+          2.13,
+          3.846
+        ],
+        [
+          -4.334,
+          3.166
+        ]
+      ],
+      "holes": [],
+      "area": 53.43,
+      "height": 4.83,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 7,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9846.1,
+          -5630.9
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "The small gable north of the hall has its own chimney and narrow east return. The scan continues down the east slope beyond the two short setbacks. Ridge about 4.9 m.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://commons.wikimedia.org/wiki/File:Whately_Town_Hall.JPG",
+      "https://commons.wikimedia.org/wiki/File:Whately,_Massachusetts_121408_459.jpg"
+    ],
+    "scanYear": 2024,
+    "match": 1.0,
+    "offsetM": -0.04
+  },
+  {
+    "id": "na312-301",
+    "index": 15079,
+    "anchor": [
+      -9842.4,
+      -5706.2
+    ],
+    "record": {
+      "id": "na312-301",
+      "town": "whately",
+      "origin": [
+        -9842.52,
+        -5705.567
+      ],
+      "ring": [
+        [
+          2.905,
+          10.73
+        ],
+        [
+          -4.255,
+          9.88
+        ],
+        [
+          -3.515,
+          3.56
+        ],
+        [
+          -8.255,
+          3.0
+        ],
+        [
+          -7.225,
+          -5.75
+        ],
+        [
+          -2.235,
+          -5.16
+        ],
+        [
+          -1.515,
+          -10.73
+        ],
+        [
+          5.585,
+          -9.81
+        ],
+        [
+          4.785,
+          -3.65
+        ],
+        [
+          4.995,
+          -3.61
+        ],
+        [
+          5.385,
+          -3.52
+        ],
+        [
+          5.765,
+          -3.38
+        ],
+        [
+          6.125,
+          -3.21
+        ],
+        [
+          6.475,
+          -3.0
+        ],
+        [
+          6.795,
+          -2.76
+        ],
+        [
+          7.095,
+          -2.49
+        ],
+        [
+          7.355,
+          -2.19
+        ],
+        [
+          7.595,
+          -1.86
+        ],
+        [
+          7.795,
+          -1.52
+        ],
+        [
+          7.965,
+          -1.15
+        ],
+        [
+          8.095,
+          -0.77
+        ],
+        [
+          8.195,
+          -0.38
+        ],
+        [
+          8.245,
+          0.02
+        ],
+        [
+          8.255,
+          0.42
+        ],
+        [
+          8.235,
+          0.82
+        ],
+        [
+          8.165,
+          1.22
+        ],
+        [
+          8.065,
+          1.61
+        ],
+        [
+          7.915,
+          1.98
+        ],
+        [
+          7.735,
+          2.34
+        ],
+        [
+          7.525,
+          2.68
+        ],
+        [
+          7.275,
+          3.0
+        ],
+        [
+          6.995,
+          3.29
+        ],
+        [
+          6.695,
+          3.55
+        ],
+        [
+          6.365,
+          3.78
+        ],
+        [
+          6.015,
+          3.98
+        ],
+        [
+          5.645,
+          4.14
+        ],
+        [
+          5.255,
+          4.27
+        ],
+        [
+          4.865,
+          4.35
+        ],
+        [
+          4.465,
+          4.4
+        ],
+        [
+          4.065,
+          4.4
+        ],
+        [
+          3.665,
+          4.37
+        ]
+      ],
+      "holes": [],
+      "area": 217.96,
+      "height": 8.16,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": "Whately Library",
+      "kind": "large",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9842.4,
+          -5706.2
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "The state outline resolves the mapped polygonal rear bay into an arc. A central 8.3 m pediment shelters an open portico. Lower hipped wings meet a near-level 5.6 m apse roof.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://commons.wikimedia.org/wiki/File:Whately,_Massachusetts_121408_472.jpg"
+    ],
+    "scanYear": 2024,
+    "match": 0.95,
+    "offsetM": -0.03
+  },
+  {
+    "id": "na312-303",
+    "index": 15099,
+    "anchor": [
+      -9850.5,
+      -5776.2
+    ],
+    "record": {
+      "id": "na312-303",
+      "town": "whately",
+      "origin": [
+        -9849.976,
+        -5775.075
+      ],
+      "ring": [
+        [
+          18.65,
+          14.097
+        ],
+        [
+          3.077,
+          12.885
+        ],
+        [
+          4.154,
+          -0.953
+        ],
+        [
+          -13.012,
+          -2.309
+        ],
+        [
+          -13.129,
+          -0.813
+        ],
+        [
+          -19.729,
+          -1.327
+        ],
+        [
+          -18.735,
+          -14.098
+        ],
+        [
+          -12.204,
+          -13.59
+        ],
+        [
+          -12.203,
+          -13.61
+        ],
+        [
+          -2.672,
+          -12.868
+        ],
+        [
+          -2.828,
+          -10.864
+        ],
+        [
+          -2.778,
+          -10.86
+        ],
+        [
+          -3.118,
+          -6.484
+        ],
+        [
+          6.293,
+          -5.751
+        ],
+        [
+          5.91,
+          -0.826
+        ],
+        [
+          19.728,
+          0.249
+        ]
+      ],
+      "holes": [],
+      "area": 456.48,
+      "height": 8.06,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "house",
+      "front": 5,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -9850.5,
+          -5776.2
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "The west gable stands above a shallow hip and low south porch. A lower pitched link leads to the long asymmetric east roof. Tree crowns over that roof account for most of the miss below 0.90. All canopy returns retained.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN694701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.82,
+    "offsetM": -0.09
+  },
+  {
+    "id": "na312-306",
+    "index": 15181,
+    "anchor": [
+      -10155.0,
+      -5544.9
+    ],
+    "record": {
+      "id": "na312-306",
+      "town": "whately",
+      "origin": [
+        -10155.307,
+        -5544.682
+      ],
+      "ring": [
+        [
+          -6.867,
+          -15.818
+        ],
+        [
+          1.954,
+          -15.108
+        ],
+        [
+          1.301,
+          -6.984
+        ],
+        [
+          5.537,
+          -6.644
+        ],
+        [
+          4.839,
+          2.028
+        ],
+        [
+          7.73,
+          2.261
+        ],
+        [
+          6.639,
+          15.817
+        ],
+        [
+          -3.03,
+          15.039
+        ],
+        [
+          -2.604,
+          9.756
+        ],
+        [
+          -6.841,
+          9.416
+        ],
+        [
+          -5.686,
+          -4.938
+        ],
+        [
+          -7.729,
+          -5.103
+        ]
+      ],
+      "holes": [],
+      "area": 340.78,
+      "height": 5.84,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 3,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -10155.0,
+          -5544.9
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "Three offset ridges rise about 6.1, 4.7 and 4.5 m. The western lean-to continues under two different roof sections. Both aerials show a separate smaller structure to the west, excluded here.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN693701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": 0.01
+  },
+  {
+    "id": "na312-307",
+    "index": 15160,
+    "anchor": [
+      -10079.1,
+      -6086.3
+    ],
+    "record": {
+      "id": "na312-307",
+      "town": "whately",
+      "origin": [
+        -10078.907,
+        -6085.351
+      ],
+      "ring": [
+        [
+          4.197,
+          13.821
+        ],
+        [
+          4.47,
+          11.135
+        ],
+        [
+          -16.77,
+          8.977
+        ],
+        [
+          -15.386,
+          -4.653
+        ],
+        [
+          3.567,
+          -2.728
+        ],
+        [
+          4.633,
+          -13.224
+        ],
+        [
+          5.031,
+          -13.183
+        ],
+        [
+          5.319,
+          -16.019
+        ],
+        [
+          16.76,
+          -14.857
+        ],
+        [
+          16.472,
+          -12.021
+        ],
+        [
+          16.77,
+          -11.991
+        ],
+        [
+          15.704,
+          -1.495
+        ],
+        [
+          15.903,
+          -1.475
+        ],
+        [
+          14.519,
+          12.155
+        ],
+        [
+          14.255,
+          12.129
+        ],
+        [
+          14.383,
+          12.266
+        ],
+        [
+          14.558,
+          12.511
+        ],
+        [
+          14.699,
+          12.777
+        ],
+        [
+          14.804,
+          13.059
+        ],
+        [
+          14.871,
+          13.352
+        ],
+        [
+          14.9,
+          13.651
+        ],
+        [
+          14.889,
+          13.952
+        ],
+        [
+          14.839,
+          14.249
+        ],
+        [
+          14.751,
+          14.536
+        ],
+        [
+          14.626,
+          14.81
+        ],
+        [
+          14.466,
+          15.065
+        ],
+        [
+          14.275,
+          15.297
+        ],
+        [
+          14.054,
+          15.502
+        ],
+        [
+          13.809,
+          15.676
+        ],
+        [
+          13.544,
+          15.817
+        ],
+        [
+          13.262,
+          15.922
+        ],
+        [
+          12.968,
+          15.99
+        ],
+        [
+          12.669,
+          16.018
+        ],
+        [
+          12.368,
+          16.008
+        ],
+        [
+          12.072,
+          15.958
+        ],
+        [
+          11.784,
+          15.87
+        ],
+        [
+          11.51,
+          15.745
+        ],
+        [
+          11.255,
+          15.585
+        ],
+        [
+          11.023,
+          15.393
+        ],
+        [
+          10.818,
+          15.173
+        ],
+        [
+          10.644,
+          14.928
+        ],
+        [
+          10.503,
+          14.662
+        ],
+        [
+          10.425,
+          14.453
+        ]
+      ],
+      "holes": [],
+      "area": 624.66,
+      "height": 10.02,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": "Quonquont Farm Event Barn",
+      "kind": "large",
+      "front": 1,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -10079.1,
+          -6086.3
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "Quonquont Farm's single tile silo and intersecting roofs identify this barn south of the double-silo range. The 8.4 m long gable meets a steeper broken pitch at the elbow. The silo reaches about 12 m.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN693701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://quonquont.com/wp-content/uploads/SIlo-repair@QQ-event-barn.5-8-23-copy.jpeg",
+      "https://quonquont.com/wp-content/uploads/Event-barn-entrance-construction@QQ.4-14-23.jpg"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.08
+  },
+  {
+    "id": "na312-308",
+    "index": 15150,
+    "anchor": [
+      -10048.9,
+      -6187.6
+    ],
+    "record": {
+      "id": "na312-308",
+      "town": "whately",
+      "origin": [
+        -10048.771,
+        -6186.184
+      ],
+      "ring": [
+        [
+          -21.432,
+          -10.222
+        ],
+        [
+          19.639,
+          -2.721
+        ],
+        [
+          19.523,
+          -2.09
+        ],
+        [
+          19.759,
+          -2.17
+        ],
+        [
+          20.103,
+          -2.244
+        ],
+        [
+          20.454,
+          -2.279
+        ],
+        [
+          20.806,
+          -2.275
+        ],
+        [
+          21.155,
+          -2.231
+        ],
+        [
+          21.498,
+          -2.148
+        ],
+        [
+          21.828,
+          -2.028
+        ],
+        [
+          22.144,
+          -1.871
+        ],
+        [
+          22.44,
+          -1.68
+        ],
+        [
+          22.712,
+          -1.457
+        ],
+        [
+          22.958,
+          -1.205
+        ],
+        [
+          23.174,
+          -0.927
+        ],
+        [
+          23.358,
+          -0.627
+        ],
+        [
+          23.507,
+          -0.308
+        ],
+        [
+          23.619,
+          0.026
+        ],
+        [
+          23.693,
+          0.37
+        ],
+        [
+          23.728,
+          0.721
+        ],
+        [
+          23.724,
+          1.073
+        ],
+        [
+          23.68,
+          1.422
+        ],
+        [
+          23.597,
+          1.765
+        ],
+        [
+          23.477,
+          2.095
+        ],
+        [
+          23.32,
+          2.411
+        ],
+        [
+          23.129,
+          2.707
+        ],
+        [
+          22.906,
+          2.979
+        ],
+        [
+          22.654,
+          3.225
+        ],
+        [
+          22.376,
+          3.441
+        ],
+        [
+          22.076,
+          3.625
+        ],
+        [
+          21.757,
+          3.774
+        ],
+        [
+          21.423,
+          3.886
+        ],
+        [
+          21.079,
+          3.96
+        ],
+        [
+          20.728,
+          3.995
+        ],
+        [
+          20.376,
+          3.991
+        ],
+        [
+          20.027,
+          3.947
+        ],
+        [
+          19.685,
+          3.864
+        ],
+        [
+          19.354,
+          3.744
+        ],
+        [
+          19.038,
+          3.587
+        ],
+        [
+          18.743,
+          3.396
+        ],
+        [
+          18.55,
+          3.239
+        ],
+        [
+          18.386,
+          4.137
+        ],
+        [
+          18.622,
+          4.057
+        ],
+        [
+          18.966,
+          3.983
+        ],
+        [
+          19.317,
+          3.948
+        ],
+        [
+          19.669,
+          3.952
+        ],
+        [
+          20.018,
+          3.996
+        ],
+        [
+          20.36,
+          4.079
+        ],
+        [
+          20.691,
+          4.199
+        ],
+        [
+          21.007,
+          4.356
+        ],
+        [
+          21.302,
+          4.547
+        ],
+        [
+          21.575,
+          4.77
+        ],
+        [
+          21.821,
+          5.022
+        ],
+        [
+          22.037,
+          5.3
+        ],
+        [
+          22.221,
+          5.6
+        ],
+        [
+          22.369,
+          5.919
+        ],
+        [
+          22.482,
+          6.253
+        ],
+        [
+          22.556,
+          6.597
+        ],
+        [
+          22.591,
+          6.948
+        ],
+        [
+          22.587,
+          7.3
+        ],
+        [
+          22.543,
+          7.649
+        ],
+        [
+          22.46,
+          7.992
+        ],
+        [
+          22.34,
+          8.322
+        ],
+        [
+          22.183,
+          8.638
+        ],
+        [
+          21.992,
+          8.934
+        ],
+        [
+          21.769,
+          9.206
+        ],
+        [
+          21.517,
+          9.452
+        ],
+        [
+          21.239,
+          9.668
+        ],
+        [
+          20.939,
+          9.852
+        ],
+        [
+          20.62,
+          10.001
+        ],
+        [
+          20.286,
+          10.113
+        ],
+        [
+          19.942,
+          10.187
+        ],
+        [
+          19.591,
+          10.222
+        ],
+        [
+          19.239,
+          10.218
+        ],
+        [
+          18.89,
+          10.174
+        ],
+        [
+          18.547,
+          10.091
+        ],
+        [
+          18.217,
+          9.971
+        ],
+        [
+          17.901,
+          9.814
+        ],
+        [
+          17.605,
+          9.623
+        ],
+        [
+          17.413,
+          9.466
+        ],
+        [
+          17.343,
+          9.851
+        ],
+        [
+          -23.728,
+          2.35
+        ]
+      ],
+      "holes": [],
+      "area": 583.42,
+      "height": 11.32,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 0,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -10048.9,
+          -6187.6
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "Four ventilators punctuate the roughly 9.8 m gambrel ridge. Two distinct silo peaks approach 12 m. Their separate circular rims resolve the simplified eastern corners in the game map. The event barn is farther south.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN693701.laz",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://quonquont.com/about-quonquont-farm/",
+      "https://quonquont.com/wp-content/uploads/Evening-sun@QQ-barn-12-30-18.sm_.jpg"
+    ],
+    "scanYear": 2024,
+    "match": 0.99,
+    "offsetM": 0.06
+  }
+]
