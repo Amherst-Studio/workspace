@@ -55,7 +55,59 @@
       ],
       "protected": null
     },
-    "roof": null,
+    "roof": {
+      "ground": 40.13,
+      "eave": 5.07,
+      "ridge": 8.41,
+      "pitch": 32.7,
+      "axis": [
+        -0.1194,
+        0.9928
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            -0.1194,
+            0.9928
+          ],
+          "eave": 5.07,
+          "ridge": 8.41,
+          "pitch": 32.7,
+          "ring": [
+            [
+              -2.9,
+              -19.57
+            ],
+            [
+              -7.46,
+              18.33
+            ],
+            [
+              2.9,
+              19.57
+            ],
+            [
+              7.45,
+              -18.33
+            ]
+          ],
+          "area": 398.0,
+          "err": 0.072,
+          "points": 4674
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 5818,
+      "median_error": 0.072,
+      "confidence": 0.94,
+      "shift": [
+        0,
+        0
+      ]
+    },
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/3860188",
       "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
@@ -427,7 +479,59 @@
       ],
       "protected": null
     },
-    "roof": null,
+    "roof": {
+      "ground": 50.91,
+      "eave": 4.66,
+      "ridge": 8.31,
+      "pitch": 32.1,
+      "axis": [
+        0.1117,
+        0.9937
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.1117,
+            0.9937
+          ],
+          "eave": 4.66,
+          "ridge": 8.31,
+          "pitch": 32.1,
+          "ring": [
+            [
+              3.67,
+              -19.55
+            ],
+            [
+              -7.92,
+              -18.25
+            ],
+            [
+              -3.67,
+              19.55
+            ],
+            [
+              7.92,
+              18.25
+            ]
+          ],
+          "area": 443.8,
+          "err": 0.08,
+          "points": 3681
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 4648,
+      "median_error": 0.08,
+      "confidence": 0.94,
+      "shift": [
+        0,
+        0
+      ]
+    },
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/4265723",
       "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
@@ -495,7 +599,59 @@
       ],
       "protected": null
     },
-    "roof": null,
+    "roof": {
+      "ground": 53.36,
+      "eave": 4.91,
+      "ridge": 8.26,
+      "pitch": 34.1,
+      "axis": [
+        0.9998,
+        0.0193
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.9998,
+            0.0193
+          ],
+          "eave": 4.91,
+          "ridge": 8.26,
+          "pitch": 34.1,
+          "ring": [
+            [
+              21.75,
+              -4.54
+            ],
+            [
+              -21.56,
+              -5.38
+            ],
+            [
+              -21.75,
+              4.54
+            ],
+            [
+              21.56,
+              5.38
+            ]
+          ],
+          "area": 429.9,
+          "err": 0.038,
+          "points": 4944
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 6100,
+      "median_error": 0.038,
+      "confidence": 0.97,
+      "shift": [
+        0,
+        0
+      ]
+    },
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/3161593",
       "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
@@ -563,7 +719,59 @@
       ],
       "protected": null
     },
-    "roof": null,
+    "roof": {
+      "ground": 50.94,
+      "eave": 4.81,
+      "ridge": 8.26,
+      "pitch": 32.7,
+      "axis": [
+        0.9874,
+        -0.1581
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.9874,
+            -0.1581
+          ],
+          "eave": 4.81,
+          "ridge": 8.26,
+          "pitch": 32.7,
+          "ring": [
+            [
+              18.55,
+              -8.41
+            ],
+            [
+              -20.25,
+              -2.19
+            ],
+            [
+              -18.55,
+              8.41
+            ],
+            [
+              20.25,
+              2.19
+            ]
+          ],
+          "area": 422.0,
+          "err": 0.048,
+          "points": 3802
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 4805,
+      "median_error": 0.048,
+      "confidence": 0.96,
+      "shift": [
+        0,
+        0
+      ]
+    },
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/2861297",
       "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
@@ -631,7 +839,59 @@
       ],
       "protected": null
     },
-    "roof": null,
+    "roof": {
+      "ground": 53.77,
+      "eave": 2.82,
+      "ridge": 6.32,
+      "pitch": 25.1,
+      "axis": [
+        0.9955,
+        -0.0949
+      ],
+      "kind": "gable",
+      "parts": [
+        {
+          "kind": "gable",
+          "axis": [
+            0.9955,
+            -0.0949
+          ],
+          "eave": 2.82,
+          "ridge": 6.32,
+          "pitch": 25.1,
+          "ring": [
+            [
+              22.83,
+              -9.68
+            ],
+            [
+              -24.25,
+              -5.19
+            ],
+            [
+              -22.83,
+              9.68
+            ],
+            [
+              24.25,
+              5.19
+            ]
+          ],
+          "area": 706.2,
+          "err": 0.024,
+          "points": 7967
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 10032,
+      "median_error": 0.024,
+      "confidence": 0.98,
+      "shift": [
+        0,
+        0
+      ]
+    },
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/2895848",
       "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
@@ -723,7 +983,192 @@
       ],
       "protected": null
     },
-    "roof": null,
+    "roof": {
+      "ground": 52.79,
+      "eave": 3.1,
+      "ridge": 5.23,
+      "pitch": 22.8,
+      "axis": [
+        0.1215,
+        0.9926
+      ],
+      "kind": "hip",
+      "parts": [
+        {
+          "kind": "hip",
+          "axis": [
+            0.1215,
+            0.9926
+          ],
+          "eave": 3.1,
+          "ridge": 5.23,
+          "pitch": 22.8,
+          "ring": [
+            [
+              3.38,
+              -8.22
+            ],
+            [
+              3.39,
+              -8.23
+            ],
+            [
+              2.5,
+              -15.44
+            ],
+            [
+              -7.52,
+              -14.21
+            ],
+            [
+              -6.34,
+              -4.54
+            ],
+            [
+              -5.15,
+              5.12
+            ],
+            [
+              -5.15,
+              5.12
+            ],
+            [
+              -3.89,
+              15.43
+            ],
+            [
+              6.13,
+              14.2
+            ],
+            [
+              4.11,
+              -2.28
+            ]
+          ],
+          "area": 301.6,
+          "err": 0.075,
+          "points": 3541
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.1215,
+            0.9926
+          ],
+          "eave": 2.41,
+          "ridge": 3.02,
+          "pitch": 21.3,
+          "ring": [
+            [
+              -6.7,
+              5.31
+            ],
+            [
+              -5.43,
+              15.62
+            ],
+            [
+              -3.89,
+              15.43
+            ],
+            [
+              -5.15,
+              5.12
+            ]
+          ],
+          "area": 16.1,
+          "err": 0.017,
+          "points": 78,
+          "high": [
+            0.9926,
+            -0.1215
+          ]
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.1215,
+            0.9926
+          ],
+          "eave": 2.61,
+          "ridge": 3.21,
+          "pitch": 22.0,
+          "ring": [
+            [
+              6.25,
+              3.61
+            ],
+            [
+              4.86,
+              3.78
+            ],
+            [
+              6.13,
+              14.2
+            ],
+            [
+              7.52,
+              14.03
+            ]
+          ],
+          "area": 14.7,
+          "err": 0.018,
+          "points": 111,
+          "high": [
+            -0.9926,
+            0.1215
+          ]
+        },
+        {
+          "kind": "shed",
+          "axis": [
+            0.1215,
+            0.9926
+          ],
+          "eave": 3.06,
+          "ridge": 3.58,
+          "pitch": 19.2,
+          "ring": [
+            [
+              4.12,
+              -8.31
+            ],
+            [
+              4.86,
+              -8.41
+            ],
+            [
+              3.98,
+              -15.62
+            ],
+            [
+              2.5,
+              -15.44
+            ],
+            [
+              3.39,
+              -8.23
+            ]
+          ],
+          "area": 10.8,
+          "err": 0.03,
+          "points": 67,
+          "high": [
+            -0.9926,
+            0.1215
+          ]
+        }
+      ],
+      "dormers": [],
+      "chimney": null,
+      "points": 4947,
+      "median_error": 0.07,
+      "confidence": 0.92,
+      "shift": [
+        0,
+        0
+      ]
+    },
     "sources": [
       "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/3893730",
       "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer",
@@ -743,7 +1188,7 @@
       -5384.9
     ],
     "status": "review",
-    "reason": "Roof returns span 25 x 14 m across only part of the mapped 60 x 10 m shed. Replacement identity unresolved.",
+    "reason": "Roof returns span 25 x 14 m across only part of the mapped 60 x 10 m shed. Replacement identity unresolved. Scan origin [-7118.304, -5384.832]. 31,221 returns, ground 52.98 m. Both spring orthos show a shorter building. No replacement.",
     "record": null,
     "roof": null,
     "sources": [
