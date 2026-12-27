@@ -40,7 +40,11 @@ def build(b,lod,m,pieces):
     elevation((4.06,-5.10),(4.06,6.83),[(u,z) for u in (1.21,4.47,8.36,10.45) for z in (1.44,5.04)])
     elevation((4.06,6.83),(-5.36,6.83),[(u,z) for u in (1.18,3.27,6.12,8.15) for z in (1.41,5.07)])
     elevation((-5.36,6.83),(-5.36,-5.10),[(u,z) for u in (1.14,3.42,6.25,9.26) for z in (1.42,5.06)])
-    box(-5.35,4.07,6.84,8.54,-.6,4.06,'wall_shingle',WARM)
+    # Carry both gallery returns into the sloping soffit by 12 mm.
+    def gallery_top(y):
+        return 4.4 - .44*(y-6.75)/2.01 + .012
+    house.extrude([(6.82,-.6),(8.54,-.6),(8.54,gallery_top(8.54)),
+                   (6.82,gallery_top(6.82))],-5.35,4.07,'wall_shingle',WARM)
     house.extrude([(6.75,4.4),(8.76,3.96),(8.76,4.1),(6.75,4.54)],-5.5,4.21,'roof_asphalt',SLATE)
     f=Mesh()
     for x in (1.33,2.68,5.03,7.39):window(f,x,1.28)
@@ -104,8 +108,10 @@ def build(b,lod,m,pieces):
         for i in range(4):
             if plane[i][:2] in [(7.39,-7.52),(3.94,-4.91)] and plane[i-1][:2] in [(7.39,-7.52),(3.94,-4.91)]:continue
             house.poly([underside[i-1],underside[i],plane[i],plane[i-1]],'wood',CREAM)
-    box(-5.43,7.28,-7.38,-7.13,3.73,4.12,'wood',CREAM)
-    box(6.94,7.22,-7.09,.04,3.74,4.12,'wood',CREAM)
+    # Lowest hip soffit over these beams is 3.962. Seat both on the
+    # 3.74 capitals, including the corner where the return starts.
+    box(-5.43,7.28,-7.38,-6.90,3.73,3.95,'wood',CREAM)
+    box(6.81,7.22,-6.90,.04,3.73,3.95,'wood',CREAM,'f')
     for x,X in [(-5.39,-3.26),(-1.11,.11),(2.79,3.91),(6.15,7.15)]:
         box(x,X,-7.27,-6.89,-.93,1.53,'wall_shingle',STRAW)
         box(x-.035,X+.035,-7.33,-6.86,1.53,1.6,'wood',CREAM)

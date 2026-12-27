@@ -73,12 +73,23 @@ def draw(m,b,lod,pieces):
             if not lod:
                 for x in [.02,L-.14]:bx(f,x,x+.12,0,.035,.04,h,WHITE,'wood')
         face(m,a,c,side)
-    def roof(f,a,c,y,Y,e,r):
+    def roof(f,a,c,y,Y,e,r,garage_return=False):
         mid=(y+Y)/2
         for u,z,v,t in [(y-.19,e-.16,mid,r),(mid,r,Y+.19,e-.16)]:
-            f.extrude([(u,z-.11),(v,t-.11),(v,t),(u,z)],a-.18,c+.18,'roof_asphalt',SLATE)
+            # Stop the cross eave behind the garage gable, keeping the
+            # full overhang only across the arcade and east wing.
+            start=a-.18
+            cut=garage_return and u<mid
+            if cut:
+                shortened=-1.80
+                height=z+(shortened-u)*(t-z)/(v-u)
+                f.extrude([(shortened,height-.11),(v,t-.11),(v,t),(shortened,height)],
+                          start,-6.55,'roof_asphalt',SLATE)
+                start=-6.55
+            f.extrude([(u,z-.11),(v,t-.11),(v,t),(u,z)],start,c+.18,'roof_asphalt',SLATE)
             for x in (a-.21,c+.18):
-                f.extrude([(u,z-.145),(v,t-.145),(v,t-.02),(u,z-.02)],x,x+.03,'wood',WHITE)
+                y0,h0=(shortened,height) if cut and x<a else (u,z)
+                f.extrude([(y0,h0-.145),(v,t-.145),(v,t-.02),(y0,h0-.02)],x,x+.03,'wood',WHITE)
         for x,d in [(a,-1),(c,1)]:
             f.poly([(x,y,e-.14),(x,Y,e-.14),(x,mid,r-.085)][::d],'clapboard',WHITE)
     # Two north-running ridges, carried into the lower east-west roof.
@@ -86,7 +97,7 @@ def draw(m,b,lod,pieces):
         f=Mesh()
         roof(f,y,5.16,-r,-l,2.98,h)
         m.add(f,yaw=math.pi/2)
-    roof(m,-9.68,11.37,-1.61,5.19,3.03,5.55)
+    roof(m,-9.68,11.37,-1.85,5.19,3.03,5.55,garage_return=True)
     run((.05,-8.46),(9.42,-8.46),2.84,[(3.25,1.16,.68),(5.86,1.16,.68)])
     run((9.42,-8.46),(9.42,-1.45),2.89,[(1.65,1,.75),(5.41,1,.75)])
     run((.05,-1.86),(.05,-8.46),2.92,[(2.4,.93,.74),(4.93,.93,.74)],LIME)
@@ -118,23 +129,28 @@ def draw(m,b,lod,pieces):
     m.box(4.62,5.82,-4.28,-3.41,6.09,8.14,'brick','#995f48')
     m.box(4.56,5.88,-4.34,-3.35,8.12,8.37,'stone','#aaa59b')
     # Swept reveals under the porch beam and the wide rounded garage lintel.
-    def arch(a,c,z,r,y):
+    def arch(a,c,z,r,y,head=2.93):
         for x,d in [(a,1),(c,-1)]:
             for j in range(10):
                 u,v=[math.pi*k/20 for k in (j,j+1)]
                 A=(x+d*r*(1-math.cos(u)),z+r*math.sin(u))
                 B=(x+d*r*(1-math.cos(v)),z+r*math.sin(v))
                 for depth,sign in [(y,d),(y+.3,-d)]:
-                    p=[(A[0],depth,A[1]),(B[0],depth,B[1]),(B[0],depth,2.93),(A[0],depth,2.93)]
+                    p=[(A[0],depth,A[1]),(B[0],depth,B[1]),(B[0],depth,head),(A[0],depth,head)]
                     m.poly(p[::sign],'paint',WHITE)
                 m.poly([(A[0],y,A[1]),(A[0],y+.3,A[1]),(B[0],y+.3,B[1]),(B[0],y,B[1])][::d],'paint',LIME)
-        m.box(a+r,c-r,y,y+.3,z+r,2.93,'paint',WHITE,'lr')
+        m.box(a+r,c-r,y,y+.3,z+r,head,'paint',WHITE,'lr')
     for i in range(4):
         x=-6.37+2.04*i
-        m.box(x,x+.30,-1.86,-1.56,.12,2.93,'paint','#d8d8d6')
-        if i<3:arch(x+.30,x+2.04,1.68,.85,-1.86)
+        m.box(x,x+.30,-1.86,-1.56,.12,2.81,'paint','#d8d8d6')
+        if i<3:arch(x+.30,x+2.04,1.68,.85,-1.86,2.81)
     m.box(-6.37,.05,-1.86,.6,-.59,.12,'stone','#a29885')
-    m.box(-6.37,.05,-1.86,.6,2.92,3.02,'wood',LIME)
+    # Arcade header follows the cross roof. Keep the end pier below
+    # even the lowest edge of the intersecting house gable.
+    def soffit(y):
+        return 2.76 + (2.68/3.71)*min(y+2.04,5.38-y)
+    m.extrude([(-1.86,2.81),(.6,2.81),(.6,3.03),(-1.67,3.03),
+               (-1.86,soffit(-1.86)+.01)],-6.37,.05,'wood',LIME)
     def porch(f,L):
         wall(f,L,.12,3.25,WHITE,[W(1.14,1.02,.12,2.28,door=True,leaf='#565b58'),W(3.23,1.44,.84,2.35,head=None,bars=(3,3)),W(5.37,1,.77,2.19,head=None)],lod,'clapboard')
         bx(f,.58,1.69,0,.24,.122,.155,LIME,'stone')
@@ -154,15 +170,27 @@ def draw(m,b,lod,pieces):
     wing=Mesh()
     wing.extrude([(-14.44,2.41),(-13.18,2.87),(-13.18,2.99),(-14.44,2.53)],-5.23,1.98,'roof_asphalt',SLATE)
     m.add(wing,yaw=-math.pi/2)
-    m.box(-6.52,-6.38,-1.85,4.99,-.58,3.25,'clapboard',LIME)
+    # Follow the valley slopes at both ends of the garage return.
+    run_in=(3.25-2.77)*3.71/2.68
+    m.extrude([(-1.85,-.58),(4.99,-.58),(4.99,soffit(4.99)+.01),
+               (5.38-run_in,3.25),(-2.04+run_in,3.25),
+               (-1.85,soffit(-1.85)+.01)],-6.52,-6.38,'clapboard',LIME)
     m.box(-13.33,-13.22,-1.85,5.15,-.69,2.92,'clapboard',WHITE)
     # Taper toward edge 5, preserving the drive.
-    outer=[(-12,-3.36,-.327),(-9.45,-3.36,-.277),(-6.90,-3.36,-.213)]
-    inner=[(-12,-1.53,-.298),(-9.45,-1.53,-.208),(-6.90,-1.53,-.165)]
-    for k in (0,1):
-        a,c,d,e=outer[k],outer[k+1],inner[k+1],inner[k]
-        for t in [(a,c,d),(a,d,e)]:m.poly(t,'concrete','#878688')
-    loop=outer+inner[::-1]
+    # Local grade along the toe, midspan and door. Feather the lip to
+    # grade and leave 12 and 18 mm respectively above the inner samples.
+    stations=(-12,-10.725,-9.45,-8.175,-6.9)
+    rows=[]
+    for y,grade,clearance in [
+        (-3.36,(-.325,-.313,-.299,-.276,-.257),0),
+        (-2.48,(-.287,-.269,-.255,-.236,-.212),.012),
+        (-1.53,(-.295,-.230,-.211,-.191,-.184),.018)]:
+        rows.append([(x,y,z+clearance) for x,z in zip(stations,grade)])
+    for near,far in zip(rows,rows[1:]):
+        for k in range(4):
+            a,c,d,e=near[k],near[k+1],far[k+1],far[k]
+            for t in [(a,c,d),(a,d,e)]:m.poly(t,'concrete','#878688')
+    loop=rows[0]+[rows[1][-1]]+rows[2][::-1]+[rows[1][0]]
     for a,c in zip(loop,loop[1:]+loop[:1]):
         m.poly([(*a[:2],-.6),(*c[:2],-.6),c,a],'concrete','#737272')
     m.poly([(-14.3,-1.86,2.46),(-13.24,-1.86,2.46),(-13.24,-1.86,2.89)],'clapboard',WHITE)
