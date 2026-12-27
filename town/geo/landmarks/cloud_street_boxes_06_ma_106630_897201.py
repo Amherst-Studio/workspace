@@ -70,7 +70,7 @@ def build(b,lod,m,pieces):
             if EAVE:
                 shell.poly([(x,y,height(x,y)-.14) for x,y in tri[::-1]],'paint',TRIM)
         for p,q in zip(poly.exterior.coords, list(poly.exterior.coords)[1:]):
-            if not plan.buffer(EAVE,join_style=2).boundary.distance(s.Point(np.mean([p,q],axis=0)))<.0001:
+            if plan.buffer(EAVE,join_style=2).boundary.distance(s.Point(np.mean([p,q],axis=0)))>.0001:
                 continue
             shell.poly([(*p,height(*p)-.14),(*q,height(*q)-.14),(*q,height(*q)),(*p,height(*p))],'paint',TRIM)
 
@@ -172,7 +172,8 @@ def build(b,lod,m,pieces):
             if not lod:
                 for z in (3.32,6.83):
                     if skin.covers(s.box(.01,z,L-.01,z+.1)):
-                        B(.01,L-.01,-.045,0,z,z+.1,'stone',TRIM)
+                        openings.append(s.box(0,z,L,z+.1))
+                        wall.poly([(0,0,z),(L,0,z),(L,0,z+.1),(0,0,z+.1)],'stone',TRIM)
         for tri in triangles(skin.difference(s.union_all(openings)).simplify(.002)):
             wall.poly([(x,0,z) for x,z in tri],material,colour)
         shell.add(wall,(*start,0),math.atan2(vec[1],vec[0]))
