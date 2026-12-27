@@ -145,6 +145,90 @@
     "offsetM": -0.15
   },
   {
+    "id": "na312-204",
+    "index": 14410,
+    "anchor": [
+      -6563.3,
+      -7349.8
+    ],
+    "record": {
+      "id": "na312-204",
+      "town": "whately",
+      "origin": [
+        -6564.426,
+        -7352.191
+      ],
+      "ring": [
+        [
+          27.4,
+          -4.55
+        ],
+        [
+          28.7,
+          -4.35
+        ],
+        [
+          26.9,
+          9.55
+        ],
+        [
+          -28.7,
+          2.45
+        ],
+        [
+          -27.5,
+          -7.35
+        ],
+        [
+          6.5,
+          -3.05
+        ],
+        [
+          7.3,
+          -9.55
+        ],
+        [
+          27.7,
+          -7.05
+        ]
+      ],
+      "holes": [],
+      "area": 696.43,
+      "height": 8.04,
+      "stories": null,
+      "style": null,
+      "year": null,
+      "use": null,
+      "name": null,
+      "kind": "large",
+      "front": 6,
+      "street": null,
+      "decks": [],
+      "porches": [],
+      "stairs": [],
+      "game": [
+        [
+          -6563.3,
+          -7349.8
+        ]
+      ],
+      "protected": null
+    },
+    "status": "modeled",
+    "reason": "MassGIS 109973_912316. Long roadside building beside a broad gravel turnout with a dark gable and lower roofs wrapping the southeast corner. Only the eastern part of the old south projection has overhead returns. Leave the remainder clear. The service gallery is open below both shed pitches. Trading name unverified, sign left blank.",
+    "roof": null,
+    "sources": [
+      "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0/query?objectIds=4576503&outFields=STRUCT_ID,TOWN_ID&f=json",
+      "https://www.openstreetmap.org/copyright",
+      "https://www.arcgis.com/home/item.html?id=929ed51e5c11448c8ff82ef637bf42d6",
+      "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+      "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_Western_B24/MA_Western_1_B24/LAZ/USGS_LPC_MA_Western_B24_18TXN697702.laz"
+    ],
+    "scanYear": 2024,
+    "match": 0.98,
+    "offsetM": -0.11
+  },
+  {
     "id": "na312-207",
     "index": 14406,
     "anchor": [
