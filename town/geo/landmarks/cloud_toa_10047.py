@@ -1,8 +1,8 @@
 """South-facing green ranch. Rear fenestration inferred from the street sash."""
 NAME = 'Recessed entry ranch'
 IDS = ['toa-10047']
-WALL = '#91b7a5'
-ROOF = '#595c5b'
+WALL = '#527c67'
+ROOF = '#525961'
 SIDING = 'clapboard'
 from math import pi
 from mesh import Mesh
@@ -89,18 +89,28 @@ def build(b, lod, m, pieces):
     box(-1.95,-.43,-6.66,-3.3,2.73,2.95,'wood',TRIM)
     box(-.65,-.52,-6.48,-6.35,-.5,2.75,'paint',TRIM)
     box(-1.93,1.22,-4.72,-3.29,-.41,.145,'concrete',STONE)
-    box(-1.93,-.45,-6.6,-4.71,-.42,.143,'concrete',STONE)
+    box(-1.93,-.45,-6.6,-4.71,-.42,.128,'concrete',STONE)
     door(.23,-3.32,.145,'#3a493f')
     # Single garage with a slightly falling concrete drive lip.
     box(6.45,9.43,-3.38,-3.3,-.024,2.31,'metal_panel','#dfdfcf')
     for x in (6.41,9.47):
         box(x-.05,x+.05,-3.46,-3.31,-.14,2.38,'paint',TRIM)
     box(6.32,9.56,-3.47,-3.31,2.3,2.42,'paint',TRIM)
-    house.extrude([(-3.31,-.02),(-5.12,-.054),(-5.12,-.24),(-3.31,-.24)],
-                  6.35,9.55,'concrete',STONE)
+    # Fan the drive lip to the three measured grades along its outer edge.
+    for x,z,q in [(6.35,-.070,-.043),(7.95,-.043,-.005)]:
+        a,b,c,d = (x,-5.12,z),(x+1.6,-5.12,q),(x+1.6,-3.31,-.02),(x,-3.31,-.02)
+        for tri in [(a,b,c),(a,c,d)]:
+            house.poly(tri,'concrete',STONE)
+        house.poly([(x,-5.12,-.23),(x+1.6,-5.12,-.23),b,a],'concrete',STONE)
+    for x,z,sign in [(6.35,-.070,-1),(9.55,-.005,1)]:
+        side=[(x,-5.12,-.23),(x,-3.31,-.23),(x,-3.31,-.02),(x,-5.12,z)]
+        house.poly(side[::sign],'concrete',STONE)
     box(5.3,5.86,.08,.72,3.7,5.61,'brick','#844f41')
     box(5.23,5.93,.01,.79,5.61,5.72,'stone',STONE)
     if not lod:
+        for u in (-.26,.74):
+            box(u-.02,u+.02,-3.488,-3.44,.26,2.24,'metal','#bdbcb4')
+        box(.17,.29,-3.414,-3.38,.35,.81,'wood','#516053')
         for z in (.53,1.11,1.69):
             box(6.49,9.39,-3.4,-3.37,z,z+.02,'metal','#a5a89e')
         for x in (-7.98,9.78):
