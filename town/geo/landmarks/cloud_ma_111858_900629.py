@@ -111,7 +111,8 @@ def build(b,lod,m,pieces):
         for y in (-3.93,-3.03):
             light(x,y,4.04,.75,1.18,s*pi/2)
     for x in (-1.47,-.31,4.93,7.52):
-        light(x,1.28,4.15,.92,1.15,pi)
+        # Keep the lower sill above the flashing on the central lean-to.
+        light(x,1.28,4.39 if x<0 else 4.15,.92,1.15,pi)
     light(7.53,1.28,1.3,.91,1.23,pi)
 
     # Garage and two shallow roofs stepping down toward the north.
@@ -131,8 +132,8 @@ def build(b,lod,m,pieces):
         for j in range(4):
             z=.41+j*.465
             box(-8.52,-4.02,-2.541,-2.513,z,z+.022,'paint','#c4c4bf')
-        for j in range(3):
-            light(-8.918,1.29+j*.91,1.22,.77,1.25,-pi/2)
+    # One side sash in the driveway view, just ahead of the garage ridge.
+    light(-8.918,.58,1.22,.77,1.25,-pi/2)
     cx,half,wall,sill,level,toe=-6.27,2.39,-2.67,-2.49,-.075,[-.253,-.215,-.177]
     # Two strips keep the three surveyed toe elevations across the drive.
     for j in range(2):
@@ -147,7 +148,8 @@ def build(b,lod,m,pieces):
                 continue
             q.poly([(*u[:2],-.58),(*v[:2],-.58),v,u],'concrete',stone)
 
-    for l,r,f,t,z,h in [(-9.09,-3.47,4,8.18,3.32,2.57),(-3.47,3.36,1.32,8.19,4.1,3.53)]:
+    # Carry the central shed roof, side walls and plinth inside the main wall at y=1.24.
+    for l,r,f,t,z,h in [(-9.09,-3.47,4,8.18,3.32,2.57),(-3.47,3.36,1.06,8.19,4.122,3.53)]:
         q.extrude([(f,z),(t,h),(t,h-.157),(f,z-.157)],l,r,'roof_membrane','#616367',caps=False)
         q.extrude([(f+.11,.3),(f+.11,z-.092),(t-.19,h-.083),(t-.19,.3)],
                   l+.16,r-.16,'clapboard',skin)

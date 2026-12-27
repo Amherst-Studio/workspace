@@ -96,29 +96,34 @@ def build(b,lod,m,pieces):
     q.extrude([(-1.46,.06),(-1.46,2.95),(2.71,5.75),(5.8,3.56),(5.8,.06)],
               2.91,9.18,'clapboard',shake)
     box(2.92,9.2,-1.49,5.81,-.69,.06,'concrete',stone)
-    box(3.89,8.67,-1.54,-1.45,-.011,2.21,'metal_panel','#c8c1c1')
+    level=.125
+    box(3.89,8.67,-1.54,-1.45,level,2.21,'metal_panel','#c8c1c1',skip='d')
     for x,s in ((3.89,1),(8.67,-1)):
-        box(x-.074,x+.074,-1.61,-1.42,-.05,2.22,'paint',white)
+        box(x-.074,x+.074,-1.61,-1.42,level,2.22,'paint',white,skip='d')
+        # White spandrel between each diagonal and the garage header.
+        corner=[(x,1.89),(x+s*.31,2.2),(x,2.2)][::s]
+        q.poly([(u,-1.563,z) for u,z in corner],'paint',white)
         q.tube((x,-1.585,1.89),(x+s*.31,-1.585,2.2),.073,n=6,slot='paint',color=white)
     box(3.83,8.73,-1.62,-1.45,2.2,2.32,'wood',white)
     if not lod:
         for j in range(1,5):
-            z=j*.447
+            z=level+j*(2.21-level)/5
             box(3.95,8.6,-1.558,-1.536,z,z+.018,'metal_panel','#716562')
         box(6.19,6.37,-1.64,-1.45,2.49,2.62,'metal',soot)
-    cx,half,wall,sill,level,toe=6.28,2.45,-1.68,-1.5,-.009,[-.216,-.2,-.258]
-    # Two strips keep the three surveyed toe elevations across the drive.
-    for j in range(2):
-        a = cx + (j-1)*half
-        b = a + half
-        outer = wall - 1.5
-        lip = [(a,outer,toe[j]),(b,outer,toe[j+1])]
-        slab = lip + [(b,sill,level),(a,sill,level)]
-        q.poly(slab,'concrete',stone)
-        for u,v in zip(slab,slab[1:]+slab[:1]):
-            if u[0] == v[0] == cx:
-                continue
-            q.poly([(*u[:2],-.58),(*v[:2],-.58),v,u],'concrete',stone)
+    # Edge 4. The apron follows the fall at the right jamb, with a 15 mm lip.
+    grade=(.060,.070,.080,.086,.092,.092,.042,-.005,-.051)
+    xs=[3.83+4.9*j/8 for j in range(9)]
+    toe=[(x,-3.18,z+.015) for x,z in zip(xs,grade)]
+    sill=[(x,-1.62,level) for x in xs]
+    # A level bearing under the entire door and both jambs.
+    box(3.81,8.75,-1.62,-1.46,-.46,level,'concrete',stone,skip='f')
+    for j in range(8):
+        # Each strip is nonplanar, so specify the diagonal explicitly.
+        q.poly([toe[j],toe[j+1],sill[j+1]],'concrete',stone)
+        q.poly([toe[j],sill[j+1],sill[j]],'concrete',stone)
+    border=[sill[0],*toe,sill[-1]]
+    for u,v in zip(border,border[1:]):
+        q.poly([(*u[:2],-.58),(*v[:2],-.58),v,u],'concrete',stone)
 
     # Shallow cross ridge behind the main volume.
     rear=Mesh()
@@ -141,8 +146,8 @@ def build(b,lod,m,pieces):
         sash(x,2.715,1.02,pi,False,1.15,1.42)
     sash(6.25,5.84,1.25,pi,False,1.14,1.02)
     sash(2.96,-4.22,.86,pi/2)
-    sash(2.96,-2.58,3.71,pi/2,True,1.36,1.26)
-    box(2.968,3.079,-2.624,-2.536,3.73,4.95,'wood',white)
+    sash(2.96,-1.86,3.71,pi/2,True,1.36,1.26)
+    box(2.968,3.079,-1.904,-1.816,3.73,4.95,'wood',white)
     sash(-8.51,.58,.9,-pi/2,False)
     sash(-8.51,-4.62,1,-pi/2,False)
     box(-8.86,-7.82,-3.36,-1.9,-.63,7.89,'brick','#99634c')
