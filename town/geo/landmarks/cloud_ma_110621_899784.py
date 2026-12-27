@@ -40,13 +40,19 @@ def build(b, lod, m, pieces):
         for x in (-1.43,1.43):
             tunnel.box(x-.075,x+.075,y-.115,y+.115,-.55,2.66,'wood',frame)
         tunnel.box(-1.55,1.55,y-.13,y+.13,2.52,2.65,'wood','#8b8776')
-        sill=-.34 if sign>0 else .065
+        sill=-.38 if sign>0 else .05
+        # The parking-side grade falls west across the door.
+        start=len(tunnel.v)
         tunnel.box(-1.4,1.4,y-sign*.28,y+sign*.12,-.59,sill,'concrete','#979484')
+        for idx in range(start,len(tunnel.v)):
+            u,v,h=tunnel.v[idx]
+            if h==sill:
+                tunnel.v[idx]=(u,v,h+.006+u*(.008 if sign>0 else .017))
         for side in (-1,1):
             face=y-sign*(.12 if side<0 else .18)
-            tunnel.box(0,side*1.41,face,face-sign*.07,sill,2.57,'paint','#273028' if sign>0 else '#acbab6')
+            tunnel.box(0,side*1.41,face,face-sign*.07,sill-.06,2.57,'paint','#273028' if sign>0 else '#acbab6')
             for x in (side*.037,side*1.31):
-                tunnel.box(x-.032,x+.032,face+sign*.032,face-sign*.01,sill,2.57,'metal',frame)
+                tunnel.box(x-.032,x+.032,face+sign*.032,face-sign*.01,sill-.06,2.57,'metal',frame)
             if not lod:
                 for z in (sill+.09,1,2.44):
                     tunnel.box(0,side*1.34,face+sign*.04,face+sign*.01,z,z+.052,'paint',frame)

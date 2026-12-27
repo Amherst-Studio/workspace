@@ -41,11 +41,21 @@ def build(b, lod, m, pieces):
         path=[(-4.89,-.48),*arc,(4.89,-.48),(1.92,-.48),
               (1.92,3.05),(-1.92,3.05),(-1.92,-.48)]
         house.poly([pt(x,y,z) for x,z in path[::s]],'paint','#bdbfb7')
-        floor=-.30 if s>0 else -.035
+        # Wheel paths sampled at the outside lip. Carry the crossfall inside,
+        # easing it over the long north recess. Both LODs use the same slab.
+        levels=(-.409,-.399,-.380) if s>0 else (-.179,-.164,-.052)
         for x in (-1.92,1.92):
             house.box(x-.085,x+.085,y-.145,y+.145,-.59,3.13-.009*y,'wood',base)
         house.box(-2.01,2.01,y-.15,y+.15,3.04-.009*y,3.18-.009*y,'wood','#867c68')
-        house.box(-1.86,1.86,y-s*1.99 if s>0 else y+.16,y+s*.19,-.63,floor,'concrete','#868478')
+        for k,x in enumerate((-1.86,0)):
+            start=len(house.v)
+            house.box(x,x+1.86,y-s*1.99 if s>0 else y+.22,y+s*.19,
+                      -.63,0,'concrete','#868478',skip='r' if k==0 else 'l')
+            for idx in range(start,len(house.v)):
+                u,v,h=house.v[idx]
+                if h==0:
+                    h=levels[k+int(u>x)]+(.042 if s>0 and v<y else 0)
+                    house.v[idx]=(u,v,h)
         if s>0:
             # shadowed drive-in recess with folded sides
             house.box(-1.92,1.92,y-2.2,y-1.98,-.56,3.08,'wood','#343831')
@@ -55,7 +65,7 @@ def build(b, lod, m, pieces):
         else:
             house.box(-1.91,1.91,y+.10,y+.18,-.3,3.25,'paint','#b6c2c1')
             for x in (-1.8,0,1.8):
-                house.box(x-.036,x+.036,y+.035,y+.105,floor,3.24,'metal',steel)
+                house.box(x-.036,x+.036,y+.035,y+.105,-.25,3.24,'metal',steel)
         if not lod:
             for a,c in zip(arc,arc[1:]):
                 house.tube(pt(a[0],y,a[1]),pt(c[0],y,c[1]),.055,n=8,slot='paint',color='#c4c4b8')
