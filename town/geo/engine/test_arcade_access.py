@@ -42,15 +42,22 @@ class ArcadeAccess(unittest.TestCase):
     def check_field(self, parts):
         self.assertEqual(len(parts), 1)
         wall = parts[0] - self.field['origin']
-        # The two rear corners must stay on the survey. The northern
-        # wall should be just beyond the handles across all five doors.
-        survey = np.asarray(self.field['ring']) * [1, -1]
-        np.testing.assert_allclose(wall[1:3], survey[1:3], atol=.001, rtol=0)
         c, s = np.cos(.013), np.sin(.013)
         local = wall @ [[c, -s], [-s, -c]]
         shape = Polygon(local)
         self.assertTrue(shape.is_valid)
-        np.testing.assert_allclose(local[[0, 3], 1], 4.63, atol=.001, rtol=0)
+        self.assertEqual(local.shape, (6, 2))
+        np.testing.assert_allclose(local[[0, 3, 4, 5], 1], 4.63, atol=.001, rtol=0)
+        frontage = np.asarray(self.field['ring'])[[3, 0]] @ [c, s]
+        np.testing.assert_allclose(local[4:, 0], frontage, atol=.001, rtol=0)
+        # Bound the side vents and rear windows without blocking the path around them.
+        for side in (-1, 1):
+            for y in (-2.6, 1.8, 2.95):
+                self.assertTrue(shape.contains(Point(side * 9.83, y)))
+            self.assertGreater(LineString([(side * 10.10, -5), (side * 10.10, 5)]).distance(shape), .24)
+        for x in (-8, -5.5, -3, .2, 4.4, 6.5, 8.6):
+            self.assertTrue(shape.contains(Point(x, -4.53)))
+        self.assertGreater(LineString([(-10, -4.81), (10, -4.81)]).distance(shape), .24)
         for x in (-7.9, -4.5, 1.7, 4.9, 8):
             self.assertTrue(shape.contains(Point(x, 4.61)))
             approach = LineString([(x, 4.88), (x, 10.81)])

@@ -160,21 +160,25 @@ def shed_solids(meta):
 
 
 def field_store_solids(meta):
-    """Keep the surveyed footprint for seating. Stop walkers outside the north door handles."""
+    """Keep the surveyed footprint for seating. Keep walkers clear of the protruding trim."""
     ring = np.asarray(meta['ring'], dtype=float)
     expected = [[-9.77, 4.30], [-9.65, -4.55], [9.76, -4.30], [9.65, 4.55]]
     if (meta.get('kind') != 'landmark' or ring.shape != (4, 2)
             or not np.allclose(ring, expected, atol=.001, rtol=0)
             or not np.allclose(meta['origin'], [-5758.34, 5585.85], atol=.001, rtol=0)):
         raise ValueError('Field store changed, review its door clearance')
-    # Use the model yaw. Keep the rear wall on the ring and take the two
-    # north corners 2 cm beyond the handles, which reach 4.61 m.
+    # In model coordinates the handles reach 4.61 m, the gable vents
+    # project to 9.83 m on either side and rear glazing reaches -4.53 m.
+    # Keep the low concrete thresholds below the walking step height.
     c, s = math.cos(.013), math.sin(.013)
-    local = ring * [1, -1]
+    wall = np.array([[-9.85, 4.63], [-9.85, -4.56], [9.85, -4.56], [9.85, 4.63]])
+    # Preserve the original frontage endpoints along the extended north
+    # edge. Moving the segment joins changes how sprinting players slide.
+    front = ring[[3, 0]] * [1, -1]
     north = np.array([-s, -c])
-    front = local[[0, 3]]
-    local[[0, 3]] = front + (4.63 - front @ north)[:, None] * north
-    return [(False, local + meta['origin'])]
+    front += (4.63 - front @ north)[:, None] * north
+    outline = np.vstack((wall @ [[c, -s], [-s, -c]], front))
+    return [(False, outline + meta['origin'])]
 
 
 def arcade_solids(meta):
