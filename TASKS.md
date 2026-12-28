@@ -86,6 +86,7 @@ Status is one of `Todo`, `In progress`, `Blocked`, `Review` or `Done`. List exac
 | #508 downtown-room | Codex | `town/interiors/rooms/cvs.py`, `town/interiors/out/cvs.json`, `town/interiors/out/cvs.npz`, `town/interiors/tex/sign_cvs.png`, `town/interiors/tex/sign_cvs.json` | In progress |
 | #507 downtown-ground | Codex | `town/downtown/place.py`, `town/downtown/out/downtown.json`, `town/downtown/blocks/b01_boltwood.py`, `town/downtown/blocks/b02_town_lane.py`, `town/downtown/blocks/b03_town_lot.py`, `town/downtown/blocks/b04_north_shops.py`, `town/downtown/blocks/b05_boltwood_north.py`, `town/downtown/blocks/b06_bank.py`, `town/downtown/blocks/b07_south_yard.py`, `town/downtown/blocks/b08_main_street.py`, `town/downtown/blocks/b09_common.py`, `town/downtown/blocks/b10_west_north.py`, `town/downtown/blocks/b11_west.py`, `town/downtown/blocks/b12_west_south.py`, `town/downtown/blocks/b13_south_west.py`, `town/downtown/blocks/b14_east_north.py`, `town/downtown/blocks/b15_east.py`, `town/downtown/blocks/b16_east_mid.py`, `town/downtown/blocks/b17_south.py` | In progress |
 | #507 downtown-alley | Codex | `town/tools/ground13_alleys.py` | In progress |
+| #507 downtown-writer | Codex | `town/downtown/dt.py` | In progress |
 
 
 ## Grok-Build
