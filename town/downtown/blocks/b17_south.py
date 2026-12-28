@@ -20,7 +20,7 @@ def detail(P):
         if not SURF['paved'].covers(g):
             continue
         P.poly('concrete', slab, h=.002)
-        P.strip('joint', [at(-1.35, 1.1), at(1.35, 1.1)], .022, h=.0025)
+        P.strip('joint', [at(-1.35, 1.1), at(1.35, 1.1)], .022, h=.0054)
         for u, end in ((-.78, 2.24), (.78, 1.96)):
             P.strip('stain_rust', [at(u, .74), at(u, 1.42),
-                                   at(u + .06, end)], .065, h=.003)
+                                   at(u + .06, end)], .065, h=.005)

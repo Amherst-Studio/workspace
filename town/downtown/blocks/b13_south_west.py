@@ -18,4 +18,4 @@ def detail(P):
             lip = [turn(x, y, h, u, v) for u, v in
                    ((.39, -.08), (.39, .39), (-.25, .39))]
             P.poly('asphalt_patch', edge + lip, .002)
-            P.strip('joint', edge, .035, .003)
+            P.strip('joint', edge, .035, .0039)

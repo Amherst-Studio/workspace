@@ -33,5 +33,13 @@ def detail(P):
             for s in (-1, 1):
                 plate('asphalt_old', t+s*.32, d, .60, l-.16, .009)
                 plate('tar_seal', t+s*.11, d+.32, .08, .16, .011)
+                # Pull with a bright grip and two lugs in the recessed pocket.
+                plate('granite', t+s*.11, d+.32, .022, .116, .0134)
+                for y in (.26, .38):
+                    plate('granite', t+s*.11, d+y, .048, .014, .0125)
+                # Keep each strap above the leaf after ground13 material offsets.
                 for y in (-.38, .38):
-                    plate('asphalt_new', t+s*.53, d+y, .24, .055, .011)
+                    plate('asphalt_new', t+s*.53, d+y, .24, .055, .0132)
+                    plate('granite', t+s*.63, d+y, .034, .096, .0134)
+                    for u in (.445, .565):
+                        plate('granite', t+s*u, d+y, .023, .023, .0134)
