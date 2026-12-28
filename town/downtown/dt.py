@@ -342,12 +342,16 @@ class Plan:
                  flat='{m: material, h: height above ground, w: strip width (missing for a filled polygon), p: [x, y, x, y, ...], wear: share of the paint worn away, curb: a solid edge h high (h1: its height at the far end), raised: planted bed}; draped on the terrain, higher h on top', wires='[x, y, h, x, y, h, sag, radius]', mouths='outlines of lot entrances that cross a walk or verge of the map: drivable, and the game\'s own curb is to be left out there; `walks` has them cut in already',
                  walks='{m: surface, h: height of the surface above the terrain, edge: curb or plain, eh: height of the curb above the surface, use: walk or drive (lots, alleys, service drives), p: outline without holes, cut on a 48 m grid}, as in town/campus: all paving behind the curb line of the streets, inside the box, with clean edges. It takes the place of the walk and asphalt cells of the map. The curb itself is already in `flats` (curb), do not build it twice. Where two outlines of one surface touch, the line between them is a seam, not an edge',
                  lawn='outlines: old paved ground of the map that is green now', beds='the outlines of `lawn` that are narrow strips along a wall: a planted bed rather than grass', fill='{m: surface, p: outline}: open cells of the map that are paved now (or, at rounded street corners, street); inside `walks`, except for the street ones', seed=s.seed), models=M, placements=s.items, flats=s.flats, bays=s.bays, doors=s.doors, areas=s.areas, mouths=s.mouths, wires=s.wires, walks=s.walks, lawn=s.lawn, beds=s.beds, fill=s.fill)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, 'w') as f:
-            f.write('{\n'); K = list(J)
-            for k in K:
-                v = J[k]; f.write(json.dumps(k) + ': '); 
-                if isinstance(v, list): f.write('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in v) + '\n]')
-                else: f.write(json.dumps(v, indent=0))
-                f.write(',\n' if k != K[-1] else '\n')
-            f.write('}\n')
+        write_layout(J, path)
+
+
+def write_layout(J, path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w') as f:
+        f.write('{\n'); K = list(J)
+        for k in K:
+            v = J[k]; f.write(json.dumps(k) + ': ');
+            if isinstance(v, list): f.write('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in v) + '\n]')
+            else: f.write(json.dumps(v, indent=0))
+            f.write(',\n' if k != K[-1] else '\n')
+        f.write('}\n')

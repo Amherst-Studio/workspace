@@ -179,7 +179,19 @@ def dress(name,d,z,box,records,notes):
     out=seams(out,rng)
     models['alley_lamp']=dict(models.get('wall_lamp',{}),size=[.2,.24,1.22],solid=[],file=f'town/{name}/out/models/wall_lamp.npz')
     models['yard_lamp']=dict(models.get('lamp_path',{}),file=f'town/{name}/out/models/lamp_path.npz')
-    def put(m,x,y,heading,h,flags=None):P.append([m,round(float(x),3),round(float(y),3),round(float(heading),1)%360,h,1.0,rng.randrange(1<<20),flags or {}])
+    mouths=s.union_all([s.Polygon(p) for p in d.get('mouths',[])])
+    def put(m,x,y,heading,h,flags=None,standing=None):
+        # Reserve the seed even if we skip a stack. Other alleys must not reroll.
+        seed=rng.randrange(1<<20)
+        x,y=round(float(x),3),round(float(y),3)
+        if standing is not None and not mouths.is_empty:
+            # Enclose every solid corner at any orientation, including off-centre piles.
+            radius=max(math.hypot(u,v) for a,b,c,e in standing for u in (a,b) for v in (c,e))
+            if mouths.distance(s.Point(x,y))<=radius:
+                notes['standing clutter at a driveway']+=1
+                return False
+        P.append([m,x,y,round(float(heading),1)%360,h,1.0,seed,flags or {}])
+        return True
     def compass(n):return math.degrees(math.atan2(n[0],-n[1]))     # heading whose front is the direction n (map, y south)
     # buildings as the game draws them
     shapes=[]
@@ -257,7 +269,7 @@ def dress(name,d,z,box,records,notes):
                     q=near+n*off
                     # leave the way for a car or two people
                     if w-off-deep/2>=(2.6 if w>5 else 1.3) and what in models and free(q[0],q[1],1.2):
-                        put(what,q[0],q[1],compass(n),0,{});total['standing']+=1
+                        if put(what,q[0],q[1],compass(n),0,standing=solid):total['standing']+=1
                     made+=rng.uniform(4,7)
                 else:
                     q=near+n*.02

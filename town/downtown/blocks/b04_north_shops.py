@@ -10,3 +10,12 @@ def build(P):
     if g: q = g[0].intersection(box(-336, 1306, -290, 1318)).simplify(.1); P.poly('gravel', list(q.exterior.coords)[:-1], .001)          # trodden and driven on, no lawn grows here
     lot(P, -278, 1323, 'Lot behind the long shop row', 'staff', clip=(-334, 1311, -266, 1340), blue=(-292, 1322), bins=1)
     rest(P, (-409, 1280, -245, 1345))
+
+def detail(P):
+    # Flush brick edging along the measured retail frontage. Leave the
+    # four-metre centre approach clear without assuming door positions.
+    a, b = BUILD['toa-9922'].front
+    h, length = heading(*a, *b), math.dist(a, b)
+    for start, end in ((.5, length / 2 - 2), (length / 2 + 2, length - .5)):
+        for mat, offset, width in (('brick', 2.6, .4), ('brick_dark', 2.35, .1)):
+            P.rect(mat, *turn(*a, h, offset, (start + end) / 2), h, width, end - start, .002)

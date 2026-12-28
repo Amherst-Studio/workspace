@@ -73,3 +73,9 @@ def build(P):
     # --- the line of poles
     a = P.pole(-348.1, 1518.6, 270); b = P.pole(-351.0, 1489.6, 270, 'pole_plain') or P.pole(-352.6, 1490.1, 270, 'pole_plain'); c = P.pole(-298.6, 1488.0, 90); d = P.pole(-299.4, 1521.6, 90, 'pole_plain'); e = P.pole(-313.2, 1461.9, 90, 'pole_plain'); p('poster_wrap', -348.1, 1518.6, 0, scale=1.9)
     P.span(a, b); P.span(b, e, .9); P.span(e, c, .6); P.span(c, d); P.span(d, a, 1.1, (3, 4)); p('guy_wire', -348.1, 1522.1, 180)
+
+def detail(P):
+    # A flush utility cover on the east sidewalk between the existing joints.
+    x, y, h = -317.65, 1759.68, 88
+    if P.put('handhole', x, y, h):
+        P.rect('concrete_new', x, y, h, 1.4, 1.22, .0021)

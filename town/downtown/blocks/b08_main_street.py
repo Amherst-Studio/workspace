@@ -9,3 +9,29 @@ def build(P):
     P.line('fence_board', -262.8, 1621.0, -262.4, 1637.4, side=180, swap={3: 'fence_board_worn', 6: 'fence_board_worn'}); a = P.pole(-261.4, 1618.8, 0); b = P.pole(-243.8, 1643.2, 0, 'pole_plain'); P.span(a, b)
     lot(P, -282, 1628, 'Town hall lot', 'staff', clip=(-300, 1614, -262, 1643), blue=(-292, 1628), bins=1, fence='none')
     rest(P, (-330, 1583, -156, 1653))
+
+def detail(P):
+    S = wall(P, 'toa-9488', 180)
+    # Inferred flush cellar covers on the kitchen apron, offsets along S.
+    def plate(mat, t, d, w, l, z):
+        P.rect(mat, *S.at(t, d), S.o, w, l, z)
+
+    for t, w, l in ((1.25, 1.4, 1.25), (3.55, 1.1, .6)):
+        d = .14 + l / 2
+        pad = Polygon([S.at(t + u, v) for u, v in
+                       ((-w/2, .14), (w/2, .14),
+                        (w/2, .14+l), (-w/2, .14+l))])
+        if not SURF['paved'].covers(pad) or any(
+                g.hit(pad, .15) for g in (P.zone, P.solid, P.bayg)):
+            continue
+        plate('granite', t, d, w, l, .005)
+        plate('tar_seal', t, d, w-.1, l-.1, .007)
+        if l < 1:  # barred light well
+            for i in range(-4, 5):
+                plate('joint', t+i*.11, d, .035, l-.09, .009)
+        else:  # paired leaves, recessed pulls and strap hinges
+            for s in (-1, 1):
+                plate('asphalt_old', t+s*.32, d, .60, l-.16, .009)
+                plate('tar_seal', t+s*.11, d+.32, .08, .16, .011)
+                for y in (-.38, .38):
+                    plate('asphalt_new', t+s*.53, d+y, .24, .055, .011)

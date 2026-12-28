@@ -19,3 +19,23 @@ def build(P):
     P.crack([(-460, 1505), (-458.4, 1516), (-459.2, 1527), (-457.6, 1540), (-458, 1556)], .06); P.patch(-458.6, 1522.0, 2, 1.8, 7.5); p('drain', -459.6, 1535.4, 0, clear=False); p('manhole', -457.8, 1548.0, 0, clear=False); P.blot('puddle', -459.4, 1534.6, 1.1, .6, h=.0055)
     lot(P, -436, 1488, 'School-house court', 'staff', clip=(-458, 1462, -412, 1498), blue=(-440, 1484), bins=0)
     rest(P, (-510, 1470, -411, 1566))
+
+def detail(P):
+    # Cable pull box and worn paint at the cross-alley meter rack.
+    if P.put('handhole', -425.1, 1516.76, 180):
+        P.patch(-425.1, 1516.76, 180, 1.12, .82, seal=False)
+        for x, dx in ((-426.2, .32), (-423.4, -.32)):
+            P.strip('paint_yellow', [(x, 1516.62), (x, 1517.02),
+                                     (x + dx, 1517.02)], .07, wear=.55)
+
+    # Town lane walk and Amity roadway. Finish only the existing covers.
+    for m, x, y, h, z, scale, _, flags in P.items:
+        if flags.get('block') != 'sidewalks' or z or scale != 1:
+            continue
+        if m == 'valve_box' and (x, y) == (-460.261, 1561.887):
+            corners = [turn(x, y, h, u, v) for u, v in
+                       ((-.30, -.30), (.30, -.30), (.30, .30), (-.30, .30))]
+            P.strip('joint', corners + corners[:1], .015, .0025)
+        elif m == 'manhole' and (x, y) == (-450.893, 1574.542):
+            rim = Point(x, y).buffer(.46, quad_segs=5).exterior
+            P.strip('joint', list(rim.coords), .035, .004)
