@@ -16,3 +16,18 @@ def build(P):
     P.row(-462.4, 1730, -462.4, 1661, lot='South yard', w=2.75, special={**{i: 'permit' for i in range(25)}, 9: 'none', 17: 'none'}, wear=.45, park=.7, stops={2, 3, 7, 11, 12, 15}); P.symbol('arrow', -453.4, 1702, 0, 1.1, wear=.5); P.symbol('arrow', -454.4, 1690, 0, 1.1, wear=.5); [P.keep([(-457.2, a), (-451.2, a), (-451.2, b), (-457.2, b)], 'an aisle') for a, b in ((1661, 1734),)]
     P.curbside(-446.0, 1736.0, -420.4, 1736.0, 4, w=2.1, lot='South yard', park=.6); P.hatch([(-462.4, 1737), (-455.6, 1737), (-455.6, 1733.4), (-462.4, 1733.4)]); p('sign_tow', -414.0, 1738.0, 0); P.symbol('arrow', -430, 1731.6, 270, 1.1, wear=.5); P.line('fence_board', -463.2, 1738.4, -414.6, 1738.4, side=180, swap={4: 'fence_board_worn', 11: 'fence_board_worn'}); P.line('fence_link', -463.5, 1737.6, -463.5, 1716.8, side=180); p('lamp_lot', -463.4, 1700.2, 90); p('lamp_lot', -463.4, 1675.2, 90); mark(*paved_part(-452, 1722, (-466, 1655, -411, 1740)))
     rest(P, (-533, 1669, -411, 1782))
+
+def detail(P):
+    # Hotel alley: chipped service apron, saw cut and broken wheel tracks.
+    P.poly('asphalt_patch', [(-445.5, 1711.95), (-441.9, 1711.95), (-441.6, 1711.7),
+                        (-441.6, 1710), (-445.5, 1710)], .0025)
+    P.strip('joint', [(-443.6, 1710), (-443.6, 1711.95)], .025, .0033)
+    for y, start, end in ((1710.27, -445.3, -442.5), (1711.72, -444.9, -441.95)):
+        P.strip('stain_oil', [(start, y), (-443.85, y)], .16, .004)
+        P.strip('stain_oil', [(-443.5, y), (end, y - .06)], .12, .004)
+    # Repair collar under the existing grate and puddle, rust on the uphill lip.
+    P.rect('granite', -428.4, 1711.3, 0, 1.12, 1.12, .0025)
+    P.strip('stain_rust', [(-428.81, 1711.6), (-428.85, 1711.25),
+                           (-428.8, 1710.9), (-428.55, 1710.88)], .075, .004)
+    P.strip('joint', [(-428.96, 1711.48), (-429.3, 1711.64),
+                         (-429.65, 1711.59), (-430.1, 1711.92)], .035, .0045)

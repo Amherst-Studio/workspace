@@ -8,3 +8,12 @@ def build(P):
     p('drain', -433.0, 1645, 0, clear=False); P.blot('puddle', -433.4, 1645.9, 1.1, .6, h=.0055); P.crack([(-441, 1620), (-437, 1631), (-433.4, 1640), (-435, 1650)], .05); P.patch(-434.6, 1629.4, 4, 2.4, 4.2)
     lot(P, -437, 1610, 'Bank lot', 'customers', clip=(-450, 1586, -411, 1631), blue=(-425, 1612), bins=0, fence='none')
     rest(P, (-533, 1583, -463.6, 1669)); rest(P, (-463.6, 1583, -411, 1654.8))
+
+def detail(P):
+    A = wall(P, 'toa-9503', 225)
+    # Face the lot with a keep-clear stencil between the HVAC bollard lines.
+    yellow = 'paint_yellow'
+    P.strip(yellow, [A.at(t, d) for t, d in ((2.6, 2.9), (2.6, 4.2),
+                                            (7.2, 4.2), (7.2, 2.9))], .10, wear=.22)
+    P.words('KEEP CLEAR', *A.at(4.9, 3.55), (A.o + 180) % 360,
+            size=.36, mat=yellow, wear=.22)

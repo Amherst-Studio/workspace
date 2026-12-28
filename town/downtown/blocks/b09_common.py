@@ -10,3 +10,9 @@ def build(P):
         if all(int(kind(x + a, y + b)) == OPEN for a in (-2, 0, 2) for b in (-2, 0, 2)) and all(math.dist((x, y), q) > 10.5 for q in at) and p('young_tree', x, y, R.uniform(0, 360), scale=R.uniform(1.0, 1.25), tree=True): at.append((x, y))
     p('kiosk', -350.8, 1629.8, 200) or p('kiosk', -353.6, 1630.6, 200); p('picnic_table', -364.4, 1662, 30); p('picnic_table', -346, 1648, 80); del P.lost[n:]
     rest(P, (-389, 1590, -331, 1830))
+
+def detail(P):
+    # Southwest diagonal, facing across the path toward the green.
+    seat = (-370.8, 1810, 55)
+    if P.put('game/bench', *seat):
+        P.put('game/litter_bin', *turn(*seat, -2.2, 0), seat[2])
