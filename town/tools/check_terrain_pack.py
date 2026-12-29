@@ -124,6 +124,12 @@ def inspect(f, visit=None):
         limit = first+count
         if (x,z) in keys or limit>buildings or any(owned[first:limit]):
             raise ValueError('Duplicate or out-of-range FAB1 cell ownership')
+        for start in records[first:limit]:
+            east,south = struct.unpack_from('<ff',directory,start)
+            # The packer assigns 144 m cells before rounding origins to float32.
+            # A stored origin on a boundary can therefore belong to either side.
+            if not (144*x<=east<=144*(x+1) and 144*z<=south<=144*(z+1)):
+                raise ValueError('FAB1 building origin outside its FAB1 cell')
         keys.add((x,z))
         owned[first:limit] = bytes([1])*count
         if visit:

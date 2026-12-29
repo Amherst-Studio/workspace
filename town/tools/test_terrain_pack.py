@@ -12,15 +12,19 @@ def barn():
     return struct.pack('<ffH8fB',east,south,4,-6,-6,6,-6,6,6,-6,6,0)
 
 
-def packed(suffix=b'', indices=6, copies=1):
+def packed(suffix=b'', indices=6, copies=1, cell_shift=(0, 0)):
     # One barn, one cell, identical near and far data. Offsets stay fixed
     # as the compressed directory grows, including in malformed fixtures.
     header = struct.pack('<4sIIB',b'FAB1',1,0,0)+bytes(96)
     mesh = struct.pack('<fB',.005,1)+terrain.SUB.pack(0,1,4,indices)
     mesh += terrain.RUN.pack(0,4,indices)+bytes(60+2*indices+4)
     blob = zlib.compress(mesh,wbits=-15)
-    cell = terrain.CELL.pack(0,0,0,1,*([512,len(blob),len(mesh)]*2))
-    directory = barn()+cell*copies+suffix
+    record = barn()
+    east, south = struct.unpack_from('<ff', record)
+    x = int(east // 144) + cell_shift[0]
+    z = int(south // 144) + cell_shift[1]
+    cell = terrain.CELL.pack(x,z,0,1,*([512,len(blob),len(mesh)]*2))
+    directory = record+cell*copies+suffix
     data = zlib.compress(directory,wbits=-15)
     header += struct.pack('<IIII',1,copies,len(data),len(directory))+data
     return io.BytesIO(header.ljust(512,b'\0')+blob)
@@ -53,6 +57,11 @@ class TerrainPackTest(unittest.TestCase):
         for copies in (0, 2):
             with self.subTest(copies=copies), self.assertRaises(ValueError):
                 terrain.inspect(packed(copies=copies))
+
+    def test_reject_stale_cell_coordinates(self):
+        for shift in ((1, 0), (0, -1)):
+            with self.subTest(shift=shift), self.assertRaisesRegex(ValueError, 'outside its FAB1 cell'):
+                terrain.inspect(packed(cell_shift=shift))
 
     def test_duplicate_owner(self):
         record = barn()
