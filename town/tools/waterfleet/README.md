@@ -1,21 +1,27 @@
 # Amherst water fleet
 
-The target is the Massachusetts municipality of Amherst. This independent source pack is for building water, banks, bridges and culvert geometry. The existing map extends outside town. Preserve the Connecticut River, lakes, hand-authored areas and bridges elsewhere. Fort River at the Norwottuck trail and South East Street uses Amherst-Studio/game #225. Keep the hand-authored channel and deck in place.
+The target is the Massachusetts municipality of Amherst. This independent source pack is for building water, banks, bridges and culvert geometry. The existing map extends outside town. Preserve the Connecticut River, lakes, hand-authored areas and bridges elsewhere. Fort River at the Norwottuck trail and South East Street uses Amherst-Studio/game #225. The continuous channel follows that hand-authored alignment under the original trail deck.
 
-## Rebuild the game asset
+## Rebuild the game assets
 
-Run from this directory using Python 3.11 or newer with the workspace src folder present. A full bake uses survey.bin and grading.bin from the restored Unity map. Set GAME to your game checkout. Generate a new file for comparison before replacing an asset.
+Run from this directory using Python 3.11 or newer with Shapely 2.1 and the workspace src folder present. A full bake uses survey.bin and grading.bin from the restored Unity map. Set GAME to your game checkout. Generate a new file for comparison before replacing an asset.
 
 ```sh
 export AMHERST_TERRAIN="$GAME/Assets/StreamingAssets/Amherst"
 export AMHERST_RIVER_ASSET="$GAME/Assets/StreamingAssets/RiverAtlas.bytes"
+export AMHERST_FORT_ASSET="$GAME/Assets/StreamingAssets/FortFlow.bytes"
 python3 -B check.py
 python3 -B jobs/verify.py
 python3 -B bake.py "$AMHERST_TERRAIN" "$(mktemp -d)/RiverAtlas.bytes"
+python3 -B fort.py "$AMHERST_TERRAIN" "$(mktemp -d)/FortFlow.bytes"
 python3 -B -m unittest discover -s tests
 ```
 
-The job verifier checks the shared prototype. The game bake adds a separate reviewed set of seven structures using the [FHWA Massachusetts 2024 bridge inventory](https://www.fhwa.dot.gov/bridge/nbi/2024/delimited/MA24.txt), fields 008, 045, 049 and 052. Six road bridges use the full deck dimensions. A08027 is a culvert with an estimated width from the pavement. Support spacing, ground clearance and water levels remain game estimates. The existing road surface carries traffic. No new navigable tunnel is cut through the embankment.
+The job verifier checks the shared prototype. The game bake adds a separate reviewed set of seven structures using the [FHWA Massachusetts 2024 bridge inventory](https://www.fhwa.dot.gov/bridge/nbi/2024/delimited/MA24.txt), fields 008, 045, 049 and 052. Six road bridges use the full deck dimensions. A08027 is a culvert with an estimated width from the pavement. Support spacing, ground clearance and water levels remain game estimates. The existing road surface carries traffic.
+
+FortFlow.bytes and RiverAtlas.bytes ship together. The atlas excludes the six Fort lines, connecting pool P642.0 and downstream polygon P10362.0. The dedicated export follows the Fort for 10.59 km from the upstream limit of the mapped line to the Amherst boundary. course.py connects the lines and extracts the polygon axis. stage.py fits a downhill profile excluding the road grades. roads.py finds crossings with the source road graph. fort.py fits the bed, preserves road contact and maps the ripple coordinates along the channel. The flow and depth model is for gameplay. It does not predict discharge or flooding.
+
+FRT1 begins with the magic and three little-endian int32 counts. Grid nodes use two signed int16 indices in 3 m units, float32 bed, stage and two texture coordinates, then a byte with bit 0 for a water quad and bit 1 for a separate road surface. Six float32 values per planting station give position, tangent, half width and stage. Six per crossing give position, road direction, span and width. Norwottuck remains hand built. The export checks the four additional road crossings and centerline depth between every pair of stations.
 
 The RIV1 file holds bounded bed adjustments in millimetres, six rail pairs and triangle batches grouped by 144 m tile and material. The player uses the same surface triangles for water queries. Flow is an estimate for shader animation. Intermittent channels, unresolved sites, marsh masks and nine basins with uncertain grades stay out of open water. Check the asset against the intended survey and grading files after terrain edits.
 
