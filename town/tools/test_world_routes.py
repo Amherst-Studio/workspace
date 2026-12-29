@@ -39,6 +39,17 @@ class WorldRoutes(unittest.TestCase):
         self.assertIn('road1_', (self.out/'road-drive-00002.csv').read_text())
         self.assertEqual(check(self.out, self.root, self.root/'report.csv'), {'missing': 12})
 
+    def test_plan_preserves_road_vertex_between_edges(self):
+        vertex = 37.0004
+        roads = [['', 1, [0, 0, vertex, 0, 40, 0]]]
+        (self.root/'routes.bin').write_text(json.dumps({'roads': roads}))
+
+        plan(self.root, self.out)
+        with (self.out/'road-drive-00000.csv').open() as f:
+            rows = {row['name']: row for row in csv.DictReader(f)}
+        self.assertEqual(float(rows['road0_0_2A']['aimX']), vertex)
+        self.assertEqual(rows['road0_0_2A']['aimX'], rows['road0_1_1A']['eyeX'])
+
     def test_partial_logs(self):
         plan(self.root, self.out)
         log = self.root/'farm-walk-00000.log'
@@ -61,6 +72,22 @@ class WorldRoutes(unittest.TestCase):
         self.assertEqual(list(reconcile([row], lines)), [('x', '', 'clear')])
         with self.assertRaisesRegex(ValueError, 'duplicate probe'):
             list(reconcile([row], lines*2))
+
+    def test_invalid_metadata_and_truncated_records(self):
+        row = dict(name='x', mode='coast', eyeX=0, eyeZ=0, aimX=3, aimZ=0)
+        for rows in ([row, row], [dict(row, mode='unknown')], [dict(row, aimX='nan')]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                list(reconcile(rows, []))
+
+        with self.assertRaisesRegex(ValueError, 'duplicate probe field'):
+            list(reconcile([row], [f'AMHERST terrain coast x {DRIVE} travel=0']))
+
+        rows = [row, dict(row, name='y'), dict(row, name='z')]
+        lines = [f'AMHERST terrain coast x {DRIVE}', 'AMHERST terrain coast y trav']
+        for tail in ('AMHERST terrain coast', 'AMHERST terrain survey recorded 3 segments'):
+            with self.subTest(tail=tail):
+                self.assertEqual(list(reconcile(rows, [*lines, tail])),
+                                 [('x', '', 'incomplete'), ('y', '', 'invalid'), ('z', '', 'missing')])
 
     def test_outcomes(self):
         for raw, mode, changes, expected in (
