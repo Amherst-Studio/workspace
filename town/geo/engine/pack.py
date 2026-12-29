@@ -396,14 +396,29 @@ def without_record(known):
     return out
 
 
+# Reviewed shallow wall bases below the model floor (metres). These meshes
+# have no deep skirt. Only extend the bottom course, never steps or trim.
+SHALLOW_BASES = {
+    'ma-111595_900197': (-.64, 'clapboard'),
+    'toa-15398': (-.45, 'concrete'),
+    'toa-4553': (-.76, 'clapboard'),
+}
+
+
 def raise_to_street(rec, meta, lods, tree):
     """Lift a one-off building so its street front stands on the street, and let its foundation follow the slope down."""
     g = seat(rec, tree)
     up = meta['seat'] if meta.get('seat') is not None else default_seat(g)
     foot = min(-1.2, g['low'] - up - .3)          # below the model's own floor
+    base = SHALLOW_BASES.get(rec['id']) if not rec.get('protected') else None
     for l in lods:
         p = np.array(l['pos'], dtype=float)
         low = p[:, 2] <= min(-1.0, p[:, 2].min() + .3)
+        if base and abs(p[:, 2].min() - base[0]) < .001:
+            bottom = np.abs(p[:, 2] - base[0]) < .001
+            # Include the underside of a closed slab so it stays watertight.
+            if np.all(l['slot'][bottom] == SLOTS.index(base[1])) and np.all(l['nrm'][bottom, 2] <= .001):
+                low = bottom
         drop = np.where(low, np.minimum(0, foot - p[:, 2]), 0)
         p[:, 2] += drop + up
         uv = np.array(l['uv'], dtype=float)
