@@ -1,4 +1,5 @@
 from pathlib import Path
+import struct
 import tempfile
 import unittest
 from world_release import compare, REQUIRED, ROAD_FILES
@@ -15,6 +16,8 @@ class PackedWorld(unittest.TestCase):
                 f = folder/name
                 f.parent.mkdir(parents=True,exist_ok=True)
                 f.write_text(name)
+        for folder in (self.staged,self.player):
+            (folder/'groundedge.bin').write_bytes(struct.pack('<qq',len('fabric.bin'),len('ground.bin')))
         self.expected = root/'expected'
         self.expected.write_text('rural.json')
 
@@ -42,6 +45,15 @@ class PackedWorld(unittest.TestCase):
         (self.player/'fabric.bin').unlink()
         with self.assertRaisesRegex(ValueError,'Incomplete'):
             self.verify()
+
+    def test_stale_edges_in_both_folders(self):
+        for name in ('fabric.bin','ground.bin'):
+            for folder in (self.staged,self.player):
+                (folder/name).write_text('old')
+            with self.assertRaisesRegex(ValueError,name):
+                self.verify()
+            for folder in (self.staged,self.player):
+                (folder/name).write_text(name)
 
     def test_alias(self):
         with self.assertRaisesRegex(ValueError,'distinct'):

@@ -4,13 +4,14 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
 ROAD_FILES = ('index.bin','world.bin','paint.bin','paintfix.bin')
 REQUIRED = ROAD_FILES + ('fabric.bin','rural.json','survey.bin','grading.bin','routes.bin',
-                         'edgefix.bin','groundedge.bin','riverbanks.bin','lake/places.json')
+                         'edgefix.bin','ground.bin','groundedge.bin','riverbanks.bin','lake/places.json')
 
 
 def digest(path):
@@ -22,6 +23,18 @@ def inventory(root):
     return {p.relative_to(root).as_posix():p for p in root.rglob('*')
             if p.is_file() and p.suffix != '.meta'
             and not any(x.startswith('.') for x in p.relative_to(root).parts)}
+
+
+def ground_stamp(root):
+    """Mirror Groundwork.Load even if the same stale file reached staging and the player."""
+    with (root/'groundedge.bin').open('rb') as f:
+        if f.seek(0,os.SEEK_END) < 16:
+            raise ValueError('Missing ground edge stamp')
+        f.seek(-16,os.SEEK_END)
+        sizes = struct.unpack('<qq',f.read(16))
+    for name,size in zip(('fabric.bin','ground.bin'),sizes):
+        if size != (root/name).stat().st_size:
+            raise ValueError(f'Ground edges belong to another {name}')
 
 
 def compare(source, player, reviewed, roads=None):
@@ -47,6 +60,7 @@ def compare(source, player, reviewed, roads=None):
         for name in ROAD_FILES:
             if digest(roads/name) != hashes[name]:
                 raise ValueError(f'Wrong road stage: {name}')
+    ground_stamp(player)
     return hashes
 
 
