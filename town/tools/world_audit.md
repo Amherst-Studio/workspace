@@ -1,0 +1,19 @@
+# World inspection
+
+Run these checks on a restored workspace and a fresh output path. Use Python 3.12 with NumPy, SciPy, Pillow and Shapely 2.1+. Keep local reports outside version control.
+
+## Terrain and buildings
+
+Run `python3 town/tools/world_inspector.py STREAM OUT` on the player’s StreamingAssets/Amherst folder. The SVG shows valley tiles from north to south. Hover a tile for counts. Red means the rural adjustments introduced an edge rising at least 2 metres per 3 metres. Orange means an edge that steep sits on gentler survey terrain. Teal indicates other steep terrain, and pale tiles have no steep edges. Only a new threshold crossing fails this command. The heatmap uses the existing pre-site survey and bridge model in [terrain.md](terrain.md). Runtime landscaping, lake extensions, scenery and physics require player validation.
+
+`edges.csv` lists the start coordinate in game metres and the direction of each suspect edge. Positive z points south. Cardinal and southwest edges are checked separately. The threshold scales with edge length. `shells.csv` identifies packed building indices with overlapping footprint rings over 0.25 square metres, missing near geometry, invalid rings or near geometry starting more than 25 cm above its building datum. Review these as candidates. A kit replacement can supply support, and footprint intersections can be intentional.
+
+## Agriculture
+
+Run `python3 town/tools/field_review.py STREAM OUT/fields.csv` to verify the packed field runs against the current parcel rules. Supply `--observations FILE` for a second imagery pass using the format in the module docstring. Retain the imagery edition with the report. Review uncertain cases before changing rows, trees or exclusions.
+
+## Traversal and performance
+
+Use `world_routes.py plan` to create batches and `world_routes.py check` to reconcile the corresponding TerrainProbe logs. See the module docstring for player flags. Include the crossing CSV from the terrain check for the additional walking cases. Inspect short-links.csv separately. Each straight probe covers one piece of a polyline. A complete set still needs human cornering and traffic tests.
+
+Use the 100 cameras in `world_views.csv` and the guided drive with `world_perf.py`. Capture comparable baseline and candidate logs at matching quality, resolution and hardware. Keep the build revision and stream hashes alongside each log. A release player omits the test harness. Never use an older test player as evidence of final release performance.

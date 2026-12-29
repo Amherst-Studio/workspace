@@ -89,7 +89,7 @@ def check_solids(directory,pos,records):
         raise ValueError('Trailing data after COL1')
 
 
-def inspect(f):
+def inspect(f, visit=None):
     magic,version,colours = struct.unpack('<4sII',f.read(12))
     if (magic,version)!=(b'FAB1',1):
         raise ValueError('Expected FAB1 version 1')
@@ -118,10 +118,21 @@ def inspect(f):
     if end<len(directory):
         check_solids(directory,end,records)
     found = {}
-    for _,_,first,count,*blobs in CELL.iter_unpack(directory[pos:end]):
+    owned = bytearray(buildings)
+    keys = set()
+    for x,z,first,count,*blobs in CELL.iter_unpack(directory[pos:end]):
+        limit = first+count
+        if (x,z) in keys or limit>buildings or any(owned[first:limit]):
+            raise ValueError('Duplicate or out-of-range FAB1 cell ownership')
+        keys.add((x,z))
+        owned[first:limit] = bytes([1])*count
+        if visit:
+            visit(f, directory, records[first:limit], first, blobs[:3])
         for index,name in targets.items():
             if first<=index<first+count:
                 found[name] = tuple(triangles(f,*blobs[k:k+3],index-first) for k in (0,3))
+    if not all(owned):
+        raise ValueError('Unassigned FAB1 buildings')
     return found
 
 
