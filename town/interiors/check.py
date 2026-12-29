@@ -38,6 +38,23 @@ def hit(d,e,z=1.2):
     for x in np.linspace(-.35,.35,9)*e['width']:
         y=A[:,1]-((x-A[:,0])*N[:,0]+(z-A[:,2])*N[:,2])/N[:,1];Q=np.c_[np.full(len(y),x),y,np.full(len(y),z)];i=lambda p,r:(np.cross(r-p,Q-p)*N).sum(1)>=-1e-9;m=i(A,B)&i(B,C)&i(C,A)&(y>-.7);o.append(y[m].min() if m.any() else 9)
     return o
+def modeled_cover(d, footprint):
+    """Area outside the projection of exterior surfaces above the ceiling.
+
+    A projecting vestibule can be missing from the cadastral polygon. This
+    cross-check is independent of the survey and cannot certify wall fit.
+    """
+    path = f"{GEO}/out/landmarks/{d['record']}.npz"
+    if not os.path.isfile(path):
+        return None
+    with np.load(path) as outer:
+        faces = outer['pos0'].reshape(-1, 3, 3).astype(float)
+    ceiling = d['place']['floor'] + d['height']
+    faces = faces[faces[:, :, 2].min(axis=1) >= ceiling]
+    projected = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])[:, 2]
+    cover = unary_union([Polygon(t[:, :2]) for t in faces[abs(projected) > .01]])
+    return footprint.difference(cover.buffer(.05)).area
+
 def check(name):
     d=json.load(open(f'{OUT}/{name}.json'));bad=[];notes=[];say=lambda *a:bad.append(' '.join(map(str,a)));out=Polygon(d['outline']);B=d['budget'];mb=texture_mb(B['textures'])
     tri=len(np.load(f'{OUT}/{name}.npz')['pos0'])//3+sum(len(np.load(f'{OUT}/models/{i[0]}.npz')['pos0'])//3 for i in d['instances'])
@@ -109,7 +126,12 @@ def check(name):
         t=samples(np.load(f)['pos0'].reshape(-1,3,3));X=t[...,0]+n['origin'][0]-pl['x'];Y=t[...,1]-(n['origin'][1]-pl['y']);x,y,z_=X*c-Y*s,X*s+Y*c,t[...,2]-pl['floor'];O=np.array(d['outline']);k,h=np.where((z_>.05)&(z_<d['height']-.02)&(x>O[:,0].min()+.02)&(x<O[:,0].max()-.02)&(y>.05)&(y<O[:,1].max()-.02))
         j=np.array([out.contains(Point(x[a],y[a])) for a in zip(k,h)],bool)
         if j.any():notes.append(f"{len(set(k[j]))} faces of the neighbour {i} reach into the room around x {x[k,h][j].mean():.1f}, y {y[k,h][j].mean():.1f}, z {z_[k,h][j].mean():.1f}: hide them while the player is inside")
-    if b.get('height') is None:say('no surveyed building height to verify headroom')
+    if b.get('height') is None:
+        say('no surveyed building height to verify headroom')
+        uncovered = modeled_cover(d, W)
+        if uncovered is not None:
+            notes.append(f'{uncovered:.2f} m2 without modeled overhead cover at ceiling height')
+            if uncovered > .05:say('ceiling extends beyond the modeled roof')
     elif d['place']['floor']+d['height']>b['height']:say('room is higher than the building')
     if len(d['stories'])<3:say('fewer than three story things')
     if len(d['views'])!=4:say('not four pictures')
