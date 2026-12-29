@@ -1,6 +1,23 @@
 # Amherst water fleet
 
-The target is the Massachusetts municipality of Amherst. This independent source pack is for building water, banks, bridges and culvert geometry. The existing map extends outside town. Do not discard the Connecticut River, lakes, hand-authored areas or bridges elsewhere. The Unity submodule here predates Amherst-Studio/game #225 (cf807fef). Keep that crossing as the reference until the replacement is tested. Do not edit a submodule, game files, another job, claims, shared sources or generated binaries. All paths are reserved in TASKS.md on agent/codex-amherst-water-fleet. Return changes from the cloud session for collection. No external messages, remote publication, merge, deployment or delegation.
+The target is the Massachusetts municipality of Amherst. This independent source pack is for building water, banks, bridges and culvert geometry. The existing map extends outside town. Preserve the Connecticut River, lakes, hand-authored areas and bridges elsewhere. Fort River at the Norwottuck trail and South East Street uses Amherst-Studio/game #225. Keep the hand-authored channel and deck in place.
+
+## Rebuild the game asset
+
+Run from this directory using Python 3.11 or newer with the workspace src folder present. A full bake uses survey.bin and grading.bin from the restored Unity map. Set GAME to your game checkout. Generate a new file for comparison before replacing an asset.
+
+```sh
+export AMHERST_TERRAIN="$GAME/Assets/StreamingAssets/Amherst"
+export AMHERST_RIVER_ASSET="$GAME/Assets/StreamingAssets/RiverAtlas.bytes"
+python3 -B check.py
+python3 -B jobs/verify.py
+python3 -B bake.py "$AMHERST_TERRAIN" "$(mktemp -d)/RiverAtlas.bytes"
+python3 -B -m unittest discover -s tests
+```
+
+The job verifier checks the shared prototype. The game bake adds a separate reviewed set of seven structures using the [FHWA Massachusetts 2024 bridge inventory](https://www.fhwa.dot.gov/bridge/nbi/2024/delimited/MA24.txt), fields 008, 045, 049 and 052. Six road bridges use the full deck dimensions. A08027 is a culvert with an estimated width from the pavement. Support spacing, ground clearance and water levels remain game estimates. The existing road surface carries traffic. No new navigable tunnel is cut through the embankment.
+
+The RIV1 file holds bounded bed adjustments in millimetres, six rail pairs and triangle batches grouped by 144 m tile and material. The player uses the same surface triangles for water queries. Flow is an estimate for shader animation. Intermittent channels, unresolved sites, marsh masks and nine basins with uncertain grades stay out of open water. Check the asset against the intended survey and grading files after terrain edits.
 
 ## Evidence
 
@@ -34,5 +51,3 @@ Four shared tools below own separate files, with no dependency on another sessio
 - structures.build(atlas, records) returns mesh objects for structural parts. Bridge decks and piers, truss/girder/slab members and culvert walls need distinct roles and open interior space. Use verified alignment and dimensions. No duplicate generation for protected or unverified records.
 - Both mesh tools use dicts with id, role, vertices (lists of [x,y,-south] in Unity space), triangles (lists of index triples), material (name), and optional extra fields including flow. Avoid degenerate triangles.
 - verify.run(atlas, records, channels, meshes) returns a list of human-readable issues. Also supply a command-line orchestrator for the above interfaces, reporting missing jobs, data gaps, count and bounds checks, export to a requested scratch path only and fail on unsafe results. No binaries or claims that Unity has consumed these meshes.
-
-One integration pass after collecting and reviewing all workers will reconcile joins and test mesh placement, water clearance, driving, swimming, weather, draw cost and transitions. The fleet is producing source geometry and data for integration, not a release.
