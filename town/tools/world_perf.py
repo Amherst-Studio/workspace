@@ -56,7 +56,8 @@ def timing(frames, mean, p95):
 
 def tour(log, rows):
     starts = list(START.finditer(log))
-    if len(starts) != 1 or 'AMHERST failed shot tour' in log or log.count('AMHERST shot tour passed') != 1:
+    completions = list(re.finditer(r"^AMHERST shot tour passed\r?$", log, re.MULTILINE))
+    if len(starts) != 1 or 'AMHERST failed shot tour' in log or len(completions) != 1:
         raise ValueError("Expected one completed shot tour")
     start = starts[0]
     count, size, quality, offscreen = start.groups()
@@ -68,7 +69,7 @@ def tour(log, rows):
     samples = {}
     for row, match in zip(rows, matches):
         name, frames, mean, p95, mode, hour, weather, level = match.groups()
-        if not start.end() < match.start() < log.index('AMHERST shot tour passed'):
+        if not start.end() < match.start() < completions[0].start():
             raise ValueError("Timing outside the tour")
         if name in samples or name != row['name'] or mode != row['mode']:
             raise ValueError(f"Unexpected shot {name}, expected {row['name']}")

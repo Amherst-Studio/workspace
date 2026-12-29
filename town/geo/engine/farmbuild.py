@@ -225,7 +225,11 @@ def shell(J, m, M, S, wall, fin, found, z0, lod, over=.3, trim='#5c544a', omit=(
         lo = z0 if q['under'] is None else q['under'] - .12
         m.poly([(*a, lo), (*c, lo), (*c, e), (*a, e)], slot, col)
         if q['under'] is None:
-            m.poly([(*a, -1.5), (*c, -1.5), (*c, z0), (*a, z0)], *found)
+            # Sink the downhill footing below the lowest ground along the wall.
+            steps = max(1, math.ceil(q['L'] / .75))
+            ground = min(J.g(*(a + (c - a) * (i / steps))) for i in range(steps + 1))
+            bottom = min(-1.5, ground - .12)
+            m.poly([(*a, bottom), (*c, bottom), (*c, z0), (*a, z0)], *found)
             J.C.bank(m, J.g, q, z0, e - .05, found, lod)
     out = []
     for k, M_ in enumerate(M):

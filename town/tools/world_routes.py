@@ -36,7 +36,10 @@ def segments(source, coords, skipped):
         pieces = math.ceil(length / 20)
         start = a
         for j in range(1, pieces + 1):
-            end = tuple(round(x + (y-x)*j/pieces, 3) for x, y in zip(a, b))
+            if j == pieces:
+                end = b
+            else:
+                end = tuple(round(x + (y-x)*j/pieces, 3) for x, y in zip(a, b))
             yield (f'{source}_{edge}_{j}', start, end)
             start = end
 
@@ -145,11 +148,26 @@ def classify(mode, length, fields):
 
 def reconcile(rows, lines):
     expected = {}
+    names = set()
     for row in rows:
-        for sign in (['1', '-1'] if row['mode'] == 'crossing' else ['']):
-            expected[row['name'], sign] = row
+        name, mode = row.get('name'), row.get('mode')
+        if not isinstance(name, str) or not re.fullmatch(r'\w+', name) or mode not in ('coast', 'crossing'):
+            raise ValueError('invalid probe metadata')
+        if name in names:
+            raise ValueError('duplicate probe name')
+        names.add(name)
+        try:
+            eye_x, eye_z, aim_x, aim_z = (float(row[key]) for key in ('eyeX', 'eyeZ', 'aimX', 'aimZ'))
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise ValueError('invalid probe coordinates') from exc
+        length = math.hypot(eye_x - aim_x, eye_z - aim_z)
+        if not math.isfinite(length) or length <= 0:
+            raise ValueError('invalid probe length')
+        for sign in (['1', '-1'] if mode == 'crossing' else ['']):
+            expected[name, sign] = mode, length
     results = {}
     recorded = []
+    truncated = False
     for line in lines:
         if 'AMHERST terrain ' not in line:
             continue
@@ -160,15 +178,27 @@ def reconcile(rows, lines):
         if parts[:1] not in (['leg'], ['coast']):
             continue
         walk = parts[0] == 'leg'
+        field_start = 3 if walk else 2
+        if len(parts) < field_start:
+            truncated = True
+            continue
         key = parts[1], parts[2] if walk else ''
-        if key not in expected or key in results or walk != (expected[key]['mode'] == 'crossing'):
+        if key not in expected or key in results:
             raise ValueError(f'unexpected or duplicate probe {key}')
-        data = dict(v.split('=', 1) for v in parts[3 if walk else 2:])
-        row = expected[key]
-        length = math.hypot(float(row['eyeX'])-float(row['aimX']),
-                            float(row['eyeZ'])-float(row['aimZ']))
-        results[key] = classify(row['mode'], length, data)
-    complete = recorded == [[str(len(rows)), 'segments']]
+        data = {}
+        for token in parts[field_start:]:
+            field, _, value = token.partition('=')
+            if not field or not value:
+                results[key] = 'invalid'
+                break
+            if field in data:
+                raise ValueError('duplicate probe field')
+            data[field] = value
+        else:
+            mode, length = expected[key]
+            results[key] = classify(mode, length, data)
+    complete = (not truncated and results.keys() == expected.keys()
+                and recorded == [[str(len(names)), 'segments']])
     for key in expected:
         status = results.get(key, 'missing')
         yield (*key, 'incomplete' if status == 'clear' and not complete else status)

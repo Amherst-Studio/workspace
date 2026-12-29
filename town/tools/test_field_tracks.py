@@ -3,6 +3,9 @@ import argparse
 import json
 from pathlib import Path
 import struct
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
 import zlib
 
 import numpy as np
@@ -32,13 +35,15 @@ class Surface:
         self.paving = {}
         with (root/'groundedge.bin').open('rb') as f:
             magic,count = struct.unpack('<4si',f.read(8))
-            assert magic==b'GWK1'
+            if magic!=b'GWK1':
+                raise ValueError("Unexpected ground-edge format")
             for _ in range(count):
                 x,z,off,n = struct.unpack('<hhii',f.read(12))
                 self.paving[x,z] = off,n
             f.seek(-16,2)
             _,size = struct.unpack('<qq',f.read(16))
-            assert size==(root/'ground.bin').stat().st_size
+            if size!=(root/'ground.bin').stat().st_size:
+                raise ValueError("Ground-edge size stamp differs from ground.bin")
 
     def inspect(self,line):
         # Test every half-metre sample inside the 1.6 m tyre surface
@@ -52,11 +57,13 @@ class Surface:
             pts = np.column_stack((x.ravel(),z.ravel()))
             delta = .5*pts-a
             ab = b-a
-            assert ab@ab>0
+            if not (ab@ab>0):
+                raise ValueError('Zero-length track segment')
             along = np.clip((delta@ab)/(ab@ab),0,1)
             swept.append(pts[np.sum((delta-along[:,None]*ab)**2,axis=1)<=2.6**2])
         xy = np.unique(np.concatenate(swept),axis=0)
-        assert np.all(xy>=[-20736,-16992]) and np.all(xy<[42048,26208])
+        if not (np.all(xy>=[-20736,-16992]) and np.all(xy<[42048,26208])):
+            raise ValueError('Track sample outside playable grid')
         paved = np.zeros(len(xy),bool)
         blue = np.zeros(len(xy),bool)
         for x,z in np.unique(xy//288,axis=0):
@@ -100,28 +107,54 @@ def verify_index(lines):
             hi = np.floor((maximum+3.1)/144)*144
             indexed = ((origin>=lo)&(origin<=hi)).all(axis=1)
             touched = ((origin+144>=minimum-2.6)&(origin<=maximum+2.6)).all(axis=1)
-            assert not (touched&~indexed).any(),(a,b)
+            if (touched&~indexed).any():
+                raise ValueError((a,b))
             load += indexed
             segments += 1
     print('Segments',segments,'active cells',np.count_nonzero(load),'peak per cell',load.max())
 
 
 def check(root,path=None):
-    data = json.loads((path or root/'rural.json').read_text())
-    assert data['tracks']==tracks()
-    lines = [sh.LineString(np.reshape(row,(-1,2))) for row in data['tracks']]
+    expected = tracks()
+    shipped = json.loads((root/'rural.json').read_text())['tracks']
+    if shipped!=expected:
+        raise ValueError('shipped track list is stale')
+    if path is not None:
+        override = json.loads(path.read_text())['tracks']
+        if override!=expected:
+            raise ValueError('override track list is stale')
+    lines = [sh.LineString(np.reshape(row,(-1,2))) for row in shipped]
     surface = Surface(root)
     samples = 0
     for i,line in enumerate(lines):
-        assert line.is_simple and line.length>0,i
+        if not (line.is_simple and line.length>0):
+            raise ValueError(i)
         count,paved,blue,road,building,water,farm = surface.inspect(line)
         # Keep a one-metre feather outside the 1.6 m half-width. A lane
         # may end short of a farm boundary, but cannot claim remote strips.
-        assert min(road,building,water)>2.6 and farm<5,(i,road,building,water,farm)
-        assert paved==blue==0,(i,paved,blue)
+        if not (min(road,building,water)>2.6 and farm<5):
+            raise ValueError((i,road,building,water,farm))
+        if not (paved==blue==0):
+            raise ValueError((i,paved,blue))
         samples += count
     verify_index(lines)
     print('Tracks',len(lines),'metres',round(sum(l.length for l in lines)),'samples',samples)
+
+
+class FieldTrackTests(unittest.TestCase):
+    def test_override_cannot_hide_stale_shipped_tracks(self):
+        expected = [[0, 0, 1, 0]]
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/'rural.json').write_text(json.dumps({'tracks': []}))
+            override = root/'expected.json'
+            override.write_text(json.dumps({'tracks': expected}))
+            with (
+                patch(f'{__name__}.tracks', return_value=expected),
+                patch(f'{__name__}.Surface', side_effect=AssertionError('surface validation started')),
+            ):
+                with self.assertRaisesRegex(ValueError, 'shipped track list is stale'):
+                    check(root, override)
 
 
 if __name__=='__main__':

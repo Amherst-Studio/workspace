@@ -39,6 +39,13 @@ class WorldPerf(unittest.TestCase):
             with self.subTest(change=old), self.assertRaises(ValueError):
                 perf.tour(source.replace(old, new, 1), views)
 
+    def test_completion_marker_inside_diagnostic(self):
+        views = perf.views()
+        log = tour_log(views).replace('AMHERST shot tour passed',
+                                     'Expected "AMHERST shot tour passed" before shutdown')
+        with self.assertRaisesRegex(ValueError, 'Expected one completed shot tour'):
+            perf.tour(log, views)
+
     def test_relative_and_absolute_limits(self):
         def check(mean, p95):
             return list(perf.issues({'a': perf.timing(250, mean, p95)},

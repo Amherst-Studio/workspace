@@ -1,14 +1,43 @@
 """Run with town/geo/run.sh py town/geo/engine/test_farm.py and restored map assets."""
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import shapely as sh
 
 import farm
+import farmbuild
 import compile as builder
 import pavement
+
+
+class FarmFoundation(unittest.TestCase):
+    def test_foundation_reaches_downhill_ground(self):
+        mass = dict(ring=[(0, 0), (6, 0), (6, 4), (0, 4)],
+                    kind='flat', eave=3., pitch=0., roof=dict(kind='flat'))
+        segment = builder.wall_segments([mass])[0]
+        terrains = (
+            (lambda x, y: 0., -1.5),
+            (lambda x, y: -x / 2, -3.),
+            (lambda x, y: -3. + abs(x - 3.), -3.),
+        )
+        for lod in (0, 1):
+            for ground, lowest in terrains:
+                with self.subTest(lod=lod, lowest=lowest):
+                    job = SimpleNamespace(C=builder, g=ground)
+                    mesh = farmbuild.Mesh()
+                    farmbuild.shell(job, mesh, [mass], [dict(segment, no=0, m=mass)],
+                                    ('wood', '#777777'), ('roof_seam', '#555555'),
+                                    ('stone', farmbuild.STONE), .2, lod)
+                    base = min(mesh.v[i][2] for face, slot, colour, _ in mesh.f
+                               if (slot, colour) == ('stone', farmbuild.STONE) for i in face)
+                    if lowest == -1.5:
+                        self.assertEqual(base, lowest)
+                    else:
+                        self.assertLess(base, lowest)
 
 
 class AmherstFarms(unittest.TestCase):
@@ -36,6 +65,13 @@ class AmherstFarms(unittest.TestCase):
         self.assertFalse(farm.amherst([a], set(), {})['all'])
         self.assertFalse(farm.amherst([a, b], {a['id']}, {})['all'])
         self.assertFalse(farm.amherst([a, dict(b, origin=a['origin'])], set(), {})['all'])
+
+    def test_explicit_protected_record_is_not_compiled(self):
+        rec = next(row for row in self.rows.values()
+                   if row['town'] == 'amherst' and row['protected'])
+        with patch.object(builder.period, 'index'), patch.object(builder, 'compile_to') as compile_to:
+            self.assertEqual(builder.main([rec['id']]), ([], []))
+        compile_to.assert_not_called()
 
     def check_tunnel(self, mesh, points):
         # A reversed panel or trim disappears in the player's one-sided material.
