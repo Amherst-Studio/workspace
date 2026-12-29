@@ -23,49 +23,71 @@ def screen(base, prior, current, emit, tile=48):
     rows, cols = np.subtract(base.shape, 1)
     if rows % tile or cols % tile or prior.shape != base.shape or current.shape != base.shape:
         raise ValueError('Incomplete tile grid')
+    if not all(np.isfinite(field).all() for field in (base, prior, current)):
+        raise ValueError('Nonfinite terrain height')
     counts = np.zeros((rows//tile, cols//tile, 3), dtype=int)
     for y in range(0, rows, tile):
         block = np.s_[y:y+tile+1]
         for k, (raw, old, new) in enumerate(zip(*(edges(h[block]) for h in (base, prior, current)))):
             if k == 0 and y+tile < rows:
                 raw, old, new = raw[:-1], old[:-1], new[:-1]
+            start_offset = int(k == 2)
             scale = math.sqrt(2) if k == 2 else 1
             high = new >= 2*scale
             added = high & (old < 2*scale)
             suspect = high & (raw < .9*scale)
             for channel, mask in enumerate((high, suspect, added)):
                 js, ix = np.nonzero(mask)
-                np.add.at(counts[y//tile,:,channel], np.minimum(ix, cols-1)//tile, 1)
+                np.add.at(counts[y//tile,:,channel], np.minimum(ix + start_offset, cols-1)//tile, 1)
             for j,i in zip(*np.nonzero(suspect | added)):
-                emit((int(i)+(k==2), int(j)+y, ('E','S','SW')[k],
+                emit((int(i) + start_offset, int(j)+y, ('E','S','SW')[k],
                       round(float(old[j,i]),4), round(float(new[j,i]),4), int(added[j,i])))
     return counts
 
 
 def mesh_min(blob, count):
+    if len(blob)<5:
+        raise ValueError('Truncated shell header')
     step, ns = struct.unpack_from('<fB',blob)
     if not math.isfinite(step) or step<=0:
         raise ValueError('Invalid vertex quantization')
     pos = 5+pack.SUB.size*ns
+    if pos>len(blob):
+        raise ValueError('Truncated shell header')
     bottom = np.full(count, np.inf)
     for i in range(ns):
         _, runs, nv, ni = pack.SUB.unpack_from(blob, 5+i*pack.SUB.size)
-        coords = np.frombuffer(blob, '<i2', count=nv*3, offset=pos+8*runs).reshape(nv,3)
+        coord_pos = pos+pack.RUN.size*runs
+        index_pos = coord_pos+15*nv
+        end = index_pos+2*ni
+        if end>len(blob):
+            raise ValueError('Truncated shell')
+        coords = np.frombuffer(blob, '<i2', count=nv*3, offset=coord_pos).reshape(nv,3)
+        index_data = np.frombuffer(blob, '<u2', count=ni, offset=index_pos)
         v = indices = 0
         for _ in range(runs):
             b, vertices, n = pack.RUN.unpack_from(blob,pos)
-            pos += 8
-            if b>=count or v+vertices>nv or n%3:
+            pos += pack.RUN.size
+            if b>=count or v+vertices>nv or indices+n>ni or n%3:
                 raise ValueError('Invalid shell run')
-            if vertices and n:
-                bottom[b] = min(bottom[b], coords[v:v+vertices,1].min()*step)
+            if n:
+                used = index_data[indices:indices+n]
+                if used.max()>=vertices:
+                    raise ValueError('Invalid shell index')
+                bottom[b] = min(bottom[b], coords[v:v+vertices,1][used].min()*step)
             v += vertices
             indices += n
         if v != nv or indices != ni:
             raise ValueError('Shell totals differ from runs')
-        pos += 15*nv+2*ni
-        if pos>len(blob):
-            raise ValueError('Truncated shell')
+        pos = end
+    # The kit placement table is columnar. First column is the owner.
+    if len(blob) < pos + 4:
+        raise ValueError("Missing shell placement count")
+    pieces, = struct.unpack_from('<I', blob, pos)
+    if len(blob) != pos + 4 + 18*pieces:
+        raise ValueError("Unexpected bytes after shell runs")
+    if pieces and np.frombuffer(blob, '<u2', pieces, pos+4).max() >= count:
+        raise ValueError("Invalid placement owner")
     return bottom
 
 
@@ -96,7 +118,7 @@ def buildings(path, emit):
     a,b = sh.STRtree(polygons).query(polygons,predicate='intersects')
     for i,j in zip(a[a<b],b[a<b]):
         area = polygons[i].intersection(polygons[j]).area
-        if area>.25:
+        if area>.25 or polygons[i].equals(polygons[j]):
             emit((ids[i], ids[j], 'footprint_overlap_m2', round(area,3)))
     return len(polygons)
 
