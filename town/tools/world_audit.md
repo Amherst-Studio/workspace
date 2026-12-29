@@ -17,3 +17,13 @@ Run `python3 town/tools/field_review.py STREAM OUT/fields.csv` to verify the pac
 Use `world_routes.py plan` to create batches and `world_routes.py check` to reconcile the corresponding TerrainProbe logs. See the module docstring for player flags. Include the crossing CSV from the terrain check for the additional walking cases. Inspect short-links.csv separately. Each straight probe covers one piece of a polyline. A complete set still needs human cornering and traffic tests.
 
 Use the 100 cameras in `world_views.csv` and the guided drive with `world_perf.py`. Capture comparable baseline and candidate logs at matching quality, resolution and hardware. Keep the build revision and stream hashes alongside each log. A release player omits the test harness. Never use an older test player as evidence of final release performance.
+
+## After each map update
+
+Run the following after packaging. Export REVIEWED from the selected game commit before staging. STREAM is the final player’s StreamingAssets/Amherst directory. STAGE is the independent carriageway output. For a build without a separate road stage, omit that option.
+
+```sh
+python3 town/tools/world_release.py "$PROJECT" "$STREAM" "$REVIEWED" "$REPORT" --roads "$STAGE"
+```
+
+Use a fresh report directory. The command compares the complete map file list and SHA-256 values, checks the two project road resources against the stage, runs the protected building guard and farm pack check, then creates the map and field reports. The hash file appears only on success. This checks the streamed map. Unity bundles, renderer behaviour and physics require their own evidence.
