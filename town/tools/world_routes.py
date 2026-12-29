@@ -44,10 +44,25 @@ def segments(source, coords, skipped):
             start = end
 
 
+def buried_ids(stream, roads):
+    """Match the service spurs WorldData removes from routing and ground paint."""
+    path = stream/'overpasses.bin'
+    if not path.exists():
+        return set()
+    ids = json.loads(path.read_bytes()).get('buried', [])
+    if not isinstance(ids, list) or any(type(i) is not int or not 0 <= i < len(roads) for i in ids):
+        raise ValueError('invalid buried road indices')
+    if len(set(ids)) != len(ids) or any(roads[i][1] != 0 or len(roads[i][2]) != 4 for i in ids):
+        raise ValueError('review underground links')
+    return set(ids)
+
+
 def plan(stream, out, pairs=64, crossings=None):
     if pairs < 1:
         raise ValueError('pairs must be positive')
-    roads = [r[2] for r in json.loads((stream/'routes.bin').read_text())['roads']]
+    records = json.loads((stream/'routes.bin').read_text())['roads']
+    buried = buried_ids(stream, records)
+    roads = [r[2] for r in records]
     # Mirror Lake27Data.AddRoads, preserving the player's route indices.
     lake = stream/'lake'/'places.json'
     if lake.exists():
@@ -81,6 +96,7 @@ def plan(stream, out, pairs=64, crossings=None):
         skipped.writerow('source edge x z endX endZ metres'.split())
         for label, paths in [('road', roads), ('farm', tracks)]:
             spans = [part for i, path in enumerate(paths)
+                     if label != 'road' or i not in buried
                      for part in segments(f'{label}{i}', path, skipped)]
             export(label+'-drive', spans, 'coast')
             if label == 'farm':
@@ -104,7 +120,7 @@ def plan(stream, out, pairs=64, crossings=None):
         raise ValueError('no testable links')
     with (out/'short-links.csv').open() as f:
         short = sum(1 for _ in csv.DictReader(f))
-    summary = dict(roads=len(roads), tracks=len(tracks), directions=counts, shortLinks=short)
+    summary = dict(roads=len(roads), buried=sorted(buried), tracks=len(tracks), directions=counts, shortLinks=short)
     (out/'manifest.json').write_text(json.dumps(dict(**summary, batches=batches), indent=2)+'\n')
     return summary
 
