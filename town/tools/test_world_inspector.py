@@ -6,10 +6,27 @@ import zlib
 
 import numpy as np
 
-from world_inspector import buildings, screen, mesh_min, pack
+from world_inspector import buildings, screen, mesh_min, pack, grid, sample_grade, support
 
 
 class WorldInspectorTests(unittest.TestCase):
+    def test_support_uses_the_mesh_diagonal_and_includes_borders(self):
+        origin = np.array([grid.WEST,grid.NORTH])
+        points = origin+np.array([[1,1],[2,2],[3,3],[3,0]])
+        # The SW diagonal separates the flat triangle from the sloping half.
+        field = np.array([[0,0],[0,9]])
+        np.testing.assert_allclose(sample_grade(field,points), [0,3,9,0])
+        self.assertIsNone(sample_grade(field,points-4))
+
+    def test_slope_support_uses_cell_center_north_axis_and_datum_cap(self):
+        field = 3*np.indices((49,49)).sum(axis=0)
+        center = np.array([grid.WEST+72,grid.NORTH+72])
+        ring = center + [[-3,-3],[-3,3],[3,3],[3,-3]]
+        vertices = np.array([[0,.5,3],[-3,1,3],[0,6,0]])
+        self.assertEqual(support(field,center+1,ring,vertices),(3,-1.15,1))
+        self.assertEqual(support(field*0,center,ring,vertices),(3,.5,0))
+        self.assertEqual(support(field,center,ring,vertices+200),('outside_survey','',''))
+
     def test_steep_neighbour_cannot_hide_new_step(self):
         raw = np.zeros((5,5))
         before = raw.copy()
@@ -90,6 +107,9 @@ class WorldInspectorTests(unittest.TestCase):
         xyz = struct.pack('<12h',0,-12,0, 0,4,0, 1,5,0, 0,6,1)
         blob = head+pack.RUN.pack(0,4,3)+xyz+bytes(36)+struct.pack('<3HI',1,2,3,0)
         self.assertEqual(mesh_min(blob,1)[0],.5)
+        runs = {0: []}
+        mesh_min(blob,1,runs)
+        np.testing.assert_array_equal(runs[0][0][:,1],[.5,.625,.75])
         with self.assertRaisesRegex(ValueError, 'Unexpected bytes'):
             mesh_min(blob+b'x',1)
 

@@ -45,7 +45,7 @@ def screen(base, prior, current, emit, tile=48):
     return counts
 
 
-def mesh_min(blob, count):
+def mesh_min(blob, count, collect=None):
     if len(blob)<5:
         raise ValueError('Truncated shell header')
     step, ns = struct.unpack_from('<fB',blob)
@@ -75,6 +75,8 @@ def mesh_min(blob, count):
                 if used.max()>=vertices:
                     raise ValueError('Invalid shell index')
                 bottom[b] = min(bottom[b], coords[v:v+vertices,1][used].min()*step)
+                if collect is not None and b in collect:
+                    collect[b].append(coords[v:v+vertices][used] * step)
             v += vertices
             indices += n
         if v != nv or indices != ni:
@@ -91,11 +93,45 @@ def mesh_min(blob, count):
     return bottom
 
 
-def buildings(path, emit):
+def sample_grade(field, points):
+    """Use the two triangles of each survey quad, including its outer borders."""
+    uv = (np.asarray(points, dtype=float) - [grid.WEST, grid.NORTH])/3
+    limit = np.asarray(field.shape[::-1])-1
+    if not np.isfinite(uv).all() or (uv < 0).any() or (uv > limit).any():
+        return None
+    cells = np.minimum(uv.astype(int), limit-1)
+    i,j = cells.T
+    u,v = (uv-cells).T
+    a,b = field[j,i+1],field[j+1,i]
+    return np.where(u+v<=1, a*u+b*v+field[j,i]*(1-u-v),
+                    a*(1-v)+b*(1-u)+field[j+1,i+1]*(u+v-1))
+
+
+def support(field, origin, ring, vertices):
+    """Mirror FabricBuilding.Datum and measure indexed near vertices above the pre-site grade."""
+    boundary = np.concatenate([ring, (ring+np.roll(ring,1,axis=0))*.5])
+    heights = sample_grade(field, boundary)
+    center = np.floor(np.asarray(origin)/144)*144+72
+    points = center + vertices[:,[0,2]]*[1,-1]
+    ground = sample_grade(field, points)
+    if heights is None or ground is None:
+        return ('outside_survey', '', '')
+    datum = min(.4*heights.mean()+.6*heights.max(), heights.min()+1.35)
+    gap = datum + vertices[:,1] - ground
+    return (len(vertices), round(float(gap.min()),3), int(np.count_nonzero(gap<=.01)))
+
+
+def buildings(path, emit, field=None, report=None):
     ids, polygons = [], []
     def visit(f, directory, offsets, first, near):
         f.seek(near[0])
-        low = mesh_min(pack.inflate(f,*near[1:]),len(offsets))
+        blob = pack.inflate(f,*near[1:])
+        low = mesh_min(blob,len(offsets))
+        if report is not None:
+            # Only decode the flagged cells twice. Keep the original warnings.
+            runs = {i: [] for i in np.flatnonzero(np.isfinite(low) & (low>.25))}
+            if runs:
+                mesh_min(blob,len(offsets),runs)
         for i,pos in enumerate(offsets):
             x,z,n = struct.unpack_from('<ffH',directory,pos)
             ring = np.frombuffer(directory,'<f4',count=2*n,offset=pos+10).reshape(n,2)+[x,z]
@@ -113,6 +149,9 @@ def buildings(path, emit):
                 emit((b, '', 'check_replacement', ''))
             elif low[i]>.25:
                 emit((b, '', 'above_datum_m', round(float(low[i]),3)))
+                if report is not None:
+                    vertices = np.unique(np.concatenate(runs[i]),axis=0)
+                    report((b, *support(field, (x,z), ring, vertices)))
     with path.open('rb') as f:
         pack.inspect(f,visit)
     a,b = sh.STRtree(polygons).query(polygons,predicate='intersects')
@@ -150,7 +189,9 @@ def main():
         write(['x','z','direction','before_m','after_m','new'])
         def emit(row):
             write([grid.WEST+3*row[0],grid.NORTH+3*row[1],*row[2:]])
-        counts = screen(*terrain(args.stream),emit)
+        base, before, current = terrain(args.stream)
+        counts = screen(base, before, current, emit)
+        del base, before
     with (out/'tiles.csv').open('w',newline='') as f, (out/'heatmap.svg').open('w') as svg:
         write = csv.writer(f).writerow
         write(['x','z','steep','low_relief','new'])
@@ -165,7 +206,10 @@ def main():
     with (out/'shells.csv').open('w',newline='') as f:
         write = csv.writer(f).writerow
         write(['building','other','check','value'])
-        valid = buildings(args.stream/'fabric.bin',write)
+        with (out/'support.csv').open('w',newline='') as support_file:
+            report = csv.writer(support_file).writerow
+            report(['building','vertices','lowest_relative_to_grade_m','vertices_at_or_below_1cm'])
+            valid = buildings(args.stream/'fabric.bin',write,current,report)
     print('Valid rings',valid,'tiles',counts.shape[0]*counts.shape[1],
           'steep, low relief, newly steep',counts.sum(axis=(0,1)))
     if counts[:,:,2].any():
