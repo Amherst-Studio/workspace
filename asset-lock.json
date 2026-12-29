@@ -76,7 +76,6 @@
       "Unity/Assets/Resources/CastWarning.png": "abdfad76f561d199c695263c98b4a15e589a481a8c1030a512c1da76a03ef9cf",
       "Unity/Assets/Resources/Central.png": "6b6ae0f7b61b9529c66bbf9d42583439dfc57e901f40db5d65d0414c8752705f",
       "Unity/Assets/Resources/ChapelStone.png": "f7c7e1fc021850cf6058acdb48b4f672b73da5d7e1869f820a94aaa8edf4809b",
-      "Unity/Assets/Resources/Cherry.bytes": "9110369b74845f2a75c427f77a11b433cf2b12895f2bb8f2544f679a93cb5b9b",
       "Unity/Assets/Resources/Cinder.jpg": "900f62e5166d55c553446a75834d8fac87848f5b11cf750273defb5a154f54f0",
       "Unity/Assets/Resources/CivicRoof.bytes": "f823851a38bfb42228d424838b2bd2cb7cb59a03b4c68dc8ac5736167796a178",
       "Unity/Assets/Resources/College.bytes": "75767132305727c515f22e231fa65db018a98c811f7e5dae466e854a2be50f79",
@@ -187,9 +186,6 @@
       "Unity/Assets/Resources/BendLeaves.bytes": [
         "055423ed4e3d10438c8a3e2afb60bd7ccdf74de82b9c6d44aa5b29952c79d99e"
       ],
-      "Unity/Assets/Resources/Cherry.bytes": [
-        "e0f6da1d27eced124e85efc3f2827f65508f439e0a35423ea21cba1475643796"
-      ],
       "Unity/Assets/Resources/CurbMargins.bytes": [
         "f00f71776868e94f5494ffb6b79718368d8b0619426fdb5e27f0f29c66975419"
       ],
@@ -255,44 +251,17 @@
     "tag": "assets-buildings-2",
     "sha256": "4f905852358231a8a5801e4f35557b087a1d12c1dee54acf5cc95b6bb937538f",
     "files": {
-      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": "9852de10cbca0ba273ad6605788a6cf997b682a7c945d0de86aace3a86d4b47b",
       "Unity/Assets/StreamingAssets/Amherst/ground.bin": "10ec9b94d478e0dc2e8ccc3ba0e3750810dcf3a1241f08784f2dc1277bb00cd4",
-      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": "403fc06868bb4b2a6dfb1c701b80225d36c0cdedfbfb46cbd1b4ba147b56660e",
-      "Unity/Assets/StreamingAssets/Amherst/index.bin": "128a45f2721c2cd45d658566eb6b3bd9211b46ed42727538b6df37c2abaac50e",
-      "Unity/Assets/StreamingAssets/Amherst/paint.bin": "3e8b9f46d9e6bccb802983fe260b79a03f7b37f69e7ed0b0be0a72a001428c36",
-      "Unity/Assets/StreamingAssets/Amherst/world.bin": "b7efd95b88ac9cadbeeed5f13d3da4af0b0ab6524af02f0c5293ad665f541ec2"
+      "Unity/Assets/StreamingAssets/Amherst/paint.bin": "3e8b9f46d9e6bccb802983fe260b79a03f7b37f69e7ed0b0be0a72a001428c36"
     },
     "replaces": {
-      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": [
-        "4dc4aa4ed239be50b4f5e7bca2c957738a8e7601b3555714c2099c650980cc32",
-        "914f3244741e0a43f0dbf2f54d636faa00185350c2be8c6dc1283233f1b44f0c",
-        "d835b40cd51dc2f90881c610499e4e148cfd5ba9fe5f4829df256a740d0dd6f9",
-        "f67e159ccb8386aa70593ac1f230e6b63f4b26769354423d5114bdf9d999e6da",
-        "fccd5ce996121b592bca5ab607aed8cf7e7ff1a10f2d199bda05dd3a991a18cb"
-      ],
       "Unity/Assets/StreamingAssets/Amherst/ground.bin": [
         "5995a3210c73edd2e2aba6b3490bf1ed55775ba2dd4aa6c3b34b26beba03d8e1",
         "f122b4b76ba315055eed7bc414b22fc6f1f7288870f05e648fad1146e6dbb01a"
       ],
-      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": [
-        "32200ac28cd3f405bcb354450776b991a9a44d33314f2507596187e7bfc516ad",
-        "49ec1f2276d320b3d18ac5218dc197b155245c6baf2fbb3c273d6d326f53cee1",
-        "a9bbdae1f237fe0f6332c36d55deee290c564c15266f3b8e3bacbe1557b1b9f5",
-        "e89134126a61488d2cd3c9ca534ef8588517121ef164959f5ddce8c3af64ec46"
-      ],
-      "Unity/Assets/StreamingAssets/Amherst/index.bin": [
-        "20c928fb08049871625e82fd9693fdb5a7eab55ca1d47fd653fc3027cc8094d7",
-        "2f3d0cdb471c404abf28cda30b71e79f881f406c1cbe5f9c6e58a0f834763530",
-        "66d4d902da055ca10ed2239557939ac093cd0f0779ad0415af17db6ee11adddb"
-      ],
       "Unity/Assets/StreamingAssets/Amherst/paint.bin": [
         "7eaa8e8771c0d879f257c7cfc641bdc9d980271f00567e26697bf8ebcf47dfbe",
         "a3dc94a1bc42a3ef2004acf2ad6ffcc0388df33a0dfb31ad6161cc0b5914ad82"
-      ],
-      "Unity/Assets/StreamingAssets/Amherst/world.bin": [
-        "5feaea5dd85ae2a93b871aff20911721bbcf250d80eea63c1a5cccccdf881878",
-        "b23e586da0f33c21eb32a464b08b29bbb64d518a41f7ee481f89a9c8832af28e",
-        "fe3050731271cc2bc291727be4fdb162d1986f967ab74a6ded6dc6583beabdd2"
       ]
     }
   },
@@ -472,6 +441,50 @@
       "Unity/Assets/StreamingAssets/Sound/bank/bank.json": [
         "a751465b01601acc767b6d441ebc5299c7e16a5c91caf8056fe10534b15031e3",
         "a83396026307ef434ce19bde66a4d65f60b2dc83c776d7565dac8c8c827650c1"
+      ]
+    }
+  },
+  "unity-photo-sites.zip": {
+    "tag": "assets-photo-sites-1",
+    "sha256": "72066c889fe01dd93a545696f3d417c29bd4dd4ada8e0aa4e5bd3aecc8b65698",
+    "files": {
+      "Unity/Assets/Resources/Cherry.bytes": "4c85b817191cd285f31987b01713fe416e45d5a6b1b33ee5acdd524ead2db186",
+      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": "fefbf99f24bff98452e5f07e644a50de12e24b011cac5b3d202ed3767bf3dd3c",
+      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": "2ef1b38a16d4a88672cb093dd85d4d67e8fdaeba847fd1c6f81c0b5eadb356ce",
+      "Unity/Assets/StreamingAssets/Amherst/index.bin": "0df3c9e4dd87412f3241b672d0e4cf264f4a2e534a9a89934c7d2d6bd0f91001",
+      "Unity/Assets/StreamingAssets/Amherst/world.bin": "dd235468ab5f34e3f9e55ef4ba6889b950c202b2935bc9e9e30a20c2c3f86bb1"
+    },
+    "replaces": {
+      "Unity/Assets/Resources/Cherry.bytes": [
+        "e0f6da1d27eced124e85efc3f2827f65508f439e0a35423ea21cba1475643796",
+        "9110369b74845f2a75c427f77a11b433cf2b12895f2bb8f2544f679a93cb5b9b"
+      ],
+      "Unity/Assets/StreamingAssets/Amherst/fabric.bin": [
+        "4dc4aa4ed239be50b4f5e7bca2c957738a8e7601b3555714c2099c650980cc32",
+        "914f3244741e0a43f0dbf2f54d636faa00185350c2be8c6dc1283233f1b44f0c",
+        "d835b40cd51dc2f90881c610499e4e148cfd5ba9fe5f4829df256a740d0dd6f9",
+        "f67e159ccb8386aa70593ac1f230e6b63f4b26769354423d5114bdf9d999e6da",
+        "fccd5ce996121b592bca5ab607aed8cf7e7ff1a10f2d199bda05dd3a991a18cb",
+        "9852de10cbca0ba273ad6605788a6cf997b682a7c945d0de86aace3a86d4b47b"
+      ],
+      "Unity/Assets/StreamingAssets/Amherst/groundedge.bin": [
+        "32200ac28cd3f405bcb354450776b991a9a44d33314f2507596187e7bfc516ad",
+        "49ec1f2276d320b3d18ac5218dc197b155245c6baf2fbb3c273d6d326f53cee1",
+        "a9bbdae1f237fe0f6332c36d55deee290c564c15266f3b8e3bacbe1557b1b9f5",
+        "e89134126a61488d2cd3c9ca534ef8588517121ef164959f5ddce8c3af64ec46",
+        "403fc06868bb4b2a6dfb1c701b80225d36c0cdedfbfb46cbd1b4ba147b56660e"
+      ],
+      "Unity/Assets/StreamingAssets/Amherst/index.bin": [
+        "20c928fb08049871625e82fd9693fdb5a7eab55ca1d47fd653fc3027cc8094d7",
+        "2f3d0cdb471c404abf28cda30b71e79f881f406c1cbe5f9c6e58a0f834763530",
+        "66d4d902da055ca10ed2239557939ac093cd0f0779ad0415af17db6ee11adddb",
+        "128a45f2721c2cd45d658566eb6b3bd9211b46ed42727538b6df37c2abaac50e"
+      ],
+      "Unity/Assets/StreamingAssets/Amherst/world.bin": [
+        "5feaea5dd85ae2a93b871aff20911721bbcf250d80eea63c1a5cccccdf881878",
+        "b23e586da0f33c21eb32a464b08b29bbb64d518a41f7ee481f89a9c8832af28e",
+        "fe3050731271cc2bc291727be4fdb162d1986f967ab74a6ded6dc6583beabdd2",
+        "b7efd95b88ac9cadbeeed5f13d3da4af0b0ab6524af02f0c5293ad665f541ec2"
       ]
     }
   }

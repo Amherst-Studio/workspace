@@ -6,7 +6,7 @@ READ (text only): opened 2006, by Architectural Resources Cambridge; four red br
 MEASURED (2015 public laser scan): flat top at 19.25 m, the place of every gable, the twin gabled end blocks, the canopy at the outer
  corner (3.4 m), the roof units. MEASURED (record): the outline.
 INFERRED: storeys of 2.95 m; windows line up with the gables; five gables on the east wall by the corner, where the scan is thin, stand as at the twin hall.
-INVENTED: window sizes, the paler brick of the large bays, trim, doors, lamps, downpipes, colours. No photograph was seen.
+PHOTO: the shared court facade follows a North Apartments reference. See cloud_umass_outer_north for assumptions.
 SEAT: the model keeps the heights of the scan; the ground file (raised 0) reads .38 m higher, so the seat is .38.
 """
 import os,sys,math
