@@ -12,6 +12,8 @@ For each above-datum warning, `support.csv` checks the distinct positions refere
 
 To prioritize the steep edges closest to roads, run `python3 town/tools/road_edge_probes.py STREAM OUT PROBES` with the inspector output and a fresh probe directory. Each edge within four metres of one or more road centerlines gets one crossing in `walk.csv`. The player tests both directions. Use `roads.csv` to find the matching road indices, nearest first. A crossing can hit the bank below a bridge. Check the actual driving surface before changing grade.
 
+Run `python3 town/tools/dirt_probes.py STREAM OUTPUT --limit 12` to prioritize dirt-road drives. The tool samples the graded centerline every 75 cm or less. It selects the steepest sampled span per road and exports both driving directions for the highest-ranked roads to `coast.csv`. Check `grades.csv` for uncovered spans and `short.csv` for links below the player minimum. A steep grade alone does not establish a collision.
+
 ## Agriculture
 
 Run `python3 town/tools/field_review.py STREAM OUT/fields.csv` to verify the packed field runs against the current parcel rules. Supply `--observations FILE` for a second imagery pass using the format in the module docstring. Retain the imagery edition with the report. Review uncertain cases before changing rows, trees or exclusions.
