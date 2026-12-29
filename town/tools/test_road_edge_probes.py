@@ -15,6 +15,18 @@ class RoadEdgeProbes(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(close_edges([edge, edge], [[0,0,0,6]]))
 
+    def test_only_surface_roads_contribute_to_matches(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            roads=[['',0,[0,0,48,0]],['',0,[0,10,48,10]]]
+            (root/'routes.bin').write_text(json.dumps({'roads':roads}))
+            (root/'overpasses.bin').write_text(json.dumps({'buried':[0]}))
+            (root/'edges.csv').write_text('x,z,direction\n0,0,E\n0,9,E\n')
+            self.assertEqual(export(root,root,root/'out'),1)
+            with (root/'out/roads.csv').open() as f:
+                row,=csv.DictReader(f)
+            self.assertEqual((row['z'],row['roads']),('9','1'))
+
     def test_lake_id_and_player_endpoints(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

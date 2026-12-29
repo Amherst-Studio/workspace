@@ -23,6 +23,23 @@ class WorldRoutes(unittest.TestCase):
         (self.root/'lake'/'places.json').write_text(json.dumps({'roads': [['', 3, 0, [0, 0, 0, 4]]]}))
         (self.root/'rural.json').write_text(json.dumps({'tracks': [[0, 0, 3, 0]]}))
 
+    def test_buried_service_road_is_not_a_surface_drive(self):
+        roads = [['',0,[0,0,48,0]],['',1,[0,0,0,5]]]
+        (self.root/'routes.bin').write_text(json.dumps({'roads':roads}))
+        (self.root/'overpasses.bin').write_text(json.dumps({'buried':[0]}))
+        summary = plan(self.root,self.out)
+        self.assertEqual(summary['buried'],[0])
+        with (self.out/'road-drive-00000.csv').open() as f:
+            names = [r['name'] for r in csv.DictReader(f)]
+        self.assertEqual(names,['road1_0_1A','road1_0_1B','road2_0_1A','road2_0_1B'])
+        self.assertEqual(summary['directions']['farm-drive'],2)
+
+    def test_invalid_buried_id_cannot_mask_a_drive(self):
+        for bad in ([1],[-1],[True],[0],None):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                (self.root/'overpasses.bin').write_text(json.dumps({'buried':bad}))
+                plan(self.root,self.out)
+
     def test_geometry_and_coverage(self):
         crossings = self.root/'terrain.csv'
         crossings.write_text(','.join(HEADER)+'\nc7E,0,0,3,0,2,60,14,0,crossing,0\n')

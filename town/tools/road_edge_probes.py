@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import shapely as sh
 
-from world_routes import HEADER
+from world_routes import HEADER, buried_ids
 
 DELTAS = {'E': (3, 0), 'S': (0, 3), 'SW': (-3, 3)}
 
@@ -49,8 +49,9 @@ def close_edges(edges, roads):
 
 
 def export(stream, inspection, output):
-    roads = [coords if kind >= 0 else None for _, kind, coords, *_ in
-             json.loads((stream/'routes.bin').read_bytes())['roads']]
+    records = json.loads((stream/'routes.bin').read_bytes())['roads']
+    buried = buried_ids(stream, records)
+    roads = [r[2] if r[1] >= 0 and i not in buried else None for i,r in enumerate(records)]
     lake = stream/'lake/places.json'
     if lake.exists():
         roads.extend(r[3] for r in json.loads(lake.read_bytes())['roads'])
