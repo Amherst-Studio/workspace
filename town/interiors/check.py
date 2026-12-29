@@ -109,7 +109,8 @@ def check(name):
         t=samples(np.load(f)['pos0'].reshape(-1,3,3));X=t[...,0]+n['origin'][0]-pl['x'];Y=t[...,1]-(n['origin'][1]-pl['y']);x,y,z_=X*c-Y*s,X*s+Y*c,t[...,2]-pl['floor'];O=np.array(d['outline']);k,h=np.where((z_>.05)&(z_<d['height']-.02)&(x>O[:,0].min()+.02)&(x<O[:,0].max()-.02)&(y>.05)&(y<O[:,1].max()-.02))
         j=np.array([out.contains(Point(x[a],y[a])) for a in zip(k,h)],bool)
         if j.any():notes.append(f"{len(set(k[j]))} faces of the neighbour {i} reach into the room around x {x[k,h][j].mean():.1f}, y {y[k,h][j].mean():.1f}, z {z_[k,h][j].mean():.1f}: hide them while the player is inside")
-    if d['place']['floor']+d['height']>b['height']:say('room is higher than the building')
+    if b.get('height') is None:say('no surveyed building height to verify headroom')
+    elif d['place']['floor']+d['height']>b['height']:say('room is higher than the building')
     if len(d['stories'])<3:say('fewer than three story things')
     if len(d['views'])!=4:say('not four pictures')
     for k in('hours','sound','spawn','kind','title'):
