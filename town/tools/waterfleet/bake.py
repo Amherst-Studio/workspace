@@ -188,7 +188,12 @@ def compile_scene(folder):
         layouts[key] = x,s,dx,ds
         if width:
             rails.append((x,s,dx,ds,length/2,width/2-.11))
+    # FortFlow owns the connected channel, including the downstream polygon.
+    fort = {r['id'] for r in atlas['streams'] + atlas['areas'] if r.get('name') == 'Fort River'}
+    fort.add('P642.0')  # short connecting pool between L20136 and L20599
     for mesh in meshes:
+        if mesh['id'] in fort:
+            continue
         key, role = mesh['id'], mesh['role']
         pts = [(x,h,-z) for x,h,z in mesh['vertices']]
         if role == 'wetland_mask' or role == 'deck':
