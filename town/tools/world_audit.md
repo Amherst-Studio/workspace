@@ -8,6 +8,8 @@ Run `python3 town/tools/world_inspector.py STREAM OUT` on the player’s Streami
 
 `edges.csv` lists the start coordinate in game metres and the direction of each suspect edge. Positive z points south. Cardinal and southwest edges are checked separately. The threshold scales with edge length. `shells.csv` identifies packed building indices with identical footprints, other overlaps over 0.25 square metres, missing near geometry, invalid rings or near geometry starting more than 25 cm above its building datum. Review these as candidates. A kit replacement can supply support, and footprint intersections can be intentional.
 
+For each above-datum warning, `support.csv` checks the distinct positions referenced by near-mesh triangles against the graded survey. It uses the same diagonal and building datum calculation as the game. A negative minimum indicates that part of the mesh reaches below grade. This leaves possible downhill gaps, kit pieces, and site-specific landscaping for in-game review. A row marked `outside_survey` has an uncovered sample and no clearance estimate.
+
 To prioritize the steep edges closest to roads, run `python3 town/tools/road_edge_probes.py STREAM OUT PROBES` with the inspector output and a fresh probe directory. Each edge within four metres of one or more road centerlines gets one crossing in `walk.csv`. The player tests both directions. Use `roads.csv` to find the matching road indices, nearest first. A crossing can hit the bank below a bridge. Check the actual driving surface before changing grade.
 
 ## Agriculture
