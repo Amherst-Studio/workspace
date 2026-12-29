@@ -10,17 +10,24 @@ MEASURED (2015 public laser scan): eaves at about 12 m, a steep slope (1.72 m up
 MEASURED (record): the outline. The ground falls to 2.5 m below the floor along part of the west side of toa-3587.
 INFERRED: four full storeys of 2.95 m and a fifth in the roof; windows line up with the gables; the main door is under the canopy;
  a few gables on the shaded court walls are placed to match the wall behind them.
-INVENTED: window sizes, the paler brick of the large bays, trim, doors, lamps, downpipes, colours. No photograph was seen.
+PHOTO: paired court windows, dark base, horizontal courses, grey dormer faces with inset triangles, large brick
+ gables above a stack of taller windows with pale spandrels. Applied the same rhythm across all four halls.
+INFERRED: exact widths, panel divisions, colours, unseen elevations, doors, lamps and downpipes.
 """
 import os,sys,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cloud_umass_outer import *
 
 NAME='cloud_umass_outer_north';IDS=['toa-3587','toa-3592']
-BRICK='#94503f';BAY='#a9694f';LIME='#cdc6b6';ROOF='#585d61';ROOF2='#62676b';FR='#e0ddd3';CAP='#7f8484';GL=('#2c3b44','#34464f')
+BRICK='#a24f46';BAY='#9c4b42';LIME='#c2baac';ROOF='#56585c';ROOF2='#606367'
+FR='#cdcac0';CAP='#717c83';GL=('#32434a','#405457')
+BASE_BRICK='#594345';COURSE='#826366';DORMER='#7e8c98';FASCIA='#433c3b'
+BAY_WIDTH=3.04
+BAY_SILLS=(.50,3.40,6.30,9.20,12.10)
+BAY_HEIGHT=2.14
 EV,TOP,D=12.1,18.98,3.98                                       # eave, flat top, how far in the slope runs
 SM=(17.1,13.9,1.78);BG=(18.95,15.0,2.3)                        # ridge, eave, half width of the small and the large gables
-FL=(.95,3.9,6.85,9.65)                                         # sills
+FL=(.70,3.58,6.48,9.38)                                         # sills
 B={'toa-3587':dict(a=23.2,lift=0.,foot=-1.2,
      ring=[(-17.75,-39.2),(-14.2,-39.2),(-14.2,-42.5),(-5.9,-42.5),(-5.9,-39.2),(-2.45,-39.2),(-2.45,7.8),(34.1,7.8),(34.1,11.6),(37.5,11.6),(37.5,19.6),(34.1,19.6),(34.1,23.1),(-11.9,23.1),(-11.9,21.3),(-17.75,21.3)],
      # wall index: (kind, slope ends, gables measured along u or v)
@@ -56,28 +63,73 @@ def up(m,p,slot,c):
     """A roof plane that faces up whatever the order of its corners: the game does not draw the back of a surface."""
     n=sum(p[i][0]*p[(i+1)%len(p)][1]-p[(i+1)%len(p)][0]*p[i][1] for i in range(len(p)));m.poly(p if n>0 else p[::-1],slot,c)
 
+def bay_light(x,s):
+    z=BAY_SILLS[s]
+    return W(x,BAY_WIDTH,z,z+BAY_HEIGHT,bars=(0,0),head=None,frame=FR,glass=GL[s%2],depth=.11,sill=False)
+
+def bay_frame(f,x,s,lod):
+    # Brick jambs flank an almost continuous strip of glazing and opaque metal panels.
+    a=x-BAY_WIDTH/2;b=x+BAY_WIDTH/2;z=BAY_SILLS[s];h=z+BAY_HEIGHT
+    if not lod:
+        for t in (a+.47,x,b-.47):
+            q(f,t-.046,t+.046,z+.10,h-.09,-.066,FR,'metal')
+        q(f,a+.09,b-.09,z+.46,z+.54,-.054,FR,'metal')
+    if s:
+        low=BAY_SILLS[s-1]+BAY_HEIGHT
+        if lod:q(f,a,b,low,z,.036,LIME,'metal_panel')
+        else:
+            bx(f,a,b,0,.047,low,z,LIME,'metal_panel')
+            for t in (a+.47,x,b-.47):q(f,t-.018,t+.018,low,z,.057,'#938e85','metal')
+    for t in (a,b):
+        if lod:q(f,t-.055,t+.055,z if not s else low,h,.05,CAP,'metal')
+        else:bx(f,t-.055,t+.055,0,.09,z if not s else low,h,CAP,'metal','bdu')
+
+def brick_wall(f,L,zf,top,colour,ops,lod):
+    # The base changes brick at the first floor line. Keep openings intact through grade changes.
+    split=2.85
+    if top<=split or any(o['z0']<split<o['z1'] for o in ops):
+        wall(f,L,zf,top,colour,ops,lod)
+    else:
+        wall(f,L,zf,split,BASE_BRICK,[o for o in ops if o['z1']<=split],lod)
+        wall(f,L,split,top,colour,[o for o in ops if o['z0']>=split],lod)
+    for z in (1.43,2.85,4.36,5.76,7.26,8.66,10.16,11.56):
+        if lod or z+.09>=top:continue
+        a=0
+        for x0,x1 in sorted((o['x0'],o['x1']) for o in ops if o['z0']<z+.09 and o['z1']>z)+[(L,L)]:
+            q(f,a,x0,z,z+.09,.012,COURSE)
+            a=max(a,x1)
+
 def gable(f,x,big,lod,end=0):
     """Wall gable centred at x: front, two roof planes and the rake boards. end: -1/+1 leaves out the outer plane at a wing end."""
-    zr,ze,hw=BG if big else SM;pr=.25 if big else 0;ov=.3;w=hw+(.0 if big else .22);z0=ze-(0 if big else .22*(zr-ze)/hw)
-    c=BAY if big else BRICK
-    o=[W(x,2.3,12.55,14.35,bars=(2,1),head=None,frame=FR,glass=GL[0])] if big else [W(x,1.7,12.4,13.75,bars=(1,1),head=None,frame=FR,glass=GL[1])]
-    g=Mesh();ops=[dict(t,x0=t['x0']-(x-hw),x1=t['x1']-(x-hw)) for t in o];wall(g,2*hw,EV-.02,ze,c,ops,lod);f.add(g,at=(x-hw,-pr,0))
-    f.poly([(x-hw,-pr,ze),(x+hw,-pr,ze),(x,-pr,zr-.1)],'brick',c)
+    zr,ze,hw=BG if big else SM;pr=.25 if big else 0;ov=.3;w=hw+(.0 if big else .18);z0=ze-(0 if big else .18*(zr-ze)/hw)
+    c=BAY if big else DORMER
+    slot='brick' if big else 'metal_panel'
+    o=bay_light(hw,4) if big else W(hw,2.44,12.25,13.83,bars=(1,0),head=None,sill=False,depth=.13,frame=CAP,glass=GL[1])
+    g=Mesh()
+    wall(g,2*hw,EV-.02,ze,c,[o],lod,slot)
+    if big:bay_frame(g,hw,4,lod)
+    f.add(g,at=(x-hw,-pr,0))
+    f.poly([(x-hw,-pr,ze),(x+hw,-pr,ze),(x,-pr,zr-.1)],slot,c)
+    if not big and not lod:
+        for r,d,y,tone in ((1.31,.024,.33,'#596975'),(1.13,.04,.42,DORMER)):
+            f.poly([(x-r,-d,ze+y),(x+r,-d,ze+y),(x,-d,ze+y+1.69*r)],slot,tone)
+        q(f,x-.07,x+.07,12.25,13.83,-.058,DORMER,'metal')
+    if not big and lod:q(f,x-.08,x+.08,12.25,13.83,.05,DORMER,'metal')
     dr=(zr-EV)/1.72;de=max(.0,(z0-EV)/1.72)
     for s in (-1,1):
         if s==end:continue
         p=[(x+s*w,-pr-ov,z0),(x,-pr-ov,zr),(x,dr,zr),(x+s*w,de,z0)];f.poly(p if s<0 else p[::-1],'roof_asphalt',ROOF2)
         if lod:continue
-        p=[(x+s*w,-pr-ov,z0-.24),(x,-pr-ov,zr-.24),(x,-pr-ov,zr),(x+s*w,-pr-ov,z0)];f.poly(p if s<0 else p[::-1],'wood',FR)
-        p=[(x+s*w,-pr-ov,z0-.24),(x,-pr-ov,zr-.24),(x,-pr,zr-.24),(x+s*w,-pr,z0-.24)];f.poly(p[::-1] if s<0 else p,'wood',FR)
-        p=[(x+s*w,-pr-ov,z0-.24),(x+s*w,-pr-ov,z0),(x+s*w,de,z0),(x+s*w,0,z0-.24)];f.poly(p if s>0 else p[::-1],'wood',FR)
+        p=[(x+s*w,-pr-ov,z0-.24),(x,-pr-ov,zr-.24),(x,-pr-ov,zr),(x+s*w,-pr-ov,z0)];f.poly(p if s<0 else p[::-1],'metal',FASCIA if big else CAP)
+        p=[(x+s*w,-pr-ov,z0-.24),(x,-pr-ov,zr-.24),(x,-pr,zr-.24),(x+s*w,-pr,z0-.24)];f.poly(p[::-1] if s<0 else p,'metal',FASCIA if big else CAP)
+        p=[(x+s*w,-pr-ov,z0-.24),(x+s*w,-pr-ov,z0),(x+s*w,de,z0),(x+s*w,0,z0-.24)];f.poly(p if s>0 else p[::-1],'metal',FASCIA if big else CAP)
     for s in (-1,1):                                           # cheeks between the gable front and the main slope
-        p=[(x+s*hw,0,EV),(x+s*hw,(ze-EV)/1.72,ze),(x+s*hw,0,ze)];f.poly(p if s>0 else p[::-1],'brick',c)
+        p=[(x+s*hw,0,EV),(x+s*hw,(ze-EV)/1.72,ze),(x+s*hw,0,ze)];f.poly(p if s>0 else p[::-1],slot,c)
         if big:
-            p=[(x+s*hw,-pr,EV-.02),(x+s*hw,0,EV-.02),(x+s*hw,0,ze),(x+s*hw,-pr,ze)];f.poly(p if s>0 else p[::-1],'brick',c)
+            p=[(x+s*hw,-pr,EV-.02),(x+s*hw,0,EV-.02),(x+s*hw,0,ze),(x+s*hw,-pr,ze)];f.poly(p if s>0 else p[::-1],slot,c)
     if big and not lod:
         bx(f,x-hw-.12,x+hw+.12,pr,pr+.24,14.62,14.92,LIME,'stone','b')
-        louvre_at(f,x,pr,.95,15.75,16.95)
+
 
 def louvre_at(f,x,d,w,z0,z1):
     g=Mesh();louvre(g,x,w,z0,z1);bx(g,x-w/2-.1,x+w/2+.1,0,.07,z1,z1+.12,LIME);bx(g,x-w/2-.1,x+w/2+.1,0,.09,z0-.12,z0,LIME);f.add(g,at=(0,-d,0))
@@ -96,24 +148,17 @@ def shape(m,b,K,lod):
         G_=[(min(max(at(q),BG[2]+.03),L-BG[2]-.03) if big else at(q),big) for q,big in w[2]] if w else []   # end bays 3 cm in from the end wall
         ops=[];top=EV
         if w and w[2]:
-            xs=[]
+            # One pair directly under each grey dormer. Large bays have their own wall.
             for x,big in G_:
-                hw=1.15 if big else .85;xs.append((x,2.3 if big else 1.7,big))
-            C=sorted(xs);full=list(C)
-            edge=[(-.6,0,0)]+C+[(L+.6,0,0)]
-            for (a,wa,_),(c,wc,_) in zip(edge,edge[1:]):       # single windows between the gables
-                gap=(c-wc/2)-(a+wa/2);k_=max(0,round((gap-1.0)/2.4))
-                for t in range(k_):
-                    x=a+wa/2+gap*(t+1)/(k_+1)
-                    if .8<x<L-.8:full.append((x,1.05,0))
-            for x,wd,big in full:
+                if big:continue
+                wd=min(2.78,2*min(x,L-x)-.32)
+                if wd<1.2:continue
                 for s,z in enumerate(FL):
-                    if wd>2 and any(abs(x-y[0])<.01 for y in C if y[2]):continue      # in the projecting bay, drawn there
-                    if .5<x<L-.5:ops.append(W(x,min(wd,2*min(x,L-x)-.3),z,z+1.65,bars=(1 if wd>1.3 else 0,1),head=None,frame=FR,glass=GL[(s+int(x))%2]))
+                    ops.append(W(x,wd,z,z+1.8,bars=(1,0),head=None,frame=FR,glass=GL[(s+int(x))%2],depth=.14,sill=False))
         elif i==K['door']:
             ops=[W(L/2,3.4,.06-lift,2.6,door=True,frame='#8e9696',leaf='#4b5658',depth=.5,head=None)]+[W(x,1.5,z,z+1.65,bars=(1,1),head=None,frame=FR,glass=GL[0]) for x in (L*.2,L*.5,L*.8) for z in FL[1:]+(12.5,)];top=14.95
         elif L>3 and abs(L-8)>.6:
-            ops=[W(L/2,1.05,z,z+1.65,bars=(0,1),head=None,frame=FR,glass=GL[0]) for z in FL+(12.5,)];top=15.0
+            top=15.0  # Solid side returns around the twin gables.
         elif L>7:                                              # front of an end block: a stair window between two rooms
             ops=[W(x,1.35,z,z+1.65,bars=(1,1),head=None,frame=FR,glass=GL[1]) for x in (1.55,L-1.55) for z in FL+(12.5,)]
             ops+=[W(L/2,1.5,z,z+1.9,bars=(1,1),head=None,frame='#8e9696',glass='#3f545c') for z in (3.2,6.1,9.0,11.9)]
@@ -121,40 +166,54 @@ def shape(m,b,K,lod):
         else:top=15.0 if L>2 else EV
         dz=[o for o in ops if o.get('door')];ops=dz+clear([o for o in ops if not o.get('door')],p0,p1,g,.12)
         if w and low(p0,p1)<-1.5:                              # the downhill side shows a basement storey
-            for x,wd,_ in full:
+            for x,big in G_:
                 t=x/L;z_=g(p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t)
-                if z_<-1.95 and wd<2 and .8<x<L-.8:ops.append(W(x,1.05,-1.65,-.55,bars=(0,1),head=None,frame=FR,glass=GL[0]))
+                if z_<-1.95 and not big and 1.5<x<L-1.5:ops.append(W(x,2.7,-1.65,-.35,bars=(1,0),head=None,frame=FR,glass=GL[0]))
         def fn(f,L):
-            wall(f,L,zf,top,BRICK,ops,lod)
-            for z0,z1,d in ((-.32,-.08,.07),(3.18,3.4,.06)):   # water table and band over the ground floor
-                a=0
-                for x0,x1 in sorted((o['x0'],o['x1']) for o in ops if o['z0']<z1 and o['z1']>z0)+[(L,L)]:
-                    if x0-a>.05 and not lod:bx(f,a,x0,0,d,z0,z1,LIME,'stone','b')
-                    a=max(a,x1)
+            brick_wall(f,L,zf,top,BRICK,ops,lod)
+            for o in ops:
+                if not w or o['z0'] not in FL:continue
+                a,b_=o['x0'],o['x1'];x=(a+b_)/2;z=o['z0'];h=o['z1']
+                if lod:q(f,x-.065,x+.065,z,h,.05,FR,'metal')
+                else:
+                    bx(f,a-.10,b_+.10,0,.085,z-.12,z,FR,'stone')
+                    for t in (a,b_,x):q(f,t-.065,t+.065,z,h,.034,FR,'metal')
+                    q(f,a-.065,b_+.065,h,h+.11,.038,FR,'metal')
+                    q(f,a,b_,z+.34,z+.405,-.073,FR,'metal')
+                    # Unevenly drawn roller shades behind the sash.
+                    for side,(l,r) in enumerate(((a+.09,x-.04),(x+.04,b_-.09))):
+                        sample=(round(x*10)+i*5+FL.index(z)*7+side*3)%11
+                        if sample<4:
+                            q(f,l,r,h-(.52,.83,1.11,1.57)[sample],h-.09,-.125,'#a1aea7','paint')
             for x,big in G_:
                 if not big:continue                            # projecting bay under each large gable
-                hw=BG[2];o2=[W(hw,2.3,z,z+1.75,bars=(2,1),head=None,frame=FR,glass=GL[s%2]) for s,z in enumerate(FL)]
+                hw=BG[2];o2=[bay_light(hw,s) for s in range(4)]
                 q0=(p0[0]+(p1[0]-p0[0])*(x-hw)/L,p0[1]+(p1[1]-p0[1])*(x-hw)/L);q1=(p0[0]+(p1[0]-p0[0])*(x+hw)/L,p0[1]+(p1[1]-p0[1])*(x+hw)/L)
-                h=Mesh();wall(h,2*hw,zf,EV-.02,BAY,clear(o2,q0,q1,g,.12),lod);f.add(h,at=(x-hw,-.25,0))
+                h=Mesh()
+                openings=clear(o2,q0,q1,g,.12)
+                brick_wall(h,2*hw,zf,EV-.02,BAY,openings,lod)
+                for s,o in enumerate(o2):
+                    if o in openings:bay_frame(h,hw,s,lod)
+                f.add(h,at=(x-hw,-.25,0))
                 for s in (-1,1):
                     p=[(x+s*hw,-.25,zf),(x+s*hw,0,zf),(x+s*hw,0,EV-.02),(x+s*hw,-.25,EV-.02)];f.poly(p if s>0 else p[::-1],'brick',BAY)
-                if not lod:
-                    for z0,z1,d in ((-.32,-.08,.32),(3.18,3.4,.31)):bx(f,x-hw-.06,x+hw+.06,.25,d,z0,z1,LIME,'stone','b')
             if not w:return
             a,c=w[1];e0,e1=(at(a) if abs(a)>1 else 0),(at(c) if abs(c)>1 else L)
             s0,s1=e0+(D*(1 if a==1 else -1) if abs(a)==1 else 0),e1-(D*(1 if c==1 else -1) if abs(c)==1 else 0)
             f.poly([(e0,0,EV),(e1,0,EV),(s1,D,TOP)]+([(e0+2.32,D,TOP),(e0,(15.0-EV)/1.72,15.0)] if a==0 else [(s0,D,TOP)]),'roof_asphalt',ROOF)
-            t=e0 if abs(a)<=1 else e0                          # eaves and gutter between the gables
-            cut=sorted((x-(BG if big else SM)[2]-(0 if big else .2),x+(BG if big else SM)[2]+(0 if big else .2)) for x,big in G_)
+            # The eave continues under the metal dormers and meets the return at the inner corner.
+            t=e0
+            cut=sorted((x-BG[2],x+BG[2]) for x,big in G_ if big)
             for x0,x1 in cut+[(e1+(.4 if c==1 else 0),1e3)]:
                 if t==e0 and a==1:t=e0-.4
                 if x0-t>.15:
                     z_=EV-.4*1.72
                     f.poly([(t,-.4,z_),(x0,-.4,z_),(x0,0,EV),(t,0,EV)],'roof_asphalt',ROOF)
-                    f.poly([(t,-.4,z_-.22),(x0,-.4,z_-.22),(x0,-.4,z_),(t,-.4,z_)],'wood',FR)
+                    f.poly([(t,-.4,z_-.22),(x0,-.4,z_-.22),(x0,-.4,z_),(t,-.4,z_)],'wood',FASCIA)
                     if not lod:
-                        f.poly([(t,0,z_-.22),(x0,0,z_-.22),(x0,-.4,z_-.22),(t,-.4,z_-.22)],'wood',FR)
-                        bx(f,t,x0,.4,.52,z_-.13,z_-.01,CAP,'metal','b')
+                        edge=x0-.4 if c==-1 and x0==e1 else x0
+                        f.poly([(t,0,z_-.22),(edge,0,z_-.22),(edge,-.4,z_-.22),(t,-.4,z_-.22)],'wood',FASCIA)
+                        bx(f,t,edge-.12 if edge<x0 else edge,.4,.52,z_-.13,z_-.01,CAP,'metal','b')
                 t=max(t,x1)
             for x,big in G_:gable(f,x,big,lod,(-1 if x<3 else 1 if x>L-3 else 0) if big and (x<2.6 and abs(a)>1 or x>L-2.6 and abs(c)>1) else 0)
             if lod:return
@@ -168,8 +227,8 @@ def shape(m,b,K,lod):
                 f.poly([(0,0,14.95),(L,0,14.95),(h+y,0,18.85),(h,0,17.0),(h-y,0,18.85)],'brick',BRICK)
                 if lod:return
                 for a,b_ in (((-.1,14.95),(h-y,18.98)),((h-y,18.98),(h,17.1)),((h,17.1),(h+y,18.98)),((h+y,18.98),(L+.1,14.95))):
-                    f.poly([(a[0],-.22,a[1]-.24),(b_[0],-.22,b_[1]-.24),(b_[0],-.22,b_[1]),(a[0],-.22,a[1])],'wood',FR)
-                    f.poly([(a[0],0,a[1]-.24),(b_[0],0,b_[1]-.24),(b_[0],-.22,b_[1]-.24),(a[0],-.22,a[1]-.24)],'wood',FR)
+                    f.poly([(a[0],-.22,a[1]-.24),(b_[0],-.22,b_[1]-.24),(b_[0],-.22,b_[1]),(a[0],-.22,a[1])],'wood',FASCIA)
+                    f.poly([(a[0],0,a[1]-.24),(b_[0],0,b_[1]-.24),(b_[0],-.22,b_[1]-.24),(a[0],-.22,a[1]-.24)],'wood',FASCIA)
                     f.poly([(a[0],-.22,a[1]),(b_[0],-.22,b_[1]),(b_[0],0,b_[1]),(a[0],0,a[1])],'metal',CAP)
                 for x in (h-1.52,h+1.52):louvre_at(f,x,0,.8,15.9,17.0)
                 gz=g((p0[0]+p1[0])/2,(p0[1]+p1[1])/2);dz=next(o for o in ops if o.get('door'))['z0']
@@ -201,7 +260,7 @@ def shape(m,b,K,lod):
     i=K['door'];(a0,a1),(b0,b1)=R[i],R[(i+1)%n];ux=1 if b0>a0 else -1;ny=-ux;L=abs(b0-a0)          # shoulder roof over the entrance
     X=lambda x,d,z:(a0+ux*x,a1-ny*d,z);e0,e1=0,L+.25
     up(m,[X(e0,-.3,14.5),X(e1,-.3,14.5),X(e1,2.32,18.95),X(e0,2.32,18.95)],'roof_asphalt',ROOF2)
-    if not lod:m.poly([X(e0,-.3,14.26),X(e1,-.3,14.26),X(e1,-.3,14.5),X(e0,-.3,14.5)],'wood',FR);m.poly([X(e0,0,14.26),X(e1,0,14.26),X(e1,-.3,14.26),X(e0,-.3,14.26)],'wood',FR)
+    if not lod:m.poly([X(e0,-.3,14.26),X(e1,-.3,14.26),X(e1,-.3,14.5),X(e0,-.3,14.5)],'wood',FASCIA);m.poly([X(e0,0,14.26),X(e1,0,14.26),X(e1,-.3,14.26),X(e0,-.3,14.26)],'wood',FASCIA)
     # ---- wing ends: the end slope, and the block that stands in front of it
     for p,r,(nx,ny) in K['ends']:
         L=math.dist(p,r);ux,uy=(r[0]-p[0])/L,(r[1]-p[1])/L;X=lambda s,d,z:(p[0]+ux*s-nx*d,p[1]+uy*s-ny*d,z)
@@ -210,7 +269,7 @@ def shape(m,b,K,lod):
         up(m,[X(s0,-.3,14.5),X(s1,-.3,14.5),X(s1,2.32,18.95),X(s0,2.32,18.95)],'roof_asphalt',ROOF2)
         if not lod:
             for a_,b_ in ((s0,0),(L,s1)):
-                m.poly([X(a_,-.3,14.26),X(b_,-.3,14.26),X(b_,-.3,14.5),X(a_,-.3,14.5)],'wood',FR);m.poly([X(a_,0,14.26),X(b_,0,14.26),X(b_,-.3,14.26),X(a_,-.3,14.26)],'wood',FR)
+                m.poly([X(a_,-.3,14.26),X(b_,-.3,14.26),X(b_,-.3,14.5),X(a_,-.3,14.5)],'wood',FASCIA);m.poly([X(a_,0,14.26),X(b_,0,14.26),X(b_,-.3,14.26),X(a_,-.3,14.26)],'wood',FASCIA)
         dp=max(abs((q[0]-p[0])*nx+(q[1]-p[1])*ny) for q in R if -.1<(q[0]-p[0])*ux+(q[1]-p[1])*uy<L+.1 and (q[0]-p[0])*nx+(q[1]-p[1])*ny>.5 and math.dist(q,p)<12);h=L/2;y=1.52;e=2.32
         up(m,[X(-.12,-dp,14.76),X(h-y,-dp,18.96),X(h-y,e,18.96),X(-.12,e,14.76)],'roof_asphalt',ROOF)
         up(m,[X(L+.12,-dp,14.76),X(h+y,-dp,18.96),X(h+y,e,18.96),X(L+.12,e,14.76)],'roof_asphalt',ROOF)

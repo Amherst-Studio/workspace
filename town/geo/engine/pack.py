@@ -376,9 +376,15 @@ def on_road(recs, routes):
 
 
 def without_record(known):
-    """Models of map buildings that have no record (cloud_extra_*). Each one replaces the plain map building it stands on."""
+    """Survey gaps. Only cloud_extra buildings replace an existing map anchor."""
     town = json.load(open(os.path.join(G, '..', '..', 'src', 'map.json'), encoding='utf8'))['buildings']
     out = []
+    # The dam is beyond the town survey. It has neither an old shell nor
+    # a map anchor. Keep this opt-in specific to the verified shoreline lot.
+    if 'atkins-gatehouse' in MODELS - known:
+        gate, _ = load(shell_path('atkins-gatehouse'))
+        out.append(dict(id='atkins-gatehouse', origin=gate['origin'], ring=gate['ring'],
+                        kind='large', protected=None, game=[]))
     for i in sorted(m for m in MODELS - known if m.startswith('cloud_extra_')):
         meta, _ = load(shell_path(i))
         x, y = meta['origin']

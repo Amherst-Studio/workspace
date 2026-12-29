@@ -7,7 +7,8 @@ MEASURED (2015 public laser scan): flat top at 19.1 m, ground 2.3 m higher at th
  canopy at the outer corner (3.3 m), the roof units. MEASURED (record): the outline (its half-metre jogs at three large bays are left out,
  the bays stand out in the model by themselves).
 INFERRED: storeys of 2.95 m; windows line up with the gables.
-INVENTED: the brick entrance porch at the high east end, window sizes, the paler brick of the large bays, trim, doors, lamps, downpipes, colours. No photograph was seen.
+PHOTO: the shared court facade follows a North Apartments reference. See cloud_umass_outer_north for assumptions.
+INFERRED: brick entrance porch at the high east end.
 SEAT: the model keeps the heights of the scan; the ground file (raised 0) reads .70 m lower, so the seat is -.70.
 """
 import os,sys,math
