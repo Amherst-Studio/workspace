@@ -18,13 +18,26 @@ Lighting studies guide placement of practical lamps and daylight. Their proporti
 
 ## Checks
 
+The public doorway checks compare the room with the exterior actually used for the site. The simplified parcel outlines still supply the fallback where no detailed exterior is available.
+
+| Site | Independent geometry checked |
+|---|---|
+| Town Hall and Jones | The locked near meshes in `world.bin` contain stone treads tagged −19 and −6. The upper surfaces are at 2.020 m and 5.831 m in world space. Check both sides of the original central door panels and the full landing below them. |
+| Cinemark | The new opening cuts through the existing mall wall. Its distances from the wall at the left jamb, center and right jamb are −0.095, −0.006 and +0.084 m. All three must be within 0.10 m. The opening is a game design choice. |
+| Home Depot | The full-width header spans a glazed bay with sidelights. Compare its center and ends with the detailed façade and ensure the moving opening fits inside. Slice the landmark 0.5 m below grade to recover the closed wall circuit beneath the glazing. |
+| Walmart | The two original leaf frames share a 2.00 m header in a 3.60 m glazed bay. The 2.10 m moving opening differs from this header by 0.05 m per side. |
+
+For the stores with missing parcel heights, take the lowest median of 4 m laser scan patches with at least 16 returns inside the room. For Cinemark use the lowest overlapping surveyed wing elevation from `src/hadley.json` relative to the 3DEP entrance grade. Also test the entire footprint against the projected modeled roof and metal caps. These checks assess game fit. They do not establish as-built ceiling elevations.
+
+The checker reads stock world files from `Unity/Assets/StreamingAssets/Amherst` in the workspace. For a separately staged build, set `AMHERST_WORLD_DIR` to its corresponding directory. It checks the files against `asset-lock.json`. Missing or mismatched assets fail the affected checks.
+
 Generate the rooms from this directory using Python with numpy, shapely and Pillow. Run a shade bake after changes to geometry. For example, with both repositories checked out at compatible revisions:
 
 ```sh
 python rooms/antonios.py
 blender -b --factory-startup --python-exit-code 1 -P render.py -- bake antonios
-python check_public.py antonios
-python check.py antonios
+python check_public.py
+python check.py antonios cvs homedepot walmart cinemark townhall library
 python ../../Unity/tools/rooms19/pack.py . ../geo --only antonios
 ```
 

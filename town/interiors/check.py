@@ -6,6 +6,11 @@ from shapely.geometry import Polygon,Point,LineString,box
 from shapely.affinity import rotate,translate
 from shapely.ops import unary_union
 from PIL import Image
+import hashlib, zlib
+from functools import lru_cache
+from pathlib import Path
+from shapely import contains_xy
+from shapely.ops import polygonize
 LIMIT=dict(triangles=40000,groups=60,megabytes=24,lights=8,shadows=2)
 SEATS=('oak_chair','hall_chair','chair','plain_chair','stool','bench','armchair');TABLES=('table','hall_table','round_table','counter','desk','reading_table')
 kind=lambda b:b['of'].split('~')[0].split('@')[0]
@@ -38,6 +43,169 @@ def hit(d,e,z=1.2):
     for x in np.linspace(-.35,.35,9)*e['width']:
         y=A[:,1]-((x-A[:,0])*N[:,0]+(z-A[:,2])*N[:,2])/N[:,1];Q=np.c_[np.full(len(y),x),y,np.full(len(y),z)];i=lambda p,r:(np.cross(r-p,Q-p)*N).sum(1)>=-1e-9;m=i(A,B)&i(B,C)&i(C,A)&(y>-.7);o.append(y[m].min() if m.any() else 9)
     return o
+# The world packet and the landmark archive use different coordinates. The
+# former contains the original downtown and mall meshes, in map/world metres.
+# The latter contains the record replacements in building-local coordinates.
+WORKSPACE = Path(H).parents[1]
+WORLD = 'Unity/Assets/StreamingAssets/Amherst'
+CIVIC = {'toa-9484': -19, 'toa-9631': -6}   # walkable stone surfaces in the packet
+DEPOT, WALMART, MALL = 'ma-113334_901587', 'ma-113143_900839', 'ma-113698_901191'
+
+
+@lru_cache(None)
+def locked_asset(name):
+    path = Path(os.environ.get('AMHERST_WORLD_DIR', WORKSPACE / WORLD)) / name
+    if not path.is_file():
+        raise ValueError(f'missing {name}, stage the workspace assets or set AMHERST_WORLD_DIR')
+    lock = json.loads((WORKSPACE / 'asset-lock.json').read_text())
+    key = f'{WORLD}/{name}'
+    expected = {item['files'][key] for item in lock.values() if key in item['files']}
+    sha = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b''):
+            sha.update(chunk)
+    if sha.hexdigest() not in expected:
+        raise ValueError(f'{name} does not match the workspace asset lock')
+    return path
+
+
+def world_faces(place):
+    cell = f"{math.floor(place['x']/144)},{math.floor(place['y']/144)}"
+    start, length = json.loads(locked_asset('index.bin').read_text())[cell][:2]
+    with locked_asset('world.bin').open('rb') as stream:
+        stream.seek(start)
+        raw = zlib.decompress(stream.read(length))
+    # Skip the metadata and the 288-square surface map, then read the near
+    # mesh and its parallel material/UV stream (same layout as belfry.mjs).
+    offset = 4 + int.from_bytes(raw[:4], 'little') + 288 * 288 * 4
+    xyz, colors = np.frombuffer(raw, '<f4', offset=offset).reshape(2, -1, 3, 3)
+    x, up, south = xyz.astype(float).transpose(2, 0, 1)
+    a = math.radians(place['heading'])
+    c, s = math.cos(a), math.sin(a)
+    x, north = x - place['x'], place['y'] - south
+    return np.stack((x*c-north*s, x*s+north*c, up), axis=2), colors[:, 0, 0]
+
+
+def civic_entry(d):
+    """Check the actual stone landing and the lower door panels over it."""
+    faces, tags = world_faces(d['place'])
+    faces[:, :, 2] -= d['place']['floor']
+    half = d['door']['width'] / 2
+    low, high = faces.min(axis=1), faces.max(axis=1)
+    treads = faces[(tags == CIVIC[d['record']]) & (abs(faces[:, :, 2]).max(axis=1) < .02)]
+    surface = unary_union([Polygon(t[:, :2]) for t in treads])
+    if not surface.covers(box(-half, -.7, half, 0)):
+        raise ValueError('threshold is not on the upper landing of the world mesh')
+    # Capture only opposing, full-height front/back panel faces. The Town
+    # Hall opens through the middle pair of a four-panel oak surround.
+    panels = ((abs(low[:, 2]) < .03) & (high[:, 2] > 1.6) &
+              (high[:, 1]-low[:, 1] < .01) & (abs(low[:, 1]) < .1) &
+              (low[:, 0] >= -half-.1) & (high[:, 0] <= half+.1) &
+              (high[:, 0]-low[:, 0] > .4))
+    for sign in (-1, 1):
+        strips = [LineString([(a, 0), (b, 0)]) for a, b in
+                  zip(low[panels & (sign*low[:, 1] > 0), 0],
+                      high[panels & (sign*low[:, 1] > 0), 0])]
+        if not unary_union(strips).buffer(.01).covers(LineString([(-half, 0), (half, 0)])):
+            raise ValueError('door does not span the original panels over the landing')
+    return f"world landing {d['place']['floor']:.3f} m, panel edges {low[panels,0].min():.3f}..{high[panels,0].max():.3f} m"
+
+
+def mall_entry(d):
+    """Match the new opening to the slanting wall of the packed mall."""
+    faces, _ = world_faces(d['place'])
+    half = d['door']['width']/2
+    # The original mall's lower wall panels extend to -50 m. Intersect the
+    # panel at the two jambs, not just the midpoint of its sloping edge.
+    walls = faces[(faces[:, :, 2].min(1) == -50) & (faces[:, :, 2].max(1) > -43)]
+    for wall in walls:
+        x, y = np.unique(wall[:, :2], axis=0).T
+        if len(x) == 2 and x[0] <= -half and x[1] >= half:
+            depth = np.interp([-half, 0, half], x, y)
+            if max(abs(depth)) <= .1:
+                return 'world wall at jambs and center ' + ', '.join(f'{v:+.3f}' for v in depth) + ' m'
+    raise ValueError('opening does not fit the exterior mall wall at both jambs')
+
+
+def landmark(d):
+    with np.load(f"{GEO}/out/landmarks/{d['record']}.npz") as z:
+        return z['pos0'].reshape(-1, 3, 3).astype(float), z['slot0'][::3]
+
+
+def foundation(faces):
+    """Closed wall circuit below the glazing, independent of roof overhangs."""
+    z = -.5
+    cuts = faces[(faces[:, :, 2].min(1) < z) & (faces[:, :, 2].max(1) > z)]
+    segments = []
+    for tri in cuts:
+        pair = [tuple(np.round((a+(b-a)*((z-a[2])/(b[2]-a[2])))[:2], 3))
+                for a, b in zip(tri, np.roll(tri, -1, axis=0)) if (a[2] < z) != (b[2] < z)]
+        if len(pair) == 2 and pair[0] != pair[1]:
+            segments.append(LineString(pair))
+    return max(polygonize(unary_union(segments)), key=lambda p: p.area)
+
+
+def sliding_entry(d):
+    # outer_door measures the entire glass bay including fixed sidelights.
+    # Measure the moving opening against its metal overhead track instead.
+    bay = outer_door(d)
+    frames, slots = landmark(d)
+    place = d['place']
+    ox, oy = building(d['record'])['origin']
+    a = math.radians(place['heading'])
+    c, s = math.cos(a), math.sin(a)
+    x, y, z = frames[slots == 14].transpose(2, 0, 1)  # geo/lib/mesh.py metal
+    x, y = x + ox-place['x'], y + place['y']-oy
+    x, y = x*c-y*s, x*s+y*c
+    half = d['door']['width']/2
+    h = place['floor'] + d['door']['height']
+    track = (abs(z.min(1)-h) < .1) & (abs(y).max(1) < .15) & (x.min(1) < 0) & (x.max(1) > 0)
+    if not track.any() or abs(bay[0]) > .1 or abs(bay[1]+bay[2]) > .1:
+        raise ValueError('missing or off-center sliding bay/track on the facade')
+    left, right = x[track].min(), x[track].max()
+    if d['record'] == WALMART:
+        # The two 1 m leaf frames share a header spanning the opening.
+        if max(abs(left+half), abs(right-half)) > .1:
+            raise ValueError('door edges disagree with the paired leaf frames')
+    else:
+        # Depot has a continuous header across the full glazed bay. Check
+        # the centered opening is within it and both ends meet the bay.
+        if max(abs(left-bay[1]), abs(right-bay[2])) > .1 or min(-left, right) < half:
+            raise ValueError('sliding door does not fit under the glazing header')
+    return f'glazing {bay[1]:.2f}..{bay[2]:.2f} m, header {left:.2f}..{right:.2f} m'
+
+
+def scanned_height(d, footprint):
+    """Use local roof evidence when the parcel record has no height."""
+    if d['record'] == MALL:
+        # The mall wing survey has absolute elevations. Convert with the
+        # entrance ground grid from the same packet (6 m, 5 cm units).
+        p = d['place']
+        grid = np.memmap(locked_asset('survey.bin'), mode='r', dtype='<i2', shape=(3900, 5500))
+        u, v = (p['x']+10800)/6, (p['y']+9300)/6
+        ground = .05 * (np.array([1-v%1, v%1]) @ grid[int(v):int(v)+2, int(u):int(u)+2]
+                        @ np.array([1-u%1, u%1]))
+        data = json.loads((WORKSPACE/'src/hadley.json').read_text())
+        x, y, a = data['frame']
+        ox, oy = building(d['record'])['origin']
+        c, s = math.cos(a), math.sin(a)
+        heights = []
+        for wing in data['wings'].values():
+            shape = Polygon([(x-ox+c*i-s*j, oy-y-s*i-c*j) for i, j in wing['p']])
+            if wing['n'] and shape.intersection(footprint).area > .05:
+                heights.append(wing['roof'] - ground)
+        return min(heights)
+    with np.load(f"{GEO}/scan/{d['record']}.npz") as z:
+        points = z['p'].astype(float) / 100
+    points = points[contains_xy(footprint, points[:, 0], points[:, 1])]
+    # Lowest median 4 m roof patch. Require 16 returns to keep isolated
+    # ground or edge hits out. The separate mesh test covers the entire area.
+    _, ids, counts = np.unique(np.floor(points[:, :2]/4), axis=0,
+                               return_inverse=True, return_counts=True)
+    groups = np.split(points[ids.ravel().argsort(), 2], counts.cumsum()[:-1])
+    return min(np.median(group) for group in groups if len(group) >= 16)
+
+
 def modeled_cover(d, footprint):
     """Area outside the projection of exterior surfaces above the ceiling.
 
@@ -47,8 +215,9 @@ def modeled_cover(d, footprint):
     path = f"{GEO}/out/landmarks/{d['record']}.npz"
     if not os.path.isfile(path):
         return None
-    with np.load(path) as outer:
-        faces = outer['pos0'].reshape(-1, 3, 3).astype(float)
+    faces, slots = landmark(d)
+    # Only roofs and their metal caps can provide overhead coverage.
+    faces = faces[(slots >= 10) & (slots <= 14)]
     ceiling = d['place']['floor'] + d['height']
     faces = faces[faces[:, :, 2].min(axis=1) >= ceiling]
     projected = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])[:, 2]
@@ -103,6 +272,16 @@ def check(name):
             y=hit(d,dict(d['place'],x=pl['x']+w_['x']*math.cos(a),y=pl['y']+w_['x']*math.sin(a),width=w_['width']),(w_['z0']+w_['z1'])/2);t=float(np.median(y))
             if abs(t-w_['glass'])>.1:say('window at',w_['x'],'is not where the outer model has its glass:',round(t,2))
         note+=f"{len(d['outer_windows'])} windows on the outer glass"
+    elif d['access']['way'] == 'walk' and d['record'] in (*CIVIC, MALL, DEPOT, WALMART):
+        try:
+            if d['record'] in CIVIC:
+                note = civic_entry(d)
+            elif d['record'] == MALL:
+                note = mall_entry(d)
+            else:
+                note = sliding_entry(d)
+        except (OSError, ValueError, KeyError, zlib.error) as error:
+            say('cannot verify exterior door:', error)
     elif od:
         note=f"outer door {od[1]:.2f}..{od[2]:.2f} m, wall plane {od[0]:+.2f} m"
         if abs(od[0])>.1 or max(abs(od[1]+wd/2),abs(od[2]-wd/2))>.1:say('door does not match the outer model:',note,'room',-wd/2,wd/2)
@@ -118,7 +297,14 @@ def check(name):
         e=d['porch'];t=[y for z_ in(1.0,2.6) for y in hit(d,dict(pl,width=2*e['half']),z_)];note+=f", porch glass {np.median(t):+.2f} m"
         if max(abs(y) for y in t)>.2:say('the outer model has no glass porch here:',np.round(t,2).tolist())
         W=W.difference(Polygon([(q[0]+x*c+y*s,q[1]-x*s+y*c) for x,y in((-e['half'],-.1),(e['half'],-.1),(e['half'],e['depth']),(-e['half'],e['depth']))]))
-    o=W.difference(unary_union([Polygon(q) for q in [b['ring']]+(b.get('porches') or [])]).buffer(.05)).area
+    boundary = unary_union([Polygon(q) for q in [b['ring']]+(b.get('porches') or [])])
+    if d['record'] == DEPOT:
+        try:
+            boundary = foundation(landmark(d)[0])
+            notes.append(f'{W.difference(boundary).area:.2f} m2 beyond the detailed foundation')
+        except (OSError, ValueError, KeyError) as error:
+            say('cannot verify detailed foundation:', error)
+    o=W.difference(boundary.buffer(.05)).area
     if o>.05:say('room reaches',round(o,2),'m2 outside the building outline')
     for f in glob.glob(GEO+'/out/landmarks/*.npz'):                                                  # neighbours whose stairs or signs reach into the room
         i=os.path.basename(f)[:-4];n=building(i) if i!=d['record'] else None
@@ -127,9 +313,17 @@ def check(name):
         j=np.array([out.contains(Point(x[a],y[a])) for a in zip(k,h)],bool)
         if j.any():notes.append(f"{len(set(k[j]))} faces of the neighbour {i} reach into the room around x {x[k,h][j].mean():.1f}, y {y[k,h][j].mean():.1f}, z {z_[k,h][j].mean():.1f}: hide them while the player is inside")
     if b.get('height') is None:
-        say('no surveyed building height to verify headroom')
+        try:
+            height = scanned_height(d, W)
+            notes.append(f'surveyed roof {height:.2f} m, room top {pl["floor"] + d["height"]:.2f} m')
+            if not np.isfinite(height) or pl['floor'] + d['height'] > height:
+                say('ceiling rises above the local roof survey')
+        except (OSError, ValueError, KeyError) as error:
+            say('cannot verify surveyed height:', error)
         uncovered = modeled_cover(d, W)
-        if uncovered is not None:
+        if uncovered is None:
+            say('missing exterior model for overhead cover check')
+        else:
             notes.append(f'{uncovered:.2f} m2 without modeled overhead cover at ceiling height')
             if uncovered > .05:say('ceiling extends beyond the modeled roof')
     elif d['place']['floor']+d['height']>b['height']:say('room is higher than the building')
