@@ -159,8 +159,32 @@ def shed_solids(meta):
     return [(low, np.asarray(points) @ axes + meta['origin']) for low, points in shapes]
 
 
+def field_store_solids(meta):
+    """Keep the surveyed footprint for seating. Keep walkers clear of the protruding trim."""
+    ring = np.asarray(meta['ring'], dtype=float)
+    expected = [[-9.77, 4.30], [-9.65, -4.55], [9.76, -4.30], [9.65, 4.55]]
+    if (meta.get('kind') != 'landmark' or ring.shape != (4, 2)
+            or not np.allclose(ring, expected, atol=.001, rtol=0)
+            or not np.allclose(meta['origin'], [-5758.34, 5585.85], atol=.001, rtol=0)):
+        raise ValueError('Field store changed, review its door clearance')
+    # In model coordinates the handles reach 4.61 m, the gable vents
+    # project to 9.83 m on either side and rear glazing reaches -4.53 m.
+    # Keep the low concrete thresholds below the walking step height.
+    c, s = math.cos(.013), math.sin(.013)
+    wall = np.array([[-9.85, 4.63], [-9.85, -4.56], [9.85, -4.56], [9.85, 4.63]])
+    # Preserve the original frontage endpoints along the extended north
+    # edge. Moving the segment joins changes how sprinting players slide.
+    front = ring[[3, 0]] * [1, -1]
+    north = np.array([-s, -c])
+    front += (4.63 - front @ north)[:, None] * north
+    outline = np.vstack((wall @ [[c, -s], [-s, -c]], front))
+    return [(False, outline + meta['origin'])]
+
+
 def arcade_solids(meta):
-    """Occupied walls and supports for individual landmarks with open canopies."""
+    """Fitted collision volumes for individual landmarks whose roof rings differ from their walls."""
+    if meta.get('id') == 'ma-110598_899371' and meta.get('style') == 'maple_field_store':
+        return field_store_solids(meta)
     if meta.get('id') == 'ma-108133_899096' and meta.get('style') == 'parallel_boat_sheds':
         return shed_solids(meta)
     if meta.get('id') == 'toa-10118' and meta.get('style') == 'Triangle Street brick offices':

@@ -17,8 +17,9 @@ class ArcadeAccess(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         path = Path(pack.G) / 'records/buildings.json'
-        sites = {r['id']: r for r in json.loads(path.read_text()) if r['id'] in ('toa-10185', 'toa-10118', 'ma-108133_899096')}
+        sites = {r['id']: r for r in json.loads(path.read_text()) if r['id'] in ('toa-10185', 'toa-10118', 'ma-108133_899096', 'ma-110598_899371')}
         row = sites['toa-10185']
+        cls.field = dict(sites['ma-110598_899371'], kind='landmark', style='maple_field_store')
         cls.office = dict(sites['toa-10118'], style='Triangle Street brick offices')
         cls.sheds = dict(sites['ma-108133_899096'], style='parallel_boat_sheds')
         cls.meta = dict(row, style='Triangle Street shops')
@@ -37,6 +38,40 @@ class ArcadeAccess(unittest.TestCase):
             pack.arcade_solids(dict(self.meta, ring=self.ring[::-1]))
         with self.assertRaises(ValueError):
             pack.arcade_solids(dict(self.office, ring=self.office['ring'][::-1]))
+
+    def check_field(self, parts):
+        self.assertEqual(len(parts), 1)
+        wall = parts[0] - self.field['origin']
+        c, s = np.cos(.013), np.sin(.013)
+        local = wall @ [[c, -s], [-s, -c]]
+        shape = Polygon(local)
+        self.assertTrue(shape.is_valid)
+        self.assertEqual(local.shape, (6, 2))
+        np.testing.assert_allclose(local[[0, 3, 4, 5], 1], 4.63, atol=.001, rtol=0)
+        frontage = np.asarray(self.field['ring'])[[3, 0]] @ [c, s]
+        np.testing.assert_allclose(local[4:, 0], frontage, atol=.001, rtol=0)
+        # Bound the side vents and rear windows without blocking the path around them.
+        for side in (-1, 1):
+            for y in (-2.6, 1.8, 2.95):
+                self.assertTrue(shape.contains(Point(side * 9.83, y)))
+            self.assertGreater(LineString([(side * 10.10, -5), (side * 10.10, 5)]).distance(shape), .24)
+        for x in (-8, -5.5, -3, .2, 4.4, 6.5, 8.6):
+            self.assertTrue(shape.contains(Point(x, -4.53)))
+        self.assertGreater(LineString([(-10, -4.81), (10, -4.81)]).distance(shape), .24)
+        for x in (-7.9, -4.5, 1.7, 4.9, 8):
+            self.assertTrue(shape.contains(Point(x, 4.61)))
+            approach = LineString([(x, 4.88), (x, 10.81)])
+            self.assertGreater(approach.distance(shape), .24)
+
+    def test_field_store(self):
+        parts = pack.arcade_solids(self.field)
+        self.assertEqual([low for low, _ in parts], [False])
+        self.check_field([poly for _, poly in parts])
+        self.assertEqual(pack.arcade_solids(dict(self.field, style='shell')), [])
+        self.assertEqual(pack.arcade_solids(dict(self.field, id='other')), [])
+        for change in (dict(ring=self.field['ring'][::-1]), dict(origin=[0, 0]), dict(kind='shell')):
+            with self.assertRaises(ValueError):
+                pack.arcade_solids(dict(self.field, **change))
 
     def check_sheds(self, parts):
         theta = np.radians(32)
@@ -170,6 +205,8 @@ class ArcadeAccess(unittest.TestCase):
         expected = {7: (self.meta, self.check_access), 15: (self.office, self.check_gallery)}
         if any(np.allclose(pos, self.sheds['origin'], atol=.001, rtol=0) for pos, _, _ in records):
             expected[5] = (self.sheds, self.check_sheds)
+        if any(np.allclose(pos, self.field['origin'], atol=.001, rtol=0) for pos, _, _ in records):
+            expected[1] = (self.field, self.check_field)
         self.assertEqual(count, len(expected))
         for _ in range(count):
             index, parts = struct.unpack_from('<IB', directory, pos)
