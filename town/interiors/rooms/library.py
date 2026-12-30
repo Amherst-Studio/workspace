@@ -1,68 +1,634 @@
-"""4  Jones Library, Amity Street, toa-9631: a reading room behind the main door. The name is real; the room is invented. The outer model is a hand-made original that is not here."""
-import sys,os,math;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'));from lib import *;sys.path.insert(0,H+'/tex')
-from ink import Pack,paper,hand,text;from PIL import ImageDraw
-OAK,DARK,PLASTER,CREAM='#6b3f22','#4a2a18','#c9c6a4','#ece4cf'
+"""Jones Library, Amity Street, before expansion.
+
+Jones Library Historical and Photographic Documentation (21 Sep 2025),
+DocumentCenter/View/11872, PDF p.53 (Level 1), text pp.11–15.
+Measured game threshold only. Inferred and compressed public plan, finishes,
+lighting and furniture. The stair is scenery. The fire, overdue book and
+town puzzle belong to the game.
+"""
+
+import math
+import os
+import random
+import sys
+from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from lib import H, Mesh, Room, Sheet, gaps, shelf_z
+
+sys.path.insert(0, H + '/tex')
+from ink import Pack, paper, hand, font
+
+OAK, DARK, PLASTER, CREAM = '#784629', '#48291d', '#e3d6b8', '#f5efdd'
+DADO = ('grain', OAK, 1.02, DARK)
+HALL = 4.35
+
+
+def text(d, x, y, label, face, size, color, fit=None):
+    # Keep the fallback local to this atlas. Pillow can resolve fonts by name.
+    while True:
+        try:
+            f = font(face, size)
+        except OSError:
+            for family in ('DejaVuSerif.ttf', 'Times New Roman.ttf'):
+                try:
+                    f = ImageFont.truetype(family, size)
+                    break
+                except OSError:
+                    pass
+            else:
+                f = ImageFont.load_default()
+        if not fit or f.getlength(label) <= fit or size <= 6:
+            break
+        size -= 1
+    d.text((x, y), label, font=f, fill=color, anchor='mm')
+
+
 def signs():
-    p=Pack('sign_library',1024,512,back='#4a3a2a')
-    im=paper(110,220,'#f2e9c8',1,3);d=ImageDraw.Draw(im);[hand(d,55,16+i*40,t,17,'#24425a',2,i,'c') for i,t in enumerate(('OUT','SINCE','14 OCT','1987','STILL'))];p.add('gap',im)
-    im=paper(420,150,'#e6dcc0',2,4);d=ImageDraw.Draw(im);d.rectangle([5,5,414,144],outline='#6e2f2a',width=3);text(d,210,36,'WE KEEP ITS PLACE','serif',32,'#3a2418');text(d,210,78,'One book is still out. It is missed.','serifi',22,'#3a2418');text(d,210,112,'There is no fine. There is a chair.','serifi',22,'#3a2418');p.add('held',im)
-    im=paper(330,120,'#ece4cf',3,4);d=ImageDraw.Draw(im);d.rectangle([5,5,324,114],outline='#3a2418',width=3);text(d,165,46,'SILENCE','serif',50,'#3a2418');d.line([(50,50),(280,42)],fill='#77736c',width=4);hand(d,165,84,'QUIET IS ENOUGH',17,'#6a665e',2,1,'c');p.add('silence',im)
-    im=paper(300,110,'#dfe6dc',4,4);d=ImageDraw.Draw(im);[hand(d,150,12+i*31,t,16,'#7a1f1c',2,i,'c') for i,t in enumerate(('ONE PIECE MISSING.','IT IS THE LIBRARY.','PLEASE LOOK DOWN.'))];p.add('piece',im)
-    im=paper(420,70,'#4a2a18',5,5);d=ImageDraw.Draw(im);text(d,210,36,'JONES LIBRARY','serif',42,'#ecd9a4',fit=390);p.add('name',im)
-    im=paper(420,60,'#e6dcc0',6,4);d=ImageDraw.Draw(im);text(d,210,31,'READING ROOM','serif',34,'#3a2418');p.add('room',im)
-    for i,t in enumerate(('History','Letters','The Valley','Travel','Science','Novels A-M','Novels N-Z')):im=paper(190,44,'#e6dcc0',10+i,4);d=ImageDraw.Draw(im);text(d,95,22,t,'serif',25,'#3a2418',fit=175);p.add(f'sec_{i}',im)
+    p = Pack('sign_library', 2048, 1024, back='#4a3a2a')
+    im = paper(110, 220, '#f2e9c8', 1, 3)
+    d = ImageDraw.Draw(im)
+    for i, t in enumerate(('OUT', 'SINCE', '14 OCT', '1987', 'STILL')):
+        hand(d, 55, 16 + i * 40, t, 17, '#24425a', 2, i, 'c')
+    p.add('gap', im)
+    im = paper(420, 150, '#e6dcc0', 2, 4)
+    d = ImageDraw.Draw(im)
+    d.rectangle([5, 5, 414, 144], outline='#6e2f2a', width=3)
+    text(d, 210, 36, 'WE KEEP ITS PLACE', 'serif', 32, '#3a2418')
+    text(d, 210, 78, 'One book is still out. It is missed.', 'serifi', 22, '#3a2418')
+    text(d, 210, 112, 'There is no fine. There is a chair.', 'serifi', 22, '#3a2418')
+    p.add('held', im)
+    im = paper(330, 120, '#ece4cf', 3, 4)
+    d = ImageDraw.Draw(im)
+    d.rectangle([5, 5, 324, 114], outline='#3a2418', width=3)
+    text(d, 165, 46, 'SILENCE', 'serif', 50, '#3a2418')
+    d.line([(50, 50), (280, 42)], fill='#77736c', width=4)
+    hand(d, 165, 84, 'QUIET IS ENOUGH', 17, '#6a665e', 2, 1, 'c')
+    p.add('silence', im)
+    im = paper(300, 110, '#dfe6dc', 4, 4)
+    d = ImageDraw.Draw(im)
+    for i, t in enumerate(('ONE PIECE MISSING.', 'IT IS THE LIBRARY.', 'PLEASE LOOK DOWN.')):
+        hand(d, 150, 12 + i * 31, t, 16, '#7a1f1c', 2, i, 'c')
+    p.add('piece', im)
+    im = paper(420, 70, '#4a2a18', 5, 5)
+    d = ImageDraw.Draw(im)
+    text(d, 210, 36, 'JONES LIBRARY', 'serif', 42, '#ecd9a4', fit=390)
+    p.add('name', im)
+    for i, (key, label) in enumerate(
+        [
+            ('west', "CHILDREN'S ROOM"),
+            ('return', 'RETURNS'),
+            ('north', 'FICTION'),
+            ('valley', 'Pioneer Valley'),
+            ('picture', 'Picture Books'),
+            ('novels', 'Novels  A–M'),
+            ('novels2', 'Novels  N–Z'),
+        ]
+    ):
+        im = paper(320, 62, '#26493f', 10 + i, 4)
+        d = ImageDraw.Draw(im)
+        d.rectangle((4, 4, 315, 57), outline='#ccb480', width=2)
+        text(d, 160, 30, label, 'serif', 32, '#fff0cf', fit=296)
+        p.add(key, im)
+    # Reuse the kit's illustrated spines at reading distance. Pack the shadows,
+    # uneven heights and call labels into strips alongside the room signs.
+    sheet = Sheet('print')
+    rng = random.Random(9631)
+    with Image.open(H + '/tex/print.png') as atlas:
+        spines = []
+        for key in sheet.like('spine_'):
+            u, v, U, V = sheet[key]
+            spines.append(
+                atlas.crop(
+                    (
+                        int(u * atlas.width),
+                        int((1 - V) * atlas.height),
+                        round(U * atlas.width + 0.5),
+                        round((1 - v) * atlas.height + 0.5),
+                    )
+                )
+            )
+        for row in range(18):
+            strip = Image.new('RGB', (600, 132), '#271c16')
+            draw = ImageDraw.Draw(strip)
+            x = 0
+            while x < strip.width:
+                width = rng.randint(13, 32)
+                top = rng.randint(0, 24)
+                strip.paste(rng.choice(spines).resize((width - 1, 132 - top)), (x, top))
+                if rng.random() < 0.72:
+                    draw.rectangle((x + 1, 107, x + width - 3, 122), fill='#ded5b9')
+                    for y in (110, 113, 116):
+                        draw.line((x + 3, y, x + rng.randint(6, width - 4), y), fill='#63584a')
+                x += width
+            p.add(f'row_{row}', strip)
     p.save()
-def build():
-    signs();b=building('toa-9631');P0,P1=(-4.04,-23.37),(5.79,-22.7);L=math.dist(P0,P1);t=((P1[0]-P0[0])/L,(P1[1]-P0[1])/L);head=math.degrees(math.atan2(-t[1],t[0]))%360;o,_=frame(b,((P0[0]+P1[0])/2,(P0[1]+P1[1])/2),head)
-    r=Room('library','Jones Library, reading room','toa-9631',o,round(head,2),[(-6.2,.35),(6.2,.35),(6.2,9.35),(-6.2,9.35)],4.3,floor=.9,seed=44,kind='library',sign='Jones Library (real name, from the map)',sound='hall, soft: carpet, books, a clock, a fire',hours=[[9,20]],
-        access=dict(way='fade',why='The building is a hand-made original that is not in this repository; its door must be compared on the build machine.'),sun=195)
-    r.info['door']=dict(width=1.7,height=2.9,wall=.35);F=r.wall(0,.35);W=r.wall(-6.2,5);K=r.wall(0,9.35);R=r.wall(6.2,5)
-    r.door(F,F.u(0),1.7,3.1,'glass',.35,OAK,DARK,2,floor='#77716a',transom=.6,case=.14)
-    for x in(-3.2,3.2):r.window(F,F.u(x),1.7,.95,3.45,.25,(2,3),CREAM,case=.12,stool=.2)
-    r.shell(('plaster',PLASTER),('boards','#7a4f2e'),('plaster','#eee7d6'),(DARK,.2),('grain',OAK,1.05,'#7a4a2a'),(CREAM,.16),turn=True)
-    for w in r.walls:                                                                          # raised oak panels
-        for a,b_ in gaps(0,w.L,[(h[0]-.16,h[1]+.16) for h in w.holes if h[2]<1.0]):
-            n=max(1,round((b_-a)/.8))
-            for i in range(n):x0,x1=a+(b_-a)*i/n+.08,a+(b_-a)*(i+1)/n-.08;q=Mesh();[q.box(u0,u1,-.016,0,z0,z1,'grain','#7e4c2b','b') for u0,u1,z0,z1 in((x0,x1,.28,.32),(x0,x1,.9,.94),(x0,x0+.04,.32,.9),(x1-.04,x1,.32,.9))];w.add(q)
-    for y in(2.6,4.85,7.1):r.put('beam',0,y,0,4.3,L=12.4)
-    for x in(-3.1,3.1):r.put('beam',x,4.85,90,4.299,L=9.0,w=.2,h=.18)
-    V=[dict(seed=1),dict(seed=2,full=(1,1,.85,1,1,1)),dict(seed=3,full=(1,.9,1,1,1,.7)),dict(seed=4,full=(1,1,1,.6,1,1))];n=[0]
-    def case(x,y,yaw):n[0]+=1;r.put('bookcase',x,y,yaw,h=2.45,wood='#5a3620',**V[(n[0]*3+n[0]//4)%4])
-    for i in range(11):case(-5.15+i*1.03,9.19,0)
-    for i in range(5):case(6.04,3.95+i*1.03,-90)
-    for i,x in enumerate((-4.1,-1.05,2.0,4.6)):r.hang('picture',K,K.u(x),2.53,.27,name=f'sec_{i}',sheet='sign',w=.46,f=.012,frame=DARK)
-    r.hang('picture',R,R.u(5.0),2.53,.27,name='sec_5',sheet='sign',w=.46,f=.012,frame=DARK);r.hang('picture',R,R.u(7.05),2.53,.27,name='sec_6',sheet='sign',w=.46,f=.012,frame=DARK)
-    r.put('rolling_ladder',2.5,8.66,0,h=2.6);r.m.tube((-5.6,8.98,2.4),(5.6,8.98,2.4),.015,.015,6,'metal','#a8833f')
-    for x,k,w in((-3.6,'hill_0',1.25),(-1.2,'light_3',1.05),(1.2,'light_5',1.05),(3.6,'map',1.1)):r.hang('picture',K,K.u(x),2.98,name=k,w=w,f=.06,frame='#7a5a2a')
-    # ---- the fire and its circle
-    r.put('fireplace',-5.95,5.0,90,w=2.0,h=1.3);r.hang('picture',W,W.u(5.0),1.85,name='hill_1',w=1.35,f=.08,frame='#8a6a34');r.put('clock',-5.97,4.35,90,1.56,r=.12,t=(4, 38));r.put('jar',-5.95,5.65,0,1.37,h=.22,r=.07,fill='#b5672f');r.put('book_stack',-5.93,5.3,80,1.37,n=3,seed=4)
-    r.put('rug',-3.95,5.0,90,w=3.3,d=2.3,color='#7a2f28');r.put('armchair',-3.75,3.85,150,cloth='#4c6152');r.put('armchair',-3.7,6.1,30,cloth='#7a3f2c');r.put('armchair',-2.75,5.0,-90,cloth='#8a5a34');r.put('round_table',-3.9,4.98,0,r=.3,h=.48,top=DARK);r.put('cup',-3.98,5.08,60,.48);r.put('open_book',-3.8,4.9,70,.48)
-    r.put('sconce',*W.at(W.u(3.55)),W.yaw,2.1);r.put('sconce',*W.at(W.u(6.45)),W.yaw,2.1);r.put('bucket',-5.8,3.75,0) ;r.put('crate',-5.85,6.45,90,fill='')
-    # ---- tables
-    for j,y in enumerate((4.1,7.05)):
-        r.put('reading_table',1.9,y,0,L=2.5,wood=OAK)
+
+
+def case(r, x, y, yaw=0, *, w, h, seed, n=6, sign=None):
+    # Keep the kit's full-depth carcase, dividers, sign and collision volume.
+    # Each row needs only its visible face and the page edges seen from above.
+    r.put('bookcase', x, y, yaw, w=w, h=h, n=n, full=(0,), sign=sign)
+    m = Mesh()
+    art = Sheet('sign')
+    half = w / 2 - 0.025
+    for i, z in enumerate(shelf_z(h, n)):
+        top = z + (h - 0.08) / n - 0.05
+        row = (seed * 7 + i * 5) % 18
+        front = -0.12 + 0.004 * (row % 4)
+        m.quad(-half, half, z, top, front, 'sign', '#ffffff', art[f'row_{row}'])
+        m.flat(-half, half, front, 0.128, top, 'grain', '#cdbb99')
+    r.m.add(m, (x, y, 0), yaw)
+
+
+def panels(w):
+    m = Mesh()
+    for a, b in gaps(0, w.L, [(l - 0.12, h + 0.12) for l, h, z, _ in w.holes if z < 1.02]):
+        count = max(1, round((b - a) / 0.76))
+        for i in range(count):
+            l = a + i * (b - a) / count + 0.062
+            h = a + (i + 1) * (b - a) / count - 0.062
+            if h - l > 0.14:
+                m.quad(l, h, 0.22, 0.94, -0.003, 'grain', DARK)
+                m.box(l + 0.024, h - 0.024, -0.019, -0.004, 0.244, 0.916, 'grain', '#895436', 'b')
+    w.add(m)
+
+
+def pilaster(m, x, y, h):
+    m.box(x - 0.14, x + 0.14, y - 0.09, y, 0, h, 'paint', CREAM, 'bdu')
+    for i in range(-3, 4):
+        u = x + i * 0.032
+        m.quad(u - 0.008, u + 0.008, 0.33, h - 0.32, y - 0.091, 'paint', '#c6b798')
+    for z in (0, h - 0.29):
+        m.box(x - 0.165, x + 0.165, y - 0.12, y, z, z + 0.27, 'paint', CREAM, 'b')
+        m.box(x - 0.19, x + 0.19, y - 0.15, y, z + 0.25, z + 0.29, 'paint', '#dfcfac', 'b')
+    for i in range(8):
+        a = i * math.pi / 4
+        m.tube(
+            (x, y - 0.125, h - 0.16),
+            (x + 0.083 * math.cos(a), y - 0.125, h - 0.16 + 0.083 * math.sin(a)),
+            0.018,
+            0.008,
+            5,
+            'paint',
+            '#c6ae83',
+            '',
+        )
+
+
+def arch(r):
+    # Fill the upper corners of the rectangular portal on both faces.
+    m = r.m
+    for side in (-1, 1):
+        pilaster(m, side * 1.72, 8.1, 2.6)
+
+    def point(i):
+        x = 1.55 * (i / 12 - 1)
+        return x, 2.6 + math.sqrt(2.6525**2 - x * x) - 2.1525
+
+    for i in range(24):
+        x, z = point(i)
+        u, v = point(i + 1)
+        for y, back in ((8.1, False), (8.28, True)):
+            for lo, hi, c in ((0, 0.16, CREAM), (0.16, 0.19, '#b69763'), (0.19, None, PLASTER)):
+                p = [
+                    (x, y, z + lo),
+                    (u, y, v + lo),
+                    (u, y, v + hi if hi else 3.35),
+                    (x, y, z + hi if hi else 3.35),
+                ]
+                m.poly(p[::-1] if back else p, 'paint', c)
+        m.poly([(x, 8.1, z), (x, 8.28, z), (u, 8.28, v), (u, 8.1, v)], 'paint', CREAM)
+        m.tube(
+            ((x + u) / 2, 8.1, (z + v) / 2 + 0.08),
+            ((x + u) / 2, 8.078, (z + v) / 2 + 0.08),
+            0.032,
+            0.023,
+            6,
+            'metal',
+            '#ba9659',
+        )
+    m.box(-0.13, 0.13, 8.01, 8.1, 3.055, 3.36, 'paint', CREAM, 'b', 0.015)
+
+
+def staircase(r):
+    m = r.m
+    # Closed string and landing. Block the flights as a whole on this level.
+    r.block(-4.18, -1.99, 5, 10.3, 0, 4.1, 'walnut stair')
+    # The wall-side skirt and handrail rise with the treads.
+    m.pipe([(-4.085, 5, 1.02), (-4.085, 9, 3.74)], 0.045, 8, 'grain', DARK)
+    for i in range(4):
+        y = 5.25 + i
+        z = 1.02 + 0.68 * (y - 5)
+        m.tube((-4.18, y, z), (-4.085, y, z), 0.023, 0.023, 6, 'metal', '#ad874c')
+
+    m.box(-3.34, -2, 9, 10.3, 0, 2.72, 'grain', OAK, 'd')
+    for i in range(16):
+        y = 5 + i * 0.25
+        z = (i + 1) * 0.17
+        m.box(-4.18, -2, y, y + 0.25, 0, z, 'grain', OAK, 'bld')
+        m.box(-4.18, -1.97, y - 0.025, y + 0.25, z - 0.04, z, 'grain', '#a46a40', 'ld')
+        m.tube((-2, y + 0.12, z - 0.105), (-1.976, y + 0.12, z - 0.105), 0.044, 0.03, 8, 'grain', '#b57c49')
+        m.lathe(
+            [(0.03, z), (0.02, z + 0.17), (0.042, z + 0.28), (0.018, z + 0.37), (0.022, z + 0.91)],
+            7,
+            (-2.05, y + 0.125),
+            'grain',
+            DARK,
+        )
+    # Balustrade across the outer edge of the quarter landing.
+    for i in range(1, 7):
+        for x, y in ((-2.05, 9 + i * 0.174), (-2.05 - i * 0.184, 10.22)):
+            m.lathe([(0.026, 2.72), (0.04, 3.02), (0.019, 3.15), (0.021, 3.72)], 6, (x, y), 'grain', DARK)
+    for i in range(3):
+        x = -3.34 - i * 0.28
+        m.box(x - 0.28, x, 9, 10.3, 0, 2.89 + i * 0.17, 'grain', OAK, 'd')
+    for x, y, z in ((-2.05, 5, 0.17), (-2.05, 9, 2.72), (-2.05, 10.22, 2.72), (-3.34, 10.22, 2.72)):
+        m.lathe(
+            [
+                (0.085, z),
+                (0.07, z + 0.19),
+                (0.094, z + 0.28),
+                (0.045, z + 0.58),
+                (0.064, z + 0.88),
+                (0.105, z + 0.94),
+                (0.06, z + 1),
+                (0, z + 1.06),
+            ],
+            12,
+            (x, y),
+            'grain',
+            DARK,
+        )
+    m.pipe(
+        [
+            (-2.05, 5, 0.995),
+            (-2.05, 9, 3.715),
+            (-2.05, 10.22, 3.715),
+            (-3.34, 10.22, 3.715),
+            (-4.18, 10.22, 4.225),
+        ],
+        0.055,
+        8,
+        'grain',
+        DARK,
+    )
+    # Brass cord across the foot keeps the ground-floor boundary visible.
+    m.tube((-4.09, 4.96, 0.16), (-4.09, 4.96, 1), 0.035, 0.035, 8, 'metal', '#b89350')
+    m.pipe([(-4.09, 4.96, 0.93), (-3.07, 4.96, 0.76), (-2.05, 4.96, 0.93)], 0.022, 6, 'weave', '#802e25')
+
+
+def ceilings(r):
+    m = r.m
+    # Leave headroom above the turn without exposing a playable upper floor.
+    for x0, x1, y0, y1 in [
+        (-9, 4.3, 0.2, 7.8),
+        (-9, -4.18, 7.8, 11.5),
+        (-1.94, 4.3, 7.8, 11.5),
+        (-4.18, -1.94, 10.5, 11.5),
+    ]:
+        m.box(x0, x1, y0, y1, HALL, HALL + 0.18, 'plaster', CREAM, 'u')
+    m.box(-4.18, -1.94, 7.8, 10.5, 5.98, 6.1, 'plaster', CREAM, 'u')
+    for x in (-4.18, -1.94):
+        m.box(x - 0.04, x + 0.04, 7.8, 10.5, HALL + 0.18, 5.98, 'plaster', PLASTER, 'du')
+    for y in (7.8, 10.5):
+        m.box(-4.18, -1.94, y - 0.04, y + 0.04, HALL + 0.18, 5.98, 'plaster', PLASTER, 'du')
+    m.box(-9, 4.3, 11.5, 11.68, HALL, 4.8, 'plaster', PLASTER, 'fdu')
+    m.box(4.3, 4.48, 11.5, 23, HALL, 4.8, 'plaster', PLASTER, 'du')
+    # The court rises above the surrounding stack rooms to a glazed lantern.
+    for x, X, y, Y in [
+        (-9, -3.6, 11.5, 23),
+        (3.6, 10.5, 11.5, 23),
+        (-3.6, 3.6, 11.5, 13),
+        (-3.6, 3.6, 21, 23),
+    ]:
+        m.box(x, X, y, Y, 4.8, 5, 'plaster', CREAM, 'u')
+    for x in (-3.6, 3.6):
+        for y in (13, 21):
+            m.box(x - 0.16, x + 0.16, y - 0.16, y + 0.16, 0, 4.8, 'paint', '#e1d8bf', 'du')
+            m.box(x - 0.24, x + 0.24, y - 0.24, y + 0.24, 0, 0.24, 'grain', DARK, 'd')
+            m.box(x - 0.28, x + 0.28, y - 0.28, y + 0.28, 4.52, 4.8, 'paint', CREAM, 'u')
+            r.block(x - 0.24, x + 0.24, y - 0.24, y + 0.24, 0, 4.8, 'atrium column')
+        m.box(x - 0.12, x + 0.12, 13, 21, 4.64, 5, 'grain', OAK)
+    for y in (13, 21):
+        m.box(-3.6, 3.6, y - 0.12, y + 0.12, 4.64, 5, 'grain', OAK)
+        p = [(-3.6, y, 5), (3.6, y, 5), (0, y, 6.7)]
+        m.poly(p if y == 21 else p[::-1], 'pane', '#deedf3')
+    for a, b, c, d in [(-3.6, 5, 0, 6.7), (0, 6.7, 3.6, 5)]:
+        m.poly([(a, 13, b), (a, 21, b), (c, 21, d), (c, 13, d)], 'pane', '#e2eef2')
+        for y in range(13, 22):
+            m.tube((a, y, b), (c, y, d), 0.075, 0.075, 6, 'paint', CREAM)
         for i in range(3):
-            for a in(-1,1):
-                if (j,i,a)==(0,2,-1):continue
-                pull=.1 if (i+j+a)%3==0 else 0;r.put('oak_chair',1.03+i*.87,y+a*(.8+pull),(0 if a>0 else 180)+r.rng.uniform(-7,7)*(1+2*(pull>0)),wood=OAK)
-    r.put('open_book',1.1,3.8,180,.766);r.put('book_stack',1.45,3.78,20,.766,n=5,seed=3);r.put('open_book',2.75,7.35,0,.766);r.put('flat_paper',2.0,6.72,180,.766,name='news',w=.3);r.put('book_stack',.85,7.4,70,.766,n=3,seed=9);r.put('flat_paper',2.6,3.8,190,.766,name='mag_2',w=.18);r.put('book_stack',2.95,6.75,10,.766,n=6,seed=14)
-    # ---- desk by the door, the kept place, the jigsaw
-    r.put('desk',3.5,1.5,-90,L=1.9,wood=OAK) ;r.put('till',3.68,2.0,-90,.755,solid=False) ;r.put('book_stack',3.36,.95,30,1.05,n=6,seed=5);r.put('table_lamp',3.4,1.6,-90,1.05);r.put('stool',4.4,1.2,-90,wood=OAK);r.put('cart',5.55,2.35,90)
-    r.put('card_catalog',5.8,1.1,-90);r.put('globe',5.85,1.1,0,1.2)
-    r.put('gap_shelf',-1.75,.56,180);r.story('A small case with one row of books and a gap of exactly one. The card says how long it has been waiting.',-1.75,.6,1.05)
-    r.put('table',-4.75,1.95,90,w=1.35,d=.95,top=OAK,leg=DARK);r.put('jigsaw',-4.75,1.85,90,.75);r.put('plain_chair',-3.95,1.75,-96,wood=OAK);r.put('plain_chair',-5.55,2.1,86,wood=OAK);r.put('picture',-4.62,2.5,62,.752,name='piece',sheet='sign',w=.24,f=.01,back=True)
-    u=Sheet('print')['map'];nx,ny=12,9;m=Mesh();m.flat(-.032,.032,-.032,.032,.0065,'print','#ffffff',(u[0]+(u[2]-u[0])*7/nx,u[1]+(u[3]-u[1])*5/ny,u[0]+(u[2]-u[0])*8/nx,u[1]+(u[3]-u[1])*6/ny),30);r.m.add(m,(.95,4.3,0));r.story('A jigsaw of the town lacks one piece; it lies under the first reading table.',.95,4.3,.01)
-    r.hang('picture',F,F.u(1.62),1.75,name='silence',sheet='sign',w=.55,f=.02);r.story('SILENCE, says the sign. Somebody has corrected it in pencil: quiet is enough.',1.6,.4,1.8)
-    r.hang('picture',F,F.u(0),3.45,name='name',sheet='sign',w=1.7,f=.04,frame=DARK);r.put('tall_clock',-5.95,8.05,90,t=(4,41));r.put('coat_rack',-5.75,.8,0);r.put('plant',5.8,3.05,0,h=1.15,seed=5,pot='#8a6a34');r.put('plant',-5.75,7.35,0,h=1.0,seed=6,pot='#3f6f73');r.hang('picture',W,W.u(2.15),1.6,name='light_2',w=.7,f=.05,frame='#7a5a2a')
-    for y,z,k,w,t in((1.95,1.75,'poster_dance',.36,1),(2.42,1.7,'poster_table',.34,-2),(2.85,1.78,'poster_kazoo',.34,1),(1.55,1.55,'note_5',.2,-3),(2.2,1.27,'note_4',.2,2)):r.hang('paper',R,R.u(y),z,name=k,w=w,tilt=t)
-    r.put('mat',0,.95,0,w=1.7,d=.9);r.put('rug',-.15,3.1,90,w=3.0,d=1.3,color='#3a4f5a');r.put('chandelier',-1.2,6.0,0,4.12,r=.6) ;r.put('chandelier',1.9,5.55,0,4.12,r=.6)
-    for q,x,y,w in(('path',0,1.9,1.5),('path',-.2,5.4,1.5),('path',-.2,7.7,1.5),('path',1.9,8.25,1.3),('scuff',.1,1.9,1.3),('scuff',2.0,5.6,1.2),('scuff',-.6,6.6,1.2),('stain',4.6,8.2,.3)):r.decal(q,x,y,w,w*(1.4 if q=='path' else 1),z=.004+.0015*(q!='path'))
-    r.smear(W,W.u(5.0),1.37,1.5,.5,'grime');r.shadows()
-    # ---- light
-    r.light(-1.2,6.0,3.0,2700,2400,.5,8,True,of='chandelier');r.light(1.9,5.55,3.0,2700,2400,.5,8,False,of='chandelier')
-    for x,y in((1.9,4.1),(1.9,7.05)):r.light(x,y,1.5,2600,650,.35,4,of='the two green lamps of one table')
-    r.light(-5.35,5.0,.5,1900,900,.2,5,True,of='fire',color=[1,.55,.22]);r.light(-5.75,3.55,2.35,2500,420,.08,4,of='sconce');r.light(-5.75,6.45,2.35,2500,420,.08,4,of='sconce');r.light(3.3,1.6,1.65,2600,480,.1,4,of='desk lamp')
-    r.info['spawn']=dict(x=0,y=1.3,yaw=180);r.spot('stand',4.3,2.0,90,'staff',does='desk') ;r.spot('stand',2.75,1.75,-90,does='desk');r.spot('stand',-.6,8.55,180,does='browse');r.spot('stand',3.7,8.55,180,does='browse');r.spot('stand',5.2,5.6,-90,does='browse');r.spot('stand',-1.75,1.25,0,does='read')
-    r.act('return',2.75,1.95,-90,"a book at the desk; this is where Hattie's book goes back",activity='overdue');r.act('read',-1.75,1.25,0,'the card in the gap');r.act('place',-1.6,1.3,0,'the missing book in its gap',activity='overdue');r.act('read',5.2,6.0,-90,'a book from the shelf; time passes');r.act('take',.1,4.9,-90,'the missing piece of the jigsaw, under the table',item='jigsaw piece');r.act('place',-4.0,2.6,45,'the last piece of the town');r.act('look',-4.75,5.0,90,'the fire');r.act('talk',2.75,1.45,-90,'whoever sits at the desk')
-    r.view('door',(-.55,.85,1.66),(1.3,8.6,1.45),78);r.view('fire',(-.3,2.6,1.6),(-5.6,5.6,1.35),72);r.view('tables',(-1.2,8.3,1.64),(3.6,2.9,1.15),76);r.view('desk',(-3.5,2.45,1.6),(1.3,.75,1.25),78);return r
-if __name__=='__main__':build().save()
+            x = a + (c - a) * i / 3
+            z = b + (d - b) * i / 3
+            m.tube((x, 13, z), (x, 21, z), 0.045, 0.045, 6, 'metal', '#827961')
+    for y in (15, 17, 19):
+        m.tube((-3.6, y, 4.89), (3.6, y, 4.89), 0.036, 0.036, 6, 'metal', DARK)
+        m.tube((0, y, 4.89), (0, y, 6.68), 0.026, 0.026, 6, 'metal', DARK)
+
+
+def architecture(r):
+    front = r.wall(0, 0.2)
+    r.door(front, front.u(0), 1.21, 2.46, kind='open', depth=0.2, frame=CREAM, case=0.105)
+    for x in (-1.04, 1.04):
+        r.window(front, front.u(x), 0.56, 0.78, 2.46, 0.18, (1, 4), CREAM, case=0.05)
+    r.window(front, front.u(0), 2.64, 2.63, 3.14, 0.18, (5, 0), CREAM, sill=False)
+    for x, y in [
+        (-9, 2),
+        (-9, 6),
+        (-9, 9.5),
+        (10.5, 14),
+        (10.5, 18),
+        (10.5, 21.5),
+        (-6, 23),
+        (0, 23),
+        (7.6, 23),
+    ]:
+        w = r.wall(x, y)
+        r.window(w, w.u(x, y), 1.62, 1.14, 3.65, 0.18, (2, 3), CREAM)
+    r.shell(('plaster', PLASTER), ('boards', '#a5754e'), None, (DARK, 0.16), DADO, cell=1, turn=True)
+
+    def wall(*ends):
+        return r.partition(*ends, t=0.18, wall=('plaster', PLASTER), skirt=(DARK, 0.16), dado=DADO, top=HALL)
+
+    def opening(w, u, width, h=2.65, case=0.11):
+        r.door(w, u, width, h, 'open', 0.18, CREAM, out=False, case=case)
+
+    west = wall(-4.18, 0.2, -4.18, 11.5)
+    opening(west, west.u(3.8), 1.82)
+    r.window(west, west.u(1.42), 1.58, 1.1, 2.62, 0.18, (3, 3), CREAM)
+    screen = wall(-4.18, 2.5, 4.3, 2.5)
+    opening(screen, screen.u(0), 2.1, 2.5)
+    for x in (-2.68, 2.68):
+        r.window(screen, screen.u(x), 2.44, 1.1, 2.56, 0.18, (5, 3), CREAM)
+        pilaster(r.m, x / 2, 2.5, 3.24)
+    r.window(screen, screen.u(0), 2.1, 2.69, 3.15, 0.18, (4, 0), CREAM, sill=False)
+    # Scalloped muntins in the white transoms, with a reeded lintel below.
+    for w, width, z in ((front, 2.64, 2.63), (screen, 2.1, 2.69)):
+        trim = Mesh()
+        for i in range(5):
+            centre = (i - 2) * width / 5
+            radius = width / 10 - 0.02
+            trim.pipe(
+                [
+                    (
+                        centre + radius * math.cos(j * math.pi / 8),
+                        0.137,
+                        z + 0.19 + radius * math.sin(j * math.pi / 8),
+                    )
+                    for j in range(9)
+                ],
+                0.014,
+                5,
+                'paint',
+                CREAM,
+            )
+        for i in range(4):
+            trim.box(
+                -width / 2,
+                width / 2,
+                -0.045,
+                -0.02,
+                z - 0.142 + i * 0.023,
+                z - 0.13 + i * 0.023,
+                'paint',
+                CREAM,
+                'b',
+            )
+        w.add(trim, w.u(0))
+    hall = wall(-1.94, 8.1, 4.3, 8.1)
+    opening(hall, hall.u(0), 3.1, 3.35, 0)
+    r.m.box(-1.95, -1.94, 8.1, 8.28, 0, HALL, 'paint', CREAM, 'rdu')
+    # Enclose the back of the flight beside the returns hall.
+    side = wall(-1.76, 8.28, -1.76, 11.5)
+    rear = wall(-9, 11.5, 4.3, 11.5)
+    opening(rear, rear.u(-6.6), 2.36)
+    opening(rear, rear.u(0), 2.72, 3.05)
+    r.window(rear, rear.u(2.91), 2.13, 1.15, 2.85, 0.18, (3, 2), CREAM)
+    fiction = wall(4.48, 11.5, 4.48, 23)
+    # A surviving divided-light window between the former ell and addition.
+    r.window(fiction, fiction.u(17.2), 2.15, 2.28, 3.96, 0.18, (4, 2), CREAM)
+    for y in (14, 20.5):
+        opening(fiction, fiction.u(y), 2.46, 3.06)
+    for w in (west, screen, hall, side, rear, fiction):
+        r.shell2(w)
+    for w in r.walls + r.parts:
+        panels(w)
+        m = Mesh()
+        z = HALL if w.i < 0 or w.at(w.L / 2)[1] < 11.5 else 4.8
+        m.run(
+            [(0, z - 0.21), (-0.035, z - 0.21), (-0.035, z - 0.15), (-0.14, z - 0.04), (-0.14, z), (0, z)],
+            0,
+            w.L,
+            'paint',
+            CREAM,
+        )
+        w.add(m)
+    arch(r)
+    staircase(r)
+    ceilings(r)
+    for w, u, key, z, width in [
+        (screen, screen.u(0), 'name', 3.32, 1.94),
+        (west, west.u(3.8), 'west', 2.88, 1.4),
+        (rear, rear.u(2.91), 'return', 3.05, 1.24),
+        (rear.back, rear.back.u(-6.6), 'west', 2.89, 1.46),
+        (fiction.back, fiction.back.u(14), 'north', 3.3, 1.18),
+    ]:
+        r.hang('picture', w, u, z, name=key, sheet='sign', w=width, f=0.035)
+    r.put('mat', 0, 1.25, w=1.94, d=1.24)
+    r.put('rug', 0, 5.48, 90, w=4.68, d=2.42, color='#863f32')
+
+
+def circulation(r):
+    east = r.wall(4.3, 6)
+    r.hang('picture', east, east.u(5.75), 1.72, name='silence', sheet='sign', w=0.65)
+    r.story('SILENCE, says the sign. Somebody has corrected it in pencil: quiet is enough.', 4.26, 5.75, 1.8)
+    # A cork rail and local notices over the sorting cart.
+    r.m.box(4.24, 4.3, 9.04, 11.22, 1.36, 2.46, 'grain', DARK, 'r')
+    r.m.box(4.23, 4.24, 9.1, 11.16, 1.42, 2.4, 'weave', '#b88852', 'r')
+    for y, z, name, width, tilt in [
+        (9.43, 1.94, 'poster_dance', 0.45, -3),
+        (10, 1.97, 'poster_table', 0.46, 2),
+        (10.58, 1.94, 'poster_kazoo', 0.43, -1),
+        (10.99, 1.72, 'note_4', 0.2, 4),
+    ]:
+        r.hang('paper', east, east.u(y), z, 0.07, name=name, w=width, tilt=tilt)
+    r.hang('clock', east, east.u(10.13), 2.98, r=0.23, t=(4, 41))
+    r.put('gap_shelf', 4.1, 5.75, -90)
+    r.story(
+        'A small case with one row of books and a gap of exactly one. The card says how long it has been waiting.',
+        4,
+        5.75,
+        1.05,
+    )
+    r.put('tall_clock', 4.08, 7.28, -90, t=(4, 41))
+    r.put('card_catalog', 4.02, 3.75, -90)
+    r.put('globe', 4.02, 3.75, 0, 1.2)
+    r.put('desk', 2.22, 10.32, -90, L=1.98, wood=OAK)
+    r.put('picture', 1.86, 10.32, -90, 0.48, name='return', sheet='sign', w=0.9, f=0.025)
+    # Brass lip and dark recess of the book drop in the centre panel.
+    r.m.box(1.852, 1.876, 10.08, 10.56, 0.79, 0.91, 'metal', '#b89052', 'r')
+    r.m.box(1.848, 1.852, 10.1, 10.54, 0.814, 0.886, 'paint', '#221917', 'r')
+    r.put('book_stack', 2, 10.77, 10, 1.05, n=5, seed=5)
+    r.put('table_lamp', 2, 9.52, -90, 1.05)
+    r.put('till', 2.425, 10.23, -90, 0.755, solid=False)
+    r.put('cart', 3.82, 10.67, -90)
+    r.spot('stand', 3.17, 10.02, 90, 'staff', does='desk')
+    r.spot('stand', 1.14, 10.35, -90, does='desk')
+    r.spot('stand', 3.28, 5.75, -90, does='read')
+    r.act(
+        'return',
+        1.14,
+        10.1,
+        -90,
+        "a book at the desk; this is where Hattie's book goes back",
+        activity='overdue',
+    )
+    r.act('talk', 1.14, 9.74, -90, 'whoever sits at the desk')
+    r.act('read', 3.33, 5.65, -90, 'the card in the gap')
+    r.act('place', 3.33, 5.85, -90, 'the missing book in its gap', activity='overdue')
+
+
+def children(r):
+    r.put('fireplace', -6.7, 0.47, 180, w=2)
+    front = r.wall(-6.7, 0.2)
+    r.hang('picture', front, front.u(-6.7), 1.67, name='hill_1', w=1.4, f=0.08)
+    r.put('clock', -7.42, 0.2, 180, 1.55, r=0.12, t=(4, 38))
+    r.put('book_stack', -6.12, 0.52, 180, 1.37, n=3, seed=4)
+    r.put('rug', -6.7, 2.1, w=3.44, d=2.35, color='#42635f')
+    for x, yaw in [(-8.05, 45), (-5.35, -45)]:
+        r.put('armchair', x, 2.3, yaw, cloth='#586954')
+    r.act('look', -6.7, 1.64, 0, 'the fire')
+    for i in range(4):
+        case(
+            r,
+            -4.56,
+            5.8 + 1.18 * i,
+            -90,
+            w=1.14,
+            h=1.2,
+            n=3,
+            seed=10 + i,
+            sign='picture' if i == 1 else None,
+        )
+    for y, name in [(5.6, 'hill_0'), (7.47, 'map'), (9.38, 'hill_1')]:
+        r.put('picture', -4.36, y, -90, 1.85, name=name, w=1.32, f=0.045)
+    r.put('table', -6.92, 6.2, w=1.65, d=1.08, top=OAK, leg=DARK)
+    r.put('jigsaw', -6.92, 6.15, 0, 0.75)
+    r.put('picture', -6.42, 6.63, 0, 0.75, name='piece', sheet='sign', w=0.27, f=0.01, back=True)
+    for x in (-7.38, -6.48):
+        r.put('plain_chair', x, 6.99, 0, wood=OAK, seat='#567573')
+    r.act('place', -6.92, 5.19, 180, 'the last piece of the town')
+    r.spot('stand', -5.26, 8.2, -90, does='browse')
+    r.put('rug', -6.73, 9.48, w=3.02, d=2.14, color='#42635f')
+    r.put('armchair', -8.04, 9.5, 90, cloth='#a45137')
+    r.put('round_table', -7.02, 9.5, r=0.36, h=0.48, top=DARK)
+    r.put('open_book', -7.02, 9.5, 90, 0.48)
+
+
+def stacks(r):
+    # The original exterior wall faces the court. Local history on the west,
+    # double-sided fiction ranges in the former auditorium to the northeast.
+    for i in range(6):
+        case(
+            r,
+            -8.8,
+            13.3 + 1.36 * i,
+            90,
+            w=1.32,
+            h=2.14,
+            seed=i % 3,
+            sign='valley' if i == 2 else None,
+        )
+    for i in range(4):
+        for side in (-1, 1):
+            case(
+                r,
+                7.47 + side * 0.18,
+                15.48 + i * 1.18,
+                90 * side,
+                w=1.14,
+                h=2.08,
+                seed=i % 3,
+                sign=('novels' if side < 0 else 'novels2') if i == 0 else None,
+            )
+    for i in range(3):
+        case(r, 4.68, 16.04 + i * 1.17, 90, w=1.13, h=2.08, seed=i)
+    for x, y, yaw in [(6.5, 16.54, -90), (8.53, 18.9, 90), (-8.05, 17, 90)]:
+        r.spot('stand', x, y, yaw, does='browse')
+    r.act('read', 6.5, 17.7, -90, 'a book from the shelf; time passes')
+    r.put('armchair', 6.2, 21.91, 30, cloth='#853e30')
+    r.put('armchair', 9, 21.91, -30, cloth='#40615a')
+    r.put('round_table', 7.6, 21.85, r=0.48, h=0.6)
+    r.put('book_stack', 7.6, 21.85, 0, 0.6, n=4, seed=6)
+    for x, y in [(-5.98, 15.48), (-5.98, 19.6), (1.63, 17.2)]:
+        r.put('reading_table', x, y, L=2.56, wood=OAK)
+        for dx in (-0.79, 0.79):
+            for side in (-1, 1):
+                r.put('oak_chair', x + dx, y + side * 0.87, 0 if side > 0 else 180, wood=OAK)
+        r.put('open_book', x - 0.79, y - 0.33, 0, 0.766)
+        r.put('book_stack', x + 0.89, y + 0.32, 12, 0.766, n=3, seed=int(y))
+    r.put('flat_paper', 1.03, 17.54, 180, 0.766, name='news', w=0.32)
+    # Same missing map tile as props/books.py:jigsaw, just inside the table edge.
+    u, v, U, V = Sheet('print')['map']
+    uv = (u + 7 * (U - u) / 12, v + 5 * (V - v) / 9, u + 8 * (U - u) / 12, v + 6 * (V - v) / 9)
+    r.m.flat(0.423, 0.487, 17.31, 17.374, 0.007, 'print', '#ffffff', uv, 30)
+    r.story(
+        'A jigsaw of the town lacks one piece; it lies under the first reading table.', 0.455, 17.342, 0.01
+    )
+    r.act('take', -0.24, 17.34, -90, 'the missing piece of the jigsaw, under the table', item='jigsaw piece')
+    # Low shelves below the north window leave the daylight above the spines.
+    for i in range(3):
+        case(r, (i - 1) * 1.09, 22.79, w=1.05, n=3, h=1.04, seed=i + 4)
+    for x, key in [(-3.1, 'hill_0'), (2.42, 'map')]:
+        w = r.wall(x, 23)
+        r.hang('picture', w, w.u(x), 1.52, name=key, w=1.7, f=0.065)
+    for x in (-2.8, 2.8):
+        r.put('armchair', x, 21.89, 18 if x < 0 else -18, cloth='#436058')
+
+
+def build():
+    signs()
+    r = Room(
+        'library',
+        'Jones Library, reading room',
+        'toa-9631',
+        (-484.341, 1550.582),
+        357.823,
+        [(-9, 0.2), (4.3, 0.2), (4.3, 11.5), (10.5, 11.5), (10.5, 23), (-9, 23)],
+        6.7,
+        floor=5.831,
+        seed=44,
+        kind='library',
+        sign='Jones Library (real name, from the map)',
+        sound='hall, soft: carpet, books, a clock, a fire',
+        hours=[[9, 20]],
+        access=dict(
+            way='walk',
+            doorType='hinge',
+            measured='Game entrance, heading, opening and top tread. Interior dimensions and furnishings inferred from the 2025 Level 1 plan and descriptions.',
+        ),
+        sun=195,
+    )
+    r.info['door'] = dict(width=1.21, height=2.46, wall=0.2)
+    r.info['spawn'] = dict(x=0, y=1.3, yaw=180)
+    architecture(r)
+    circulation(r)
+    children(r)
+    stacks(r)
+    for x, y, z in [(0, 1.36, HALL), (0, 5.78, HALL), (-6.65, 6.2, HALL), (7.5, 17.1, 4.8), (-6, 17.6, 4.8)]:
+        r.put('chandelier', x, y, 0, z, r=0.48, n=6)
+        r.light(x, y, z - 1.08, 2750, 1650 if y < 2 else 3600, 0.46, 8, y == 5.78, of='chandelier')
+    r.light(-6.7, 1, 0.53, 1900, 850, 0.22, 5, True, of='fire', color=[1, 0.55, 0.22])
+    r.light(1.89, 9.52, 1.42, 2650, 720, 0.12, 5, of='returns lamp')
+    r.light(0, 17, 5.4, 5100, 6800, 1.6, 11, of='glazed atrium')
+    r.shadows()
+    r.view('door', (0.53, 2.27, 1.64), (-0.71, 7.9, 1.94), 89)
+    r.view('fire', (-5.46, 4.58, 1.54), (-6.73, 0.57, 1.29), 75)
+    r.view('tables', (-2.95, 12.4, 1.6), (1.58, 18.4, 2.73), 83)
+    r.view('desk', (-1.21, 8.75, 1.6), (2.19, 10.1, 1.68), 79)
+    return r
+
+
+if __name__ == '__main__':
+    build().save()
