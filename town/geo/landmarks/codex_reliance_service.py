@@ -181,13 +181,92 @@ def ribs(f, length, cuts, top):
             f.box(x-.017, x+.017, -.029, 0, start, end, 'metal_panel', BLUE, 'b')
 
 
+def workshop(f, lod):
+    # An open door in edge 6. Local x runs along the frontage, y into the shop.
+    # The ground is the streamed pavement. Keep a single surface under the car.
+    navy, red, yellow = '#1e3a4b', '#be402f', '#f6b526'
+    cement, white = '#839197', '#e9ebdc'
+    f.box(.29, .46, 0, 10.8, -1.1, 3.89, 'block', cement, 'lfbdu')
+    f.box(8.82, 8.96, 0, 10.8, -1.1, 3.89, 'block', cement, 'rfbdu')
+    f.box(.3, 8.94, 10.62, 10.76, -1.1, 3.89, 'block', white, 'lrbdu')
+    f.box(.3, 8.94, 0, 10.8, 3.84, 3.95, 'metal', ZINC, 'lrfbu')
+    for lo, hi, color in [(-1.05, 1.29, navy), (1.29, 1.39, yellow)]:
+        f.box(.46, 8.82, 10.58, 10.62, lo, hi, 'paint', color, 'lrbdu')
+        for x in (.46, 8.78):
+            f.box(x, x+.04, .04, 10.62, lo, hi, 'paint', color, 'fbdu')
+    # Raised sectional door and a visible entry header.
+    f.box(2.81, 6.88, -.15, 0, 3.52, 4.06, 'paint', navy, 'b')
+    sign(f, "SERVICE", 4.85, -.16, 3.625, .31, color=white, depth=.014, lod=lod)
+    for x in (2.844, 6.765):
+        f.box(x, x+.09, -.105, .23, -.65, 1.26, 'paint', yellow, 'du')
+        f.box(x, x+.09, .12, 3.55, 3.53, 3.75, 'metal', DARK)
+    if lod:
+        return
+    f.box(2.96, 6.74, .1, 3.46, 3.59, 3.68, 'metal', DOOR)
+    for i in range(7):
+        y = .13+i*.54
+        f.box(2.96, 6.74, y, y+.033, 3.56, 3.59, 'metal', ZINC)
+    for y in (3.85, 6.52, 9.16):
+        f.box(.47, 8.82, y-.09, y+.09, 3.58, 3.83, 'metal', navy)
+        for x in (1.19, 4.01, 6.4):
+            f.box(x-.04, x+1.62, y-.18, y+.18, 3.49, 3.6, 'metal', DARK)
+            f.box(x, x+1.58, y-.145, y+.145, 3.46, 3.5, 'lit_glass', '#fff9da')
+    # Two-post lift in its parked position. The arms are tucked against the posts.
+    for x, side in ((2.76, -1), (6.94, 1)):
+        f.box(x-.134, x+.134, 4.26, 4.67, -.72, 3.48, 'paint', '#196590')
+        f.box(x-.066, x+.066, 4.19, 4.26, .06, 3.4, 'metal', DARK)
+        f.box(x-.21, x+.21, 4.21, 4.75, -.47, .36, 'paint', yellow)
+        f.box(x-.18, x+.18, 4.12, 4.34, 1.11, 1.51, 'metal', '#404548')
+        for j, color in enumerate(('#46d691', red)):
+            f.box(x-.046, x+.046, 4.095, 4.13, 1.35-j*.13, 1.43-j*.13, 'paint', color)
+        for y in (3.29, 4.73):
+            f.box(x-.12, x+.12, y, y+.94, .14, .29, 'paint', yellow)
+            post(f, x, y+.46, .28, .34, .112, DARK)
+    # Pegboard, spanners, roll cabinets, worktop and fluid shelves.
+    f.box(.68, 4.18, 10.44, 10.58, 1.41, 2.62, 'metal', navy)
+    for i in range(11):
+        x = 1.04+i*.265
+        length = .26+.043*(i%6)
+        post(f, x, 10.396, 2.39-length, 2.39, .022, '#bcc3bb')
+        f.tube((x,10.36,2.39), (x,10.425,2.39), .054, n=8, slot='metal', color=TRIM)
+    for i in range(3):
+        x = .8+i*1.12
+        f.box(x, x+1.04, 9.71, 10.57, -.34, 1.06, 'paint', red)
+        for j in range(5):
+            z = .31+j*.144
+            f.box(x+.042, x+.998, 9.66, 9.71, z-.12, z, 'paint', '#982721')
+            f.box(x+.09, x+.95, 9.615, 9.66, z-.043, z, 'metal', ZINC)
+    f.box(.62, 4.22, 9.59, 10.59, 1.06, 1.14, 'metal', DARK)
+    for z in (.48, 1.15, 1.82):
+        f.box(6.52, 8.51, 9.96, 10.57, z, z+.064, 'metal', navy)
+        for i in range(6):
+            x = 6.7+i*.313
+            top = z+.38+(i%2)*.086
+            f.box(x-.115, x+.115, 10.05, 10.362, z+.064, top, 'paint', (red, TRIM, yellow)[i%3])
+            post(f, x+.03, 10.2, top, top+.061, .066, DARK)
+    f.box(4.54, 6.28, 10.49, 10.57, 1.68, 3.15, 'paint', navy)
+    sign(f, "02", 5.41, 10.46, 1.94, .9, color=white, depth=.02)
+    # Spare tires and a wall rack.
+    for x in (1.11, 7.96):
+        for i in range(4):
+            z = .04+i*.245
+            post(f, x, 8.89, z, z+.226, .36, '#25282a')
+            post(f, x, 8.89, z+.227, z+.239, .31, '#16191a')
+        for j in range(4):
+            f.box(x-.22, x+.22, 10.3, 10.43, 2.94+j*.105, 3.012+j*.105, 'metal', ZINC)
+
+
 def east(f, lod, length, height):
-    bays = [(.55, 3.31, .328, 3.54, .18), (3.62, 6.38, .341, 3.54, .18),
+    bays = [(.38, 2.68, .328, 3.54, .18), (2.93, 6.77, -1.1, 3.54, .18),
             (9.18, 11.94, .35, 3.54, .18)]
     door = (7.235, 8.345, .356, 2.456, .17)
     cuts = [*bays[:2], door, bays[2]]
     wall(f, length, [(0, height), (length, height)], cuts, 'metal_panel', BLUE, .40)
     for i, cut in enumerate(bays):
+        if i == 1:
+            jambs(f, cut)
+            workshop(f, lod)
+            continue
         overhead(f, cut, lod, i)
         if not lod:
             lamp(f, (cut[0]+cut[1])/2, 3.765)
@@ -195,7 +274,7 @@ def east(f, lod, length, height):
     if not lod:
         ribs(f, length, cuts, lambda x: height)
         if DETAIL:
-            for x in (6.75, 8.805):
+            for x in (6.98, 8.805):
                 post(f, x, -.348, -.15, 1.09, .081, '#c79b3b')
                 post(f, x, -.348, .05, .366, .125, PLINTH)
                 for z in (.814, .969):
