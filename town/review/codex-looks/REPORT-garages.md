@@ -1,8 +1,20 @@
 # Service shops and washes in Amherst and Hadley
 
-Seven shop and office exteriors and four wash buildings use their existing survey outlines. The washes have six playable lanes. The other storefronts remain closed. The two unconfirmed western bays in the northern wash have shutters and solid walls. The map keeps the existing protected buildings.
+One drive-in workshop, six shop and office exteriors and four wash buildings use their existing survey outlines. The washes have six playable lanes. The middle door at the Reliance Auto workshop is open. The other storefronts remain closed. The two unconfirmed western bays in the northern wash have shutters and solid walls. The map keeps the existing protected buildings.
 
-## Street views in Unity
+## Drive into Reliance Auto
+
+Look for the gold mechanic marker on the map. Pull into the open middle bay of the blue workshop, stop next to the lift and use **Interact** (E by default). The mechanic works on the car you drove in. Review its condition or choose a part to compare the fitted setup with a candidate. The performance numbers estimate a healthy car on a dry road. Tire compounds also show the grip trade-off on loose ground.
+
+Confirm a quote to pay. Cancel keeps the current build. Choose **Leave** and reverse out to drive the car. This shop serves single-player free drive. The adjoining office is a separate building.
+
+![The open service door](approach.jpg)
+
+![The mechanic comparing a part on the current car](mechanic.jpg)
+
+To start nearby in the Editor, open **Amherst → Vehicle Garage**, start a test drive, then choose **Mechanic**. That shortcut uses the disposable garage profile with $1,200 and sample damage. The shortcut does not add money to a regular save.
+
+## Earlier street views in Unity
 
 ![Seven shops and offices and the western wash](garages-approaches.jpg)
 
@@ -16,7 +28,7 @@ The roof column records the cloud study’s agreement with the elevation scan. I
 |---|---:|---:|---:|---|
 | [College Street Motors](../../geo/out/research/toa-9132.md) | 99% | 6,974 | 723 | Two service bays facing the forecourt. Three faces have at least partial photo support. The back is inferred. |
 | [Amherst Tire Center](../../geo/out/research/toa-9137.md) | 97% | 9,290 | 965 | Five east-facing doors, striped awning and separate entrance. Three faces have photo evidence. The rear is inferred. |
-| [Reliance Auto workshop](../../geo/out/research/toa-9001.md) | 98% | 5,362 | 1,408 | Blue service building, distinct from the nearby sales office. One partially documented elevation. The exact door widths are inferred. |
+| [Reliance Auto workshop](../../geo/out/research/toa-9001.md) | 98% | 8,571 | 1,416 | Blue service building, distinct from the nearby sales office. One partially documented elevation. The exact door widths are inferred. |
 | [Reliance Auto office](../../geo/out/research/toa-8993.md) | 97% | 3,416 | 860 | Signed brick gambrel. The front and side are partially documented. The rear roof and openings are estimates. |
 | [Country Nissan](../../geo/out/research/ma-108849_899467.md) | 96% | 7,458 | 1,554 | The photographs distinguish the service intake, showroom and pedestrian entry. Roof colors and the hidden walls remain estimates. The service intake has a closed door. |
 | [Exotic Auto Repair](../../geo/out/research/ma-112337_907069.md) | 98% | 7,827 | 421 | One partially verified west front. The other three faces are inferred. Leave the neighboring house separate. |
