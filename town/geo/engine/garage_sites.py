@@ -4,6 +4,7 @@ Run from town/geo with AMHERST_GAME pointing at a restored Unity checkout:
 """
 from pathlib import Path
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -53,19 +54,34 @@ def export(output):
     from mesh import load
     geo = Path(__file__).resolve().parents[1]
     records = {r['id']: r for r in json.loads((geo/'records/buildings.json').read_text())}
-    for key in SITES:
+    from mechanic_bays import layouts, directory, fit, PILOT
+    folder = geo/'out/landmarks'
+    bays = {b['id']: b for b in layouts() if b['edge'] >= 0}
+    targets_to_pack = tuple(dict.fromkeys((*SITES, *bays)))
+    for key in targets_to_pack:
         meta, _ = load(str(geo/'out/landmarks'/f'{key}.npz'))
-        if records[key]['protected'] or meta['pieces'] or meta['id'] != key:
+        if (key != 'cloud_extra_subaru' and records[key]['protected']) or meta['pieces'] or meta['id'] != key:
             raise ValueError('Expected freestanding, unprotected landmark ' + key)
     with tempfile.TemporaryDirectory() as temp:
         targets = Path(temp)/'ids.txt'
-        targets.write_text('\n'.join(SITES))
+        targets.write_text('\n'.join(targets_to_pack))
+        # pack.py accepts a private landmark directory. Do not edit the main town or the original shops.
+        prepared = Path(temp)/'shops'
+        prepared.mkdir()
+        for key in targets_to_pack:
+            source = folder/(key+'.npz')
+            target = prepared/source.name
+            if key in bays and key != PILOT:
+                fit(source, target, bays[key])
+            else:
+                shutil.copyfile(source, target)
         stream = Path(temp)/'StreamingAssets'/'Amherst'
         stream.mkdir(parents=True)
         shutil.copyfile(Path(places.STREAM)/'routes.bin', stream/'routes.bin')
         subprocess.run([sys.executable, str(geo/'engine/pack.py'), '--sample', str(targets),
-                        '--out', temp], check=True, cwd=geo)
+                        '--out', temp], check=True, cwd=geo, env=dict(os.environ, LANDMARKS=str(prepared)))
         shutil.copyfile(stream/'fabric.bin', output)
+        Path(output).with_name('mechanics.json').write_text(directory(folder))
 
 
 if __name__ == '__main__':

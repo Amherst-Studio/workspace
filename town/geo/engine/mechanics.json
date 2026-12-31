@@ -1,0 +1,240 @@
+{
+  "bays": [
+    {
+      "id": "toa-9001",
+      "shop": "Reliance Auto",
+      "edge": 6,
+      "offset": 4.85,
+      "width": 3.84,
+      "depth": 9.48,
+      "height": 3.54,
+      "approach": 8.7
+    },
+    {
+      "id": "toa-16675",
+      "shop": "Zbylut Motor Works",
+      "edge": -1,
+      "offset": 0,
+      "width": 4.3,
+      "depth": 11,
+      "height": 3.21,
+      "approach": 8.7,
+      "x": -1635.2,
+      "y": 2731,
+      "dx": -1,
+      "dy": 0
+    },
+    {
+      "id": "ma-108849_899467",
+      "shop": "Country Nissan",
+      "edge": 5,
+      "offset": 2.71,
+      "width": 3.42,
+      "depth": 8.65,
+      "height": 3,
+      "approach": 7.1
+    },
+    {
+      "id": "ma-112337_907069",
+      "shop": "Exotic • River Drive",
+      "edge": 7,
+      "offset": 6.405,
+      "width": 3.5,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7
+    },
+    {
+      "id": "ma-110660_901998",
+      "shop": "River Drive Auto Body",
+      "edge": 0,
+      "offset": 15.015,
+      "width": 3.84,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7
+    },
+    {
+      "id": "toa-9031",
+      "shop": "Auto Express Amherst",
+      "edge": 0,
+      "offset": 15.4,
+      "width": 3.56,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7
+    },
+    {
+      "id": "cloud_extra_subaru",
+      "shop": "Balise Subaru",
+      "edge": 1,
+      "offset": 16.335,
+      "width": 4.12,
+      "depth": 9.48,
+      "height": 3.65,
+      "approach": 8.7
+    },
+    {
+      "id": "toa-5450",
+      "shop": "North Amherst Motors",
+      "edge": 2,
+      "offset": 17.51,
+      "width": 3.55,
+      "depth": 9.48,
+      "height": 3.16,
+      "approach": 8.7
+    },
+    {
+      "id": "toa-9264",
+      "shop": "Boyden & Perron",
+      "edge": 8,
+      "offset": 30.776,
+      "width": 3.6,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7
+    },
+    {
+      "id": "toa-9073",
+      "shop": "Fort Hill Collision",
+      "edge": 6,
+      "offset": 7.2,
+      "width": 3.64,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7
+    },
+    {
+      "id": "toa-9132",
+      "shop": "College Street Motors",
+      "edge": 1,
+      "offset": 2.575,
+      "width": 3.4,
+      "depth": 9.48,
+      "height": 3.05,
+      "approach": 8.7
+    },
+    {
+      "id": "toa-9137",
+      "shop": "Amherst Tire Center",
+      "edge": 3,
+      "offset": 11.422,
+      "width": 3.42,
+      "depth": 9.48,
+      "height": 3.14,
+      "approach": 8.7
+    },
+    {
+      "id": "ma-109969_899785",
+      "shop": "Norm’s Auto Body",
+      "edge": 7,
+      "offset": 19.9,
+      "width": 3.7,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7
+    },
+    {
+      "id": "ma-108414_899351",
+      "shop": "Exotic • Russell St",
+      "edge": 2,
+      "offset": 6.6,
+      "width": 3.75,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7
+    },
+    {
+      "id": "ma-111262_899991",
+      "shop": "Auto Express Hadley",
+      "edge": 6,
+      "offset": 16.05,
+      "width": 3.72,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7
+    },
+    {
+      "id": "ma-113208_901370",
+      "shop": "Firestone",
+      "edge": 2,
+      "offset": 14.52,
+      "width": 3.48,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7
+    },
+    {
+      "id": "ma-113232_901171",
+      "shop": "Jiffy Lube",
+      "edge": 0,
+      "offset": 13.96,
+      "width": 3.8,
+      "depth": 8.68,
+      "height": 3.42,
+      "approach": 8.7
+    },
+    {
+      "id": "ma-113900_901599",
+      "shop": "Midas",
+      "edge": 0,
+      "offset": 13.73,
+      "width": 3.48,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7
+    },
+    {
+      "id": "ma-114461_902076",
+      "shop": "Hadley Tire & Auto",
+      "edge": 5,
+      "offset": 11.45,
+      "width": 3.75,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7
+    },
+    {
+      "id": "south-prospect",
+      "shop": "South Prospect Auto",
+      "edge": -2,
+      "offset": 0,
+      "width": 3.84,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7,
+      "x": -573,
+      "y": 1804,
+      "dx": 0,
+      "dy": 1
+    },
+    {
+      "id": "east-street",
+      "shop": "Z Auto Repair",
+      "edge": -2,
+      "offset": 0,
+      "width": 3.84,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7,
+      "x": -5571,
+      "y": 5306,
+      "dx": -1,
+      "dy": 0
+    },
+    {
+      "id": "pine-hill",
+      "shop": "Budget Auto Repair",
+      "edge": -2,
+      "offset": 0,
+      "width": 3.84,
+      "depth": 9.48,
+      "height": 3.36,
+      "approach": 8.7,
+      "x": -4864.7,
+      "y": 4977.8,
+      "dx": -0.88583154,
+      "dy": -0.46400699
+    }
+  ]
+}
