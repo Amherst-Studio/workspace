@@ -161,6 +161,9 @@ def shed_solids(meta):
 
 def arcade_solids(meta):
     """Occupied walls and supports for individual landmarks with open canopies."""
+    if meta.get('style') in ('Town line washes', 'hadley_big_y_wash_west'):
+        from garage_sites import wash_solids
+        return wash_solids(meta)
     if meta.get('id') == 'ma-108133_899096' and meta.get('style') == 'parallel_boat_sheds':
         return shed_solids(meta)
     if meta.get('id') == 'toa-10118' and meta.get('style') == 'Triangle Street brick offices':
