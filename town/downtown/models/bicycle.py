@@ -18,5 +18,14 @@ def frame(m, c='accent', lod=0):
     rod(m, P['seat'], (-.27, 0, .93), .013, STEEL); plate(m, [(-.4, -.07, .93), (-.13, -.02, .935), (-.13, .02, .935), (-.4, .07, .93)], .04, 'paint', '#1b1c1d')
     rod(m, P['head'], (.31, 0, .98), .013, STEEL); rod(m, (.31, -.27, 1.0), (.31, .27, 1.0), .013, '#2a2b2c', 6, caps=True); rod(m, (-.08, -.1, .28), (-.08, .1, .28), .012, STEEL); disc(m, -.08, 0, .28, .01, STEEL, 3)
     both(m, [(-.08 + .09 * math.cos(a), -.045, .28 + .09 * math.sin(a)) for a in [k * 6.2832 / 10 for k in range(10)]], 'metal', '#33363a'); rod(m, (-.08, -.09, .28), (.06, -.09, .2), .009, STEEL, 4); rod(m, (-.08, .09, .28), (-.22, .09, .36), .009, STEEL, 4)
-def lod0(m): frame(m); wheel(m, -.52); wheel(m, .5)
+def lod0(m):
+    frame(m)
+    wheel(m, -.52)
+    wheel(m, .5)
+    # Spoke hubs and the two pedals at opposite ends of the crank.
+    m.tube((-.52, -.048, .335), (-.52, .048, .335), .027, n=5, slot='metal', color=STEEL)
+    m.tube((.5, -.029, .335), (.5, .029, .335), .026, n=5, slot='metal', color=GALV)
+    m.box(.018, .102, -.167, -.081, .188, .212, 'paint', BLACK)
+    m.box(-.262, -.178, .081, .167, .348, .372, 'paint', BLACK)
+
 def lod1(m): frame(m, 'accent', 1); m.box(-.4, -.13, -.05, .05, .92, .96, 'paint', '#1b1c1d', 'd'); [both(m, [(x + .33 * math.cos(a), 0, .335 + .33 * math.sin(a)) for a in [k * 6.2832 / 6 for k in range(6)]], 'metal', '#3a3c3e') for x in (-.52, .5)]

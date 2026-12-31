@@ -21,7 +21,7 @@
 "lie": false,
 "what": "Split air-conditioner outdoor unit on wall brackets with its line cover; wall at y=0, z=0 the underside of the bracket.",
 "tris": [
-150,
+204,
 34
 ]
 },
@@ -120,7 +120,7 @@
 "lie": true,
 "what": "A parked bicycle, wheels along X, leaning a little; role 'accent' is the frame colour.",
 "tris": [
-371,
+427,
 58
 ]
 },
@@ -153,7 +153,7 @@
 "lie": true,
 "what": "A stripped bicycle frame still locked to a ring in the ground, front wheel gone.",
 "tris": [
-289,
+317,
 56
 ]
 },
@@ -186,7 +186,7 @@
 "lie": false,
 "what": "Concrete-filled steel pipe, yellow, scraped at bumper height: guards meters, tanks and corners.",
 "tris": [
-110,
+134,
 16
 ]
 },
@@ -402,7 +402,7 @@
 "lie": true,
 "what": "Flattened boxes tied in a bale beside two that nobody folded, one gone soft in the rain.",
 "tris": [
-128,
+156,
 30
 ]
 },
@@ -435,7 +435,7 @@
 "lie": true,
 "what": "Two stacks of metal cafe chairs under a chained bar, out of season.",
 "tris": [
-424,
+478,
 52
 ]
 },
@@ -494,7 +494,7 @@
 "lie": false,
 "what": "Bundle of three conduits with a junction box and an old cable loop, 3 m up a back wall (y=0).",
 "tris": [
-182,
+242,
 28
 ]
 },
@@ -527,7 +527,7 @@
 "lie": true,
 "what": "Traffic cone, sun-bleached.",
 "tris": [
-94,
+142,
 20
 ]
 },
@@ -643,7 +643,7 @@
 "lie": true,
 "what": "Catch basin at the curb: a square cast-iron grate in its frame, black behind the bars.",
 "tris": [
-96,
+128,
 18
 ]
 },
@@ -742,7 +742,7 @@
 "lie": true,
 "what": "Rear-load container, 2 cubic yards, on casters, with a sloped plastic lid: small shops and houses let to students.",
 "tris": [
-228,
+272,
 24
 ]
 },
@@ -834,7 +834,7 @@
 "lie": false,
 "what": "Stockade board fence, 2.4 m panel, 1.8 m high, pointed boards gone grey; seen from both sides.",
 "tris": [
-206,
+230,
 34
 ]
 },
@@ -900,7 +900,7 @@
 "lie": false,
 "what": "Chain-link panel 2.4 m wide, 1.8 m high, posts at both ends (panels share posts). The mesh is thin strips: swap in an alpha texture if the game has one.",
 "tris": [
-234,
+282,
 60
 ]
 },
@@ -999,7 +999,7 @@
 "lie": false,
 "what": "Chain-link panel with green privacy slats, 2.4 x 1.8 m: hides bins from neighbours.",
 "tris": [
-248,
+300,
 38
 ]
 },
@@ -1235,7 +1235,7 @@
 "lie": false,
 "what": "Highway-type steel guard rail on posts, 2.4 m: the low side of a sloping lot. Dented.",
 "tris": [
-132,
+180,
 36
 ]
 },
@@ -1301,7 +1301,7 @@
 "lie": true,
 "what": "Hand truck parked by a delivery door.",
 "tris": [
-186,
+234,
 46
 ]
 },
@@ -1327,7 +1327,7 @@
 "lie": true,
 "what": "Rectangular utility cover set flush in the walk: ribbed composite lid in a concrete collar.",
 "tris": [
-56,
+104,
 20
 ]
 },
@@ -1360,7 +1360,7 @@
 "lie": false,
 "what": "Packaged rooftop-size heating and cooling unit standing on the ground on a pad, ducts boxed in behind.",
 "tris": [
-404,
+430,
 52
 ]
 },
@@ -1459,7 +1459,7 @@
 "lie": true,
 "what": "Aluminium extension ladder lying on its side on two hooks or blocks, chained.",
 "tris": [
-218,
+254,
 40
 ]
 },
@@ -1492,7 +1492,7 @@
 "lie": false,
 "what": "Parking-lot light: 6.5 m square steel pole on a concrete base with one flat lamp head.",
 "tris": [
-152,
+200,
 35
 ]
 },
@@ -1558,7 +1558,7 @@
 "lie": false,
 "what": "Pedestrian lamp 3.6 m: fluted black post with an acorn globe, used on walks and in the little parks.",
 "tris": [
-290,
+346,
 34
 ]
 },
@@ -1584,7 +1584,7 @@
 "lie": true,
 "what": "Drift of fallen maple leaves 1.6 m long, blown against an edge.",
 "tris": [
-420,
+448,
 56
 ]
 },
@@ -1610,7 +1610,7 @@
 "lie": true,
 "what": "Cast-iron manhole cover, 0.66 m, ring and raised lugs, sits 8 mm proud.",
 "tris": [
-198,
+246,
 10
 ]
 },
@@ -1643,7 +1643,7 @@
 "lie": false,
 "what": "Free-standing bank of six electric meters on a steel frame, with main switch and conduits into the ground.",
 "tris": [
-372,
+412,
 56
 ]
 },
@@ -1676,7 +1676,7 @@
 "lie": true,
 "what": "Plastic milk crates: two short stacks and one lying on its side, used as seats by the kitchen crew.",
 "tris": [
-120,
+168,
 30
 ]
 },
@@ -1742,7 +1742,7 @@
 "lie": true,
 "what": "What gathers behind a shop: cinder blocks, a broken-down shelf, a paint pail and a length of pipe.",
 "tris": [
-147,
+191,
 32
 ]
 },
@@ -1808,7 +1808,7 @@
 "lie": true,
 "what": "Two pallets stood on edge against something behind them (needs a fence or wall 0.35 m behind its middle).",
 "tris": [
-216,
+258,
 24
 ]
 },
@@ -1907,7 +1907,7 @@
 "lie": true,
 "what": "Wooden picnic table with carved initials, behind the ice cream and pizza places.",
 "tris": [
-200,
+216,
 40
 ]
 },
@@ -1940,7 +1940,7 @@
 "lie": false,
 "what": "Long timber planter with autumn mums and grass, used to close a gap or edge a cafe.",
 "tris": [
-382,
+414,
 40
 ]
 },
@@ -2098,7 +2098,7 @@
 "lie": false,
 "what": "Heavy timber rail on short posts, 2.4 m, scraped by bumpers.",
 "tris": [
-50,
+90,
 18
 ]
 },
@@ -2131,7 +2131,7 @@
 "lie": true,
 "what": "Yellow grit bin with a sloped lid; the town leaves them out from October.",
 "tris": [
-95,
+125,
 24
 ]
 },
@@ -2605,7 +2605,7 @@
 "lie": true,
 "what": "Cast-iron tree grate 1.5 m square with slots around a round opening.",
 "tris": [
-214,
+254,
 16
 ]
 },
@@ -2664,7 +2664,7 @@
 "lie": true,
 "what": "Round water-valve cover, 0.18 m, with its painted ring from the last survey.",
 "tris": [
-106,
+126,
 6
 ]
 },
@@ -2690,7 +2690,7 @@
 "lie": false,
 "what": "Caged bulkhead lamp and conduit over a back door; wall at y=0, z=0 at its centre.",
 "tris": [
-128,
+172,
 20
 ]
 },
@@ -2716,7 +2716,7 @@
 "lie": true,
 "what": "Dry autumn weeds 1.2 m along the foot of a wall, fence or kerb.",
 "tris": [
-304,
+319,
 56
 ]
 },
@@ -2742,7 +2742,7 @@
 "lie": true,
 "what": "Goldenrod and bramble in a neglected corner, about a metre across.",
 "tris": [
-464,
+499,
 56
 ]
 },
@@ -2775,7 +2775,7 @@
 "lie": true,
 "what": "Precast concrete wheel stop 1.8 m, pinned with two bars, tyre-blackened.",
 "tris": [
-32,
+56,
 12
 ]
 },
