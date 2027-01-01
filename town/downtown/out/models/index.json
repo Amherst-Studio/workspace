@@ -54,7 +54,7 @@
 "lie": false,
 "what": "Coin air and vacuum machine with its hose on a hook.",
 "tris": [
-206,
+260,
 42
 ]
 },
@@ -87,7 +87,7 @@
 "lie": true,
 "what": "Striped sawhorse barricade left by the works department.",
 "tris": [
-84,
+140,
 48
 ]
 },
@@ -219,7 +219,7 @@
 "lie": true,
 "what": "Bakery trays stacked on a wheeled dolly, left out for the morning driver.",
 "tris": [
-278,
+342,
 20
 ]
 },
@@ -336,7 +336,7 @@
 "lie": false,
 "what": "Steel barrier of a pavement cafe, 1.8 m, flat feet, a canvas panel in role 'accent' between the bars.",
 "tris": [
-90,
+106,
 32
 ]
 },
@@ -369,7 +369,7 @@
 "lie": false,
 "what": "Cafe umbrella, folded and strapped for the night... open here: 2.6 m, role 'accent' canvas, iron base.",
 "tris": [
-172,
+228,
 22
 ]
 },
@@ -572,7 +572,7 @@
 "lie": false,
 "what": "Dumpster enclosure of painted concrete block with a coping and steel gates standing open, 3.7 x 2.9 m.",
 "tris": [
-398,
+438,
 74
 ]
 },
@@ -617,7 +617,7 @@
 "lie": false,
 "what": "Dumpster enclosure of upright boards on posts, 3.5 x 2.7 m, one gate leaf swung open; front = the gates.",
 "tris": [
-763,
+799,
 54
 ]
 },
@@ -676,7 +676,7 @@
 "lie": true,
 "what": "Front-load dumpster, 6 cubic yards, lids shut: the steel is role 'accent' (tint it per place).",
 "tris": [
-266,
+322,
 46
 ]
 },
@@ -709,7 +709,7 @@
 "lie": true,
 "what": "The same dumpster with one lid thrown back and full of bags and boxes.",
 "tris": [
-350,
+398,
 36
 ]
 },
@@ -775,7 +775,7 @@
 "lie": false,
 "what": "Electric car charger with two cables looped on its sides.",
 "tris": [
-244,
+286,
 38
 ]
 },
@@ -801,7 +801,7 @@
 "lie": false,
 "what": "Kitchen exhaust duct: grease-stained box duct from a wall fan up past the eaves, 6.5 m, strapped to the wall (y=0).",
 "tris": [
-218,
+258,
 36
 ]
 },
@@ -867,7 +867,7 @@
 "lie": false,
 "what": "The same fence later in life: two boards missing, a newer one let in.",
 "tris": [
-186,
+214,
 34
 ]
 },
@@ -933,7 +933,7 @@
 "lie": false,
 "what": "Chain-link panel 2.4 m wide, 1.05 m high.",
 "tris": [
-226,
+282,
 52
 ]
 },
@@ -1058,7 +1058,7 @@
 "lie": false,
 "what": "Gas service of a commercial kitchen: riser, regulator with vent, two meters and yellow pipe on low stands.",
 "tris": [
-222,
+278,
 48
 ]
 },
@@ -1169,7 +1169,7 @@
 "lie": true,
 "what": "Used cooking oil bin of a restaurant: squat steel tank with a hinged chute, streaked down the front.",
 "tris": [
-186,
+246,
 18
 ]
 },
@@ -1202,7 +1202,7 @@
 "lie": true,
 "what": "Two 55 gallon drums with a funnel lid on a spill pallet, for fryer oil at the small kitchens.",
 "tris": [
-418,
+478,
 42
 ]
 },
@@ -1268,7 +1268,7 @@
 "lie": false,
 "what": "Anchor wire of a utility pole: yellow guard on the last 2.4 m, runs up and back to a pole 3.4 m behind.",
 "tris": [
-32,
+68,
 16
 ]
 },
@@ -1393,7 +1393,7 @@
 "lie": true,
 "what": "Six empty steel beer kegs waiting for the distributor, two of them stacked.",
 "tris": [
-450,
+546,
 50
 ]
 },
@@ -1426,7 +1426,7 @@
 "lie": false,
 "what": "Four-sided notice kiosk with a small hipped roof, thick with overlapping posters: concerts, rooms to let, lost cats.",
 "tris": [
-214,
+310,
 110
 ]
 },
@@ -1525,7 +1525,7 @@
 "lie": false,
 "what": "The same lot light with two heads, for the middle of a double row.",
 "tris": [
-176,
+234,
 47
 ]
 },
@@ -1709,7 +1709,7 @@
 "lie": true,
 "what": "Yellow mop bucket with the mop stood in it to dry.",
 "tris": [
-134,
+174,
 28
 ]
 },
@@ -1775,7 +1775,7 @@
 "lie": true,
 "what": "A leaning stack of five wooden pallets.",
 "tris": [
-432,
+474,
 50
 ]
 },
@@ -1841,7 +1841,7 @@
 "lie": false,
 "what": "Pay-by-plate station: steel cabinet with solar panel and screen, on a small slab.",
 "tris": [
-148,
+184,
 52
 ]
 },
@@ -2065,7 +2065,7 @@
 "lie": false,
 "what": "Locked cage of grill gas bottles outside a filling station.",
 "tris": [
-846,
+882,
 56
 ]
 },
@@ -2197,7 +2197,7 @@
 "lie": false,
 "what": "LOADING ONLY sign on a post by a service yard.",
 "tris": [
-182,
+214,
 24
 ]
 },
@@ -2230,7 +2230,7 @@
 "lie": false,
 "what": "Parking-lot information sign: a white P on blue over the hours board, two posts.",
 "tris": [
-441,
+485,
 44
 ]
 },
@@ -2263,7 +2263,7 @@
 "lie": false,
 "what": "ONE WAY arrow on a post (points to its right hand, seen from the front).",
 "tris": [
-91,
+143,
 27
 ]
 },
@@ -2296,7 +2296,7 @@
 "lie": false,
 "what": "Small sign on a channel post: PERMIT ONLY, for reserved rows behind shops.",
 "tris": [
-203,
+235,
 24
 ]
 },
@@ -2329,7 +2329,7 @@
 "lie": false,
 "what": "Stop sign where a lot or alley meets the street.",
 "tris": [
-86,
+134,
 30
 ]
 },
@@ -2362,7 +2362,7 @@
 "lie": false,
 "what": "NO PARKING - TOW ZONE sign on a post, rusted at the bolts.",
 "tris": [
-220,
+252,
 24
 ]
 },
@@ -2546,7 +2546,7 @@
 "lie": false,
 "what": "Green pad-mounted transformer on its concrete pad, with warning label.",
 "tris": [
-182,
+212,
 20
 ]
 },

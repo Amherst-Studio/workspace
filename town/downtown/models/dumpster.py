@@ -21,6 +21,20 @@ def lid(m, x0, x1, lod=0):
     q = [(x0, -.9, 1.16), (x1, -.9, 1.16), (x1, .8, 1.56), (x0, .8, 1.56)]; plate(m, q, .035, 'metal_panel', '#2a2c2d', 'd' if lod else '')
     if not lod:
         for k in (.3, .7): x = x0 + (x1 - x0) * k; beam(m, (x, -.8, 1.235), (x, .7, 1.588), .07, .03, 'metal_panel', '#26282a', False)
+
+def grip(m, x):
+    # Follow the inclined lid skin, with a hand opening between the two feet.
+    slope = .4 / 1.7
+    skin = .035 * math.hypot(1, slope)
+    profile = ((-.77, -.004), (-.75, .058), (-.57, .058), (-.55, -.004),
+               (-.598, -.004), (-.607, .032), (-.713, .032), (-.722, -.004))
+    m.extrude([(y, 1.16 + (y + .9) * slope + skin + lift) for y, lift in profile],
+              x - .04, x + .04, 'metal_panel', '#434648')
+
 def lod0(m):
     body(m); lid(m, -.93, -.01); lid(m, .01, .93); rod(m, (-.94, .84, 1.56), (.94, .84, 1.56), .018, STEEL)
+
+    for x in (-.47, .47):
+        grip(m, x)
+
 def lod1(m): body(m, 1); lid(m, -.93, .93, 1); [m.box(s * .924, s * 1.08, -.55, .55, .58, .74, 'metal', 'accent') for s in (-1, 1)]

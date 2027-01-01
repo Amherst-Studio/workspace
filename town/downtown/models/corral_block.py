@@ -17,4 +17,10 @@ def lod0(m, lod=0):
         for i in range(1, 9): t = i / 9; beam(m, (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, .24), (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 1.66), .03, .012, 'metal_panel', '#465049', False)
     for x in (-1.45, 1.45): pole(m, x, .95, -.1, .95, .07, YELLOW, 10)
     for s in (-1, 1): m.poly([(s * 1.696, -s * -.9 , .5), (s * 1.696, s * .3, .5), (s * 1.696, s * .25, .74), (s * 1.696, -s * -.8, .7)][::1], 'paint', '#8a8171') if 0 else None
+
+    # Tie the gate posts into the end faces of the block walls.
+    for x in (-1.78, 1.78):
+        for z in (.42, 1.48):
+            m.box(x - .08, x + .08, -1.487, -1.4, z - .046, z + .046, 'metal', GALV, 'b')
+
 def lod1(m): lod0(m, 1)
