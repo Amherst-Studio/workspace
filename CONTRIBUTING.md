@@ -4,7 +4,7 @@ Start with the [workspace](https://github.com/Amherst-Studio/workspace) repo. Ev
 
 | Repository | Local path | What belongs here |
 | --- | --- | --- |
-| workspace | project root | World sources, browser companion, Godot prototype, credits, asset versions and integration |
+| workspace | project root | World sources, browser companion, credits, asset versions and integration |
 | game | Unity/ | Unity scenes, C# gameplay, rendering, metadata and project settings |
 | tools | scripts/ | Map and asset generation, build scripts and QA |
 
