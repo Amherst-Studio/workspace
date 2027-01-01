@@ -1,5 +1,8 @@
 <!-- only proves that the engine builds as C# 9 for .NET Standard 2.1, as Unity needs it -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><LangVersion>9</LangVersion><Nullable>disable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup>
-  <ItemGroup><Compile Include="*.cs"/></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../Unity/Assets/Amherst/Activities/*.cs" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
+  </ItemGroup>
 </Project>

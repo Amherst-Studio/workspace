@@ -1,8 +1,8 @@
 # Putting the activities into the game
 
-For whoever sits at Unity. Copy `csharp/Json.cs`, `Book.cs`, `Engine.cs`, `Save.cs` (C# 9, .NET Standard 2.1, no Unity types, namespace `Amherst.Activities`) and the folder `data/`. Nothing in the texts or stories is in code.
+The activity engine lives in `Unity/Assets/Amherst/Activities` (C# 9, .NET Standard 2.1, namespace `Amherst.Activities`). The authoring checks compile those sources and read the local `data/` book. The game reads its shipped book from `Unity/Assets/StreamingAssets/Activities`.
 
-The hook names below (`Valley…`, `Errands…`) are from `town/tools/CONTRACT.md`. The game project is not in this repository, so **I could not see whether an Errands system already exists**; if it does, the engine goes beside or into it. Suggested off switch: `-noactivities`.
+The hook names below (`Valley…`, `Errands…`) are from `town/tools/CONTRACT.md`.
 
 ## Units
 

@@ -9,6 +9,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using Amherst.Activities;
 using Activity=Amherst.Activities.Activity;
+
+namespace Amherst.Activities {
+    public sealed partial class Engine {
+        internal int CheckpointStep=>State==State.Idle?-1:snap.Step;
+    }
+}
 static partial class Program {
     static int bad;static readonly List<string> notes=new List<string>();static readonly System.Collections.Concurrent.ConcurrentDictionary<string,(float,float)> stands=new System.Collections.Concurrent.ConcurrentDictionary<string,(float,float)>();
     static bool Check(bool ok,string what){if(!ok){Interlocked.Increment(ref bad);lock(notes)if(notes.Count<60){notes.Add(what);Console.WriteLine("FAILED "+what);}}return ok;}
@@ -186,7 +192,7 @@ static partial class Program {
         Check(Try(good)==null,"the good example is refused: "+Try(good));int n=0;
         foreach(var (from,to,word) in new[]{("'place':'home'","'place':'nowhere'","nowhere"),("'actor':'a'","'actor':'v'","people"),("'is':'talk'","'is':'shout'","shout"),("'id':'two'","'id':'one'","own"),("'timer':50","'timer':50,'tiemr':3","tiemr"),("'id':'two','goal'","'id':'two','checkpoint':true,'goal'","timer"),
             ("'text':'x'","'txt':'x'","txt"),(",'text':'x'","","text"),("'below':0.1","'below':0.1,'above':1","below"),("'van'","'tank'","tank"),("'giver':'p'","'giver':'q'","q"),("'hits':0},{","'hits':0,'fails':1},{","one measure"),("'by':'phone'","'by':'mail'","phone"),("'steps':[","'steps':[[],","line"),
-            ("'at':'home'},{'id':'v'","'at':'home'},{'id':'a'","own"),("'goal':'g','need':[{'is':'at','place':'home'}]","'goal':'g','need':[]","nothing"),("'kind':'job'","'kind':'war'","kind"),("'goal':'g','need':[{'is':'at'","'goal':'g {who}','need':[{'is':'at'","who"),("'rank':1","'rank':'1'","rank"),("'cargo':'load',","","cargo"),("}]}","}]","expected"),("'title':'T'","'title':''","title"),("'at','place':'home'}","'at','place':'home','radius':-1}","radius"),("'at','place':'home'}","'at','place':'home','text':'x'}","text"),("'at','place':'home'}","'at','place':'home','since':'one'}","since")}){
+            ("'at':'home'},{'id':'v'","'at':'home'},{'id':'a'","own"),("'goal':'g','need':[{'is':'at','place':'home'}]","'goal':'g','need':[]","nothing"),("'kind':'job'","'kind':'war'","kind"),("'goal':'g','need':[{'is':'at'","'goal':'g {who}','need':[{'is':'at'","who"),("'rank':1","'rank':'1'","rank"),("'cargo':'load',","","cargo"),("}]}","}]","EndArray"),("'title':'T'","'title':''","title"),("'at','place':'home'}","'at','place':'home','radius':-1}","radius"),("'at','place':'home'}","'at','place':'home','text':'x'}","text"),("'at','place':'home'}","'at','place':'home','since':'one'}","since")}){
             int at=good.IndexOf(from,StringComparison.Ordinal);if(!Check(at>=0,"test of the loader: "+from))continue;string e=Try(good.Substring(0,at)+to+good.Substring(at+from.Length));Check(e!=null&&e.Contains(word),$"the loader took {to}: {e}");Check(e==null||e.Contains("t.json"),"no file name in: "+e);n++;
         }
         return n;
