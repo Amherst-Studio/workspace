@@ -4,7 +4,7 @@
 
 Build the main game as an Apple Silicon application in Unity 6.7 LTS, using C#, HDRP and Metal. The goal is to let someone revisit Amherst at a familiar pace, with no subscription, asset purchase or per-play service charge. The [Unity Personal plan](https://unity.com/products/unity-personal) is proprietary and subject to Unity’s eligibility conditions. The project uses the free tier. Nothing in the driving simulation needs a map key or a live web service.
 
-The browser game is an offline companion and shares its map and some models with Unity. The earlier Godot files under `native/` are retained for reference. Its data directory serves as staging for the shared map pack. The Unity player has no Godot runtime dependency.
+The browser game is an offline companion and shares its map and some models with Unity. `native/data/` stages the shared map pack. The fonts and licenses under `native/` are inputs to Unity staging and the map tools.
 
 ## LindenBrookside
 

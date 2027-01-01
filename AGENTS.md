@@ -48,7 +48,7 @@ Run this way, `agy` and `grok` refuse shell commands that you have not allowed i
 Read top to bottom: **the first entry that matches a file owns it.** In a pattern `*` also matches `/`.
 
 1. **Shared, claim first.** Root docs, manifests, locks, submodules, scenes, and shared data contracts.
-   `AGENTS.md`, `CLAUDE.md`, `TASKS.md`, `.git*`, `.claude/*`, `T*.md`, `agent-scripts/*`, `tools/*`, `A*.md`, `C*.md`, `R*.md`, `*package*.json`, `asset*`, `Unity`, `scripts`, `native/project.godot`, `native/main.tscn`, `native/data/*`, `src/map.json`, `src/road-survey.json`, `town/README.md`, `town/CLOUD.md`, `town/tools/CONTRACT.md`, `town/map/*`, `town/geo/run.sh`, `town/geo/lib/mesh.py`, `town/geo/lib/schemes.json`, `town/geo/records/*`, `town/vehicles/specs.json`
+   `AGENTS.md`, `CLAUDE.md`, `TASKS.md`, `.git*`, `.claude/*`, `T*.md`, `agent-scripts/*`, `tools/*`, `A*.md`, `C*.md`, `R*.md`, `*package*.json`, `asset*`, `Unity`, `scripts`, `native/data/*`, `src/map.json`, `src/road-survey.json`, `town/README.md`, `town/CLOUD.md`, `town/tools/CONTRACT.md`, `town/map/*`, `town/geo/run.sh`, `town/geo/lib/mesh.py`, `town/geo/lib/schemes.json`, `town/geo/records/*`, `town/vehicles/specs.json`
 2. **Codex.** Tests, checks, probes, lidar graders, release scripts, and performance harnesses.
    `town/tools/*`, `town/*/check*`, `town/*/test*`, `town/*/Test/*`, `town/geo/lib/selftest.py`, `town/geo/lib/sc*.py`, `town/geo/engine/audit_roads.py`, `town/geo/cloud/houses*`, `town/geo/cloud/run.sh`, `town/*/compare*.py`, `town/*/shots*.sh`, `town/vehicles/physics/trials*.py`, `town/vehicles/physics/today/*`, `Afterhours/tools/CastTest.cs`, `Afterhours/tools/editor.sh`
 3. **Claude-Code.** Core geometry compiler, packer, physics, people, audio, activities, and web runtime.
