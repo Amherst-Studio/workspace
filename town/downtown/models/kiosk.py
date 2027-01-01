@@ -15,4 +15,26 @@ def lod0(m, lod=0):
             w, h = R.choice(((.21, .28), (.28, .43), (.15, .21), (.21, .28))); x = -.44 + (.88 - w) * ((i * .37 + R.uniform(0, .25)) % 1); z = .6 + (1.4 - h) * ((i * .29 + .1 + R.uniform(0, .2)) % 1); t = R.uniform(-.02, .02); o = -.505 - i * .0062; col = R.choice(PAL)
             P = lambda u, v, o: (u * c - o * d, u * d + o * c, v); m.poly([P(x, z, o), P(x + w, z + t, o), P(x + w - t, z + h + t, o), P(x - t, z + h, o)], 'paint', col)
             if not lod and i % 2 == 0: k = R.choice(('#22242a', '#8d2c22', '#2d4a6b')); m.poly([P(x + w * .15, z + h * .62, o - .0031), P(x + w * .85, z + h * .62 + t * .7, o - .0031), P(x + w * .85, z + h * .85 + t * .7, o - .0031), P(x + w * .15, z + h * .85, o - .0031)], 'paint', k)
+            # Print on the last flyer in each stack without changing the seeded layout.
+            if not lod and i == 11:
+                def ink(u, v, width, height, color):
+                    m.poly([P(x + w * a - t * b, z + h * b + t * a, o - .003)
+                            for a, b in ((u, v), (u + width, v), (u + width, v + height), (u, v + height))],
+                           'paint', color)
+                ink(.1, .74, .8, .15, '#343b49')
+                for row, span in enumerate((.63, .73, .44)):
+                    ink(.11, .59 - row * .085, span, .031, '#434550')
+                for tab in range(5):
+                    ink(.12 + tab * .16, .06, .013, .18, '#626071')
+    if not lod:
+        # Folded metal drip edge and a timber soffit below the hipped roof.
+        corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+        bands = ((.72, 2.14, .71, 2.102, 'metal_panel', '#49574e'),
+                 (.71, 2.102, .686, 2.086, 'metal_panel', '#303d35'),
+                 (.686, 2.086, .54, 2.086, 'wood', '#8b7254'))
+        for outer, top, inner, bottom, slot, color in bands:
+            for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1]):
+                m.poly([(ax * inner, ay * inner, bottom), (bx * inner, by * inner, bottom),
+                        (bx * outer, by * outer, top), (ax * outer, ay * outer, top)], slot, color)
+
 def lod1(m): lod0(m, 1)

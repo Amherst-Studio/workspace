@@ -18,5 +18,19 @@ def lod0(m):
     boards(m, R, (1.66, -1.42), (2.3, -2.86), 1.8, z0=.07)
     for z in (.4, 1.4): beam(m, (1.64, -1.44, z), (2.26, -2.86, z), .04, .08, 'metal', DARK)
     m.box(-1.0, -.62, -1.415, -1.405, 1.0, 1.28, 'paint', '#e6e3d8'); text(m, 'STAFF', -.81, -1.416, 1.16, .075, '#a02c22'); text(m, 'ONLY', -.81, -1.416, 1.05, .075, '#a02c22')
+
+    # Fit a compression brace between the closed gate's two horizontal rails.
+    brace = ((-1.52, .48), (-.24, 1.4), (-.13, 1.4), (-1.41, .48))
+    front = [(x, -1.37, z) for x, z in brace]
+    back = [(x, -1.33, z) for x, z in brace]
+    m.poly(front[::-1], 'metal', STEEL)
+    m.poly(back, 'metal', STEEL)
+    for i, j in ((0, 1), (2, 3)):
+        m.poly([front[i], front[j], back[j], back[i]], 'metal', STEEL)
+    # The two feet of the handle land on the last board, clear of the sign.
+    pull = [(-1.397, .95), (-1.397, .98), (-1.445, .98), (-1.445, 1.12),
+            (-1.397, 1.12), (-1.397, 1.15), (-1.47, 1.15), (-1.47, .95)]
+    m.extrude(pull, -.129, -.091, 'metal', DARK)
+
 def lod1(m):
     c = '#877a66'; m.box(-1.76, -1.64, -1.4, 1.4, -.3, 1.88, 'wood', c, 'd'); m.box(1.64, 1.76, -1.4, 1.4, -.3, 1.88, 'wood', c, 'd'); m.box(-1.63, 1.63, 1.3, 1.38, -.3, 1.86, 'wood', c, 'd'); m.box(-1.6, -.03, -1.4, -1.34, .07, 1.8, 'wood', c); beam(m, (1.66, -1.43, .93), (2.28, -2.86, .93), .06, 1.75, 'wood', c)
