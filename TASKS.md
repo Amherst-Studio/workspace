@@ -14,6 +14,7 @@ Status is one of `Todo`, `In progress`, `Blocked`, `Review` or `Done`. List exac
 
 | Task | Assigned Agent | Locked Files | Status |
 | --- | --- | --- | --- |
+| #507 clear downtown routes | Codex | `town/downtown/place.py`, `town/downtown/out/downtown.json`, `town/downtown/check_access.py` | In progress |
 | #546 queue b | Codex | `town/review/codex-looks/REPORT-intersections-546-b.md` | In progress |
 | #546 queue 64 | Codex | `town/geo/landmarks/codex_street_64.py`, `town/geo/out/landmarks/toa-15210.npz`, `town/geo/out/research/toa-15210.md`, `town/review/codex-looks/toa-15210-three.jpg`, `town/review/codex-looks/toa-15210-street.jpg`, `town/review/codex-looks/toa-15210-back.jpg`, `town/review/codex-looks/toa-15210-top.jpg`, `town/review/codex-looks/toa-15210-close.jpg` | In progress |
 | #546 queue 78 | Codex | `town/geo/landmarks/codex_street_78.py`, `town/geo/out/landmarks/toa-17034.npz`, `town/geo/out/research/toa-17034.md`, `town/review/codex-looks/toa-17034-three.jpg`, `town/review/codex-looks/toa-17034-street.jpg`, `town/review/codex-looks/toa-17034-back.jpg`, `town/review/codex-looks/toa-17034-top.jpg`, `town/review/codex-looks/toa-17034-close.jpg` | In progress |
