@@ -14,6 +14,7 @@ Status is one of `Todo`, `In progress`, `Blocked`, `Review` or `Done`. List exac
 
 | Task | Assigned Agent | Locked Files | Status |
 | --- | --- | --- | --- |
+| #563 Use the pinned Unity activity engine in authoring tests | Codex | `town/activities/DATA.md`, `town/activities/INTEGRATE.md`, `town/activities/csharp/Activities.csproj`, `town/activities/csharp/Book.cs`, `town/activities/csharp/Engine.cs`, `town/activities/csharp/Json.cs`, `town/activities/csharp/Save.cs`, `town/activities/csharp/test/Test.csproj`, `town/activities/csharp/test/Tests.cs` | Review |
 | #546 queue 22 | Codex | `town/geo/landmarks/codex_street_22.py`, `town/geo/out/landmarks/toa-9809.npz`, `town/geo/out/research/toa-9809.md`, `town/review/codex-looks/toa-9809-three.jpg`, `town/review/codex-looks/toa-9809-street.jpg`, `town/review/codex-looks/toa-9809-back.jpg`, `town/review/codex-looks/toa-9809-top.jpg`, `town/review/codex-looks/toa-9809-close.jpg` | Review |
 | #546 queue 21 | Codex | `town/geo/landmarks/codex_street_21.py`, `town/geo/out/landmarks/toa-16062.npz`, `town/geo/out/research/toa-16062.md`, `town/review/codex-looks/toa-16062-three.jpg`, `town/review/codex-looks/toa-16062-street.jpg`, `town/review/codex-looks/toa-16062-back.jpg`, `town/review/codex-looks/toa-16062-top.jpg`, `town/review/codex-looks/toa-16062-close.jpg` | Review |
 | #546 queue c | Codex | `town/review/codex-looks/REPORT-intersections-546-c.md` | Review |
