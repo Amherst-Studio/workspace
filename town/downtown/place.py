@@ -70,6 +70,26 @@ setbacks = {} if refresh else {
 }
 # Keep the Tuning shop entrance clear all the way to the kerb.
 setbacks[('game/planter', -420.75, 1447.25, 315647)] = (-420.75, 1445.65)
+# Keep the narrow walks and service drives connected on both layout paths.
+setbacks.update({
+    ('game/wheeled_bin', -577.565, 1634.82, 1021978): (-578.765, 1634.82),
+    ('smoke_corner', -463.969, 1387.996, 714833): (-465.469, 1387.996),
+    ('trash_bags', -285.52, 1737.46, 638274): (-284.62, 1739.76),
+    ('bollard_pipe', -423.4, 1516.35, 477991): (-423.4, 1516.15),
+    ('salt_bin', -553.188, 1649.177, 226773): (-554.428, 1650.307),
+})
+# Leave the steep verge and the narrow delivery lane clear. Filter
+# only these seeded placements after settlement so other props keep their draws.
+omit = {
+    ('game/planter', -491.623, 1392.789, 823291),
+    ('cardboard', -275.251, 1504.721, 163048),
+    ('salt_bin', -414.872, 1682.67, 532199),
+    ('pedestal', -416.002, 1682.362, 429430),
+    ('game/wheeled_bin', -425.461, 1682.487, 831744),
+    ('game/wheeled_bin', -426.514, 1682.474, 836123),
+    ('game/wheeled_bin', -427.291, 1682.465, 408669),
+}
+P.items[:] = [item for item in P.items if (*item[:3], item[6]) not in omit]
 for item in P.items:
     xy = setbacks.get((*item[:3], item[6]))
     if xy:
