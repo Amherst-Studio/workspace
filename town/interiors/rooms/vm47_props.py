@@ -5,144 +5,137 @@ from lib import Mesh
 
 
 def seat(m):
-    def shell(x0, x1, y0, y1, radius, steps, profile, color,
-              slot="weave", welt=None, crown=0):
-        rings = []
-        for z, inset, shift in profile:
-            r = radius - inset
-            corners = ((x1, y1, 1, 1), (x0, y1, -1, 1),
-                       (x0, y0, -1, -1), (x1, y0, 1, -1))
-            ring = []
-            for corner, (x, y, sx, sy) in enumerate(corners):
-                for step in range(steps):
-                    a = math.pi / 2 * (corner + step / (steps-1))
-                    dx = radius - r*abs(math.cos(a))
-                    dy = radius - r*abs(math.sin(a))
-                    ring.append((x-sx*dx, y+shift-sy*dy, z))
-            rings.append(ring)
+    def clipped(half_width, front, rear, cut):
+        w = half_width
+        return [(-w + cut, front), (w - cut, front),
+                (w, front + cut), (w, rear - cut),
+                (w - cut, rear), (-w + cut, rear),
+                (-w, rear - cut), (-w, front + cut)]
 
-        smooth = slot == "weave"
-        m.poly(rings[0][::-1], slot, color)
-        for band, (lower, upper) in enumerate(zip(rings, rings[1:])):
-            tint = "#712b2c" if band == welt else color
+    def loft(rings, slot, color, smooth=False, bottom=True):
+        if bottom:
+            m.poly(rings[0][::-1], slot, color, smooth)
+        for lower, upper in zip(rings, rings[1:]):
             for i in range(len(lower)):
-                j = (i+1) % len(lower)
-                m.poly([lower[i], lower[j], upper[j], upper[i]], slot, tint, smooth)
-        top = rings[-1]
-        if crown:
-            center = ((x0+x1)/2, (y0+y1)/2, top[0][2]+crown)
-            for i, point in enumerate(top):
-                m.poly([center, point, top[(i+1) % len(top)]], slot, color, smooth)
-        else:
-            m.poly(top, slot, color, smooth)
+                j = (i + 1) % len(lower)
+                m.poly([lower[i], lower[j], upper[j], upper[i]],
+                       slot, color, smooth)
+        m.poly(rings[-1], slot, color, smooth)
 
-    oatmeal = "#c4b39a"
-    shell(-.443, .443, -.423, .400, .069, 3,
-          ((.066,.024,0), (.102,0,0), (.319,0,0), (.356,.036,0)), oatmeal)
-    for x in (-.350, .350):
-        shell(x-.069, x+.069, -.346, .343, .029, 2,
-              ((0,.009,0), (.013,0,0), (.109,.004,0)), "#302b27", "paint")
-    for x in (-.387, .387):
-        shell(x-.093, x+.093, -.45, .342, .076, 3,
-              ((.247,.035,.014), (.322,0,0), (.615,0,0), (.667,.046,.012)),
-              oatmeal)
-    shell(-.454, .454, .246, .450, .087, 4,
-          ((.275,.027,-.056), (.352,0,-.047), (.826,0,0), (.9,.057,0)),
-          "#c8b79e")
-    shell(-.311, .311, -.399, .252, .069, 3,
-          ((.342,.036,0), (.372,.009,0), (.400,.003,0), (.406,0,0),
-           (.449,.009,0), (.478,.047,0)), "#a4403d", welt=2, crown=.008)
+    def plan_ring(w, front, rear, cut, z):
+        return [(x, y, z) for x, y in clipped(w, front, rear, cut)]
+
+    # Splayed walnut legs finish flush at the floor.
+    for side in (-1, 1):
+        for end in (-1, 1):
+            rings = []
+            for x, y, radius, z in ((.378, .311, .023, 0),
+                                    (.339, .273, .039, .319)):
+                rings.append([(side*x + dx*radius, end*y + dy*radius, z)
+                              for dx, dy in ((-1, -1), (1, -1),
+                                             (1, 1), (-1, 1))])
+            loft(rings, 'grain', '#573928', bottom=False)
+
+    loft([plan_ring(.437, -.409, .363, .075, .287),
+          plan_ring(.480, -.450, .403, .089, .397)],
+         'weave', '#e3d2b5')
+
+    loft([plan_ring(.412, -.392, .265, .068, .389),
+          plan_ring(.446, -.427, .288, .082, .442),
+          plan_ring(.411, -.394, .254, .063, .487)],
+         'weave', '#17685e', smooth=True)
+
+    # A thick, raked back narrows toward the front face.
+    back_rings = []
+    for w, low, high, cut, setback in ((.450, .304, .900, .085, 0),
+                                       (.415, .329, .862, .068, .126)):
+        back_rings.append([(x, .450 - .22*(.900 - z) - setback, z)
+                           for x, z in clipped(w, low, high, cut)])
+    loft(back_rings, 'weave', '#efe0c7', smooth=True)
 
 
 def table(m):
-    cream = "#eee4d0"
-    brass = "#b18a50"
-
-    # Cast pedestal with a broad foot and a gently flared stem.
-    foot_z = 0.0
-    foot_radius = 0.226
-    pedestal_sides = 14
-    pedestal = [
-        (foot_radius, foot_z), (0.238, 0.024), (0.080, 0.166),
-        (0.108, 0.425), (0.0, 0.425),
+    # Turned stone foot, tapered shaft, and brass-bound stone top.
+    profiles = (
+        (0.246, 0.000, 8),
+        (0.135, 0.052, 8),
+        (0.112, 0.403, 8),
+        (0.430, 0.431, 12),
+        (0.424, 0.460, 12),
+    )
+    rings = [
+        [(radius * math.cos(angle), radius * math.sin(angle), z)
+         for angle in (math.tau * i / sides for i in range(sides))]
+        for radius, z, sides in profiles
     ]
-    m.lathe(pedestal, n=pedestal_sides, slot="paint", color=cream)
-    angles = [math.tau * i / pedestal_sides for i in range(pedestal_sides)]
-    m.poly([(foot_radius * math.cos(a), foot_radius * math.sin(a), foot_z)
-            for a in reversed(angles)], "paint", cream)
+    base, shoulder, neck, rim, top = rings
+    stone = "concrete"
+    m.poly(base[::-1], stone, "#77736b")
 
-    # Beveled slab seated over the top of the pedestal.
-    sides = 20
-    underside = 0.421
-    surface = 0.46
-    rim = (0.424, surface)
-    m.lathe([(0.0, underside), (0.414, underside)], n=sides,
-            slot="gloss", color=cream, smooth=False)
-    m.lathe([(0.414, underside), (0.43, 0.449), rim], n=sides,
-            slot="gloss", color=cream)
+    for lower, upper, slot, color in (
+        (base, shoulder, stone, "#77736b"),
+        (shoulder, neck, stone, "#8e887c"),
+        (rim, top, "metal", "#b38a50"),
+    ):
+        for i in range(len(lower)):
+            j = (i + 1) % len(lower)
+            m.poly([lower[i], lower[j], upper[j], upper[i]], slot, color, True)
 
-    # The brass occupies its own strip in the tabletop plane.
-    outer_inlay = (0.397, surface)
-    inner_inlay = (0.391, surface)
-    m.lathe([rim, outer_inlay], n=sides, slot="gloss", color=cream, smooth=False)
-    m.lathe([outer_inlay, inner_inlay], n=sides, slot="metal", color=brass, smooth=False)
-    m.lathe([inner_inlay, (0.0, surface)], n=sides,
-            slot="gloss", color=cream, smooth=False)
+    # Join two shaft edges to three tabletop edges in each quadrant.
+    for quarter in range(4):
+        a, b, c = (neck[(2 * quarter + i) % 8] for i in range(3))
+        p, q, r, s = (rim[(3 * quarter + i) % 12] for i in range(4))
+        for face in ((a, b, q), (a, q, p), (b, r, q), (b, c, r), (c, s, r)):
+            m.poly(face, stone, "#a49d90", True)
+
+    m.poly(top, stone, "#bdb4a4")
 
 
 def sofa(m):
-    oatmeal, deck, welt = '#cbbda7', '#b5a58f', '#b8a88f'
+    def loft(rings, color, slot="weave", smooth=True):
+        m.poly(rings[0][::-1], slot, color)
+        for lower, upper in zip(rings, rings[1:]):
+            for i, corner in enumerate(lower):
+                j = (i + 1) % len(lower)
+                m.poly([corner, lower[j], upper[j], upper[i]], slot, color, smooth)
+        m.poly(rings[-1], slot, color)
 
-    def loft(mesh, bounds, radius, profile, color, seam=-1, crown=0):
-        x0, x1, y0, y1 = bounds
-        rings = []
-        for z, inset, shift in profile:
-            corners = ((x1-radius, y0+radius), (x1-radius, y1-radius),
-                       (x0+radius, y1-radius), (x0+radius, y0+radius))
-            ring = []
-            for i, (x, y) in enumerate(corners):
-                for j in range(3):
-                    angle = (2*i - 2 + j) * math.pi / 4
-                    r = radius - inset
-                    ring.append((x+r*math.cos(angle), y+shift+r*math.sin(angle), z))
-            rings.append(ring)
-        mesh.poly(rings[0][::-1], 'weave', color)
-        for k, (a, b) in enumerate(zip(rings, rings[1:])):
-            for i in range(12):
-                j = (i+1) % 12
-                mesh.poly([a[i], a[j], b[j], b[i]], 'weave', welt if k == seam else color, True)
-        top = rings[-1]
-        if crown:
-            tip = ((x0+x1)/2, (y0+y1)/2, top[0][2]+crown)
-            for i in range(12):
-                mesh.poly([top[i], top[(i+1) % 12], tip], 'weave', color, True)
-        else:
-            mesh.poly(top, 'weave', color)
+    def cushion_ring(width, front, rear, z, radius):
+        return [(-width + radius, front, z), (width - radius, front, z),
+                (width, front + radius, z), (width, rear - radius, z),
+                (width - radius, rear, z), (-width + radius, rear, z),
+                (-width, rear - radius, z), (-width, front + radius, z)]
 
-    loft(m, (-.991, .991, -.443, .405), .062,
-         ((.130, .026, 0), (.157, 0, 0), (.331, .012, 0)), deck)
-    loft(m, (-.989, .989, .226, .46), .070,
-         ((.267, .032, -.038), (.816, 0, 0), (.90, .034, 0)), deck)
-    for a, b in ((-1.02, -.777), (.777, 1.02)):
-        loft(m, (a, b, -.46, .383), .071,
-             ((.152, .028, 0), (.594, 0, 0), (.648, .036, .018)), oatmeal)
-    for x in (-.389, .389):
-        loft(m, (x-.383, x+.383, -.448, .239), .062,
-             ((.318, .029, 0), (.365, .002, 0), (.370, -.002, 0),
-              (.375, 0, 0), (.469, .028, 0)), oatmeal, seam=2)
-        loft(m, (x-.381, x+.381, .119, .400), .069,
-             ((.406, .043, 0), (.482, 0, 0), (.765, 0, .053),
-              (.857, .041, .063)), oatmeal)
-    for x, yaw, color, crown in ((-.569, -13, '#582c34', .016), (.557, 14, '#4b354c', 0)):
-        pillow = Mesh()
-        loft(pillow, (-.181, .181, -.184, .184), .066,
-             ((-.065, .044, 0), (-.023, .004, 0), (.020, 0, 0),
-              (.062, .041, 0)), color, crown=crown)
-        m.add(pillow, (x, .106, .628), yaw=yaw, tilt=77)
-    for x in (-.832, .832):
-        for y in (-.322, .305):
-            m.tube((x, y, 0), (x, y, .154), .018, .027, n=7,
-                   slot='paint', color='#191919')
+    for side in (-1, 1):
+        for end in (-1, 1):
+            corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+            foot = [[(side * x + i * half, end * y + j * half, z)
+                     for i, j in corners]
+                    for x, y, half, z in ((.804, .281, .029, 0), (.779, .263, .043, .179))]
+            loft(foot, "#8b5634", "grain", False)
+
+    # The recessed plinth supports a separate crowned seat cushion.
+    loft([cushion_ring(.906, -.375, .369, .150, .083),
+          cushion_ring(.962, -.420, .412, .304, .117)], "#d7ceba")
+    loft([cushion_ring(.951, -.406, .318, .285, .095),
+          cushion_ring(1, -.46, .360, .391, .137),
+          cushion_ring(.949, -.412, .326, .458, .107)], "#eee7d7")
+
+    # The back rakes toward +Y, with narrower end rings rounding its shoulders.
+    profile = [(.125, .350), (.353, .327), (.425, .369), (.46, .793),
+               (.430, .867), (.335, .90), (.257, .873), (.198, .794)]
+    back = [[(x, .298 + (y - .298) * scale, .604 + (z - .604) * scale)
+             for y, z in profile]
+            for x, scale in ((-.975, .80), (-.906, 1), (.906, 1), (.975, .80))]
+    loft(back, "#e5dcc9")
+
+    circle = [(math.sin(math.tau * i / 6), math.cos(math.tau * i / 6))
+              for i in range(6)]
+    for x in (-.765, .765):
+        bolster = [[(x + radius * u, y, .552 + radius * v) for u, v in circle]
+                   for y, radius in ((-.350, .084), (-.300, .128),
+                                     (.145, .128), (.212, .077))]
+        loft(bolster, "#f0e8d8")
 
 
 def counter(m):
@@ -174,55 +167,50 @@ def counter(m):
 
 
 def terminal(m):
-    def corners(a, b, clip):
-        return [(-a+clip, -b), (a-clip, -b), (a, -b+clip), (a, b-clip),
-                (a-clip, b), (-a+clip, b), (-a, b-clip), (-a, -b+clip)]
+    def bridge(outer, inner, slot, color):
+        for i in range(4):
+            j = (i + 1) % 4
+            m.poly([outer[j], outer[i], inner[i], inner[j]], slot, color)
 
-    def deck(x, y, z, a, b, clip, pitch=0):
-        return [(x+u, y+v, z+pitch*v) for u, v in corners(a, b, clip)]
+    def panel(x0, x1, z0, z1, depth=0):
+        return [(x, -.048 + .29 * (z - .216) + depth, z)
+                for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
 
-    def loft(rings, coats, cap=None):
-        m.poly(rings[0][::-1], 'paint', coats[0])
-        for lower, upper, color in zip(rings, rings[1:], coats):
-            for i in range(len(lower)):
-                j = (i+1) % len(lower)
-                m.poly([lower[i], lower[j], upper[j], upper[i]], 'paint', color)
-        m.poly(rings[-1], *(cap or ('paint', coats[-1])))
+    def deck(x0, x1, y0, y1, lift=0):
+        return [(x, y, .059 + .24 * (y + .211) + lift)
+                for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
 
-    # Pedestal and tilted display housing
-    loft([deck(-.18,.159,0,.191,.141,.037), deck(-.18,.159,.034,.176,.128,.033)], ['#292c2c'])
-    loft([deck(-.18,.174,.026,.089,.069,.016), deck(-.18,.164,.080,.065,.050,.014),
-          deck(-.18,.150,.211,.084,.046,.015)], ['#303334', '#272a2b'])
-    def screen(u, v, depth):
-        return (-.18+u, depth+.28*v, .285+v)
-    housing = [(.220,.259,.107,.024), (.192,.300,.135,.022), (.087,.300,.135,.022),
-               (.064,.283,.121,.017), (.071,.258,.101,.013)]
-    loft([[screen(u,v,y) for u,v in corners(a,b,c)] for y,a,b,c in housing],
-         ['#303334', '#242727', '#383c3c', '#191e1e'], ('glow', '#263b3a'))
-    for left, right, bottom, top, color in [(-.219,.218,.058,.073,'#456363'),
-            (-.215,.004,.015,.022,'#56736d'), (.094,.213,-.055,-.034,'#47675b')]:
-        m.poly([screen(u,v,.070) for u,v in [(left,bottom), (right,bottom),
-               (right,top), (left,top)]], 'glow', color)
+    m.box(-.168, .168, -.224, .158, 0, .034, 'paint', '#333d3e')
+    m.box(-.061, .061, .044, .102, .031, .252, 'metal', '#505c5c')
 
-    # Sloped keyboard with separate caps
-    loft([deck(-.18,-.196,0,.217,.096,.021), deck(-.18,-.196,.013,.227,.104,.022),
-          deck(-.18,-.196,.036,.215,.095,.022,.075)], ['#222526', '#343737'])
-    rows = [[(-.336+i*.052,.021) for i in range(7)]] * 2
-    rows.append([(-.336,.021), (-.205,.099), (-.075,.021), (-.024,.019)])
-    for y, keys in zip((-.255,-.207,-.159), rows):
-        z = .036+.075*(y+.196)
-        for x, w in keys:
-            m.box(x-w,x+w,y-.017,y+.017,z-.004,z+.009,'paint','#4a504e' if x > -.05 else '#383c3b')
+    front = panel(-.197, .197, .216, .44)
+    back = panel(-.159, .159, .238, .414, .119)
+    screen = panel(-.158, .158, .254, .413, .012)
+    bridge(front, back, 'paint', '#a2a89d')
+    m.poly(back[::-1], 'paint', '#777f77')
+    bridge(screen, front, 'paint', '#283435')
+    m.poly(screen, 'glow', '#76c7a6')
+    led = panel(.139, .159, .229, .237, .003)
+    m.poly(led, 'glow', '#efb156')
 
-    # Printer with recessed exit and a six-segment paper curl
-    case = [(0,.113,.115,.014),(.018,.1225,.128,.018),(.124,.1225,.128,.018),(.145,.109,.113,.015)]
-    printer = [deck(.3575,.136,z,a,b,c) for z,a,b,c in case]
-    printer += [deck(.3575,.166,z,.091,.010,.005) for z in (.145,.131)]
-    loft(printer, ['#212424','#303435','#383c3c','#303435','#171a1a'])
-    m.flat(.385,.420,.064,.074,.146,'glow','#496456')
-    curl = [[(x,.100+r*math.cos(t),.138+r*math.sin(t)) for x,r in
-             ((.279,.065),(.436,.065),(.436,.067),(.279,.067))] for t in (i*.42 for i in range(7))]
-    loft(curl, ['#d6d0bf']*6)
+    top = deck(-.153, .153, -.211, -.016)
+    bottom = [(x, y, .031) for x, y, _ in top]
+    bridge(top, bottom, 'paint', '#777f77')
+    m.poly(top, 'paint', '#a2a89d')
+    m.poly(bottom[::-1], 'paint', '#777f77')
+
+    for x0, x1, y0, y1, color in (
+        (-.128, -.009, -.121, -.042, '#354445'),
+        (.004, .128, -.121, -.042, '#475958'),
+        (-.093, .088, -.183, -.142, '#354445'),
+    ):
+        a, b, c, d = deck(x0, x1, y0, y1)
+        raised_a = (a[0], a[1], a[2] + .009)
+        raised_b = (b[0], b[1], b[2] + .009)
+        m.poly([raised_a, raised_b, c, d], 'paint', color)
+        m.poly([a, b, raised_b, raised_a], 'paint', '#2b3637')
+        m.poly([a, raised_a, d], 'paint', color)
+        m.poly([b, c, raised_b], 'paint', color)
 
 
 def gate(m):

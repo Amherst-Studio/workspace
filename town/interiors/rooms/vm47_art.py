@@ -37,72 +37,21 @@ def ceiling(m):
 
 
 def lamps(m):
-    trim = (
-        ((0.090, 7.132), (0.104, 7.105), "#a5aaae"),
-        ((0.104, 7.105), (0.139, 7.109), "#c7cdd1"),
-        ((0.139, 7.109), (0.143, 7.150), "#b4babf"),
-    )
-    lens_radius, lens_z, lens_sides = 0.095, 7.130, 22
-    angles = [math.tau * i / lens_sides for i in range(lens_sides)]
-    lens_outline = [(lens_radius * math.cos(a), lens_radius * math.sin(a))
-                    for a in angles]
+    lens = (0.260, 7.108)
+    lip = (0.299, 7.09)
+    shoulder = (0.310, 7.15)
 
     for x in (-6, 0, 6):
+        # Give the center aisle a rounder trim at the same diameter.
+        sides = 10 if x == 0 else 8
         for y in (3.3, 8.1, 12.9, 17.7):
-            for inner, outer, color in trim:
-                m.lathe((inner, outer), n=16, at=(x, y), slot="metal", color=color)
-
-            # The opal edge seats just inside the splayed metal bevel.
-            lens = [(x + dx, y + dy, lens_z) for dx, dy in lens_outline]
-            if x == 0:
-                # A center fan uses the last two triangles per middle fixture.
-                center = (x, y, lens_z)
-                for i in range(lens_sides):
-                    m.poly((center, lens[i], lens[i - 1]), "glow", "#fff4e3")
-            else:
-                m.poly(lens[::-1], "glow", "#fff4e3")
+            at = (x, y)
+            m.lathe([(0, lens[1]), lens], sides, at, 'glow', '#fff0d3', False)
+            m.lathe([lens, lip], sides, at, 'metal', '#a77950', False)
+            m.lathe([lip, shoulder], sides, at, 'metal', '#785137')
 
 
-def gallery(m):
-    ivory, stone = '#e7dec9', '#c9bda5'
-    frame, rubber, brass = '#292827', '#202322', '#a68348'
-    for side in (-1, 1):
-        def box(x0, x1, y0, y1, z0, z1, slot, color, skip='', bevel=0):
-            lo, hi = (x0, x1) if side > 0 else (-x1, -x0)
-            m.box(lo, hi, y0, y1, z0, z1, slot, color, skip, bevel)
 
-        # Slab, stepped fascia, and the guard's continuous metal shoes.
-        for x0, x1, end, z0, z1, slot, color in (
-            (8.71, 10.98, 1.000, 3.55, 3.947, 'concrete', stone),
-            (8.59, 8.75, 1.016, 3.563, 3.602, 'paint', stone),
-            (8.54, 8.76, 1.011, 3.591, 3.640, 'paint', ivory),
-            (8.50, 8.77, 1.005, 3.628, 3.889, 'paint', ivory),
-            (8.523, 8.80, 1.013, 3.878, 3.951, 'paint', '#f0e7d4'),
-            (8.563, 8.753, 1.008, 3.943, 4.066, 'metal', frame),
-            (8.579, 8.734, 1.012, 4.834, 4.911, 'metal', frame),
-            (8.570, 8.586, 1.026, 4.856, 4.866, 'metal', brass),
-        ):
-            box(x0, x1, end, 20 - end, z0, z1, slot, color)
-        box(8.548, 8.765, 1.019, 18.981, 4.887, 4.95, 'gloss', frame,
-            bevel=0.014)
-
-        # Ten mullions with socket collars, framing nine smoked panels.
-        posts = [1.05 + i * 17.90 / 9 for i in range(10)]
-        for y in posts:
-            box(8.593, 8.714, y - .037, y + .037, 4.042, 4.854,
-                'metal', frame, skip='d')
-            box(8.580, 8.730, y - .046, y + .046, 4.055, 4.112,
-                'metal', '#514336')
-
-        for left, right in zip(posts, posts[1:]):
-            a, b = left + .030, right - .030
-            box(8.641, 8.663, a, b, 4.059, 4.842, 'gloss', '#283435')
-            for z in (4.060, 4.826):
-                box(8.627, 8.677, a + .005, b - .005, z, z + .021,
-                    'paint', rubber)
-            for y in (left + .068, right - .068):
-                box(8.580, 8.648, y - .042, y + .042, 4.192, 4.241,
-                    'metal', brass)
 
 
 def piers(m):
@@ -153,55 +102,42 @@ def piers(m):
 
 
 def brick(m):
-    rear, base, top = 19.99, .16, 6.96
-    mortar = "#a88971"
-    clay = ("#a85c43", "#a0573e", "#b2694c", "#96513d", "#ad6147",
-            "#b46c50", "#a45a43", "#9e5845", "#aa614a")
-    bays = ((4.10, 5.62, 19.568), (5.62, 5.79, 19.802),
-            (5.79, 6.61, 19.724), (6.61, 6.78, 19.802), (6.78, 8.30, 19.568))
+    walnut = '#65432f'
+    brass = '#a18451'
     for side in (-1, 1):
-        def face(points, slot, color):
-            points = [(side * x, y, z) for x, y, z in points]
-            m.poly(points if side > 0 else points[::-1], slot, color)
+        x0, x1 = sorted((side * 4.2, side * 8.3))
+        m.box(x0, x1, 19.85, 19.98, .016, 7.08, 'grain', '#36261f')
+        m.box(x0 + .008, x1 - .008, 19.57, 19.87, 0, .105,
+              'metal', '#77603f', skip='d')
+        m.box(x0 + .008, x1 - .008, 19.583, 19.87, 7.00, 7.065,
+              'metal', brass)
 
-        profile = [(4.10, rear)]
-        for a, b, y in bays:
-            profile.extend(((a, y), (b, y)))
-            rim = [(a, y), (b, y), (b, rear), (a, rear)]
-            face([(x, v, top) for x, v in rim], "concrete", mortar)
-            face([(x, v, base) for x, v in rim[::-1]], "concrete", mortar)
-        profile.append((8.30, rear))
-        for (a, y), (b, v) in zip(profile, profile[1:]):
-            face([(a, y, base), (b, v, base), (b, v, top), (a, y, top)],
-                 "concrete", mortar)
+        a, b = sorted((side * 8.242, side * 8.286))
+        m.box(a, b, 19.596, 19.865, .103, 7.002, 'metal', brass)
+        jamb = [(4.214, 19.596), (4.246, 19.596), (4.258, 19.608),
+                (4.258, 19.865), (4.214, 19.865)]
+        jamb = [(side * x, y) for x, y in jamb]
+        m.prism(jamb if side > 0 else jamb[::-1], .103, 7.002,
+                'metal', brass, skip='d')
 
-        for bay in (0, 2, 4):
-            a, b, bed = bays[bay]
-            front = 19.716 if bay == 2 else 19.56
-            low, high, units = (.385, 6.692, 2) if bay == 2 else (.176, 6.953, 3)
-            for row in range(23):
-                z = low + (high - low) * row / 23 + .008
-                crown = low + (high - low) * (row + 1) / 23 - .008
-                offset = .5 if row % 2 or (side < 0 and bay == 2 and row == 22) else 0
-                joints = [a] + [a + (b - a) * (j - offset) / units
-                                  for j in range(1, units + bool(offset))] + [b]
-                face([(a + .008, bed, z), (b - .008, bed, z), (b - .008, front, z),
-                      (a + .008, front, z)], "brick", "#8c4c37")
-                for j, (x0, x1) in enumerate(zip(joints, joints[1:])):
-                    x0, x1 = x0 + .008, x1 - .008
-                    color = clay[(j * j + row * 5 + (row // 3) * j + bay + side) % len(clay)]
-                    face([(x0, front, z), (x1, front, z), (x1, front, crown),
-                          (x0, front, crown)], "brick", color)
+        # Each milled recess runs unbroken from the kickplate to the header.
+        start = 4.247
+        pitch = (8.12 - start) / 5
+        section = [(start, 19.865), (start, 19.655)]
+        for i in range(5):
+            for fraction, depth in ((.16, 19.699), (.35, 19.744),
+                                    (.65, 19.744), (.84, 19.699),
+                                    (1, 19.655)):
+                section.append((start + (i + fraction) * pitch, depth))
+        section.extend(((8.253, 19.655), (8.253, 19.865)))
 
-        for a, b, y, back, z, h, color in (
-            (4.11, 8.29, 19.577, 19.978, 0, .177, "#8d7563"),
-            (5.70, 6.70, 19.650, 19.932, .163, .391, "#b49b80"),
-            (5.68, 6.72, 19.626, 19.931, 6.679, 6.754, "#c7af91"),
-            (5.73, 6.67, 19.677, 19.947, 6.741, 6.931, "#bfab90"),
-            (5.65, 6.75, 19.604, 19.966, 6.918, 7.13, "#d8c5a6"),
-        ):
-            x0, x1 = (a, b) if side > 0 else (-b, -a)
-            m.box(x0, x1, y, back, z, h, "concrete", color)
+        for i, ((a, y), (b, t)) in enumerate(zip(section, section[1:])):
+            face = [(side * a, y, .102), (side * b, t, .102),
+                    (side * b, t, 7.003), (side * a, y, 7.003)]
+            if side < 0:
+                face.reverse()
+            uv = [(z / 1.2, x / 1.2) for x, _, z in face]
+            m.poly(face, 'grain', walnut, smooth=1 <= i <= 25, uv=uv)
 
 
 def soffit(m):
@@ -516,48 +452,46 @@ def queue(m):
 
 
 def booths(m):
-    """Inset walnut cabinets flanking the vault recess."""
-    def rectangle(x0, x1, z0, z1, inset, y):
-        return [(x0 + inset, y, z0 + inset), (x1 - inset, y, z0 + inset),
-                (x1 - inset, y, z1 - inset), (x0 + inset, y, z1 - inset)]
+    # The cabinets sit on the far wall, with their doors facing the entrance.
+    case = ((19.98, 3.0), (19.655, 3.0), (19.655, 0.14),
+            (19.77, 0.14), (19.77, 0.0), (19.98, 0.0))
+    left_end = [(-3.8, y, z) for y, z in case]
+    right_end = [(3.8, y, z) for y, z in case]
+    m.poly(left_end[::-1], 'paint', '#34443d')
+    m.poly(right_end, 'paint', '#34443d')
+    for i in range(6):
+        j = (i + 1) % 6
+        finish = '#28352f' if i in (2, 3, 4) else '#34443d'
+        m.poly((left_end[i], left_end[j], right_end[j], right_end[i]),
+               'paint', finish)
 
-    def bridge(a, b, slot, color, smooth=False):
-        for i in range(len(a)):
-            j = (i + 1) % len(a)
-            m.poly([a[i], a[j], b[j], b[i]], slot, color, smooth)
+    for door in range(8):
+        left = -3.756 + 0.94 * door
+        right = left + 0.932
+        m.box(left, right, 19.616, 19.663, 0.175, 2.956,
+              'gloss', '#41554b', skip='b')
 
-    for left, right in ((-3.8, -1.0), (1.0, 3.8)):
-        # Carcass, recessed toe, plinth, belt rail, frieze and crown.
-        for inset, y0, y1, z0, z1, color in (
-            (.012, 19.755, 19.97, .065, 2.942, '#412a20'),
-            (.024, 19.634, 19.854, 0, .138, '#302019'),
-            (.003, 19.555, 19.862, .128, .205, '#563726'),
-            (.017, 19.563, 19.802, .965, 1.075, '#65432e'),
-            (.008, 19.574, 19.821, 2.813, 2.931, '#593b2a'),
-            (.004, 19.550, 19.91, 2.914, 3, '#65432e'),
-        ):
-            m.box(left + inset, right - inset, y0, y1, z0, z1, 'grain', color)
+        rim = ((left + 0.087, 19.622, 0.282),
+               (right - 0.087, 19.622, 0.282),
+               (right - 0.087, 19.622, 2.846),
+               (left + 0.087, 19.622, 2.846))
+        field = ((left + 0.105, 19.597, 0.300),
+                 (right - 0.105, 19.597, 0.300),
+                 (right - 0.105, 19.597, 2.828),
+                 (left + 0.105, 19.597, 2.828))
+        m.poly(field, 'gloss', '#4b6156')
+        for i in range(4):
+            j = (i + 1) % 4
+            m.poly((rim[i], rim[j], field[j], field[i]), 'gloss', '#486056')
 
-        pitch = (right - left - .060) / 7
-        for bay in range(8):
-            stile = left + .030 + bay * pitch
-            m.box(left if bay == 0 else stile - .030, right if bay == 7 else stile + .030,
-                  19.578, 19.824, .198, 2.927, 'grain', '#553624')
-            if bay == 7:
-                break
-            x0, x1 = stile + .031, stile + pitch - .031
-            for z0, z1, color in ((.202, .972, '#5b3a29'), (1.069, 2.823, '#674430')):
-                m.box(x0, x1, 19.625, 19.812, z0, z1, 'grain', color)
-                lip = rectangle(x0, x1, z0, z1, 0, 19.587)
-                rebate = rectangle(x0, x1, z0, z1, .023, 19.619)
-                field = rectangle(x0, x1, z0, z1, .029, 19.625)
-                bridge(lip, rebate, 'grain', '#754e36')
-                bridge(rebate, field, 'metal', '#a1844e')
-
-            # Bow pull with both ends buried in the upper panel.
-            x = x1 - .076 if left < 0 else x0 + .076
-            section = ((-.012, .013), (-.009, .003), (0, 0), (.009, .003), (.012, .013))
-            rings = [[(x + dx, y + dy, z) for dx, dy in section]
-                     for y, z in ((19.632, 1.21), (19.54, 1.322), (19.632, 1.434))]
-            for a, b in zip(rings, rings[1:]):
-                bridge(a, b, 'metal', '#b29154', smooth=True)
+        # Folded brass tabs are paired at the meeting stiles.
+        pull_x = right - 0.046 if door % 2 == 0 else left + 0.046
+        tab = ((19.625, 1.126), (19.56, 1.096),
+               (19.564, 1.088), (19.625, 1.116))
+        low_x = [(pull_x - 0.025, y, z) for y, z in tab]
+        high_x = [(pull_x + 0.025, y, z) for y, z in tab]
+        m.poly(low_x[::-1], 'metal', '#8d7149')
+        m.poly(high_x, 'metal', '#8d7149')
+        for i in range(3):
+            j = i + 1
+            m.poly((low_x[i], low_x[j], high_x[j], high_x[i]), 'metal', '#a88b5b')
