@@ -1,63 +1,39 @@
-"""Number 47. Fictional lobby study in the existing Rooms19 authoring frame.
-
-Run --study only in an isolated copy. Never put the study's origin into
-the town registry. Supply a reviewed shell placement to build() for packing.
-"""
+"""Valley Mutual R03. Use a scratch checkout for --study, or --game with locked assets."""
 from pathlib import Path
 import sys
 
 INTERIORS = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(INTERIORS), str(INTERIORS / 'tex'), str(INTERIORS / 'rooms')]
-from lib import Mesh, Room, Sheet
-import vm47_art as art
-import vm47_wings as upper
+from lib import Mesh, Room
+import vm47_art as detail
+import vm47_wings as stairs
 import vm47_props as props
+from vm47_shell import OUTLINE, placement
 
-
-def shell(r):
-    """Finish a 22 × 20 m Room with a 7.2 m ceiling."""
-    front = r.wall(0, 0)
-    left = r.wall(-11, 7)
-    frame = '#e8dfcd'
-    entry_width, entry_height, depth = 2.4, 2.7, .18
-    r.info['door'].update(width=entry_width, height=entry_height, at=(0, 0, 1), wall=depth)
-    r.door(front, front.u(0, 0), entry_width, entry_height, kind='glass', leaves=2,
-           depth=depth, frame=frame, case=.06, floor='#a47d55')
-
-    r.window(left, left.u(-11, 7), 10, .4, 3.1, depth=depth,
-             bars=(5, 0), frame=frame, sill=False, case=0)
-    r.shell(wall=('plaster', '#e9ddc5'), floor=('boards', '#a47d55'),
-            ceiling=('plaster', '#f0e9d9'), skirt=(frame, .12), cell=1)
+DECK = 3.947
 
 
 def lighting(r):
-    # Downlights plus indirect fills in the deeper rooms.
-    for name, x, y, aim, kelvin, lumens, cone, reach in (
-        ('lounge downlight', -6, 3.3, (-2.6, 4, .8), 3250, 2500, 76, 9),
-        ('media downlight', 6, 3.3, (2.6, 4, .6), 3400, 2500, 76, 9),
-        ('left counter downlight', -6, 8.1, (-7, 10, 1.0), 3700, 3600, 78, 12),
-        ('right counter downlight', 6, 8.1, (7, 10, 1.0), 3700, 3600, 78, 12),
-        ('dial wash', 0, 8.1, (0, 14, 2), 3500, 2800, 55, 12),
-    ):
-        r.light(x, y, 7.05, K=kelvin, lm=lumens, size=0.55,
-                range=reach, shadow=False, cone=cone, aim=aim, of=name)
+    r.light(0.0, 3.45, 3.35, K=3000, lm=2200, size=0.34, range=6.5,
+            shadow=False, cone=108, aim=(0.0, 3.85, 0.0), of="foyer opal pendant")
 
-    for x in (-7.2, 7.2):
-        r.light(x, 17, 6.65, K=3450, lm=1850, size=.72, range=8, shadow=False,
-                cone=112, aim=(x, 17, 4), of='rear room')
-    r.light(-10.7, 11.7, 2.85, K=5100, lm=3400, size=1.2,
-            range=15, shadow=False, cone=94, aim=(-3.5, 13.5, 1.2),
-            of='left window fill')
+    r.light(-7.05, 11.20, 6.90, K=3500, lm=4100, size=0.46, range=9.2,
+            shadow=False, cone=106, aim=(-5.90, 10.70, 1.20), of="left stair and till light")
+    r.light(7.05, 11.20, 6.90, K=3500, lm=4100, size=0.46, range=9.2,
+            shadow=False, cone=106, aim=(5.90, 10.70, 1.20), of="right stair and till light")
 
+    r.light(0.0, 12.85, 4.45, K=3000, lm=2350, size=0.30, range=6.0,
+            shadow=False, cone=90, aim=(0.0, 13.20, 1.25), of="clock pendant")
 
-def views(r):
-    r.view("bridge", (0, 2.05, 5.55), (0, 13.8, 2.45), 98)
-    r.view("landing", (9.7, 9.1, 5.54), (-3, 4.7, 2.25), 95)
-    r.view("archive", (7.1, 14.72, 1.6), (10.3, 17.05, 1.3), 88)
-    r.view("entry", (0, 1.8, 1.60), (0, 14, 2), 90)
-    r.view("reverse", (2.8, 13.1, 1.62), (0, 1.8, 1.60), 84)
-    r.view("seated", (0, 5.3, 1.25), (3.1, 3.8, 1.4), 80)
-    r.view("counters", (2.5, 3.4, 1.74), (1.25, 10, 1.15), 104)
+    r.light(-11.65, 14.95, 3.48, K=4100, lm=2900, size=0.55, range=6.0,
+            shadow=False, cone=110, aim=(-11.65, 14.95, 0.0), of="kitchen ceiling panel")
+    r.light(11.65, 14.95, 3.48, K=3600, lm=2350, size=0.42, range=6.0,
+            shadow=False, cone=110, aim=(11.65, 14.95, 0.0), of="archive ceiling panel")
+    r.light(-11.65, 14.95, 6.98, K=3200, lm=2300, size=0.48, range=5.8,
+            shadow=False, cone=112, aim=(-11.65, 14.95, 3.947), of="meeting ceiling panel")
+    r.light(11.65, 14.95, 6.98, K=3900, lm=2000, size=0.40, range=5.8,
+            shadow=False, cone=112, aim=(11.65, 14.95, 3.947), of="radio ceiling panel")
+
 
 
 def valley_mutual_signs(room_id="vm47"):
@@ -104,136 +80,127 @@ def place(r, maker, x, y, z=0, yaw=0):
     r.m.add(part, (x, y, z), yaw)
 
 
-def gallery(r):
-    for part in (upper.deck, upper.rails, upper.returns, upper.stairs, upper.handrail,
-                 upper.runner, upper.study, upper.rooms, upper.coffee, upper.archive,
-                 upper.boardroom, upper.studio, upper.carpets,
-                 upper.planting, upper.balcony, upper.frames, upper.backs, upper.indicators):
-        part(r.m)
-    place(r, upper.letter, 2.55, 4.31, .463, -19)
-    top = 3.947
-    r.block(-8.55, 8.55, 1, 3.35, 3.54, top, 'bridge')
-    r.block(-3, 3, 1.04, 1.48, top, 4.7, 'planter')
+def structure(r):
+    front = r.wall(0, .85)
+    r.info['door'].update(width=2.56, height=2.7, at=(0, .85, 1), wall=.18)
+    r.door(front, front.u(0, .85), 2.56, 2.7, kind='glass', leaves=2, floor='#a47d55')
     for side in (-1, 1):
-        def solid(a, b, y0, y1, low, high, name):
-            r.block(*sorted((side*a, side*b)), y0, y1, low, high, name)
+        for x, y in ((6.3, 5.2), (11.5, 10.5)):
+            w = r.wall(side*x, y)
+            r.window(w, w.u(side*x, y), 2.32, .6, 3.1, bars=(2, 0), sill=False)
+    r.shell(wall=('plaster', '#e9ddc5'), floor=('boards', '#a47d55'),
+            ceiling=('plaster', '#ede6d6'), skirt=('#ccbb9b', .14), cell=1)
+    detail.deck(r.m)
+    detail.rail(r.m)
+    detail.wellrail(r.m)
+    detail.ceiling(r.m)
+    detail.pendant(r.m)
+    detail.wings(r.m)
+    detail.projection(r.m)
+    detail.console(r.m)
+    detail.booth(r.m)
+    detail.islands(r.m)
+    detail.desks(r.m)
+    detail.stools(r.m)
+    detail.coffee(r.m)
+    detail.archive(r.m)
+    detail.lockers(r.m)
+    detail.copies(r.m)
+    detail.meet(r.m)
+    detail.studio(r.m)
+    detail.lounge(r.m)
+    detail.galleryart(r.m)
+    detail.rug(r.m)
+    detail.frames(r.m)
+    detail.pendants(r.m)
+    detail.carpet(r.m)
+    detail.tablets(r.m)
+    detail.border(r.m)
+    stairs.stairs(r.m)
+    stairs.runner(r.m)
+    stairs.handrail(r.m)
 
-        solid(8.55, 10.99, 1, 19.44, 3.63, top, 'gallery')
-        solid(4.45, 8.55, 8.1, 10.55, 3.63, top, 'landing')
-        solid(4.2, 8.55, 14.25, 19.44, 3.63, top, 'study')
-        # The ground walk polygon treats the staircase as solid. The room
-        # movement adapter takes over only through its open bottom and top.
-        for j in range(22):
-            solid(4.45, 6.55, 1.5+j*.3, 1.8+j*.3, 0, (j+1)*top/22, 'step')
-        solid(4.45, 4.73, 1.35, 1.5, 0, 1.25, 'newel')
-        solid(4.2, 4.32, 14.4, 19.45, top, 7.14, 'study wall')
-        solid(4.2, 10.98, 19.44, 19.54, top, 7.10, 'study wall')
-        for z, h, a, b in ((0, 3.63, 6.05, 8.15), (top, 7.1, 9, 10.65)):
-            solid(4.2, a, 14.25, 14.4, z, h, 'wing')
-            solid(b, 10.98, 14.25, 14.4, z, h, 'wing')
-            solid(a, b, 14.25, 14.4, z+2.45, h, 'lintel')
-        place(r, upper.foliage, side*9.9, 1.24)
-        solid(9.64, 10.16, .98, 1.5, 0, 1.1, 'pot')
-        for x in (6.68, 8.33):
-            place(r, upper.clutter, side*x+.53, 10, 1.032)
 
-    r.block(-10.88, -9.96, 15.4, 18.8, 0, 2.5, 'kitchen')
-    r.block(9.94, 10.88, 15.4, 18.8, 0, 2.55, 'files')
-    r.block(-7.9, -5.1, 15.5, 18.25, top, 5.15, 'meeting table')
-    r.block(4.5, 5.8, 15, 18.7, top, 5.55, 'broadcast desk')
-
-
-def lounge(r):
-    # Two groups facing the tables. The aisle between them stays empty.
+def bounds(r):
+    r.block(-3.7, 3.7, .85, 5.2, 3.63, DECK, 'booth floor')
+    r.block(-9, 9, 5.2, 7.25, 3.63, DECK, 'bridge')
+    r.block(-14, 14, 14.55, 19.25, 3.63, DECK, 'gallery')
+    r.block(-2.55, 2.55, 1.35, 2.7, DECK, 5.6, 'projector')
+    r.block(-13.1, -10.85, 12.65, 17.55, DECK, 5.2, 'meeting table')
+    r.block(12.6, 13.85, 11.1, 18.55, DECK, 5.8, 'studio')
     for side in (-1, 1):
-        x = side * 2.55
-        place(r, props.sofa, x, 5.92)
-        r.block(x-1.02, x+1.02, 5.46, 6.38, 0, .9, 'sofa')
-        for dx in (-.64, .64):
-            place(r, props.seat, x+dx, 2.68, yaw=180)
-            r.block(x+dx-.48, x+dx+.48, 2.23, 3.13, 0, .9, 'armchair')
-        place(r, props.table, x, 4.31)
-        r.block(x-.43, x+.43, 3.88, 4.74, 0, .46, 'round_table')
-    place(r, props.ticket, -2.55, 4.31, .462, 13)
-    r.story('A curled ticket. Number 46. Someone was here first.', -2.55, 4.31, .48)
-    r.act('read', -1.65, 4.31, 90, 'Number 46')
-    r.block(10.72, 11, 2, 7, 0, 3.3, 'media')
-    # The screen faces into the room. Give it its own sign atlas region.
-    screen = Mesh()
-    screen.quad(-1.12, 1.12, 1.10, 2.31, 0, 'sign', '#ffffff', Sheet('sign')['lobby'])
-    r.m.add(screen, (10.724, 4.5, 0), -90)
+        def box(a, b, *rest):
+            r.block(*sorted((a*side, b*side)), *rest)
+        for a, b, y, end in ((4, 6.35, 7.25, 13.85), (9, 14, 10.5, 13.85),
+                             (4, 14, 13.85, 14.55)):
+            box(a, b, y, end, 3.63, DECK, 'gallery')
+        for i in range(22):
+            box(6.35, 9, 7.25+i*.30, 7.55+i*.30, 0, DECK*(i+1)/22, 'step')
+        for z, cap in ((0, 3.63), (DECK, 7.2)):
+            box(9.25, 9.45, 10.5, 14.3, z, cap, 'wing')
+            box(9.25, 9.45, 16.6, 19.25, z, cap, 'wing')
+            box(9.25, 9.45, 14.3, 16.6, z+2.5, cap, 'lintel')
+        box(1.2, 3.7, 5, 5.2, DECK, 7.2, 'booth')
+        box(2.2, 5.3, 17.2, 18.65, DECK, 5.1, 'lounge')
+        box(1.95, 3.35, 2.05, 4.75, 0, 1.2, 'bench')
+        box(2.72, 4.8, 6.75, 8.6, 0, .9, 'sofas')
+        box(2.6, 6.1, 10.55, 11.35, 0, 1.5, 'desk')
+        for x in (3.47, 5.22):
+            box(x-.26, x+.26, 11.67, 12.19, 0, 1.02, 'chair')
+            place(r, props.terminal, side*x, 10.97, 1.05)
+        box(12.75, 13.85, 11, 18.8, 0, 2.9, 'cabinet')
+        box(4.2, 8.6, 17.65, 19.04, 0, 2.4, 'staff')
 
 
-def wings(r):
-    for side in (-1, 1):
-        for y in (7.6, 13.25):
-            x = 8.85 * side
-            r.block(x-.24, x+.24, y-.24, y+.24, 0, 3.55, 'pier')
-        for x in (6.68 * side, 8.33 * side):
-            place(r, props.counter, x, 10)
-            place(r, props.terminal, x, 10, 1.03)
-            r.block(x-.825, x+.825, 9.57, 10.43, 0, 1.45, 'counter')
-        # Closed exhibit pose. A mission version must replace both the
-        # panel and this block with its synchronized moving counterpart.
-        x = 4.95 * side
-        place(r, props.gate, x, 10)
-        r.block(x-.88, x+.88, 9.93, 10.07, 0, 2.1, 'gate')
-        r.block(*sorted((4.1*side, 8.3*side)), 19.56, 20, 0, 7.13, 'wall')
-
-
-def clock(r):
-    # A theatrical partition. Keep the circular leaf independent of the
-    # fixed trim so it can also be inspected with the leaf absent.
-    for x0, x1 in ((-4, -1.52), (1.52, 4)):
-        r.m.box(x0, x1, 14.12, 14.35, 0, 4.4, 'grain', '#563b32')
-        r.block(x0, x1, 14.12, 14.35, 0, 4.4, 'wall')
-    r.m.box(-1.52, 1.52, 14.12, 14.35, 3.20, 4.4, 'grain', '#563b32')
-    for x in (-4, 4):
-        # Open side passages connect both wings to the clock chamber.
-        for y0, y1, z0 in ((14.12, 15.4, 0), (17.6, 19.98, 0), (15.4, 17.6, 2.6)):
-            r.m.box(x-.08, x+.08, y0, y1, z0, 4.4, 'brick', '#9c6250')
-            r.block(x-.08, x+.08, y0, y1, z0, 4.4, 'wall')
-    r.m.box(-1.52, 1.52, 13.79, 14.35, 0, .30, 'metal', '#79532e')
-    place(r, props.dial, 0, 13.93, 2.08)
-    place(r, props.hands, 0, 13.818, 2.08)
-    for x in (-1.84, 1.84):
-        place(r, props.cap, x, 13.75, 2.08)
-    r.block(-1.52, 1.52, 13.79, 14.35, 0, 3.20, 'clock')
-    r.block(-3.8, 3.8, 19.54, 20, 0, 3.0, 'wall')
-    for x in (-1.55, 1.55):
-        r.m.box(x-.66, x+.66, 17.15, 17.95, 0, .9, 'grain', '#674639')
-        r.block(x-.66, x+.66, 17.15, 17.95, 0, 1.02, 'counter')
-        place(r, props.tray, x, 17.55, .90)
+def chamber(r):
+    # Only the sliding assembly is in this isolated depth band. The exporter
+    # leaves the passage clear. The runtime gates it until the leaf is clear.
+    for sign in (-1, 1):
+        a, b = sorted((sign*1.3, sign*3.6))
+        r.m.box(a, b, 14.55, 14.75, 0, 3.63, 'grain', '#593f34')
+        r.block(a, b, 14.55, 14.75, 0, 3.63, 'wall')
+        x = 3.6*sign
+        r.m.box(x-.10, x+.10, 14.75, 19.25, 0, 3.63, 'brick', '#9e644d')
+        r.block(x-.10, x+.10, 14.75, 19.25, 0, 3.63, 'wall')
+        x = sign*1.805
+        r.m.box(x-.975, x+.975, 17.25, 18.25, 0, .90, 'grain', '#77543d')
+        r.block(x-.975, x+.975, 17.25, 18.25, 0, 1.1, 'counter')
+        place(r, props.tray, x, 17.75, .90)
         for dx in (-.25, 0, .25):
-            place(r, props.bundle, x+dx, 17.55, .95)
+            place(r, props.bundle, x+dx, 17.75, .95)
+    r.m.box(-1.3, 1.3, 14.55, 14.75, 3.15, 3.63, 'grain', '#593f34')
+    r.block(-1.3, 1.3, 14.55, 14.75, 3.15, 3.63, 'lintel')
+    r.m.box(-1.34, 1.34, 14.26, 14.32, .01, 3.18, 'metal', '#684f37')
+    for make, y in ((props.dial, 14.145), (props.hands, 14.034)):
+        part = Mesh()
+        make(part)
+        r.m.add(part, (0, y, 1.81), scale=.975)
 
 
 def build(record, origin, heading, floor):
     valley_mutual_signs().save()
-    r = Room('vm47', 'Valley Mutual', record, origin, heading,
-             [(-11, 0), (11, 0), (11, 20), (-11, 20)], 7.2, floor=floor,
-             seed=47, sign='Valley Mutual', kind='civic', hours=[[0, 24]], sun=270,
-             sound='Clock and low voices', access=dict(way='fade', why='Interior study'),
-             inferred='Fictional stage, dimensions and all fittings',
-             spawn=dict(x=0, y=1.55, yaw=180), wear=.28)
-    shell(r)
-    for detail in (art.ceiling, art.lamps, art.piers, art.brick,
-                   art.soffit, art.floortrim, art.entrymat, art.media, art.vases,
-                   art.clockrim, art.queue, art.booths):
-        detail(r.m)
-    gallery(r)
-    lounge(r)
-    wings(r)
-    clock(r)
+    r = Room('vm47', 'Valley Mutual', record, origin, heading, OUTLINE, 7.25,
+             floor=floor, seed=47, sign='Valley Mutual', kind='civic', hours=[[0, 24]],
+             sun=270, sound='Clock and low voices', access=dict(way='fade', why='Retained game shell'),
+             inferred='Fictional two-level set', spawn=dict(x=0, y=1.85, yaw=180), wear=.20)
+    structure(r)
+    bounds(r)
+    chamber(r)
     lighting(r)
     r.shadows()
-    views(r)
+    r.view('entry', (0, 1.65, 1.62), (0, 14, 2.5), 89)
+    r.view('hall', (0, 5.63, 1.62), (0, 14, 2.52), 112)
+    r.view('gallery', (5.15, 14.97, 5.55), (-1.8, 8.15, 2.8), 96)
+    r.view('meeting', (-10, 15.45, 5.56), (-12.2, 15, 4.98), 98)
     return r
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] != ['--study']:
-        raise SystemExit('Use --study in a disposable Cloud checkout only.')
-    room = build('vm47-study', (0, 0), 0, 0)
-    room.info['access']['enabled'] = False  # never ship a placeholder location
+    if sys.argv[1:] == ['--study']:
+        room = build('vm47-study', (0, 0), 0, 0)
+        room.info['access']['enabled'] = False
+    elif len(sys.argv) == 3 and sys.argv[1] == '--game':
+        room = build(*placement(sys.argv[2]))
+    else:
+        raise SystemExit('Use --study in scratch, or --game <Amherst streaming data directory>')
     room.save()

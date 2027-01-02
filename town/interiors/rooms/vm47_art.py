@@ -1,497 +1,1122 @@
-"""Number 47 fixed architectural details in room space."""
+"""R03 stage in metres. X right, Y inward, Z up."""
 import math
-
 from lib import Mesh
 
 
-def ceiling(m):
-    """Recessed 600 mm acoustic grid below the separately assembled slab."""
-    main = (
-        (-.011, 7.155), (.011, 7.155), (.014, 7.158), (.014, 7.194),
-        (.009, 7.200), (-.009, 7.199), (-.014, 7.193), (-.014, 7.158),
-    )
-    cross = (
-        (-.009, 7.157), (.009, 7.157), (.012, 7.160), (.012, 7.190),
-        (0, 7.198), (-.012, 7.190), (-.012, 7.160),
-    )
-    finish = ("paint", "#e8e2d8")
-    # The narrower cross ribs sit 2 mm above the main rib faces.
-    for along_y, count, first, start, end, profile in (
-        (True, 36, -10.5, .012, 19.988, main),
-        (False, 33, .4, -10.988, 10.988, cross[::-1]),
-    ):
-        for index in range(count):
-            center = first + .60 * index
-            if along_y:
-                near = [(center + u, start, z) for u, z in profile]
-                far = [(center + u, end, z) for u, z in profile]
-            else:
-                near = [(start, center + u, z) for u, z in profile]
-                far = [(end, center + u, z) for u, z in profile]
+def deck(m):
+    bottom, top = 3.63, 3.947
+    panels = [(-3.7, 3.7, .85, 5.2), (-9, 9, 5.2, 7.25),
+              (-14, 14, 14.55, 19.25)]
+    for left, right, front, back in [(4, 6.35, 7.25, 13.85),
+                                     (9, 14, 10.5, 13.85),
+                                     (4, 14, 13.85, 14.55)]:
+        panels.extend([(-right, -left, front, back), (left, right, front, back)])
 
-            m.poly(near, *finish)
-            m.poly(far[::-1], *finish)
-            for i in range(len(profile)):
-                j = (i + 1) % len(profile)
-                m.poly([near[i], far[i], far[j], near[j]], *finish)
+    loops = [((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+             for x0, x1, y0, y1 in panels]
+    corners = {point for loop in loops for point in loop}
+    boundary = set()
+    for loop in loops:
+        (x0, y0), _, (x1, y1), _ = loop
+        center = ((x0 + x1) / 2, (y0 + y1) / 2)
+        for start, end in zip(loop, loop[1:] + loop[:1]):
+            fixed = 0 if start[0] == end[0] else 1
+            low, high = sorted((start, end))
+            # Split at neighboring panel corners so adjoining faces share edges.
+            cuts = sorted((p for p in corners if low < p < high
+                           and p[fixed] == start[fixed]), reverse=start > end)
+            edge = [start, *cuts, end]
+            for a, b in zip(edge, edge[1:]):
+                m.poly([(*center, top), (*a, top), (*b, top)], 'weave', '#385250')
+                underside = [center, b, a]
+                m.poly([(*p, bottom) for p in underside], 'grain', '#483125',
+                       uv=[(y / 1.2, x / 1.2) for x, y in underside])
+                if (b, a) in boundary:
+                    boundary.remove((b, a))
+                else:
+                    boundary.add((a, b))
 
-
-def lamps(m):
-    lens = (0.260, 7.108)
-    lip = (0.299, 7.09)
-    shoulder = (0.310, 7.15)
-
-    for x in (-6, 0, 6):
-        # Give the center aisle a rounder trim at the same diameter.
-        sides = 10 if x == 0 else 8
-        for y in (3.3, 8.1, 12.9, 17.7):
-            at = (x, y)
-            m.lathe([(0, lens[1]), lens], sides, at, 'glow', '#fff0d3', False)
-            m.lathe([lens, lip], sides, at, 'metal', '#a77950', False)
-            m.lathe([lip, shoulder], sides, at, 'metal', '#785137')
+    for a, b in sorted(boundary):
+        # Walnut fascia and a flush brass lip with a darker folded edge.
+        for lo, hi, slot, color in [(bottom, 3.901, 'grain', '#52392a'),
+                                    (3.901, 3.912, 'metal', '#785735'),
+                                    (3.912, top, 'metal', '#bc965a')]:
+            m.poly([(*a, lo), (*b, lo), (*b, hi), (*a, hi)], slot, color)
 
 
+def rail(m):
+    floor = 3.947
+    frame, glass, gold = "#204b4c", "#426e70", "#bc9652"
+    edges = ((-4, 7.25, 1, 0, 8.0), (4, 7.25, 0, 1, 7.3),
+             (4, 14.55, -1, 0, 8.0), (-4, 14.55, 0, -1, 7.3))
+    cap = ((.025, .938), (.125, .938), (.125, .955), (.143, .970),
+           (.143, .996), (.119, 1.02), (.031, 1.02), (.007, .996),
+           (.007, .970), (.025, .955))
+    pier = ((-.15, .024), (-.126, 0), (-.024, 0), (0, .024),
+            (0, .126), (-.024, .15), (-.126, .15), (-.15, .126))
+
+    for x, y, dx, dy, length in edges:
+        # u follows the edge and v points onto the gallery floor.
+        point = lambda u, v, z: (x + dx*u + dy*v, y + dy*u - dx*v, floor + z)
+        outline = [point(u, v, 0)[:2] for u, v in reversed(pier)]
+        m.prism(outline, floor, floor + .951, "metal", frame)
+
+        # End cuts meet on the corner bisectors.
+        for (v0, z0), (v1, z1) in zip(cap, cap[1:] + cap[:1]):
+            m.poly([point(-v0, v0, z0), point(length + v0, v0, z0),
+                    point(length + v1, v1, z1), point(-v1, v1, z1)],
+                   "metal", gold)
+
+        bay = length / 3
+        parts = [(.004, length - .004, .017, .133, 0, .154, "metal", frame)]
+        for joint in (bay, 2*bay):
+            parts.append((joint - .045, joint + .045, .038, .112,
+                          .138, .948, "metal", frame))
+        for i in range(3):
+            left = i*bay + (.035 if i else -.012)
+            right = (i + 1)*bay + (.012 if i == 2 else -.035)
+            parts.append((left, right, .063, .087, .142, .943, "pane", glass))
+        for u0, u1, v0, v1, z0, z1, slot, color in parts:
+            ax, ay, low = point(u0, v0, z0)
+            bx, by, high = point(u1, v1, z1)
+            m.box(min(ax, bx), max(ax, bx), min(ay, by), max(ay, by),
+                  low, high, slot, color)
 
 
+def wellrail(m):
+    deck = 3.947
+    teak, brass = "#42291e", "#b58a50"
+    front, inner, outer = 7.30, 6.40, 8.95
+    end = 13.60
 
-def piers(m):
-    stone = ("concrete", "#756759")
-    plaster = ("plaster", "#e5d9c2")
-    capital = ("concrete", "#a59075")
-    # Height, half-width, flute depth as a fraction of half-width, finish above.
-    rings = (
-        (0.000, .240, 0, stone), (.064, .240, 0, stone),
-        (.087, .219, 0, stone), (.181, .219, 0, stone),
-        (.247, .169, 0, plaster), (.273, .164, .085, plaster),
-        (3.266, .151, .085, plaster), (3.292, .156, 0, capital),
-        (3.348, .156, 0, capital), (3.452, .222, 0, capital),
-        (3.473, .240, 0, capital), (3.550, .240, 0, capital),
-    )
-    plain = [(-1, 0), (1, 0)]
-    groove = [(-.24, 0), (-.16, .72), (0, 1), (.16, .72), (.24, 0)]
-    fluted = plain[:1] + [(c + t, d) for c in (-.39, .39) for t, d in groove] + plain[1:]
-    for x in (-8.85, 8.85):
-        for y in (7.6, 13.25):
-            levels = []
-            for z, r, depth, _ in rings:
-                sides = [[], [], [], []]
-                for t, d in fluted if depth else plain:
-                    u, v = r * t, r * (depth * d - 1)
-                    for side, (a, b) in zip(sides, ((u, v), (-v, u), (-u, -v), (v, -u))):
-                        side.append((x + a, y + b, z))
-                levels.append(sides)
-            for k, (lower, upper) in enumerate(zip(levels, levels[1:])):
-                slot, color = rings[k][3]
-                for lo, hi in zip(lower, upper):
-                    if len(lo) == len(hi):
-                        for j in range(len(lo) - 1):
-                            m.poly((lo[j], lo[j+1], hi[j+1], hi[j]), slot, color,
-                                   smooth=len(lo) > 2)
-                        continue
-                    # Stitch each half of the fluted edge to its nearest corner.
-                    reverse = len(lo) > len(hi)
-                    edge, flutes = (hi, lo) if reverse else (lo, hi)
-                    mid = len(flutes) // 2
-                    faces = [(edge[0], edge[1], flutes[mid], flutes[mid-1])]
-                    for j in range(len(flutes) - 1):
-                        if j != mid - 1:
-                            faces.append((edge[int(j >= mid)], flutes[j+1], flutes[j]))
-                    for face in faces:
-                        m.poly(face[::-1] if reverse else face, slot, color)
-            m.poly([side[0] for side in levels[-1]], *capital)
+    def band(side, half, low, high, slot, color):
+        # One continuous mitred return at the front of each well.
+        a, b = inner - half, inner + half
+        c, d = front - half, front + half
+        outline = [(a, c), (9, c), (9, d), (b, d), (b, end), (a, end)]
+        plan = [(side * x, y) for x, y in outline]
+        m.prism(plan if side > 0 else plan[::-1], low, high, slot, color)
+        left, right = sorted((side * (outer - half), side * (outer + half)))
+        m.box(left, right, 10.50, end, low, high, slot, color)
 
-
-def brick(m):
-    walnut = '#65432f'
-    brass = '#a18451'
-    for side in (-1, 1):
-        x0, x1 = sorted((side * 4.2, side * 8.3))
-        m.box(x0, x1, 19.85, 19.98, .016, 7.08, 'grain', '#36261f')
-        m.box(x0 + .008, x1 - .008, 19.57, 19.87, 0, .105,
-              'metal', '#77603f', skip='d')
-        m.box(x0 + .008, x1 - .008, 19.583, 19.87, 7.00, 7.065,
-              'metal', brass)
-
-        a, b = sorted((side * 8.242, side * 8.286))
-        m.box(a, b, 19.596, 19.865, .103, 7.002, 'metal', brass)
-        jamb = [(4.214, 19.596), (4.246, 19.596), (4.258, 19.608),
-                (4.258, 19.865), (4.214, 19.865)]
-        jamb = [(side * x, y) for x, y in jamb]
-        m.prism(jamb if side > 0 else jamb[::-1], .103, 7.002,
-                'metal', brass, skip='d')
-
-        # Each milled recess runs unbroken from the kickplate to the header.
-        start = 4.247
-        pitch = (8.12 - start) / 5
-        section = [(start, 19.865), (start, 19.655)]
-        for i in range(5):
-            for fraction, depth in ((.16, 19.699), (.35, 19.744),
-                                    (.65, 19.744), (.84, 19.699),
-                                    (1, 19.655)):
-                section.append((start + (i + fraction) * pitch, depth))
-        section.extend(((8.253, 19.655), (8.253, 19.865)))
-
-        for i, ((a, y), (b, t)) in enumerate(zip(section, section[1:])):
-            face = [(side * a, y, .102), (side * b, t, .102),
-                    (side * b, t, 7.003), (side * a, y, 7.003)]
-            if side < 0:
-                face.reverse()
-            uv = [(z / 1.2, x / 1.2) for x, _, z in face]
-            m.poly(face, 'grain', walnut, smooth=1 <= i <= 25, uv=uv)
-
-
-def soffit(m):
-    # One half of the section, from the underside to the flat mounting top.
-    half = ((13.799, 0), (13.780, .019), (13.780, .043),
-            (13.793, .056), (13.805, .056), (13.805, .088),
-            (13.824, .088), (13.824, .122), (13.842, .140),
-            (13.853, .140), (13.853, None))
-    profile = half + tuple((28 - y, h) for y, h in reversed(half))
-    cherry = ("grain", "#874a33")
-    bands = (("grain", "#75412d"), ("metal", "#b78d47"),
-             ("metal", "#cda76a"), ("grain", "#683824"),
-             ("grain", "#9a593d"), ("grain", "#79432c"),
-             ("metal", "#ad8144"), ("grain", "#9e5e42"),
-             ("grain", "#77442e"), cherry)
-    finishes = bands + (cherry,) + bands[::-1] + (("grain", "#683a27"),)
-
-    # Segmental arch with a level top and mirrored stepped returns.
-    spring = math.sqrt(1 - .84**2)
-    sections = []
-    for step in range(25):
-        x = -4 + step / 3
-        rise = 1.03 * (math.sqrt(1 - (.21 * x)**2) - spring) / (1 - spring)
-        sections.append([(x, y, 6.6 if h is None else 4.4 + rise + h)
-                         for y, h in profile])
-
-    for left, right in zip(sections, sections[1:]):
-        for i, (slot, color) in enumerate(finishes):
-            j = (i + 1) % len(profile)
-            a, b, c, d = left[i], right[i], right[j], left[j]
-            u, v = (a[0] + 4) / 1.2, (b[0] + 4) / 1.2
-            width_left = math.hypot(d[1] - a[1], d[2] - a[2]) / 1.2
-            width_right = math.hypot(c[1] - b[1], c[2] - b[2]) / 1.2
-            uv = [(u, 0), (v, 0), (v, width_right), (u, width_left)]
-            m.poly([a, b, c, d], slot, color, uv=uv)
-
-    for ring in (sections[0], sections[-1][::-1]):
-        center = (ring[0][0], 14.0, 4.43)
-        for a, b in zip(ring, ring[1:] + ring[:1]):
-            m.poly([center, a, b], "grain", "#78452f")
-
-
-def floortrim(m):
-    center_y = 6.6
-    bottom, top = .001, .003
-    slot, brass = 'metal', '#a58a53'
-
-    ring = [(2.6, bottom), (2.6, top), (2.58, top),
-            (2.58, bottom), (2.6, bottom)]
-    m.lathe(ring, 64, (0, center_y), slot, brass)
-
-    def oriented(outline, angle):
-        c, s = math.cos(angle), math.sin(angle)
-        return [(r * c - t * s, center_y + r * s + t * c)
-                for r, t in outline]
-
-    for i in range(24):
-        if i % 6 == 0:
-            start, half_width = 2.33, .009
-        elif i % 3 == 0:
-            start, half_width = 2.40, .007
-        else:
-            start, half_width = 2.46, .005
-        tick = [(start, -half_width), (2.54, -half_width),
-                (2.54, half_width), (start, half_width)]
-        m.prism(oriented(tick, i * math.tau / 24), bottom, top, slot, brass)
-
-    for i, reach in enumerate((.98, 1.72, .98, 1.36)):
-        angle = i * math.pi / 2
-        shoulder = .25
-        outline = [(.085, 0), (shoulder, -.047),
-                   (reach, 0), (shoulder, .047)]
-        points = oriented(outline, angle)
-        if i != 1:
-            m.prism(points, bottom, top, slot, brass)
-            continue
-
-        # Divide the +Y needle along its spine for a two-tone brass face.
-        m.prism(points, bottom, top, slot, brass, skip='u')
-        spine = (*oriented([(shoulder, 0)], angle)[0], top)
-        cap = [(*p, top) for p in points]
-        for j, a in enumerate(cap):
-            color = '#b19965' if j < 2 else brass
-            m.poly([a, cap[(j + 1) % 4], spine], slot, color)
-
-
-def entrymat(m):
-    m.box(-1.948, 1.948, .152, 2.148, .002, .006, "weave", "#222526")
-
-    # Four brass strips with narrow miter joints.
-    strips = (
-        ((-1.949, .15), (1.949, .15), (1.904, .195), (-1.904, .195)),
-        ((-1.904, 2.105), (1.904, 2.105), (1.949, 2.15), (-1.949, 2.15)),
-        ((-1.95, .151), (-1.905, .196), (-1.905, 2.104), (-1.95, 2.149)),
-        ((1.905, .196), (1.95, .151), (1.95, 2.149), (1.905, 2.104)),
-    )
-    for outline in strips:
-        m.prism(outline, .003, .0105, "metal", "#a5834b")
-
-    # Sloped rib shoulders leave open dirt channels over the backing.
-    for i in range(27):
-        y = .305 + .065 * i
-        profile = (
-            (y - .022, .005), (y + .022, .005),
-            (y + .014, .012), (y - .014, .012),
-        )
-        m.run(profile, -1.88, 1.88, "weave", "#303333")
-
-    for y in (.244, 2.056):
-        for side in (-1, 1):
-            for offset, half_width in ((1.77, .065), (1.63, .045)):
-                x = side * offset
-                lozenge = ((x - half_width, y), (x, y - .022),
-                           (x + half_width, y), (x, y + .022))
-                m.prism(lozenge, .0055, .0072, "metal", "#b39256")
-
-
-def media(m):
-    def eased(x0, x1, a0, a1, r):
-        return [(x0+r, a0), (x1-r, a0), (x1, a0+r), (x1, a1-r),
-                (x1-r, a1), (x0+r, a1), (x0, a1-r), (x0, a0+r)]
-
-    def rail(profile, y0, y1, color):
-        near = [(x, y0, z) for x, z in reversed(profile)]
-        far = [(x, y1, z) for x, z in reversed(profile)]
-        m.poly(near[::-1], 'grain', color)
-        m.poly(far, 'grain', color)
-        for i in range(len(near)):
-            j = (i+1) % len(near)
-            m.poly([near[i], near[j], far[j], far[i]], 'grain', color)
-
-    walnut = ('#74503c', '#7c5540', '#6e4a38', '#79513d', '#805641')
-    ash = ('#c0a88a', '#c8b194', '#bda385', '#c5ad90')
-    m.box(10.80, 10.99, 2, 7, 0, 3.30, 'grain', '#583e31')
-    rail(eased(10.765, 10.83, .012, .094, .004), 2.025, 6.975, '#503629')
-
-    for side in range(2):
-        def span(a, b):
-            return (a, b) if side == 0 else (9-b, 9-a)
-
-        m.box(10.795, 10.823, *span(2.026, 3.248), .105, 3.274, 'grain', '#4e3529')
-        m.box(10.768, 10.819, *span(2.004, 2.023), .103, 3.277, 'grain', walnut[1])
-        m.box(10.771, 10.826, *span(3.253, 3.327), .104, 3.274, 'grain', ash[0])
-        for z0, z1 in ((.108, .140), (3.238, 3.273)):
-            m.box(10.767, 10.817, *span(2.027, 3.247), z0, z1, 'grain', walnut[2])
-        for i in range(18):
-            y = 2.039 + .067*i
-            y0, y1 = span(y, y+.052)
-            m.prism(eased(10.769, 10.808, y0, y1, .003), .147, 3.231,
-                    'grain', walnut[(2*i+side) % len(walnut)])
-
-    for i, color in enumerate(ash):
-        y0 = 3.329 + .586*i
-        m.box(10.776, 10.824, y0, y0+.584, .109, 1.029, 'grain', color)
-        m.box(10.778, 10.825, y0, y0+.584, 2.381, 3.274, 'grain', color)
-
-    m.box(10.751, 10.829, 3.325, 5.675, 1.037, 2.373, 'paint', '#161516')
-    for y0, y1 in ((3.323, 3.348), (5.652, 5.677)):
-        m.box(10.716, 10.765, y0, y1, 1.033, 2.377, 'metal', '#292729')
-    for z0, z1 in ((1.033, 1.058), (2.352, 2.377)):
-        m.box(10.716, 10.766, 3.349, 5.651, z0, z1, 'metal', '#292729')
-    m.box(10.74, 10.760, 3.35, 5.65, 1.06, 2.35, 'gloss', '#101013')
-
-    for y in (2.55, 4.50, 6.45):
-        m.box(10.731, 10.831, y-.075, y+.075, 2.548, 2.581, 'metal', '#393638')
-    rail(eased(10.42, 10.76, 2.525, 2.60, .006), 2, 7, '#c3aa8c')
-
-
-def vases(m):
-    # Profiles run from the recessed underside over the lip to the cavity floor.
-    vessels = (
-        (2.52, 12, '#f3efe6', .98, 0, .073, (
-            (0, .004), (.058, .004), (.068, 0), (.073, .011),
-            (.103, .048), (.132, .108), (.133, .176), (.113, .248),
-            (.084, .297), (.079, .348), (.069, .348), (.092, .208),
-            (.074, .045), (0, .037))),
-        (2.92, 14, '#eaddc5', .93, -.028, 0, (
-            (0, .004), (.046, .004), (.055, 0), (.081, .071),
-            (.103, .173), (.099, .258), (.054, .376), (.037, .448),
-            (.044, .531), (.040, .537), (.032, .535), (.028, .448),
-            (.092, .197), (.066, .037), (0, .032))),
-        (3.32, 16, '#f7f4eb', .82, 0, 0, (
-            (0, .004), (.061, .004), (.071, 0), (.075, .011),
-            (.083, .061), (.074, .153), (.063, .228), (.077, .301),
-            (.102, .373), (.125, .415), (.124, .425), (.115, .424),
-            (.092, .372), (.053, .224), (.064, .043), (0, .033))),
-    )
-    for y, sides, glaze, squash, lean, lobes, profile in vessels:
-        vessel = Mesh()
-        angles = [math.tau * i / sides + .13 for i in range(sides)]
-        directions = [(math.cos(a), squash * math.sin(a),
-                       1 + lobes * math.cos(3 * a)) for a in angles]
-        height = max(z for _, z in profile)
-        rings = []
-        for radius, z in profile:
-            drift = lean * (z / height) ** 2
-            rings.append([(drift + radius * scale * dx, radius * scale * dy, z)
-                          for dx, dy, scale in directions])
-
-        for band, (lower, upper) in enumerate(zip(rings, rings[1:])):
-            foot = band < 2
-            slot, color = ('paint', '#ded4c4') if foot else ('gloss', glaze)
-            for i in range(sides):
-                j = (i + 1) % sides
-                face = [lower[i], lower[j], upper[j], upper[i]]
-                if band == 0:
-                    del face[1]
-                elif band == len(rings) - 2:
-                    face.pop()
-                vessel.poly(face, slot, color, smooth=not foot)
-        m.add(vessel, at=(10.58, y, 2.60))
-
-
-def clockrim(m):
-    zc, cutoff = 2.08, .76
-    # Paired stations form the outer bead, fascia and deep inner bevel.
-    radii = (2.07, 2.052, 2.027, 2.009, 1.941, 1.921, 1.852, 1.83)
-    front = (13.982, 13.925, 13.898, 13.920, 13.920, 13.944, 13.780, 13.806)
-    rear = (14.046, 14.075, 14.100, 14.100, 14.100, 14.100, 14.083, 14.051)
-    profile = list(zip(radii, front)) + list(zip(radii, rear))[::-1]
-    bronze = '#775332'
-    bands = (
-        '#936739', '#bf9453', '#8a6036', '#ae834a', '#80603d',
-        '#ae8148', '#c19a61', '#7f5c37',
-    ) + (bronze,) * 7 + ('#87623b',)
-
-    # Sample the retained arc with exact stations at the cardinal extrema.
-    cut = math.asin((zc - cutoff) / radii[0])
-    angles = [-cut]
-    for end, count in ((0, 9), (math.pi / 2, 21), (math.pi, 22), (math.pi + cut, 9)):
-        start = angles[-1]
-        angles.extend(start + (end - start) * i / count for i in range(1, count))
-        angles.append(end)
-    rings = [
-        [(r * math.cos(a), y, max(cutoff, zc + r * math.sin(a))) for r, y in profile]
-        for a in angles
-    ]
-    for first, second in zip(rings, rings[1:]):
-        for i, color in enumerate(bands):
-            j = (i + 1) % len(profile)
-            m.poly((first[i], second[i], second[j], first[j]),
-                   'metal', color, i in (1, 3, 5, 7, 15))
-    for ring, reverse in ((rings[0], False), (rings[-1], True)):
-        for i in range(len(radii) - 1):
-            cap = (ring[i], ring[i + 1], ring[-2 - i], ring[-1 - i])
-            m.poly(cap[::-1] if reverse else cap, 'metal', bronze)
-
-    # Square brass fastener heads seat into the flat fascia.
-    corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
-    for i in range(7):
-        a = -.36 + (math.pi + .72) * i / 6
-        c, s = math.cos(a), math.sin(a)
-        base, crown = (
-            [((1.975 + u * w) * c - v * w * s, y,
-              zc + (1.975 + u * w) * s + v * w * c) for u, v in corners]
-            for w, y in ((.022, 13.921), (.013, 13.899))
-        )
-        for j in range(4):
-            k = (j + 1) % 4
-            m.poly((base[j], base[k], crown[k], crown[j]), 'metal', '#8b6237')
-        m.poly(crown, 'metal', '#c19a61')
-
-
-def queue(m):
-    zc = 5.17
-    def band(back, front, slot, color, smooth=False):
-        for i in range(len(back)):
-            j = (i + 1) % len(back)
-            m.poly([back[i], back[j], front[j], front[i]], slot, color, smooth)
-    def outline(y, hx, hz, radius):
-        points = []
-        for corner, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
-            for step in range(5):
-                a = (4 * corner + step) * math.pi / 8
-                points.append((sx * (hx - radius) + radius * math.cos(a), y,
-                               zc + sz * (hz - radius) + radius * math.sin(a)))
-        return points
-    # Cast case, rolled bronze lip, and recessed smoked lens.
-    profile = ((13.752, .828, .383, .075), (13.729, .875, .419, .090),
-               (13.599, .875, .419, .090), (13.588, .900, .450, .105),
-               (13.559, .900, .450, .105), (13.548, .885, .435, .099),
-               (13.548, .754, .325, .068), (13.570, .739, .310, .058))
-    finishes = (('paint', '#302b27'), ('paint', '#403831'), ('metal', '#61432d'),
-                ('metal', '#896042'), ('metal', '#bc9264'), ('metal', '#986d46'),
-                ('metal', '#5b412d'))
-    rings = [outline(*row) for row in profile]
-    m.poly(rings[0][::-1], 'paint', '#302b27')
-    for i, (slot, color) in enumerate(finishes):
-        band(rings[i], rings[i + 1], slot, color, i in (1, 3))
-    m.poly(rings[-1], 'gloss', '#282524')
-    for side in (-1, 1):
-        x = side * .823
-        m.tube((x, 13.548, zc), (x, 13.545, zc), .026, n=12,
-               color='#715135', caps='')
-        m.tube((x, 13.545, zc), (x, 13.540, zc), .026, .020, n=12,
-               color='#aa8258', caps='b')
-        x = side * .604
-        m.box(x - .065, x + .065, 13.741, 13.770, 4.875, 5.465, 'metal', '#403a33')
-    for x, lit in ((-.255, 'bcfg'), (.255, 'abc')):
-        for name, dx, dz in (('a', 0, .232), ('b', .156, .116), ('c', .156, -.116),
-                             ('d', 0, -.232), ('e', -.156, -.116), ('f', -.156, .116),
-                             ('g', 0, 0)):
-            length, w = (.092 if dx else .155), .023
-            hexagon = [(-length, 0), (w - length, -w), (length - w, -w),
-                       (length, 0), (length - w, w), (w - length, w)]
-            shape = [(-v, u) if dx else (u, v) for u, v in hexagon]
-            base, face = [[(x + dx + u * k + .12 * (dz + v * k), y, zc + dz + v * k)
-                           for u, v in shape] for y, k in ((13.570, 1), (13.565, .86))]
-            on = name in lit
-            band(base, face, 'metal', '#a04f27' if on else '#302827')
-            m.poly(face, 'glow' if on else 'gloss', '#ffb35f' if on else '#493830')
-
-
-def booths(m):
-    # The cabinets sit on the far wall, with their doors facing the entrance.
-    case = ((19.98, 3.0), (19.655, 3.0), (19.655, 0.14),
-            (19.77, 0.14), (19.77, 0.0), (19.98, 0.0))
-    left_end = [(-3.8, y, z) for y, z in case]
-    right_end = [(3.8, y, z) for y, z in case]
-    m.poly(left_end[::-1], 'paint', '#34443d')
-    m.poly(right_end, 'paint', '#34443d')
-    for i in range(6):
-        j = (i + 1) % 6
-        finish = '#28352f' if i in (2, 3, 4) else '#34443d'
-        m.poly((left_end[i], left_end[j], right_end[j], right_end[i]),
-               'paint', finish)
-
-    for door in range(8):
-        left = -3.756 + 0.94 * door
-        right = left + 0.932
-        m.box(left, right, 19.616, 19.663, 0.175, 2.956,
-              'gloss', '#41554b', skip='b')
-
-        rim = ((left + 0.087, 19.622, 0.282),
-               (right - 0.087, 19.622, 0.282),
-               (right - 0.087, 19.622, 2.846),
-               (left + 0.087, 19.622, 2.846))
-        field = ((left + 0.105, 19.597, 0.300),
-                 (right - 0.105, 19.597, 0.300),
-                 (right - 0.105, 19.597, 2.828),
-                 (left + 0.105, 19.597, 2.828))
-        m.poly(field, 'gloss', '#4b6156')
+    def post(x, y):
+        # Feet seat on the deck and the tapered heads socket into the teak.
+        corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+        base = [(x + u * .026, y + v * .026, deck) for u, v in corners]
+        head = [(x + u * .017, y + v * .017, deck + 1.04) for u, v in corners]
         for i in range(4):
             j = (i + 1) % 4
-            m.poly((rim[i], rim[j], field[j], field[i]), 'gloss', '#486056')
+            m.poly([base[i], base[j], head[j], head[i]], "metal", brass)
 
-        # Folded brass tabs are paired at the meeting stiles.
-        pull_x = right - 0.046 if door % 2 == 0 else left + 0.046
-        tab = ((19.625, 1.126), (19.56, 1.096),
-               (19.564, 1.088), (19.625, 1.116))
-        low_x = [(pull_x - 0.025, y, z) for y, z in tab]
-        high_x = [(pull_x + 0.025, y, z) for y, z in tab]
-        m.poly(low_x[::-1], 'metal', '#8d7149')
-        m.poly(high_x, 'metal', '#8d7149')
-        for i in range(3):
-            j = i + 1
-            m.poly((low_x[i], low_x[j], high_x[j], high_x[i]), 'metal', '#a88b5b')
+    for side in (-1, 1):
+        band(side, .05, deck + 1.032, deck + 1.10, "grain", teak)
+        band(side, .016, deck + .518, deck + .55, "metal", brass)
+        for x in (inner, 7.675, outer):
+            post(side * x, front)
+        for y in (9.38, 11.46, 13.55):
+            post(side * inner, y)
+        for y in (10.55, 12.05, 13.55):
+            post(side * outer, y)
+
+
+def ceiling(m):
+    tiers = (
+        (3.7, 0.85, 5.2, (2.65, 4.5)),
+        (9.0, 5.2, 10.5, (6.35, 8.2, 10.05)),
+        (14.0, 10.5, 19.25, (11.9, 13.75, 15.6, 17.45)),
+    )
+    trim, cap, half = 0.11, 7.25, 0.055
+    edge_color = "#dfd5bf"
+    centers = [(i + 0.5) * 1.5 for i in range(-9, 9)]
+    rear_stop = 19.25 - trim
+
+    # Open tops and hidden end faces let the trim sit against the shell.
+    m.box(-3.7, 3.7, 0.85, 0.85 + trim, 7.21, cap, "paint", edge_color, "uflr")
+    m.box(-14, 14, rear_stop, 19.25, 7.21, cap, "paint", edge_color, "ublr")
+    previous = 0
+    for width, front, back, rows in tiers:
+        start = front + trim
+        stop = back + trim if back < 19.25 else rear_stop
+        inside = width - trim
+        m.box(-width, -inside, start, stop, 7.21, cap, "paint", edge_color, "ulfb")
+        m.box(inside, width, start, stop, 7.21, cap, "paint", edge_color, "urfb")
+        if previous:
+            for lo, hi in ((-width, -previous), (previous, width)):
+                m.box(lo, hi, front, start, 7.21, cap, "paint", edge_color, "uflr")
+
+        # Main ribs follow Y uninterrupted from their first tier to the rear.
+        tier_centers = [x for x in centers if abs(x) + half < inside]
+        for x in tier_centers:
+            if abs(x) + half < previous - trim:
+                continue
+            profile = (
+                (x - half, cap), (x - half, 7.216), (x - 0.049, 7.21),
+                (x + 0.049, 7.21), (x + half, 7.216), (x + half, cap),
+            )
+            for (a, za), (b, zb) in zip(profile, profile[1:]):
+                m.poly([(a, start, za), (a, rear_stop, za),
+                        (b, rear_stop, zb), (b, start, zb)], "plaster", "#eee4cf")
+
+        # Cross tees land above the bevel so each end meets a vertical face.
+        left_ends = [-inside] + [x + half for x in tier_centers]
+        right_ends = [x - half for x in tier_centers] + [inside]
+        for y in rows:
+            for lo, hi in zip(left_ends, right_ends):
+                m.box(lo, hi, y - 0.034, y + 0.034, 7.218, cap,
+                      "paint", "#e8dec8", "ulr")
+        previous = width
+
+
+def pendant(m):
+    center = (0.0, 10.65)
+    brass = "#b58547"
+    dark_brass = "#76512e"
+
+    def polar(radius, z, angle):
+        return (radius * math.cos(angle), center[1] + radius * math.sin(angle), z)
+
+    # Octagonal ceiling rose with two stepped bevels.
+    rose = ((.205, 6.99), (.25, 7.035), (.31, 7.056), (.31, 7.2))
+    for i, color in enumerate((brass, "#d2a766", dark_brass)):
+        m.lathe(rose[i:i + 2], 8, center, "metal", color, smooth=False)
+    for (radius, z), winding in ((rose[0], -1), (rose[-1], 1)):
+        cap = [polar(radius, z, i * math.tau / 8) for i in range(8)]
+        m.poly(cap[::winding], "metal", dark_brass)
+
+    # Each hoop has a folded brass crown and two opal diffuser faces.
+    hoops = ((24, 1.445, 5.90), (15, 1.005, 5.64), (12, .565, 5.38))
+    finishes = (("glow", "#ffddb0"), ("metal", brass),
+                ("metal", dark_brass), ("glow", "#fff0d4"))
+    for sides, radius, z in hoops:
+        profile = ((radius + .014, z), (radius + .055, z + .064),
+                   (radius - .006, z + .124), (radius - .065, z + .046))
+        for i, (slot, color) in enumerate(finishes):
+            edge = (profile[i], profile[(i + 1) % len(profile)])
+            m.lathe(edge, sides, center, slot, color)
+
+    # Three tension cables carry the outer hoop; brass stays carry the inner two.
+    for i in range(3):
+        angle = i * math.tau / 3
+        outer = polar(1.445, 5.99, angle)
+        m.tube(polar(.15, 7.025, angle), outer, .009, n=4,
+               slot="metal", color="#55483a", caps="")
+        m.tube(outer, polar(.565, 5.47, angle), .022, n=3,
+               slot="metal", color=dark_brass, caps="")
+
+
+def wings(m):
+    def face(points, slot, color, reverse=False):
+        m.poly(points[::-1] if reverse else points, slot, color)
+
+    def rectangle(x, y0, y1, z0, z1):
+        return [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)]
+
+    for floor, top in ((0, 3.63), (3.947, 7.21)):
+        for side in (-1, 1):
+            low, high = sorted((side * 9.285, side * 9.415))
+            wall = '#45726a' if floor == 0 else '#527c73'
+            m.box(low, high, 10.50, 14.20, floor, top, 'plaster', wall, 'b')
+            m.box(low, high, 16.70, 19.25, floor, top, 'plaster', wall, 'f')
+            m.box(low, high, 14.20, 16.70, floor + 2.62, top, 'plaster', wall, 'fbd')
+
+            # Sweep a brass casing around the jambs and soffit.
+            profile = [(9.285, 14.20, 16.70, 2.62), (9.25, 14.224, 16.676, 2.596),
+                       (9.25, 14.30, 16.60, 2.50), (9.45, 14.30, 16.60, 2.50),
+                       (9.45, 14.224, 16.676, 2.596), (9.415, 14.20, 16.70, 2.62)]
+            casing = [[(side * x, a, floor), (side * x, a, floor + h),
+                       (side * x, b, floor + h), (side * x, b, floor)]
+                      for x, a, b, h in profile]
+            brass = ('#866640', '#b99156', '#99764a', '#b99156', '#866640')
+            for first, last, color in zip(casing, casing[1:], brass):
+                for i in range(3):
+                    face([first[i], first[i + 1], last[i + 1], last[i]],
+                         'metal', color, side < 0)
+            face([row[0] for row in casing], 'metal', brass[0], side < 0)
+            face([row[3] for row in casing], 'metal', brass[0], side > 0)
+
+            for base, out in ((low, -1), (high, 1)):
+                for start, end, panels in ((10.50, 14.20, 2), (16.70, 19.25, 1)):
+                    x0, x1 = sorted((base, base + out * .028))
+                    m.box(x0, x1, start + .015, end - .015, floor + 1.03,
+                          floor + 1.115, 'gloss', '#284f47', 'r' if out < 0 else 'l')
+                    width = (end - start) / panels
+                    for panel in range(panels):
+                        a = start + panel * width + .065
+                        b = start + (panel + 1) * width - .065
+                        rim = rectangle(base, a, b, floor + .08, floor + 1.015)
+                        field = rectangle(base + out * .019, a + .038, b - .038,
+                                          floor + .118, floor + .977)
+                        for i in range(4):
+                            j = (i + 1) % 4
+                            face([rim[i], rim[j], field[j], field[i]],
+                                 'gloss', '#315d52', out < 0)
+                        face(field, 'paint', '#38665a', out < 0)
+
+
+def projection(m):
+    floor, ceiling = 3.947, 7.21
+    door_top = 6.447
+    backing, casing = "#252842", "#1d2633"
+    fabric, alternate = "#404777", "#373f6b"
+    m.box(-1.27, 1.27, 5.025, 5.175, 6.515, ceiling,
+          "paint", backing, skip="lr")
+    m.box(-1.29, 1.29, 5.0, 5.2, door_top, 6.535, "paint", casing)
+    m.box(-1.13, 1.13, 5.0, 5.2, 6.61, 7.10, "weave", fabric)
+
+    for side in (-1, 1):
+        def box(x0, x1, y0, y1, z0, z1, slot, color, skip=""):
+            left, right = (x0, x1) if side == 1 else (-x1, -x0)
+            m.box(left, right, y0, y1, z0, z1, slot, color, skip=skip)
+
+        # Backing with an opening for each projection port.
+        for x0, x1 in ((1.27, 1.55), (3.35, 3.70)):
+            box(x0, x1, 5.025, 5.175, floor, ceiling, "paint", backing)
+        for z0, z1 in ((floor, 5.13), (6.43, ceiling)):
+            box(1.55, 3.35, 5.025, 5.175, z0, z1,
+                "paint", backing, "lr")
+        box(1.2, 1.29, 5.0, 5.2, floor, door_top, "paint", casing, "du")
+
+        # Metal sash, deeper sill, and recessed smoked glazing.
+        box(1.52, 3.38, 5.0, 5.2, 5.095, 5.19, "metal", "#555962")
+        box(1.52, 3.38, 5.008, 5.192, 6.37, 6.465, "metal", casing)
+        for x0, x1 in ((1.52, 1.63), (3.27, 3.38)):
+            box(x0, x1, 5.008, 5.192, 5.19, 6.37, "metal", casing, "du")
+        box(1.63, 3.27, 5.094, 5.106, 5.19, 6.37,
+            "pane", "#728d97", "lrdu")
+
+        # Fabric-faced absorbers stand proud of the backing on both faces.
+        for x0, x1, color in ((1.38, 2.07, fabric), (2.12, 2.81, alternate),
+                              (2.86, 3.59, fabric)):
+            box(x0, x1, 5.0, 5.2, 4.14, 4.995, "weave", color)
+        box(1.38, 3.59, 5.0, 5.2, 6.55, 7.10, "weave", alternate)
+        box(1.30, 3.68, 5.0, 5.2, 3.957, 4.06, "paint", casing)
+
+
+def console(m):
+    brass = "#b78b4e"
+    m.box(-2.28, 2.28, 1.59, 2.49, 3.947, 4.075, "paint", "#312923", "d")
+    m.box(-2.43, 2.43, 1.52, 2.60, 4.06, 4.62, "grain", "#704129", "u")
+
+    centers = (-1.64, 0.0, 1.64)
+    for x in centers:
+        m.box(x-.75, x+.75, 2.585, 2.63, 4.12, 4.565, "grain", "#925c38", "f")
+
+    deck = [(1.46, 4.60), (2.64, 4.60), (2.70, 4.67), (2.70, 4.74), (1.46, 4.74)]
+    body = [(1.72, 4.72), (2.55, 4.72), (2.55, 5.21), (1.94, 5.25), (1.72, 5.07)]
+    sections = [(-2.55, 2.55, deck, "grain", "#9d6540")]
+    sections += [(x-.31, x+.31, body, "paint", "#343b38") for x in centers]
+    for left, right, profile, slot, color in sections:
+        for i, a in enumerate(profile):
+            b = profile[(i+1) % len(profile)]
+            finish = ("metal", brass) if profile is deck and i == 1 else (slot, color)
+            m.poly([(left, *a), (left, *b), (right, *b), (right, *a)], *finish)
+        m.poly([(left, *p) for p in reversed(profile)], slot, color)
+        m.poly([(right, *p) for p in profile], slot, color)
+
+    for x in centers:
+        m.tube((x, 1.96, 5.31), (x, 2.28, 5.31), .29,
+               n=8, slot="paint", color="#252c2a")
+        # Tapered barrel, brass collar and recessed glass facing the ports.
+        ring_specs = [(1.74, .104), (1.45, .148), (1.35, .148), (1.367, .119)]
+        angles = [i * math.tau / 6 for i in range(6)]
+        rings = [[(x+r*math.cos(a), y, 4.94+r*math.sin(a)) for a in angles]
+                 for y, r in ring_specs]
+        for rear, front, color in zip(rings, rings[1:], ("#404643", brass, "#705333")):
+            for i in range(6):
+                j = (i+1) % 6
+                m.poly([rear[i], rear[j], front[j], front[i]], "metal", color)
+        m.poly(rings[-1], "gloss", "#233e44")
+
+        # Identification plate and pilot light face the operator.
+        for lo, hi, bottom, top, slot, color in (
+            (-.19, .01, 4.94, 5.035, "metal", brass),
+            (.11, .17, 4.957, 5.017, "glow", "#d98236"),
+        ):
+            m.poly([(x+hi, 2.551, bottom), (x+lo, 2.551, bottom),
+                    (x+lo, 2.551, top), (x+hi, 2.551, top)], slot, color)
+
+
+def booth(m):
+    def outline(u0, u1, v0, v1, cut):
+        return [(u0 + cut, v0), (u1 - cut, v0), (u1, v0 + cut),
+                (u1, v1 - cut), (u1 - cut, v1), (u0 + cut, v1),
+                (u0, v1 - cut), (u0, v0 + cut)]
+
+    def loft(rings, side, slot, color, smooth=False):
+        def face(points):
+            points = [(side * x, y, z) for x, y, z in points]
+            m.poly(points if side == 1 else points[::-1], slot, color, smooth)
+
+        face(rings[0][::-1])
+        for lower, upper in zip(rings, rings[1:]):
+            for i in range(len(lower)):
+                j = (i + 1) % len(lower)
+                face([lower[i], lower[j], upper[j], upper[i]])
+        face(rings[-1])
+
+    walnut, brass = '#624737', '#b18d50'
+    for side in (-1, 1):
+        m.box(*sorted((side * 2.03, side * 3.34)), 2.05, 4.75,
+              .315, .405, 'grain', walnut)
+        m.box(*sorted((side * 2.019, side * 2.037)), 2.11, 4.69,
+              .340, .355, 'metal', brass)
+        for x, splay in ((2.18, -.045), (3.18, .045)):
+            for y, spread in ((2.25, -.075), (4.55, .075)):
+                rings = []
+                for z, cx, cy, r in ((0, x + splay, y + spread, .033),
+                                     (.333, x, y, .052)):
+                    rings.append([(cx-r, cy-r, z), (cx+r, cy-r, z),
+                                  (cx+r, cy+r, z), (cx-r, cy+r, z)])
+                loft(rings, side, 'metal', brass)
+
+        def back_point(depth, y, z):
+            return depth + .15 * (z - 1.12), y, z
+
+        panel = [(2.08, .393), (4.72, .393), (4.72, 1.12), (2.08, 1.12)]
+        loft([[back_point(d, y, z) for y, z in panel] for d in (3.14, 3.35)],
+             side, 'grain', walnut)
+        for y, color in ((2.10, '#e8dfca'), (2.98, '#8d9e82'), (3.86, '#e8dfca')):
+            seat = [[(x, v, z) for x, v in outline(1.95+t, 3.13-t, y+t,
+                     y+.84-t, .075)] for z, t in ((.394, .05), (.448, 0), (.51, .048))]
+            loft(seat, side, 'weave', color, True)
+            back = [[back_point(d, v, z) for v, z in outline(y+t, y+.84-t,
+                     .466+t, 1.20-t, .082)] for d, t in ((2.96, .042), (3.17, 0))]
+            loft(back, side, 'weave', color, True)
+
+
+def islands(m):
+    def upholstery(mesh, x0, x1, profile, color):
+        left = [(x0, y, z) for y, z in profile]
+        right = [(x1, y, z) for y, z in profile]
+        mesh.poly(left[::-1], 'weave', color)
+        mesh.poly(right, 'weave', color)
+        for i in range(len(profile)):
+            j = (i + 1) % len(profile)
+            mesh.poly([left[i], left[j], right[j], right[i]], 'weave', color)
+
+    y = 7.675
+    gold, walnut = '#ab824a', '#392821'
+    for x, cloth, cushion in ((-3.76, '#28534f', '#366963'), (3.76, '#633842', '#794951')):
+        def border(w, d):
+            return [(x-w, y-d, .014), (x+w, y-d, .014),
+                    (x+w, y+d, .014), (x-w, y+d, .014)]
+
+        edge, stripe, field = (border(w, d) for w, d in ((1.038, .924), (.985, .871), (.954, .840)))
+        m.box(x-1.038, x+1.038, y-.924, y+.924, .003, .014, 'weave', '#322a32', 'du')
+        for outer, inner, color in ((edge, stripe, '#322a32'), (stripe, field, '#bb945d')):
+            for i in range(4):
+                j = (i + 1) % 4
+                m.poly([outer[i], outer[j], inner[j], inner[i]], 'weave', color)
+        m.poly(field, 'weave', '#504048')
+        for u in (x-.856, x+.856):
+            for v in (y-.244, y+.244):
+                m.poly([(u, v-.204, .015), (u+.055, v, .015),
+                        (u, v+.204, .015), (u-.055, v, .015)], 'weave', '#c3a170')
+
+        sofa = Mesh()
+        sofa.box(-.745, .745, -.205, .224, .105, .335, 'grain', walnut)
+        upholstery(sofa, -.688, .688, [(-.213, .303), (-.105, .303), (-.109, .449),
+                   (-.162, .821), (-.218, .860), (-.251, .827)], cloth)
+        for a, b in ((-.765, -.640), (.640, .765)):
+            upholstery(sofa, a, b, [(-.225, .285), (.254, .285), (.248, .537),
+                       (.182, .590), (-.195, .656)], cloth)
+        for a, b in ((-.651, -.009), (.009, .651)):
+            upholstery(sofa, a, b, [(-.148, .325), (.249, .325), (.263, .407),
+                       (.228, .449), (-.139, .451)], cushion)
+        for a, b in ((-.642, -.542), (.542, .642)):
+            sofa.box(a, b, -.164, .176, .012, .116, 'metal', gold, 'du')
+        m.add(sofa, (x, 7.017, 0))
+        m.add(sofa, (x, 8.333, 0), yaw=180)
+
+        m.lathe([(.171, .012), (.073, .054), (.068, .354)], 8, (x, y), 'metal', gold)
+        m.lathe([(0, .347), (.255, .347), (.242, .393), (0, .393)],
+                10, (x, y), 'grain', walnut)
+
+
+def desks(m):
+    walnut, brass = '#553528', '#b38b50'
+    glyphs = (
+        [(0,0),(6,0),(6,1),(4,1),(4,9),(3,9),(0,7),(1,6),(2,7),(2,1),(0,1)],
+        [(0,0),(6,0),(6,1),(2,1),(6,5),(6,8),(5,9),(1,9),
+         (0,8),(0,7),(1,7),(2,8),(4,8),(5,7),(5,6),(0,1)],
+        [(0,0),(5,0),(6,1),(6,4),(5,5),(6,6),(6,8),(5,9),(0,9),
+         (0,8),(4,8),(5,7),(5,6),(4,5.5),(2,5.5),(2,4.5),(4,4.5),
+         (5,4),(5,2),(4,1),(0,1)],
+        [(4,0),(5,0),(5,3),(6,3),(6,4),(5,4),(5,9),(4,9),(4,4),
+         (1,4),(3,9),(2,9),(0,4),(0,3),(4,3)],
+    )
+    for x0, x1, bays in (
+        (-6.1, -2.6, ((-5.22, 0), (-3.47, 1))),
+        (2.6, 6.1, ((3.47, 2), (5.22, 3))),
+    ):
+        m.box(x0+.16, x1-.16, 10.68, 11.17, 0, .11, 'paint', '#302623', skip='d')
+        m.box(x0+.09, x1-.09, 10.636, 11.22, .10, .958, 'grain', walnut)
+        m.box(x0+.10, x1-.10, 10.578, 10.675, .105, .158, 'grain', walnut, skip='b')
+        m.box(x0+.10, x1-.10, 10.573, 10.678, .78, .955, 'grain', walnut, skip='b')
+        m.box(x0+.065, x1-.065, 10.587, 11.245, .948, .982, 'metal', brass)
+        m.box(x0, x1, 10.55, 11.35, .977, 1.05, 'gloss', '#d0c3ae', b=.015)
+
+        for center, number in bays:
+            # Nine walnut ribs die into the horizontal rails.
+            for rib in range(9):
+                x = center + (rib-4)*.175
+                profile = ((x-.082,10.65), (x-.060,10.593),
+                           (x+.060,10.593), (x+.082,10.65))
+                colors = ('#624032', '#70503a', '#5b3b2e')
+                for a, b, color in zip(profile, profile[1:], colors):
+                    m.poly([(*a,.15), (*b,.15), (*b,.79), (*a,.79)], 'grain', color)
+
+            m.box(center-.102, center+.102, 10.558, 10.581, .81, .922,
+                  'metal', brass, skip='b')
+            m.poly([(center+(u-3)*.011, 10.557, .831+v*.008)
+                    for u, v in glyphs[number]], 'paint', '#29201b')
+            m.box(center-.795, center+.795, 11.215, 11.24, .16, .805,
+                  'grain', '#634538', skip='f')
+            m.poly([(center+.09,11.241,.717), (center-.09,11.241,.717),
+                    (center-.09,11.241,.737), (center+.09,11.241,.737)], 'metal', brass)
+
+
+def stools(m):
+    y = 11.93
+    for x in (-5.22, -3.47, 3.47, 5.22):
+        # Cast pedestal foot, outer sleeve and exposed swivel shaft.
+        m.lathe([(.26, 0), (.077, .063), (0, .063)], 6, (x, y),
+                'paint', '#333d40', smooth=False)
+        m.tube((x, y, .052), (x, y, .355), .054, .048,
+               n=6, slot='metal', color='#535d61', caps='b')
+        m.lathe([(.033, .347), (.033, .452)], 6, (x, y),
+                'chrome', '#a5adaf')
+
+        # Clipped upholstery corners preserve the circular clearance.
+        outline = [(-.155, -.208), (.155, -.208), (.212, -.145),
+                   (.212, .139), (.155, .196), (-.155, .196),
+                   (-.212, .139), (-.212, -.145)]
+        m.prism([(x + dx, y + dy) for dx, dy in outline], .443, .511,
+                'weave', '#514440')
+
+        # Steel back stay and a tapered, slightly reclined pad.
+        m.box(x - .027, x + .027, y + .148, y + .171, .478, .897,
+              'metal', '#535d61', skip='du')
+        lower, upper = [
+            [(x + dx, y + dy, z) for dx, dy in
+             [(-w, front), (w, front), (w, rear), (-w, rear)]]
+            for w, front, rear, z in
+            ((.181, .112, .16, .765), (.165, .155, .196, 1.02))
+        ]
+        m.poly(lower[::-1], 'weave', '#514440')
+        m.poly(upper, 'weave', '#514440')
+        for i in range(4):
+            j = (i + 1) % 4
+            m.poly([lower[i], lower[j], upper[j], upper[i]], 'weave', '#514440')
+
+
+def coffee(m):
+    m.box(-13.85, -13.82, 11, 18.8, 0, 2.9, 'paint', '#eee3cb', skip='ld')
+    wall_x = -13.819
+    for z in (1.64, 2.08):
+        m.poly([(wall_x, y, h) for y, h in
+                ((11.10, z), (18.70, z), (18.70, z+.018), (11.10, z+.018))], 'paint', '#365951')
+    for i in range(7):
+        y = 11.39 + 1.08*i
+        for c, width, height, color in ((y, .145, .15, '#39635c'), (y+.27, .065, .057, '#af663f'),
+                                         (y+.54, .145, .15, '#39635c')):
+            m.poly([(wall_x, c-width, 1.87), (wall_x, c, 1.87-height),
+                    (wall_x, c+width, 1.87), (wall_x, c, 1.87+height)], 'paint', color)
+    m.box(-13.77, -13.07, 11.42, 18.33, 0, .105, 'paint', '#333a33', skip='ldu')
+    m.box(-13.78, -12.976, 11.36, 18.39, .101, .75, 'grain', '#614937', skip='l')
+    for y in (11.34, 18.37):
+        m.box(-13.79, -12.943, y, y+.04, .102, .883, 'grain', '#896343', skip='lu')
+    for bay in range(6):
+        y = 11.40 + bay*1.16
+        m.box(-12.978, -12.94, y, y+1.14, .125, .862, 'grain', '#a47954', skip='l')
+        m.box(-12.941, -12.897, y+.43, y+.71, .774, .805, 'metal', '#a78a5b', skip='l')
+    counter = [(-13.81, 11.32), (-12.88, 11.32), (-12.88, 18.43), (-13.81, 18.43)]
+    rim = [(-13.635, 11.94), (-13.055, 11.94), (-13.055, 12.92), (-13.635, 12.92)]
+    basin = [(-13.575, 12.00), (-13.115, 12.00), (-13.115, 12.86), (-13.575, 12.86)]
+    for i in range(4):
+        j = (i+1) % 4
+        a, b = counter[i], counter[j]
+        m.poly([(*a, .883), (*b, .883), (*b, .95), (*a, .95)], 'concrete', '#767b70')
+        m.poly([(*rim[i], .883), (*rim[j], .883), (*b, .883), (*a, .883)], 'concrete', '#767b70')
+        m.poly([(*a, .95), (*b, .95), (*rim[j], .95), (*rim[i], .95)], 'concrete', '#a0a294')
+        m.poly([(*rim[i], .95), (*rim[j], .95), (*basin[j], .776), (*basin[i], .776)], 'metal', '#9da8a6')
+    m.flat(-13.575, -13.115, 12.00, 12.86, .776, 'metal', '#82908f')
+    m.tube((-13.35, 12.41, .776), (-13.35, 12.41, .780), .033, n=6, color='#495552', caps='b')
+    m.tube((-13.725, 12.43, .949), (-13.725, 12.43, .986), .047, n=6, slot='chrome', caps='b')
+    m.pipe([(-13.725, 12.43, .983), (-13.725, 12.43, 1.203), (-13.657, 12.43, 1.276),
+            (-13.514, 12.43, 1.265), (-13.454, 12.43, 1.199)], .020, n=4, slot='chrome')
+
+    m.box(-13.715, -13.155, 14.74, 15.27, .949, 1.013, 'metal', '#4e5855', skip='d')
+    for y in (14.89, 15.12):
+        m.flat(-13.50, -13.172, y, y+.014, 1.014, 'paint', '#303733')
+    m.box(-13.71, -13.524, 14.755, 15.255, 1.012, 1.327, 'paint', '#314f4a', skip='du')
+    m.box(-13.713, -13.206, 14.744, 15.266, 1.261, 1.358, 'paint', '#3c655c')
+    m.box(-13.207, -13.191, 14.771, 15.239, 1.283, 1.337, 'metal', '#a6aba0', skip='l')
+    m.poly([(-13.190, y, z) for y, z in ((15.15, 1.299), (15.178, 1.299),
+            (15.178, 1.319), (15.15, 1.319))], 'glow', '#d49c58')
+    m.tube((-13.345, 15.005, 1.211), (-13.345, 15.005, 1.263), .066, n=6, color='#747c76', caps='a')
+    profile = [(0, 1.012), (.048, 1.012), (.060, 1.029), (.069, 1.157),
+               (.060, 1.157), (.050, 1.035), (0, 1.035)]
+    m.lathe(profile, n=7, at=(-13.345, 15.005), color='#d88c59')
+    m.pipe([(-13.286, 15.005, 1.129), (-13.246, 15.005, 1.133), (-13.226, 15.005, 1.104),
+            (-13.249, 15.005, 1.061), (-13.291, 15.005, 1.052)], .010, n=4, slot='gloss', color='#d88c59')
+
+
+def archive(m):
+    walnut, edge, backing = '#503329', '#684638', '#352922'
+    brass, paper = '#b79556', '#d8c6a4'
+    m.box(12.96, 13.80, 11.04, 18.76, 0, .127, 'grain', backing, 'd')
+    m.box(12.75, 13.84, 11, 18.8, 3.10, 3.20, 'grain', edge)
+    for lo, hi in ((11.02, 11.16), (14.81, 14.99), (18.64, 18.78)):
+        m.box(12.78, 13.83, lo, hi, .09, 3.14, 'grain', walnut)
+
+    # Box offset, width and height, then file offset, width and height.
+    layouts = (
+        ((.27, 1.34, .49, 2.58, .72, .59), (1.98, 1.41, .35, .42, .73, .52),
+         (1.32, 1.19, .40, .20, .71, .58), (.18, 1.18, .34, 2.15, .65, .47)),
+        ((1.53, 1.58, .52, .24, .67, .57), (.35, 1.28, .39, 2.32, .90, .54),
+         (2.03, 1.24, .36, .45, .76, .56), (.46, 1.36, .33, 2.29, .83, .50)),
+    )
+    jewels = ('#186055', '#294d7a', '#77334c', '#614278', '#98632b')
+
+    for bay, (y, rows) in enumerate(zip((11.16, 14.99), layouts)):
+        m.box(13.79, 13.85, y-.012, y+3.665, .108, 3.13, 'grain', backing)
+        for row, (z, layout) in enumerate(zip((.22, .96, 1.69, 2.43), rows)):
+            m.box(12.82, 13.81, y-.014, y+3.662, z-.10, z, 'grain', edge)
+            by, bw, bh, fy, fw, fh = layout
+            x = 12.896 + .025 * ((bay + row) % 2)
+            a, b, top = y+by, y+by+bw, z+bh
+            m.box(x, 13.68, a, b, z-.004, top, 'paint', jewels[(row+2*bay)%5], 'd')
+            m.box(x-.019, 13.70, a-.025, b+.025, top-.026, top+.037, 'weave',
+                  jewels[(row+2*bay)%5])
+            c = (a+b)/2
+            m.poly([(x-.002,c+.18,top-.108), (x-.002,c-.18,top-.108),
+                    (x-.002,c-.18,top-.047), (x-.002,c+.18,top-.047)], 'paint', paper)
+            if (bay+row)%2 == 0:
+                outline = [(x+.009,c-.155), (x+.009,c-.105), (x-.093,c-.076),
+                           (x-.093,c+.076), (x+.009,c+.105), (x+.009,c+.155),
+                           (x-.145,c+.112), (x-.145,c-.112)]
+                m.prism(outline, top-.156, top-.124, 'metal', brass)
+            files = [(fy, fw, fh, jewels[(row+2*bay+2)%5])]
+            if bay == 0 and row == 3:
+                files.append((2.86, .48, .58, jewels[2]))
+            for u, w, h, tint in files:
+                f = 13.015 + .055 * ((row+bay)%3)
+                a, b = y+u, y+u+w
+                m.box(f, 13.62, a, b, z-.003, z+h, 'weave', tint, 'd')
+                c = (a+b)/2
+                m.poly([(f-.002,c+.16,z+h-.22), (f-.002,c-.16,z+h-.22),
+                        (f-.002,c-.16,z+h-.11), (f-.002,c+.16,z+h-.11)], 'paint', paper)
+
+
+def lockers(m):
+    frame, steel, dark = '#4b6263', '#8b9692', '#293736'
+    m.box(-8.6, -4.2, 17.77, 19.04, 0, .16, 'paint', dark, 'd')
+    m.box(-8.6, -4.2, 17.70, 19.04, 2.31, 2.4, 'paint', frame)
+    m.box(-8.6, -4.2, 19.00, 19.04, .16, 2.31, 'paint', frame, 'du')
+    for a, b in ((-8.6, -8.54), (-7.53, -7.47), (-6.43, -6.37),
+                 (-5.33, -5.27), (-4.26, -4.2)):
+        m.box(a, b, 17.72, 19.00, .16, 2.31, 'paint', frame, 'bdu')
+
+    for a, b, color in ((-8.53, -7.54, '#728c88'), (-7.46, -6.44, '#69817f'),
+                        (-5.26, -4.27, '#7c918c')):
+        left, right, front = a + .19, b - .19, 17.745
+        for x0, x1, z0, z1 in ((a, b, .19, 1.82), (a, b, 2.09, 2.28),
+                               (a, left, 1.82, 2.09), (right, b, 1.82, 2.09)):
+            m.quad(x0, x1, z0, z1, front, 'paint', color)
+        m.box(a, b, front, 17.79, .19, 2.28, 'paint', color, 'fb')
+        m.quad(left - .03, right + .03, 1.79, 2.12, 17.85, 'paint', dark)
+        for z in (1.83, 1.90, 1.97, 2.04):
+            m.poly([(left, 17.721, z), (right, 17.721, z),
+                    (right, 17.78, z + .043), (left, 17.78, z + .043)], 'paint', color)
+            m.quad(left, right, z - .01, z, 17.721, 'metal', steel)
+
+        for z in (.40, 1.65):
+            m.box(a - .045, a + .055, 17.698, 17.755, z, z + .09, 'metal', steel, 'b')
+        m.box(b - .19, b - .07, 17.65, 17.755, .97, 1.16, 'metal', steel, 'bf')
+        for x0, x1, z0, z1 in ((b - .19, b - .07, .97, 1.007),
+                               (b - .19, b - .07, 1.10, 1.16),
+                               (b - .19, b - .166, 1.007, 1.10),
+                               (b - .094, b - .07, 1.007, 1.10)):
+            m.quad(x0, x1, z0, z1, 17.65, 'metal', steel)
+        m.quad(b - .166, b - .094, 1.007, 1.10, 17.672, 'paint', dark)
+        m.quad(a + .35, a + .59, 1.59, 1.68, 17.742, 'paint', dark)
+        m.quad(a + .368, a + .572, 1.607, 1.662, 17.738, 'paint', '#ddd2b5')
+
+    m.box(-6.37, -5.33, 17.83, 19.00, 1.87, 1.92, 'paint', frame, 'lrb')
+    for x in (-6.12, -5.62):
+        m.box(x - .05, x + .05, 18.974, 19.00, 1.57, 1.75, 'metal', steel, 'b')
+        m.pipe([(x, 18.979, 1.63), (x, 18.77, 1.56), (x, 18.68, 1.70)],
+               .025, n=4, slot='metal', color=steel)
+    m.flat(-6.20, -5.74, 17.97, 18.48, 1.921, 'paint', '#b29470', turn=-7)
+    m.flat(-6.15, -5.76, 18.01, 18.49, 1.924, 'paint', '#e4d8ba', turn=8)
+    m.flat(-6.10, -5.72, 17.99, 18.44, 1.927, 'paint', '#f1e9d3')
+    for y, length in ((18.35, .25), (18.29, .28), (18.23, .19)):
+        m.flat(-6.055, -6.055 + length, y, y + .011, 1.929, 'paint', '#747874')
+
+
+def copies(m):
+    # Workbench with a rolled-edge timber top and a lower shelf.
+    m.box(4.2, 8.6, 17.65, 19.04, .88, .98, 'grain', '#a77950', b=.022)
+    for x in (4.33, 8.34):
+        for y in (17.81, 18.80):
+            m.box(x, x+.13, y, y+.12, 0, .89, 'paint', '#3e494b', 'du')
+    m.box(4.37, 8.43, 17.87, 18.95, .24, .31, 'grain', '#835d40')
+    m.box(4.39, 8.41, 18.83, 18.90, .70, .885, 'paint', '#3e494b', 'u')
+
+    def across(x0, x1, profile, slot, color):
+        left = [(x0, y, z) for y, z in profile]
+        right = [(x1, y, z) for y, z in profile]
+        m.poly(left[::-1], slot, color)
+        m.poly(right, slot, color)
+        for i in range(len(profile)):
+            m.poly([left[i-1], left[i], right[i], right[i-1]], slot, color)
+
+    # Scanner chassis, glass platen and raised hinged lid.
+    m.box(4.62, 6.44, 17.92, 18.83, .977, 1.048, 'paint', '#343d43', 'du')
+    outline = [(4.62, 17.84), (6.44, 17.84), (6.51, 17.91), (6.51, 18.84),
+               (6.44, 18.91), (4.62, 18.91), (4.55, 18.84), (4.55, 17.91)]
+    m.prism(outline, 1.045, 1.255, 'paint', '#c9cdca')
+    m.box(4.70, 6.15, 17.93, 18.73, 1.252, 1.270, 'paint', '#263337', 'd')
+    m.flat(4.74, 6.11, 17.97, 18.69, 1.272, 'pane', '#799a9d')
+    for x in (4.75, 5.95):
+        m.box(x, x+.15, 18.76, 18.87, 1.252, 1.344, 'metal', '#525f63', 'du')
+    across(4.62, 6.22, [(18.88, 1.300), (18.88, 1.365),
+                       (18.05, 1.600), (18.05, 1.535)], 'paint', '#d7d9d2')
+    across(4.70, 6.14, [(18.73, 1.321), (18.73, 1.350),
+                       (18.12, 1.523), (18.12, 1.494)], 'paint', '#e9e7dc')
+
+    # Forward-facing control slope, status display and two keys.
+    across(6.25, 6.46, [(17.91, 1.252), (18.34, 1.252),
+                       (18.34, 1.368), (17.91, 1.282)], 'paint', '#404d53')
+    m.poly([(6.28, 18.12, 1.326), (6.43, 18.12, 1.326),
+            (6.43, 18.30, 1.362), (6.28, 18.30, 1.362)], 'glow', '#74c6af')
+    for x, color in ((6.28, '#d1d9d3'), (6.37, '#489986')):
+        m.box(x, x+.053, 17.97, 18.035, 1.291, 1.320, 'gloss', color, 'd')
+
+    # Open-front supply tray, loose stock and wrapped spare reams.
+    m.box(6.75, 7.49, 17.82, 18.77, .977, 1.035, 'paint', '#375c62', 'd')
+    for x in (6.753, 7.437):
+        across(x, x+.05, [(17.84, 1.031), (18.75, 1.031), (18.75, 1.207),
+                          (18.18, 1.207), (17.84, 1.095)], 'paint', '#446f72')
+    m.box(6.802, 7.438, 18.70, 18.76, 1.033, 1.199, 'paint', '#3a6267', 'lrd')
+    m.box(6.88, 7.36, 17.89, 18.55, 1.033, 1.095, 'paint', '#dbd4c1', 'd')
+    m.flat(6.92, 7.39, 17.88, 18.53, 1.096, 'paint', '#f3eee0', turn=4)
+    m.box(7.75, 8.39, 18.10, 18.89, .977, 1.079, 'paint', '#a66d45', 'd')
+    m.box(7.72, 8.34, 18.15, 18.93, 1.077, 1.176, 'paint', '#b47c51', 'd')
+    m.flat(7.82, 8.20, 18.40, 18.67, 1.177, 'paint', '#e0d7bc')
+
+
+def meet(m):
+    x, y, floor, top = -11.975, 15.10, 3.947, 4.710
+    wood, edge, steel = '#795137', '#503526', '#34383a'
+    for p in (y-.84, y+.84):
+        m.box(x-.38, x+.38, p-.23, p+.23, floor, 4.006, 'metal', steel, 'd')
+        m.box(x-.14, x+.14, p-.15, p+.15, 4.001, 4.634, 'grain', edge, 'du')
+    angles = [math.tau*i/20 for i in range(20)]
+    rings = [[(x+.605*s*math.cos(a), y+1.63*s*math.sin(a), z) for a in angles]
+             for s, z in ((.95, 4.628), (1, 4.688), (.97, top))]
+    m.poly(rings[0][::-1], 'grain', edge)
+    for lower, upper, color in zip(rings, rings[1:], (edge, wood)):
+        for i in range(20):
+            j = (i+1) % 20
+            m.poly([lower[i], lower[j], upper[j], upper[i]], 'grain', color)
+    m.poly(rings[-1], 'grain', wood)
+
+    chair = Mesh()
+    for left in (-.198, .151):
+        chair.box(left, left+.047, -.195, -.148, 0, .409, 'grain', edge, 'u')
+        chair.box(left, left+.047, .151, .204, 0, .927, 'grain', edge)
+    chair.box(-.219, .219, -.230, .213, .398, .458, 'weave', '#455952')
+    chair.box(-.211, .211, .162, .230, .672, .964, 'weave', '#455952')
+    for side in (-1, 1):
+        for offset in (-.78, .78):
+            m.add(chair, (x+side*.875, y+offset, floor), yaw=-side*90)
+        m.add(chair, (x, y+side*2.145, floor), yaw=90-side*90)
+
+    m.box(x-.137, x+.137, y-1.143, y-.977, top, 4.743, 'paint', steel, 'du')
+    m.box(x-.178, x+.178, y-1.181, y-.940, 4.735, 4.838, 'paint', '#b1ada0')
+    lens_x, lens_y, lens_z = x-.070, y-.900, 4.786
+    m.tube((lens_x, y-.948, lens_z), (lens_x, lens_y, lens_z), .043, .046, n=8, slot='metal', color=steel, caps='')
+    rim, glass = [[(lens_x+r*math.cos(a), lens_y+d, lens_z-r*math.sin(a))
+                   for a in (math.tau*i/8 for i in range(8))] for r, d in ((.046, 0), (.031, -.010))]
+    for i in range(8):
+        j = (i+1) % 8
+        m.poly([rim[i], rim[j], glass[j], glass[i]], 'metal', steel)
+    m.poly(glass, 'pane', '#426d80')
+    for i in range(4):
+        p = y-1.137+.024*i
+        m.flat(x+.041, x+.140, p, p+.009, 4.839, 'paint', steel)
+    m.flat(x+.056, x+.073, y-.998, y-.981, 4.839, 'glow', '#83bb9b')
+
+    for dx, dy, yaw in ((-.30, -.48, -18), (.30, -.53, 14), (-.31, .80, 9), (.30, .84, -13)):
+        sheet = Mesh()
+        if dx < 0:
+            sheet.flat(-.115, .088, -.137, .128, .001, 'paint', '#c6b791', turn=-7)
+        sheet.flat(-.10, .10, -.132, .132, .003, 'paint', '#ede5d1')
+        for row, width in ((.077, .126), (.044, .092)):
+            sheet.flat(-.071, width-.071, row, row+.006, .004, 'paint', '#656963')
+        m.add(sheet, (x+dx, y+dy, top), yaw=yaw)
+
+
+def studio(m):
+    walnut, edge, dark, silver = '#704832', '#986947', '#252a30', '#b8c1c8'
+    m.box(12.79, 13.71, 11.28, 18.37, 3.947, 4.06, 'paint', dark, 'du')
+    m.box(12.68, 13.78, 11.22, 18.43, 4.06, 4.83, 'grain', walnut, 'du')
+    for y, end in ((11.36, 13.10), (13.14, 14.78), (14.82, 16.50), (16.54, 18.29)):
+        m.box(12.652, 12.68, y, end, 4.14, 4.74, 'grain', edge, 'r')
+        m.box(12.62, 12.652, end-.28, end-.08, 4.61, 4.65, 'metal', silver, 'r')
+    top = [(12.68, 11.10), (13.77, 11.10), (13.85, 11.18), (13.85, 18.47),
+           (13.77, 18.55), (12.68, 18.55), (12.60, 18.47), (12.60, 11.18)]
+    m.prism(top, 4.83, 4.94, 'grain', edge)
+    def point(x, y, lift=0):
+        return x, y, 4.996 + .27*(x-12.72) + lift
+    def face(x0, x1, y0, y1, lift, slot, color):
+        m.poly([point(x0, y0, lift), point(x1, y0, lift),
+                point(x1, y1, lift), point(x0, y1, lift)], slot, color)
+    corners = [point(x, y) for x, y in
+               ((12.72, 13.48), (13.74, 13.48), (13.74, 16.40), (12.72, 16.40))]
+    m.poly(corners, 'metal', silver)
+    for a, b in zip(corners, corners[1:] + corners[:1]):
+        m.poly([(*a[:2], 4.94), (*b[:2], 4.94), b, a], 'paint', dark)
+    for i, travel in enumerate((.10, .24, .17, .29, .13, .22)):
+        y = 13.76 + .46*i
+        face(12.81, 13.16, y-.013, y+.013, .002, 'paint', dark)
+        for x in (12.83, 12.98, 13.13):
+            face(x, x+.012, y+.033, y+.080, .002, 'paint', '#48535c')
+        x = 12.81 + travel
+        z = point(x, y)[2]
+        m.box(x-.037, x+.037, y-.066, y+.066, z-.012, z+.047, 'paint', dark, 'd')
+        m.flat(x-.008, x+.008, y-.052, y+.052, z+.048, 'glow', '#e7ae54')
+        face(13.42, 13.66, y-.094, y+.094, .002, 'paint', dark)
+        for j in range(4):
+            x = 13.44 + .052*j
+            color = ('#61e7bc' if j < 2 else '#efb153') if j < 2+i%3 else '#475a59'
+            face(x, x+.035, y-.064, y+.064, .004, 'glow' if j < 2+i%3 else 'paint', color)
+    for y in (13.83, 14.56, 15.29, 16.02):
+        z = point(13.29, y)[2]
+        m.tube((13.29, y, z-.02), (13.29, y, z+.077), .062, .057, 6, 'paint', dark, 'b')
+        m.flat(13.253, 13.281, y-.007, y+.007, z+.078, 'paint', '#dbe4e7')
+    for y, end in ((11.41, 13.24), (17.14, 18.24)):
+        m.box(12.85, 13.72, y, end, 4.94, 5.37, 'metal', silver, 'd')
+        m.poly([(12.848, y+.05, 5.00), (12.848, y+.05, 5.30),
+                (12.848, end-.05, 5.30), (12.848, end-.05, 5.00)], 'paint', dark)
+        for i in range(4):
+            z = 5.035 + .043*i
+            m.poly([(12.846, end-.43, z), (12.846, end-.43, z+.013),
+                    (12.846, end-.12, z+.013), (12.846, end-.12, z)], 'metal', '#616b74')
+    m.tube((13.49, 16.79, 4.94), (13.49, 16.79, 5.00), .102, .087, 8, 'metal', silver, 'b')
+    m.pipe([(13.49, 16.79, 4.99), (13.49, 16.79, 5.43), (12.99, 16.74, 5.731)], .024, 6, 'metal', silver)
+    m.tube((12.99, 16.81, 5.731), (12.99, 16.60, 5.731), .044, .053, 8, 'metal', dark, 'a')
+    m.tube((12.99, 16.601, 5.731), (12.99, 16.47, 5.731), .069, .060, 8, 'tin', '#aeb9bb', 'ab')
+
+
+def lounge(m):
+    seat = [(17.34, 4.283), (18.16, 4.283), (18.22, 4.31),
+            (18.22, 4.38), (18.16, 4.43), (17.37, 4.43),
+            (17.29, 4.38), (17.29, 4.33)]
+    back = [(18.15, 4.28), (18.54, 4.28), (18.61, 4.94),
+            (18.56, 5.02), (18.35, 5.02), (18.29, 4.96)]
+    for left, fabric, pillow, cover in (
+        (2.25, '#335953', '#ae733f', '#293d58'),
+        (-5.25, '#384e59', '#a76a50', '#7a3c34'),
+    ):
+        right = left + 3
+        m.box(left, right, 17.34, 18.57, 4.112, 4.286, 'grain', '#553a2c')
+        m.box(left + .08, right - .08, 17.325, 17.347, 4.17, 4.195,
+              'grain', '#916949', skip='b')
+        for x in (left + .19, right - .19):
+            for y in (17.47, 18.43):
+                m.box(x - .05, x + .05, y - .05, y + .05, 3.947, 4.13,
+                      'grain', '#402b23', skip='du')
+        for a, b in ((left + .03, left + 1.49), (left + 1.51, right - .03)):
+            m.run(seat, a, b, 'weave', fabric, smooth=True)
+            m.run(back, a, b, 'weave', fabric, smooth=True)
+
+        sign = 1 if left > 0 else -1
+        x = sign * 4.68
+        cushion = Mesh()
+        cushion.box(-.27, .27, -.23, .23, -.003, .112, 'weave', pillow, b=.05)
+        m.add(cushion, at=(x, 17.85, 4.43), yaw=sign * 13)
+
+        magazine = Mesh()
+        magazine.box(-.112, .112, -.149, .149, .002, .012,
+                     'paint', '#e5dac2', skip='du')
+        for z in (0, .012):
+            magazine.box(-.118, .118, -.155, .155, z, z + .002,
+                         'paint', cover)
+        magazine.flat(-.101, .101, .08, .128, .015, 'paint', '#e7d7b2')
+        magazine.flat(-.101, .101, -.071, .059, .015, 'paint', '#bd9059')
+        magazine.flat(-.084, .028, -.125, -.097, .015, 'paint', '#eee2cb')
+        m.add(magazine, at=(x, 17.85, 4.541), yaw=-sign * 6)
+
+
+def galleryart(m):
+    # Cabinet return, mitered walnut face, brass inlay, and recessed reveal.
+    profile = (
+        (0, 19.24, "metal", "#2a2727"), (0, 19.124, "grain", "#473128"),
+        (.024, 19.10, "grain", "#684838"), (.094, 19.10, "grain", "#493127"),
+        (.111, 19.115, "metal", "#a98350"), (.125, 19.115, "metal", "#453933"),
+        (.16, 19.203, "metal", "#453933"),
+    )
+    rings = []
+    for inset, y, _, _ in profile:
+        left, right, low, high = -6 + inset, 6 - inset, 5 + inset, 6.75 - inset
+        rings.append([(left, y, low), (right, y, low), (right, y, high), (left, y, high)])
+    m.poly(rings[0][::-1], "metal", "#262525")
+    for outer, inner, (_, _, slot, color) in zip(rings, rings[1:], profile):
+        for i in range(4):
+            j = (i + 1) % 4
+            m.poly([outer[i], outer[j], inner[j], inner[i]], slot, color)
+
+    # The luminous diffuser and the cut silhouettes sit behind the front lip.
+    for low, high, color in (
+        (5.16, 5.75, "#e8ae7c"), (5.75, 5.91, "#e2a986"),
+        (5.91, 6.05, "#ce928a"), (6.05, 6.19, "#b68189"),
+        (6.19, 6.34, "#946f82"), (6.34, 6.47, "#796780"), (6.47, 6.59, "#646078"),
+    ):
+        m.quad(-5.84, 5.84, low, high, 19.203, "glow", color)
+    for y, rx, rz, color in ((19.198, .58, .335, "#f5be8f"), (19.194, .36, .265, "#ffe0a3")):
+        m.poly([(1.18 + rx * math.cos(a), y, 6.013 + rz * math.sin(a))
+                for a in (math.tau * i / 24 for i in range(24))], "glow", color)
+
+    # Successive ridges suggest a long traprock escarpment and the valley below.
+    def ridge(y, color, crest):
+        for (x0, z0), (x1, z1) in zip(crest, crest[1:]):
+            m.poly([(x0, y, 5.16), (x1, y, 5.16), (x1, y, z1), (x0, y, z0)], "paint", color)
+
+    ridge(19.188, "#a67178", [(-5.84, 5.65), (-4.9, 5.92), (-4.22, 5.85), (-3.73, 6.06),
+          (-2.81, 5.99), (-1.89, 5.79), (-.79, 5.83), (.15, 5.64), (1.35, 5.73),
+          (2.25, 5.87), (3.2, 5.77), (4.17, 5.96), (5.02, 5.91), (5.84, 5.75)])
+    ridge(19.181, "#6c5364", [(-5.84, 5.48), (-4.87, 5.64), (-4.1, 5.62), (-3.42, 5.85),
+          (-2.82, 5.88), (-2.61, 5.8), (-1.78, 5.81), (-1.51, 5.7), (-.66, 5.69),
+          (-.23, 5.48), (.71, 5.45), (1.92, 5.53), (2.88, 5.72), (3.88, 5.68), (5.84, 5.57)])
+    ridge(19.174, "#383c4d", [(-5.84, 5.49), (-4.94, 5.45), (-3.8, 5.37), (-2.52, 5.43),
+          (-1.47, 5.31), (-.35, 5.37), (.88, 5.25), (1.98, 5.31), (2.99, 5.42),
+          (3.43, 5.51), (4.28, 5.47), (5.08, 5.59), (5.84, 5.54)])
+    m.poly([(.77, 19.169, 5.225), (1.64, 19.169, 5.277), (.73, 19.169, 5.245),
+            (-.35, 19.169, 5.32)], "glow", "#c08b7d")
+
+
+def rug(m):
+    center = (0.0, 10.12)
+    brass = '#b28e4d'
+
+    # Rolled brass rim and a fine concentric fillet.
+    m.lathe([(2.27, .004), (2.27, .012), (2.17, .012), (2.17, .004)],
+            32, center, 'metal', brass)
+    m.lathe([(2.022, .009), (2.0, .009)],
+            32, center, 'metal', '#896837')
+
+    for i in range(8):
+        angle = math.pi * i / 4
+        c, s = math.cos(angle), math.sin(angle)
+
+        def point(r, t, z):
+            return (r * c - t * s, center[1] + r * s + t * c, z)
+
+        # Two cut pieces per vane, with a longer point into the atrium.
+        if i % 2:
+            length, shoulder, width = 1.26, .52, .124
+            light, dark = '#aa884e', '#705433'
+        else:
+            length, shoulder, width = (1.91 if i == 2 else 1.73), .62, .19
+            light, dark = '#d1ac62', '#927044'
+        root, tip = point(.285, 0, .010), point(length, 0, .010)
+        m.poly([root, point(shoulder, -width, .010), tip], 'metal', light)
+        m.poly([root, tip, point(shoulder, width, .010)], 'metal', dark)
+
+        if i % 2:
+            mark = [(2.06, -.021), (2.12, 0), (2.06, .021)]
+        else:
+            mark = [(2.052, -.026), (2.136, -.016),
+                    (2.136, .016), (2.052, .026)]
+        m.poly([point(r, t, .009) for r, t in mark], 'metal', brass)
+
+    hub = [(.238 * math.cos(i * math.pi / 4),
+            center[1] + .238 * math.sin(i * math.pi / 4), .011)
+           for i in range(8)]
+    m.poly(hub, 'metal', '#be9a54')
+
+
+def frames(m):
+    champagne, indigo, forest = "#d9c5a0", "#283d68", "#284b40"
+    layouts = (
+        (-11.22, 1.98, 2.18, 1.36, indigo, champagne, forest, .67, False),
+        (11.32, 1.99, 2.06, 1.45, champagne, forest, indigo, .37, True),
+        (-11.26, 5.89, 2.37, 1.42, forest, champagne, indigo, .54, False),
+        (11.28, 5.88, 2.14, 1.52, indigo, champagne, forest, .78, True),
+    )
+    moulding = (
+        (0, 19.23, "grain", "#342a24"),
+        (0, 19.14, "grain", "#534034"),
+        (.026, 19.11, "grain", "#644e3e"),
+        (.061, 19.11, "metal", "#a38a60"),
+        (.088, 19.155, "grain", "#332a24"),
+        (.088, 19.23, "grain", "#43352c"),
+    )
+    for cx, cz, width, height, field, disk, band, pivot, mirror in layouts:
+        left, right = cx - width / 2, cx + width / 2
+        low, high = cz - height / 2, cz + height / 2
+        rings = [
+            [(left + s, y, low + s), (right - s, y, low + s),
+             (right - s, y, high - s), (left + s, y, high - s)]
+            for s, y, _, _ in moulding
+        ]
+        for index, (_, _, slot, color) in enumerate(moulding):
+            outer, inner = rings[index], rings[(index + 1) % len(rings)]
+            for corner in range(4):
+                next_corner = (corner + 1) % 4
+                m.poly([outer[corner], outer[next_corner],
+                        inner[next_corner], inner[corner]], slot, color)
+        m.box(left + .090, right - .090, 19.176, 19.222,
+              low + .090, high - .090, "paint", "#eee3cf")
+        x0, x1 = left + .209, right - .209
+        z0, z1 = low + .228, high - .180
+        m.box(x0, x1, 19.164, 19.176, z0, z1, "paint", field, "b")
+        radius = .195 * (z1 - z0)
+        ink = (
+            ([(pivot + radius / (x1 - x0) * math.cos(i * math.tau / 12),
+               .64 + .195 * math.sin(i * math.tau / 12)) for i in range(12)], disk),
+            ([(.001, .001), (.999, .001), (.999, .64), (pivot, .35),
+              (.25, .57), (.001, .31)], band),
+            ([(.10, .17), (.74, .17), (.88, .235), (.24, .235)], disk),
+            ([(.10, .142), (.74, .142), (.74, .151), (.10, .151)], champagne),
+        )
+        for layer, (points, color) in enumerate(ink, 1):
+            y = 19.164 - .0005 * layer
+            m.poly([(x0 + (1 - u if mirror else u) * (x1 - x0), y, z0 + v * (z1 - z0))
+                    for u, v in (points[::-1] if mirror else points)], "paint", color)
+
+
+def pendants(m):
+    for z, sides in ((3.61, 8), (7.18, 7)):
+        for offset, y in ((5.2, 6.1), (11.6, 15.35), (5.3, 15.75)):
+            for x in (-offset, offset):
+                center = (x, y)
+                # Tapered housing meets the mounting plane at its narrow end.
+                m.lathe([(.132, z - .052), (.114, z)], sides, center,
+                        "paint", "#37322d")
+                # Spun brass bevel rises inward to seat the recessed lens.
+                m.lathe([(.132, z - .052), (.102, z - .038)], sides, center,
+                        "metal", "#b5996a")
+                m.lathe([(0, z - .041), (.102, z - .038)], sides, center,
+                        "glow", "#ffd8a1")
+
+
+def carpet(m):
+    def octagon(x, low, high, clip, z):
+        return [
+            (-x + clip, low, z), (x - clip, low, z),
+            (x, low + clip, z), (x, high - clip, z),
+            (x - clip, high, z), (-x + clip, high, z),
+            (-x, high - clip, z), (-x, low + clip, z),
+        ]
+
+    backing = octagon(1.54, 1.04, 2.47, .09, .003)
+    welt = octagon(1.54, 1.04, 2.47, .09, .007)
+    binding = octagon(1.523, 1.057, 2.453, .08, .010)
+    pile = octagon(1.455, 1.125, 2.385, .055, .010)
+    m.poly(backing[::-1], "paint", "#262522")
+    for lower, upper, slot, color in (
+        (backing, welt, "paint", "#262522"),
+        (welt, binding, "weave", "#514638"),
+        (binding, pile, "weave", "#695440"),
+    ):
+        for i in range(8):
+            j = (i + 1) % 8
+            m.poly([lower[i], lower[j], upper[j], upper[i]], slot, color)
+    m.poly(pile, "weave", "#243a37")
+
+    # Angular brass strokes face the entrance, with a long raked seven.
+    four = [
+        (-.32, -.34), (-.225, -.34), (-.225, -.14), (-.09, -.14),
+        (-.09, -.045), (-.225, -.045), (-.225, .29), (-.32, .29),
+        (-.32, -.045), (-.53, -.045), (-.36, .31), (-.465, .31),
+        (-.68, -.14), (-.32, -.14),
+    ]
+    seven = [
+        (.05, -.34), (.18, -.34), (.63, .23), (.63, .31),
+        (-.015, .31), (-.015, .21), (.48, .21),
+    ]
+    for glyph in (four, seven):
+        m.prism([(x, y + 1.755) for x, y in glyph],
+                .010, .012, "metal", "#b48a50", skip="d")
+
+    for x in (-1.08, 1.08):
+        diamond = [(x, 1.719), (x + .063, 1.755),
+                   (x, 1.791), (x - .063, 1.755)]
+        m.prism(diamond, .010, .0115, "metal", "#947141", skip="d")
+
+
+def tablets(m):
+    centers = (-5.22, -3.47, 3.47, 5.22)
+    digits = ((1, 2), (0, 1, 6, 4, 3), (0, 1, 6, 2, 3), (5, 6, 1, 2))
+    anchors = ((0, .103), (.086, .052), (.086, -.052), (0, -.103),
+               (-.086, -.052), (-.086, .052), (0, 0))
+
+    def rim(x, y, w, h, cut):
+        return [(x + u, y, .68 + v) for u, v in (
+            (-w + cut, -h), (w - cut, -h), (w, -h + cut), (w, h - cut),
+            (w - cut, h), (-w + cut, h), (-w, h - cut), (-w, -h + cut))]
+
+    for x, active in zip(centers, digits):
+        front = rim(x, 10.450, .165, .185, .021)
+        back = rim(x, 10.530, .184, .200, .023)
+        for i in range(8):
+            j = (i + 1) % 8
+            color = '#4c565b' if i in (3, 4, 5) else '#2a343a'
+            m.poly([front[i], back[i], back[j], front[j]], 'metal', color)
+        m.poly(front, 'gloss', '#111b1d')
+
+        for index in active:
+            u, v = anchors[index]
+            if active == digits[0]:
+                u -= .086
+            horizontal = index in (0, 3, 6)
+            length, half_width = (.073 if horizontal else .044), .011
+            heel = length - half_width
+            outline = ((-length, 0), (-heel, -half_width), (heel, -half_width),
+                       (length, 0), (heel, half_width), (-heel, half_width))
+            if not horizontal:
+                outline = [(-b, a) for a, b in outline]
+            m.poly([(x + u + a, 10.448, .68 + v + b) for a, b in outline],
+                   'glow', '#ffbd65')
+
+
+def border(m):
+    # Walnut crown with a lower bead, flat frieze, and flared upper lip.
+    section = [(14.55, 3.17), (14.463, 3.17), (14.428, 3.193),
+               (14.413, 3.220), (14.428, 3.244), (14.428, 3.473),
+               (14.418, 3.495), (14.393, 3.516), (14.366, 3.550),
+               (14.352, 3.578), (14.352, 3.603), (14.375, 3.62),
+               (14.55, 3.62)]
+    section.reverse()
+    walnut = '#633b29'
+    left = [(-3.6, y, z) for y, z in section]
+    right = [(3.6, y, z) for y, z in section]
+    for i in range(len(section)):
+        j = (i + 1) % len(section)
+        m.poly([left[i], left[j], right[j], right[i]], 'grain', walnut)
+    m.poly(left[::-1], 'grain', walnut)
+    m.poly(right, 'grain', walnut)
+
+    # Split turnings bedded into the frieze at both ends.
+    turning = [(0, 3.260), (.046, 3.274), (.092, 3.305), (.073, 3.347),
+               (.040, 3.398), (.060, 3.431), (0, 3.463)]
+    for x in (-3.29, 3.29):
+        m.lathe(turning, 4, (x, 14.432), 'grain', '#754830',
+                arc=(175, 365))
+
+    # Clipped brass plate with a beveled face and domed pin heads.
+    outline = [(-.37, -.073), (.37, -.073), (.46, -.029), (.46, .029),
+               (.37, .073), (-.37, .073), (-.46, .029), (-.46, -.029)]
+    back = [(x, 14.435, 3.365 + z) for x, z in outline]
+    face = [(x * .96, 14.399, 3.365 + z * .80) for x, z in outline]
+    for i in range(len(outline)):
+        j = (i + 1) % len(outline)
+        m.poly([back[i], back[j], face[j], face[i]], 'metal', '#8d6438')
+    m.poly(face, 'metal', '#b28b52')
+    for x in (-.327, .327):
+        m.tube((x, 14.401, 3.365), (x, 14.384, 3.365), .020, .013,
+               n=5, slot='metal', color='#d0a666', caps='b')
