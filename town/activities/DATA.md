@@ -46,6 +46,8 @@ One JSON file in `data/activities/`. The loader refuses anything that cannot wor
 
 ## Run it
 
+From the workspace root, run `git submodule update --init Unity` before the C# checks. They compile the activity engine from the pinned Unity project.
+
 ```bash
 python3 places.py && python3 ways.py && python3 check_map.py
 ```
