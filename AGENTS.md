@@ -21,7 +21,7 @@ This repository ties the project together: world sources in `town/`, the browser
 3. A small, sharp job goes to Codex at medium effort. When Codex has no usage left, Claude-Code claims the files it needs from the Codex lane and hands them to Sonnet.
 4. Opus keeps design, cross-lane changes and final review, and reads diffs and summaries rather than whole files.
 
-**Codex Cloud building batches.** Claude-Code can assign independent batches in parallel. For each batch, claim the exact files first and give one session the building IDs and its own branch. For those files only, [the building brief](town/geo/CODEX-LOOKS.md) takes precedence over the local Codex workload, file lanes and branch rules. Skip protected or already modelled buildings. Submit one PR per batch with the checks, renders and remaining uncertainties. Claude-Code reviews each PR promptly and handles Unity integration.
+**Codex Cloud building batches.** Claude-Code can assign independent batches in parallel. For each batch, claim the exact files first and give one session the building IDs and its own branch. For those files only, [the building brief](town/geo/CODEX-LOOKS.md) takes precedence over the local Codex workload, file lanes and branch rules. Skip already modelled buildings. Submit one PR per batch with the checks, renders and remaining uncertainties. Claude-Code reviews each PR promptly and handles Unity integration.
 
 **Limits for Grok-Build.** Its data and economy work held up in review; its controls and street scenes did not.
 
@@ -64,7 +64,6 @@ Read top to bottom: **the first entry that matches a file owns it.** In a patter
 
 **Watch out for**
 
-- **Hand-made buildings are never replaced, covered or hidden.** Never model a record whose `protected` field is set, and leave the locked downtown models alone until the owner says otherwise.
 - Never add owner names, sale data or house numbers.
 - Do not commit inside `Unity/` or `scripts/` here. Do that work in the matching `../game-<agent>` or `../tools-<agent>` worktree. After it lands, Claude-Code moves the pin.
 - `town/vehicles/specs.json` is written by both the model builder and the physics tuner. Claim it before running either.

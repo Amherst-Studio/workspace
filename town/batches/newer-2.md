@@ -35,4 +35,3 @@ The old records at these places were removed on 25 December 2026, following `tow
 - University Village is one kind of townhouse block, repeated. Write one generator, use it for every block, and vary colours, porches, steps and what stands outside. If a `ma-` record and a `map` outline are the same block, model it once and say which one you used.
 - The two parts of Greenways are one building.
 - Mostly there is no scan from after they were built: take storeys, height and materials from public pages (text only), say for each fact where it comes from, and list what is invented.
-- Records marked hand-made are never removed, covered or changed.

@@ -26,7 +26,7 @@ A check that runs in about a minute and fails on: anything inside a building, a 
 Look at Blender pictures from eye height at ten or more places, with the finished buildings around, by day. Ask of each whether it would pass for a photo of a campus or looks scattered by a program. Fix, then look again.
 
 ## Rules
-- **Hand-made buildings are never replaced, covered or hidden.** For records whose `protected` field is set, attach nothing to the walls, stand nothing solid within 1 m of them, and keep the view of the front open.
+- For records whose `protected` field is set, attach nothing to the walls, stand nothing solid within 1 m of them, and keep the view of the front open.
 - No building models and no changes outside `town/campus`. No downloads. No logos, owner names, sale data or house numbers.
 - Say what is surveyed, inferred and invented.
 - Commit and push to your own branch as you go, at least after each part of campus. Open one pull request against `main` at the end and do not merge it.

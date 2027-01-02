@@ -26,6 +26,6 @@ Names in the records are sometimes wrong. Trust the position, the outline and th
 
 ## Rules
 
-- **Hand-made buildings are never replaced, covered or hidden.** Never make a model for a record whose `protected` field is set. Work only on the ids above.
+- Work only on the ids above.
 - Never add owner names, sale data or house numbers.
 - Report what is measured, what is inferred and what is invented. Window positions are usually inferred.

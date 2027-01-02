@@ -27,7 +27,7 @@ Give every place a reason: a restaurant's back has grease and crates, a bank's b
 Look at Blender pictures from eye height of at least ten different places, with simple masses or the finished models from `town/geo/out/landmarks` for the buildings, by day. Ask of each: would this pass for a photo of a real back lot, or does it look scattered by a program? Fix, then look again.
 
 ## Rules
-- **Hand-made buildings are never replaced, covered or hidden.** For records whose `protected` field is set, attach nothing to the walls and stand nothing solid within 1 m of the walls or in front of the street side. Free-standing things behind them are fine.
+- For records whose `protected` field is set, attach nothing to the walls and stand nothing solid within 1 m of the walls or in front of the street side. Free-standing things behind them are fine.
 - Do not make building models or change files outside `town/downtown`; other sessions do buildings. No downloads. No owner names, sale data or house numbers.
 - Say what is surveyed, inferred and invented.
 - Commit and push to your own branch as you go. Open one pull request against `main` at the end and do not merge it.

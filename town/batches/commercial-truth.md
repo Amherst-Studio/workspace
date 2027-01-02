@@ -17,8 +17,6 @@ Respect each site's terms, get round no block or login, and use no personal data
 3. Rebuild the wrong ones in that order, eight per pull request, with the source of every main feature in the facts file and a side-by-side description of old and new.
 4. What has no source stays marked "guessed" and goes on a short list for the owner, never silently.
 
-Hand-made (protected) buildings are never replaced or covered. If one of them contradicts a source, write it down only.
-
 ## Hadley first
 
 Hadley was treated worse than Amherst so far. Heights are known for 8,804 of 9,503 Amherst records but only **133 of 3,692 in Hadley**; own models stand for 36 Hadley buildings, and 70 of its 99 buildings over 1,000 m2 have none. Most of the big shops are in Hadley. So do Hadley before Amherst, in all steps.
