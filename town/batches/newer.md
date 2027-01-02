@@ -18,6 +18,6 @@ These stand in `src/map.json` (OpenStreetMap) but not in the town's records or t
 
 - There is no scan to measure against. Take heights, storeys, materials and shape from public pages (text only), and say for each fact where it comes from. If nothing gives the height, infer it from the number of storeys.
 - First make sure that the building is finished and open today. If it is under construction, model it finished only when it opens within a few months, and say so.
-- An old record under it goes into the outline's `gone` list only when a public page shows that the old building was removed. **Records marked hand-made are never removed, covered or changed**: if an outline touches one, leave that building out and report it.
+- An old record under it goes into the outline's `gone` list only when a public page shows that the old building was removed.
 - Unnamed ones: find out what they are first. The two long ones south-west of Amherst College may be student halls of about 2016.
 - The rest as always: `town/CLOUD.md`, no large blank walls, invented detail listed as invented, no logos, owner names, sale data or house numbers, commit and push after each, one pull request at the end, not merged by you.

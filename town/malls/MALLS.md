@@ -29,7 +29,7 @@ New props go in `town/malls/models/`, made the way of `town/downtown/models/`. U
 The downtown checks, run on both files, plus the edge tests of part 1. In the malls at most 150,000 near triangles in any 100 m square, counting only what you place; parked cars are the game's own. No bare paved area and no bare back, by your own measure from downtown. Look at eye-height pictures of at least ten places at the malls and the same views downtown before and after part 1.
 
 ## Rules
-- **Hand-made buildings are never replaced, covered or hidden.** For records whose `protected` field is set, attach nothing to the walls and stand nothing solid within 1 m of them. The Hampshire Mall is one: keep its entrances and signs in open view.
+- For records whose `protected` field is set, attach nothing to the walls and stand nothing solid within 1 m of them. The Hampshire Mall is one: keep its entrances and signs in open view.
 - No building models. No logos and no brand names on props. No downloads. No owner names, sale data or house numbers.
 - The game already paints bays and places parked cars, islands, poles and corrals in these lots from a rougher layout. Yours replaces that inside the two boxes, so make it complete.
 - Say what is surveyed, inferred and invented.

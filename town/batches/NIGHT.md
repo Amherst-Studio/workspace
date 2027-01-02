@@ -24,7 +24,7 @@ your batches and your branch. **The bar: somebody who lives here says the buildi
 file that the others point to), and three small renders (street, back, close; JPEG, at most 1200 pixels wide) in `town/review/<batch>/`.
 
 ## Hard rules
-- Hand-made buildings are never replaced, covered or hidden. Work only on the ids of your batches. Skip a record whose `protected` field is set.
+- Work only on the ids of your batches.
 - The repository is public. No owner's or other person's names, prices, house numbers, mailing addresses, emails or phone numbers, also not in
   links, file names or commits. Homes and dormitories: only the outside, nothing about who lives there.
 - Pictures from the web are for looking only. None of them, and no piece of one, goes into the repository.

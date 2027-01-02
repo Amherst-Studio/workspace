@@ -38,9 +38,8 @@ The shell already carries flat painted windows and doors (frame rectangle 8 mm p
 ## Reporting
 Report only what you ran and saw. Say plainly what is unfinished or looks wrong. A failed check reported honestly is worth more than a claim.
 
-## Hand-made buildings are never replaced
+## Hand-made buildings
 On Dec 24 the owner found that the schools, Hampshire Mall, campus landmarks and downtown fronts had been covered by generated or one-off models that matched reality worse. Cause: they were judged from world.bin alone, while the detailed originals live in Places.bytes, College.bytes and the roof files.
-- A record with `protected` set keeps its original. Do not write a new model for it, do not add it to a replace list, do not hide its original in the game code.
-- The only exception is `BETTER` in engine/pack.py: a scan comparison (tools/bespoke_lidar.py) where the new model wins, both looked at, and a written reason.
+- They may be changed (owner, Jan 2, 2027). `protected` in the records still tells the packer which buildings have an original of their own; `BETTER` in engine/pack.py lists the records whose new model is used instead.
 - tools/bespoke_guard.py checks the packed file; tools/release.sh refuses a build that fails it.
 - Before calling any existing thing "plain", look at it in the running game.

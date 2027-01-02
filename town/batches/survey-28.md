@@ -1,6 +1,6 @@
 # Survey batch 28
 
-Part of #145. Follow [the modeling brief](NIGHT.md) for these IDs only. Verify each current exterior, including any changes since the survey. Preserve protected buildings. Skip any site already modeled, demolished or misidentified and report it.
+Part of #145. Follow [the modeling brief](NIGHT.md) for these IDs only. Verify each current exterior, including any changes since the survey. Skip any site already modeled, demolished or misidentified and report it.
 
 Use branch `codex/survey-28` from main, scripts `town/geo/landmarks/cloud_survey_28_*.py`, the listed IDs’ output models and research notes, and `town/review/survey-28/` for street, back and close renders. The ground profiles are in `town/geo/scan/ground-survey-28.txt`. Link the batch PR to #145 with Refs and summarize what the player will recognize.
 

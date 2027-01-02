@@ -48,7 +48,6 @@ Lighting is worked on by both on purpose (owner, Dec 25): [ours](https://github.
 
 ## Waiting for the owner
 
-- Go-ahead for the locked downtown models.
 - Which of the five sound clips sound fake.
 - Anything in the house pictures that looks wrong for Amherst.
 
