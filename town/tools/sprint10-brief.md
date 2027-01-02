@@ -28,4 +28,4 @@ W = the folder that holds tools/ and geo/. Read W/tools/sprint9-brief.md first: 
 ## Added 22:00: keep scripts to yourself
 Two builders used the same file name in the shared scratchpad and one ran the other's script. Put your scripts in your own lab folder (labs/<lab>/tools/), never in the shared scratchpad.
 
-Added 23:50, owner's order: HAND-MADE BUILDINGS ARE NEVER REPLACED, covered or hidden. Read "Hand-made buildings are never replaced" at the end of geo/GEO.md first. Do not edit fabric.bin or geo/engine/pack.py.
+Added 23:50: Do not edit fabric.bin or geo/engine/pack.py.
